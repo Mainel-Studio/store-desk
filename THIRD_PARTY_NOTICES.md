@@ -1,14 +1,16 @@
-# Componentes de terceros
+# Third-party notices
 
-El código propio de Store Desk está disponible bajo GPL-3.0-only. Las dependencias y las plantillas de terceros conservan sus avisos y condiciones.
+Store Desk's own code is licensed under GPL-3.0-only. Third-party dependencies and templates retain their own notices and terms.
 
-| Componente directo | Licencia |
+| Direct component | License |
 | --- | --- |
-| Flutter y Dart | BSD-3-Clause |
+| Flutter and Dart | BSD-3-Clause |
 | flutter_riverpod | MIT |
 | http | BSD-3-Clause |
 | dart_jsonwebtoken | MIT |
-| file_selector, path_provider y material_ui | BSD-3-Clause |
-| args, test y flutter_lints | BSD-3-Clause |
+| file_selector, path_provider, and material_ui | BSD-3-Clause |
+| args, test, and flutter_lints | BSD-3-Clause |
 
-El código fuente incluye archivos de la plantilla macOS de Flutter. El [aviso de Flutter](https://github.com/flutter/flutter/blob/master/LICENSE) se conserva en [LICENSE.flutter](LICENSE.flutter). Los archivos `pubspec.lock` fijan las versiones directas y transitivas. Pub descarga las dependencias, con sus licencias, al preparar la compilación. Esta copia contiene el código fuente. Para distribuir binarios, adjunta los avisos de las dependencias empaquetadas y facilita el código fuente correspondiente a esa compilación.
+The source tree includes files from Flutter's macOS template. Its notice is included in [LICENSE.flutter](LICENSE.flutter). The `pubspec.lock` files pin direct and transitive dependencies. Pub downloads those packages with their licenses during setup.
+
+When distributing binaries, include the notices for the bundled dependencies and provide access to the corresponding source for that build.

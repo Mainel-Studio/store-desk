@@ -1,3 +1,3 @@
-# Datos de prueba
+# Test fixtures
 
-Los fixtures contienen apps, productos, identificadores, precios y calendarios sintéticos. Las URLs de tienda reproducen la forma de las APIs para que los clientes simulados puedan comparar solicitudes. Las pruebas no deben copiar respuestas de cuentas de producción ni incluir credenciales. Cuando una prueba necesita claves, las genera de forma efímera.
+These fixtures contain synthetic apps, products, identifiers, prices, and schedules. Store URLs follow the shape of the real APIs so mock clients can check requests. Use invented values for new fixtures. Tests that need signing keys generate temporary keys at runtime.
