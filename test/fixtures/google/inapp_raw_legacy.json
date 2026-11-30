@@ -1,0 +1,8 @@
+{
+  "packageName": "com.ejemplo.juego", "sku": "coins_100", "purchaseType": "managedUser",
+  "defaultPrice": {"priceMicros": "990000", "currency": "USD"},
+  "prices": {
+    "US": {"priceMicros": "990000", "currency": "USD"},
+    "JO": {"priceMicros": "705000", "currency": "JOD"}
+  }
+}

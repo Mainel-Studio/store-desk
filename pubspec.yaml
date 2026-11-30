@@ -1,0 +1,26 @@
+name: store_desk
+description: Gestión de precios de App Store y Google Play con ajuste por poder adquisitivo (macOS).
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  store_desk_core:
+    path: packages/store_desk_core
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  http: ^1.2.2
+  file_selector: ^1.0.3
+  path_provider: ^2.1.4
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

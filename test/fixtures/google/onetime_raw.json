@@ -1,0 +1,15 @@
+{
+  "packageName": "com.ejemplo.juego", "productId": "coins_100",
+  "purchaseOptions": [
+    {"purchaseOptionId": "buy",
+     "regionalPricingAndAvailabilityConfigs": [
+       {"regionCode": "US", "price": {"currencyCode": "USD", "units": "0", "nanos": 990000000}, "availability": "AVAILABLE"},
+       {"regionCode": "JO", "price": {"currencyCode": "JOD", "units": "0", "nanos": 705000000}, "availability": "AVAILABLE"},
+       {"regionCode": "KP", "availability": "NO_LONGER_AVAILABLE"}
+     ]},
+    {"purchaseOptionId": "rent",
+     "regionalPricingAndAvailabilityConfigs": [
+       {"regionCode": "US", "price": {"currencyCode": "USD", "units": "9"}}
+     ]}
+  ]
+}

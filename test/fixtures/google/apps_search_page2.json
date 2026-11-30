@@ -1,0 +1,5 @@
+{
+  "apps": [
+    {"name": "apps/com.example.android_only", "packageName": "com.example.android_only"}
+  ]
+}

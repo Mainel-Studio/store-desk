@@ -1,0 +1,68 @@
+{
+  "apple": {
+    "base": "USA",
+    "current": {
+      "US": [
+        5.99,
+        "USD",
+        "demo-us-normal",
+        "demo-us-normal"
+      ],
+      "CA": [
+        8.49,
+        "CAD",
+        "demo-ca-normal",
+        null
+      ]
+    },
+    "points": {
+      "USA": [
+        [
+          "demo-us-discount",
+          3.99
+        ],
+        [
+          "demo-us-normal",
+          5.99
+        ]
+      ],
+      "CAN": [
+        [
+          "demo-ca-discount",
+          5.49
+        ],
+        [
+          "demo-ca-normal",
+          8.49
+        ]
+      ]
+    },
+    "schedule": [
+      [
+        "USA",
+        "demo-us-normal",
+        null,
+        null,
+        5.99
+      ]
+    ]
+  },
+  "google": {
+    "current": {
+      "US": [
+        7.49,
+        "USD",
+        null,
+        null
+      ],
+      "CA": [
+        8.49,
+        "CAD",
+        null,
+        null
+      ]
+    },
+    "regionsVersion": "2026/01"
+  },
+  "googleOffers": []
+}

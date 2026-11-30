@@ -1,0 +1,6694 @@
+{
+  "data": [
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-USA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-USA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "USA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ESP-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ESP-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ESP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-JPN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-JPN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "JPN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ABW-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ABW-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ABW"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-AGO-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-AGO-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AGO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ALB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ALB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ALB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ARE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ARE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ARE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ARG-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ARG-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ARG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ARM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ARM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ARM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ATG-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ATG-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ATG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-AUS-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-AUS-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AUS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-AUT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-AUT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AUT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-AZE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-AZE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AZE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BEL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BEL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BEL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BEN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BEN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BFA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BFA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BFA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BGD-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BGD-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BGD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BGR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BGR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BGR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BHR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BHR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BHR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BHS-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BHS-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BHS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BIH-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BIH-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BIH"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BLR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BLR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BLR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BLZ-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BLZ-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BLZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BMU-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BMU-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BMU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BOL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BOL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BOL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BRA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BRA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BRA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BRB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BRB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BRB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BRN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BRN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BRN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BTN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BTN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BTN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-BWA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-BWA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BWA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CAN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CAN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CAN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CHE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CHE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CHE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CHL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CHL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CHL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CHN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CHN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CHN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CIV-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CIV-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CIV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CMR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CMR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CMR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-COD-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-COD-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-COG-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-COG-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-COL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-COL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-COM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-COM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CPV-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CPV-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CPV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CRI-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CRI-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CRI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CYM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CYM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CYM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CYP-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CYP-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CYP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-CZE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-CZE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CZE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-DEU-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-DEU-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DEU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-DJI-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-DJI-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DJI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-DMA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-DMA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DMA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-DNK-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-DNK-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DNK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-DOM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-DOM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DOM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-DZA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-DZA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DZA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ECU-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ECU-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ECU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-EGY-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-EGY-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "EGY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ERI-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ERI-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ERI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-EST-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-EST-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "EST"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ETH-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ETH-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ETH"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-FIN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-FIN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "FIN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-FRA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-FRA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "FRA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GAB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GAB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GAB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GBR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GBR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GBR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GEO-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GEO-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GEO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GHA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GHA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GHA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GIB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GIB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GIB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GIN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GIN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GIN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GMB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GMB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GMB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GNB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GNB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GNB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GRC-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GRC-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GRC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GRD-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GRD-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GRD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GTM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GTM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GTM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-GUY-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-GUY-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GUY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-HKG-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-HKG-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HKG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-HND-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-HND-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HND"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-HRV-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-HRV-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HRV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-HTI-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-HTI-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HTI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-HUN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-HUN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HUN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-IDN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-IDN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IDN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-IND-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-IND-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IND"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-IRL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-IRL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IRL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-IRQ-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-IRQ-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IRQ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ISL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ISL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ISL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ISR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ISR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ISR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ITA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ITA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ITA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-JAM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-JAM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "JAM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-JOR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-JOR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "JOR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KAZ-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KAZ-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KAZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KEN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KEN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KGZ-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KGZ-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KGZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KHM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KHM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KHM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KNA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KNA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KNA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KOR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KOR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KOR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-KWT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-KWT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KWT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LAO-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LAO-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LAO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LBN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LBN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LBN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LBR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LBR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LBR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LBY-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LBY-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LBY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LCA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LCA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LCA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LIE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LIE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LIE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LKA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LKA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LKA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LTU-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LTU-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LTU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LUX-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LUX-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LUX"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-LVA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-LVA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LVA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MAC-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MAC-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MAC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MAR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MAR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MAR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MCO-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MCO-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MCO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MDA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MDA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MDA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MDG-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MDG-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MDG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MDV-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MDV-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MDV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MEX-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MEX-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MEX"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MKD-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MKD-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MKD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MLI-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MLI-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MLI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MLT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MLT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MLT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MMR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MMR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MMR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MNE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MNE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MNE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MNG-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MNG-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MNG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MOZ-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MOZ-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MOZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MRT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MRT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MRT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MUS-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MUS-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MUS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MWI-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MWI-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MWI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-MYS-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-MYS-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MYS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NAM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NAM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NAM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NER-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NER-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NER"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NGA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NGA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NGA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NIC-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NIC-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NIC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NLD-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NLD-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NLD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NOR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NOR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NOR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NPL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NPL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NPL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-NZL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-NZL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NZL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-OMN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-OMN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "OMN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-PAK-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-PAK-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PAK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-PAN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-PAN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PAN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-PER-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-PER-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PER"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-PHL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-PHL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PHL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-POL-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-POL-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "POL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-PRT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-PRT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PRT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-PRY-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-PRY-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PRY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-QAT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-QAT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "QAT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ROU-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ROU-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ROU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-RWA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-RWA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "RWA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SAU-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SAU-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SAU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SEN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SEN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SGP-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SGP-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SGP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SLE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SLE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SLE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SLV-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SLV-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SLV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SMR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SMR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SMR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SOM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SOM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SOM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SRB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SRB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SRB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SUR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SUR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SUR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SVK-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SVK-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SVK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SVN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SVN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SVN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SWE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SWE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SWE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-SYC-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-SYC-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SYC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TCA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TCA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TCA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TCD-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TCD-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TCD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TGO-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TGO-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TGO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-THA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-THA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "THA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TJK-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TJK-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TJK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TKM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TKM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TKM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TTO-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TTO-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TTO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TUN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TUN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TUN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TUR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TUR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TUR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TWN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TWN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TWN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-TZA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-TZA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TZA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-UGA-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-UGA-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "UGA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-UKR-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-UKR-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "UKR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-URY-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-URY-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "URY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-UZB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-UZB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "UZB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-VAT-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-VAT-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VAT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-VEN-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-VEN-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-VGB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-VGB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VGB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-VNM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-VNM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VNM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-XKS-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-XKS-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "XKS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-YEM-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-YEM-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "YEM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ZAF-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ZAF-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ZAF"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ZMB-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ZMB-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ZMB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-ZWE-discount",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2027-01-31",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-ZWE-discount"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ZWE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "demo-entry-USA-normal",
+      "attributes": {
+        "startDate": "2027-01-31",
+        "endDate": null,
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "demo-point-USA-normal"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "USA"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-USA-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "USA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ESP-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ESP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-JPN-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "JPN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ABW-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ABW"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-AGO-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AGO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ALB-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ALB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ARE-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ARE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ARG-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ARG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ARM-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ARM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ATG-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ATG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-AUS-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AUS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-AUT-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AUT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-AZE-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "AZE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BEL-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BEL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BEN-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BFA-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BFA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BGD-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BGD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BGR-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BGR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BHR-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BHR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BHS-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BHS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BIH-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BIH"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BLR-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BLR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BLZ-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BLZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BMU-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BMU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BOL-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BOL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BRA-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BRA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BRB-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BRB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BRN-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BRN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BTN-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BTN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-BWA-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "BWA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CAN-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CAN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CHE-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CHE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CHL-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CHL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CHN-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CHN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CIV-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CIV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CMR-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CMR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-COD-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-COG-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-COL-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-COM-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "COM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CPV-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CPV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CRI-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CRI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CYM-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CYM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CYP-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CYP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-CZE-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "CZE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-DEU-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DEU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-DJI-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DJI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-DMA-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DMA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-DNK-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DNK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-DOM-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DOM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-DZA-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "DZA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ECU-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ECU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-EGY-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "EGY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ERI-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ERI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-EST-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "EST"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ETH-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ETH"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-FIN-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "FIN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-FRA-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "FRA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GAB-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GAB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GBR-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GBR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GEO-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GEO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GHA-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GHA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GIB-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GIB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GIN-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GIN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GMB-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GMB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GNB-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GNB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GRC-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GRC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GRD-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GRD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GTM-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GTM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-GUY-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "GUY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-HKG-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HKG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-HND-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HND"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-HRV-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HRV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-HTI-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HTI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-HUN-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "HUN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-IDN-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IDN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-IND-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IND"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-IRL-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IRL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-IRQ-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "IRQ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ISL-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ISL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ISR-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ISR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ITA-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ITA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-JAM-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "JAM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-JOR-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "JOR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KAZ-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KAZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KEN-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KGZ-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KGZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KHM-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KHM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KNA-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KNA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KOR-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KOR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-KWT-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "KWT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LAO-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LAO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LBN-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LBN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LBR-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LBR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LBY-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LBY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LCA-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LCA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LIE-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LIE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LKA-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LKA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LTU-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LTU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LUX-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LUX"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-LVA-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "LVA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MAC-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MAC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MAR-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MAR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MCO-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MCO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MDA-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MDA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MDG-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MDG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MDV-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MDV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MEX-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MEX"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MKD-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MKD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MLI-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MLI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MLT-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MLT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MMR-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MMR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MNE-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MNE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MNG-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MNG"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MOZ-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MOZ"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MRT-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MRT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MUS-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MUS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MWI-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MWI"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-MYS-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "MYS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NAM-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NAM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NER-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NER"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NGA-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NGA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NIC-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NIC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NLD-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NLD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NOR-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NOR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NPL-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NPL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-NZL-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "NZL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-OMN-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "OMN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-PAK-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PAK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-PAN-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PAN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-PER-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PER"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-PHL-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PHL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-POL-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "POL"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-PRT-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PRT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-PRY-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "PRY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-QAT-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "QAT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ROU-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ROU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-RWA-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "RWA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SAU-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SAU"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SEN-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SGP-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SGP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SLE-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SLE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SLV-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SLV"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SMR-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SMR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SOM-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SOM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SRB-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SRB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SUR-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SUR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SVK-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SVK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SVN-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SVN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SWE-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SWE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-SYC-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "SYC"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TCA-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TCA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TCD-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TCD"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TGO-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TGO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-THA-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "THA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TJK-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TJK"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TKM-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TKM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TTO-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TTO"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TUN-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TUN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TUR-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TUR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TWN-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TWN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-TZA-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "TZA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-UGA-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "UGA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-UKR-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "UKR"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-URY-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "URY"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-UZB-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "UZB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-VAT-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VAT"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-VEN-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VEN"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-VGB-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VGB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-VNM-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "VNM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-XKS-discount",
+      "attributes": {
+        "customerPrice": "3.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "XKS"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-YEM-discount",
+      "attributes": {
+        "customerPrice": "4.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "YEM"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ZAF-discount",
+      "attributes": {
+        "customerPrice": "5.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ZAF"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ZMB-discount",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ZMB"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-ZWE-discount",
+      "attributes": {
+        "customerPrice": "7.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ZWE"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "demo-point-USA-normal",
+      "attributes": {
+        "customerPrice": "6.49"
+      },
+      "relationships": {
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "USA"
+          }
+        }
+      }
+    }
+  ]
+}

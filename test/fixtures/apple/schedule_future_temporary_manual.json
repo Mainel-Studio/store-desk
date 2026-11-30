@@ -1,0 +1,149 @@
+{
+  "data": [
+    {
+      "type": "inAppPurchasePrices",
+      "id": "m-usa",
+      "attributes": {
+        "startDate": null,
+        "endDate": null,
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "pp-usa-1.99"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "USA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "m-fra",
+      "attributes": {
+        "startDate": null,
+        "endDate": null,
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "pp-fra-1.99"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "FRA"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "m-esp-1",
+      "attributes": {
+        "startDate": null,
+        "endDate": "2026-12-01",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "pp-esp-1.99"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ESP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "m-esp-2",
+      "attributes": {
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-09",
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "pp-esp-0.99"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ESP"
+          }
+        }
+      }
+    },
+    {
+      "type": "inAppPurchasePrices",
+      "id": "m-esp-3",
+      "attributes": {
+        "startDate": "2026-12-09",
+        "endDate": null,
+        "manual": true
+      },
+      "relationships": {
+        "inAppPurchasePricePoint": {
+          "data": {
+            "type": "inAppPurchasePricePoints",
+            "id": "pp-esp-1.99"
+          }
+        },
+        "territory": {
+          "data": {
+            "type": "territories",
+            "id": "ESP"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "pp-usa-1.99",
+      "attributes": {
+        "customerPrice": "1.99"
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "pp-fra-1.99",
+      "attributes": {
+        "customerPrice": "1.99"
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "pp-esp-1.99",
+      "attributes": {
+        "customerPrice": "1.99"
+      }
+    },
+    {
+      "type": "inAppPurchasePricePoints",
+      "id": "pp-esp-0.99",
+      "attributes": {
+        "customerPrice": "0.99"
+      }
+    }
+  ]
+}

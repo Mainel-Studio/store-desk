@@ -1,0 +1,15 @@
+name: store_desk_tools
+description: Interfaz de terminal y servidor MCP local de Store Desk.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  args: ^2.5.0
+  store_desk_core:
+    path: ../store_desk_core
+
+dev_dependencies:
+  test: ^1.25.0

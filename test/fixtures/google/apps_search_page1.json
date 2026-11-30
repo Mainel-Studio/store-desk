@@ -1,0 +1,7 @@
+{
+  "apps": [
+    {"name": "apps/com.example.pixel", "packageName": "com.example.pixel", "displayName": "Pixel Garden"},
+    {"name": "apps/com.example.orbit", "packageName": "com.example.orbit", "displayName": "Orbit Notes"}
+  ],
+  "nextPageToken": "p2"
+}

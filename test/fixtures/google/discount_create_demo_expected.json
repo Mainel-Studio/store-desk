@@ -1,0 +1,37 @@
+{
+  "method": "POST",
+  "url": "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.demogame/oneTimeProducts/edition.demo/purchaseOptions/buy/offers:batchUpdate",
+  "body": {
+    "requests": [
+      {
+        "oneTimeProductOffer": {
+          "packageName": "com.example.demogame",
+          "productId": "edition.demo",
+          "purchaseOptionId": "buy",
+          "offerId": "sd-20261202-30",
+          "discountedOffer": {
+            "startTime": "2026-12-02T08:00:00Z",
+            "endTime": "2026-12-09T08:00:00Z"
+          },
+          "regionalPricingAndAvailabilityConfigs": [
+            {
+              "regionCode": "US",
+              "availability": "AVAILABLE",
+              "relativeDiscount": 0.3
+            },
+            {
+              "regionCode": "CA",
+              "availability": "AVAILABLE",
+              "relativeDiscount": 0.3
+            }
+          ]
+        },
+        "updateMask": "discountedOffer,regionalPricingAndAvailabilityConfigs",
+        "regionsVersion": {
+          "version": "2026/01"
+        },
+        "allowMissing": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "packageName": "com.ejemplo.juego", "productId": "premium",
+  "basePlans": [
+    {"basePlanId": "monthly",
+     "regionalConfigs": [
+       {"regionCode": "US", "price": {"currencyCode": "USD", "units": "4", "nanos": 990000000}},
+       {"regionCode": "KR", "price": {"currencyCode": "KRW", "units": "5500"}}
+     ]},
+    {"basePlanId": "week-pass",
+     "regionalConfigs": [{"regionCode": "US", "price": {"currencyCode": "USD", "units": "1"}}]}
+  ]
+}

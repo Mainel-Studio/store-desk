@@ -1,0 +1,12 @@
+{
+  "subscriptions": [
+    {"packageName": "com.ejemplo.juego", "productId": "premium",
+     "listings": [{"languageCode": "es-ES", "title": "Premium"}],
+     "basePlans": [
+       {"basePlanId": "monthly", "state": "ACTIVE",
+        "autoRenewingBasePlanType": {"billingPeriodDuration": "P1M"}},
+       {"basePlanId": "week-pass", "state": "DRAFT",
+        "prepaidBasePlanType": {"billingPeriodDuration": "P1W"}}
+     ]}
+  ]
+}

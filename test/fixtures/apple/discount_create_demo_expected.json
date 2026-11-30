@@ -1,0 +1,133 @@
+{
+  "method": "POST",
+  "url": "https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules",
+  "body": {
+    "data": {
+      "type": "inAppPurchasePriceSchedules",
+      "relationships": {
+        "inAppPurchase": {
+          "data": {
+            "type": "inAppPurchases",
+            "id": "9000012345"
+          }
+        },
+        "baseTerritory": {
+          "data": {
+            "type": "territories",
+            "id": "USA"
+          }
+        },
+        "manualPrices": {
+          "data": [
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price0}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price1}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price2}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price3}"
+            }
+          ]
+        }
+      }
+    },
+    "included": [
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price0}",
+        "attributes": {
+          "startDate": null,
+          "endDate": "2026-12-02"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-us-normal"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price1}",
+        "attributes": {
+          "startDate": "2026-12-02",
+          "endDate": "2026-12-09"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-us-discount"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price2}",
+        "attributes": {
+          "startDate": "2026-12-09",
+          "endDate": null
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-us-normal"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price3}",
+        "attributes": {
+          "startDate": "2026-12-02",
+          "endDate": "2026-12-09"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-ca-discount"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

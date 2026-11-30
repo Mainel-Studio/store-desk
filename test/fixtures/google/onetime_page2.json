@@ -1,0 +1,7 @@
+{
+  "oneTimeProducts": [
+    {"packageName": "com.ejemplo.juego", "productId": "no_ads",
+     "listings": [{"languageCode": "es-ES", "title": "Sin anuncios"}],
+     "purchaseOptions": [{"purchaseOptionId": "buy", "state": "ACTIVE"}]}
+  ]
+}

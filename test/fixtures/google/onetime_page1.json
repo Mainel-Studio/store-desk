@@ -1,0 +1,11 @@
+{
+  "oneTimeProducts": [
+    {"packageName": "com.ejemplo.juego", "productId": "coins_100",
+     "listings": [{"languageCode": "es-ES", "title": "100 monedas", "description": "Monedas"}],
+     "purchaseOptions": [
+       {"purchaseOptionId": "buy", "state": "ACTIVE", "buyOption": {"legacyCompatible": true}},
+       {"purchaseOptionId": "rent", "state": "INACTIVE", "rentOption": {"rentalPeriod": "P7D"}}
+     ]}
+  ],
+  "nextPageToken": "p2"
+}

@@ -1,0 +1,9 @@
+name: store_desk_core
+description: Shared local catalog and pricing operations for Store Desk.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  http: ^1.2.2
+  dart_jsonwebtoken: ^2.14.2

@@ -1,0 +1,21 @@
+{
+  "data": [
+    {"type": "inAppPurchasePricePoints", "id": "pp-usa-0.99",
+     "attributes": {"customerPrice": "0.99", "proceeds": "0.84"},
+     "relationships": {"territory": {"data": {"type": "territories", "id": "USA"}}}},
+    {"type": "inAppPurchasePricePoints", "id": "pp-esp-0.99",
+     "attributes": {"customerPrice": "0.99", "proceeds": "0.69"},
+     "relationships": {"territory": {"data": {"type": "territories", "id": "ESP"}}}},
+    {"type": "inAppPurchasePricePoints", "id": "pp-sin-territorio",
+     "attributes": {"customerPrice": "1.99"}}
+  ],
+  "included": [
+    {"type": "territories", "id": "USA", "attributes": {"currency": "USD"}},
+    {"type": "territories", "id": "ESP", "attributes": {"currency": "EUR"}}
+  ],
+  "links": {
+    "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/iap1/pricePoints?include=territory&limit=8000",
+    "next": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/iap1/pricePoints?cursor=Mg&include=territory&limit=8000"
+  },
+  "meta": {"paging": {"total": 5, "limit": 8000}}
+}

@@ -1,0 +1,390 @@
+import 'dart:convert';
+
+import 'pricing_engine.dart';
+
+enum Store { apple, google }
+
+enum ProductKind { iap, subscription }
+
+extension StoreLabel on Store {
+  String get label => this == Store.apple ? 'App Store' : 'Google Play';
+}
+
+class AppleCredentials {
+  final String issuerId;
+  final String keyId;
+  final String privateKeyPem;
+  const AppleCredentials(this.issuerId, this.keyId, this.privateKeyPem);
+}
+
+class GoogleCredentials {
+  final String clientEmail;
+  final String privateKeyPem;
+  final String tokenUri;
+  const GoogleCredentials(this.clientEmail, this.privateKeyPem, this.tokenUri);
+}
+
+/// App tal como la devuelve App Store Connect.
+class AppleApp {
+  final String id;
+  final String name;
+  final String bundleId;
+  const AppleApp(this.id, this.name, this.bundleId);
+}
+
+/// App tal como la devuelve el servicio de informes de Google Play.
+class GoogleApp {
+  final String packageName;
+
+  /// Título en Play Console; vacío si la tienda no lo da.
+  final String displayName;
+  const GoogleApp(this.packageName, this.displayName);
+}
+
+/// Producto de una tienda (IAP o suscripción).
+class StoreProduct {
+  final Store store;
+  final ProductKind kind;
+
+  /// Apple: id del recurso. Google: productId.
+  final String id;
+
+  /// Identificador de producto visible (SKU / productId).
+  final String productId;
+  final String name;
+  final String state;
+
+  /// Google: plan base (suscripciones) u opción de compra (productos únicos).
+  final String? googleSubId;
+
+  /// Google: 'onetime' (API nueva) o 'legacy' (inappproducts).
+  final String? googleSource;
+
+  /// Apple: periodo de la suscripción (ONE_MONTH, ONE_YEAR...).
+  final String? period;
+
+  const StoreProduct({
+    required this.store,
+    required this.kind,
+    required this.id,
+    required this.productId,
+    required this.name,
+    required this.state,
+    this.googleSubId,
+    this.googleSource,
+    this.period,
+  });
+
+  String get key =>
+      '${store.name}:${kind.name}:$id${googleSubId == null ? '' : ':$googleSubId'}';
+
+  String get subtitle {
+    final parts = <String>[productId];
+    if (googleSubId != null) parts.add(googleSubId!);
+    if (period != null) parts.add(period!);
+    return parts.join(' · ');
+  }
+}
+
+/// Precio actual en un territorio.
+class CurrentPrice {
+  final double amount;
+  final String currency;
+
+  /// Apple: id del punto de precio actual.
+  final String? applePointId;
+
+  /// Apple IAP: punto del precio manual vigente (`manualPrices`), si lo hay.
+  /// Es el que se conserva al reenviar el calendario. Sin él, Apple calcula
+  /// el precio desde el territorio base (`automaticPrices`).
+  final String? appleManualPointId;
+  const CurrentPrice(this.amount, this.currency,
+      {this.applePointId, this.appleManualPointId});
+
+  bool get appleManual => appleManualPointId != null;
+}
+
+/// Una entrada del calendario de precios de un IAP de Apple (manual o
+/// automática), con sus fechas `AAAA-MM-DD` (`endDate` exclusivo).
+class AppleScheduleEntry {
+  final String iso3;
+  final String pointId;
+  final String? startDate;
+
+  /// Inicio original para interpretar el historial, incluso si ya empezó.
+  final String? originalStartDate;
+  final String? endDate;
+  final bool manual;
+  final double price;
+  const AppleScheduleEntry({
+    required this.iso3,
+    required this.pointId,
+    this.startDate,
+    this.originalStartDate,
+    this.endDate,
+    required this.manual,
+    required this.price,
+  });
+
+  bool get dated => startDate != null || endDate != null;
+}
+
+/// Punto de precio de Apple disponible en un territorio.
+class ApplePricePoint {
+  final String id;
+  final double customerPrice;
+  const ApplePricePoint(this.id, this.customerPrice);
+}
+
+/// Todo lo necesario para calcular y aplicar precios de un producto.
+class ProductPricingData {
+  /// Clave: ISO2.
+  final Map<String, CurrentPrice> current;
+
+  /// Apple: ISO3 -> puntos disponibles.
+  final Map<String, List<ApplePricePoint>> applePoints;
+
+  /// Moneda de cada territorio (ISO2).
+  final Map<String, String> currencies;
+
+  /// Unidades locales por 1 USD según la propia tienda (ISO2).
+  final Map<String, double> storeFx;
+
+  /// Apple: territorio base del calendario de precios (ISO3).
+  final String? appleBaseTerritory;
+
+  /// Apple IAP: entradas del calendario no terminadas (manuales vigentes y
+  /// futuras, y automáticas). Vacío en el resto de productos.
+  final List<AppleScheduleEntry> appleSchedule;
+
+  /// Apple IAP: entradas manuales vencidas, solo para mostrar historial.
+  final List<AppleScheduleEntry> appleExpiredSchedule;
+
+  /// Google: objeto original del producto, necesario para el PATCH.
+  final Map<String, dynamic>? googleRaw;
+
+  /// Google: versión de regiones que devolvió `convertRegionPrices`, si la dio.
+  final String? googleRegionsVersion;
+
+  const ProductPricingData({
+    required this.current,
+    required this.currencies,
+    required this.storeFx,
+    this.applePoints = const {},
+    this.appleBaseTerritory,
+    this.appleSchedule = const [],
+    this.appleExpiredSchedule = const [],
+    this.googleRaw,
+    this.googleRegionsVersion,
+  });
+}
+
+/// Una petición de escritura a una tienda, construida pero no enviada.
+/// No lleva cabeceras: el token lo añade el cliente al enviarla, así que
+/// mostrarla o copiarla nunca expone un secreto.
+class WriteRequest {
+  final String method;
+  final String url;
+  final Map<String, dynamic> body;
+  const WriteRequest(this.method, this.url, this.body);
+
+  /// Método y URL en una línea, y debajo el cuerpo JSON con sangría.
+  String toText() =>
+      '$method $url\n${const JsonEncoder.withIndent('  ').convert(body)}';
+}
+
+/// Fila de la tabla de precios.
+class PriceRow {
+  final String iso2;
+  final String iso3;
+  final String country;
+  final String region;
+  final double plr;
+  final double factor;
+  final CurrentPrice? current;
+  final LocalPrice? proposed;
+  final String? proposedApplePointId;
+  final double? proposedUsd;
+
+  const PriceRow({
+    required this.iso2,
+    required this.iso3,
+    required this.country,
+    required this.region,
+    required this.plr,
+    required this.factor,
+    this.current,
+    this.proposed,
+    this.proposedApplePointId,
+    this.proposedUsd,
+  });
+
+  bool get changes =>
+      proposed != null &&
+      (current == null || (current!.amount - proposed!.amount).abs() > 0.0001);
+}
+
+/// Registro local de una app (une App Store y Google Play).
+class LinkedApp {
+  final String id;
+  final String name;
+  final String? appleAppId;
+  final String? bundleId;
+  final String? googlePackage;
+  final PricingSettings settings;
+
+  /// Precio base en USD por clave de producto.
+  final Map<String, double> basePrices;
+
+  const LinkedApp({
+    required this.id,
+    required this.name,
+    this.appleAppId,
+    this.bundleId,
+    this.googlePackage,
+    this.settings = const PricingSettings(),
+    this.basePrices = const {},
+  });
+
+  LinkedApp copyWith({
+    String? name,
+    String? appleAppId,
+    String? bundleId,
+    String? googlePackage,
+    PricingSettings? settings,
+    Map<String, double>? basePrices,
+    bool clearApple = false,
+    bool clearGoogle = false,
+  }) =>
+      LinkedApp(
+        id: id,
+        name: name ?? this.name,
+        appleAppId: clearApple ? null : (appleAppId ?? this.appleAppId),
+        bundleId: clearApple ? null : (bundleId ?? this.bundleId),
+        googlePackage:
+            clearGoogle ? null : (googlePackage ?? this.googlePackage),
+        settings: settings ?? this.settings,
+        basePrices: basePrices ?? this.basePrices,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'appleAppId': appleAppId,
+        'bundleId': bundleId,
+        'googlePackage': googlePackage,
+        'settings': settings.toJson(),
+        'basePrices': basePrices,
+      };
+
+  factory LinkedApp.fromJson(Map<String, dynamic> j) => LinkedApp(
+        id: j['id'] as String,
+        name: j['name'] as String? ?? 'Sin nombre',
+        appleAppId: j['appleAppId'] as String?,
+        bundleId: j['bundleId'] as String?,
+        googlePackage: j['googlePackage'] as String?,
+        settings: PricingSettings.fromJson(
+            (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {}),
+        basePrices: ((j['basePrices'] as Map?) ?? const {})
+            .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
+      );
+}
+
+/// Entrada del historial de cambios aplicados.
+class HistoryEntry {
+  final DateTime date;
+  final String appId;
+  final String productKey;
+  final String productName;
+  final Store store;
+  final int changed;
+  final int failed;
+  final List<Map<String, dynamic>> details;
+
+  const HistoryEntry({
+    required this.date,
+    required this.appId,
+    required this.productKey,
+    required this.productName,
+    required this.store,
+    required this.changed,
+    required this.failed,
+    required this.details,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'date': date.toIso8601String(),
+        'appId': appId,
+        'productKey': productKey,
+        'productName': productName,
+        'store': store.name,
+        'changed': changed,
+        'failed': failed,
+        'details': details,
+      };
+
+  factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
+        date: DateTime.tryParse(j['date'] as String? ?? '') ?? DateTime.now(),
+        appId: j['appId'] as String? ?? '',
+        productKey: j['productKey'] as String? ?? '',
+        productName: j['productName'] as String? ?? '',
+        store: (j['store'] == 'google') ? Store.google : Store.apple,
+        changed: (j['changed'] as num?)?.toInt() ?? 0,
+        failed: (j['failed'] as num?)?.toInt() ?? 0,
+        details: ((j['details'] as List?) ?? const [])
+            .map((e) => (e as Map).cast<String, dynamic>())
+            .toList(),
+      );
+}
+
+/// Descuento de App Store creado por Store Desk. Solo estos se retiran
+/// automáticamente: un precio con fecha de la consola tiene la misma forma que
+/// un cambio de precio programado y no se puede distinguir (CA-6, CA-7).
+class AppleDiscountRecord {
+  final String iapId;
+  final String startDate;
+  final String endDate;
+  final int percent;
+
+  /// ISO3 -> punto rebajado.
+  final Map<String, String> discountedPointByIso3;
+
+  /// ISO3 -> punto normal que había (null: el territorio era automático). Una
+  /// clave ausente significa «desconocido» y la retirada se niega.
+  final Map<String, String?> normalPointByIso3;
+  final DateTime createdAt;
+  const AppleDiscountRecord({
+    required this.iapId,
+    required this.startDate,
+    required this.endDate,
+    required this.percent,
+    required this.discountedPointByIso3,
+    required this.normalPointByIso3,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'iapId': iapId,
+        'startDate': startDate,
+        'endDate': endDate,
+        'percent': percent,
+        'discountedPointByIso3': discountedPointByIso3,
+        'normalPointByIso3': normalPointByIso3,
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+
+  factory AppleDiscountRecord.fromJson(Map<String, dynamic> j) =>
+      AppleDiscountRecord(
+        iapId: j['iapId'] as String? ?? '',
+        startDate: j['startDate'] as String? ?? '',
+        endDate: j['endDate'] as String? ?? '',
+        percent: (j['percent'] as num?)?.toInt() ?? 0,
+        discountedPointByIso3:
+            ((j['discountedPointByIso3'] as Map?) ?? const {})
+                .map((k, v) => MapEntry(k as String, v as String)),
+        normalPointByIso3: ((j['normalPointByIso3'] as Map?) ?? const {})
+            .map((k, v) => MapEntry(k as String, v as String?)),
+        createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      );
+}

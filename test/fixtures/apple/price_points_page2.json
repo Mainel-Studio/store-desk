@@ -1,0 +1,11 @@
+{
+  "data": [
+    {"type": "inAppPurchasePricePoints", "id": "pp-usa-4.99",
+     "attributes": {"customerPrice": "4.99"},
+     "relationships": {"territory": {"data": {"type": "territories", "id": "USA"}}}},
+    {"type": "inAppPurchasePricePoints", "id": "pp-usa-1.99",
+     "attributes": {"customerPrice": "1.99"},
+     "relationships": {"territory": {"data": {"type": "territories", "id": "USA"}}}}
+  ],
+  "links": {"self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/iap1/pricePoints?cursor=Mg&include=territory&limit=8000"}
+}

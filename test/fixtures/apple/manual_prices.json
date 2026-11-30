@@ -1,0 +1,32 @@
+{
+  "data": [
+    {"type": "inAppPurchasePrices", "id": "m-usa-vigente",
+     "attributes": {"startDate": "2020-01-01", "endDate": null},
+     "relationships": {
+       "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": "ip-usa-0.99"}},
+       "territory": {"data": {"type": "territories", "id": "USA"}}}},
+    {"type": "inAppPurchasePrices", "id": "m-usa-futuro",
+     "attributes": {"startDate": "2999-01-01", "endDate": null},
+     "relationships": {
+       "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": "ip-usa-1.99"}},
+       "territory": {"data": {"type": "territories", "id": "USA"}}}},
+    {"type": "inAppPurchasePrices", "id": "m-fra-antiguo",
+     "attributes": {"startDate": "2020-01-01", "endDate": null},
+     "relationships": {
+       "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": "ip-fra-0.99"}},
+       "territory": {"data": {"type": "territories", "id": "FRA"}}}},
+    {"type": "inAppPurchasePrices", "id": "m-esp-terminado",
+     "attributes": {"startDate": "2019-01-01", "endDate": "2021-01-01"},
+     "relationships": {
+       "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": "ip-esp-9.99"}},
+       "territory": {"data": {"type": "territories", "id": "ESP"}}}}
+  ],
+  "included": [
+    {"type": "inAppPurchasePricePoints", "id": "ip-usa-0.99", "attributes": {"customerPrice": "0.99"}},
+    {"type": "inAppPurchasePricePoints", "id": "ip-usa-1.99", "attributes": {"customerPrice": "1.99"}},
+    {"type": "inAppPurchasePricePoints", "id": "ip-fra-0.99", "attributes": {"customerPrice": "0.99"}},
+    {"type": "inAppPurchasePricePoints", "id": "ip-esp-9.99", "attributes": {"customerPrice": "9.99"}},
+    {"type": "territories", "id": "USA", "attributes": {"currency": "USD"}}
+  ],
+  "links": {"self": "https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules/iap1/manualPrices"}
+}

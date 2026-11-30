@@ -1,0 +1,1769 @@
+{
+  "oneTimeProductOffers": [
+    {
+      "packageName": "com.example.puzzlegame",
+      "productId": "demo_supporter_pack",
+      "purchaseOptionId": "legacy-base",
+      "offerId": "discount-50",
+      "state": "ACTIVE",
+      "discountedOffer": {
+        "startTime": "2026-11-15T10:00:00Z",
+        "endTime": "2027-02-01T00:00:00Z"
+      },
+      "regionalPricingAndAvailabilityConfigs": [
+        {
+          "regionCode": "US",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ES",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "JP",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MX",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "UY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "EC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "HN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "DO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "VE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "JM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BS",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "HT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "DM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "VG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BB",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "FR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "DE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "IT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "IE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "FI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "EE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "HR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "VA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GB",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "DK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "IS",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "HU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "RO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "RS",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ME",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "XK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "UA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "IL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "QA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "OM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "JO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LB",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "IQ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "YE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "EG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "DZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "UG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "RW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ET",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ZA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ZM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ZW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BJ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BF",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ML",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "DJ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ER",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "IN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "NP",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "UZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TJ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "GE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "ID",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "PH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "VN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "SG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "LA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "BN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "KR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "CN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "TW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "HK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "MO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        },
+        {
+          "regionCode": "AU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.5
+        }
+      ]
+    },
+    {
+      "packageName": "com.example.puzzlegame",
+      "productId": "demo_supporter_pack",
+      "purchaseOptionId": "legacy-base",
+      "offerId": "test",
+      "state": "DRAFT",
+      "discountedOffer": {
+        "startTime": "2026-11-29T15:00:00Z"
+      },
+      "regionalPricingAndAvailabilityConfigs": [
+        {
+          "regionCode": "US",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ES",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "JP",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MX",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "UY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "EC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "HN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "DO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "VE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "JM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BS",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "HT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "DM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "VG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BB",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "FR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "DE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "IT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "IE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "FI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "EE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "HR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "VA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GB",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "DK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "IS",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "HU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "RO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "RS",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ME",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "XK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "UA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "IL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "QA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "OM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "JO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LB",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "IQ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "YE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "EG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "DZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "UG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "RW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ET",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ZA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ZM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ZW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CI",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BJ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BF",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ML",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SL",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SC",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "DJ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ER",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "IN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BD",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "NP",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MV",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BT",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "UZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TJ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AZ",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "GE",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "ID",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "PH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "VN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MY",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "SG",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KH",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "LA",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MM",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "BN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "KR",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "CN",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "TW",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "HK",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "MO",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        },
+        {
+          "regionCode": "AU",
+          "availability": "AVAILABLE",
+          "relativeDiscount": 0.2
+        }
+      ]
+    }
+  ]
+}

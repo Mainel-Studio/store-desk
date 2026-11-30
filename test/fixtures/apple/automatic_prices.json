@@ -1,0 +1,19 @@
+{
+  "data": [
+    {"type": "inAppPurchasePrices", "id": "a-fra-reciente",
+     "attributes": {"startDate": "2022-01-01", "endDate": null},
+     "relationships": {
+       "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": "ip-fra-1.19"}},
+       "territory": {"data": {"type": "territories", "id": "FRA"}}}},
+    {"type": "inAppPurchasePrices", "id": "a-esp",
+     "attributes": {"startDate": "2021-06-01", "endDate": null},
+     "relationships": {
+       "inAppPurchasePricePoint": {"data": {"type": "inAppPurchasePricePoints", "id": "ip-esp-1.09"}},
+       "territory": {"data": {"type": "territories", "id": "ESP"}}}}
+  ],
+  "included": [
+    {"type": "inAppPurchasePricePoints", "id": "ip-fra-1.19", "attributes": {"customerPrice": "1.19"}},
+    {"type": "inAppPurchasePricePoints", "id": "ip-esp-1.09", "attributes": {"customerPrice": "1.09"}}
+  ],
+  "links": {"self": "https://api.appstoreconnect.apple.com/v1/inAppPurchasePriceSchedules/iap1/automaticPrices"}
+}

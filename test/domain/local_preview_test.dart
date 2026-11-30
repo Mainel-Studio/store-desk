@@ -1,0 +1,126 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/data/apple/asc_client.dart';
+import 'package:store_desk/src/data/google/play_client.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+import '../support/fake_store.dart';
+
+const _app = LinkedApp(
+  id: 'app-local',
+  name: 'Juego',
+  appleAppId: 'apple-app',
+  googlePackage: 'com.ejemplo.juego',
+  basePrices: {'google:iap:coins_100:buy': 4.99},
+);
+const _path = '/androidpublisher/v3/applications/com.ejemplo.juego';
+const _preview = PreviewInput(
+  appId: 'app-local',
+  productKey: 'google:iap:coins_100:buy',
+  territories: ['US'],
+);
+
+void main() {
+  test('el lector distingue ausencia, respaldo y catálogo primario dañado',
+      () async {
+    final directory = await Directory.systemTemp.createTemp('store-desk');
+    addTearDown(() => directory.delete(recursive: true));
+    final primary = File('${directory.path}/new/catalog.json');
+    final legacy = File('${directory.path}/legacy.json');
+    final reader = CatalogReader(primary, legacyFile: legacy);
+
+    expect((await reader.read()).apps, isEmpty);
+    expect(await primary.parent.exists(), isFalse);
+    await legacy.writeAsString(jsonEncode(const LocalData(apps: [_app])));
+    expect((await reader.read()).apps.single.id, _app.id);
+    await primary.parent.create();
+    await primary.writeAsString('{');
+    await expectLater(reader.read(), throwsFormatException);
+    await primary.writeAsString('{}');
+    await expectLater(reader.read(), throwsFormatException);
+    await primary.writeAsString(jsonEncode(const LocalData()));
+    expect((await reader.read()).apps, isEmpty);
+  });
+
+  test('preserva resultados parciales y simula sin escrituras remotas',
+      () async {
+    final keys = await TestKeys.generate();
+    final apple = FakeStore([
+      Route('GET', '/v1/apps/apple-app/inAppPurchasesV2',
+          '{"errors":[{"detail":"SECRET_CENTINELA"}]}',
+          status: 403),
+      Route('GET', '/v1/apps/apple-app/subscriptionGroups',
+          '{"errors":[{"detail":"SECRET_CENTINELA"}]}',
+          status: 403),
+    ]);
+    final google = FakeStore([
+      Route('POST', '/token', googleToken()),
+      Route('GET', '$_path/oneTimeProducts', '{"oneTimeProducts":[]}',
+          query: {'pageToken': 'p2'}),
+      Route('GET', '$_path/oneTimeProducts',
+          fixture('google/onetime_page1.json')),
+      Route('GET', '$_path/subscriptions', '{"subscriptions":[]}'),
+      Route('GET', '$_path/oneTimeProducts/coins_100',
+          fixture('google/onetime_raw.json')),
+      Route('POST', '$_path/pricing:convertRegionPrices',
+          '{"convertedRegionPrices":{"US":{"regionCode":"US","price":{"currencyCode":"USD","units":"100"}}},"regionVersion":{"version":"2025/03"}}'),
+    ]);
+    final queries = DeskQueries(
+      () async => const LocalData(apps: [_app]),
+      (stores) async => PricingReader(
+        asc: stores.contains(Store.apple)
+            ? AscClient(AppleCredentials('issuer', 'key', keys.ecPem),
+                httpClient: apple.client)
+            : null,
+        play: PlayClient(
+            GoogleCredentials('account@example.test', keys.rsaPem,
+                'https://oauth2.test/token'),
+            httpClient: google.client),
+      ),
+    );
+    final catalog = await queries.listProducts(_app.id);
+    expect(catalog.status, 'partial');
+    expect(catalog.issues, isNotEmpty);
+    expect(catalog.issues.every((issue) => issue.store == 'apple'), isTrue);
+    expect(jsonEncode(catalog), isNot(contains('SECRET_CENTINELA')));
+    expect(jsonEncode(catalog), contains(_preview.productKey));
+    final appleReads = apple.requests.length;
+
+    final preview = await queries.preview(_preview);
+    expect(preview.status, 'ok');
+    final data = preview.data as Map<String, Object?>;
+    expect(data['writeCount'], 1);
+    expect(data['rows'], hasLength(1));
+    expect(data['writes'], hasLength(1));
+    expect(apple.requests, hasLength(appleReads));
+    expect(
+      google.requests
+          .where((request) => request.method != 'GET')
+          .map((r) => r.url.path),
+      everyElement(isIn(['/token', '$_path/pricing:convertRegionPrices'])),
+    );
+  });
+
+  test('Apple IAP no sustituye por USA un territorio base inaccesible',
+      () async {
+    final keys = await TestKeys.generate();
+    final store = FakeStore([
+      Route('GET', '/v1/inAppPurchasePriceSchedules/item/baseTerritory', '{}',
+          status: 403),
+    ]);
+    final apple = AscClient(AppleCredentials('issuer', 'key', keys.ecPem),
+        httpClient: store.client);
+    addTearDown(apple.close);
+    const product = StoreProduct(
+      store: Store.apple,
+      kind: ProductKind.iap,
+      id: 'item',
+      productId: 'item',
+      name: 'Compra',
+      state: 'READY',
+    );
+    await expectLater(apple.baseTerritory(product), throwsException);
+  });
+}

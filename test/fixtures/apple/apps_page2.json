@@ -1,0 +1,6 @@
+{
+  "data": [
+    {"type": "apps", "id": "222", "attributes": {"name": "Pixel Garden", "bundleId": "com.example.pixel"}}
+  ],
+  "links": {"self": "https://api.appstoreconnect.apple.com/v1/apps?limit=200&cursor=Mg"}
+}

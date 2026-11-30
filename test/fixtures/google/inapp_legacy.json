@@ -1,0 +1,11 @@
+{
+  "kind": "androidpublisher#inappproductsListResponse",
+  "inappproduct": [
+    {"packageName": "com.ejemplo.juego", "sku": "coins_100", "status": "active",
+     "purchaseType": "managedUser", "defaultLanguage": "es-ES",
+     "listings": {"en-US": {"title": "100 coins"}, "es-ES": {"title": "100 monedas"}}},
+    {"packageName": "com.ejemplo.juego", "sku": "vip_legacy", "status": "active",
+     "purchaseType": "subscription", "listings": {"en-US": {"title": "VIP"}}}
+  ],
+  "tokenPagination": {}
+}

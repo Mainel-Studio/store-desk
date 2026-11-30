@@ -1,0 +1,713 @@
+import 'dart:convert';
+
+import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/models.dart';
+import '../api_exception.dart';
+
+/// Cliente mínimo de la Google Play Android Publisher API v3.
+/// Más adelante: ediciones (fichas, imágenes, pistas) con el mismo [_req].
+///
+/// Rutas de pago único según la doc oficial: `oneTimeProducts` en `list` y
+/// `get`, `onetimeproducts` en `patch`.
+class PlayClient {
+  PlayClient(this.creds, {http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
+
+  final GoogleCredentials creds;
+  final http.Client _http;
+  static const _base =
+      'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
+  static const _scope = 'https://www.googleapis.com/auth/androidpublisher';
+
+  /// Servicio de informes: el único que lista las apps de la cuenta.
+  static const _reportingBase =
+      'https://playdeveloperreporting.googleapis.com/v1beta1';
+  static const _reportingScope =
+      'https://www.googleapis.com/auth/playdeveloperreporting';
+
+  /// Un token por permiso: si el servicio de informes no está activado,
+  /// el token de publicación sigue funcionando igual.
+  final Map<String, ({String token, DateTime exp})> _tokens = {};
+
+  /// Lee el JSON de la cuenta de servicio.
+  static GoogleCredentials parseServiceAccount(String json) {
+    final j = jsonDecode(json) as Map<String, dynamic>;
+    final email = j['client_email'] as String?;
+    final key = j['private_key'] as String?;
+    if (email == null || key == null) {
+      throw const FormatException(
+          'El JSON no es de una cuenta de servicio (falta client_email o private_key).');
+    }
+    return GoogleCredentials(email, key,
+        j['token_uri'] as String? ?? 'https://oauth2.googleapis.com/token');
+  }
+
+  Future<String> _bearer([String scope = _scope]) async {
+    final now = DateTime.now();
+    final cached = _tokens[scope];
+    if (cached != null && now.isBefore(cached.exp)) return cached.token;
+    final iat = now.millisecondsSinceEpoch ~/ 1000;
+    final assertion = JWT(
+      {
+        'iss': creds.clientEmail,
+        'scope': scope,
+        'aud': creds.tokenUri,
+        'iat': iat,
+        'exp': iat + 3600
+      },
+    ).sign(RSAPrivateKey(creds.privateKeyPem),
+        algorithm: JWTAlgorithm.RS256, noIssueAt: true);
+    final r = await _http.post(Uri.parse(creds.tokenUri), body: {
+      'grant_type': 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      'assertion': assertion,
+    });
+    if (r.statusCode >= 400) {
+      throw ApiException.fromGoogle(r.statusCode, r.body);
+    }
+    final j = jsonDecode(r.body) as Map<String, dynamic>;
+    final token = j['access_token'] as String;
+    final secs = (j['expires_in'] as num?)?.toInt() ?? 3600;
+    _tokens[scope] =
+        (token: token, exp: now.add(Duration(seconds: secs - 120)));
+    return token;
+  }
+
+  Future<Map<String, dynamic>> _req(String method, String path,
+          {Map<String, dynamic>? body}) =>
+      _call(method, Uri.parse('$_base$path'), body);
+
+  /// Envía una petición de escritura construida con [pricesRequest]:
+  /// exactamente la que muestra Simular.
+  Future<Map<String, dynamic>> send(WriteRequest w,
+      {Future<void> Function()? beforeWrite}) async {
+    // El token solo viaja a la API de Google Play.
+    if (!w.url.startsWith('$_base/')) {
+      throw ArgumentError.value(w.url, 'url', 'no es de Google Play');
+    }
+    return _call(w.method, Uri.parse(w.url), w.body, beforeWrite: beforeWrite);
+  }
+
+  Future<Map<String, dynamic>> _call(
+      String method, Uri uri, Map<String, dynamic>? body,
+      {String scope = _scope, Future<void> Function()? beforeWrite}) async {
+    for (var attempt = 0;; attempt++) {
+      if (beforeWrite != null) await beforeWrite();
+      final req = http.Request(method, uri)
+        ..headers['Authorization'] = 'Bearer ${await _bearer(scope)}'
+        ..headers['Content-Type'] = 'application/json';
+      if (body != null) req.body = jsonEncode(body);
+      final r = await http.Response.fromStream(await _http.send(req));
+      if (r.statusCode == 429 && attempt < 3) {
+        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
+        continue;
+      }
+      if (r.statusCode >= 400) {
+        throw ApiException.fromGoogle(r.statusCode, r.body);
+      }
+      return r.body.isEmpty ? {} : jsonDecode(r.body) as Map<String, dynamic>;
+    }
+  }
+
+  // ------------------------------------------------------------- Utilidades
+
+  static double moneyToDouble(Map m) {
+    final units = int.tryParse('${m['units'] ?? 0}') ?? 0;
+    final nanos = (m['nanos'] as num?)?.toInt() ?? 0;
+    return units + nanos / 1e9;
+  }
+
+  static Map<String, dynamic> money(double v, String currency) {
+    final mills = (v * 1000).round();
+    return {
+      'currencyCode': currency,
+      'units': '${mills ~/ 1000}',
+      'nanos': (mills % 1000) * 1000000
+    };
+  }
+
+  static String _title(Map<String, dynamic> p) {
+    final l = p['listings'];
+    if (l is List && l.isNotEmpty) return '${(l.first as Map)['title'] ?? ''}';
+    if (l is Map && l.isNotEmpty) {
+      final def = p['defaultLanguage'];
+      final m = (def != null && l[def] is Map)
+          ? l[def] as Map
+          : l.values.first as Map;
+      return '${m['title'] ?? ''}';
+    }
+    return '';
+  }
+
+  // ---------------------------------------------------------------- Lectura
+
+  /// Comprueba que la clave sirve para obtener un token.
+  Future<void> authenticate() async => _bearer();
+
+  /// Apps a las que tiene acceso la cuenta de servicio, de todas las
+  /// páginas, ordenadas por nombre. Solo lee.
+  Future<List<GoogleApp>> listApps() async {
+    final apps = <GoogleApp>[];
+    final seen = <String>{};
+    String? page;
+    do {
+      final uri = Uri.parse('$_reportingBase/apps:search').replace(
+          queryParameters: {
+            'pageSize': '1000',
+            if (page != null) 'pageToken': page
+          });
+      final j = await _call('GET', uri, null, scope: _reportingScope);
+      for (final a in ((j['apps'] as List?) ?? const []).cast<Map>()) {
+        final pkg = a['packageName'] as String?;
+        if (pkg == null || pkg.isEmpty) continue;
+        apps.add(GoogleApp(pkg, a['displayName'] as String? ?? ''));
+      }
+      page = j['nextPageToken'] as String?;
+      if (page != null && !seen.add(page)) {
+        throw ApiException(0, 'Google Play repitió una página al listar apps.');
+      }
+    } while (page != null && page.isNotEmpty);
+    String sortKey(GoogleApp a) =>
+        (a.displayName.isEmpty ? a.packageName : a.displayName).toLowerCase();
+    apps.sort((a, b) => sortKey(a).compareTo(sortKey(b)));
+    return apps;
+  }
+
+  /// Comprueba que la cuenta tiene acceso a la app.
+  Future<void> ping(String pkg) async =>
+      _req('GET', '/$pkg/subscriptions?pageSize=1');
+
+  Future<List<StoreProduct>> listOneTime(String pkg) async {
+    try {
+      final out = <StoreProduct>[];
+      String? token;
+      do {
+        final j = await _req('GET',
+            '/$pkg/oneTimeProducts?pageSize=1000${token == null ? '' : '&pageToken=${Uri.encodeQueryComponent(token)}'}');
+        for (final p in ((j['oneTimeProducts'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>()) {
+          for (final o in ((p['purchaseOptions'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>()) {
+            out.add(StoreProduct(
+              store: Store.google,
+              kind: ProductKind.iap,
+              id: p['productId'] as String,
+              productId: p['productId'] as String,
+              name: _title(p),
+              state: '${o['state'] ?? ''}',
+              googleSubId: o['purchaseOptionId'] as String?,
+              googleSource: 'onetime',
+            ));
+          }
+        }
+        token = j['nextPageToken'] as String?;
+      } while (token != null && token.isNotEmpty);
+      return out;
+    } on ApiException catch (e) {
+      // Solo «no disponible para esta app»; 401, 429 y 5xx se muestran.
+      if (e.status != 403 && e.status != 404) rethrow;
+      try {
+        return await _listLegacy(pkg);
+      } on ApiException catch (legacy) {
+        // El error que importa es el del API nuevo; el antiguo suele decir
+        // solo «migra al API nuevo» y taparía la causa real.
+        throw ApiException(e.status,
+            '${e.message} · API antiguo inappproducts: ${legacy.message}');
+      }
+    }
+  }
+
+  Future<List<StoreProduct>> _listLegacy(String pkg) async {
+    final out = <StoreProduct>[];
+    String? token;
+    do {
+      final j = await _req('GET',
+          '/$pkg/inappproducts?maxResults=1000${token == null ? '' : '&token=${Uri.encodeQueryComponent(token)}'}');
+      for (final p in ((j['inappproduct'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>()) {
+        if (p['purchaseType'] == 'subscription') continue;
+        out.add(StoreProduct(
+          store: Store.google,
+          kind: ProductKind.iap,
+          id: p['sku'] as String,
+          productId: p['sku'] as String,
+          name: _title(p),
+          state: '${p['status'] ?? ''}',
+          googleSource: 'legacy',
+        ));
+      }
+      token = (j['tokenPagination'] as Map?)?['nextPageToken'] as String?;
+    } while (token != null && token.isNotEmpty);
+    return out;
+  }
+
+  Future<List<StoreProduct>> listSubscriptions(String pkg) async {
+    final out = <StoreProduct>[];
+    String? token;
+    do {
+      final j = await _req('GET',
+          '/$pkg/subscriptions?pageSize=1000${token == null ? '' : '&pageToken=${Uri.encodeQueryComponent(token)}'}');
+      for (final s in ((j['subscriptions'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>()) {
+        for (final b in ((s['basePlans'] as List?) ?? const [])
+            .cast<Map<String, dynamic>>()) {
+          final period = (b['autoRenewingBasePlanType']
+                  as Map?)?['billingPeriodDuration'] ??
+              (b['prepaidBasePlanType'] as Map?)?['billingPeriodDuration'];
+          out.add(StoreProduct(
+            store: Store.google,
+            kind: ProductKind.subscription,
+            id: s['productId'] as String,
+            productId: s['productId'] as String,
+            name: _title(s),
+            state: '${b['state'] ?? ''}',
+            googleSubId: b['basePlanId'] as String?,
+            period: period as String?,
+          ));
+        }
+      }
+      token = j['nextPageToken'] as String?;
+    } while (token != null && token.isNotEmpty);
+    return out;
+  }
+
+  Future<Map<String, dynamic>> getRaw(String pkg, StoreProduct p) async {
+    if (p.kind == ProductKind.subscription) {
+      return _req('GET', '/$pkg/subscriptions/${Uri.encodeComponent(p.id)}');
+    }
+    if (p.googleSource == 'legacy') {
+      return _req('GET', '/$pkg/inappproducts/${Uri.encodeComponent(p.id)}');
+    }
+    return _req('GET', '/$pkg/oneTimeProducts/${Uri.encodeComponent(p.id)}');
+  }
+
+  /// Precios actuales (ISO2 -> precio) leídos del objeto del producto.
+  static Map<String, CurrentPrice> currentFromRaw(
+      StoreProduct p, Map<String, dynamic> raw) {
+    final out = <String, CurrentPrice>{};
+    if (p.googleSource == 'legacy' && p.kind == ProductKind.iap) {
+      final prices = (raw['prices'] as Map?) ?? const {};
+      prices.forEach((region, v) {
+        final m = v as Map;
+        final micros = int.tryParse('${m['priceMicros']}') ?? 0;
+        out[region as String] = CurrentPrice(micros / 1e6, '${m['currency']}');
+      });
+      return out;
+    }
+    for (final c in _regionalConfigs(p, raw)) {
+      final price = c['price'] as Map?;
+      if (price == null) continue;
+      out[c['regionCode'] as String] =
+          CurrentPrice(moneyToDouble(price), '${price['currencyCode']}');
+    }
+    return out;
+  }
+
+  static List<Map<String, dynamic>> _regionalConfigs(
+      StoreProduct p, Map<String, dynamic> raw) {
+    if (p.kind == ProductKind.subscription) {
+      for (final b in ((raw['basePlans'] as List?) ?? const [])
+          .cast<Map<String, dynamic>>()) {
+        if (b['basePlanId'] == p.googleSubId) {
+          return ((b['regionalConfigs'] as List?) ?? const [])
+              .cast<Map<String, dynamic>>();
+        }
+      }
+      return const [];
+    }
+    for (final o in ((raw['purchaseOptions'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>()) {
+      if (o['purchaseOptionId'] == p.googleSubId) {
+        return ((o['regionalPricingAndAvailabilityConfigs'] as List?) ??
+                const [])
+            .cast<Map<String, dynamic>>();
+      }
+    }
+    return const [];
+  }
+
+  /// Conversión de Google desde un precio en USD: ISO2 -> (moneda, precio), y
+  /// la versión de regiones que Google usó (`regionVersion.version`).
+  Future<({Map<String, (String, double)> prices, String? regionsVersion})>
+      convertFromUsd(String pkg, double usd) async {
+    final j = await _req('POST', '/$pkg/pricing:convertRegionPrices',
+        body: {'price': money(usd, 'USD')});
+    final out = <String, (String, double)>{};
+    final conv = (j['convertedRegionPrices'] as Map?) ?? const {};
+    conv.forEach((region, v) {
+      final price = (v as Map)['price'] as Map?;
+      if (price != null) {
+        out[region as String] =
+            ('${price['currencyCode']}', moneyToDouble(price));
+      }
+    });
+    final rv = (j['regionVersion'] as Map?)?['version'] as String?;
+    return (prices: out, regionsVersion: rv == null || rv.isEmpty ? null : rv);
+  }
+
+  Future<ProductPricingData> loadPricing(String pkg, StoreProduct p) async {
+    final raw = await getRaw(pkg, p);
+    final current = currentFromRaw(p, raw);
+    final fx = <String, double>{};
+    final currencies = <String, String>{};
+    String? regionsVersion;
+    try {
+      final conv = await convertFromUsd(pkg, 100);
+      regionsVersion = conv.regionsVersion;
+      conv.prices.forEach((iso2, v) {
+        currencies[iso2] = v.$1;
+        fx[iso2] = v.$2 / 100;
+      });
+    } on ApiException {
+      // Sin conversión: se usarán los tipos de cambio locales.
+    }
+    current.forEach((iso2, cp) => currencies[iso2] = cp.currency);
+    return ProductPricingData(
+        current: current,
+        currencies: currencies,
+        storeFx: fx,
+        googleRaw: raw,
+        googleRegionsVersion: regionsVersion);
+  }
+
+  // -------------------------------------------------------------- Escritura
+
+  /// Construye el PATCH con los nuevos precios (ISO2 -> importe en la moneda
+  /// de la región). Solo modifica regiones que el producto ya tiene
+  /// configuradas; [applied] dice cuáles. Si ninguna lo está, no hay petición.
+  static ({WriteRequest? request, List<String> applied}) pricesRequest({
+    required String pkg,
+    required StoreProduct p,
+    required Map<String, dynamic> raw,
+    required Map<String, double> prices,
+    required String regionsVersion,
+  }) {
+    final body =
+        jsonDecode(jsonEncode(raw)) as Map<String, dynamic>; // copia profunda
+    final applied = <String>[];
+    final id = Uri.encodeComponent(p.id);
+
+    if (p.googleSource == 'legacy' && p.kind == ProductKind.iap) {
+      final map = ((body['prices'] as Map?) ?? {}).cast<String, dynamic>();
+      prices.forEach((region, v) {
+        final m = map[region];
+        if (m is Map) {
+          m['priceMicros'] = '${(v * 1e6).round()}';
+          applied.add(region);
+        }
+      });
+      body['prices'] = map;
+      if (applied.isEmpty) return (request: null, applied: applied);
+      return (
+        request: WriteRequest(
+            'PATCH',
+            '$_base/$pkg/inappproducts/$id?autoConvertMissingPrices=false',
+            body),
+        applied: applied
+      );
+    }
+
+    for (final c in _regionalConfigs(p, body)) {
+      final region = c['regionCode'] as String;
+      final v = prices[region];
+      final price = c['price'] as Map?;
+      if (v == null || price == null) continue;
+      c['price'] = money(v, '${price['currencyCode']}');
+      applied.add(region);
+    }
+    if (applied.isEmpty) return (request: null, applied: applied);
+    final rv = Uri.encodeQueryComponent(regionsVersion);
+    final url = p.kind == ProductKind.subscription
+        ? '$_base/$pkg/subscriptions/$id?updateMask=basePlans&regionsVersion.version=$rv'
+        : '$_base/$pkg/onetimeproducts/$id?updateMask=purchaseOptions&regionsVersion.version=$rv';
+    return (request: WriteRequest('PATCH', url, body), applied: applied);
+  }
+
+  // --------------------------------------------------------------- Ofertas
+
+  /// Ofertas con `discountedOffer` de una opción de compra. Los productos
+  /// legacy y las suscripciones no tienen este API: devuelve [] sin llamar.
+  Future<List<GoogleOffer>> listOffers(String pkg, StoreProduct p) async {
+    if (p.googleSource == 'legacy' || p.kind == ProductKind.subscription) {
+      return const [];
+    }
+    final path = '/$pkg/oneTimeProducts/${Uri.encodeComponent(p.id)}'
+        '/purchaseOptions/${Uri.encodeComponent(p.googleSubId ?? '-')}/offers';
+    final out = <GoogleOffer>[];
+    String? token;
+    final seenTokens = <String>{};
+    do {
+      final j = await _req('GET',
+          '$path?pageSize=1000${token == null ? '' : '&pageToken=${Uri.encodeQueryComponent(token)}'}');
+      for (final o in _list(j, 'oneTimeProductOffers')) {
+        final m = _map(o, 'oneTimeProductOffers[]');
+        final d = m['discountedOffer'];
+        final dm = d == null ? null : _map(d, 'discountedOffer');
+        final rel = <String, double>{};
+        final abs = <String>{};
+        for (final c in dm == null
+            ? const []
+            : _list(m, 'regionalPricingAndAvailabilityConfigs')) {
+          final cm = _map(c, 'regionalPricingAndAvailabilityConfigs[]');
+          final region = _str(cm, 'regionCode', required: true)!;
+          final r = cm['relativeDiscount'];
+          if (r != null && r is! num) _bad('relativeDiscount');
+          if (r is num) rel[region] = r.toDouble();
+          if (cm['absoluteDiscount'] != null) abs.add(region);
+        }
+        out.add(GoogleOffer(
+          productId: _str(m, 'productId') ?? p.id,
+          purchaseOptionId: _str(m, 'purchaseOptionId') ?? p.googleSubId ?? '',
+          offerId: _str(m, 'offerId', required: true)!,
+          state: _str(m, 'state') ?? '',
+          isDiscount: dm != null,
+          startTime: dm == null ? null : _str(dm, 'startTime'),
+          endTime: dm == null ? null : _str(dm, 'endTime'),
+          relativeByRegion: rel,
+          absoluteRegions: abs,
+        ));
+      }
+      token = _str(j, 'nextPageToken');
+      if (token != null && token.isNotEmpty && !seenTokens.add(token)) {
+        _bad('nextPageToken repetido');
+      }
+    } while (token != null && token.isNotEmpty);
+    return out;
+  }
+
+  // Lectura estricta de la respuesta: un campo con otro tipo es un error
+  // visible (ApiException), nunca un TypeError ni un descarte silencioso.
+  static Never _bad(String field) => throw ApiException(
+      0, 'Respuesta inesperada de Google Play al leer ofertas: $field');
+
+  static Map<String, dynamic> _map(Object? v, String field) =>
+      v is Map<String, dynamic> ? v : _bad(field);
+
+  static List<Object?> _list(Map<String, dynamic> m, String field) {
+    final v = m[field];
+    if (v == null) return const [];
+    return v is List ? v.cast<Object?>() : _bad(field);
+  }
+
+  static String? _str(Map<String, dynamic> m, String field,
+      {bool required = false}) {
+    final v = m[field];
+    if (v == null) return required ? _bad('falta $field') : null;
+    if (v is! String || (required && v.isEmpty)) _bad(field);
+    return v;
+  }
+
+  static final _offerIdRe = RegExp(r'^[a-z0-9][a-z0-9-]{0,62}$');
+  static final _storeDeskIdRe =
+      RegExp(r'^sd-(\d{8})-([1-9]|[1-9]\d)(-([2-9]|[1-9]\d))?$');
+  static final _timeRe = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$');
+
+  static void _checkOfferId(String offerId) {
+    if (!_offerIdRe.hasMatch(offerId)) {
+      throw ArgumentError.value(offerId, 'offerId',
+          'solo minúsculas, dígitos y guiones; empieza por letra o dígito; máx. 63');
+    }
+  }
+
+  /// Store Desk solo crea y activa ofertas con sus propios ids.
+  static void _checkOwnOfferId(String offerId) {
+    _checkOfferId(offerId);
+    final m = _storeDeskIdRe.firstMatch(offerId);
+    if (m == null || !_realDate(m.group(1)!)) {
+      throw ArgumentError.value(
+          offerId, 'offerId', 'no es un id de Store Desk (sd-aaaammdd-pct)');
+    }
+  }
+
+  static bool _realDate(String yyyymmdd) {
+    final y = int.parse(yyyymmdd.substring(0, 4));
+    final mo = int.parse(yyyymmdd.substring(4, 6));
+    final d = int.parse(yyyymmdd.substring(6, 8));
+    final t = DateTime.utc(y, mo, d);
+    return t.year == y && t.month == mo && t.day == d;
+  }
+
+  static bool _realInstant(String t) {
+    try {
+      final d = DateTime.parse(t);
+      return d.isUtc && d.toIso8601String().replaceFirst('.000Z', 'Z') == t;
+    } on FormatException {
+      return false;
+    }
+  }
+
+  static String _offersPath(String pkg, String productId, String optionId) =>
+      '$_base/$pkg/oneTimeProducts/${Uri.encodeComponent(productId)}'
+      '/purchaseOptions/${Uri.encodeComponent(optionId)}/offers';
+
+  /// Crea o actualiza una oferta (`batchUpdate` con `allowMissing`). Una oferta
+  /// nueva queda en DRAFT: hay que enviar después [activateRequest].
+  static WriteRequest offerUpsertRequest({
+    required String pkg,
+    required String productId,
+    required String purchaseOptionId,
+    required String offerId,
+    required String startTime,
+    required String endTime,
+    required List<GoogleOfferRegion> regions,
+    required String regionsVersion,
+    required Iterable<String> existingIds,
+  }) {
+    _checkOwnOfferId(offerId);
+    if (existingIds.contains(offerId)) {
+      throw ArgumentError.value(offerId, 'offerId',
+          'ya existe: Store Desk solo crea, no sobrescribe');
+    }
+    for (final (name, t) in [('startTime', startTime), ('endTime', endTime)]) {
+      if (!_timeRe.hasMatch(t) || !_realInstant(t)) {
+        throw ArgumentError.value(t, name, 'formato aaaa-mm-ddThh:mm:ssZ');
+      }
+    }
+    // Mismo formato y zona: la comparación de texto es la cronológica.
+    if (endTime.compareTo(startTime) <= 0) {
+      throw ArgumentError.value(
+          endTime, 'endTime', 'debe ser posterior al inicio');
+    }
+    if (regions.isEmpty) {
+      throw ArgumentError.value(regions, 'regions', 'no puede estar vacío');
+    }
+    final seen = <String>{};
+    final configs = <Map<String, dynamic>>[];
+    for (final r in regions) {
+      if (!seen.add(r.regionCode)) {
+        throw ArgumentError.value(r.regionCode, 'regions', 'región duplicada');
+      }
+      final rel = r.relativeDiscount;
+      final abs = r.absoluteDiscount;
+      if ((rel == null) == (abs == null)) {
+        throw ArgumentError.value(r.regionCode, 'regions',
+            'exactamente un descuento: relativo o absoluto');
+      }
+      final cfg = <String, dynamic>{
+        'regionCode': r.regionCode,
+        'availability': 'AVAILABLE',
+      };
+      if (rel != null) {
+        if (!(rel > 0 && rel < 1)) {
+          throw ArgumentError.value(
+              rel, 'relativeDiscount', 'debe estar en (0, 1)');
+        }
+        cfg['relativeDiscount'] = rel;
+      } else {
+        final cur = r.currency;
+        if (!abs!.isFinite ||
+            abs <= 0 ||
+            abs >= 1e9 ||
+            (abs * 1000).round() == 0 ||
+            cur == null ||
+            cur.isEmpty) {
+          throw ArgumentError.value(
+              abs, 'absoluteDiscount', 'debe ser mayor que 0 y llevar moneda');
+        }
+        cfg['absoluteDiscount'] = money(abs, cur);
+      }
+      configs.add(cfg);
+    }
+    return WriteRequest('POST',
+        '${_offersPath(pkg, productId, purchaseOptionId)}:batchUpdate', {
+      'requests': [
+        {
+          'oneTimeProductOffer': {
+            'packageName': pkg,
+            'productId': productId,
+            'purchaseOptionId': purchaseOptionId,
+            'offerId': offerId,
+            'discountedOffer': {'startTime': startTime, 'endTime': endTime},
+            'regionalPricingAndAvailabilityConfigs': configs,
+          },
+          'updateMask': 'discountedOffer,regionalPricingAndAvailabilityConfigs',
+          'regionsVersion': {'version': regionsVersion},
+          'allowMissing': true,
+        }
+      ]
+    });
+  }
+
+  static WriteRequest _offerAction(String action, String pkg, String productId,
+      String purchaseOptionId, String offerId) {
+    // Retirar acepta cualquier id válido (adopta ofertas de la consola).
+    action == 'activate' ? _checkOwnOfferId(offerId) : _checkOfferId(offerId);
+    return WriteRequest(
+        'POST',
+        '${_offersPath(pkg, productId, purchaseOptionId)}/${Uri.encodeComponent(offerId)}:$action',
+        const {});
+  }
+
+  static WriteRequest activateRequest({
+    required String pkg,
+    required String productId,
+    required String purchaseOptionId,
+    required String offerId,
+  }) =>
+      _offerAction('activate', pkg, productId, purchaseOptionId, offerId);
+
+  static WriteRequest deactivateRequest({
+    required String pkg,
+    required String productId,
+    required String purchaseOptionId,
+    required String offerId,
+  }) =>
+      _offerAction('deactivate', pkg, productId, purchaseOptionId, offerId);
+
+  /// `sd-aaaammdd-pct`; si ya existe, `-2`, `-3`... hasta `-99`. Nunca
+  /// reutiliza un id de [existingIds].
+  static String discountOfferId(DateTime startDayUtcDate, int percent,
+      {required Iterable<String> existingIds}) {
+    if (percent < 1 || percent > 99) {
+      throw ArgumentError.value(percent, 'percent', 'debe estar entre 1 y 99');
+    }
+    String two(int n) => n.toString().padLeft(2, '0');
+    final d = startDayUtcDate;
+    final base =
+        'sd-${d.year.toString().padLeft(4, '0')}${two(d.month)}${two(d.day)}-$percent';
+    final taken = existingIds.toSet();
+    if (!taken.contains(base)) return base;
+    for (var n = 2; n <= 99; n++) {
+      if (!taken.contains('$base-$n')) return '$base-$n';
+    }
+    throw ArgumentError.value(base, 'existingIds', 'sin sufijos libres');
+  }
+
+  void close() => _http.close();
+}
+
+/// Oferta de un producto de pago único con `discountedOffer`.
+class GoogleOffer {
+  const GoogleOffer({
+    required this.productId,
+    required this.purchaseOptionId,
+    required this.offerId,
+    required this.state,
+    this.isDiscount = true,
+    this.startTime,
+    this.endTime,
+    this.relativeByRegion = const {},
+    this.absoluteRegions = const {},
+  });
+  final String productId;
+  final String purchaseOptionId;
+  final String offerId;
+  final String state;
+  final bool isDiscount;
+  final String? startTime;
+  final String? endTime;
+  final Map<String, double> relativeByRegion;
+  final Set<String> absoluteRegions;
+}
+
+/// Una región de una oferta a crear: exactamente un descuento relativo, o
+/// uno absoluto con su moneda.
+class GoogleOfferRegion {
+  const GoogleOfferRegion(this.regionCode,
+      {this.relativeDiscount, this.absoluteDiscount, this.currency});
+  final String regionCode;
+  final double? relativeDiscount;
+  final double? absoluteDiscount;
+  final String? currency;
+}

@@ -1,0 +1,539 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
+import 'package:http/http.dart' as http;
+
+import '../../core/countries.dart';
+import '../../core/discount_engine.dart';
+import '../../core/models.dart';
+import '../api_exception.dart';
+
+/// Cliente mínimo de la App Store Connect API (JSON:API).
+/// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
+/// usando el mismo [_get] / [send].
+class AscClient {
+  AscClient(this.creds, {http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
+
+  final AppleCredentials creds;
+  final http.Client _http;
+  static const _host = 'https://api.appstoreconnect.apple.com';
+
+  String? _token;
+  DateTime _tokenExp = DateTime.fromMillisecondsSinceEpoch(0);
+
+  String _bearer() {
+    final now = DateTime.now();
+    if (_token != null && now.isBefore(_tokenExp)) return _token!;
+    final iat = now.millisecondsSinceEpoch ~/ 1000;
+    final jwt = JWT(
+      {
+        'iss': creds.issuerId,
+        'iat': iat,
+        'exp': iat + 1140,
+        'aud': 'appstoreconnect-v1'
+      },
+      header: {'kid': creds.keyId, 'typ': 'JWT'},
+    );
+    _token = jwt.sign(ECPrivateKey(creds.privateKeyPem),
+        algorithm: JWTAlgorithm.ES256, noIssueAt: true);
+    _tokenExp = now.add(const Duration(minutes: 15));
+    return _token!;
+  }
+
+  Map<String, String> get _headers => {
+        'Authorization': 'Bearer ${_bearer()}',
+        'Content-Type': 'application/json',
+      };
+
+  Future<Map<String, dynamic>> _get(String pathOrUrl) async {
+    final uri = Uri.parse(
+        pathOrUrl.startsWith('http') ? pathOrUrl : '$_host$pathOrUrl');
+    for (var attempt = 0;; attempt++) {
+      final r = await _http.get(uri, headers: _headers);
+      if (r.statusCode == 429 && attempt < 3) {
+        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
+        continue;
+      }
+      if (r.statusCode >= 400) {
+        throw ApiException.fromApple(r.statusCode, r.body);
+      }
+      return jsonDecode(r.body) as Map<String, dynamic>;
+    }
+  }
+
+  /// Envía una petición de escritura construida con [iapPricesRequest] o
+  /// [subscriptionPriceRequest]: exactamente la que muestra Simular.
+  Future<Map<String, dynamic>> send(WriteRequest w,
+      {Future<void> Function()? beforeWrite}) async {
+    // El token solo viaja a App Store Connect.
+    if (!w.url.startsWith('$_host/')) {
+      throw ArgumentError.value(w.url, 'url', 'no es de App Store Connect');
+    }
+    final uri = Uri.parse(w.url);
+    for (var attempt = 0;; attempt++) {
+      if (beforeWrite != null) await beforeWrite();
+      final req = http.Request(w.method, uri)
+        ..headers.addAll(_headers)
+        ..body = jsonEncode(w.body);
+      final r = await http.Response.fromStream(await _http.send(req));
+      if (r.statusCode == 429 && attempt < 3) {
+        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
+        continue;
+      }
+      if (r.statusCode >= 400) {
+        throw ApiException.fromApple(r.statusCode, r.body);
+      }
+      return r.body.isEmpty ? {} : jsonDecode(r.body) as Map<String, dynamic>;
+    }
+  }
+
+  /// Recorre todas las páginas y devuelve `data` y `included` juntos.
+  Future<
+      ({
+        List<Map<String, dynamic>> data,
+        List<Map<String, dynamic>> included
+      })> _getAll(String path) async {
+    final data = <Map<String, dynamic>>[];
+    final included = <Map<String, dynamic>>[];
+    String? next = path;
+    while (next != null) {
+      final j = await _get(next);
+      data.addAll(
+          ((j['data'] as List?) ?? const []).cast<Map<String, dynamic>>());
+      included.addAll(
+          ((j['included'] as List?) ?? const []).cast<Map<String, dynamic>>());
+      next = (j['links'] as Map?)?['next'] as String?;
+    }
+    return (data: data, included: included);
+  }
+
+  /// Igual que [_getAll], pero devuelve null si el recurso no existe (404).
+  Future<
+      ({
+        List<Map<String, dynamic>> data,
+        List<Map<String, dynamic>> included
+      })?> _getAllOrNull(String path) async {
+    try {
+      return await _getAll(path);
+    } on ApiException catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  static String? _relId(Map<String, dynamic> item, String rel) =>
+      ((item['relationships'] as Map?)?[rel] as Map?)?['data']?['id']
+          as String?;
+
+  static Map<String, dynamic> _attrs(Map<String, dynamic> item) =>
+      (item['attributes'] as Map?)?.cast<String, dynamic>() ?? const {};
+
+  // ---------------------------------------------------------------- Lectura
+
+  Future<void> ping() async => _get('/v1/apps?limit=1');
+
+  Future<List<AppleApp>> listApps() async {
+    final r = await _getAll('/v1/apps?limit=200');
+    final apps = r.data.map((a) {
+      final at = _attrs(a);
+      return AppleApp(a['id'] as String, at['name'] as String? ?? '',
+          at['bundleId'] as String? ?? '');
+    }).toList();
+    apps.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return apps;
+  }
+
+  /// ISO3 -> moneda de la tienda.
+  Future<Map<String, String>> territories() async {
+    final r = await _getAll('/v1/territories?limit=200');
+    return {
+      for (final t in r.data)
+        t['id'] as String: _attrs(t)['currency'] as String? ?? 'USD'
+    };
+  }
+
+  Future<List<StoreProduct>> listIaps(String appId) async {
+    final r = await _getAll('/v1/apps/$appId/inAppPurchasesV2?limit=200');
+    return r.data.map((p) {
+      final at = _attrs(p);
+      return StoreProduct(
+        store: Store.apple,
+        kind: ProductKind.iap,
+        id: p['id'] as String,
+        productId: at['productId'] as String? ?? '',
+        name: at['name'] as String? ?? '',
+        state: at['state'] as String? ?? '',
+      );
+    }).toList();
+  }
+
+  Future<List<StoreProduct>> listSubscriptions(String appId) async {
+    final r = await _getAll(
+        '/v1/apps/$appId/subscriptionGroups?include=subscriptions&limit=200&limit%5Bsubscriptions%5D=50');
+    return r.included.where((i) => i['type'] == 'subscriptions').map((s) {
+      final at = _attrs(s);
+      return StoreProduct(
+        store: Store.apple,
+        kind: ProductKind.subscription,
+        id: s['id'] as String,
+        productId: at['productId'] as String? ?? '',
+        name: at['name'] as String? ?? '',
+        state: at['state'] as String? ?? '',
+        period: at['subscriptionPeriod'] as String?,
+      );
+    }).toList();
+  }
+
+  /// Puntos de precio disponibles por territorio (ISO3).
+  Future<Map<String, List<ApplePricePoint>>> pricePoints(StoreProduct p) async {
+    final path = p.kind == ProductKind.iap
+        ? '/v2/inAppPurchases/${p.id}/pricePoints?include=territory&limit=8000'
+        : '/v1/subscriptions/${p.id}/pricePoints?include=territory&limit=8000';
+    final r = await _getAll(path);
+    final out = <String, List<ApplePricePoint>>{};
+    for (final pt in r.data) {
+      final terr = _relId(pt, 'territory');
+      final price = double.tryParse('${_attrs(pt)['customerPrice']}');
+      if (terr == null || price == null) continue;
+      (out[terr] ??= []).add(ApplePricePoint(pt['id'] as String, price));
+    }
+    for (final l in out.values) {
+      l.sort((a, b) => a.customerPrice.compareTo(b.customerPrice));
+    }
+    return out;
+  }
+
+  /// Equivalencias de Apple para un punto (mismo nivel en todos los territorios).
+  /// Devuelve ISO3 -> precio de cliente.
+  Future<Map<String, double>> equalizations(
+      StoreProduct p, String pointId) async {
+    final path = p.kind == ProductKind.iap
+        ? '/v1/inAppPurchasePricePoints/$pointId/equalizations?include=territory&limit=200'
+        : '/v1/subscriptionPricePoints/$pointId/equalizations?include=territory&limit=200';
+    final r = await _getAll(path);
+    final out = <String, double>{};
+    for (final pt in r.data) {
+      final terr = _relId(pt, 'territory');
+      final price = double.tryParse('${_attrs(pt)['customerPrice']}');
+      if (terr != null && price != null) out[terr] = price;
+    }
+    return out;
+  }
+
+  /// Precio vigente por territorio (ISO3 -> precio y punto).
+  Future<Map<String, CurrentPrice>> currentPrices(
+          StoreProduct p, Map<String, String> currencyByIso3) async =>
+      (await readPrices(p, currencyByIso3)).current;
+
+  /// Precios vigentes y, en los IAP, el calendario no terminado (manual y
+  /// automático), con las mismas dos lecturas: no añade peticiones.
+  /// [nowUtc] solo se inyecta en tests.
+  Future<
+          ({
+            Map<String, CurrentPrice> current,
+            List<AppleScheduleEntry> schedule,
+            List<AppleScheduleEntry> expired
+          })>
+      readPrices(StoreProduct p, Map<String, String> currencyByIso3,
+          {DateTime? nowUtc}) async {
+    // El día de Apple cambia a las 00:00 del Pacífico, no en UTC.
+    final day =
+        DiscountEngine.todayInDiscountZone((nowUtc ?? DateTime.now()).toUtc());
+    final todayIso = '${day.year.toString().padLeft(4, '0')}-'
+        '${day.month.toString().padLeft(2, '0')}-'
+        '${day.day.toString().padLeft(2, '0')}';
+    final paths = p.kind == ProductKind.iap
+        ? [
+            '/v1/inAppPurchasePriceSchedules/${p.id}/manualPrices?include=inAppPurchasePricePoint,territory&limit=200',
+            '/v1/inAppPurchasePriceSchedules/${p.id}/automaticPrices?include=inAppPurchasePricePoint,territory&limit=200',
+          ]
+        : [
+            '/v1/subscriptions/${p.id}/prices?include=subscriptionPricePoint,territory&limit=200'
+          ];
+    final pointRel = p.kind == ProductKind.iap
+        ? 'inAppPurchasePricePoint'
+        : 'subscriptionPricePoint';
+    final best =
+        <String, (String, CurrentPrice)>{}; // iso3 -> (startDate, precio)
+    // Precio manual permanente vigente por territorio (iso3 -> (startDate,
+    // punto)). Cuenta aunque un automático gane por fecha: al escribir se
+    // reenvía este punto, así el manual nunca se pierde ni se cambia por el
+    // automático. Un temporal (con endDate) nunca cuenta: reenviarlo sin
+    // fechas lo volvería permanente.
+    final manualPoint = <String, (String, String)>{};
+    final schedule = <AppleScheduleEntry>[];
+    final expired = <AppleScheduleEntry>[];
+    final permanent = <String, (String, AppleScheduleEntry)>{};
+    for (final (i, path) in paths.indexed) {
+      // IAP: la primera ruta es manualPrices. Suscripciones: no aplica.
+      final manual = p.kind == ProductKind.iap && i == 0;
+      final r = await _getAllOrNull(path);
+      if (r == null) continue; // sin calendario todavía
+      final pointPrice = <String, double>{
+        for (final i in r.included)
+          if (i['type'] == '${pointRel}s')
+            i['id'] as String:
+                double.tryParse('${_attrs(i)['customerPrice']}') ?? 0,
+      };
+      for (final pr in r.data) {
+        final at = _attrs(pr);
+        final rawStart = at['startDate'] as String?;
+        final start = rawStart ?? '0000-00-00';
+        final end = at['endDate'] as String?;
+        final ended = end != null && end.compareTo(todayIso) <= 0;
+        final terr = _relId(pr, 'territory');
+        final pointId = _relId(pr, pointRel);
+        if (terr == null || pointId == null) continue;
+        final future = start.compareTo(todayIso) > 0;
+        if (p.kind == ProductKind.iap) {
+          final entry = AppleScheduleEntry(
+            iso3: terr,
+            pointId: pointId,
+            // Lo que ya empezó se reenvía sin startDate (como lo informa
+            // Apple); solo los inicios futuros conservan su fecha.
+            startDate: future || ended ? rawStart : null,
+            originalStartDate: rawStart,
+            endDate: end,
+            manual: manual,
+            price: pointPrice[pointId] ?? 0,
+          );
+          if (ended) {
+            if (manual) expired.add(entry);
+            continue;
+          }
+          if (manual && end == null && !future) {
+            // Un solo permanente vigente por territorio: el de inicio más
+            // reciente, igual que `manualPoint`.
+            final prev = permanent[terr];
+            if (prev == null || prev.$1.compareTo(start) <= 0) {
+              permanent[terr] = (start, entry);
+            }
+          } else {
+            schedule.add(entry);
+          }
+        }
+        if (future || ended) continue;
+        if (manual && end == null) {
+          final m = manualPoint[terr];
+          if (m == null || m.$1.compareTo(start) <= 0) {
+            manualPoint[terr] = (start, pointId);
+          }
+        }
+        final prev = best[terr];
+        if (prev != null && prev.$1.compareTo(start) > 0) continue;
+        best[terr] = (
+          start,
+          CurrentPrice(pointPrice[pointId] ?? 0, currencyByIso3[terr] ?? 'USD',
+              applePointId: pointId)
+        );
+      }
+    }
+    schedule.addAll(permanent.values.map((v) => v.$2));
+    return (
+      current: best.map((k, v) => MapEntry(
+          k,
+          CurrentPrice(v.$2.amount, v.$2.currency,
+              applePointId: v.$2.applePointId,
+              appleManualPointId: manualPoint[k]?.$2))),
+      schedule: schedule,
+      expired: expired,
+    );
+  }
+
+  Future<String?> _readBaseTerritory(StoreProduct p) async {
+    final response =
+        await _get('/v1/inAppPurchasePriceSchedules/${p.id}/baseTerritory');
+    return (response['data'] as Map?)?['id'] as String?;
+  }
+
+  Future<String> baseTerritory(StoreProduct p) async {
+    if (p.kind != ProductKind.iap) return 'USA';
+    final base = await _readBaseTerritory(p);
+    if (base == null || base.isEmpty) {
+      throw ApiException(
+          0, 'Apple no devolvió el territorio base del producto.');
+    }
+    return base;
+  }
+
+  /// Comprueba la lectura que sirvió para confirmar un reemplazo completo.
+  Future<void> ensureIapScheduleUnchanged(
+      StoreProduct product, ProductPricingData reviewed) async {
+    try {
+      final current = await readPrices(product, const {});
+      final base = await _readBaseTerritory(product);
+      List<String> signature(List<AppleScheduleEntry> entries) => [
+            for (final e in entries)
+              jsonEncode([
+                e.iso3,
+                e.pointId,
+                e.startDate,
+                e.originalStartDate,
+                e.endDate,
+                e.manual,
+                e.price
+              ])
+          ]..sort();
+      final before = signature(reviewed.appleSchedule);
+      final after = signature(current.schedule);
+      if (base == reviewed.appleBaseTerritory &&
+          base != null &&
+          base.isNotEmpty &&
+          before.length == after.length &&
+          Iterable<int>.generate(before.length)
+              .every((i) => before[i] == after[i])) {
+        return;
+      }
+    } catch (e) {
+      throw ApiException(0,
+          'No se pudo comprobar el calendario de Apple. No se envió el cambio. $e');
+    }
+    throw ApiException(0,
+        'El calendario de Apple cambió. Recarga el producto y revisa los precios.');
+  }
+
+  // -------------------------------------------------------------- Escritura
+
+  /// IAP: sustituye el calendario completo. [pointsByIso3] debe incluir TODOS
+  /// los territorios (los que no cambian llevan su punto actual), y el
+  /// territorio base es obligatorio. Solo construye la petición; no la envía.
+  /// Las entradas van sin fechas: para conservar precios con fecha usa
+  /// [scheduleRequest].
+  static WriteRequest iapPricesRequest(
+          String iapId, String baseIso3, Map<String, String> pointsByIso3) =>
+      scheduleRequest(iapId, baseIso3, [
+        for (final e in pointsByIso3.entries)
+          AppleScheduleEntry(
+              iso3: e.key, pointId: e.value, manual: true, price: 0),
+      ]);
+
+  /// IAP: sustituye el calendario completo con las entradas dadas, cada una
+  /// con sus fechas (`startDate` y `endDate` pueden ser null). El territorio
+  /// base debe tener al menos una entrada. Solo construye la petición.
+  static WriteRequest scheduleRequest(
+      String iapId, String baseIso3, List<AppleScheduleEntry> entries) {
+    if (!entries.any((e) => e.iso3 == baseIso3)) {
+      throw ApiException(0, 'Falta el precio del territorio base ($baseIso3).');
+    }
+    final refs = <Map<String, dynamic>>[];
+    final included = <Map<String, dynamic>>[];
+    for (final (i, e) in entries.indexed) {
+      final localId = '\${price$i}';
+      refs.add({'type': 'inAppPurchasePrices', 'id': localId});
+      included.add({
+        'type': 'inAppPurchasePrices',
+        'id': localId,
+        'attributes': {'startDate': e.startDate, 'endDate': e.endDate},
+        'relationships': {
+          'inAppPurchaseV2': {
+            'data': {'type': 'inAppPurchases', 'id': iapId}
+          },
+          'inAppPurchasePricePoint': {
+            'data': {'type': 'inAppPurchasePricePoints', 'id': e.pointId}
+          },
+        },
+      });
+    }
+    return WriteRequest('POST', '$_host/v1/inAppPurchasePriceSchedules', {
+      'data': {
+        'type': 'inAppPurchasePriceSchedules',
+        'relationships': {
+          'inAppPurchase': {
+            'data': {'type': 'inAppPurchases', 'id': iapId}
+          },
+          'baseTerritory': {
+            'data': {'type': 'territories', 'id': baseIso3}
+          },
+          'manualPrices': {'data': refs},
+        },
+      },
+      'included': included,
+    });
+  }
+
+  /// Suscripción: un cambio por territorio. Solo construye la petición.
+  static WriteRequest subscriptionPriceRequest(
+    String subscriptionId,
+    String iso3,
+    String pointId, {
+    required bool preserveCurrentPrice,
+  }) =>
+      WriteRequest('POST', '$_host/v1/subscriptionPrices', {
+        'data': {
+          'type': 'subscriptionPrices',
+          'attributes': {
+            'startDate': null,
+            'preserveCurrentPrice': preserveCurrentPrice
+          },
+          'relationships': {
+            'subscription': {
+              'data': {'type': 'subscriptions', 'id': subscriptionId}
+            },
+            'subscriptionPricePoint': {
+              'data': {'type': 'subscriptionPricePoints', 'id': pointId}
+            },
+            'territory': {
+              'data': {'type': 'territories', 'id': iso3}
+            },
+          },
+        },
+      });
+
+  // ------------------------------------------------------------ Conveniencia
+
+  /// Reúne precios actuales, puntos disponibles y el tipo de cambio de Apple.
+  Future<ProductPricingData> loadPricing(StoreProduct p) async {
+    final terrCur = await territories();
+    final points = await pricePoints(p);
+    final read = await readPrices(p, terrCur);
+    final current3 = read.current;
+    final base = await baseTerritory(p);
+
+    // Tipo de cambio de Apple: equivalencias del punto de EE. UU. más cercano a 99,99.
+    final fx = <String, double>{};
+    final us = points['USA'];
+    if (us != null && us.isNotEmpty) {
+      var ref = us.first;
+      for (final pt in us) {
+        if ((pt.customerPrice - 99.99).abs() <
+            (ref.customerPrice - 99.99).abs()) {
+          ref = pt;
+        }
+      }
+      try {
+        final eq = await equalizations(p, ref.id);
+        eq.forEach((iso3, price) {
+          final c = countryByIso3(iso3);
+          if (c != null) fx[c.iso2] = price / ref.customerPrice;
+        });
+        fx['US'] = 1;
+      } on ApiException {
+        // Sin equivalencias: se usarán los tipos de cambio locales.
+      }
+    }
+
+    final current = <String, CurrentPrice>{};
+    current3.forEach((iso3, cp) {
+      final c = countryByIso3(iso3);
+      if (c != null) current[c.iso2] = cp;
+    });
+    final currencies = <String, String>{};
+    terrCur.forEach((iso3, cur) {
+      final c = countryByIso3(iso3);
+      if (c != null) currencies[c.iso2] = cur;
+    });
+    return ProductPricingData(
+      current: current,
+      currencies: currencies,
+      storeFx: fx,
+      applePoints: points,
+      appleBaseTerritory: base,
+      appleSchedule: read.schedule,
+      appleExpiredSchedule: read.expired,
+    );
+  }
+
+  void close() => _http.close();
+}
