@@ -79,7 +79,7 @@ The server exposes `list_apps`, `list_products`, and `preview_prices`. It runs l
 
 Store Desk combines a US-dollar base price, a purchasing-power adjustment, and an exchange rate. For Apple, it chooses from the store's available price points. For Google Play, it rounds the result and respects supported price limits. Store exchange rates are used by default when available. You can edit the fallback exchange rates and country price-level indices in Settings.
 
-A preview lists the planned requests without sending them. The desktop app asks for confirmation before applying changes. Apple in-app purchase changes can replace a price schedule, so review the preserved and skipped entries as well as the new prices. Google Play updates only the regions already configured for the product. The Apple subscription settings can preserve the price for existing subscribers. Manage price migrations for existing Google Play subscribers in Play Console. If Google Play rejects an update because of the regions version, you can change `regionsVersion.version` in Settings.
+A preview lists the planned requests without sending them. The desktop app asks for confirmation before applying changes. Apple in-app purchase changes can replace a price schedule, so review the preserved and skipped entries as well as the new prices. Google Play updates only the regions already configured for the product. The Apple subscription settings can preserve the price for existing subscribers. Manage price migrations for existing Google Play subscribers in Play Console. Store Desk uses the regions version returned by Google Play when available. The `regionsVersion.version` value in Settings is used only as a fallback.
 
 ## Local data
 

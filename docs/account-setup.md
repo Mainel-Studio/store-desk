@@ -16,7 +16,7 @@ See [Apple's App Store Connect API setup guide](https://developer.apple.com/help
 2. In Play Console under **Users and permissions**, invite the service account's email address and grant access to the apps and operations you need.
 3. In Store Desk, click **Elegir JSON y guardar** (Choose JSON and save).
 
-Store Desk uses the Google Play Developer Reporting API to discover apps. If discovery is unavailable for your account, enter the Android package name manually when linking the app.
+For automatic app discovery, open **APIs & Services → Library** in the Google Cloud project that owns the service account. Find **Google Play Developer Reporting API** and click **Enable**. The service account also needs access to the apps in Play Console. If discovery is unavailable, enter the Android package name manually when linking the app.
 
 See [Google's Play Developer API setup guide](https://developers.google.com/android-publisher/getting_started).
 
