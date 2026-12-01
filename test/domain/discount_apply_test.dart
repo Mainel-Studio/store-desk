@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/core/core_text.dart';
 import 'package:store_desk/src/data/api_exception.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/discount_apply.dart';
@@ -186,8 +187,8 @@ void main() {
         percent: 20,
         startDay: '2026-12-01',
         endDay: '2026-12-31',
-        result: const DiscountSendResult(
-            store: Store.apple, ok: true, sent: 1, total: 1),
+        result:
+            DiscountSendResult(store: Store.apple, ok: true, sent: 1, total: 1),
         now: DateTime.utc(2026, 11, 30),
       );
       expect((e.changed, e.failed), (1, 0));
@@ -219,12 +220,12 @@ void main() {
         startDay: null,
         endDay: null,
         offerId: 'sd-20261201',
-        result: const DiscountSendResult(
+        result: DiscountSendResult(
             store: Store.google,
             ok: false,
             sent: 0,
             total: 1,
-            error: '(403) no'),
+            errorText: CoreText.raw('(403) no')),
       );
       expect((e.changed, e.failed), (0, 1));
       expect(e.details.single['action'], 'remove');

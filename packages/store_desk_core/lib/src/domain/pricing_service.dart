@@ -1,3 +1,4 @@
+import '../core/core_text.dart';
 import '../core/countries.dart';
 import '../core/pricing_engine.dart';
 import '../data/apple/asc_client.dart';
@@ -84,7 +85,7 @@ class PlannedWrite {
 class WritePlan {
   final Store store;
   final List<PlannedWrite> writes;
-  final List<(PriceRow, String)> skipped;
+  final List<(PriceRow, CoreText)> skipped;
 
   /// Apple IAP: ISO3 (ordenados) de los territorios cuyos precios con fecha se
   /// reenvían sin cambios.
@@ -95,17 +96,25 @@ class WritePlan {
   const WritePlan(this.store, this.writes, this.skipped,
       {this.pause = Duration.zero, this.keptDated = const []});
 
-  /// Texto para mostrar o copiar: cada petición separada por una línea en blanco.
-  String toText() => [
-        for (final w in writes) w.request.toText(),
-        if (keptDated.isNotEmpty)
-          'Se conservan los precios con fecha de ${keptDated.length} ${keptDated.length == 1 ? 'territorio' : 'territorios'}: ${keptDated.join(', ')}',
-        if (skipped.isNotEmpty)
-          'No se enviarán:\n${skipped.map((s) => '- ${s.$1.country}: ${s.$2}').join('\n')}',
-      ].join('\n\n');
+  /// Texto para mostrar o copiar: cada petición separada por una línea en
+  /// blanco. En español salvo que se pasen [text] (los mensajes) y [country]
+  /// (el nombre de cada fila) en otro idioma.
+  String toText(
+      {String Function(CoreText)? text, String Function(PriceRow)? country}) {
+    final t = text ?? (CoreText m) => m.es;
+    final name = country ?? (PriceRow r) => r.country;
+    return [
+      for (final w in writes) w.request.toText(),
+      if (keptDated.isNotEmpty)
+        t(CoreText(CoreCode.planKeptDated, [keptDated])),
+      if (skipped.isNotEmpty)
+        '${t(const CoreText(CoreCode.planNotSent))}\n'
+            '${skipped.map((s) => '- ${name(s.$1)}: ${t(s.$2)}').join('\n')}',
+    ].join('\n\n');
+  }
 }
 
-const _noAppleTerritory = 'Sin punto de precio de Apple';
+const _noAppleTerritory = CoreText(CoreCode.noApplePricePoint);
 
 /// Dos entradas del mismo territorio con el mismo inicio se solapan: Apple
 /// rechazaría el calendario o se quedaría con una al azar.
@@ -113,25 +122,27 @@ void _checkOneEntryPerStart(List<AppleScheduleEntry> entries) {
   final seen = <String>{};
   for (final e in entries) {
     if (!seen.add('${e.iso3}|${e.startDate}')) {
-      throw StateError(
-          'El calendario tendría dos precios de ${e.iso3} con el mismo inicio '
-          '(${e.startDate ?? 'ya vigente'}).');
+      throw CoreStateError(
+          CoreText(CoreCode.duplicateScheduleStart, [e.iso3, e.startDate]));
     }
   }
 }
 
 /// Motivo por el que [p] no se puede editar (app gratuita o sin precio).
-String notEditableReason(StoreProduct p) => p.state == StoreProduct.appFree
-    ? 'La app es gratuita: su precio no se edita desde Store Desk.'
-    : 'La app no tiene precio en App Store: no se edita desde Store Desk.';
+String notEditableReason(StoreProduct p) => notEditableText(p).es;
+
+/// [notEditableReason] para traducir.
+CoreText notEditableText(StoreProduct p) =>
+    CoreText(p.state == StoreProduct.appFree
+        ? CoreCode.appIsFree
+        : CoreCode.appHasNoPrice);
 
 /// Mismo guard para quien arma un calendario fuera de [planChanges].
 void checkAppleOneEntryPerStart(List<AppleScheduleEntry> entries) =>
     _checkOneEntryPerStart(entries);
 
-const _datedPrice =
-    'Tiene un cambio de precio con fecha (temporal o programado)';
-const _noGoogleRegion = 'La región no está configurada en este producto';
+const _datedPrice = CoreText(CoreCode.datedPrice);
+const _noGoogleRegion = CoreText(CoreCode.noGoogleRegion);
 
 /// Construye el plan de escritura sin enviar nada. Lo usan Simular y Aplicar,
 /// así que lo que se muestra es exactamente lo que se envía.
@@ -144,7 +155,7 @@ WritePlan planChanges({
   required LocalData local,
 }) {
   // Una app gratuita o sin precio no se edita, venga de donde venga.
-  if (!product.editable) throw StateError(notEditableReason(product));
+  if (!product.editable) throw CoreStateError(notEditableText(product));
   if (product.store == Store.apple) {
     final withPoint =
         selected.where((r) => r.proposedApplePointId != null).toList();
@@ -188,8 +199,7 @@ WritePlan planChanges({
         byIso3[r.iso3] = r.proposedApplePointId!;
       }
       if (!byIso3.containsKey(base) && !datedIso3.contains(base)) {
-        throw StateError(
-            'El territorio base ($base) no tiene precio. Selecciónalo también.');
+        throw CoreStateError(CoreText(CoreCode.baseTerritoryNoPrice, [base]));
       }
       // Sin nada que cambiar no se reenvía el calendario.
       final kept = datedIso3.toList()..sort();
@@ -263,7 +273,7 @@ WritePlan planChanges({
   // Google Play
   final pkg = app.googlePackage;
   if (pkg == null || data.googleRaw == null) {
-    throw StateError('Falta el package de Android.');
+    throw CoreStateError(const CoreText(CoreCode.missingAndroidPackage));
   }
   final prices = {
     for (final r in selected)
@@ -296,10 +306,10 @@ WritePlan planChanges({
 void checkStoreClient(StoreProduct product,
     {required bool hasAsc, required bool hasPlay}) {
   if (product.store == Store.apple && !hasAsc) {
-    throw StateError('Falta la clave de App Store Connect.');
+    throw CoreStateError(const CoreText(CoreCode.missingAscKey));
   }
   if (product.store == Store.google && !hasPlay) {
-    throw StateError('Falta la cuenta de servicio de Google Play.');
+    throw CoreStateError(const CoreText(CoreCode.missingPlayAccount));
   }
 }
 
@@ -309,10 +319,15 @@ class ApplyResult {
   final int failed;
   final List<Map<String, dynamic>> details;
   final String? fatal;
-  const ApplyResult(this.ok, this.failed, this.details, {this.fatal});
+
+  /// El error que dio [fatal], para traducirlo.
+  final Object? fatalError;
+  const ApplyResult(this.ok, this.failed, this.details,
+      {this.fatal, this.fatalError});
 }
 
-typedef ProgressFn = void Function(String line);
+/// Una línea del registro de Aplicar. `'$line'` es el texto en español.
+typedef ProgressFn = void Function(CoreText line);
 
 /// Aplica los cambios seleccionados: envía, en orden, las peticiones de
 /// [planChanges] (las mismas que muestra Simular).
@@ -352,9 +367,9 @@ Future<ApplyResult> applyChanges({
         : play!.send(w);
 
     var ok = 0, ko = 0;
-    String? lastError;
-    progress(
-        'Enviando ${plan.writes.length} ${plan.writes.length == 1 ? 'petición' : 'peticiones'} a ${product.store.label}…');
+    Object? lastError;
+    progress(CoreText(
+        CoreCode.progressSending, [plan.writes.length, product.store]));
     for (var i = 0; i < plan.writes.length; i++) {
       final w = plan.writes[i];
       if (i > 0 && plan.pause > Duration.zero) await Future.delayed(plan.pause);
@@ -365,29 +380,31 @@ Future<ApplyResult> applyChanges({
           details.add(d(r, true));
         }
         progress(w.rows.length == 1
-            ? '✓ ${w.rows.single.country}'
-            : '✓ ${w.rows.length} precios');
+            ? CoreText(CoreCode.progressSentOne,
+                [w.rows.single.iso2, w.rows.single.country])
+            : CoreText(CoreCode.progressSentMany, [w.rows.length]));
       } catch (e) {
-        lastError = '$e';
+        lastError = e;
         for (final r in w.rows) {
           ko++;
           details.add(d(r, false, '$e'));
         }
         progress(w.rows.length == 1
-            ? '✗ ${w.rows.single.country}: $e'
-            : '✗ ${w.rows.length} precios: $e');
+            ? CoreText(CoreCode.progressFailedOne,
+                [w.rows.single.iso2, w.rows.single.country, e])
+            : CoreText(CoreCode.progressFailedMany, [w.rows.length, e]));
       }
     }
     for (final (r, why) in plan.skipped) {
       ko++;
-      details.add(d(r, false, why));
+      details.add(d(r, false, why.es));
     }
-    progress(
-        'Hecho: $ok precios cambiados${ko > 0 ? ', $ko sin cambiar' : ''}.');
+    progress(CoreText(CoreCode.progressDone, [ok, ko]));
+    final fatal = ok == 0 ? lastError : null;
     return ApplyResult(ok, ko, details,
-        fatal: ok == 0 && lastError != null ? lastError : null);
+        fatal: fatal == null ? null : '$fatal', fatalError: fatal);
   } catch (e) {
-    progress('Error: $e');
-    return ApplyResult(0, selected.length, details, fatal: '$e');
+    progress(CoreText(CoreCode.progressError, [e]));
+    return ApplyResult(0, selected.length, details, fatal: '$e', fatalError: e);
   }
 }

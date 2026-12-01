@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models.dart';
 import '../../providers.dart';
+import '../../l10n.dart';
 
 /// Crea o edita una app del registro local y la enlaza con cada tienda.
 Future<void> showAppEditor(
@@ -37,20 +38,24 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
   Future<void> _testPkg() async {
     final play = ref.read(playClientProvider);
     if (play == null) {
-      setState(() => _pkgStatus = 'Primero conecta Google Play en Cuentas.');
+      setState(() => _pkgStatus = context.l10n.connectGoogleFirst);
       return;
     }
-    setState(() => _pkgStatus = 'Comprobando…');
+    setState(() => _pkgStatus = context.l10n.checking);
     try {
       await play.ping(_pkg.text.trim());
-      if (mounted) setState(() => _pkgStatus = 'Acceso correcto.');
+      if (mounted) setState(() => _pkgStatus = context.l10n.accessOk);
     } catch (e) {
-      if (mounted) setState(() => _pkgStatus = 'Sin acceso: $e');
+      if (mounted) {
+        setState(() =>
+            _pkgStatus = context.l10n.noAccess(errorText(context.l10n, e)));
+      }
     }
   }
 
   Future<void> _save() async {
-    final name = _name.text.trim().isEmpty ? 'Sin nombre' : _name.text.trim();
+    final name =
+        _name.text.trim().isEmpty ? context.l10n.unnamed : _name.text.trim();
     final pkg = _pkg.text.trim();
     final base = widget.existing ??
         LinkedApp(
@@ -85,7 +90,8 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
     final appleApps = ref.watch(appleAppsProvider);
     final hasApple = ref.watch(ascClientProvider) != null;
     return AlertDialog(
-      title: Text(widget.existing == null ? 'Nueva app' : 'Editar app'),
+      title: Text(
+          widget.existing == null ? context.l10n.newApp : context.l10n.editApp),
       content: SizedBox(
         width: 460,
         child: Column(
@@ -94,25 +100,24 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
           children: [
             TextField(
                 controller: _name,
-                decoration: const InputDecoration(labelText: 'Nombre')),
+                decoration: InputDecoration(labelText: context.l10n.name)),
             const SizedBox(height: 16),
             if (!hasApple)
-              const Text(
-                  'Conecta App Store Connect en Cuentas para enlazar la app de iOS.')
+              Text(context.l10n.connectAppleToLink)
             else
               appleApps.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (e, _) =>
-                    Text('No se pudieron leer las apps de Apple: $e'),
+                error: (e, _) => Text(
+                    context.l10n.appleAppsError(errorText(context.l10n, e))),
                 data: (list) => DropdownButtonFormField<String?>(
                   initialValue:
                       list.any((a) => a.id == _appleId) ? _appleId : null,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                      labelText: 'App en App Store Connect'),
+                  decoration: InputDecoration(
+                      labelText: context.l10n.appInAppStoreConnect),
                   items: [
-                    const DropdownMenuItem<String?>(
-                        value: null, child: Text('Sin enlazar')),
+                    DropdownMenuItem<String?>(
+                        value: null, child: Text(context.l10n.notLinked)),
                     for (final a in list)
                       DropdownMenuItem<String?>(
                           value: a.id,
@@ -142,16 +147,16 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
               Expanded(
                 child: TextField(
                   controller: _pkg,
-                  decoration: const InputDecoration(
-                    labelText: 'Package de Android',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.androidPackage,
                     hintText: 'com.estudio.juego',
-                    helperText:
-                        'Si «Recuperar apps» no puede listar las de Google, escríbelo aquí.',
+                    helperText: context.l10n.androidPackageHelp,
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton(onPressed: _testPkg, child: const Text('Probar')),
+              OutlinedButton(
+                  onPressed: _testPkg, child: Text(context.l10n.test)),
             ]),
             if (_pkgStatus != null)
               Padding(
@@ -165,13 +170,15 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
           TextButton(
             onPressed: _delete,
             child: Text(
-                _confirmDelete ? 'Pulsa otra vez para borrar' : 'Borrar',
+                _confirmDelete
+                    ? context.l10n.pressAgainToDelete
+                    : context.l10n.delete,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar')),
-        FilledButton(onPressed: _save, child: const Text('Guardar')),
+            child: Text(context.l10n.cancel)),
+        FilledButton(onPressed: _save, child: Text(context.l10n.save)),
       ],
     );
   }

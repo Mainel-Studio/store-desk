@@ -5,7 +5,8 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:store_desk_core/store_desk_core.dart';
 
-export 'package:store_desk_core/store_desk_core.dart' show LocalData;
+export 'package:store_desk_core/store_desk_core.dart'
+    show AppLanguage, Appearance, LocalData;
 
 class LocalStore {
   Future<File> _file() async {

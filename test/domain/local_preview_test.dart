@@ -103,6 +103,47 @@ void main() {
     );
   });
 
+  test('un territorio omitido sale en el JSON con su motivo en español',
+      () async {
+    final keys = await TestKeys.generate();
+    final google = FakeStore([
+      Route('POST', '/token', googleToken()),
+      Route('GET', '$_path/oneTimeProducts', '{"oneTimeProducts":[]}',
+          query: {'pageToken': 'p2'}),
+      Route('GET', '$_path/oneTimeProducts',
+          fixture('google/onetime_page1.json')),
+      Route('GET', '$_path/subscriptions', '{"subscriptions":[]}'),
+      Route('GET', '$_path/oneTimeProducts/coins_100',
+          fixture('google/onetime_raw.json')),
+      // DE existe en Google pero no está configurada en el producto.
+      Route('POST', '$_path/pricing:convertRegionPrices',
+          '{"convertedRegionPrices":{"US":{"regionCode":"US","price":{"currencyCode":"USD","units":"100"}},"DE":{"regionCode":"DE","price":{"currencyCode":"EUR","units":"92"}}},"regionVersion":{"version":"2025/03"}}'),
+    ]);
+    final queries = DeskQueries(
+      () async => const LocalData(apps: [_app]),
+      (stores) async => PricingReader(
+        play: PlayClient(
+            GoogleCredentials('account@example.test', keys.rsaPem,
+                'https://oauth2.test/token'),
+            httpClient: google.client),
+      ),
+    );
+    final preview = await queries.preview(const PreviewInput(
+      appId: 'app-local',
+      productKey: 'google:iap:coins_100:buy',
+      territories: ['US', 'DE'],
+    ));
+    expect(preview.status, 'ok');
+    final json = jsonDecode(jsonEncode(preview)) as Map<String, dynamic>;
+    expect(
+        (json['data'] as Map)['warnings'],
+        contains(equals({
+          'code': 'skipped',
+          'territory': 'DE',
+          'message': 'La región no está configurada en este producto',
+        })));
+  });
+
   test('Apple IAP no sustituye por USA un territorio base inaccesible',
       () async {
     final keys = await TestKeys.generate();

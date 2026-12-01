@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:store_desk/src/core/core_text.dart';
 import 'package:store_desk/src/data/api_exception.dart';
 import 'package:store_desk/src/data/apple/asc_client.dart';
 import 'package:store_desk/src/data/google/play_client.dart';
@@ -13,6 +14,7 @@ import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/features/pricing/discount_dialog.dart';
 import 'package:store_desk/src/features/pricing/discount_panel.dart';
 import 'package:store_desk/src/features/pricing/pricing_page.dart';
+import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 
 import '../support/fake_store.dart';
@@ -70,6 +72,17 @@ const _aProduct = StoreProduct(
     productId: 'coins_100',
     name: '100 monedas',
     state: 'APPROVED');
+
+/// Same product in Google through the legacy API: no discounts there.
+const _gLegacyTwin = StoreProduct(
+    store: Store.google,
+    kind: ProductKind.iap,
+    id: 'coins_100',
+    productId: 'coins_100',
+    name: '100 monedas',
+    state: 'ACTIVE',
+    googleSubId: 'legacy-base',
+    googleSource: 'legacy');
 
 const _gTwin = StoreProduct(
     store: Store.google,
@@ -144,7 +157,9 @@ class _FakeAsc extends AscClient {
   Future<void> ensureIapScheduleUnchanged(
       StoreProduct product, ProductPricingData reviewed) async {
     if (scheduleChanged) {
-      throw ApiException(0, 'El calendario de Apple cambió.');
+      // The real client's coded error, so it translates like in the app.
+      throw ApiException.coded(
+          0, const CoreText(CoreCode.appleScheduleChanged));
     }
   }
 
@@ -248,6 +263,7 @@ Future<_MemoryStore> _pump(
   List<StoreProduct> products = const [],
   _MemoryStore? memory,
   DateTime Function()? clock,
+  Locale locale = const Locale('es'),
 }) async {
   _bigView(tester);
   final store = memory ?? _MemoryStore(data);
@@ -259,7 +275,12 @@ Future<_MemoryStore> _pump(
       playClientProvider.overrideWithValue(play),
       productsProvider.overrideWith((ref) async => ProductsResult(products)),
     ],
-    child: MaterialApp(home: Scaffold(body: child)),
+    child: MaterialApp(
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: deskLocalizationsDelegates,
+      home: Scaffold(body: child),
+    ),
   ));
   await _settle(tester);
   return store;
@@ -866,5 +887,118 @@ void main() {
         findsOneWidget);
     expect(find.textContaining('ESP'), findsWidgets);
     expect(net.writes, isEmpty);
+  });
+
+  // Spec i18n-core-messages, CA-2: messages from the core in English.
+  group('English', () {
+    const en = Locale('en');
+    final record = AppleDiscountRecord(
+      iapId: 'iap1',
+      startDate: '2026-12-10',
+      endDate: '2026-12-16',
+      percent: 30,
+      discountedPointByIso3: const {'USA': 'p-usa-1.39'},
+      normalPointByIso3: const {'USA': 'p-usa-1.99'},
+      createdAt: DateTime.utc(2026, 12, 1),
+    );
+
+    testWidgets('a discount changed outside Store Desk says why in English',
+        (tester) async {
+      // The store no longer has the discounted entries: the record is stale.
+      final pricing = _appleData();
+      await _pump(
+        tester,
+        DiscountPanel(
+            app: _app,
+            product: _aProduct,
+            data: pricing,
+            onChanged: () async {}),
+        asc: _FakeAsc(_aCreds, httpClient: _Net().client, data: pricing),
+        data: LocalData(apps: const [_app], appleDiscounts: [record]),
+        locale: en,
+      );
+      expect(
+          find.textContaining('No longer in App Store Connect'), findsWidgets);
+      expect(find.textContaining('Ya no está'), findsNothing);
+    });
+
+    testWidgets('a failed removal reports the core error in English',
+        (tester) async {
+      final pricing = _appleData([
+        _entry('USA', 'p-usa-1.99', null, record.startDate),
+        _entry('USA', 'p-usa-1.39', record.startDate, record.endDate),
+        _entry('USA', 'p-usa-1.99', record.endDate, null),
+        _entry('ESP', 'p-esp-4.99', null, null),
+      ]);
+      final net = _Net();
+      await _pump(
+        tester,
+        DiscountPanel(
+            app: _app,
+            product: _aProduct,
+            data: pricing,
+            onChanged: () async {}),
+        asc: _FakeAsc(_aCreds,
+            httpClient: net.client, data: pricing, scheduleChanged: true),
+        data: LocalData(apps: const [_app], appleDiscounts: [record]),
+        locale: en,
+      );
+      await tester.tap(find.text('Remove'));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+      await _settle(tester);
+      expect(net.writes, isEmpty);
+      expect(find.textContaining('The Apple schedule changed'), findsOneWidget);
+      expect(find.textContaining('El calendario de Apple'), findsNothing);
+    });
+
+    testWidgets('an unreadable offers list is explained in English',
+        (tester) async {
+      final fake = FakeStore([
+        Route('POST', '/token', googleToken()),
+        Route(
+            'GET',
+            '$_gBase/oneTimeProducts/demo_supporter_pack/purchaseOptions/legacy-base/offers',
+            '{"oneTimeProductOffers":"not a list"}'),
+      ]);
+      await _pump(
+        tester,
+        DiscountPanel(
+            app: _app,
+            product: _gProduct,
+            data: _googleData,
+            onChanged: () async {}),
+        play: PlayClient(_gCreds, httpClient: fake.client),
+        locale: en,
+      );
+      expect(
+          find.textContaining(
+              'Unexpected Google Play response while reading offers: '
+              'oneTimeProductOffers'),
+          findsOneWidget);
+      expect(find.textContaining('Respuesta inesperada'), findsNothing);
+    });
+
+    testWidgets('a store without discount support says why in English',
+        (tester) async {
+      final net = _Net();
+      await _pump(
+        tester,
+        _Host(
+            DiscountTarget(
+                product: _aProduct, data: _appleData(), existing: const []),
+            start: _tomorrow,
+            end: DateTime(2026, 12, 12)),
+        asc: _FakeAsc(_aCreds, httpClient: net.client, data: _appleData()),
+        play: _FakePlay(_gCreds, httpClient: net.client),
+        products: const [_aProduct, _gLegacyTwin],
+        locale: en,
+      );
+      await tester.tap(find.text('abrir'));
+      await _settle(tester);
+      expect(find.textContaining("Product from Google's legacy API"),
+          findsOneWidget);
+      expect(find.textContaining('API antigua'), findsNothing);
+    });
   });
 }

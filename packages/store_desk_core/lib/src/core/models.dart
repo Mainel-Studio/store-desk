@@ -267,6 +267,10 @@ class LinkedApp {
   /// Precio base en USD por clave de producto.
   final Map<String, double> basePrices;
 
+  /// Tienda de la que sale el icono, elegida cuando las dos tienen uno
+  /// distinto. Null: el de App Store si hay, si no el de Google Play.
+  final Store? iconStore;
+
   const LinkedApp({
     required this.id,
     required this.name,
@@ -275,6 +279,7 @@ class LinkedApp {
     this.googlePackage,
     this.settings = const PricingSettings(),
     this.basePrices = const {},
+    this.iconStore,
   });
 
   LinkedApp copyWith({
@@ -284,8 +289,10 @@ class LinkedApp {
     String? googlePackage,
     PricingSettings? settings,
     Map<String, double>? basePrices,
+    Store? iconStore,
     bool clearApple = false,
     bool clearGoogle = false,
+    bool clearIconStore = false,
   }) =>
       LinkedApp(
         id: id,
@@ -296,6 +303,7 @@ class LinkedApp {
             clearGoogle ? null : (googlePackage ?? this.googlePackage),
         settings: settings ?? this.settings,
         basePrices: basePrices ?? this.basePrices,
+        iconStore: clearIconStore ? null : (iconStore ?? this.iconStore),
       );
 
   Map<String, dynamic> toJson() => {
@@ -306,6 +314,7 @@ class LinkedApp {
         'googlePackage': googlePackage,
         'settings': settings.toJson(),
         'basePrices': basePrices,
+        if (iconStore != null) 'iconStore': iconStore!.name,
       };
 
   factory LinkedApp.fromJson(Map<String, dynamic> j) => LinkedApp(
@@ -318,6 +327,8 @@ class LinkedApp {
             (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {}),
         basePrices: ((j['basePrices'] as Map?) ?? const {})
             .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
+        iconStore:
+            Store.values.where((s) => s.name == j['iconStore']).firstOrNull,
       );
 }
 

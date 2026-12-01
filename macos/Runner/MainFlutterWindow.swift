@@ -3,6 +3,9 @@ import FlutterMacOS
 import Security
 
 class MainFlutterWindow: NSWindow {
+  /// Native menu commands sent to Dart (see lib/src/app.dart).
+  private(set) var menuChannel: FlutterMethodChannel?
+
   private static let keychainService = "com.mainelstudio.storedesk"
   private static let credentialAccounts = [
     "apple.issuer", "apple.keyId", "apple.p8", "google.serviceAccount",
@@ -15,6 +18,10 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    menuChannel = FlutterMethodChannel(
+      name: "store_desk/menu",
+      binaryMessenger: flutterViewController.engine.binaryMessenger)
+
     let keychainChannel = FlutterMethodChannel(
       name: "store_desk/keychain",
       binaryMessenger: flutterViewController.engine.binaryMessenger

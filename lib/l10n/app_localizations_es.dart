@@ -1,0 +1,1426 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appearance => 'Apariencia';
+
+  @override
+  String get appearanceSaveError =>
+      'No se pudo guardar la apariencia. Elige un tema para reintentar.';
+
+  @override
+  String get themeSystem => 'Sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Oscuro';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'Sistema';
+
+  @override
+  String get languageSaveError =>
+      'No se pudo guardar el idioma. Elige uno para reintentar.';
+
+  @override
+  String get expandSidebar => 'Expandir barra lateral';
+
+  @override
+  String get collapseSidebar => 'Contraer barra lateral';
+
+  @override
+  String get noMatchingRegions =>
+      'No hay territorios que coincidan con los filtros.';
+
+  @override
+  String changedPrice(String value) {
+    return 'Precio modificado: $value';
+  }
+
+  @override
+  String get navApps => 'Apps';
+
+  @override
+  String get navHistory => 'Historial';
+
+  @override
+  String get navPricing => 'Precios';
+
+  @override
+  String get allApps => 'Todas las apps';
+
+  @override
+  String appCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get switchApp => 'Cambiar de app';
+
+  @override
+  String get connected => 'Conectada';
+
+  @override
+  String get notConnected => 'Sin conectar';
+
+  @override
+  String storeConnectionTooltip(String store, String connected) {
+    String _temp0 = intl.Intl.selectLogic(
+      connected,
+      {
+        'true': 'conectada',
+        'other': 'sin conectar',
+      },
+    );
+    return '$store: $_temp0';
+  }
+
+  @override
+  String get openStoreAccounts => 'Abrir cuentas de las tiendas';
+
+  @override
+  String get settingsShortcut => 'Ajustes (⌘,)';
+
+  @override
+  String get settings => 'Ajustes';
+
+  @override
+  String get kindApp => 'App';
+
+  @override
+  String get kindIap => 'Producto';
+
+  @override
+  String get kindSubscription => 'Suscripción';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String splitAppTitle(String name) {
+    return 'Separar «$name»';
+  }
+
+  @override
+  String get splitAppBody =>
+      'Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.';
+
+  @override
+  String get split => 'Separar';
+
+  @override
+  String removeAppTitle(String name) {
+    return 'Quitar «$name»';
+  }
+
+  @override
+  String get removeAppBody =>
+      'Desaparece de Store Desk. Las tiendas no cambian y su historial se conserva. Puedes volver a añadirla al recuperar apps.';
+
+  @override
+  String get remove => 'Quitar';
+
+  @override
+  String get backToApps => 'Volver a las apps';
+
+  @override
+  String get iconsDifferChoose =>
+      'Cada tienda tiene un icono distinto · Elegir';
+
+  @override
+  String get appActions => 'Acciones de la app';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get chooseIcon => 'Elegir icono…';
+
+  @override
+  String get refreshIcon => 'Actualizar icono';
+
+  @override
+  String get mergeWithGoogle => 'Unir con una app de Google Play…';
+
+  @override
+  String get mergeWithApple => 'Unir con una app de App Store…';
+
+  @override
+  String get removeFromStoreDesk => 'Quitar de Store Desk';
+
+  @override
+  String get differentSettings => 'Ajustes distintos';
+
+  @override
+  String mergeLosesSettingsBody(String other, String app) {
+    return '«$other» tiene sus propios ajustes de cálculo. Se conservan los de «$app» y se pierden los de «$other». Los precios base de las dos se conservan.';
+  }
+
+  @override
+  String get merge => 'Unir';
+
+  @override
+  String mergeAppTitle(String name) {
+    return 'Unir «$name»';
+  }
+
+  @override
+  String storeListError(String error) {
+    return 'No se pudo leer la lista de la tienda: $error';
+  }
+
+  @override
+  String get noAppsToMerge => 'No hay apps para unir.';
+
+  @override
+  String get alreadyInStoreDesk => 'ya en Store Desk';
+
+  @override
+  String get newApp => 'Nueva app';
+
+  @override
+  String get fetchApps => 'Recuperar apps';
+
+  @override
+  String get noAppsConnected =>
+      'Sin apps todavía. Pulsa «Recuperar apps» para traerlas de las tiendas.';
+
+  @override
+  String get noAppsDisconnected =>
+      'Sin apps todavía. Conecta App Store Connect o Google Play en «Ajustes › Cuentas» y recupera tus apps.';
+
+  @override
+  String get historyTitle => 'Historial de cambios';
+
+  @override
+  String get historyEmpty => 'Aún no has aplicado cambios de precio.';
+
+  @override
+  String historyChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambiados',
+      one: '1 cambiado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count con error',
+      one: '1 con error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get discountRemoved => 'Descuento retirado';
+
+  @override
+  String get discountCreated => 'Descuento creado';
+
+  @override
+  String importStoreNotConnected(String store) {
+    return '$store: no conectada.';
+  }
+
+  @override
+  String importStoreFetching(String store) {
+    return '$store: recuperando…';
+  }
+
+  @override
+  String importStoreError(String store, String error) {
+    return '$store: no se pudo recuperar la lista. $error';
+  }
+
+  @override
+  String importStoreCount(String store, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps',
+      one: '1 app',
+    );
+    return '$store: $_temp0.';
+  }
+
+  @override
+  String get importGoogleHint =>
+      'Para listar apps, Google pide activar la Google Play Developer Reporting API en el proyecto de Google Cloud de la cuenta de servicio, y que esa cuenta tenga acceso a las apps en Play Console. Mientras, puedes añadir el paquete a mano.';
+
+  @override
+  String get importNoApps => 'No se encontraron apps.';
+
+  @override
+  String get addPackageManually => 'Añadir paquete a mano';
+
+  @override
+  String addCount(int count) {
+    return 'Añadir ($count)';
+  }
+
+  @override
+  String get alreadyInStoreDeskTitle => 'Ya en Store Desk';
+
+  @override
+  String completesApp(String name) {
+    return 'Completa «$name»';
+  }
+
+  @override
+  String get sameAppBothStores => 'Misma app en las dos tiendas';
+
+  @override
+  String get separate => 'Separadas';
+
+  @override
+  String iconOfApp(String name) {
+    return 'Icono de «$name»';
+  }
+
+  @override
+  String get iconChoiceBody =>
+      'Cada tienda tiene un icono distinto. Elige cuál usa Store Desk.';
+
+  @override
+  String get useThisIcon => 'Usar este icono';
+
+  @override
+  String get connectGoogleFirst =>
+      'Primero conecta Google Play en Ajustes › Cuentas.';
+
+  @override
+  String get checking => 'Comprobando…';
+
+  @override
+  String get accessOk => 'Acceso correcto.';
+
+  @override
+  String noAccess(String error) {
+    return 'Sin acceso: $error';
+  }
+
+  @override
+  String get unnamed => 'Sin nombre';
+
+  @override
+  String get editApp => 'Editar app';
+
+  @override
+  String get name => 'Nombre';
+
+  @override
+  String get connectAppleToLink =>
+      'Conecta App Store Connect en Ajustes › Cuentas para enlazar la app de iOS.';
+
+  @override
+  String appleAppsError(String error) {
+    return 'No se pudieron leer las apps de Apple: $error';
+  }
+
+  @override
+  String get appInAppStoreConnect => 'App en App Store Connect';
+
+  @override
+  String get notLinked => 'Sin enlazar';
+
+  @override
+  String get androidPackage => 'Package de Android';
+
+  @override
+  String get androidPackageHelp =>
+      'Si «Recuperar apps» no puede listar las de Google, escríbelo aquí.';
+
+  @override
+  String get test => 'Probar';
+
+  @override
+  String get pressAgainToDelete => 'Pulsa otra vez para borrar';
+
+  @override
+  String get delete => 'Borrar';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String keychainError(String error) {
+    return 'No se pudo leer el llavero: $error';
+  }
+
+  @override
+  String get keysInKeychain =>
+      'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.';
+
+  @override
+  String get p8Key => 'Clave .p8';
+
+  @override
+  String get appleMissingFields =>
+      'Faltan el Issuer ID, el Key ID o el archivo .p8.';
+
+  @override
+  String get testing => 'Probando…';
+
+  @override
+  String get connectedAndSaved => 'Conectado y guardado.';
+
+  @override
+  String notWorking(String error) {
+    return 'No funciona: $error';
+  }
+
+  @override
+  String get appleKeyHelp =>
+      'Usuarios y acceso › Integraciones › App Store Connect API. Crea una clave de equipo con rol App Manager o Admin y descarga el .p8.';
+
+  @override
+  String get changeP8 => 'Cambiar .p8';
+
+  @override
+  String get chooseP8 => 'Elegir .p8';
+
+  @override
+  String get testAndSave => 'Probar y guardar';
+
+  @override
+  String connectedAs(String email) {
+    return 'Conectado como $email.';
+  }
+
+  @override
+  String get googleKeyHelp =>
+      'Crea una cuenta de servicio en Google Cloud con la Google Play Android Developer API activada, descarga su clave JSON e invítala en Play Console (Usuarios y permisos) con permiso para gestionar productos y precios.';
+
+  @override
+  String account(String email) {
+    return 'Cuenta: $email';
+  }
+
+  @override
+  String get changeJson => 'Cambiar JSON';
+
+  @override
+  String get chooseJsonAndSave => 'Elegir JSON y guardar';
+
+  @override
+  String get accounts => 'Cuentas';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String savedOverrides(int plr, int fx) {
+    return 'Guardado: $plr índices y $fx tipos de cambio personalizados.';
+  }
+
+  @override
+  String get useStoreFx => 'Usar los tipos de cambio de cada tienda';
+
+  @override
+  String get useStoreFxHelp =>
+      'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de abajo.';
+
+  @override
+  String get preserveSubscribers =>
+      'Mantener el precio a los suscriptores actuales de Apple';
+
+  @override
+  String get preserveSubscribersHelp =>
+      'Si se desactiva, las bajadas se aplican a todos y las subidas piden consentimiento.';
+
+  @override
+  String get googleRegionsVersion => 'Versión de regiones de Google Play';
+
+  @override
+  String get googleRegionsVersionHelp =>
+      'regionsVersion.version. Cámbiala si Google pide una más reciente.';
+
+  @override
+  String get plrTitle => 'Índice de nivel de precios por país';
+
+  @override
+  String get plrFormat => 'ISO;valor, con EE. UU. = 1';
+
+  @override
+  String get fxTitle => 'Tipos de cambio de respaldo';
+
+  @override
+  String get fxFormat => 'MONEDA;unidades por 1 US\$';
+
+  @override
+  String get saveData => 'Guardar datos';
+
+  @override
+  String get restoreDefaults => 'Restaurar valores por defecto';
+
+  @override
+  String get backupCopied => 'Copia de seguridad copiada al portapapeles.';
+
+  @override
+  String get copyBackup => 'Copiar copia de seguridad';
+
+  @override
+  String get missingGoogleServiceAccount =>
+      'Falta la cuenta de servicio de Google Play.';
+
+  @override
+  String get cannotRemoveDiscount => 'No se puede retirar el descuento';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String removeDiscountAppleWhat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vuelven al precio normal $count territorios.',
+      one: 'Vuelve al precio normal 1 territorio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String removeDiscountGoogleWhat(String offer) {
+    return 'Se desactiva la oferta $offer.';
+  }
+
+  @override
+  String removeDiscountTitle(String store) {
+    return '¿Retirar el descuento en $store?';
+  }
+
+  @override
+  String productOfApp(String product, String id, String app) {
+    return 'Producto: $product ($id) de $app.';
+  }
+
+  @override
+  String discountPercentLine(String percent) {
+    return 'Descuento: $percent %.';
+  }
+
+  @override
+  String periodLine(String period, String zone) {
+    return 'Periodo: $period ($zone).';
+  }
+
+  @override
+  String get withdraw => 'Retirar';
+
+  @override
+  String get removingDiscount => 'Retirando el descuento…';
+
+  @override
+  String get removeOutcome => 'Resultado de retirar';
+
+  @override
+  String get forgetRecordTitle => '¿Olvidar este registro?';
+
+  @override
+  String forgetRecordBody(String period) {
+    return 'Store Desk guardó este descuento ($period), pero ya no está en App Store Connect.';
+  }
+
+  @override
+  String get forgetRecordLocalOnly =>
+      'Solo se borra el registro local; no se envía nada a la tienda.';
+
+  @override
+  String get forget => 'Olvidar';
+
+  @override
+  String forgetRecordError(String error) {
+    return 'No se pudo olvidar el registro: $error';
+  }
+
+  @override
+  String get loadingDiscounts => 'Cargando descuentos…';
+
+  @override
+  String get cannotCreateWithoutReading =>
+      'No se pueden crear descuentos sin leer los existentes.';
+
+  @override
+  String get hideDiscounts => 'Ocultar descuentos';
+
+  @override
+  String get showDiscounts => 'Mostrar descuentos';
+
+  @override
+  String get discounts => 'Descuentos';
+
+  @override
+  String get newDiscount => 'Nuevo descuento';
+
+  @override
+  String discountsLoadError(String store, String error) {
+    return 'No se pudieron cargar los descuentos de $store: $error';
+  }
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get noDiscounts => 'Este producto no tiene descuentos.';
+
+  @override
+  String get statusScheduled => 'Programado';
+
+  @override
+  String get statusActive => 'Activo';
+
+  @override
+  String get statusEnded => 'Terminado';
+
+  @override
+  String get statusDraft => 'Borrador';
+
+  @override
+  String get createdInConsole => 'creado en la consola';
+
+  @override
+  String periodUntil(String date) {
+    return 'hasta $date';
+  }
+
+  @override
+  String periodFrom(String date) {
+    return 'desde $date';
+  }
+
+  @override
+  String get appleIapNotApproved =>
+      'El IAP de Apple no está aprobado: los cambios de precio con fecha lo exigen.';
+
+  @override
+  String get discountAlreadyRunning =>
+      'Ya hay un descuento programado o activo: retíralo o espera a que termine.';
+
+  @override
+  String get draftPercentOutOfRange => 'El porcentaje debe estar entre 1 y 99.';
+
+  @override
+  String get draftEndBeforeStart =>
+      'El último día no puede ser anterior al primero.';
+
+  @override
+  String draftStartInPast(String zone) {
+    return 'El primer día no puede ser anterior a hoy ($zone).';
+  }
+
+  @override
+  String get draftTooLong => 'El descuento no puede durar más de un año.';
+
+  @override
+  String get draftStartTooFar =>
+      'El primer día no puede pasar de finales del año que viene.';
+
+  @override
+  String get draftAlreadyHasDiscount =>
+      'El producto ya tiene un descuento programado o activo.';
+
+  @override
+  String get draftStartTooSoon =>
+      'En App Store el descuento empieza como pronto mañana (hora del Pacífico).';
+
+  @override
+  String googleOffersCheckFailed(String error) {
+    return 'No se pudieron comprobar las ofertas de Google Play. No se envió el descuento. $error';
+  }
+
+  @override
+  String get googleOffersChanged =>
+      'Las ofertas de Google Play cambiaron. Recarga el producto y revisa el descuento.';
+
+  @override
+  String historySaveError(String error) {
+    return 'No se pudo guardar el historial: $error';
+  }
+
+  @override
+  String outcomeDone(String store, int sent, int total) {
+    return '$store: hecho ($sent de $total peticiones)';
+  }
+
+  @override
+  String outcomeError(String store, int sent, int total) {
+    return '$store: error ($sent de $total peticiones enviadas)';
+  }
+
+  @override
+  String get localRecordWarning => 'Aviso sobre el registro local';
+
+  @override
+  String get historyWarning => 'Aviso sobre el historial';
+
+  @override
+  String get missingAppleKey => 'Falta la clave de App Store Connect.';
+
+  @override
+  String storeReadError(String store, String error) {
+    return 'No se pudo leer $store: $error';
+  }
+
+  @override
+  String get missingRegionsVersion =>
+      'Falta la versión de regiones de Google Play: recarga los precios.';
+
+  @override
+  String get revalidateInvalid =>
+      'Con la hora de ahora el descuento ya no es válido: revisa los avisos. No se ha enviado nada.';
+
+  @override
+  String get revalidateChanged =>
+      'Con la hora de ahora el plan ha cambiado: revisa la tabla o Simular y vuelve a pulsar Aplicar. No se ha enviado nada.';
+
+  @override
+  String get discountFirstDay => 'Primer día del descuento';
+
+  @override
+  String get lastDayIncluded => 'Último día (incluido)';
+
+  @override
+  String requestCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count peticiones',
+      one: '1 petición',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tiendas',
+      one: '1 tienda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String discountSimulationTitle(String requests, String stores) {
+    return 'Simulación: $requests en $stores';
+  }
+
+  @override
+  String get simulationNothingSent =>
+      'Nada se ha enviado. Esto es exactamente lo que enviaría «Aplicar».';
+
+  @override
+  String get requestsCopied => 'Peticiones copiadas';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String discountDaysLine(String start, String end, String zone) {
+    return 'Del $start al $end, ambos incluidos, en $zone.';
+  }
+
+  @override
+  String storeCountries(String store, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países',
+      one: '1 país',
+    );
+    return '$store: $_temp0.';
+  }
+
+  @override
+  String storeCountriesWithOption(String store, int count, String option) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países',
+      one: '1 país',
+    );
+    return '$store: $_temp0 (opción de compra $option).';
+  }
+
+  @override
+  String flaggedRowsLine(int count) {
+    return 'Filas con aviso ⚠: $count (descuento real fuera de ±5 puntos o precio mínimo de la tienda).';
+  }
+
+  @override
+  String get storesWrittenSeparately =>
+      'Las tiendas se escriben por separado: si una falla, la otra no se deshace.';
+
+  @override
+  String applyDiscountTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tiendas',
+      one: '1 tienda',
+    );
+    return '¿Aplicar el descuento en $_temp0?';
+  }
+
+  @override
+  String get apply => 'Aplicar';
+
+  @override
+  String get applyingDiscount => 'Aplicando el descuento…';
+
+  @override
+  String get discountOutcome => 'Resultado del descuento';
+
+  @override
+  String newDiscountTitle(String product) {
+    return 'Nuevo descuento · $product';
+  }
+
+  @override
+  String get discountPercentLabel => 'Descuento (%)';
+
+  @override
+  String get firstDay => 'Primer día';
+
+  @override
+  String get timeZoneHelp =>
+      'Los días se interpretan en esta zona horaria, igual para las dos tiendas.';
+
+  @override
+  String timeZone(String zone) {
+    return 'Zona: $zone';
+  }
+
+  @override
+  String get stores => 'Tiendas';
+
+  @override
+  String get readingOtherStore => 'Leyendo la otra tienda…';
+
+  @override
+  String get chooseAtLeastOneStore => 'Elige al menos una tienda.';
+
+  @override
+  String previewSummary(int rows, int flagged) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rows,
+      locale: localeName,
+      other: '$rows filas',
+      one: '1 fila',
+    );
+    return '$_temp0 · $flagged con aviso ⚠ (fuera de ±5 puntos o en el precio mínimo)';
+  }
+
+  @override
+  String googlePurchaseOption(String option) {
+    return 'Google Play · opción de compra $option';
+  }
+
+  @override
+  String get simulate => 'Simular';
+
+  @override
+  String applyInStores(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tiendas',
+      one: '1 tienda',
+    );
+    return 'Aplicar en $_temp0';
+  }
+
+  @override
+  String get purchaseOption => 'Opción de compra';
+
+  @override
+  String get country => 'País';
+
+  @override
+  String get regularPrice => 'Normal';
+
+  @override
+  String get discountedPrice => 'Con descuento';
+
+  @override
+  String get realPercent => 'Real';
+
+  @override
+  String get store => 'Tienda';
+
+  @override
+  String get storeMinimumPrice => 'precio mínimo de la tienda';
+
+  @override
+  String get outsideFivePoints => 'fuera de ±5 puntos';
+
+  @override
+  String get chooseProduct =>
+      'Elige un producto a la izquierda para ver y ajustar sus precios.';
+
+  @override
+  String get reloadProducts => 'Recargar productos';
+
+  @override
+  String get groupApp => 'App';
+
+  @override
+  String get groupProducts => 'Productos';
+
+  @override
+  String get groupSubscriptions => 'Suscripciones';
+
+  @override
+  String get appFree => 'Gratis';
+
+  @override
+  String get appNoPrice => 'Sin precio';
+
+  @override
+  String get googleAppPriceNote =>
+      'El precio de la app se gestiona en Play Console.';
+
+  @override
+  String get noProducts =>
+      'No hay productos. Revisa que la app tenga enlazada su ficha de Apple o su package de Android.';
+
+  @override
+  String loadingAppPrices(int done, int total) {
+    return 'Cargando precios de la app: $done de $total territorios';
+  }
+
+  @override
+  String get appPricesPerCountry =>
+      'App Store da los precios de la app país a país.';
+
+  @override
+  String pricesLoadError(String error) {
+    return 'No se pudieron cargar los precios:\n$error';
+  }
+
+  @override
+  String get reloadPrices => 'Recargar precios';
+
+  @override
+  String get basePrice => 'Precio base';
+
+  @override
+  String get basePriceUsd => 'Precio base (US\$)';
+
+  @override
+  String get pppAdjustment => 'Ajuste por poder adquisitivo';
+
+  @override
+  String get minFactor => 'Factor mín.';
+
+  @override
+  String get maxFactor => 'Factor máx.';
+
+  @override
+  String get endingAuto => 'Terminación automática';
+
+  @override
+  String get endingAlways99 => 'Siempre ,99';
+
+  @override
+  String get endingRound => 'Redondos';
+
+  @override
+  String get googleExtendedLimit => 'Límite de 10.000 US\$';
+
+  @override
+  String get regionalPrices => 'Precios regionales';
+
+  @override
+  String get searchCountryOrCurrency => 'Buscar país o moneda';
+
+  @override
+  String get onlyChanges => 'Solo cambios';
+
+  @override
+  String regionsSummary(int total, int changing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total territorios',
+      one: '1 territorio',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      changing,
+      locale: localeName,
+      other: '$changing cambian',
+      one: '1 cambia',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get exportCsv => 'Exportar CSV';
+
+  @override
+  String get selectAll => 'Todos';
+
+  @override
+  String get selectNone => 'Ninguno';
+
+  @override
+  String simulateChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return 'Simular $_temp0';
+  }
+
+  @override
+  String applyChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return 'Aplicar $_temp0';
+  }
+
+  @override
+  String get noteAppleSchedule =>
+      'Apple: se envía el calendario completo. Los precios manuales no seleccionados se conservan; los automáticos siguen calculándose desde el territorio base. Los precios propuestos son puntos de precio reales de Apple.';
+
+  @override
+  String get noteApplePreserve =>
+      'Apple: los suscriptores actuales conservan su precio (cambiable en Ajustes).';
+
+  @override
+  String get noteAppleAll =>
+      'Apple: el cambio también afectará a los suscriptores actuales. Las subidas requieren su consentimiento.';
+
+  @override
+  String get noteGoogleSubscription =>
+      'Google: el nuevo precio se aplica a nuevos suscriptores. Los actuales siguen con su precio hasta que migres la cohorte desde Play Console.';
+
+  @override
+  String get noteGoogleRegions =>
+      'Google: solo se cambian las regiones que el producto ya tiene configuradas.';
+
+  @override
+  String csvSaved(String path) {
+    return 'CSV guardado: $path';
+  }
+
+  @override
+  String csvSaveError(String error) {
+    return 'No se pudo guardar el CSV: $error';
+  }
+
+  @override
+  String get noRequestsToSend => 'No hay ninguna petición que enviar.';
+
+  @override
+  String get simulationWouldFail => 'Simulación: no se podría aplicar';
+
+  @override
+  String priceSimulationTitle(String requests, String store) {
+    return 'Simulación: $requests a $store';
+  }
+
+  @override
+  String get applyWouldFail =>
+      'Aplicar fallaría con este error. No se ha enviado nada.';
+
+  @override
+  String fallbackFxList(String regions) {
+    return 'Tipo de cambio de respaldo: $regions.';
+  }
+
+  @override
+  String applyChangesTitle(int count, String store) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '¿Aplicar $_temp0 en $store?';
+  }
+
+  @override
+  String keptDatedPrices(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count territorios',
+      one: '1 territorio',
+    );
+    return 'Se conservan los precios con fecha (descuentos o cambios programados) de $_temp0: $list';
+  }
+
+  @override
+  String get applyingChanges => 'Aplicando cambios';
+
+  @override
+  String get reloadingPrices => 'Recargando precios…';
+
+  @override
+  String andMore(int count) {
+    return ' y $count más';
+  }
+
+  @override
+  String fallbackFxBanner(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países',
+      one: '1 país',
+    );
+    return 'Tipo de cambio de respaldo en $_temp0 ($names): la tienda no dio el suyo. Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.';
+  }
+
+  @override
+  String get colPpp => 'PPA';
+
+  @override
+  String get colFactor => 'Factor';
+
+  @override
+  String get colCurrent => 'Actual';
+
+  @override
+  String get colProposed => 'Propuesto';
+
+  @override
+  String get colVsBase => 'vs base';
+
+  @override
+  String get noExchangeRate => 'Sin tipo de cambio';
+
+  @override
+  String get minimumShort => '(mín.)';
+
+  @override
+  String coreHttpError(int status) {
+    return 'Error HTTP $status';
+  }
+
+  @override
+  String get coreAppleNoBaseTerritory =>
+      'Apple no devolvió el territorio base del producto.';
+
+  @override
+  String coreAppleScheduleCheckFailed(String error) {
+    return 'No se pudo comprobar el calendario de Apple. No se envió el cambio. $error';
+  }
+
+  @override
+  String get coreAppleScheduleChanged =>
+      'El calendario de Apple cambió. Recarga el producto y revisa los precios.';
+
+  @override
+  String coreBaseTerritoryMissingPrice(String territory) {
+    return 'Falta el precio del territorio base ($territory).';
+  }
+
+  @override
+  String get coreGoogleRepeatedAppsPage =>
+      'Google Play repitió una página al listar apps.';
+
+  @override
+  String coreGoogleLegacyApiFailed(String error, String legacyError) {
+    return '$error · API antiguo inappproducts: $legacyError';
+  }
+
+  @override
+  String coreGoogleOffersUnexpected(String field) {
+    return 'Respuesta inesperada de Google Play al leer ofertas: $field';
+  }
+
+  @override
+  String coreGoogleOffersMissingField(String field) {
+    return 'Respuesta inesperada de Google Play al leer ofertas: falta $field';
+  }
+
+  @override
+  String get coreGoogleOffersRepeatedToken =>
+      'Respuesta inesperada de Google Play al leer ofertas: nextPageToken repetido';
+
+  @override
+  String get coreNotServiceAccount =>
+      'El JSON no es de una cuenta de servicio (falta client_email o private_key).';
+
+  @override
+  String coreKeychainSaveFailed(String error) {
+    return 'No se pudo guardar en el llavero: $error';
+  }
+
+  @override
+  String coreMissingCredentials(String store) {
+    return 'Faltan credenciales para $store.';
+  }
+
+  @override
+  String coreStoreUnavailable(String store) {
+    return 'No se pudo consultar $store.';
+  }
+
+  @override
+  String coreStoreUnavailableHttp(String store, int status) {
+    return 'No se pudo consultar $store (HTTP $status).';
+  }
+
+  @override
+  String corePlanKeptDated(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count territorios',
+      one: '1 territorio',
+    );
+    return 'Se conservan los precios con fecha de $_temp0: $list';
+  }
+
+  @override
+  String get corePlanNotSent => 'No se enviarán:';
+
+  @override
+  String get coreNoApplePricePoint => 'Sin punto de precio de Apple';
+
+  @override
+  String get coreDatedPrice =>
+      'Tiene un cambio de precio con fecha (temporal o programado)';
+
+  @override
+  String get coreNoGoogleRegion =>
+      'La región no está configurada en este producto';
+
+  @override
+  String coreDuplicateScheduleStart(String territory, String start) {
+    return 'El calendario tendría dos precios de $territory con el mismo inicio ($start).';
+  }
+
+  @override
+  String get coreAlreadyInEffect => 'ya vigente';
+
+  @override
+  String get coreAppIsFree =>
+      'La app es gratuita: su precio no se edita desde Store Desk.';
+
+  @override
+  String get coreAppHasNoPrice =>
+      'La app no tiene precio en App Store: no se edita desde Store Desk.';
+
+  @override
+  String coreBaseTerritoryNoPrice(String territory) {
+    return 'El territorio base ($territory) no tiene precio. Selecciónalo también.';
+  }
+
+  @override
+  String get coreMissingAndroidPackage => 'Falta el package de Android.';
+
+  @override
+  String get coreMissingAscKey => 'Falta la clave de App Store Connect.';
+
+  @override
+  String get coreMissingPlayAccount =>
+      'Falta la cuenta de servicio de Google Play.';
+
+  @override
+  String coreProgressSending(int count, String store) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count peticiones',
+      one: '1 petición',
+    );
+    return 'Enviando $_temp0 a $store…';
+  }
+
+  @override
+  String coreProgressSentOne(String country) {
+    return '✓ $country';
+  }
+
+  @override
+  String coreProgressSentMany(int count) {
+    return '✓ $count precios';
+  }
+
+  @override
+  String coreProgressFailedOne(String country, String error) {
+    return '✗ $country: $error';
+  }
+
+  @override
+  String coreProgressFailedMany(int count, String error) {
+    return '✗ $count precios: $error';
+  }
+
+  @override
+  String coreProgressDone(int ok) {
+    return 'Hecho: $ok precios cambiados.';
+  }
+
+  @override
+  String coreProgressDoneWithFailures(int ok, int failed) {
+    return 'Hecho: $ok precios cambiados, $failed sin cambiar.';
+  }
+
+  @override
+  String coreProgressError(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get coreDiscountConsoleCreated =>
+      'Creado fuera de Store Desk: retíralo desde App Store Connect.';
+
+  @override
+  String get coreDiscountScheduledChange =>
+      'Cambio de precio programado fuera de Store Desk: Apple no admite un descuento mientras exista.';
+
+  @override
+  String get coreDiscountStale =>
+      'Ya no está en App Store Connect: se creó con Store Desk y se cambió o retiró fuera.';
+
+  @override
+  String get coreDiscountEnded => 'Este descuento ya ha terminado.';
+
+  @override
+  String get corePricePeriodEnded =>
+      'Periodo de precio terminado. Apple no indica si fue un descuento.';
+
+  @override
+  String get coreOfferEnded => 'Esta oferta ya ha terminado.';
+
+  @override
+  String get coreDiscountAppUnsupported =>
+      'El precio de la app no admite descuentos en esta versión.';
+
+  @override
+  String get coreDiscountSubscriptionUnsupported =>
+      'Las suscripciones no admiten descuentos en esta versión.';
+
+  @override
+  String get coreDiscountLegacyUnsupported =>
+      'Producto de la API antigua de Google: sin soporte de descuentos.';
+
+  @override
+  String get coreDiscountNoCountries =>
+      'No hay países a los que aplicar el descuento.';
+
+  @override
+  String get coreMissingGooglePackage => 'Falta el paquete de Google Play.';
+
+  @override
+  String get coreNoGooglePurchaseOption =>
+      'El producto no tiene opción de compra de Google.';
+
+  @override
+  String get coreMissingGoogleOffer => 'Falta la oferta de Google.';
+
+  @override
+  String coreDiscountBaseNoPrice(String territory) {
+    return 'El territorio base ($territory) no tendría precio en el calendario.';
+  }
+
+  @override
+  String get coreDiscountBadDates => 'Las fechas deben ser AAAA-MM-DD.';
+
+  @override
+  String get coreDiscountEndBeforeStart =>
+      'El descuento debe acabar después de empezar.';
+
+  @override
+  String get coreDiscountAlreadyDated =>
+      'El producto ya tiene un precio con fecha; retíralo antes de crear otro descuento.';
+
+  @override
+  String coreDiscountNoApplePoint(String territory) {
+    return '$territory: sin punto de precio de Apple.';
+  }
+
+  @override
+  String coreDiscountBaseNoNormal(String territory) {
+    return 'El territorio base ($territory) no tiene precio normal: al acabar el descuento se quedaría sin precio.';
+  }
+
+  @override
+  String get coreDiscountGone =>
+      'Este descuento ya no está en App Store Connect tal como lo creó Store Desk.';
+
+  @override
+  String coreDiscountChangedOutside(String list) {
+    return 'No se puede retirar: estos territorios cambiaron fuera de Store Desk: $list. Retíralo desde App Store Connect.';
+  }
+
+  @override
+  String coreOfferCreatedNotActivated(String error) {
+    return 'La oferta se creó pero no se activó: $error';
+  }
+
+  @override
+  String coreAppleUnknownOutcome(String error) {
+    return '$error No se sabe si App Store Connect aplicó el cambio: revisa los precios del producto.';
+  }
+
+  @override
+  String coreOfferMaybeDeactivated(String error) {
+    return '$error Puede que la oferta se haya desactivado igualmente: revisa las ofertas del producto.';
+  }
+
+  @override
+  String coreOfferMaybeCreated(String error) {
+    return '$error Puede que la oferta se haya creado igualmente: revisa las ofertas del producto.';
+  }
+
+  @override
+  String coreOfferCreatedMaybeActivated(String error) {
+    return 'La oferta se creó; no se sabe si se activó: $error Revisa las ofertas del producto.';
+  }
+
+  @override
+  String coreMissingStoreKey(String store) {
+    return 'Falta la clave de $store.';
+  }
+
+  @override
+  String coreDiscountRecordSaveFailed(String store, String error) {
+    return 'El descuento se aplicó en $store pero no se pudo guardar el registro local: $error. Store Desk no podrá retirarlo; retíralo desde App Store Connect.';
+  }
+
+  @override
+  String coreDiscountRecordDeleteFailed(String store, String error) {
+    return 'Se retiró en $store pero no se pudo borrar el registro local: $error.';
+  }
+
+  @override
+  String get pacificTimeZone => 'hora del Pacífico (EE. UU.)';
+}

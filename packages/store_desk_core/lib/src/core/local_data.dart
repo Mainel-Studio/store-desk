@@ -1,5 +1,30 @@
 import 'models.dart';
 
+enum Appearance {
+  system,
+  light,
+  dark;
+
+  static Appearance fromJson(Object? value) => switch (value) {
+        'light' => light,
+        'dark' => dark,
+        _ => system,
+      };
+}
+
+/// Idioma de la interfaz. `system` sigue al de macOS.
+enum AppLanguage {
+  system,
+  es,
+  en;
+
+  static AppLanguage fromJson(Object? value) => switch (value) {
+        'es' => es,
+        'en' => en,
+        _ => system,
+      };
+}
+
 /// Estado local persistido en `~/Library/Application Support/<app>/store_desk.json`.
 /// Las claves NO se guardan aquí: van al llavero.
 class LocalData {
@@ -9,6 +34,8 @@ class LocalData {
   final String googleRegionsVersion;
   final bool preserveCurrentSubscribers;
   final bool useStoreFx;
+  final Appearance appearance;
+  final AppLanguage language;
   final List<HistoryEntry> history;
 
   /// Descuentos de App Store creados por Store Desk y aún por retirar.
@@ -25,6 +52,8 @@ class LocalData {
     this.googleRegionsVersion = '2022/02',
     this.preserveCurrentSubscribers = true,
     this.useStoreFx = true,
+    this.appearance = Appearance.system,
+    this.language = AppLanguage.system,
     this.history = const [],
     this.appleDiscounts = const [],
     this.lastAppId,
@@ -38,6 +67,8 @@ class LocalData {
     String? googleRegionsVersion,
     bool? preserveCurrentSubscribers,
     bool? useStoreFx,
+    Appearance? appearance,
+    AppLanguage? language,
     List<HistoryEntry>? history,
     List<AppleDiscountRecord>? appleDiscounts,
   }) =>
@@ -49,6 +80,8 @@ class LocalData {
         preserveCurrentSubscribers:
             preserveCurrentSubscribers ?? this.preserveCurrentSubscribers,
         useStoreFx: useStoreFx ?? this.useStoreFx,
+        appearance: appearance ?? this.appearance,
+        language: language ?? this.language,
         history: history ?? this.history,
         appleDiscounts: appleDiscounts ?? this.appleDiscounts,
         lastAppId: lastAppId,
@@ -63,6 +96,8 @@ class LocalData {
         googleRegionsVersion: googleRegionsVersion,
         preserveCurrentSubscribers: preserveCurrentSubscribers,
         useStoreFx: useStoreFx,
+        appearance: appearance,
+        language: language,
         history: history,
         appleDiscounts: appleDiscounts,
         lastAppId: appId,
@@ -77,6 +112,8 @@ class LocalData {
         'googleRegionsVersion': googleRegionsVersion,
         'preserveCurrentSubscribers': preserveCurrentSubscribers,
         'useStoreFx': useStoreFx,
+        'appearance': appearance.name,
+        'language': language.name,
         'history': history.map((h) => h.toJson()).toList(),
         'appleDiscounts': appleDiscounts.map((d) => d.toJson()).toList(),
         if (lastAppId != null) 'lastAppId': lastAppId,
@@ -96,6 +133,8 @@ class LocalData {
       preserveCurrentSubscribers:
           j['preserveCurrentSubscribers'] as bool? ?? true,
       useStoreFx: j['useStoreFx'] as bool? ?? true,
+      appearance: Appearance.fromJson(j['appearance']),
+      language: AppLanguage.fromJson(j['language']),
       history: ((j['history'] as List?) ?? const [])
           .map((e) => HistoryEntry.fromJson((e as Map).cast<String, dynamic>()))
           .toList(),

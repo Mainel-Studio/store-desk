@@ -1,13 +1,16 @@
 import 'dart:convert';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/features/pricing/pricing_page.dart';
+import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart'
     show DeskQueries, PreviewInput, PricingReader;
@@ -15,10 +18,18 @@ import 'package:store_desk_core/store_desk_core.dart'
 import '../support/fake_store.dart';
 
 class _MemoryStore extends LocalStore {
+  _MemoryStore([this.data = const LocalData()]);
+  final LocalData data;
+
   @override
-  Future<LocalData> load() async => const LocalData();
+  Future<LocalData> load() async => data;
   @override
   Future<void> save(LocalData d) async {}
+}
+
+class _NoCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials();
 }
 
 const _pkg = 'com.ejemplo.juego';
@@ -36,6 +47,157 @@ const _product = StoreProduct(
 void main() {
   late TestKeys keys;
   setUpAll(() async => keys = await TestKeys.generate());
+
+  for (final appearance in [Appearance.light, Appearance.dark]) {
+    testWidgets('pricing workspace in ${appearance.name}', (tester) async {
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async {
+        for (final entry in {
+          'Inter': 'assets/fonts/Inter.ttf',
+          'JetBrains Mono': 'assets/fonts/JetBrainsMono.ttf',
+          'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
+        }.entries) {
+          final loader = FontLoader(entry.key)
+            ..addFont(rootBundle.load(entry.value));
+          await loader.load();
+        }
+      });
+
+      final store = FakeStore([
+        Route('POST', '/token', googleToken()),
+        Route('GET', '$_base/oneTimeProducts/coins_100',
+            fixture('google/onetime_raw.json')),
+        Route(
+            'GET',
+            '$_base/oneTimeProducts/coins_100/purchaseOptions/buy/offers',
+            '{"oneTimeProductOffers":[]}'),
+        Route('POST', '$_base/pricing:convertRegionPrices',
+            '{"convertedRegionPrices":{},"regionVersion":{"version":"2025/03"}}'),
+      ]);
+      final play = PlayClient(
+        GoogleCredentials(
+            'example@example.test', keys.rsaPem, 'https://oauth2.test/token'),
+        httpClient: store.client,
+      );
+      final app = LinkedApp(
+        id: 'demo',
+        name: 'Atlas de bolsillo',
+        googlePackage: _pkg,
+        basePrices: {_product.key: 4.99},
+      );
+      final local = _MemoryStore(LocalData(
+        apps: [app],
+        lastAppId: app.id,
+        lastProductKey: _product.key,
+        appearance: appearance,
+        useStoreFx: false,
+      ));
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          localStoreProvider.overrideWithValue(local),
+          credentialsProvider.overrideWith(_NoCredentials.new),
+          playClientProvider.overrideWithValue(play),
+          productsProvider
+              .overrideWith((ref) async => const ProductsResult([_product])),
+        ],
+        child: const StoreDeskApp(),
+      ));
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('Propuesto'), findsOneWidget,
+          reason: tester
+              .widgetList<Text>(find.byType(Text))
+              .map((text) => text.data)
+              .join(' | '));
+      expect(tester.takeException(), isNull);
+      await expectLater(find.byType(StoreDeskApp),
+          matchesGoldenFile('goldens/pricing-${appearance.name}.png'));
+
+      final vertical = find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      for (final size in [
+        const Size(1024, 700),
+        const Size(1280, 800),
+        const Size(1920, 1080),
+      ]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Propuesto'), 180,
+            scrollable: vertical);
+        expect(find.text('Propuesto'), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: '$size');
+      }
+      tester.view.physicalSize = const Size(800, 632);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+
+      final table = find.byWidgetPredicate((widget) =>
+          widget is SingleChildScrollView &&
+          widget.scrollDirection == Axis.horizontal);
+      await tester.scrollUntilVisible(table, 180, scrollable: vertical);
+      final horizontal =
+          tester.widget<SingleChildScrollView>(table).controller!;
+      expect(horizontal.position.maxScrollExtent, greaterThan(0));
+      final amount = find.text('2,39 JOD');
+      final percentage = find.text('-32 %');
+      for (final cell in [amount, percentage]) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: cell, matching: find.byType(RichText)),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(
+            paragraph.size.width + .01,
+            greaterThanOrEqualTo(
+                paragraph.getMaxIntrinsicWidth(double.infinity)));
+      }
+      final viewport = tester.getRect(table);
+      expect(tester.getRect(percentage).right, greaterThan(viewport.right));
+      horizontal.jumpTo(horizontal.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(percentage).right,
+          lessThanOrEqualTo(viewport.right + .01));
+      expect(tester.takeException(), isNull,
+          reason: 'narrow window with larger text');
+      expect(tester.getRect(amount).left, greaterThanOrEqualTo(viewport.left));
+      await expectLater(find.byType(StoreDeskApp),
+          matchesGoldenFile('goldens/pricing-narrow-${appearance.name}.png'));
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.state<ScrollableState>(vertical).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      if (appearance == Appearance.light) {
+        await tester.tap(find.text('Aplicar 2 cambios'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await expectLater(find.byType(StoreDeskApp),
+            matchesGoldenFile('goldens/pricing-confirmation.png'));
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+
+        await tester.tap(find.text('Ajustes').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('General'));
+        await tester.pumpAndSettle();
+        expect(find.text('Apariencia'), findsOneWidget);
+        await expectLater(find.byType(StoreDeskApp),
+            matchesGoldenFile('goldens/settings-light.png'));
+      }
+      expect(store.requests.where((r) => r.method == 'PATCH'), isEmpty);
+    });
+  }
 
   testWidgets('Simular muestra la petición, permite copiarla y no envía nada',
       (tester) async {
@@ -75,8 +237,8 @@ void main() {
           })),
     ]);
     final play = PlayClient(
-        GoogleCredentials(
-            'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
+        GoogleCredentials('svc@proyecto.iam.gserviceaccount.com', keys.rsaPem,
+            'https://oauth2.test/token'),
         httpClient: store.client);
     final app = LinkedApp(
         id: 'a1',
@@ -90,6 +252,9 @@ void main() {
         playClientProvider.overrideWithValue(play),
       ],
       child: MaterialApp(
+          locale: const Locale('es'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: deskLocalizationsDelegates,
           home: Scaffold(body: ProductPricing(app: app, product: _product))),
     ));
     for (var i = 0; i < 5; i++) {
@@ -163,6 +328,9 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [playClientProvider.overrideWithValue(play)],
       child: const MaterialApp(
+        locale: Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: deskLocalizationsDelegates,
         home: Scaffold(body: ProductPricing(app: app, product: _product)),
       ),
     ));

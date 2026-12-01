@@ -1,0 +1,1152 @@
+{
+  "@@locale": "es",
+  "appearance": "Apariencia",
+  "appearanceSaveError": "No se pudo guardar la apariencia. Elige un tema para reintentar.",
+  "themeSystem": "Sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro",
+  "language": "Idioma",
+  "languageSystem": "Sistema",
+  "languageSaveError": "No se pudo guardar el idioma. Elige uno para reintentar.",
+  "expandSidebar": "Expandir barra lateral",
+  "collapseSidebar": "Contraer barra lateral",
+  "noMatchingRegions": "No hay territorios que coincidan con los filtros.",
+  "changedPrice": "Precio modificado: {value}",
+  "@changedPrice": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "navApps": "Apps",
+  "navHistory": "Historial",
+  "navPricing": "Precios",
+  "allApps": "Todas las apps",
+  "appCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@appCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "switchApp": "Cambiar de app",
+  "connected": "Conectada",
+  "notConnected": "Sin conectar",
+  "storeConnectionTooltip": "{store}: {connected, select, true{conectada} other{sin conectar}}",
+  "@storeConnectionTooltip": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "connected": {
+        "type": "String"
+      }
+    }
+  },
+  "openStoreAccounts": "Abrir cuentas de las tiendas",
+  "settingsShortcut": "Ajustes (⌘,)",
+  "settings": "Ajustes",
+  "kindApp": "App",
+  "kindIap": "Producto",
+  "kindSubscription": "Suscripción",
+  "cancel": "Cancelar",
+  "splitAppTitle": "Separar «{name}»",
+  "@splitAppTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "splitAppBody": "Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.",
+  "split": "Separar",
+  "removeAppTitle": "Quitar «{name}»",
+  "@removeAppTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAppBody": "Desaparece de Store Desk. Las tiendas no cambian y su historial se conserva. Puedes volver a añadirla al recuperar apps.",
+  "remove": "Quitar",
+  "backToApps": "Volver a las apps",
+  "iconsDifferChoose": "Cada tienda tiene un icono distinto · Elegir",
+  "appActions": "Acciones de la app",
+  "edit": "Editar",
+  "chooseIcon": "Elegir icono…",
+  "refreshIcon": "Actualizar icono",
+  "mergeWithGoogle": "Unir con una app de Google Play…",
+  "mergeWithApple": "Unir con una app de App Store…",
+  "removeFromStoreDesk": "Quitar de Store Desk",
+  "differentSettings": "Ajustes distintos",
+  "mergeLosesSettingsBody": "«{other}» tiene sus propios ajustes de cálculo. Se conservan los de «{app}» y se pierden los de «{other}». Los precios base de las dos se conservan.",
+  "@mergeLosesSettingsBody": {
+    "placeholders": {
+      "other": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "merge": "Unir",
+  "mergeAppTitle": "Unir «{name}»",
+  "@mergeAppTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storeListError": "No se pudo leer la lista de la tienda: {error}",
+  "@storeListError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noAppsToMerge": "No hay apps para unir.",
+  "alreadyInStoreDesk": "ya en Store Desk",
+  "newApp": "Nueva app",
+  "fetchApps": "Recuperar apps",
+  "noAppsConnected": "Sin apps todavía. Pulsa «Recuperar apps» para traerlas de las tiendas.",
+  "noAppsDisconnected": "Sin apps todavía. Conecta App Store Connect o Google Play en «Ajustes › Cuentas» y recupera tus apps.",
+  "historyTitle": "Historial de cambios",
+  "historyEmpty": "Aún no has aplicado cambios de precio.",
+  "historyChanged": "{count, plural, =1{1 cambiado} other{{count} cambiados}}",
+  "@historyChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyFailed": "{count, plural, =1{1 con error} other{{count} con error}}",
+  "@historyFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discountRemoved": "Descuento retirado",
+  "discountCreated": "Descuento creado",
+  "importStoreNotConnected": "{store}: no conectada.",
+  "@importStoreNotConnected": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "importStoreFetching": "{store}: recuperando…",
+  "@importStoreFetching": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "importStoreError": "{store}: no se pudo recuperar la lista. {error}",
+  "@importStoreError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importStoreCount": "{store}: {count, plural, =1{1 app} other{{count} apps}}.",
+  "@importStoreCount": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importGoogleHint": "Para listar apps, Google pide activar la Google Play Developer Reporting API en el proyecto de Google Cloud de la cuenta de servicio, y que esa cuenta tenga acceso a las apps en Play Console. Mientras, puedes añadir el paquete a mano.",
+  "importNoApps": "No se encontraron apps.",
+  "addPackageManually": "Añadir paquete a mano",
+  "addCount": "Añadir ({count})",
+  "@addCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyInStoreDeskTitle": "Ya en Store Desk",
+  "completesApp": "Completa «{name}»",
+  "@completesApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sameAppBothStores": "Misma app en las dos tiendas",
+  "separate": "Separadas",
+  "iconOfApp": "Icono de «{name}»",
+  "@iconOfApp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "iconChoiceBody": "Cada tienda tiene un icono distinto. Elige cuál usa Store Desk.",
+  "useThisIcon": "Usar este icono",
+  "connectGoogleFirst": "Primero conecta Google Play en Ajustes › Cuentas.",
+  "checking": "Comprobando…",
+  "accessOk": "Acceso correcto.",
+  "noAccess": "Sin acceso: {error}",
+  "@noAccess": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "unnamed": "Sin nombre",
+  "editApp": "Editar app",
+  "name": "Nombre",
+  "connectAppleToLink": "Conecta App Store Connect en Ajustes › Cuentas para enlazar la app de iOS.",
+  "appleAppsError": "No se pudieron leer las apps de Apple: {error}",
+  "@appleAppsError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appInAppStoreConnect": "App en App Store Connect",
+  "notLinked": "Sin enlazar",
+  "androidPackage": "Package de Android",
+  "androidPackageHelp": "Si «Recuperar apps» no puede listar las de Google, escríbelo aquí.",
+  "test": "Probar",
+  "pressAgainToDelete": "Pulsa otra vez para borrar",
+  "delete": "Borrar",
+  "save": "Guardar",
+  "keychainError": "No se pudo leer el llavero: {error}",
+  "@keychainError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "keysInKeychain": "Las claves se guardan en el llavero de macOS, nunca en archivos de la app.",
+  "p8Key": "Clave .p8",
+  "appleMissingFields": "Faltan el Issuer ID, el Key ID o el archivo .p8.",
+  "testing": "Probando…",
+  "connectedAndSaved": "Conectado y guardado.",
+  "notWorking": "No funciona: {error}",
+  "@notWorking": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "appleKeyHelp": "Usuarios y acceso › Integraciones › App Store Connect API. Crea una clave de equipo con rol App Manager o Admin y descarga el .p8.",
+  "changeP8": "Cambiar .p8",
+  "chooseP8": "Elegir .p8",
+  "testAndSave": "Probar y guardar",
+  "connectedAs": "Conectado como {email}.",
+  "@connectedAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "googleKeyHelp": "Crea una cuenta de servicio en Google Cloud con la Google Play Android Developer API activada, descarga su clave JSON e invítala en Play Console (Usuarios y permisos) con permiso para gestionar productos y precios.",
+  "account": "Cuenta: {email}",
+  "@account": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "changeJson": "Cambiar JSON",
+  "chooseJsonAndSave": "Elegir JSON y guardar",
+  "accounts": "Cuentas",
+  "general": "General",
+  "savedOverrides": "Guardado: {plr} índices y {fx} tipos de cambio personalizados.",
+  "@savedOverrides": {
+    "placeholders": {
+      "plr": {
+        "type": "int"
+      },
+      "fx": {
+        "type": "int"
+      }
+    }
+  },
+  "useStoreFx": "Usar los tipos de cambio de cada tienda",
+  "useStoreFxHelp": "Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US$. Si se desactiva, se usan los de abajo.",
+  "preserveSubscribers": "Mantener el precio a los suscriptores actuales de Apple",
+  "preserveSubscribersHelp": "Si se desactiva, las bajadas se aplican a todos y las subidas piden consentimiento.",
+  "googleRegionsVersion": "Versión de regiones de Google Play",
+  "googleRegionsVersionHelp": "regionsVersion.version. Cámbiala si Google pide una más reciente.",
+  "plrTitle": "Índice de nivel de precios por país",
+  "plrFormat": "ISO;valor, con EE. UU. = 1",
+  "fxTitle": "Tipos de cambio de respaldo",
+  "fxFormat": "MONEDA;unidades por 1 US$",
+  "saveData": "Guardar datos",
+  "restoreDefaults": "Restaurar valores por defecto",
+  "backupCopied": "Copia de seguridad copiada al portapapeles.",
+  "copyBackup": "Copiar copia de seguridad",
+  "missingGoogleServiceAccount": "Falta la cuenta de servicio de Google Play.",
+  "cannotRemoveDiscount": "No se puede retirar el descuento",
+  "close": "Cerrar",
+  "removeDiscountAppleWhat": "{count, plural, =1{Vuelve al precio normal 1 territorio.} other{Vuelven al precio normal {count} territorios.}}",
+  "@removeDiscountAppleWhat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeDiscountGoogleWhat": "Se desactiva la oferta {offer}.",
+  "@removeDiscountGoogleWhat": {
+    "placeholders": {
+      "offer": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDiscountTitle": "¿Retirar el descuento en {store}?",
+  "@removeDiscountTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "productOfApp": "Producto: {product} ({id}) de {app}.",
+  "@productOfApp": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "discountPercentLine": "Descuento: {percent} %.",
+  "@discountPercentLine": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "periodLine": "Periodo: {period} ({zone}).",
+  "@periodLine": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "withdraw": "Retirar",
+  "removingDiscount": "Retirando el descuento…",
+  "removeOutcome": "Resultado de retirar",
+  "forgetRecordTitle": "¿Olvidar este registro?",
+  "forgetRecordBody": "Store Desk guardó este descuento ({period}), pero ya no está en App Store Connect.",
+  "@forgetRecordBody": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "forgetRecordLocalOnly": "Solo se borra el registro local; no se envía nada a la tienda.",
+  "forget": "Olvidar",
+  "forgetRecordError": "No se pudo olvidar el registro: {error}",
+  "@forgetRecordError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingDiscounts": "Cargando descuentos…",
+  "cannotCreateWithoutReading": "No se pueden crear descuentos sin leer los existentes.",
+  "hideDiscounts": "Ocultar descuentos",
+  "showDiscounts": "Mostrar descuentos",
+  "discounts": "Descuentos",
+  "newDiscount": "Nuevo descuento",
+  "discountsLoadError": "No se pudieron cargar los descuentos de {store}: {error}",
+  "@discountsLoadError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Reintentar",
+  "noDiscounts": "Este producto no tiene descuentos.",
+  "statusScheduled": "Programado",
+  "statusActive": "Activo",
+  "statusEnded": "Terminado",
+  "statusDraft": "Borrador",
+  "createdInConsole": "creado en la consola",
+  "periodUntil": "hasta {date}",
+  "@periodUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "periodFrom": "desde {date}",
+  "@periodFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "appleIapNotApproved": "El IAP de Apple no está aprobado: los cambios de precio con fecha lo exigen.",
+  "discountAlreadyRunning": "Ya hay un descuento programado o activo: retíralo o espera a que termine.",
+  "draftPercentOutOfRange": "El porcentaje debe estar entre 1 y 99.",
+  "draftEndBeforeStart": "El último día no puede ser anterior al primero.",
+  "draftStartInPast": "El primer día no puede ser anterior a hoy ({zone}).",
+  "@draftStartInPast": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "draftTooLong": "El descuento no puede durar más de un año.",
+  "draftStartTooFar": "El primer día no puede pasar de finales del año que viene.",
+  "draftAlreadyHasDiscount": "El producto ya tiene un descuento programado o activo.",
+  "draftStartTooSoon": "En App Store el descuento empieza como pronto mañana (hora del Pacífico).",
+  "googleOffersCheckFailed": "No se pudieron comprobar las ofertas de Google Play. No se envió el descuento. {error}",
+  "@googleOffersCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "googleOffersChanged": "Las ofertas de Google Play cambiaron. Recarga el producto y revisa el descuento.",
+  "historySaveError": "No se pudo guardar el historial: {error}",
+  "@historySaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "outcomeDone": "{store}: hecho ({sent} de {total} peticiones)",
+  "@outcomeDone": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "outcomeError": "{store}: error ({sent} de {total} peticiones enviadas)",
+  "@outcomeError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "localRecordWarning": "Aviso sobre el registro local",
+  "historyWarning": "Aviso sobre el historial",
+  "missingAppleKey": "Falta la clave de App Store Connect.",
+  "storeReadError": "No se pudo leer {store}: {error}",
+  "@storeReadError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "missingRegionsVersion": "Falta la versión de regiones de Google Play: recarga los precios.",
+  "revalidateInvalid": "Con la hora de ahora el descuento ya no es válido: revisa los avisos. No se ha enviado nada.",
+  "revalidateChanged": "Con la hora de ahora el plan ha cambiado: revisa la tabla o Simular y vuelve a pulsar Aplicar. No se ha enviado nada.",
+  "discountFirstDay": "Primer día del descuento",
+  "lastDayIncluded": "Último día (incluido)",
+  "requestCount": "{count, plural, =1{1 petición} other{{count} peticiones}}",
+  "@requestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeCount": "{count, plural, =1{1 tienda} other{{count} tiendas}}",
+  "@storeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discountSimulationTitle": "Simulación: {requests} en {stores}",
+  "@discountSimulationTitle": {
+    "placeholders": {
+      "requests": {
+        "type": "String"
+      },
+      "stores": {
+        "type": "String"
+      }
+    }
+  },
+  "simulationNothingSent": "Nada se ha enviado. Esto es exactamente lo que enviaría «Aplicar».",
+  "requestsCopied": "Peticiones copiadas",
+  "copy": "Copiar",
+  "discountDaysLine": "Del {start} al {end}, ambos incluidos, en {zone}.",
+  "@discountDaysLine": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "storeCountries": "{store}: {count, plural, =1{1 país} other{{count} países}}.",
+  "@storeCountries": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storeCountriesWithOption": "{store}: {count, plural, =1{1 país} other{{count} países}} (opción de compra {option}).",
+  "@storeCountriesWithOption": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "flaggedRowsLine": "Filas con aviso ⚠: {count} (descuento real fuera de ±5 puntos o precio mínimo de la tienda).",
+  "@flaggedRowsLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storesWrittenSeparately": "Las tiendas se escriben por separado: si una falla, la otra no se deshace.",
+  "applyDiscountTitle": "¿Aplicar el descuento en {count, plural, =1{1 tienda} other{{count} tiendas}}?",
+  "@applyDiscountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "apply": "Aplicar",
+  "applyingDiscount": "Aplicando el descuento…",
+  "discountOutcome": "Resultado del descuento",
+  "newDiscountTitle": "Nuevo descuento · {product}",
+  "@newDiscountTitle": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "discountPercentLabel": "Descuento (%)",
+  "firstDay": "Primer día",
+  "timeZoneHelp": "Los días se interpretan en esta zona horaria, igual para las dos tiendas.",
+  "timeZone": "Zona: {zone}",
+  "@timeZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "stores": "Tiendas",
+  "readingOtherStore": "Leyendo la otra tienda…",
+  "chooseAtLeastOneStore": "Elige al menos una tienda.",
+  "previewSummary": "{rows, plural, =1{1 fila} other{{rows} filas}} · {flagged} con aviso ⚠ (fuera de ±5 puntos o en el precio mínimo)",
+  "@previewSummary": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "flagged": {
+        "type": "int"
+      }
+    }
+  },
+  "googlePurchaseOption": "Google Play · opción de compra {option}",
+  "@googlePurchaseOption": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "simulate": "Simular",
+  "applyInStores": "Aplicar en {count, plural, =1{1 tienda} other{{count} tiendas}}",
+  "@applyInStores": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "purchaseOption": "Opción de compra",
+  "country": "País",
+  "regularPrice": "Normal",
+  "discountedPrice": "Con descuento",
+  "realPercent": "Real",
+  "store": "Tienda",
+  "storeMinimumPrice": "precio mínimo de la tienda",
+  "outsideFivePoints": "fuera de ±5 puntos",
+  "chooseProduct": "Elige un producto a la izquierda para ver y ajustar sus precios.",
+  "reloadProducts": "Recargar productos",
+  "groupApp": "App",
+  "groupProducts": "Productos",
+  "groupSubscriptions": "Suscripciones",
+  "appFree": "Gratis",
+  "appNoPrice": "Sin precio",
+  "googleAppPriceNote": "El precio de la app se gestiona en Play Console.",
+  "noProducts": "No hay productos. Revisa que la app tenga enlazada su ficha de Apple o su package de Android.",
+  "loadingAppPrices": "Cargando precios de la app: {done} de {total} territorios",
+  "@loadingAppPrices": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appPricesPerCountry": "App Store da los precios de la app país a país.",
+  "pricesLoadError": "No se pudieron cargar los precios:\n{error}",
+  "@pricesLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "reloadPrices": "Recargar precios",
+  "basePrice": "Precio base",
+  "basePriceUsd": "Precio base (US$)",
+  "pppAdjustment": "Ajuste por poder adquisitivo",
+  "minFactor": "Factor mín.",
+  "maxFactor": "Factor máx.",
+  "endingAuto": "Terminación automática",
+  "endingAlways99": "Siempre ,99",
+  "endingRound": "Redondos",
+  "googleExtendedLimit": "Límite de 10.000 US$",
+  "regionalPrices": "Precios regionales",
+  "searchCountryOrCurrency": "Buscar país o moneda",
+  "onlyChanges": "Solo cambios",
+  "regionsSummary": "{total, plural, =1{1 territorio} other{{total} territorios}} · {changing, plural, =1{1 cambia} other{{changing} cambian}}",
+  "@regionsSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "changing": {
+        "type": "int"
+      }
+    }
+  },
+  "exportCsv": "Exportar CSV",
+  "selectAll": "Todos",
+  "selectNone": "Ninguno",
+  "simulateChanges": "Simular {count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@simulateChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "applyChanges": "Aplicar {count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@applyChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteAppleSchedule": "Apple: se envía el calendario completo. Los precios manuales no seleccionados se conservan; los automáticos siguen calculándose desde el territorio base. Los precios propuestos son puntos de precio reales de Apple.",
+  "noteApplePreserve": "Apple: los suscriptores actuales conservan su precio (cambiable en Ajustes).",
+  "noteAppleAll": "Apple: el cambio también afectará a los suscriptores actuales. Las subidas requieren su consentimiento.",
+  "noteGoogleSubscription": "Google: el nuevo precio se aplica a nuevos suscriptores. Los actuales siguen con su precio hasta que migres la cohorte desde Play Console.",
+  "noteGoogleRegions": "Google: solo se cambian las regiones que el producto ya tiene configuradas.",
+  "csvSaved": "CSV guardado: {path}",
+  "@csvSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "csvSaveError": "No se pudo guardar el CSV: {error}",
+  "@csvSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noRequestsToSend": "No hay ninguna petición que enviar.",
+  "simulationWouldFail": "Simulación: no se podría aplicar",
+  "priceSimulationTitle": "Simulación: {requests} a {store}",
+  "@priceSimulationTitle": {
+    "placeholders": {
+      "requests": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "applyWouldFail": "Aplicar fallaría con este error. No se ha enviado nada.",
+  "fallbackFxList": "Tipo de cambio de respaldo: {regions}.",
+  "@fallbackFxList": {
+    "placeholders": {
+      "regions": {
+        "type": "String"
+      }
+    }
+  },
+  "applyChangesTitle": "¿Aplicar {count, plural, =1{1 cambio} other{{count} cambios}} en {store}?",
+  "@applyChangesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "keptDatedPrices": "Se conservan los precios con fecha (descuentos o cambios programados) de {count, plural, =1{1 territorio} other{{count} territorios}}: {list}",
+  "@keptDatedPrices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "applyingChanges": "Aplicando cambios",
+  "reloadingPrices": "Recargando precios…",
+  "andMore": " y {count} más",
+  "@andMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fallbackFxBanner": "Tipo de cambio de respaldo en {count, plural, =1{1 país} other{{count} países}} ({names}): la tienda no dio el suyo. Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.",
+  "@fallbackFxBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "colPpp": "PPA",
+  "colFactor": "Factor",
+  "colCurrent": "Actual",
+  "colProposed": "Propuesto",
+  "colVsBase": "vs base",
+  "noExchangeRate": "Sin tipo de cambio",
+  "minimumShort": "(mín.)",
+  "coreHttpError": "Error HTTP {status}",
+  "@coreHttpError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "coreAppleNoBaseTerritory": "Apple no devolvió el territorio base del producto.",
+  "coreAppleScheduleCheckFailed": "No se pudo comprobar el calendario de Apple. No se envió el cambio. {error}",
+  "@coreAppleScheduleCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreAppleScheduleChanged": "El calendario de Apple cambió. Recarga el producto y revisa los precios.",
+  "coreBaseTerritoryMissingPrice": "Falta el precio del territorio base ({territory}).",
+  "@coreBaseTerritoryMissingPrice": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      }
+    }
+  },
+  "coreGoogleRepeatedAppsPage": "Google Play repitió una página al listar apps.",
+  "coreGoogleLegacyApiFailed": "{error} · API antiguo inappproducts: {legacyError}",
+  "@coreGoogleLegacyApiFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      },
+      "legacyError": {
+        "type": "String"
+      }
+    }
+  },
+  "coreGoogleOffersUnexpected": "Respuesta inesperada de Google Play al leer ofertas: {field}",
+  "@coreGoogleOffersUnexpected": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "coreGoogleOffersMissingField": "Respuesta inesperada de Google Play al leer ofertas: falta {field}",
+  "@coreGoogleOffersMissingField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "coreGoogleOffersRepeatedToken": "Respuesta inesperada de Google Play al leer ofertas: nextPageToken repetido",
+  "coreNotServiceAccount": "El JSON no es de una cuenta de servicio (falta client_email o private_key).",
+  "coreKeychainSaveFailed": "No se pudo guardar en el llavero: {error}",
+  "@coreKeychainSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreMissingCredentials": "Faltan credenciales para {store}.",
+  "@coreMissingCredentials": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "coreStoreUnavailable": "No se pudo consultar {store}.",
+  "@coreStoreUnavailable": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "coreStoreUnavailableHttp": "No se pudo consultar {store} (HTTP {status}).",
+  "@coreStoreUnavailableHttp": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "corePlanKeptDated": "Se conservan los precios con fecha de {count, plural, =1{1 territorio} other{{count} territorios}}: {list}",
+  "@corePlanKeptDated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "corePlanNotSent": "No se enviarán:",
+  "coreNoApplePricePoint": "Sin punto de precio de Apple",
+  "coreDatedPrice": "Tiene un cambio de precio con fecha (temporal o programado)",
+  "coreNoGoogleRegion": "La región no está configurada en este producto",
+  "coreDuplicateScheduleStart": "El calendario tendría dos precios de {territory} con el mismo inicio ({start}).",
+  "@coreDuplicateScheduleStart": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "coreAlreadyInEffect": "ya vigente",
+  "coreAppIsFree": "La app es gratuita: su precio no se edita desde Store Desk.",
+  "coreAppHasNoPrice": "La app no tiene precio en App Store: no se edita desde Store Desk.",
+  "coreBaseTerritoryNoPrice": "El territorio base ({territory}) no tiene precio. Selecciónalo también.",
+  "@coreBaseTerritoryNoPrice": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      }
+    }
+  },
+  "coreMissingAndroidPackage": "Falta el package de Android.",
+  "coreMissingAscKey": "Falta la clave de App Store Connect.",
+  "coreMissingPlayAccount": "Falta la cuenta de servicio de Google Play.",
+  "coreProgressSending": "Enviando {count, plural, =1{1 petición} other{{count} peticiones}} a {store}…",
+  "@coreProgressSending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "coreProgressSentOne": "✓ {country}",
+  "@coreProgressSentOne": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "coreProgressSentMany": "✓ {count} precios",
+  "@coreProgressSentMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coreProgressFailedOne": "✗ {country}: {error}",
+  "@coreProgressFailedOne": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreProgressFailedMany": "✗ {count} precios: {error}",
+  "@coreProgressFailedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreProgressDone": "Hecho: {ok} precios cambiados.",
+  "@coreProgressDone": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      }
+    }
+  },
+  "coreProgressDoneWithFailures": "Hecho: {ok} precios cambiados, {failed} sin cambiar.",
+  "@coreProgressDoneWithFailures": {
+    "placeholders": {
+      "ok": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "coreProgressError": "Error: {error}",
+  "@coreProgressError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDiscountConsoleCreated": "Creado fuera de Store Desk: retíralo desde App Store Connect.",
+  "coreDiscountScheduledChange": "Cambio de precio programado fuera de Store Desk: Apple no admite un descuento mientras exista.",
+  "coreDiscountStale": "Ya no está en App Store Connect: se creó con Store Desk y se cambió o retiró fuera.",
+  "coreDiscountEnded": "Este descuento ya ha terminado.",
+  "corePricePeriodEnded": "Periodo de precio terminado. Apple no indica si fue un descuento.",
+  "coreOfferEnded": "Esta oferta ya ha terminado.",
+  "coreDiscountAppUnsupported": "El precio de la app no admite descuentos en esta versión.",
+  "coreDiscountSubscriptionUnsupported": "Las suscripciones no admiten descuentos en esta versión.",
+  "coreDiscountLegacyUnsupported": "Producto de la API antigua de Google: sin soporte de descuentos.",
+  "coreDiscountNoCountries": "No hay países a los que aplicar el descuento.",
+  "coreMissingGooglePackage": "Falta el paquete de Google Play.",
+  "coreNoGooglePurchaseOption": "El producto no tiene opción de compra de Google.",
+  "coreMissingGoogleOffer": "Falta la oferta de Google.",
+  "coreDiscountBaseNoPrice": "El territorio base ({territory}) no tendría precio en el calendario.",
+  "@coreDiscountBaseNoPrice": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDiscountBadDates": "Las fechas deben ser AAAA-MM-DD.",
+  "coreDiscountEndBeforeStart": "El descuento debe acabar después de empezar.",
+  "coreDiscountAlreadyDated": "El producto ya tiene un precio con fecha; retíralo antes de crear otro descuento.",
+  "coreDiscountNoApplePoint": "{territory}: sin punto de precio de Apple.",
+  "@coreDiscountNoApplePoint": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDiscountBaseNoNormal": "El territorio base ({territory}) no tiene precio normal: al acabar el descuento se quedaría sin precio.",
+  "@coreDiscountBaseNoNormal": {
+    "placeholders": {
+      "territory": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDiscountGone": "Este descuento ya no está en App Store Connect tal como lo creó Store Desk.",
+  "coreDiscountChangedOutside": "No se puede retirar: estos territorios cambiaron fuera de Store Desk: {list}. Retíralo desde App Store Connect.",
+  "@coreDiscountChangedOutside": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOfferCreatedNotActivated": "La oferta se creó pero no se activó: {error}",
+  "@coreOfferCreatedNotActivated": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreAppleUnknownOutcome": "{error} No se sabe si App Store Connect aplicó el cambio: revisa los precios del producto.",
+  "@coreAppleUnknownOutcome": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOfferMaybeDeactivated": "{error} Puede que la oferta se haya desactivado igualmente: revisa las ofertas del producto.",
+  "@coreOfferMaybeDeactivated": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOfferMaybeCreated": "{error} Puede que la oferta se haya creado igualmente: revisa las ofertas del producto.",
+  "@coreOfferMaybeCreated": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreOfferCreatedMaybeActivated": "La oferta se creó; no se sabe si se activó: {error} Revisa las ofertas del producto.",
+  "@coreOfferCreatedMaybeActivated": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreMissingStoreKey": "Falta la clave de {store}.",
+  "@coreMissingStoreKey": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDiscountRecordSaveFailed": "El descuento se aplicó en {store} pero no se pudo guardar el registro local: {error}. Store Desk no podrá retirarlo; retíralo desde App Store Connect.",
+  "@coreDiscountRecordSaveFailed": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "coreDiscountRecordDeleteFailed": "Se retiró en {store} pero no se pudo borrar el registro local: {error}.",
+  "@coreDiscountRecordDeleteFailed": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pacificTimeZone": "hora del Pacífico (EE. UU.)"
+}

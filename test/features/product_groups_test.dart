@@ -162,7 +162,10 @@ void main() {
         asc: AscClient(AppleCredentials('i', 'k', keys!.ecPem),
             httpClient: FakeStore([]).client));
     expect(find.text('a_iap'), findsNothing);
-    expect(find.byKey(ValueKey('product-${sub.key}')), findsOneWidget);
+    expect(
+        find.descendant(
+            of: find.byType(ListView).first, matching: find.text('a_sub')),
+        findsOneWidget);
   });
 
   testWidgets('CA-2: un tipo sin entradas no muestra su título',
@@ -191,7 +194,7 @@ void main() {
     expect(find.text('App Store · Gratis · app_free'), findsOneWidget);
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(find.text('Precio base (US\$)'), findsNothing);
+    expect(find.text('Precio base'), findsNothing);
     expect(find.textContaining('Elige un producto'), findsOneWidget);
   });
 
@@ -205,7 +208,7 @@ void main() {
               state: StoreProduct.appFree),
         ],
         lastProductKey: 'apple:app:app_free');
-    expect(find.text('Precio base (US\$)'), findsNothing);
+    expect(find.text('Precio base'), findsNothing);
     expect(find.textContaining('Elige un producto'), findsOneWidget);
   });
 
@@ -293,7 +296,7 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('App Store · App · com.example.demo'), findsOneWidget);
-    expect(find.text('Precio base (US\$)'), findsOneWidget);
+    expect(find.text('Precio base'), findsOneWidget);
     expect(find.text('Propuesto'), findsOneWidget);
     expect(find.textContaining('Simular'), findsWidgets);
     expect(find.textContaining('Aplicar'), findsWidgets);

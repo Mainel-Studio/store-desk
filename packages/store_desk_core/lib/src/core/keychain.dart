@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'core_text.dart';
+
 /// Lee y borra secretos en el llavero de inicio de sesión de macOS usando la
 /// herramienta del sistema `security`. Se codifican en base64 porque
 /// `security -w` devuelve en hexadecimal los valores con saltos de línea.
@@ -35,4 +37,14 @@ class Keychain {
       _service,
     ]);
   }
+}
+
+class KeychainException implements Exception, CodedError {
+  final String message;
+  @override
+  final CoreText? text;
+  KeychainException(this.message, {this.text});
+  KeychainException.coded(CoreText text) : this(text.es, text: text);
+  @override
+  String toString() => message;
 }

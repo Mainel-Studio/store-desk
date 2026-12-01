@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/discount_engine.dart';
 import '../../data/google/play_client.dart';
 import '../../data/local/local_store.dart';
 import '../../domain/discount_service.dart';
@@ -9,6 +8,7 @@ import '../../domain/models.dart';
 import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import 'discount_dialog.dart';
+import '../../l10n.dart';
 
 /// Descuentos de un producto: lista, «Nuevo descuento», retirar y olvidar.
 class DiscountPanel extends ConsumerStatefulWidget {
@@ -55,7 +55,7 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
         final play = ref.read(playClientProvider);
         final pkg = widget.app.googlePackage;
         if (play == null || pkg == null || pkg.isEmpty) {
-          throw StateError('Falta la cuenta de servicio de Google Play.');
+          throw const _MissingGoogleAccount();
         }
         offers = await play.listOffers(pkg, _p);
       }
@@ -101,35 +101,38 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('No se puede retirar el descuento'),
-          content: SelectableText('$e'),
+          title: Text(context.l10n.cannotRemoveDiscount),
+          content: SelectableText(errorText(context.l10n, e)),
           actions: [
             FilledButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cerrar'))
+                child: Text(context.l10n.close))
           ],
         ),
       );
       return;
     }
     if (!mounted) return;
+    final l = context.l10n;
     final what = d.store == Store.apple
-        ? 'Vuelven al precio normal ${d.appleRecord?.discountedPointByIso3.length ?? 0} territorios.'
-        : 'Se desactiva la oferta ${d.googleOffer?.offerId ?? ''}.';
+        ? l.removeDiscountAppleWhat(
+            d.appleRecord?.discountedPointByIso3.length ?? 0)
+        : l.removeDiscountGoogleWhat(d.googleOffer?.offerId ?? '');
     final ok = await confirmChanges(context,
-        title: '¿Retirar el descuento en ${d.store.label}?',
+        title: l.removeDiscountTitle(d.store.label),
         lines: [
-          'Producto: ${productLabel(_p)} (${_p.productId}) de ${widget.app.name}.',
-          if (d.percent != null) 'Descuento: ${d.percent} %.',
-          'Periodo: ${formatPeriod(d.startLabel, d.endLabel)} ($kDiscountTimeZoneLabel).',
+          l.productOfApp(productLabel(_p), _p.productId, widget.app.name),
+          if (d.percent != null) l.discountPercentLine('${d.percent}'),
+          l.periodLine(formatPeriod(context, d.startLabel, d.endLabel),
+              l.pacificTimeZone),
           what,
         ],
-        confirmLabel: 'Retirar');
+        confirmLabel: l.withdraw);
     if (!ok || !mounted) return;
-    var outcome = await withProgress(context, 'Retirando el descuento…',
+    var outcome = await withProgress(context, l.removingDiscount,
         () => sendDiscountRemove(ref, plan, d, _p, reviewed));
     // Nunca lanza: un fallo del historial viaja dentro del resultado.
-    outcome = await recordDiscountHistory(ref,
+    outcome = await recordDiscountHistory(l, ref,
         app: widget.app,
         products: {d.store: _p},
         action: 'remove',
@@ -139,27 +142,28 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
         outcome: outcome,
         offerId: d.googleOffer?.offerId);
     if (!mounted) return;
-    await showDiscountOutcome(context, 'Resultado de retirar', outcome);
+    await showDiscountOutcome(context, l.removeOutcome, outcome);
     if (mounted) await widget.onChanged();
   }
 
   Future<void> _forget(Discount d) async {
     final r = d.appleRecord;
     if (r == null) return;
+    final l = context.l10n;
     final ok = await confirmChanges(context,
-        title: '¿Olvidar este registro?',
+        title: l.forgetRecordTitle,
         lines: [
-          'Store Desk guardó este descuento (${formatPeriod(d.startLabel, d.endLabel)}), pero ya no está en App Store Connect.',
-          'Solo se borra el registro local; no se envía nada a la tienda.',
+          l.forgetRecordBody(formatPeriod(context, d.startLabel, d.endLabel)),
+          l.forgetRecordLocalOnly,
         ],
-        confirmLabel: 'Olvidar');
+        confirmLabel: l.forget);
     if (!ok || !mounted) return;
     try {
       await ref.read(localDataProvider.notifier).forgetAppleDiscount(r);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo olvidar el registro: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.forgetRecordError('$e'))));
       return;
     }
     if (mounted) setState(() {});
@@ -174,10 +178,10 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
         ? const <Discount>[]
         : _discounts(local);
     final reason = _loading
-        ? 'Cargando descuentos…'
+        ? context.l10n.loadingDiscounts
         : _error != null
-            ? 'No se pueden crear descuentos sin leer los existentes.'
-            : storeBlockReason(_p, ds);
+            ? context.l10n.cannotCreateWithoutReading
+            : storeBlockReason(context.l10n, _p, ds);
     return Container(
       margin: const EdgeInsets.fromLTRB(24, 4, 24, 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -191,11 +195,13 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
             spacing: 8,
             children: [
               IconButton(
-                tooltip: _open ? 'Ocultar descuentos' : 'Mostrar descuentos',
+                tooltip: _open
+                    ? context.l10n.hideDiscounts
+                    : context.l10n.showDiscounts,
                 icon: Icon(_open ? Icons.expand_less : Icons.expand_more),
                 onPressed: () => setState(() => _open = !_open),
               ),
-              Text('Descuentos', style: theme.textTheme.titleSmall),
+              Text(context.l10n.discounts, style: theme.textTheme.titleSmall),
               if (_loading)
                 const Padding(
                   padding: EdgeInsets.only(left: 12),
@@ -207,7 +213,7 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
               FilledButton.tonalIcon(
                 onPressed: reason == null ? () => _new(ds) : null,
                 icon: const Icon(Icons.add),
-                label: const Text('Nuevo descuento'),
+                label: Text(context.l10n.newDiscount),
               ),
             ]),
         if (reason != null && !_loading)
@@ -222,17 +228,21 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
               child: Row(children: [
                 Expanded(
                   child: SelectableText(
-                      'No se pudieron cargar los descuentos de ${_p.store.label}: $_error',
+                      context.l10n.discountsLoadError(
+                          _p.store.label,
+                          _error is _MissingGoogleAccount
+                              ? context.l10n.missingGoogleServiceAccount
+                              : errorText(context.l10n, _error!)),
                       style: TextStyle(color: cs.error)),
                 ),
                 TextButton(
-                    onPressed: _loadOffers, child: const Text('Reintentar')),
+                    onPressed: _loadOffers, child: Text(context.l10n.retry)),
               ]),
             )
           else if (!_loading && ds.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 8, 8),
-              child: Text('Este producto no tiene descuentos.',
+              child: Text(context.l10n.noDiscounts,
                   style: theme.textTheme.bodySmall),
             ),
           for (final d in ds)
@@ -254,11 +264,11 @@ class _DiscountLine extends StatelessWidget {
   final VoidCallback onRemove;
   final VoidCallback onForget;
 
-  static String _status(DiscountStatus s) => switch (s) {
-        DiscountStatus.scheduled => 'Programado',
-        DiscountStatus.active => 'Activo',
-        DiscountStatus.ended => 'Terminado',
-        DiscountStatus.draft => 'Borrador',
+  static String _status(AppLocalizations l, DiscountStatus s) => switch (s) {
+        DiscountStatus.scheduled => l.statusScheduled,
+        DiscountStatus.active => l.statusActive,
+        DiscountStatus.ended => l.statusEnded,
+        DiscountStatus.draft => l.statusDraft,
       };
 
   @override
@@ -280,35 +290,41 @@ class _DiscountLine extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Chip(
-            label: Text(_status(d.status)),
+            label: Text(_status(context.l10n, d.status)),
             backgroundColor: bg,
             visualDensity: VisualDensity.compact,
           ),
           Text(d.percent == null ? '—' : '−${d.percent} %',
               style: theme.textTheme.titleSmall),
           Text(
-              '${formatPeriod(d.startLabel, d.endLabel)} · $kDiscountTimeZoneLabel'),
+              '${formatPeriod(context, d.startLabel, d.endLabel)} · ${context.l10n.pacificTimeZone}'),
           Text(d.store.label),
           Text(
               d.source == DiscountSource.storeDesk
                   ? 'Store Desk'
-                  : 'creado en la consola',
+                  : context.l10n.createdInConsole,
               style: theme.textTheme.bodySmall),
           if (d.removable)
-            OutlinedButton(onPressed: onRemove, child: const Text('Retirar'))
-          else if (d.notRemovableReason != null)
+            OutlinedButton(
+                onPressed: onRemove, child: Text(context.l10n.withdraw))
+          else if (d.notRemovable != null)
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Tooltip(
-                message: d.notRemovableReason!,
-                child: Text(d.notRemovableReason!,
+                message: coreText(context.l10n, d.notRemovable!),
+                child: Text(coreText(context.l10n, d.notRemovable!),
                     style: theme.textTheme.bodySmall),
               ),
             ),
           if (d.stale && d.appleRecord != null)
-            TextButton(onPressed: onForget, child: const Text('Olvidar')),
+            TextButton(onPressed: onForget, child: Text(context.l10n.forget)),
         ],
       ),
     );
   }
+}
+
+/// No Google service account: shown translated, so it follows the language.
+class _MissingGoogleAccount implements Exception {
+  const _MissingGoogleAccount();
 }

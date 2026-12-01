@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart'
-    show PricingReader, StoreProducts;
+    show PricingReader, QueryIssue;
 
 import 'core/keychain.dart';
 import 'data/apple/asc_client.dart';
@@ -195,9 +195,12 @@ final selectedAppProvider = Provider<LinkedApp?>((ref) {
 
 class ProductsResult {
   final List<StoreProduct> products;
-  final String? appleError;
-  final String? googleError;
-  const ProductsResult(this.products, {this.appleError, this.googleError});
+
+  /// Problems reading each store, translated where they are shown.
+  final List<QueryIssue> appleIssues;
+  final List<QueryIssue> googleIssues;
+  const ProductsResult(this.products,
+      {this.appleIssues = const [], this.googleIssues = const []});
 }
 
 /// Productos de la app seleccionada en las dos tiendas.
@@ -215,17 +218,10 @@ final productsProvider = FutureProvider<ProductsResult>((ref) async {
         ? Future.value(null)
         : reader.listProducts(app, Store.google),
   ).wait;
-  String? issueText(StoreProducts? result) {
-    final issues = result?.issues;
-    return issues == null || issues.isEmpty
-        ? null
-        : issues.map((issue) => issue.message).join('\n');
-  }
-
   return ProductsResult(
     [...?apple?.products, ...?google?.products],
-    appleError: issueText(apple),
-    googleError: issueText(google),
+    appleIssues: apple?.issues ?? const [],
+    googleIssues: google?.issues ?? const [],
   );
 });
 

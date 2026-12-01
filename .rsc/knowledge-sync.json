@@ -1,0 +1,19 @@
+{
+  "announced": true,
+  "seenBy": {
+    "main": "b42cb1f2dc9210c3d828bc3b3fc39c815ef56697"
+  },
+  "waiting": {},
+  "queue": [],
+  "ours": [
+    "b42cb1f2dc9210c3d828bc3b3fc39c815ef56697"
+  ],
+  "notices": [],
+  "clashes": [],
+  "lastFetch": 1795950902416,
+  "snap": {
+    "head": "8617573a6a55cde1d1abd0c765d8a8ae0d521da4",
+    "commit": "b1db080143095a1079b1c36a1769705c20722141"
+  },
+  "head": "8617573a6a55cde1d1abd0c765d8a8ae0d521da4"
+}

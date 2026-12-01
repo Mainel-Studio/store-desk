@@ -1,3 +1,4 @@
+import '../core/core_text.dart';
 import '../data/api_exception.dart';
 import 'discount_service.dart';
 import '../core/models.dart';
@@ -11,13 +12,18 @@ class DiscountSendResult {
   final bool ok;
   final int sent;
   final int total;
-  final String? error;
+
+  /// El fallo, para traducir.
+  final CoreText? errorText;
+
+  /// [errorText] en español.
+  String? get error => errorText?.es;
   const DiscountSendResult({
     required this.store,
     required this.ok,
     required this.sent,
     required this.total,
-    this.error,
+    this.errorText,
   });
 }
 
@@ -25,25 +31,22 @@ class DiscountSendResult {
 /// respondió: su mensaje va tal cual (en Google, activar tras crear lleva
 /// aviso de borrador). Con cualquier otro fallo (tiempo agotado, socket) no se
 /// sabe si la tienda aplicó la petición.
-String _failureMessage(Store store, String action, int step, Object e) {
+CoreText _failureMessage(Store store, String action, int step, Object e) {
+  final CoreCode code;
   if (e is ApiException) {
-    return store == Store.google && action == 'create' && step > 0
-        ? 'La oferta se creó pero no se activó: $e'
-        : '$e';
+    code = store == Store.google && action == 'create' && step > 0
+        ? CoreCode.offerCreatedNotActivated
+        : CoreCode.storeError;
+  } else if (store == Store.apple) {
+    code = CoreCode.appleUnknownOutcome;
+  } else if (action == 'remove') {
+    code = CoreCode.offerMaybeDeactivated;
+  } else {
+    code = step == 0
+        ? CoreCode.offerMaybeCreated
+        : CoreCode.offerCreatedMaybeActivated;
   }
-  if (store == Store.apple) {
-    return '$e No se sabe si App Store Connect aplicó el cambio: '
-        'revisa los precios del producto.';
-  }
-  if (action == 'remove') {
-    return '$e Puede que la oferta se haya desactivado igualmente: '
-        'revisa las ofertas del producto.';
-  }
-  return step == 0
-      ? '$e Puede que la oferta se haya creado igualmente: '
-          'revisa las ofertas del producto.'
-      : 'La oferta se creó; no se sabe si se activó: $e '
-          'Revisa las ofertas del producto.';
+  return CoreText(code, [e]);
 }
 
 /// Envía, en orden, las peticiones del plan (las mismas instancias que enseña
@@ -61,7 +64,11 @@ Future<DiscountSendResult> sendDiscountPlan(WritePlan plan, WriteSender send,
     } catch (e) {
       final error = _failureMessage(plan.store, action, sent, e);
       return DiscountSendResult(
-          store: plan.store, ok: false, sent: sent, total: total, error: error);
+          store: plan.store,
+          ok: false,
+          sent: sent,
+          total: total,
+          errorText: error);
     }
   }
   return DiscountSendResult(
@@ -115,7 +122,7 @@ Future<List<DiscountSendResult>> applyDiscountPlans(
           ok: false,
           sent: 0,
           total: e.value.writes.length,
-          error: 'Falta la clave de ${e.key.label}.'));
+          errorText: CoreText(CoreCode.missingStoreKey, [e.key])));
       continue;
     }
     out.add(await sendDiscountPlan(e.value, send, action: action));
@@ -127,8 +134,13 @@ Future<List<DiscountSendResult>> applyDiscountPlans(
 /// local (las tiendas ya habían aceptado el cambio).
 class DiscountApplyOutcome {
   final List<DiscountSendResult> results;
-  final String? recordError;
-  const DiscountApplyOutcome(this.results, {this.recordError});
+
+  /// El fallo del registro local, para traducir.
+  final CoreText? recordErrorText;
+
+  /// [recordErrorText] en español.
+  String? get recordError => recordErrorText?.es;
+  const DiscountApplyOutcome(this.results, {this.recordErrorText});
 }
 
 /// Crea y, solo si Apple aceptó su plan, deja el registro local.
@@ -145,9 +157,7 @@ Future<DiscountApplyOutcome> applyDiscountCreate(
       await record(r);
     } catch (e) {
       return DiscountApplyOutcome(results,
-          recordError: 'El descuento se aplicó en ${Store.apple.label} pero '
-              'no se pudo guardar el registro local: $e. Store Desk no podrá '
-              'retirarlo; retíralo desde App Store Connect.');
+          recordErrorText: CoreText(CoreCode.discountRecordSaveFailed, [e]));
     }
   }
   return DiscountApplyOutcome(results);
@@ -167,8 +177,7 @@ Future<DiscountApplyOutcome> applyDiscountRemove(
       await forget(appleRecord);
     } catch (e) {
       return DiscountApplyOutcome(results,
-          recordError: 'Se retiró en ${Store.apple.label} pero no se pudo '
-              'borrar el registro local: $e.');
+          recordErrorText: CoreText(CoreCode.discountRecordDeleteFailed, [e]));
     }
   }
   return DiscountApplyOutcome(results);

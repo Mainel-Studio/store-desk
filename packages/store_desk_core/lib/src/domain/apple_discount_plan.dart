@@ -1,3 +1,4 @@
+import '../core/core_text.dart';
 import '../core/countries.dart';
 import '../core/discount_engine.dart';
 import '../data/apple/asc_client.dart';
@@ -61,8 +62,7 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
     Map<String, List<AppleScheduleEntry>> byTerritory) {
   final base = data.appleBaseTerritory ?? 'USA';
   if (!(byTerritory[base]?.isNotEmpty ?? false)) {
-    throw StateError(
-        'El territorio base ($base) no tendría precio en el calendario.');
+    throw CoreStateError(CoreText(CoreCode.discountBaseNoPrice, [base]));
   }
   final entries = [
     for (final iso3 in _orderedTerritories(byTerritory.keys))
@@ -89,25 +89,24 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
   required DateTime createdAt,
 }) {
   if (!_isoDate.hasMatch(appleStart) || !_isoDate.hasMatch(appleEnd)) {
-    throw StateError('Las fechas deben ser AAAA-MM-DD.');
+    throw CoreStateError(const CoreText(CoreCode.discountBadDates));
   }
   if (appleStart.compareTo(appleEnd) >= 0) {
-    throw StateError('El descuento debe acabar después de empezar.');
+    throw CoreStateError(const CoreText(CoreCode.discountEndBeforeStart));
   }
   if (rows.isEmpty) {
-    throw StateError('No hay países a los que aplicar el descuento.');
+    throw CoreStateError(const CoreText(CoreCode.discountNoCountries));
   }
   final manual = _manualByTerritory(data);
   if (manual.values.any(_isDiscountTerritory) ||
       data.appleSchedule.any((e) => e.manual && e.dated)) {
-    throw StateError(
-        'El producto ya tiene un precio con fecha; retíralo antes de crear otro descuento.');
+    throw CoreStateError(const CoreText(CoreCode.discountAlreadyDated));
   }
   final discounted = <String, String>{};
   for (final r in rows) {
     final point = r.applePointId;
     if (point == null) {
-      throw StateError('${r.iso3}: sin punto de precio de Apple.');
+      throw CoreStateError(CoreText(CoreCode.discountNoApplePoint, [r.iso3]));
     }
     discounted[r.iso3] = point;
   }
@@ -120,8 +119,7 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
       if (normal != null) byTerritory[iso3] = [_manual(iso3, normal)];
     } else if (normal == null) {
       if (iso3 == (data.appleBaseTerritory ?? 'USA')) {
-        throw StateError(
-            'El territorio base ($iso3) no tiene precio normal: al acabar el descuento se quedaría sin precio.');
+        throw CoreStateError(CoreText(CoreCode.discountBaseNoNormal, [iso3]));
       }
       byTerritory[iso3] = [_manual(iso3, d, start: appleStart, end: appleEnd)];
     } else {
@@ -156,8 +154,7 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
   );
 }
 
-const _gone =
-    'Este descuento ya no está en App Store Connect tal como lo creó Store Desk.';
+const _gone = CoreText(CoreCode.discountGone);
 
 /// Plan para retirar un descuento que creó Store Desk (CA-6). Falla cerrado:
 /// solo se retira si la tienda conserva exactamente lo que Store Desk creó, y
@@ -170,7 +167,7 @@ WritePlan planAppleDiscountRemove({
   required ProductPricingData data,
   required AppleDiscountRecord record,
 }) {
-  if (record.iapId != product.id) throw StateError(_gone);
+  if (record.iapId != product.id) throw CoreStateError(_gone);
   final manual = _manualByTerritory(data);
   bool isDiscount(AppleScheduleEntry e) =>
       record.discountedPointByIso3[e.iso3] == e.pointId &&
@@ -207,16 +204,14 @@ WritePlan planAppleDiscountRemove({
 
   final recorded = record.discountedPointByIso3.keys.toList()..sort();
   if (!recorded.any((i) => (manual[i] ?? const []).any(isDiscount))) {
-    throw StateError(_gone);
+    throw CoreStateError(_gone);
   }
   final changed = [
     for (final i in recorded)
       if (!untouched(i)) i
   ];
   if (changed.isNotEmpty) {
-    throw StateError(
-        'No se puede retirar: estos territorios cambiaron fuera de Store Desk: '
-        '${changed.join(', ')}. Retíralo desde App Store Connect.');
+    throw CoreStateError(CoreText(CoreCode.discountChangedOutside, [changed]));
   }
 
   final byTerritory = <String, List<AppleScheduleEntry>>{};

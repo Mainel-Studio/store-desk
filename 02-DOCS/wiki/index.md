@@ -1,0 +1,30 @@
+# Knowledge map
+
+| Tema | Artículo |
+|------|----------|
+| Perfil del usuario | `02-DOCS/wiki/harness/user-profile.md` |
+| Plan de instalación de rsc | `02-DOCS/wiki/harness/installation-plan.md` |
+| Decisiones del harness | `02-DOCS/wiki/harness/decisions.md` |
+| Constitución del proyecto (no negociables SDD) | `02-DOCS/wiki/sdd/constitution.md` |
+| Decisiones SDD | `02-DOCS/wiki/sdd/decisions.md` |
+| Spec — Descuentos temporales en IAP (approved) | `02-DOCS/wiki/sdd/specs/descuentos-temporales.md` |
+| Plan — Descuentos temporales en IAP (approved) | `02-DOCS/wiki/sdd/plans/descuentos-temporales.md` |
+| Fase 1 — compilar y arrancar (spec y FTD) | `02-DOCS/wiki/sdd/specs/fase-1-compilar-y-arrancar.md`, `02-DOCS/wiki/ftd/fase-1-compilar-y-arrancar.md` |
+| Fase 2 — tests del núcleo (FTD) | `02-DOCS/wiki/ftd/fase-2-tests-del-nucleo.md` |
+| Fase 3 — modo Simular y verificación de las APIs (spec y FTD) | `02-DOCS/wiki/sdd/specs/fase-3-simular-y-verificar-apis.md`, `02-DOCS/wiki/ftd/fase-3-simular-y-verificar-apis.md` |
+| Fase 4 — CSV, recordar selección, aviso de cambio de respaldo (FTD) | `02-DOCS/wiki/ftd/fase-4-mejoras-de-uso.md` |
+| Estilo macOS: barra lateral, paleta grafito y azul de sistema (FTD) | `02-DOCS/wiki/ftd/macos-desk-style.md` |
+| Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |
+| Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |
+| Revisión final — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/reviews/descuentos-temporales.md` |
+| Spec — Store Desk centrado en las apps (aprobada en autopiloto) | `02-DOCS/wiki/sdd/specs/apps-como-centro.md` |
+| Spec — Store Desk desktop design system | `02-DOCS/wiki/sdd/specs/store-desk-design-system.md` |
+| Plan — Store Desk desktop design system | `02-DOCS/wiki/sdd/plans/store-desk-design-system.md` |
+| Coverage and progress — Store Desk desktop design system | `02-DOCS/wiki/sdd/analysis/store-desk-design-system.md`, `02-DOCS/wiki/sdd/progress/store-desk-design-system.md` |
+| Verification — Store Desk desktop design system | `02-DOCS/wiki/sdd/verifications/store-desk-design-system-2026-11-30.md` |
+| Plan, progreso y verificación — Store Desk centrado en las apps | `02-DOCS/wiki/sdd/plans/apps-como-centro.md`, `02-DOCS/wiki/sdd/progress/apps-como-centro.md`, `02-DOCS/wiki/sdd/verifications/apps-como-centro-2026-11-30.md` |
+| Spec — Simulación de precios desde GUI, CLI y MCP (especificación aprobada) | `02-DOCS/wiki/sdd/specs/simulacion-precios-gui-cli-mcp.md` |
+| Spec — Precio de la app y tipos de producto separados (aprobada en autopiloto) | `02-DOCS/wiki/sdd/specs/precio-app-y-tipos.md`, `02-DOCS/wiki/sdd/plans/precio-app-y-tipos.md`, `02-DOCS/wiki/sdd/progress/precio-app-y-tipos.md` |
+| Spec — Un solo repositorio en Mainel-Studio (aprobada) | `02-DOCS/wiki/sdd/specs/unificar-mainel.md` |
+| Plan y análisis — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/plans/simulacion-precios-gui-cli-mcp.md`, `02-DOCS/wiki/sdd/analysis/simulacion-precios-gui-cli-mcp.md` |
+| Verificación — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/verifications/simulacion-precios-gui-cli-mcp-2026-11-30.md` |

@@ -2,10 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design_system/desk_layout.dart';
 import '../../core/countries.dart';
 import '../../data/local/local_store.dart';
+import '../../design_system/store_theme.dart';
 import '../../providers.dart';
+import '../accounts/accounts_page.dart';
+import '../../l10n.dart';
 
+enum _SettingsTab { accounts, general }
+
+/// Ajustes: las cuentas de las tiendas y las preferencias generales.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
   @override
@@ -13,11 +20,72 @@ class SettingsPage extends ConsumerStatefulWidget {
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
+  _SettingsTab _tab = _SettingsTab.accounts;
+
+  @override
+  Widget build(BuildContext context) {
+    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final noKeys = creds != null && creds.apple == null && creds.google == null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+              DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.xs),
+          child: Wrap(
+            spacing: DeskSpace.md,
+            runSpacing: DeskSpace.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              DeskPageTitle(context.l10n.settings),
+              SegmentedButton<_SettingsTab>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: _SettingsTab.accounts,
+                    icon: Badge(
+                      isLabelVisible: noKeys,
+                      child: const Icon(Icons.key_outlined,
+                          size: DeskSize.smallIcon),
+                    ),
+                    label: Text(context.l10n.accounts),
+                  ),
+                  ButtonSegment(
+                    value: _SettingsTab.general,
+                    icon: const Icon(Icons.tune_outlined,
+                        size: DeskSize.smallIcon),
+                    label: Text(context.l10n.general),
+                  ),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (v) => setState(() => _tab = v.single),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: IndexedStack(index: _tab.index, children: const [
+            AccountsPage(),
+            _GeneralSettings(),
+          ]),
+        ),
+      ],
+    );
+  }
+}
+
+class _GeneralSettings extends ConsumerStatefulWidget {
+  const _GeneralSettings();
+  @override
+  ConsumerState<_GeneralSettings> createState() => _GeneralSettingsState();
+}
+
+class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
   final _plr = TextEditingController();
   final _fx = TextEditingController();
   final _rv = TextEditingController();
   bool _filled = false;
-  String? _msg;
+  String Function(AppLocalizations)? _msg;
 
   @override
   void dispose() {
@@ -71,8 +139,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           googleRegionsVersion:
               _rv.text.trim().isEmpty ? '2022/02' : _rv.text.trim(),
         ));
+    if (!mounted) return;
     setState(() => _msg =
-        'Guardado: ${plrOverrides.length} índices y ${fxOverrides.length} tipos de cambio personalizados.');
+        (l) => l.savedOverrides(plrOverrides.length, fxOverrides.length));
   }
 
   @override
@@ -81,40 +150,62 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     if (local == null) return const Center(child: CircularProgressIndicator());
     if (!_filled) _fill(local);
     final notifier = ref.read(localDataProvider.notifier);
-    final mono =
-        Theme.of(context).textTheme.bodySmall?.copyWith(fontFamily: 'Menlo');
+    final strings = context.l10n;
+    const mono = DeskType.technical;
 
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(DeskSpace.xl),
       children: [
-        Text('Ajustes', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 16),
+        Wrap(spacing: DeskSpace.md, runSpacing: DeskSpace.md, children: [
+          _Choice<Appearance>(
+            label: strings.appearance,
+            value: local.appearance,
+            options: {
+              Appearance.system: strings.themeSystem,
+              Appearance.light: strings.themeLight,
+              Appearance.dark: strings.themeDark,
+            },
+            saveError: strings.appearanceSaveError,
+            onChanged: (value) =>
+                notifier.mutate((d) => d.copyWith(appearance: value)),
+          ),
+          _Choice<AppLanguage>(
+            label: strings.language,
+            value: local.language,
+            // Language names stay in their own language, so anyone can
+            // find theirs whatever the current one is.
+            options: {
+              AppLanguage.system: strings.languageSystem,
+              AppLanguage.es: 'Español',
+              AppLanguage.en: 'English',
+            },
+            saveError: strings.languageSaveError,
+            onChanged: (value) =>
+                notifier.mutate((d) => d.copyWith(language: value)),
+          ),
+        ]),
+        const SizedBox(height: DeskSpace.md),
         SwitchListTile(
-          title: const Text('Usar los tipos de cambio de cada tienda'),
-          subtitle: const Text(
-              'Apple: equivalencias de sus puntos de precio (incluyen impuestos). '
-              'Google: su conversión oficial desde US\$. Si se desactiva, se usan los de abajo.'),
+          title: Text(strings.useStoreFx),
+          subtitle: Text(strings.useStoreFxHelp),
           value: local.useStoreFx,
           onChanged: (v) => notifier.mutate((d) => d.copyWith(useStoreFx: v)),
         ),
         SwitchListTile(
-          title: const Text(
-              'Mantener el precio a los suscriptores actuales de Apple'),
-          subtitle: const Text(
-              'Si se desactiva, las bajadas se aplican a todos y las subidas piden consentimiento.'),
+          title: Text(strings.preserveSubscribers),
+          subtitle: Text(strings.preserveSubscribersHelp),
           value: local.preserveCurrentSubscribers,
           onChanged: (v) =>
               notifier.mutate((d) => d.copyWith(preserveCurrentSubscribers: v)),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: DeskSpace.md),
         SizedBox(
           width: 320,
           child: TextField(
             controller: _rv,
-            decoration: const InputDecoration(
-              labelText: 'Versión de regiones de Google Play',
-              helperText:
-                  'regionsVersion.version. Cámbiala si Google pide una más reciente.',
+            decoration: InputDecoration(
+              labelText: strings.googleRegionsVersion,
+              helperText: strings.googleRegionsVersionHelp,
             ),
           ),
         ),
@@ -124,9 +215,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             width: 320,
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Índice de nivel de precios por país',
+              Text(strings.plrTitle,
                   style: Theme.of(context).textTheme.titleMedium),
-              const Text('ISO;valor, con EE. UU. = 1'),
+              Text(strings.plrFormat),
               const SizedBox(height: 8),
               TextField(
                   controller: _plr,
@@ -140,9 +231,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             width: 320,
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tipos de cambio de respaldo',
+              Text(strings.fxTitle,
                   style: Theme.of(context).textTheme.titleMedium),
-              const Text('MONEDA;unidades por 1 US\$'),
+              Text(strings.fxFormat),
               const SizedBox(height: 8),
               TextField(
                   controller: _fx,
@@ -153,29 +244,78 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             ]),
           ),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: DeskSpace.md),
         Wrap(spacing: 12, children: [
-          FilledButton(
-              onPressed: _saveData, child: const Text('Guardar datos')),
+          FilledButton(onPressed: _saveData, child: Text(strings.saveData)),
           OutlinedButton(
             onPressed: () => setState(() => _fill(const LocalData())),
-            child: const Text('Restaurar valores por defecto'),
+            child: Text(strings.restoreDefaults),
           ),
           OutlinedButton(
             onPressed: () async {
               final json = await ref.read(localStoreProvider).exportJson(local);
               await Clipboard.setData(ClipboardData(text: json));
               if (mounted) {
-                setState(
-                    () => _msg = 'Copia de seguridad copiada al portapapeles.');
+                setState(() => _msg = (l) => l.backupCopied);
               }
             },
-            child: const Text('Copiar copia de seguridad'),
+            child: Text(strings.copyBackup),
           ),
         ]),
         if (_msg != null)
-          Padding(padding: const EdgeInsets.only(top: 12), child: Text(_msg!)),
+          Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(_msg!(strings))),
       ],
     );
   }
+}
+
+/// A labelled dropdown for one preference. Shows [saveError] when saving fails.
+class _Choice<T> extends StatelessWidget {
+  const _Choice({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.saveError,
+    required this.onChanged,
+  });
+
+  final String label;
+  final T value;
+  final Map<T, String> options;
+  final String saveError;
+  final Future<void> Function(T value) onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 260,
+        child: Semantics(
+          label: label,
+          child: InputDecorator(
+            decoration: InputDecoration(labelText: label),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<T>(
+                isExpanded: true,
+                value: value,
+                items: [
+                  for (final MapEntry(:key, value: text) in options.entries)
+                    DropdownMenuItem(value: key, child: Text(text)),
+                ],
+                onChanged: (picked) async {
+                  if (picked == null) return;
+                  try {
+                    await onChanged(picked);
+                  } catch (_) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(saveError)),
+                    );
+                  }
+                },
+              ),
+            ),
+          ),
+        ),
+      );
 }

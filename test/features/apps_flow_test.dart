@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,12 +79,83 @@ void main() {
     await tester.tap(find.text('Orbit Notes'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Volver a las apps'), findsOneWidget);
-    expect(find.widgetWithText(ListTile, 'Precios'), findsOneWidget);
+    // La opción de la app aparece en la barra lateral, bajo el selector.
+    expect(
+        find.descendant(
+            of: find.byType(NavigationRail), matching: find.text('Precios')),
+        findsOneWidget);
+    expect(find.text('Apps'), findsNothing);
     expect(_pricingList, findsOneWidget);
 
     await tester.tap(find.byTooltip('Volver a las apps'));
     await tester.pumpAndSettle();
     expect(find.text('Recuperar apps'), findsOneWidget);
+    expect(find.text('Precios'), findsNothing);
+  });
+
+  testWidgets('el estado de conexión de la barra abre Ajustes › Cuentas',
+      (tester) async {
+    await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+    await tester.tap(find.byTooltip('Abrir cuentas de las tiendas'));
+    await tester.pumpAndSettle();
+    expect(find.text('App Store Connect'), findsOneWidget);
+    expect(_pricingList, findsNothing);
+
+    await tester.tap(find.text('Precios'));
+    await tester.pumpAndSettle();
+    expect(_pricingList, findsOneWidget);
+  });
+
+  testWidgets('Ajustes está al pie, bajo la conexión, y fuera de la lista',
+      (tester) async {
+    await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+    final rail = find.byType(NavigationRail);
+    expect(tester.widget<NavigationRail>(rail).destinations, hasLength(2));
+    final status = tester.getBottomLeft(find.text('Google Play').last);
+    final settings = tester.getTopLeft(find.text('Ajustes'));
+    expect(settings.dy, greaterThan(status.dy));
+
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+    expect(find.text('App Store Connect'), findsOneWidget);
+    expect(tester.widget<NavigationRail>(rail).selectedIndex, isNull);
+  });
+
+  testWidgets('Store Desk › Settings… del menú de macOS abre Ajustes',
+      (tester) async {
+    await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+    expect(_pricingList, findsOneWidget);
+
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'store_desk/menu',
+        const StandardMethodCodec()
+            .encodeMethodCall(const MethodCall('openSettings')),
+        (_) {});
+    await tester.pumpAndSettle();
+    expect(find.text('App Store Connect'), findsOneWidget);
+    expect(_pricingList, findsNothing);
+  });
+
+  testWidgets('el selector de la barra lateral abre una app y vuelve a todas',
+      (tester) async {
+    const tiles = LinkedApp(id: 'b', name: 'Demo Tiles', appleAppId: '222');
+    final store = await _open(
+        tester, const LocalData(apps: [_pulse, tiles], lastAppId: 'a'));
+    expect(find.text('Conectada'), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('Cambiar de app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demo Tiles').last);
+    await tester.pumpAndSettle();
+    expect(store.data.lastAppId, 'b');
+    expect(find.byTooltip('Volver a las apps'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Cambiar de app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Todas las apps').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Recuperar apps'), findsOneWidget);
+    expect(store.data.lastAppId, isNull);
   });
 
   testWidgets('CA-15: al abrir vuelve a la app recordada', (tester) async {
@@ -107,7 +179,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('App Store: 2 apps.'), findsOneWidget);
-    expect(find.text('Google Play: 1 apps.'), findsOneWidget);
+    expect(find.text('Google Play: 1 app.'), findsOneWidget);
     expect(find.text('Misma app en las dos tiendas'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Orbit Notes'));

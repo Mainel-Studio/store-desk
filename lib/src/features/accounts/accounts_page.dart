@@ -4,11 +4,14 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design_system/store_theme.dart';
 import '../../data/apple/asc_client.dart';
 import '../../data/google/play_client.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
+import '../../l10n.dart';
 
+/// Cuentas de las tiendas. Se muestra como pestaña de Ajustes.
 class AccountsPage extends ConsumerWidget {
   const AccountsPage({super.key});
 
@@ -17,17 +20,15 @@ class AccountsPage extends ConsumerWidget {
     final creds = ref.watch(credentialsProvider);
     return creds.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('No se pudo leer el llavero: $e')),
+      error: (e, _) => Center(
+          child: Text(context.l10n.keychainError(errorText(context.l10n, e)))),
       data: (c) => ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(DeskSpace.xl),
         children: [
-          Text('Cuentas', style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 4),
-          const Text(
-              'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.'),
+          Text(context.l10n.keysInKeychain),
           const SizedBox(height: 24),
           _AppleCard(current: c.apple),
-          const SizedBox(height: 16),
+          const SizedBox(height: DeskSpace.md),
           _GoogleCard(current: c.google),
         ],
       ),
@@ -48,7 +49,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
   late final _keyId = TextEditingController(text: widget.current?.keyId ?? '');
   String? _pem;
   String? _pemName;
-  String? _status;
+  String Function(AppLocalizations)? _status;
   bool _busy = false;
 
   @override
@@ -59,8 +60,8 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
   }
 
   Future<void> _pick() async {
-    final f = await openFile(acceptedTypeGroups: const [
-      XTypeGroup(label: 'Clave .p8', extensions: ['p8']),
+    final f = await openFile(acceptedTypeGroups: [
+      XTypeGroup(label: context.l10n.p8Key, extensions: const ['p8']),
     ]);
     if (f == null) return;
     final text = await File(f.path).readAsString();
@@ -77,13 +78,12 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
     if (_issuer.text.trim().isEmpty ||
         _keyId.text.trim().isEmpty ||
         pem == null) {
-      setState(
-          () => _status = 'Faltan el Issuer ID, el Key ID o el archivo .p8.');
+      setState(() => _status = (l) => l.appleMissingFields);
       return;
     }
     setState(() {
       _busy = true;
-      _status = 'Probando…';
+      _status = (l) => l.testing;
     });
     try {
       final creds =
@@ -95,9 +95,11 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
           .read(credentialsProvider.notifier)
           .saveApple(creds.issuerId, creds.keyId, pem);
       ref.invalidate(appleAppsProvider);
-      setState(() => _status = 'Conectado y guardado.');
+      setState(() => _status = (l) => l.connectedAndSaved);
     } catch (e) {
-      if (mounted) setState(() => _status = 'No funciona: $e');
+      if (mounted) {
+        setState(() => _status = (l) => l.notWorking(errorText(l, e)));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -113,17 +115,16 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
           children: [
             Row(children: [
               const Icon(Icons.apple),
-              const SizedBox(width: 8),
+              const SizedBox(width: DeskSpace.xs),
               Text('App Store Connect',
                   style: Theme.of(context).textTheme.titleLarge),
               const Spacer(),
-              if (widget.current != null) const Chip(label: Text('Conectada')),
+              if (widget.current != null)
+                Chip(label: Text(context.l10n.connected)),
             ]),
             const SizedBox(height: 8),
-            const Text(
-                'Usuarios y acceso › Integraciones › App Store Connect API. '
-                'Crea una clave de equipo con rol App Manager o Admin y descarga el .p8.'),
-            const SizedBox(height: 16),
+            Text(context.l10n.appleKeyHelp),
+            const SizedBox(height: DeskSpace.md),
             TextField(
                 controller: _issuer,
                 decoration: const InputDecoration(labelText: 'Issuer ID')),
@@ -142,22 +143,22 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
                     icon: const Icon(Icons.file_open_outlined),
                     label: Text(_pemName ??
                         (widget.current != null
-                            ? 'Cambiar .p8'
-                            : 'Elegir .p8')),
+                            ? context.l10n.changeP8
+                            : context.l10n.chooseP8)),
                   ),
                   FilledButton(
                       onPressed: _busy ? null : _save,
-                      child: const Text('Probar y guardar')),
+                      child: Text(context.l10n.testAndSave)),
                   if (widget.current != null)
                     TextButton(
                       onPressed: () =>
                           ref.read(credentialsProvider.notifier).clearApple(),
-                      child: const Text('Quitar'),
+                      child: Text(context.l10n.remove),
                     ),
                 ]),
             if (_status != null) ...[
               const SizedBox(height: 12),
-              SelectableText(_status!)
+              SelectableText(_status!(context.l10n))
             ],
           ],
         ),
@@ -174,7 +175,7 @@ class _GoogleCard extends ConsumerStatefulWidget {
 }
 
 class _GoogleCardState extends ConsumerState<_GoogleCard> {
-  String? _status;
+  String Function(AppLocalizations)? _status;
   bool _busy = false;
 
   Future<void> _pickAndSave() async {
@@ -184,7 +185,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
     if (f == null) return;
     setState(() {
       _busy = true;
-      _status = 'Probando…';
+      _status = (l) => l.testing;
     });
     try {
       final json = await File(f.path).readAsString();
@@ -193,9 +194,11 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
       await client.authenticate();
       client.close();
       await ref.read(credentialsProvider.notifier).saveGoogle(json);
-      setState(() => _status = 'Conectado como ${creds.clientEmail}.');
+      setState(() => _status = (l) => l.connectedAs(creds.clientEmail));
     } catch (e) {
-      if (mounted) setState(() => _status = 'No funciona: $e');
+      if (mounted) {
+        setState(() => _status = (l) => l.notWorking(errorText(l, e)));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -211,20 +214,18 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
           children: [
             Row(children: [
               const Icon(Icons.android),
-              const SizedBox(width: 8),
+              const SizedBox(width: DeskSpace.xs),
               Text('Google Play Console',
                   style: Theme.of(context).textTheme.titleLarge),
               const Spacer(),
-              if (widget.current != null) const Chip(label: Text('Conectada')),
+              if (widget.current != null)
+                Chip(label: Text(context.l10n.connected)),
             ]),
             const SizedBox(height: 8),
-            const Text(
-                'Crea una cuenta de servicio en Google Cloud con la Google Play Android Developer API activada, '
-                'descarga su clave JSON e invítala en Play Console (Usuarios y permisos) con permiso para gestionar '
-                'productos y precios.'),
+            Text(context.l10n.googleKeyHelp),
             if (widget.current != null) ...[
               const SizedBox(height: 8),
-              Text('Cuenta: ${widget.current!.clientEmail}'),
+              Text(context.l10n.account(widget.current!.clientEmail)),
             ],
             const SizedBox(height: 12),
             Wrap(spacing: 12, children: [
@@ -232,19 +233,19 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
                 onPressed: _busy ? null : _pickAndSave,
                 icon: const Icon(Icons.file_open_outlined),
                 label: Text(widget.current != null
-                    ? 'Cambiar JSON'
-                    : 'Elegir JSON y guardar'),
+                    ? context.l10n.changeJson
+                    : context.l10n.chooseJsonAndSave),
               ),
               if (widget.current != null)
                 TextButton(
                   onPressed: () =>
                       ref.read(credentialsProvider.notifier).clearGoogle(),
-                  child: const Text('Quitar'),
+                  child: Text(context.l10n.remove),
                 ),
             ]),
             if (_status != null) ...[
               const SizedBox(height: 12),
-              SelectableText(_status!)
+              SelectableText(_status!(context.l10n))
             ],
           ],
         ),

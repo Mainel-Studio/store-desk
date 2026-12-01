@@ -1,44 +1,47 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design_system/store_theme.dart';
 import '../../domain/app_catalog.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../pricing/app_editor.dart';
 import '../pricing/pricing_page.dart';
+import 'app_icon.dart';
 import 'apps_page.dart';
+import '../../l10n.dart';
 
-/// Opciones disponibles para una app. Hoy solo precios.
+/// Opciones disponibles para una app. Hoy solo precios. La barra lateral
+/// las lista bajo el selector de app.
 enum AppOption { pricing }
 
-extension on AppOption {
-  String get label => switch (this) { AppOption.pricing => 'Precios' };
+extension AppOptionView on AppOption {
+  String label(AppLocalizations l) =>
+      switch (this) { AppOption.pricing => l.navPricing };
   IconData get icon =>
       switch (this) { AppOption.pricing => Icons.sell_outlined };
+  IconData get selectedIcon =>
+      switch (this) { AppOption.pricing => Icons.sell };
 }
 
 /// Ficha de una app: sus tiendas, sus acciones y sus opciones.
 class AppDetail extends ConsumerStatefulWidget {
-  const AppDetail({super.key, required this.app});
+  const AppDetail({super.key, required this.app, required this.option});
   final LinkedApp app;
+  final AppOption option;
   @override
   ConsumerState<AppDetail> createState() => _AppDetailState();
 }
 
 class _AppDetailState extends ConsumerState<AppDetail> {
-  AppOption _option = AppOption.pricing;
-
   LinkedApp get app => widget.app;
 
   String _newId() =>
       'a${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
 
   Future<void> _split() async {
-    final ok = await _confirm(
-        'Separar «${app.name}»',
-        'Quedarán dos apps: esta con App Store y una nueva con Google Play. '
-            'Los precios base de Google se van con la nueva.',
-        'Separar');
+    final ok = await _confirm(context.l10n.splitAppTitle(app.name),
+        context.l10n.splitAppBody, context.l10n.split);
     if (!ok) return;
     final newId = _newId();
     // Sobre la versión guardada en este momento, no sobre la que se pintó.
@@ -52,11 +55,8 @@ class _AppDetailState extends ConsumerState<AppDetail> {
   }
 
   Future<void> _remove() async {
-    final ok = await _confirm(
-        'Quitar «${app.name}»',
-        'Desaparece de Store Desk. Las tiendas no cambian y su historial se '
-            'conserva. Puedes volver a añadirla al recuperar apps.',
-        'Quitar');
+    final ok = await _confirm(context.l10n.removeAppTitle(app.name),
+        context.l10n.removeAppBody, context.l10n.remove);
     if (!ok) return;
     await ref.read(localDataProvider.notifier).deleteApp(app.id);
     if (mounted) selectAppAndProduct(ref, null, null);
@@ -71,7 +71,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
           actions: [
             TextButton(
                 onPressed: () => Navigator.pop(c, false),
-                child: const Text('Cancelar')),
+                child: Text(context.l10n.cancel)),
             FilledButton(
                 onPressed: () => Navigator.pop(c, true), child: Text(action)),
           ],
@@ -81,6 +81,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
 
   @override
   Widget build(BuildContext context) {
+    final icons = ref.watch(appIconsProvider(app.id)).valueOrNull;
     final both = app.appleAppId != null &&
         app.googlePackage != null &&
         app.googlePackage!.isNotEmpty;
@@ -88,76 +89,88 @@ class _AppDetailState extends ConsumerState<AppDetail> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(
+              DeskSpace.xs, DeskSpace.lg, DeskSpace.md, DeskSpace.sm),
           child: Row(children: [
             IconButton(
-              tooltip: 'Volver a las apps',
-              icon: const Icon(Icons.arrow_back),
+              tooltip: context.l10n.backToApps,
+              icon: const Icon(Icons.chevron_left),
               onPressed: () => selectAppAndProduct(ref, null, null),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: DeskSpace.xxs),
+            AppIconView(app: app, size: DeskSpace.s64),
+            const SizedBox(width: DeskSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(app.name,
-                      style: Theme.of(context).textTheme.titleLarge,
-                      overflow: TextOverflow.ellipsis),
+                  Semantics(
+                    header: true,
+                    child: Text(app.name,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  const SizedBox(height: DeskSpace.xxs),
                   Text(storeIds(app).join(' · '),
-                      style: Theme.of(context).textTheme.bodySmall),
+                      style: DeskType.technical.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant),
+                      overflow: TextOverflow.ellipsis),
+                  // Iconos distintos y sin elegir: se ofrece la elección.
+                  if (icons != null && icons.differ && app.iconStore == null)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            showIconChoiceDialog(context, ref, app, icons),
+                        icon: const Icon(Icons.image_outlined,
+                            size: DeskSize.smallIcon),
+                        label: Text(context.l10n.iconsDifferChoose),
+                      ),
+                    ),
                 ],
               ),
             ),
             StoreIcons(app: app),
             PopupMenuButton<String>(
-              tooltip: 'Acciones de la app',
+              tooltip: context.l10n.appActions,
               onSelected: (v) => switch (v) {
                 'edit' => showAppEditor(context, ref, app),
+                'icon' => showIconChoiceDialog(context, ref, app, icons!),
+                'refreshIcon' => refreshAppIcons(ref, app.id),
                 'merge' => showMergeDialog(context, ref, app),
                 'split' => _split(),
                 _ => _remove(),
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'edit', child: Text('Editar')),
+                PopupMenuItem(value: 'edit', child: Text(context.l10n.edit)),
+                if (icons != null && icons.differ)
+                  PopupMenuItem(
+                      value: 'icon', child: Text(context.l10n.chooseIcon)),
+                PopupMenuItem(
+                    value: 'refreshIcon',
+                    child: Text(context.l10n.refreshIcon)),
                 if (!both)
                   PopupMenuItem(
                       value: 'merge',
                       child: Text(app.appleAppId != null
-                          ? 'Unir con una app de Google Play…'
-                          : 'Unir con una app de App Store…')),
+                          ? context.l10n.mergeWithGoogle
+                          : context.l10n.mergeWithApple)),
                 if (both)
-                  const PopupMenuItem(value: 'split', child: Text('Separar')),
-                const PopupMenuItem(
-                    value: 'remove', child: Text('Quitar de Store Desk')),
+                  PopupMenuItem(
+                      value: 'split', child: Text(context.l10n.split)),
+                PopupMenuItem(
+                    value: 'remove',
+                    child: Text(context.l10n.removeFromStoreDesk)),
               ],
             ),
           ]),
         ),
         const Divider(height: 1),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: 180,
-                child: ListView(children: [
-                  for (final o in AppOption.values)
-                    ListTile(
-                      leading: Icon(o.icon),
-                      title: Text(o.label),
-                      selected: o == _option,
-                      onTap: () => setState(() => _option = o),
-                    ),
-                ]),
-              ),
-              const VerticalDivider(width: 1),
-              Expanded(
-                child: switch (_option) {
-                  AppOption.pricing => PricingPage(app: app),
-                },
-              ),
-            ],
-          ),
+          child: switch (widget.option) {
+            AppOption.pricing => PricingPage(app: app),
+          },
         ),
       ],
     );
@@ -210,18 +223,16 @@ class _MergeDialog extends ConsumerWidget {
         final ok = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
-            title: const Text('Ajustes distintos'),
-            content: Text(
-                '«${other.name}» tiene sus propios ajustes de cálculo. Se '
-                'conservan los de «${app.name}» y se pierden los de «${other.name}». '
-                'Los precios base de las dos se conservan.'),
+            title: Text(context.l10n.differentSettings),
+            content:
+                Text(context.l10n.mergeLosesSettingsBody(other.name, app.name)),
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(c, false),
-                  child: const Text('Cancelar')),
+                  child: Text(context.l10n.cancel)),
               FilledButton(
                   onPressed: () => Navigator.pop(c, true),
-                  child: const Text('Unir')),
+                  child: Text(context.l10n.merge)),
             ],
           ),
         );
@@ -245,7 +256,7 @@ class _MergeDialog extends ConsumerWidget {
     }
 
     return AlertDialog(
-      title: Text('Unir «${app.name}»'),
+      title: Text(context.l10n.mergeAppTitle(app.name)),
       content: SizedBox(
         width: 460,
         height: 360,
@@ -254,18 +265,20 @@ class _MergeDialog extends ConsumerWidget {
           children: [
             if (fetched.isLoading) const LinearProgressIndicator(),
             if (fetched.hasError)
-              Text('No se pudo leer la lista de la tienda: ${fetched.error}',
+              Text(
+                  context.l10n
+                      .storeListError(errorText(context.l10n, fetched.error!)),
                   style: TextStyle(color: Theme.of(context).colorScheme.error)),
             Expanded(
               child: options.isEmpty
-                  ? const Center(child: Text('No hay apps para unir.'))
+                  ? Center(child: Text(context.l10n.noAppsToMerge))
                   : ListView(children: [
                       for (final o in options)
                         ListTile(
                           title: Text(o.name),
                           subtitle: Text([
                             ...storeIds(o),
-                            if (o.id.isNotEmpty) 'ya en Store Desk'
+                            if (o.id.isNotEmpty) context.l10n.alreadyInStoreDesk
                           ].join(' · ')),
                           onTap: () => merge(o),
                         ),
@@ -277,7 +290,7 @@ class _MergeDialog extends ConsumerWidget {
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar')),
+            child: Text(context.l10n.cancel)),
       ],
     );
   }

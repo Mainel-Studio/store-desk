@@ -1,9 +1,21 @@
 import 'dart:convert';
 
-class ApiException implements Exception {
+import '../core/core_text.dart';
+
+class ApiException implements Exception, CodedError {
   final int status;
+
+  /// Spanish text, or the store's own message as it came.
   final String message;
-  ApiException(this.status, this.message);
+
+  /// Set when [message] is Store Desk's own text (translatable); null when
+  /// it is the store's raw message, which stays as is in every language.
+  @override
+  final CoreText? text;
+  ApiException(this.status, this.message, {this.text});
+
+  ApiException.coded(int status, CoreText text)
+      : this(status, text.es, text: text);
 
   factory ApiException.fromApple(int status, String body) {
     try {
@@ -15,7 +27,9 @@ class ApiException implements Exception {
         return ApiException(status, '$detail');
       }
     } catch (_) {}
-    return ApiException(status, body.isEmpty ? 'Error HTTP $status' : body);
+    return body.isEmpty
+        ? ApiException.coded(status, CoreText(CoreCode.httpError, [status]))
+        : ApiException(status, body);
   }
 
   factory ApiException.fromGoogle(int status, String body) {
@@ -29,7 +43,9 @@ class ApiException implements Exception {
         return ApiException(status, '${j['error_description']}');
       }
     } catch (_) {}
-    return ApiException(status, body.isEmpty ? 'Error HTTP $status' : body);
+    return body.isEmpty
+        ? ApiException.coded(status, CoreText(CoreCode.httpError, [status]))
+        : ApiException(status, body);
   }
 
   @override

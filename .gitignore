@@ -17,3 +17,7 @@ coverage/
 credentials.json
 service-account*.json
 store_desk.json
+
+# Local harness state (machine-specific paths)
+.claude/skills/.rsc-state.json
+.claude/settings.local.json

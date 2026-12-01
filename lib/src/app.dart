@@ -1,28 +1,52 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'features/accounts/accounts_page.dart';
+import 'data/local/local_store.dart';
+import 'domain/models.dart';
+import 'design_system/store_theme.dart';
+import 'features/apps/app_detail.dart';
+import 'features/apps/app_icon.dart';
 import 'features/apps/apps_page.dart';
 import 'features/history/history_page.dart';
 import 'features/settings/settings_page.dart';
+import 'l10n.dart';
 import 'providers.dart';
 
-class StoreDeskApp extends StatelessWidget {
+class StoreDeskApp extends ConsumerWidget {
   const StoreDeskApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    ThemeData theme(Brightness b) => ThemeData(
-          useMaterial3: true,
-          brightness: b,
-          colorSchemeSeed: const Color(0xFF2B5CD8),
-          visualDensity: VisualDensity.compact,
-        );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appearance = ref.watch(localDataProvider.select(
+      (state) => state.valueOrNull?.appearance ?? Appearance.system,
+    ));
+    final language = ref.watch(localDataProvider.select(
+      (state) => state.valueOrNull?.language ?? AppLanguage.system,
+    ));
     return MaterialApp(
       title: 'Store Desk',
+      // System language falls back to the first entry (English) when macOS
+      // uses a language the app does not ship.
+      locale: switch (language) {
+        AppLanguage.system => null,
+        AppLanguage.es => const Locale('es'),
+        AppLanguage.en => const Locale('en'),
+      },
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: deskLocalizationsDelegates,
       debugShowCheckedModeBanner: false,
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
+      theme: storeTheme(Brightness.light),
+      darkTheme: storeTheme(Brightness.dark),
+      themeMode: switch (appearance) {
+        Appearance.system => ThemeMode.system,
+        Appearance.light => ThemeMode.light,
+        Appearance.dark => ThemeMode.dark,
+      },
+      themeAnimationDuration: WidgetsBinding.instance.platformDispatcher
+              .accessibilityFeatures.disableAnimations
+          ? Duration.zero
+          : DeskMotion.standard,
       home: const _Shell(),
     );
   }
@@ -34,8 +58,50 @@ class _Shell extends ConsumerStatefulWidget {
   ConsumerState<_Shell> createState() => _ShellState();
 }
 
+/// Top-level places in the shell. [workspace] shows the open app's option,
+/// or the app list when no app is open.
+enum _Page { workspace, history, settings }
+
+/// Commands from the native macOS menu bar (macos/Runner/AppDelegate.swift).
+const menuChannel = MethodChannel('store_desk/menu');
+
 class _ShellState extends ConsumerState<_Shell> {
-  int _index = 0;
+  _Page _page = _Page.workspace;
+  AppOption _option = AppOption.pricing;
+  bool _expanded = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Store Desk › Settings… (⌘,) opens Ajustes.
+    menuChannel.setMethodCallHandler((call) async {
+      if (call.method == 'openSettings' && mounted) {
+        setState(() => _page = _Page.settings);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    menuChannel.setMethodCallHandler(null);
+    super.dispose();
+  }
+
+  /// A sidebar item. Only items given [badge] carry the attention dot.
+  NavigationRailDestination _destination(
+      IconData icon, IconData selected, String label,
+      {bool? badge}) {
+    Widget item(IconData glyph) {
+      final tip = Tooltip(message: label, child: Icon(glyph));
+      return badge == null ? tip : Badge(isLabelVisible: badge, child: tip);
+    }
+
+    return NavigationRailDestination(
+      icon: item(icon),
+      selectedIcon: item(selected),
+      label: Text(label),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,41 +109,363 @@ class _ShellState extends ConsumerState<_Shell> {
     final noKeys = creds.hasValue &&
         creds.value!.apple == null &&
         creds.value!.google == null;
-    final pages = const [
-      AppsPage(),
-      AccountsPage(),
-      HistoryPage(),
-      SettingsPage()
-    ];
+    final app = ref.watch(selectedAppProvider);
+    // Under the switcher: the open app's options, or the app list.
+    final appOptions = app == null ? const <AppOption>[] : AppOption.values;
+    final workspaceCount = app == null ? 1 : appOptions.length;
+    // Ajustes lives in the sidebar foot, outside the rail destinations.
+    final selectedIndex = switch (_page) {
+      _Page.workspace => app == null ? 0 : appOptions.indexOf(_option),
+      _Page.history => workspaceCount,
+      _Page.settings => null,
+    };
+    final strings = context.l10n;
+    final width = _expanded ? DeskSize.sidebar : DeskSize.collapsedSidebar;
     return Scaffold(
       body: Row(
         children: [
           NavigationRail(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            labelType: NavigationRailLabelType.all,
-            leading: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Icon(Icons.storefront, size: 28),
+            selectedIndex: selectedIndex,
+            onDestinationSelected: (i) => setState(() {
+              if (i < workspaceCount) {
+                _page = _Page.workspace;
+                if (app != null) _option = appOptions[i];
+              } else {
+                _page = _Page.history;
+              }
+            }),
+            extended: _expanded,
+            minWidth: DeskSize.collapsedSidebar,
+            minExtendedWidth: DeskSize.sidebar,
+            labelType: NavigationRailLabelType.none,
+            trailingAtBottom: true,
+            leading: SizedBox(
+              width: width,
+              child: Column(children: [
+                _SidebarHeader(
+                  expanded: _expanded,
+                  tooltip: _expanded
+                      ? strings.collapseSidebar
+                      : strings.expandSidebar,
+                  onToggle: () => setState(() => _expanded = !_expanded),
+                ),
+                _AppSwitcher(
+                  expanded: _expanded,
+                  onPicked: () => setState(() => _page = _Page.workspace),
+                ),
+              ]),
+            ),
+            trailing: SizedBox(
+              width: width,
+              child: Column(children: [
+                _ConnectionStatus(
+                  expanded: _expanded,
+                  onOpen: () => setState(() => _page = _Page.settings),
+                ),
+                _SettingsButton(
+                  expanded: _expanded,
+                  selected: _page == _Page.settings,
+                  attention: noKeys,
+                  onOpen: () => setState(() => _page = _Page.settings),
+                ),
+              ]),
             ),
             destinations: [
-              const NavigationRailDestination(
-                  icon: Icon(Icons.apps), label: Text('Apps')),
-              NavigationRailDestination(
-                icon: Badge(
-                    isLabelVisible: noKeys,
-                    child: const Icon(Icons.key_outlined)),
-                label: const Text('Cuentas'),
-              ),
-              const NavigationRailDestination(
-                  icon: Icon(Icons.history), label: Text('Historial')),
-              const NavigationRailDestination(
-                  icon: Icon(Icons.tune), label: Text('Ajustes')),
+              if (app == null)
+                _destination(
+                    Icons.grid_view_outlined, Icons.grid_view, strings.navApps)
+              else
+                for (final option in appOptions)
+                  _destination(
+                      option.icon, option.selectedIcon, option.label(strings)),
+              _destination(Icons.history, Icons.history, strings.navHistory),
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: IndexedStack(index: _index, children: pages)),
+          Expanded(
+            child: Material(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: IndexedStack(index: _page.index, children: [
+                AppsPage(option: _option),
+                const HistoryPage(),
+                const SettingsPage(),
+              ]),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _SidebarHeader extends StatelessWidget {
+  const _SidebarHeader(
+      {required this.expanded, required this.tooltip, required this.onToggle});
+
+  final bool expanded;
+  final String tooltip;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: DeskSpace.xs, vertical: DeskSpace.xxs),
+        child: Row(
+          mainAxisAlignment: expanded
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.center,
+          children: [
+            if (expanded)
+              Flexible(
+                child: Padding(
+                  padding:
+                      const EdgeInsetsDirectional.only(start: DeskSpace.xs),
+                  child: Text('Store Desk',
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant)),
+                ),
+              ),
+            IconButton(
+              tooltip: tooltip,
+              onPressed: onToggle,
+              icon:
+                  const Icon(Icons.view_sidebar_outlined, size: DeskSize.icon),
+            ),
+          ],
+        ),
+      );
+}
+
+/// Card at the top of the sidebar that shows the open app and switches it.
+class _AppSwitcher extends ConsumerWidget {
+  const _AppSwitcher({required this.expanded, required this.onPicked});
+
+  final bool expanded;
+  final VoidCallback onPicked;
+
+  static const _allApps = '';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final apps =
+        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
+    final current = ref.watch(selectedAppProvider);
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final strings = context.l10n;
+    final name = current?.name ?? strings.allApps;
+    final subtitle = current == null
+        ? strings.appCount(apps.length)
+        : (current.bundleId ??
+            current.googlePackage ??
+            current.appleAppId ??
+            '');
+    final tile = current == null
+        ? Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: DeskSurfaces.of(context).section,
+              borderRadius: BorderRadius.circular(DeskRadius.md),
+            ),
+            child: Icon(Icons.apps, size: DeskSize.icon, color: muted),
+          )
+        : AppIconView(app: current, size: 32);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xs, DeskSpace.xxs, DeskSpace.xs, DeskSpace.sm),
+      child: PopupMenuButton<String>(
+        tooltip: strings.switchApp,
+        enabled: apps.isNotEmpty,
+        position: PopupMenuPosition.under,
+        onSelected: (id) {
+          selectAppAndProduct(ref, id == _allApps ? null : id, null);
+          onPicked();
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(value: _allApps, child: Text(strings.allApps)),
+          const PopupMenuDivider(),
+          for (final a in apps)
+            PopupMenuItem(
+              value: a.id,
+              child: Row(children: [
+                AppIconView(app: a, size: 20),
+                const SizedBox(width: DeskSpace.xs),
+                Flexible(child: Text(a.name, overflow: TextOverflow.ellipsis)),
+              ]),
+            ),
+        ],
+        child: expanded
+            ? Container(
+                padding: const EdgeInsets.all(DeskSpace.xs),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface.withValues(alpha: .6),
+                  borderRadius: BorderRadius.circular(DeskRadius.lg),
+                  border: Border.all(color: theme.dividerColor),
+                ),
+                child: Row(children: [
+                  tile,
+                  const SizedBox(width: DeskSpace.xs),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name,
+                            overflow: TextOverflow.ellipsis,
+                            style: DeskType.semibold(13)),
+                        if (subtitle.isNotEmpty)
+                          Text(subtitle,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 11, color: muted)),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.unfold_more,
+                      size: DeskSize.smallIcon, color: muted),
+                ]),
+              )
+            : Padding(
+                padding: const EdgeInsets.all(DeskSpace.xxs),
+                child: tile,
+              ),
+      ),
+    );
+  }
+}
+
+/// Store connection status at the foot of the sidebar.
+class _ConnectionStatus extends ConsumerWidget {
+  const _ConnectionStatus({required this.expanded, required this.onOpen});
+
+  final bool expanded;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final strings = context.l10n;
+    final theme = Theme.of(context);
+    final ok = DeskStatus.of(context).success;
+    final off = theme.colorScheme.onSurfaceVariant;
+    final rows = [
+      ('App Store', creds?.apple != null),
+      ('Google Play', creds?.google != null),
+    ];
+    Widget dot(bool on) => Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: on ? ok : null,
+            border: on ? null : Border.all(color: off),
+          ),
+        );
+    final status = expanded
+        ? Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface.withValues(alpha: .6),
+              borderRadius: BorderRadius.circular(DeskRadius.lg),
+              border: Border.all(color: theme.dividerColor),
+            ),
+            child: Column(children: [
+              for (final (label, on) in rows)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: DeskSpace.xxs),
+                  child: Row(children: [
+                    dot(on),
+                    const SizedBox(width: DeskSpace.xs),
+                    Expanded(
+                        child: Text(label,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12))),
+                    Text(on ? strings.connected : strings.notConnected,
+                        style: TextStyle(fontSize: 11, color: off)),
+                  ]),
+                ),
+            ]),
+          )
+        : Column(children: [
+            for (final (label, on) in rows)
+              Tooltip(
+                message: strings.storeConnectionTooltip(label, '$on'),
+                child: Padding(
+                  padding: const EdgeInsets.all(DeskSpace.xxs),
+                  child: dot(on),
+                ),
+              ),
+          ]);
+    return Padding(
+      padding: const EdgeInsets.all(DeskSpace.xs),
+      child: Tooltip(
+        message: strings.openStoreAccounts,
+        child: InkWell(
+          onTap: onOpen,
+          borderRadius: BorderRadius.circular(DeskRadius.lg),
+          child: status,
+        ),
+      ),
+    );
+  }
+}
+
+/// Ajustes at the foot of the sidebar, under the connection status.
+class _SettingsButton extends StatelessWidget {
+  const _SettingsButton({
+    required this.expanded,
+    required this.selected,
+    required this.attention,
+    required this.onOpen,
+  });
+
+  final bool expanded, selected, attention;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final strings = context.l10n;
+    final color =
+        selected ? theme.colorScheme.primary : theme.colorScheme.onSurface;
+    final icon = Badge(
+      isLabelVisible: attention,
+      child: Icon(selected ? Icons.settings : Icons.settings_outlined,
+          size: DeskSize.icon,
+          color: selected ? color : theme.colorScheme.onSurfaceVariant),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xs, 0, DeskSpace.xs, DeskSpace.xs),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: Tooltip(
+          message: strings.settingsShortcut,
+          child: InkWell(
+            onTap: onOpen,
+            borderRadius: BorderRadius.circular(DeskRadius.md),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+              child: expanded
+                  ? Row(children: [
+                      icon,
+                      const SizedBox(width: DeskSpace.sm),
+                      Expanded(
+                        child: Text(strings.settings,
+                            overflow: TextOverflow.ellipsis,
+                            style: selected
+                                ? DeskType.semibold(14).copyWith(color: color)
+                                : TextStyle(fontSize: 14, color: color)),
+                      ),
+                    ])
+                  : Center(child: icon),
+            ),
+          ),
+        ),
       ),
     );
   }

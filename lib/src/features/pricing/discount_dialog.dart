@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/countries.dart';
+import '../../design_system/store_theme.dart';
+import '../../core/core_text.dart';
 import '../../core/discount_engine.dart';
-import '../../core/pricing_engine.dart';
 import '../../data/api_exception.dart';
 import '../../data/google/play_client.dart';
 import '../../domain/discount_apply.dart';
@@ -12,6 +12,7 @@ import '../../domain/discount_service.dart';
 import '../../domain/models.dart';
 import '../../domain/pricing_service.dart';
 import '../../providers.dart';
+import '../../l10n.dart';
 
 /// Reloj de la pantalla de descuentos (los tests lo sustituyen).
 final discountClockProvider =
@@ -19,7 +20,7 @@ final discountClockProvider =
 
 // ------------------------------------------------------------ Utilidades
 
-const _months = [
+const _monthsEs = [
   'ene',
   'feb',
   'mar',
@@ -33,6 +34,23 @@ const _months = [
   'nov',
   'dic'
 ];
+const _monthsEn = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec'
+];
+
+bool _spanish(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'es';
 
 DateTime? _parseDay(String? ymd) {
   if (ymd == null) return null;
@@ -41,68 +59,73 @@ DateTime? _parseDay(String? ymd) {
 }
 
 /// «1–8 dic 2026», «28 nov – 3 dic 2026», «desde 1 dic 2026».
-String formatPeriod(String start, String? end) {
+String formatPeriod(BuildContext context, String start, String? end) {
+  final l = context.l10n;
+  final months = _spanish(context) ? _monthsEs : _monthsEn;
+  String short(DateTime d, bool year) =>
+      '${d.day} ${months[d.month - 1]}${year ? ' ${d.year}' : ''}';
   final s = _parseDay(start);
   final e = _parseDay(end);
-  if (s == null) return e == null ? '—' : 'hasta ${_short(e, true)}';
-  if (e == null) return 'desde ${_short(s, true)}';
+  if (s == null) return e == null ? '—' : l.periodUntil(short(e, true));
+  if (e == null) return l.periodFrom(short(s, true));
   if (s.year == e.year && s.month == e.month) {
     return s.day == e.day
-        ? _short(s, true)
-        : '${s.day}–${e.day} ${_months[e.month - 1]} ${e.year}';
+        ? short(s, true)
+        : '${s.day}–${e.day} ${months[e.month - 1]} ${e.year}';
   }
   if (s.year == e.year) {
-    return '${_short(s, false)} – ${_short(e, true)}';
+    return '${short(s, false)} – ${short(e, true)}';
   }
-  return '${_short(s, true)} – ${_short(e, true)}';
+  return '${short(s, true)} – ${short(e, true)}';
 }
-
-String _short(DateTime d, bool year) =>
-    '${d.day} ${_months[d.month - 1]}${year ? ' ${d.year}' : ''}';
 
 String _ymd(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-String _dmy(DateTime d) => '${d.day.toString().padLeft(2, '0')}/'
-    '${d.month.toString().padLeft(2, '0')}/${d.year}';
+/// A day for the discount fields: `01/12/2026` in Spanish; in English the
+/// month is spelled out (`1 Dec 2026`), because 01/12 reads differently in
+/// the US and in the UK.
+String _day(BuildContext context, DateTime d) => _spanish(context)
+    ? '${d.day.toString().padLeft(2, '0')}/'
+        '${d.month.toString().padLeft(2, '0')}/${d.year}'
+    : '${d.day} ${_monthsEn[d.month - 1]} ${d.year}';
 
 /// Suma días de calendario (no 24 h: un cambio de hora local los desfasaría).
 DateTime _addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 
-String _pct(double x) {
+/// Marker in `_storeErrors` for a missing Google regions version.
+const _missingRegions = '\u0000missing-regions';
+
+String _pct(double x, {required bool comma}) {
   final r = x.roundToDouble();
   final s = (x - r).abs() < 0.05 ? r.toStringAsFixed(0) : x.toStringAsFixed(1);
-  return s.replaceAll('.', ',');
+  return comma ? s.replaceAll('.', ',') : s;
 }
 
 String productLabel(StoreProduct p) => p.name.isEmpty ? p.productId : p.name;
 
 /// Motivo por el que la tienda del producto no admite un descuento nuevo, o null.
-String? storeBlockReason(StoreProduct p, List<Discount> existing) {
-  final u = unsupportedReason(p);
-  if (u != null) return u;
+String? storeBlockReason(
+    AppLocalizations l, StoreProduct p, List<Discount> existing) {
+  final u = unsupportedText(p);
+  if (u != null) return coreText(l, u);
   if (p.store == Store.apple && p.state != 'APPROVED') {
-    return 'El IAP de Apple no está aprobado: los cambios de precio con fecha lo exigen.';
+    return l.appleIapNotApproved;
   }
   if (hasBlockingDiscount(existing)) {
-    return 'Ya hay un descuento programado o activo: retíralo o espera a que termine.';
+    return l.discountAlreadyRunning;
   }
   return null;
 }
 
-String draftErrorText(DraftError e) => switch (e) {
-      DraftError.percentOutOfRange => 'El porcentaje debe estar entre 1 y 99.',
-      DraftError.endBeforeStart =>
-        'El último día no puede ser anterior al primero.',
-      DraftError.startInPast =>
-        'El primer día no puede ser anterior a hoy ($kDiscountTimeZoneLabel).',
-      DraftError.tooLong => 'El descuento no puede durar más de un año.',
-      DraftError.startTooFar =>
-        'El primer día no puede pasar de finales del año que viene.',
-      DraftError.alreadyHasDiscount =>
-        'El producto ya tiene un descuento programado o activo.',
-      DraftError.startTooSoon =>
-        'En App Store el descuento empieza como pronto mañana (hora del Pacífico).',
+String draftErrorText(AppLocalizations l, DraftError e) => switch (e) {
+      DraftError.percentOutOfRange => l.draftPercentOutOfRange,
+      DraftError.endBeforeStart => l.draftEndBeforeStart,
+      DraftError.startInPast => l.draftStartInPast(l.pacificTimeZone),
+      DraftError.tooLong => l.draftTooLong,
+      DraftError.startTooFar => l.draftStartTooFar,
+      DraftError.alreadyHasDiscount => l.draftAlreadyHasDiscount,
+      DraftError.startTooSoon => l.draftStartTooSoon,
     };
 
 // ------------------------------------------------------ Envío (un solo sitio)
@@ -111,7 +134,7 @@ String draftErrorText(DraftError e) => switch (e) {
 /// guardar o borrar el registro local de Apple o apuntar el historial, el aviso.
 class DiscountOutcome {
   final List<DiscountSendResult> results;
-  final String? recordError;
+  final CoreText? recordError;
 
   /// Fallo al apuntar el historial (las tiendas ya habían respondido).
   final String? historyError;
@@ -123,6 +146,7 @@ class DiscountOutcome {
 
 /// Único punto que llama a `applyDiscountCreate`.
 Future<DiscountOutcome> sendDiscountCreate(
+  AppLocalizations l,
   WidgetRef ref,
   DiscountCreatePlan plan,
   Map<Store, DiscountTarget> targets,
@@ -141,8 +165,7 @@ Future<DiscountOutcome> sendDiscountCreate(
     try {
       offers = await client.listOffers(pkg, target.product);
     } catch (e) {
-      throw ApiException(0,
-          'No se pudieron comprobar las ofertas de Google Play. No se envió el descuento. $e');
+      throw ApiException(0, l.googleOffersCheckFailed(errorText(l, e)));
     }
     final existing = readDiscounts(
       product: target.product,
@@ -153,8 +176,7 @@ Future<DiscountOutcome> sendDiscountCreate(
     );
     if (offers.any((offer) => offer.offerId == plan.googleOfferId) ||
         hasBlockingDiscount(existing)) {
-      throw ApiException(0,
-          'Las ofertas de Google Play cambiaron. Recarga el producto y revisa el descuento.');
+      throw ApiException(0, l.googleOffersChanged);
     }
   }
 
@@ -172,7 +194,7 @@ Future<DiscountOutcome> sendDiscountCreate(
                   : null),
       },
       record: notifier.addAppleDiscount);
-  return DiscountOutcome(o.results, recordError: o.recordError);
+  return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
 
 /// Único punto que llama a `applyDiscountRemove`.
@@ -189,13 +211,14 @@ Future<DiscountOutcome> sendDiscountRemove(WidgetRef ref, WritePlan plan,
           beforeWrite: () => asc.ensureIapScheduleUnchanged(product, reviewed)),
     if (play != null) Store.google: play.send,
   }, appleRecord: d.appleRecord, forget: notifier.forgetAppleDiscount);
-  return DiscountOutcome(o.results, recordError: o.recordError);
+  return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
 
 /// Apunta en el historial una entrada por tienda. Nunca lanza: las tiendas ya
 /// respondieron y el resultado debe verse siempre; si guardar falla, el fallo
 /// vuelve dentro del resultado devuelto (`historyError`).
 Future<DiscountOutcome> recordDiscountHistory(
+  AppLocalizations l,
   WidgetRef ref, {
   required LinkedApp app,
   required Map<Store, StoreProduct> products,
@@ -230,8 +253,7 @@ Future<DiscountOutcome> recordDiscountHistory(
   }
   return errors.isEmpty
       ? outcome
-      : outcome.withHistoryError(
-          'No se pudo guardar el historial: ${errors.join('; ')}');
+      : outcome.withHistoryError(l.historySaveError(errors.join('; ')));
 }
 
 // -------------------------------------------------------- Diálogos comunes
@@ -264,7 +286,7 @@ Future<bool> confirmChanges(
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar')),
+            child: Text(context.l10n.cancel)),
         FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(confirmLabel)),
@@ -325,11 +347,13 @@ Future<void> showDiscountOutcome(
                           r.ok ? Icons.check_circle_outline : Icons.error,
                           color: r.ok ? null : cs.error),
                       title: Text(r.ok
-                          ? '${r.store.label}: hecho (${r.sent} de ${r.total} peticiones)'
-                          : '${r.store.label}: error (${r.sent} de ${r.total} peticiones enviadas)'),
-                      subtitle: r.error == null
+                          ? context.l10n
+                              .outcomeDone(r.store.label, r.sent, r.total)
+                          : context.l10n
+                              .outcomeError(r.store.label, r.sent, r.total)),
+                      subtitle: r.errorText == null
                           ? null
-                          : SelectableText(r.error!,
+                          : SelectableText(coreText(context.l10n, r.errorText!),
                               style: TextStyle(color: cs.error)),
                     ),
                   if (outcome.recordError != null)
@@ -337,15 +361,16 @@ Future<void> showDiscountOutcome(
                       dense: true,
                       leading:
                           Icon(Icons.warning_amber_rounded, color: cs.error),
-                      title: const Text('Aviso sobre el registro local'),
-                      subtitle: SelectableText(outcome.recordError!),
+                      title: Text(context.l10n.localRecordWarning),
+                      subtitle: SelectableText(
+                          coreText(context.l10n, outcome.recordError!)),
                     ),
                   if (outcome.historyError != null)
                     ListTile(
                       dense: true,
                       leading:
                           Icon(Icons.warning_amber_rounded, color: cs.error),
-                      title: const Text('Aviso sobre el historial'),
+                      title: Text(context.l10n.historyWarning),
                       subtitle: SelectableText(outcome.historyError!),
                     ),
                 ]),
@@ -355,7 +380,7 @@ Future<void> showDiscountOutcome(
           FilledButton(
               autofocus: true,
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cerrar')),
+              child: Text(context.l10n.close)),
         ],
       );
     },
@@ -385,15 +410,14 @@ class DiscountTarget {
 }
 
 Future<DiscountTarget> loadDiscountTarget(
-    WidgetRef ref, LinkedApp app, StoreProduct p) async {
+    AppLocalizations l, WidgetRef ref, LinkedApp app, StoreProduct p) async {
   try {
     final ProductPricingData data;
     var offers = const <GoogleOffer>[];
     if (p.store == Store.apple) {
       final asc = ref.read(ascClientProvider);
       if (asc == null) {
-        return DiscountTarget(
-            product: p, unavailable: 'Falta la clave de App Store Connect.');
+        return DiscountTarget(product: p, unavailable: l.missingAppleKey);
       }
       data = await asc.loadPricing(p);
     } else {
@@ -401,8 +425,7 @@ Future<DiscountTarget> loadDiscountTarget(
       final pkg = app.googlePackage;
       if (play == null || pkg == null || pkg.isEmpty) {
         return DiscountTarget(
-            product: p,
-            unavailable: 'Falta la cuenta de servicio de Google Play.');
+            product: p, unavailable: l.missingGoogleServiceAccount);
       }
       data = await play.loadPricing(pkg, p);
       offers = await play.listOffers(pkg, p);
@@ -420,10 +443,11 @@ Future<DiscountTarget> loadDiscountTarget(
         data: data,
         offers: offers,
         existing: existing,
-        unavailable: storeBlockReason(p, existing));
+        unavailable: storeBlockReason(l, p, existing));
   } catch (e) {
     return DiscountTarget(
-        product: p, unavailable: 'No se pudo leer ${p.store.label}: $e');
+        product: p,
+        unavailable: l.storeReadError(p.store.label, errorText(l, e)));
   }
 }
 
@@ -490,7 +514,9 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
   // Resultado de la validación (se recalcula al cambiar algo).
   Map<Store, DiscountCreatePlan> _plans = {};
   Set<DraftError> _draftErrors = {};
-  Map<Store, String> _storeErrors = {};
+
+  /// Per store: a [CoreText], an error, a plain message or [_missingRegions].
+  Map<Store, Object> _storeErrors = {};
   DiscountCreatePlan? _merged;
 
   DateTime get _now => ref.read(discountClockProvider)();
@@ -542,7 +568,7 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     _otherWanted = option.key;
     setState(() => _otherLoading = true);
     final t = _otherTargets[option.key] ??
-        await loadDiscountTarget(ref, widget.app, option);
+        await loadDiscountTarget(context.l10n, ref, widget.app, option);
     if (!mounted) return;
     _otherTargets[option.key] = t;
     if (_otherWanted != option.key) return; // llegó tarde: se eligió otra
@@ -580,8 +606,8 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
           ? (t.data!.googleRegionsVersion ?? local?.googleRegionsVersion)
           : null;
       if (t.store == Store.google && (regions == null || regions.isEmpty)) {
-        _storeErrors[t.store] =
-            'Falta la versión de regiones de Google Play: recarga los precios.';
+        // Translated in build: this also runs from initState.
+        _storeErrors[t.store] = _missingRegions;
         continue;
       }
       try {
@@ -597,10 +623,12 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
         );
       } on DiscountDraftException catch (e) {
         _draftErrors.addAll(e.errors);
+      } on CoreStateError catch (e) {
+        _storeErrors[t.store] = e.text;
       } on StateError catch (e) {
         _storeErrors[t.store] = e.message;
       } catch (e) {
-        _storeErrors[t.store] = '$e';
+        _storeErrors[t.store] = e;
       }
     }
     if (_plans.isNotEmpty && _draftErrors.isEmpty && _storeErrors.isEmpty) {
@@ -636,13 +664,11 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     setState(_recalc);
     final fresh = _merged;
     if (fresh == null) {
-      setState(() => _notice =
-          'Con la hora de ahora el descuento ya no es válido: revisa los avisos. No se ha enviado nada.');
+      setState(() => _notice = context.l10n.revalidateInvalid);
       return false;
     }
     if (_signature(fresh) != shown) {
-      setState(() => _notice =
-          'Con la hora de ahora el plan ha cambiado: revisa la tabla o Simular y vuelve a pulsar Aplicar. No se ha enviado nada.');
+      setState(() => _notice = context.l10n.revalidateChanged);
       return false;
     }
     return true;
@@ -661,7 +687,8 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
       initialDate: initial.isBefore(today) ? today : initial,
       firstDate: today,
       lastDate: DateTime(today.year + 3, 12, 31),
-      helpText: start ? 'Primer día del descuento' : 'Último día (incluido)',
+      helpText:
+          start ? context.l10n.discountFirstDay : context.l10n.lastDayIncluded,
     );
     if (picked == null || !mounted) return;
     _change(() => start ? _start = picked : _end = picked);
@@ -682,23 +709,23 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     for (final s in _chosen) {
       final wp = plan.plans[s]!;
       count += wp.writes.length;
-      parts.add('— ${s.label} —\n${wp.toText()}');
+      parts.add(
+          '— ${s.label} —\n${wp.toText(text: (t) => coreText(context.l10n, t), country: (r) => countryName(context, r.iso2))}');
     }
     final text = parts.join('\n\n');
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(
-            'Simulación: $count ${count == 1 ? 'petición' : 'peticiones'} en ${_chosen.length} ${_chosen.length == 1 ? 'tienda' : 'tiendas'}'),
+        title: Text(context.l10n.discountSimulationTitle(
+            context.l10n.requestCount(count),
+            context.l10n.storeCount(_chosen.length))),
         content: SizedBox(
           width: 720,
           height: 480,
           child: ListView(children: [
-            const Text(
-                'Nada se ha enviado. Esto es exactamente lo que enviaría «Aplicar».'),
+            Text(context.l10n.simulationNothingSent),
             const SizedBox(height: 12),
-            SelectableText(text,
-                style: const TextStyle(fontFamily: 'Menlo', fontSize: 12)),
+            SelectableText(text, style: DeskType.technical),
           ]),
         ),
         actions: [
@@ -707,16 +734,16 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
               await Clipboard.setData(ClipboardData(text: text));
               if (ctx.mounted) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                    const SnackBar(content: Text('Peticiones copiadas')));
+                    SnackBar(content: Text(ctx.l10n.requestsCopied)));
               }
             },
             icon: const Icon(Icons.copy),
-            label: const Text('Copiar'),
+            label: Text(context.l10n.copy),
           ),
           FilledButton(
               autofocus: true,
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cerrar')),
+              child: Text(context.l10n.close)),
         ],
       ),
     );
@@ -736,22 +763,24 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
       for (final s in _chosen)
         (plan.rows[s] ?? const []).where((r) => r.flagged).length
     ].fold<int>(0, (a, b) => a + b);
+    final l = context.l10n;
     final lines = <String>[
-      'Producto: ${productLabel(_p)} (${_p.productId}) de ${widget.app.name}.',
-      'Descuento: $pct %.',
-      'Del ${_dmy(_start)} al ${_dmy(_end)}, ambos incluidos, en $kDiscountTimeZoneLabel.',
+      l.productOfApp(productLabel(_p), _p.productId, widget.app.name),
+      l.discountPercentLine('$pct'),
+      l.discountDaysLine(
+          _day(context, _start), _day(context, _end), l.pacificTimeZone),
       for (final s in _chosen)
-        '${s.label}: ${(plan.rows[s] ?? const []).length} países'
-            '${s == Store.google && option != null ? ' (opción de compra $option)' : ''}.',
-      if (flagged > 0)
-        'Filas con aviso ⚠: $flagged (descuento real fuera de ±5 puntos o precio mínimo de la tienda).',
-      'Las tiendas se escriben por separado: si una falla, la otra no se deshace.',
+        s == Store.google && option != null
+            ? l.storeCountriesWithOption(
+                s.label, (plan.rows[s] ?? const []).length, option)
+            : l.storeCountries(s.label, (plan.rows[s] ?? const []).length),
+      if (flagged > 0) l.flaggedRowsLine(flagged),
+      l.storesWrittenSeparately,
     ];
     final ok = await confirmChanges(context,
-        title:
-            '¿Aplicar el descuento en ${_chosen.length} ${_chosen.length == 1 ? 'tienda' : 'tiendas'}?',
+        title: l.applyDiscountTitle(_chosen.length),
         lines: lines,
-        confirmLabel: 'Aplicar');
+        confirmLabel: l.apply);
     if (!ok || !mounted || _busy) return;
     // Segunda revalidación, justo antes de enviar: lo que se envía es la
     // instancia que acaba de validarse (la misma que enseña Simular).
@@ -761,11 +790,11 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     try {
       var outcome = await withProgress(
           context,
-          'Aplicando el descuento…',
+          l.applyingDiscount,
           () => sendDiscountCreate(
-              ref, sendPlan, targets, widget.app.googlePackage));
+              l, ref, sendPlan, targets, widget.app.googlePackage));
       // Nunca lanza: un fallo del historial viaja dentro del resultado.
-      outcome = await recordDiscountHistory(ref,
+      outcome = await recordDiscountHistory(l, ref,
           app: widget.app,
           products: _products,
           action: 'create',
@@ -774,7 +803,7 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
           endDay: _ymd(_end),
           outcome: outcome);
       if (!mounted) return;
-      await showDiscountOutcome(context, 'Resultado del descuento', outcome);
+      await showDiscountOutcome(context, l.discountOutcome, outcome);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -795,10 +824,11 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     ];
     final flagged = rows.where((r) => r.$2.flagged).length;
     final n = _selected.length;
+    final l = context.l10n;
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
-        title: Text('Nuevo descuento · ${productLabel(_p)}'),
+        title: Text(l.newDiscountTitle(productLabel(_p))),
         content: SizedBox(
           width: 860,
           height: 560,
@@ -814,8 +844,8 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
                     child: TextField(
                       controller: _percent,
                       autofocus: true,
-                      decoration: const InputDecoration(
-                          labelText: 'Descuento (%)', suffixText: '%'),
+                      decoration: InputDecoration(
+                          labelText: l.discountPercentLabel, suffixText: '%'),
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       onChanged: (_) => setState(_recalc),
@@ -825,46 +855,46 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
                     ),
                   ),
                   _DayField(
-                      label: 'Primer día',
+                      label: l.firstDay,
                       value: _start,
                       onTap: () => _pickDay(true)),
                   _DayField(
-                      label: 'Último día (incluido)',
+                      label: l.lastDayIncluded,
                       value: _end,
                       onTap: () => _pickDay(false)),
                   Tooltip(
-                    message:
-                        'Los días se interpretan en esta zona horaria, igual para las dos tiendas.',
-                    child: Text('Zona: $kDiscountTimeZoneLabel',
+                    message: l.timeZoneHelp,
+                    child: Text(l.timeZone(l.pacificTimeZone),
                         style: theme.textTheme.bodySmall),
                   ),
                 ]),
             const SizedBox(height: 12),
-            Text('Tiendas', style: theme.textTheme.labelLarge),
+            Text(l.stores, style: theme.textTheme.labelLarge),
             Wrap(spacing: 24, runSpacing: 4, children: [
               for (final t in _targets) _storeChoice(t),
               if (_otherLoading)
-                const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Text('Leyendo la otra tienda…'),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(l.readingOtherStore),
                 ),
             ]),
             const SizedBox(height: 8),
             for (final e in DraftError.values)
               if (_draftErrors.contains(e))
-                Text(draftErrorText(e), style: errorStyle),
+                Text(draftErrorText(l, e), style: errorStyle),
             for (final e in _storeErrors.entries)
-              Text('${e.key.label}: ${e.value}', style: errorStyle),
+              Text(
+                  '${e.key.label}: ${e.value == _missingRegions ? l.missingRegionsVersion : errorText(l, e.value)}',
+                  style: errorStyle),
             if (_selected.isEmpty)
-              Text('Elige al menos una tienda.', style: errorStyle),
+              Text(l.chooseAtLeastOneStore, style: errorStyle),
             if (_notice != null) Text(_notice!, style: errorStyle),
             const SizedBox(height: 8),
             if (rows.isNotEmpty) ...[
-              Text(
-                  '${rows.length} filas · $flagged con aviso ⚠ (fuera de ±5 puntos o en el precio mínimo)',
+              Text(l.previewSummary(rows.length, flagged),
                   style: theme.textTheme.bodySmall),
               if (_googleOption != null)
-                Text('Google Play · opción de compra $_googleOption',
+                Text(l.googlePurchaseOption(_googleOption!),
                     style: theme.textTheme.bodySmall),
               const _PreviewHeader(),
               const Divider(height: 1),
@@ -883,17 +913,15 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
         actions: [
           TextButton(
               onPressed: _busy ? null : () => Navigator.pop(context, false),
-              child: const Text('Cancelar')),
+              child: Text(l.cancel)),
           OutlinedButton.icon(
               onPressed: _valid ? _simulate : null,
               icon: const Icon(Icons.preview_outlined),
-              label: const Text('Simular')),
+              label: Text(l.simulate)),
           FilledButton.icon(
               onPressed: _valid ? _apply : null,
               icon: const Icon(Icons.cloud_upload_outlined),
-              label: Text(n == 0
-                  ? 'Aplicar'
-                  : 'Aplicar en $n ${n == 1 ? 'tienda' : 'tiendas'}')),
+              label: Text(n == 0 ? l.apply : l.applyInStores(n))),
         ],
       ),
     );
@@ -919,8 +947,8 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
           child: SizedBox(
             width: 200,
             child: InputDecorator(
-              decoration: const InputDecoration(
-                  labelText: 'Opción de compra', isDense: true),
+              decoration: InputDecoration(
+                  labelText: context.l10n.purchaseOption, isDense: true),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<String>(
                   key: const ValueKey('purchase-option'),
@@ -977,7 +1005,7 @@ class _DayField extends StatelessWidget {
             decoration: InputDecoration(
                 labelText: label,
                 suffixIcon: const Icon(Icons.calendar_today, size: 18)),
-            child: Text(_dmy(value)),
+            child: Text(_day(context, value)),
           ),
         ),
       );
@@ -988,19 +1016,22 @@ class _PreviewHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).textTheme.labelMedium;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
-        Expanded(flex: 4, child: Text('País', style: s)),
+        Expanded(flex: 4, child: Text(l.country, style: s)),
         Expanded(
             flex: 3,
-            child: Text('Normal', style: s, textAlign: TextAlign.right)),
+            child: Text(l.regularPrice, style: s, textAlign: TextAlign.right)),
         Expanded(
             flex: 3,
-            child: Text('Con descuento', style: s, textAlign: TextAlign.right)),
+            child:
+                Text(l.discountedPrice, style: s, textAlign: TextAlign.right)),
         Expanded(
-            flex: 2, child: Text('Real', style: s, textAlign: TextAlign.right)),
-        Expanded(flex: 2, child: Text('  Tienda', style: s)),
+            flex: 2,
+            child: Text(l.realPercent, style: s, textAlign: TextAlign.right)),
+        Expanded(flex: 2, child: Text('  ${l.store}', style: s)),
       ]),
     );
   }
@@ -1016,7 +1047,7 @@ class _PreviewRow extends StatelessWidget {
     final ns = theme.textTheme.bodyMedium
         ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final r = row;
-    final name = countryByIso2(r.iso2)?.name ?? r.iso2;
+    final name = countryName(context, r.iso2);
     return Row(children: [
       Expanded(
         flex: 4,
@@ -1025,8 +1056,8 @@ class _PreviewRow extends StatelessWidget {
           if (r.flagged)
             Tooltip(
               message: r.atMinimum
-                  ? 'precio mínimo de la tienda'
-                  : 'fuera de ±5 puntos',
+                  ? context.l10n.storeMinimumPrice
+                  : context.l10n.outsideFivePoints,
               child: Padding(
                 padding: const EdgeInsets.only(left: 6),
                 child:
@@ -1038,14 +1069,14 @@ class _PreviewRow extends StatelessWidget {
       Expanded(
           flex: 3,
           child: Text(
-              formatMoney(r.normal.amount, r.normal.currency,
+              money(context.l10n, r.normal.amount, r.normal.currency,
                   decimals: r.normal.decimals),
               style: ns,
               textAlign: TextAlign.right)),
       Expanded(
           flex: 3,
           child: Text(
-              formatMoney(r.discounted.amount, r.discounted.currency,
+              money(context.l10n, r.discounted.amount, r.discounted.currency,
                   decimals: r.discounted.decimals),
               style: ns?.copyWith(
                   fontWeight: FontWeight.w700,
@@ -1053,7 +1084,7 @@ class _PreviewRow extends StatelessWidget {
               textAlign: TextAlign.right)),
       Expanded(
           flex: 2,
-          child: Text('−${_pct(r.realPercent)} %',
+          child: Text('−${_pct(r.realPercent, comma: _spanish(context))} %',
               style: ns, textAlign: TextAlign.right)),
       Expanded(flex: 2, child: Text('  ${store.label}')),
     ]);

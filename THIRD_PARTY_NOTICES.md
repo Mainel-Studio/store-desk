@@ -10,6 +10,7 @@ Store Desk's own code is licensed under GPL-3.0-only. Third-party dependencies a
 | dart_jsonwebtoken | MIT |
 | file_selector, path_provider, and material_ui | BSD-3-Clause |
 | args, test, and flutter_lints | BSD-3-Clause |
+| Inter and JetBrains Mono fonts (bundled in `assets/fonts/`) | SIL Open Font License 1.1 (notices in `assets/fonts/*-OFL.txt`) |
 
 The source tree includes files from Flutter's macOS template. Its notice is included in [LICENSE.flutter](LICENSE.flutter). The `pubspec.lock` files pin direct and transitive dependencies. Pub downloads those packages with their licenses during setup.
 

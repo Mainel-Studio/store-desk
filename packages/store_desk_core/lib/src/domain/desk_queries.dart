@@ -1,3 +1,4 @@
+import '../core/core_text.dart';
 import '../core/keychain.dart';
 import '../core/local_data.dart';
 import '../core/models.dart';
@@ -14,7 +15,10 @@ class QueryIssue {
   final String message;
   final String? store;
 
-  const QueryIssue(this.code, this.message, {this.store});
+  /// Translatable form of [message], when the core wrote it.
+  final CoreText? text;
+
+  const QueryIssue(this.code, this.message, {this.store, this.text});
 
   Map<String, Object?> toJson() => {
         'code': code,
@@ -118,18 +122,19 @@ class PricingReader {
   }
 }
 
-QueryIssue missingCredentials(Store store) => QueryIssue(
-      'missing_credentials',
-      'Faltan credenciales para ${store.label}.',
-      store: store.name,
-    );
+QueryIssue _coded(String code, Store store, CoreText text) =>
+    QueryIssue(code, text.es, store: store.name, text: text);
 
-QueryIssue storeIssue(Store store, Object error) => QueryIssue(
-      'store_unavailable',
-      'No se pudo consultar ${store.label}'
-          '${error is ApiException && error.status > 0 ? ' (HTTP ${error.status})' : ''}.',
-      store: store.name,
-    );
+QueryIssue missingCredentials(Store store) => _coded('missing_credentials',
+    store, CoreText(CoreCode.missingCredentials, [store]));
+
+QueryIssue storeIssue(Store store, Object error) => _coded(
+    'store_unavailable',
+    store,
+    CoreText(CoreCode.storeUnavailable, [
+      store,
+      if (error is ApiException && error.status > 0) error.status else null,
+    ]));
 
 class PricePreview {
   final List<PriceRow> rows;
@@ -390,7 +395,7 @@ Map<String, Object?> _previewJson(LinkedApp app, StoreProduct product,
       for (final territory in preview.fallbackFxTerritories)
         {'code': 'fallback_fx', 'territory': territory},
       for (final (row, reason) in plan.skipped)
-        {'code': 'skipped', 'territory': row.iso2, 'message': reason},
+        {'code': 'skipped', 'territory': row.iso2, 'message': reason.es},
     ],
     'writeCount': plan.writes.length,
     'writes': [

@@ -123,7 +123,7 @@ void main() {
       final d = await load(manual, auto, DateTime.utc(2027, 1, 31, 7, 59));
       final p = plan(d.data, [row('ESP', 'p-esp-new')]);
       expect(p.writes, isEmpty);
-      expect(p.skipped.map((s) => s.$2), [_reason]);
+      expect(p.skipped.map((s) => s.$2.es), [_reason]);
     });
 
     test('2027-01-31 08:00Z ya terminó: camino de la Fase 3', () async {

@@ -5,6 +5,7 @@ import '../../domain/app_catalog.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../pricing/app_editor.dart';
+import '../../l10n.dart';
 
 /// Recupera las apps de las tiendas conectadas y deja elegir cuáles entran.
 /// Solo lee de las tiendas.
@@ -60,13 +61,14 @@ class _ImportState extends ConsumerState<_Import> {
     final toAdd =
         cs.where((c) => !c.alreadyAdded && _selected.contains(_key(c)));
     final error = Theme.of(context).colorScheme.error;
+    final l = context.l10n;
 
     Widget status(String store, bool connected, AsyncValue<List> v,
             {String? hint}) =>
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: !connected
-              ? Text('$store: no conectada.')
+              ? Text(l.importStoreNotConnected(store))
               : v.when(
                   loading: () => Row(children: [
                     const SizedBox(
@@ -74,18 +76,18 @@ class _ImportState extends ConsumerState<_Import> {
                         height: 14,
                         child: CircularProgressIndicator(strokeWidth: 2)),
                     const SizedBox(width: 8),
-                    Text('$store: recuperando…'),
+                    Text(l.importStoreFetching(store)),
                   ]),
                   error: (e, _) => SelectableText(
-                      '$store: no se pudo recuperar la lista. $e'
-                      '${hint == null ? '' : '\n$hint'}',
+                      l.importStoreError(store, errorText(l, e)) +
+                          (hint == null ? '' : '\n$hint'),
                       style: TextStyle(color: error)),
-                  data: (l) => Text('$store: ${l.length} apps.'),
+                  data: (list) => Text(l.importStoreCount(store, list.length)),
                 ),
         );
 
     return AlertDialog(
-      title: const Text('Recuperar apps'),
+      title: Text(l.fetchApps),
       content: SizedBox(
         width: 620,
         height: 480,
@@ -94,17 +96,13 @@ class _ImportState extends ConsumerState<_Import> {
           children: [
             status('App Store', creds?.apple != null, apple),
             status('Google Play', creds?.google != null, google,
-                hint: 'Para listar apps, Google pide activar la Google Play '
-                    'Developer Reporting API en el proyecto de Google Cloud de '
-                    'la cuenta de servicio, y que esa cuenta tenga acceso a las '
-                    'apps en Play Console. Mientras, puedes añadir el paquete a '
-                    'mano.'),
+                hint: l.importGoogleHint),
             const Divider(),
             Expanded(
               child: loading
                   ? const Center(child: CircularProgressIndicator())
                   : cs.isEmpty
-                      ? const Center(child: Text('No se encontraron apps.'))
+                      ? Center(child: Text(l.importNoApps))
                       : ListView(children: [
                           for (final c in cs) _tile(c),
                         ]),
@@ -118,14 +116,13 @@ class _ImportState extends ConsumerState<_Import> {
             Navigator.pop(context);
             showAppEditor(context, ref, null);
           },
-          child: const Text('Añadir paquete a mano'),
+          child: Text(l.addPackageManually),
         ),
         TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(
           onPressed: toAdd.isEmpty ? null : () => _confirm(cs),
-          child: Text('Añadir (${toAdd.length})'),
+          child: Text(l.addCount(toAdd.length)),
         ),
       ],
     );
@@ -138,9 +135,9 @@ class _ImportState extends ConsumerState<_Import> {
       if (c.google != null) 'Google Play: ${c.google!.packageName}',
     ].join(' · ');
     final note = c.alreadyAdded
-        ? 'Ya en Store Desk'
+        ? context.l10n.alreadyInStoreDeskTitle
         : c.existing != null
-            ? 'Completa «${c.existing!.name}»'
+            ? context.l10n.completesApp(c.existing!.name)
             : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -165,11 +162,13 @@ class _ImportState extends ConsumerState<_Import> {
                 spacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('Misma app en las dos tiendas'),
+                  Text(context.l10n.sameAppBothStores),
                   SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: true, label: Text('Unir')),
-                      ButtonSegment(value: false, label: Text('Separadas')),
+                    segments: [
+                      ButtonSegment(
+                          value: true, label: Text(context.l10n.merge)),
+                      ButtonSegment(
+                          value: false, label: Text(context.l10n.separate)),
                     ],
                     selected: {!_rejectedMerge.contains(k)},
                     onSelectionChanged: (s) => setState(() => s.first

@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../../core/countries.dart';
 import '../../core/discount_engine.dart';
 import '../../core/models.dart';
+import '../../core/core_text.dart';
 import '../api_exception.dart';
 
 /// Cliente mínimo de la App Store Connect API (JSON:API).
@@ -144,6 +145,68 @@ class AscClient {
     }).toList();
     apps.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return apps;
+  }
+
+  /// URL del icono de la app en App Store, o null si no hay ninguno.
+  ///
+  /// Primero el icono APP_STORE del último build subido
+  /// (`GET /v1/builds/{id}/icons`); si no hay builds, la ficha pública de
+  /// iTunes (solo apps publicadas). Solo lee.
+  Future<String?> appIconUrl(String appId, {int size = 512}) async =>
+      await _buildIconUrl(appId, size) ?? await _lookupArtworkUrl(appId);
+
+  Future<String?> _buildIconUrl(String appId, int size) async {
+    final query = Uri(queryParameters: {
+      'filter[app]': appId,
+      'sort': '-uploadedDate',
+      'limit': '1',
+      'fields[builds]': 'iconAssetToken',
+    }).query;
+    final builds = await _get('/v1/builds?$query');
+    final build = ((builds['data'] as List?) ?? const []).firstOrNull as Map?;
+    if (build == null) return null;
+    final icons = await _get('/v1/builds/${build['id']}/icons?limit=50');
+    final list = ((icons['data'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(_attrs)
+        .toList();
+    final appStore = list
+        .where((a) => a['iconType'] == 'APP_STORE')
+        .followedBy(list)
+        .map((a) => a['iconAsset'])
+        .whereType<Map>()
+        .firstOrNull;
+    final asset = appStore ??
+        _attrs(build.cast<String, dynamic>())['iconAssetToken'] as Map?;
+    return asset == null ? null : imageAssetUrl(asset, size);
+  }
+
+  /// Rellena la plantilla de un ImageAsset (`{w}`, `{h}`, `{f}`). Devuelve
+  /// null si la plantilla no es https o queda algún hueco sin rellenar.
+  static String? imageAssetUrl(Map asset, int size) {
+    final template = asset['templateUrl'];
+    if (template is! String) return null;
+    final width = (asset['width'] as num?)?.toInt() ?? size;
+    final height = (asset['height'] as num?)?.toInt() ?? size;
+    final side = [size, width, height].reduce((a, b) => a < b ? a : b);
+    final url = template
+        .replaceAll('{w}', '$side')
+        .replaceAll('{h}', '$side')
+        .replaceAll('{f}', 'png');
+    if (url.contains('{') || !url.startsWith('https://')) return null;
+    return url;
+  }
+
+  /// Icono de la ficha pública (iTunes Search API, sin credenciales).
+  Future<String?> _lookupArtworkUrl(String appId) async {
+    final r = await _http
+        .get(Uri.https('itunes.apple.com', '/lookup', {'id': appId}));
+    if (r.statusCode != 200) return null;
+    final results = (jsonDecode(r.body) as Map)['results'];
+    if (results is! List || results.isEmpty) return null;
+    final first = results.first as Map;
+    final url = first['artworkUrl512'] ?? first['artworkUrl100'];
+    return url is String && url.startsWith('https://') ? url : null;
   }
 
   /// ISO3 -> moneda de la tienda.
@@ -451,8 +514,8 @@ class AscClient {
     if (!p.usesAppleSchedule) return 'USA';
     final base = await _readBaseTerritory(p);
     if (base == null || base.isEmpty) {
-      throw ApiException(
-          0, 'Apple no devolvió el territorio base del producto.');
+      throw ApiException.coded(
+          0, const CoreText(CoreCode.appleNoBaseTerritory));
     }
     return base;
   }
@@ -486,11 +549,10 @@ class AscClient {
         return;
       }
     } catch (e) {
-      throw ApiException(0,
-          'No se pudo comprobar el calendario de Apple. No se envió el cambio. $e');
+      throw ApiException.coded(
+          0, CoreText(CoreCode.appleScheduleCheckFailed, [e]));
     }
-    throw ApiException(0,
-        'El calendario de Apple cambió. Recarga el producto y revisa los precios.');
+    throw ApiException.coded(0, const CoreText(CoreCode.appleScheduleChanged));
   }
 
   // -------------------------------------------------------------- Escritura
@@ -514,7 +576,8 @@ class AscClient {
   static WriteRequest scheduleRequest(
       String iapId, String baseIso3, List<AppleScheduleEntry> entries) {
     if (!entries.any((e) => e.iso3 == baseIso3)) {
-      throw ApiException(0, 'Falta el precio del territorio base ($baseIso3).');
+      throw ApiException.coded(
+          0, CoreText(CoreCode.baseTerritoryMissingPrice, [baseIso3]));
     }
     final refs = <Map<String, dynamic>>[];
     final included = <Map<String, dynamic>>[];
@@ -559,7 +622,8 @@ class AscClient {
   static WriteRequest appScheduleRequest(
       String appId, String baseIso3, List<AppleScheduleEntry> entries) {
     if (!entries.any((e) => e.iso3 == baseIso3)) {
-      throw ApiException(0, 'Falta el precio del territorio base ($baseIso3).');
+      throw ApiException.coded(
+          0, CoreText(CoreCode.baseTerritoryMissingPrice, [baseIso3]));
     }
     final refs = <Map<String, dynamic>>[];
     final included = <Map<String, dynamic>>[];

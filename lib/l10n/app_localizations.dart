@@ -1,0 +1,2161 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es')
+  ];
+
+  /// No description provided for @appearance.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get appearance;
+
+  /// No description provided for @appearanceSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la apariencia. Elige un tema para reintentar.'**
+  String get appearanceSaveError;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get themeDark;
+
+  /// No description provided for @language.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get languageSystem;
+
+  /// No description provided for @languageSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el idioma. Elige uno para reintentar.'**
+  String get languageSaveError;
+
+  /// No description provided for @expandSidebar.
+  ///
+  /// In es, this message translates to:
+  /// **'Expandir barra lateral'**
+  String get expandSidebar;
+
+  /// No description provided for @collapseSidebar.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraer barra lateral'**
+  String get collapseSidebar;
+
+  /// No description provided for @noMatchingRegions.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay territorios que coincidan con los filtros.'**
+  String get noMatchingRegions;
+
+  /// No description provided for @changedPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio modificado: {value}'**
+  String changedPrice(String value);
+
+  /// No description provided for @navApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Apps'**
+  String get navApps;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get navHistory;
+
+  /// No description provided for @navPricing.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios'**
+  String get navPricing;
+
+  /// No description provided for @allApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las apps'**
+  String get allApps;
+
+  /// No description provided for @appCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 app} other{{count} apps}}'**
+  String appCount(int count);
+
+  /// No description provided for @switchApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de app'**
+  String get switchApp;
+
+  /// No description provided for @connected.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectada'**
+  String get connected;
+
+  /// No description provided for @notConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conectar'**
+  String get notConnected;
+
+  /// No description provided for @storeConnectionTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: {connected, select, true{conectada} other{sin conectar}}'**
+  String storeConnectionTooltip(String store, String connected);
+
+  /// No description provided for @openStoreAccounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir cuentas de las tiendas'**
+  String get openStoreAccounts;
+
+  /// No description provided for @settingsShortcut.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes (⌘,)'**
+  String get settingsShortcut;
+
+  /// No description provided for @settings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get settings;
+
+  /// No description provided for @kindApp.
+  ///
+  /// In es, this message translates to:
+  /// **'App'**
+  String get kindApp;
+
+  /// No description provided for @kindIap.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto'**
+  String get kindIap;
+
+  /// No description provided for @kindSubscription.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripción'**
+  String get kindSubscription;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @splitAppTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Separar «{name}»'**
+  String splitAppTitle(String name);
+
+  /// No description provided for @splitAppBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.'**
+  String get splitAppBody;
+
+  /// No description provided for @split.
+  ///
+  /// In es, this message translates to:
+  /// **'Separar'**
+  String get split;
+
+  /// No description provided for @removeAppTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar «{name}»'**
+  String removeAppTitle(String name);
+
+  /// No description provided for @removeAppBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Desaparece de Store Desk. Las tiendas no cambian y su historial se conserva. Puedes volver a añadirla al recuperar apps.'**
+  String get removeAppBody;
+
+  /// No description provided for @remove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get remove;
+
+  /// No description provided for @backToApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a las apps'**
+  String get backToApps;
+
+  /// No description provided for @iconsDifferChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada tienda tiene un icono distinto · Elegir'**
+  String get iconsDifferChoose;
+
+  /// No description provided for @appActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Acciones de la app'**
+  String get appActions;
+
+  /// No description provided for @edit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get edit;
+
+  /// No description provided for @chooseIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir icono…'**
+  String get chooseIcon;
+
+  /// No description provided for @refreshIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar icono'**
+  String get refreshIcon;
+
+  /// No description provided for @mergeWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Unir con una app de Google Play…'**
+  String get mergeWithGoogle;
+
+  /// No description provided for @mergeWithApple.
+  ///
+  /// In es, this message translates to:
+  /// **'Unir con una app de App Store…'**
+  String get mergeWithApple;
+
+  /// No description provided for @removeFromStoreDesk.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de Store Desk'**
+  String get removeFromStoreDesk;
+
+  /// No description provided for @differentSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes distintos'**
+  String get differentSettings;
+
+  /// No description provided for @mergeLosesSettingsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'«{other}» tiene sus propios ajustes de cálculo. Se conservan los de «{app}» y se pierden los de «{other}». Los precios base de las dos se conservan.'**
+  String mergeLosesSettingsBody(String other, String app);
+
+  /// No description provided for @merge.
+  ///
+  /// In es, this message translates to:
+  /// **'Unir'**
+  String get merge;
+
+  /// No description provided for @mergeAppTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Unir «{name}»'**
+  String mergeAppTitle(String name);
+
+  /// No description provided for @storeListError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la lista de la tienda: {error}'**
+  String storeListError(String error);
+
+  /// No description provided for @noAppsToMerge.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay apps para unir.'**
+  String get noAppsToMerge;
+
+  /// No description provided for @alreadyInStoreDesk.
+  ///
+  /// In es, this message translates to:
+  /// **'ya en Store Desk'**
+  String get alreadyInStoreDesk;
+
+  /// No description provided for @newApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva app'**
+  String get newApp;
+
+  /// No description provided for @fetchApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar apps'**
+  String get fetchApps;
+
+  /// No description provided for @noAppsConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin apps todavía. Pulsa «Recuperar apps» para traerlas de las tiendas.'**
+  String get noAppsConnected;
+
+  /// No description provided for @noAppsDisconnected.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin apps todavía. Conecta App Store Connect o Google Play en «Ajustes › Cuentas» y recupera tus apps.'**
+  String get noAppsDisconnected;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de cambios'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no has aplicado cambios de precio.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambiado} other{{count} cambiados}}'**
+  String historyChanged(int count);
+
+  /// No description provided for @historyFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 con error} other{{count} con error}}'**
+  String historyFailed(int count);
+
+  /// No description provided for @discountRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento retirado'**
+  String get discountRemoved;
+
+  /// No description provided for @discountCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento creado'**
+  String get discountCreated;
+
+  /// No description provided for @importStoreNotConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: no conectada.'**
+  String importStoreNotConnected(String store);
+
+  /// No description provided for @importStoreFetching.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: recuperando…'**
+  String importStoreFetching(String store);
+
+  /// No description provided for @importStoreError.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: no se pudo recuperar la lista. {error}'**
+  String importStoreError(String store, String error);
+
+  /// No description provided for @importStoreCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: {count, plural, =1{1 app} other{{count} apps}}.'**
+  String importStoreCount(String store, int count);
+
+  /// No description provided for @importGoogleHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para listar apps, Google pide activar la Google Play Developer Reporting API en el proyecto de Google Cloud de la cuenta de servicio, y que esa cuenta tenga acceso a las apps en Play Console. Mientras, puedes añadir el paquete a mano.'**
+  String get importGoogleHint;
+
+  /// No description provided for @importNoApps.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontraron apps.'**
+  String get importNoApps;
+
+  /// No description provided for @addPackageManually.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir paquete a mano'**
+  String get addPackageManually;
+
+  /// No description provided for @addCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir ({count})'**
+  String addCount(int count);
+
+  /// No description provided for @alreadyInStoreDeskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya en Store Desk'**
+  String get alreadyInStoreDeskTitle;
+
+  /// No description provided for @completesApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa «{name}»'**
+  String completesApp(String name);
+
+  /// No description provided for @sameAppBothStores.
+  ///
+  /// In es, this message translates to:
+  /// **'Misma app en las dos tiendas'**
+  String get sameAppBothStores;
+
+  /// No description provided for @separate.
+  ///
+  /// In es, this message translates to:
+  /// **'Separadas'**
+  String get separate;
+
+  /// No description provided for @iconOfApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Icono de «{name}»'**
+  String iconOfApp(String name);
+
+  /// No description provided for @iconChoiceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada tienda tiene un icono distinto. Elige cuál usa Store Desk.'**
+  String get iconChoiceBody;
+
+  /// No description provided for @useThisIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar este icono'**
+  String get useThisIcon;
+
+  /// No description provided for @connectGoogleFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Primero conecta Google Play en Ajustes › Cuentas.'**
+  String get connectGoogleFirst;
+
+  /// No description provided for @checking.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando…'**
+  String get checking;
+
+  /// No description provided for @accessOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso correcto.'**
+  String get accessOk;
+
+  /// No description provided for @noAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin acceso: {error}'**
+  String noAccess(String error);
+
+  /// No description provided for @unnamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get unnamed;
+
+  /// No description provided for @editApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar app'**
+  String get editApp;
+
+  /// No description provided for @name.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get name;
+
+  /// No description provided for @connectAppleToLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Conecta App Store Connect en Ajustes › Cuentas para enlazar la app de iOS.'**
+  String get connectAppleToLink;
+
+  /// No description provided for @appleAppsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las apps de Apple: {error}'**
+  String appleAppsError(String error);
+
+  /// No description provided for @appInAppStoreConnect.
+  ///
+  /// In es, this message translates to:
+  /// **'App en App Store Connect'**
+  String get appInAppStoreConnect;
+
+  /// No description provided for @notLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin enlazar'**
+  String get notLinked;
+
+  /// No description provided for @androidPackage.
+  ///
+  /// In es, this message translates to:
+  /// **'Package de Android'**
+  String get androidPackage;
+
+  /// No description provided for @androidPackageHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Si «Recuperar apps» no puede listar las de Google, escríbelo aquí.'**
+  String get androidPackageHelp;
+
+  /// No description provided for @test.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar'**
+  String get test;
+
+  /// No description provided for @pressAgainToDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Pulsa otra vez para borrar'**
+  String get pressAgainToDelete;
+
+  /// No description provided for @delete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get delete;
+
+  /// No description provided for @save.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// No description provided for @keychainError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el llavero: {error}'**
+  String keychainError(String error);
+
+  /// No description provided for @keysInKeychain.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.'**
+  String get keysInKeychain;
+
+  /// No description provided for @p8Key.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave .p8'**
+  String get p8Key;
+
+  /// No description provided for @appleMissingFields.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan el Issuer ID, el Key ID o el archivo .p8.'**
+  String get appleMissingFields;
+
+  /// No description provided for @testing.
+  ///
+  /// In es, this message translates to:
+  /// **'Probando…'**
+  String get testing;
+
+  /// No description provided for @connectedAndSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectado y guardado.'**
+  String get connectedAndSaved;
+
+  /// No description provided for @notWorking.
+  ///
+  /// In es, this message translates to:
+  /// **'No funciona: {error}'**
+  String notWorking(String error);
+
+  /// No description provided for @appleKeyHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios y acceso › Integraciones › App Store Connect API. Crea una clave de equipo con rol App Manager o Admin y descarga el .p8.'**
+  String get appleKeyHelp;
+
+  /// No description provided for @changeP8.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar .p8'**
+  String get changeP8;
+
+  /// No description provided for @chooseP8.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir .p8'**
+  String get chooseP8;
+
+  /// No description provided for @testAndSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Probar y guardar'**
+  String get testAndSave;
+
+  /// No description provided for @connectedAs.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectado como {email}.'**
+  String connectedAs(String email);
+
+  /// No description provided for @googleKeyHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea una cuenta de servicio en Google Cloud con la Google Play Android Developer API activada, descarga su clave JSON e invítala en Play Console (Usuarios y permisos) con permiso para gestionar productos y precios.'**
+  String get googleKeyHelp;
+
+  /// No description provided for @account.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta: {email}'**
+  String account(String email);
+
+  /// No description provided for @changeJson.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar JSON'**
+  String get changeJson;
+
+  /// No description provided for @chooseJsonAndSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir JSON y guardar'**
+  String get chooseJsonAndSave;
+
+  /// No description provided for @accounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuentas'**
+  String get accounts;
+
+  /// No description provided for @general.
+  ///
+  /// In es, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @savedOverrides.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado: {plr} índices y {fx} tipos de cambio personalizados.'**
+  String savedOverrides(int plr, int fx);
+
+  /// No description provided for @useStoreFx.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar los tipos de cambio de cada tienda'**
+  String get useStoreFx;
+
+  /// No description provided for @useStoreFxHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de abajo.'**
+  String get useStoreFxHelp;
+
+  /// No description provided for @preserveSubscribers.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantener el precio a los suscriptores actuales de Apple'**
+  String get preserveSubscribers;
+
+  /// No description provided for @preserveSubscribersHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Si se desactiva, las bajadas se aplican a todos y las subidas piden consentimiento.'**
+  String get preserveSubscribersHelp;
+
+  /// No description provided for @googleRegionsVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión de regiones de Google Play'**
+  String get googleRegionsVersion;
+
+  /// No description provided for @googleRegionsVersionHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'regionsVersion.version. Cámbiala si Google pide una más reciente.'**
+  String get googleRegionsVersionHelp;
+
+  /// No description provided for @plrTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Índice de nivel de precios por país'**
+  String get plrTitle;
+
+  /// No description provided for @plrFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'ISO;valor, con EE. UU. = 1'**
+  String get plrFormat;
+
+  /// No description provided for @fxTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipos de cambio de respaldo'**
+  String get fxTitle;
+
+  /// No description provided for @fxFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'MONEDA;unidades por 1 US\$'**
+  String get fxFormat;
+
+  /// No description provided for @saveData.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar datos'**
+  String get saveData;
+
+  /// No description provided for @restoreDefaults.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar valores por defecto'**
+  String get restoreDefaults;
+
+  /// No description provided for @backupCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia de seguridad copiada al portapapeles.'**
+  String get backupCopied;
+
+  /// No description provided for @copyBackup.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar copia de seguridad'**
+  String get copyBackup;
+
+  /// No description provided for @missingGoogleServiceAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la cuenta de servicio de Google Play.'**
+  String get missingGoogleServiceAccount;
+
+  /// No description provided for @cannotRemoveDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede retirar el descuento'**
+  String get cannotRemoveDiscount;
+
+  /// No description provided for @close.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get close;
+
+  /// No description provided for @removeDiscountAppleWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Vuelve al precio normal 1 territorio.} other{Vuelven al precio normal {count} territorios.}}'**
+  String removeDiscountAppleWhat(int count);
+
+  /// No description provided for @removeDiscountGoogleWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Se desactiva la oferta {offer}.'**
+  String removeDiscountGoogleWhat(String offer);
+
+  /// No description provided for @removeDiscountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Retirar el descuento en {store}?'**
+  String removeDiscountTitle(String store);
+
+  /// No description provided for @productOfApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto: {product} ({id}) de {app}.'**
+  String productOfApp(String product, String id, String app);
+
+  /// No description provided for @discountPercentLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento: {percent} %.'**
+  String discountPercentLine(String percent);
+
+  /// No description provided for @periodLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo: {period} ({zone}).'**
+  String periodLine(String period, String zone);
+
+  /// No description provided for @withdraw.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar'**
+  String get withdraw;
+
+  /// No description provided for @removingDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirando el descuento…'**
+  String get removingDiscount;
+
+  /// No description provided for @removeOutcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado de retirar'**
+  String get removeOutcome;
+
+  /// No description provided for @forgetRecordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidar este registro?'**
+  String get forgetRecordTitle;
+
+  /// No description provided for @forgetRecordBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk guardó este descuento ({period}), pero ya no está en App Store Connect.'**
+  String forgetRecordBody(String period);
+
+  /// No description provided for @forgetRecordLocalOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se borra el registro local; no se envía nada a la tienda.'**
+  String get forgetRecordLocalOnly;
+
+  /// No description provided for @forget.
+  ///
+  /// In es, this message translates to:
+  /// **'Olvidar'**
+  String get forget;
+
+  /// No description provided for @forgetRecordError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo olvidar el registro: {error}'**
+  String forgetRecordError(String error);
+
+  /// No description provided for @loadingDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando descuentos…'**
+  String get loadingDiscounts;
+
+  /// No description provided for @cannotCreateWithoutReading.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pueden crear descuentos sin leer los existentes.'**
+  String get cannotCreateWithoutReading;
+
+  /// No description provided for @hideDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar descuentos'**
+  String get hideDiscounts;
+
+  /// No description provided for @showDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar descuentos'**
+  String get showDiscounts;
+
+  /// No description provided for @discounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos'**
+  String get discounts;
+
+  /// No description provided for @newDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo descuento'**
+  String get newDiscount;
+
+  /// No description provided for @discountsLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los descuentos de {store}: {error}'**
+  String discountsLoadError(String store, String error);
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @noDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Este producto no tiene descuentos.'**
+  String get noDiscounts;
+
+  /// No description provided for @statusScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Programado'**
+  String get statusScheduled;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get statusActive;
+
+  /// No description provided for @statusEnded.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminado'**
+  String get statusEnded;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get statusDraft;
+
+  /// No description provided for @createdInConsole.
+  ///
+  /// In es, this message translates to:
+  /// **'creado en la consola'**
+  String get createdInConsole;
+
+  /// No description provided for @periodUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'hasta {date}'**
+  String periodUntil(String date);
+
+  /// No description provided for @periodFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'desde {date}'**
+  String periodFrom(String date);
+
+  /// No description provided for @appleIapNotApproved.
+  ///
+  /// In es, this message translates to:
+  /// **'El IAP de Apple no está aprobado: los cambios de precio con fecha lo exigen.'**
+  String get appleIapNotApproved;
+
+  /// No description provided for @discountAlreadyRunning.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay un descuento programado o activo: retíralo o espera a que termine.'**
+  String get discountAlreadyRunning;
+
+  /// No description provided for @draftPercentOutOfRange.
+  ///
+  /// In es, this message translates to:
+  /// **'El porcentaje debe estar entre 1 y 99.'**
+  String get draftPercentOutOfRange;
+
+  /// No description provided for @draftEndBeforeStart.
+  ///
+  /// In es, this message translates to:
+  /// **'El último día no puede ser anterior al primero.'**
+  String get draftEndBeforeStart;
+
+  /// No description provided for @draftStartInPast.
+  ///
+  /// In es, this message translates to:
+  /// **'El primer día no puede ser anterior a hoy ({zone}).'**
+  String draftStartInPast(String zone);
+
+  /// No description provided for @draftTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El descuento no puede durar más de un año.'**
+  String get draftTooLong;
+
+  /// No description provided for @draftStartTooFar.
+  ///
+  /// In es, this message translates to:
+  /// **'El primer día no puede pasar de finales del año que viene.'**
+  String get draftStartTooFar;
+
+  /// No description provided for @draftAlreadyHasDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto ya tiene un descuento programado o activo.'**
+  String get draftAlreadyHasDiscount;
+
+  /// No description provided for @draftStartTooSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'En App Store el descuento empieza como pronto mañana (hora del Pacífico).'**
+  String get draftStartTooSoon;
+
+  /// No description provided for @googleOffersCheckFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron comprobar las ofertas de Google Play. No se envió el descuento. {error}'**
+  String googleOffersCheckFailed(String error);
+
+  /// No description provided for @googleOffersChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Las ofertas de Google Play cambiaron. Recarga el producto y revisa el descuento.'**
+  String get googleOffersChanged;
+
+  /// No description provided for @historySaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el historial: {error}'**
+  String historySaveError(String error);
+
+  /// No description provided for @outcomeDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: hecho ({sent} de {total} peticiones)'**
+  String outcomeDone(String store, int sent, int total);
+
+  /// No description provided for @outcomeError.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: error ({sent} de {total} peticiones enviadas)'**
+  String outcomeError(String store, int sent, int total);
+
+  /// No description provided for @localRecordWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso sobre el registro local'**
+  String get localRecordWarning;
+
+  /// No description provided for @historyWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso sobre el historial'**
+  String get historyWarning;
+
+  /// No description provided for @missingAppleKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la clave de App Store Connect.'**
+  String get missingAppleKey;
+
+  /// No description provided for @storeReadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer {store}: {error}'**
+  String storeReadError(String store, String error);
+
+  /// No description provided for @missingRegionsVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la versión de regiones de Google Play: recarga los precios.'**
+  String get missingRegionsVersion;
+
+  /// No description provided for @revalidateInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la hora de ahora el descuento ya no es válido: revisa los avisos. No se ha enviado nada.'**
+  String get revalidateInvalid;
+
+  /// No description provided for @revalidateChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la hora de ahora el plan ha cambiado: revisa la tabla o Simular y vuelve a pulsar Aplicar. No se ha enviado nada.'**
+  String get revalidateChanged;
+
+  /// No description provided for @discountFirstDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer día del descuento'**
+  String get discountFirstDay;
+
+  /// No description provided for @lastDayIncluded.
+  ///
+  /// In es, this message translates to:
+  /// **'Último día (incluido)'**
+  String get lastDayIncluded;
+
+  /// No description provided for @requestCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 petición} other{{count} peticiones}}'**
+  String requestCount(int count);
+
+  /// No description provided for @storeCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tienda} other{{count} tiendas}}'**
+  String storeCount(int count);
+
+  /// No description provided for @discountSimulationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulación: {requests} en {stores}'**
+  String discountSimulationTitle(String requests, String stores);
+
+  /// No description provided for @simulationNothingSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada se ha enviado. Esto es exactamente lo que enviaría «Aplicar».'**
+  String get simulationNothingSent;
+
+  /// No description provided for @requestsCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Peticiones copiadas'**
+  String get requestsCopied;
+
+  /// No description provided for @copy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get copy;
+
+  /// No description provided for @discountDaysLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {start} al {end}, ambos incluidos, en {zone}.'**
+  String discountDaysLine(String start, String end, String zone);
+
+  /// No description provided for @storeCountries.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: {count, plural, =1{1 país} other{{count} países}}.'**
+  String storeCountries(String store, int count);
+
+  /// No description provided for @storeCountriesWithOption.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: {count, plural, =1{1 país} other{{count} países}} (opción de compra {option}).'**
+  String storeCountriesWithOption(String store, int count, String option);
+
+  /// No description provided for @flaggedRowsLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Filas con aviso ⚠: {count} (descuento real fuera de ±5 puntos o precio mínimo de la tienda).'**
+  String flaggedRowsLine(int count);
+
+  /// No description provided for @storesWrittenSeparately.
+  ///
+  /// In es, this message translates to:
+  /// **'Las tiendas se escriben por separado: si una falla, la otra no se deshace.'**
+  String get storesWrittenSeparately;
+
+  /// No description provided for @applyDiscountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aplicar el descuento en {count, plural, =1{1 tienda} other{{count} tiendas}}?'**
+  String applyDiscountTitle(int count);
+
+  /// No description provided for @apply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get apply;
+
+  /// No description provided for @applyingDiscount.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicando el descuento…'**
+  String get applyingDiscount;
+
+  /// No description provided for @discountOutcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado del descuento'**
+  String get discountOutcome;
+
+  /// No description provided for @newDiscountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo descuento · {product}'**
+  String newDiscountTitle(String product);
+
+  /// No description provided for @discountPercentLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuento (%)'**
+  String get discountPercentLabel;
+
+  /// No description provided for @firstDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer día'**
+  String get firstDay;
+
+  /// No description provided for @timeZoneHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Los días se interpretan en esta zona horaria, igual para las dos tiendas.'**
+  String get timeZoneHelp;
+
+  /// No description provided for @timeZone.
+  ///
+  /// In es, this message translates to:
+  /// **'Zona: {zone}'**
+  String timeZone(String zone);
+
+  /// No description provided for @stores.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiendas'**
+  String get stores;
+
+  /// No description provided for @readingOtherStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo la otra tienda…'**
+  String get readingOtherStore;
+
+  /// No description provided for @chooseAtLeastOneStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos una tienda.'**
+  String get chooseAtLeastOneStore;
+
+  /// No description provided for @previewSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{rows, plural, =1{1 fila} other{{rows} filas}} · {flagged} con aviso ⚠ (fuera de ±5 puntos o en el precio mínimo)'**
+  String previewSummary(int rows, int flagged);
+
+  /// No description provided for @googlePurchaseOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play · opción de compra {option}'**
+  String googlePurchaseOption(String option);
+
+  /// No description provided for @simulate.
+  ///
+  /// In es, this message translates to:
+  /// **'Simular'**
+  String get simulate;
+
+  /// No description provided for @applyInStores.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar en {count, plural, =1{1 tienda} other{{count} tiendas}}'**
+  String applyInStores(int count);
+
+  /// No description provided for @purchaseOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Opción de compra'**
+  String get purchaseOption;
+
+  /// No description provided for @country.
+  ///
+  /// In es, this message translates to:
+  /// **'País'**
+  String get country;
+
+  /// No description provided for @regularPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get regularPrice;
+
+  /// No description provided for @discountedPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Con descuento'**
+  String get discountedPrice;
+
+  /// No description provided for @realPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'Real'**
+  String get realPercent;
+
+  /// No description provided for @store.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda'**
+  String get store;
+
+  /// No description provided for @storeMinimumPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'precio mínimo de la tienda'**
+  String get storeMinimumPrice;
+
+  /// No description provided for @outsideFivePoints.
+  ///
+  /// In es, this message translates to:
+  /// **'fuera de ±5 puntos'**
+  String get outsideFivePoints;
+
+  /// No description provided for @chooseProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un producto a la izquierda para ver y ajustar sus precios.'**
+  String get chooseProduct;
+
+  /// No description provided for @reloadProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Recargar productos'**
+  String get reloadProducts;
+
+  /// No description provided for @groupApp.
+  ///
+  /// In es, this message translates to:
+  /// **'App'**
+  String get groupApp;
+
+  /// No description provided for @groupProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get groupProducts;
+
+  /// No description provided for @groupSubscriptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripciones'**
+  String get groupSubscriptions;
+
+  /// No description provided for @appFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Gratis'**
+  String get appFree;
+
+  /// No description provided for @appNoPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin precio'**
+  String get appNoPrice;
+
+  /// No description provided for @googleAppPriceNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio de la app se gestiona en Play Console.'**
+  String get googleAppPriceNote;
+
+  /// No description provided for @noProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos. Revisa que la app tenga enlazada su ficha de Apple o su package de Android.'**
+  String get noProducts;
+
+  /// No description provided for @loadingAppPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando precios de la app: {done} de {total} territorios'**
+  String loadingAppPrices(int done, int total);
+
+  /// No description provided for @appPricesPerCountry.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store da los precios de la app país a país.'**
+  String get appPricesPerCountry;
+
+  /// No description provided for @pricesLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los precios:\n{error}'**
+  String pricesLoadError(String error);
+
+  /// No description provided for @reloadPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Recargar precios'**
+  String get reloadPrices;
+
+  /// No description provided for @basePrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio base'**
+  String get basePrice;
+
+  /// No description provided for @basePriceUsd.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio base (US\$)'**
+  String get basePriceUsd;
+
+  /// No description provided for @pppAdjustment.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajuste por poder adquisitivo'**
+  String get pppAdjustment;
+
+  /// No description provided for @minFactor.
+  ///
+  /// In es, this message translates to:
+  /// **'Factor mín.'**
+  String get minFactor;
+
+  /// No description provided for @maxFactor.
+  ///
+  /// In es, this message translates to:
+  /// **'Factor máx.'**
+  String get maxFactor;
+
+  /// No description provided for @endingAuto.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminación automática'**
+  String get endingAuto;
+
+  /// No description provided for @endingAlways99.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre ,99'**
+  String get endingAlways99;
+
+  /// No description provided for @endingRound.
+  ///
+  /// In es, this message translates to:
+  /// **'Redondos'**
+  String get endingRound;
+
+  /// No description provided for @googleExtendedLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Límite de 10.000 US\$'**
+  String get googleExtendedLimit;
+
+  /// No description provided for @regionalPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios regionales'**
+  String get regionalPrices;
+
+  /// No description provided for @searchCountryOrCurrency.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar país o moneda'**
+  String get searchCountryOrCurrency;
+
+  /// No description provided for @onlyChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo cambios'**
+  String get onlyChanges;
+
+  /// No description provided for @regionsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{total, plural, =1{1 territorio} other{{total} territorios}} · {changing, plural, =1{1 cambia} other{{changing} cambian}}'**
+  String regionsSummary(int total, int changing);
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar CSV'**
+  String get exportCsv;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get selectAll;
+
+  /// No description provided for @selectNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get selectNone;
+
+  /// No description provided for @simulateChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Simular {count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String simulateChanges(int count);
+
+  /// No description provided for @applyChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar {count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String applyChanges(int count);
+
+  /// No description provided for @noteAppleSchedule.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple: se envía el calendario completo. Los precios manuales no seleccionados se conservan; los automáticos siguen calculándose desde el territorio base. Los precios propuestos son puntos de precio reales de Apple.'**
+  String get noteAppleSchedule;
+
+  /// No description provided for @noteApplePreserve.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple: los suscriptores actuales conservan su precio (cambiable en Ajustes).'**
+  String get noteApplePreserve;
+
+  /// No description provided for @noteAppleAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple: el cambio también afectará a los suscriptores actuales. Las subidas requieren su consentimiento.'**
+  String get noteAppleAll;
+
+  /// No description provided for @noteGoogleSubscription.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: el nuevo precio se aplica a nuevos suscriptores. Los actuales siguen con su precio hasta que migres la cohorte desde Play Console.'**
+  String get noteGoogleSubscription;
+
+  /// No description provided for @noteGoogleRegions.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: solo se cambian las regiones que el producto ya tiene configuradas.'**
+  String get noteGoogleRegions;
+
+  /// No description provided for @csvSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'CSV guardado: {path}'**
+  String csvSaved(String path);
+
+  /// No description provided for @csvSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el CSV: {error}'**
+  String csvSaveError(String error);
+
+  /// No description provided for @noRequestsToSend.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ninguna petición que enviar.'**
+  String get noRequestsToSend;
+
+  /// No description provided for @simulationWouldFail.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulación: no se podría aplicar'**
+  String get simulationWouldFail;
+
+  /// No description provided for @priceSimulationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulación: {requests} a {store}'**
+  String priceSimulationTitle(String requests, String store);
+
+  /// No description provided for @applyWouldFail.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar fallaría con este error. No se ha enviado nada.'**
+  String get applyWouldFail;
+
+  /// No description provided for @fallbackFxList.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de cambio de respaldo: {regions}.'**
+  String fallbackFxList(String regions);
+
+  /// No description provided for @applyChangesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aplicar {count, plural, =1{1 cambio} other{{count} cambios}} en {store}?'**
+  String applyChangesTitle(int count, String store);
+
+  /// No description provided for @keptDatedPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Se conservan los precios con fecha (descuentos o cambios programados) de {count, plural, =1{1 territorio} other{{count} territorios}}: {list}'**
+  String keptDatedPrices(int count, String list);
+
+  /// No description provided for @applyingChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicando cambios'**
+  String get applyingChanges;
+
+  /// No description provided for @reloadingPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Recargando precios…'**
+  String get reloadingPrices;
+
+  /// No description provided for @andMore.
+  ///
+  /// In es, this message translates to:
+  /// **' y {count} más'**
+  String andMore(int count);
+
+  /// No description provided for @fallbackFxBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de cambio de respaldo en {count, plural, =1{1 país} other{{count} países}} ({names}): la tienda no dio el suyo. Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.'**
+  String fallbackFxBanner(int count, String names);
+
+  /// No description provided for @colPpp.
+  ///
+  /// In es, this message translates to:
+  /// **'PPA'**
+  String get colPpp;
+
+  /// No description provided for @colFactor.
+  ///
+  /// In es, this message translates to:
+  /// **'Factor'**
+  String get colFactor;
+
+  /// No description provided for @colCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Actual'**
+  String get colCurrent;
+
+  /// No description provided for @colProposed.
+  ///
+  /// In es, this message translates to:
+  /// **'Propuesto'**
+  String get colProposed;
+
+  /// No description provided for @colVsBase.
+  ///
+  /// In es, this message translates to:
+  /// **'vs base'**
+  String get colVsBase;
+
+  /// No description provided for @noExchangeRate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tipo de cambio'**
+  String get noExchangeRate;
+
+  /// No description provided for @minimumShort.
+  ///
+  /// In es, this message translates to:
+  /// **'(mín.)'**
+  String get minimumShort;
+
+  /// No description provided for @coreHttpError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error HTTP {status}'**
+  String coreHttpError(int status);
+
+  /// No description provided for @coreAppleNoBaseTerritory.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple no devolvió el territorio base del producto.'**
+  String get coreAppleNoBaseTerritory;
+
+  /// No description provided for @coreAppleScheduleCheckFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo comprobar el calendario de Apple. No se envió el cambio. {error}'**
+  String coreAppleScheduleCheckFailed(String error);
+
+  /// No description provided for @coreAppleScheduleChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'El calendario de Apple cambió. Recarga el producto y revisa los precios.'**
+  String get coreAppleScheduleChanged;
+
+  /// No description provided for @coreBaseTerritoryMissingPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el precio del territorio base ({territory}).'**
+  String coreBaseTerritoryMissingPrice(String territory);
+
+  /// No description provided for @coreGoogleRepeatedAppsPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play repitió una página al listar apps.'**
+  String get coreGoogleRepeatedAppsPage;
+
+  /// No description provided for @coreGoogleLegacyApiFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'{error} · API antiguo inappproducts: {legacyError}'**
+  String coreGoogleLegacyApiFailed(String error, String legacyError);
+
+  /// No description provided for @coreGoogleOffersUnexpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta inesperada de Google Play al leer ofertas: {field}'**
+  String coreGoogleOffersUnexpected(String field);
+
+  /// No description provided for @coreGoogleOffersMissingField.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta inesperada de Google Play al leer ofertas: falta {field}'**
+  String coreGoogleOffersMissingField(String field);
+
+  /// No description provided for @coreGoogleOffersRepeatedToken.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta inesperada de Google Play al leer ofertas: nextPageToken repetido'**
+  String get coreGoogleOffersRepeatedToken;
+
+  /// No description provided for @coreNotServiceAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'El JSON no es de una cuenta de servicio (falta client_email o private_key).'**
+  String get coreNotServiceAccount;
+
+  /// No description provided for @coreKeychainSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar en el llavero: {error}'**
+  String coreKeychainSaveFailed(String error);
+
+  /// No description provided for @coreMissingCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan credenciales para {store}.'**
+  String coreMissingCredentials(String store);
+
+  /// No description provided for @coreStoreUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar {store}.'**
+  String coreStoreUnavailable(String store);
+
+  /// No description provided for @coreStoreUnavailableHttp.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo consultar {store} (HTTP {status}).'**
+  String coreStoreUnavailableHttp(String store, int status);
+
+  /// No description provided for @corePlanKeptDated.
+  ///
+  /// In es, this message translates to:
+  /// **'Se conservan los precios con fecha de {count, plural, =1{1 territorio} other{{count} territorios}}: {list}'**
+  String corePlanKeptDated(int count, String list);
+
+  /// No description provided for @corePlanNotSent.
+  ///
+  /// In es, this message translates to:
+  /// **'No se enviarán:'**
+  String get corePlanNotSent;
+
+  /// No description provided for @coreNoApplePricePoint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin punto de precio de Apple'**
+  String get coreNoApplePricePoint;
+
+  /// No description provided for @coreDatedPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiene un cambio de precio con fecha (temporal o programado)'**
+  String get coreDatedPrice;
+
+  /// No description provided for @coreNoGoogleRegion.
+  ///
+  /// In es, this message translates to:
+  /// **'La región no está configurada en este producto'**
+  String get coreNoGoogleRegion;
+
+  /// No description provided for @coreDuplicateScheduleStart.
+  ///
+  /// In es, this message translates to:
+  /// **'El calendario tendría dos precios de {territory} con el mismo inicio ({start}).'**
+  String coreDuplicateScheduleStart(String territory, String start);
+
+  /// No description provided for @coreAlreadyInEffect.
+  ///
+  /// In es, this message translates to:
+  /// **'ya vigente'**
+  String get coreAlreadyInEffect;
+
+  /// No description provided for @coreAppIsFree.
+  ///
+  /// In es, this message translates to:
+  /// **'La app es gratuita: su precio no se edita desde Store Desk.'**
+  String get coreAppIsFree;
+
+  /// No description provided for @coreAppHasNoPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no tiene precio en App Store: no se edita desde Store Desk.'**
+  String get coreAppHasNoPrice;
+
+  /// No description provided for @coreBaseTerritoryNoPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'El territorio base ({territory}) no tiene precio. Selecciónalo también.'**
+  String coreBaseTerritoryNoPrice(String territory);
+
+  /// No description provided for @coreMissingAndroidPackage.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el package de Android.'**
+  String get coreMissingAndroidPackage;
+
+  /// No description provided for @coreMissingAscKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la clave de App Store Connect.'**
+  String get coreMissingAscKey;
+
+  /// No description provided for @coreMissingPlayAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la cuenta de servicio de Google Play.'**
+  String get coreMissingPlayAccount;
+
+  /// No description provided for @coreProgressSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando {count, plural, =1{1 petición} other{{count} peticiones}} a {store}…'**
+  String coreProgressSending(int count, String store);
+
+  /// No description provided for @coreProgressSentOne.
+  ///
+  /// In es, this message translates to:
+  /// **'✓ {country}'**
+  String coreProgressSentOne(String country);
+
+  /// No description provided for @coreProgressSentMany.
+  ///
+  /// In es, this message translates to:
+  /// **'✓ {count} precios'**
+  String coreProgressSentMany(int count);
+
+  /// No description provided for @coreProgressFailedOne.
+  ///
+  /// In es, this message translates to:
+  /// **'✗ {country}: {error}'**
+  String coreProgressFailedOne(String country, String error);
+
+  /// No description provided for @coreProgressFailedMany.
+  ///
+  /// In es, this message translates to:
+  /// **'✗ {count} precios: {error}'**
+  String coreProgressFailedMany(int count, String error);
+
+  /// No description provided for @coreProgressDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho: {ok} precios cambiados.'**
+  String coreProgressDone(int ok);
+
+  /// No description provided for @coreProgressDoneWithFailures.
+  ///
+  /// In es, this message translates to:
+  /// **'Hecho: {ok} precios cambiados, {failed} sin cambiar.'**
+  String coreProgressDoneWithFailures(int ok, int failed);
+
+  /// No description provided for @coreProgressError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error: {error}'**
+  String coreProgressError(String error);
+
+  /// No description provided for @coreDiscountConsoleCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creado fuera de Store Desk: retíralo desde App Store Connect.'**
+  String get coreDiscountConsoleCreated;
+
+  /// No description provided for @coreDiscountScheduledChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio de precio programado fuera de Store Desk: Apple no admite un descuento mientras exista.'**
+  String get coreDiscountScheduledChange;
+
+  /// No description provided for @coreDiscountStale.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no está en App Store Connect: se creó con Store Desk y se cambió o retiró fuera.'**
+  String get coreDiscountStale;
+
+  /// No description provided for @coreDiscountEnded.
+  ///
+  /// In es, this message translates to:
+  /// **'Este descuento ya ha terminado.'**
+  String get coreDiscountEnded;
+
+  /// No description provided for @corePricePeriodEnded.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo de precio terminado. Apple no indica si fue un descuento.'**
+  String get corePricePeriodEnded;
+
+  /// No description provided for @coreOfferEnded.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta oferta ya ha terminado.'**
+  String get coreOfferEnded;
+
+  /// No description provided for @coreDiscountAppUnsupported.
+  ///
+  /// In es, this message translates to:
+  /// **'El precio de la app no admite descuentos en esta versión.'**
+  String get coreDiscountAppUnsupported;
+
+  /// No description provided for @coreDiscountSubscriptionUnsupported.
+  ///
+  /// In es, this message translates to:
+  /// **'Las suscripciones no admiten descuentos en esta versión.'**
+  String get coreDiscountSubscriptionUnsupported;
+
+  /// No description provided for @coreDiscountLegacyUnsupported.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto de la API antigua de Google: sin soporte de descuentos.'**
+  String get coreDiscountLegacyUnsupported;
+
+  /// No description provided for @coreDiscountNoCountries.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay países a los que aplicar el descuento.'**
+  String get coreDiscountNoCountries;
+
+  /// No description provided for @coreMissingGooglePackage.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el paquete de Google Play.'**
+  String get coreMissingGooglePackage;
+
+  /// No description provided for @coreNoGooglePurchaseOption.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto no tiene opción de compra de Google.'**
+  String get coreNoGooglePurchaseOption;
+
+  /// No description provided for @coreMissingGoogleOffer.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la oferta de Google.'**
+  String get coreMissingGoogleOffer;
+
+  /// No description provided for @coreDiscountBaseNoPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'El territorio base ({territory}) no tendría precio en el calendario.'**
+  String coreDiscountBaseNoPrice(String territory);
+
+  /// No description provided for @coreDiscountBadDates.
+  ///
+  /// In es, this message translates to:
+  /// **'Las fechas deben ser AAAA-MM-DD.'**
+  String get coreDiscountBadDates;
+
+  /// No description provided for @coreDiscountEndBeforeStart.
+  ///
+  /// In es, this message translates to:
+  /// **'El descuento debe acabar después de empezar.'**
+  String get coreDiscountEndBeforeStart;
+
+  /// No description provided for @coreDiscountAlreadyDated.
+  ///
+  /// In es, this message translates to:
+  /// **'El producto ya tiene un precio con fecha; retíralo antes de crear otro descuento.'**
+  String get coreDiscountAlreadyDated;
+
+  /// No description provided for @coreDiscountNoApplePoint.
+  ///
+  /// In es, this message translates to:
+  /// **'{territory}: sin punto de precio de Apple.'**
+  String coreDiscountNoApplePoint(String territory);
+
+  /// No description provided for @coreDiscountBaseNoNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'El territorio base ({territory}) no tiene precio normal: al acabar el descuento se quedaría sin precio.'**
+  String coreDiscountBaseNoNormal(String territory);
+
+  /// No description provided for @coreDiscountGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Este descuento ya no está en App Store Connect tal como lo creó Store Desk.'**
+  String get coreDiscountGone;
+
+  /// No description provided for @coreDiscountChangedOutside.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede retirar: estos territorios cambiaron fuera de Store Desk: {list}. Retíralo desde App Store Connect.'**
+  String coreDiscountChangedOutside(String list);
+
+  /// No description provided for @coreOfferCreatedNotActivated.
+  ///
+  /// In es, this message translates to:
+  /// **'La oferta se creó pero no se activó: {error}'**
+  String coreOfferCreatedNotActivated(String error);
+
+  /// No description provided for @coreAppleUnknownOutcome.
+  ///
+  /// In es, this message translates to:
+  /// **'{error} No se sabe si App Store Connect aplicó el cambio: revisa los precios del producto.'**
+  String coreAppleUnknownOutcome(String error);
+
+  /// No description provided for @coreOfferMaybeDeactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'{error} Puede que la oferta se haya desactivado igualmente: revisa las ofertas del producto.'**
+  String coreOfferMaybeDeactivated(String error);
+
+  /// No description provided for @coreOfferMaybeCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{error} Puede que la oferta se haya creado igualmente: revisa las ofertas del producto.'**
+  String coreOfferMaybeCreated(String error);
+
+  /// No description provided for @coreOfferCreatedMaybeActivated.
+  ///
+  /// In es, this message translates to:
+  /// **'La oferta se creó; no se sabe si se activó: {error} Revisa las ofertas del producto.'**
+  String coreOfferCreatedMaybeActivated(String error);
+
+  /// No description provided for @coreMissingStoreKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta la clave de {store}.'**
+  String coreMissingStoreKey(String store);
+
+  /// No description provided for @coreDiscountRecordSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'El descuento se aplicó en {store} pero no se pudo guardar el registro local: {error}. Store Desk no podrá retirarlo; retíralo desde App Store Connect.'**
+  String coreDiscountRecordSaveFailed(String store, String error);
+
+  /// No description provided for @coreDiscountRecordDeleteFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Se retiró en {store} pero no se pudo borrar el registro local: {error}.'**
+  String coreDiscountRecordDeleteFailed(String store, String error);
+
+  /// No description provided for @pacificTimeZone.
+  ///
+  /// In es, this message translates to:
+  /// **'hora del Pacífico (EE. UU.)'**
+  String get pacificTimeZone;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

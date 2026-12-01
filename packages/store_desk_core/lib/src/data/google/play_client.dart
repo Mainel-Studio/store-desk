@@ -4,6 +4,7 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/models.dart';
+import '../../core/core_text.dart';
 import '../api_exception.dart';
 
 /// Cliente mínimo de la Google Play Android Publisher API v3.
@@ -37,8 +38,7 @@ class PlayClient {
     final email = j['client_email'] as String?;
     final key = j['private_key'] as String?;
     if (email == null || key == null) {
-      throw const FormatException(
-          'El JSON no es de una cuenta de servicio (falta client_email o private_key).');
+      throw CoreFormatException(const CoreText(CoreCode.notServiceAccount));
     }
     return GoogleCredentials(email, key,
         j['token_uri'] as String? ?? 'https://oauth2.googleapis.com/token');
@@ -165,13 +165,43 @@ class PlayClient {
       }
       page = j['nextPageToken'] as String?;
       if (page != null && !seen.add(page)) {
-        throw ApiException(0, 'Google Play repitió una página al listar apps.');
+        throw ApiException.coded(
+            0, const CoreText(CoreCode.googleRepeatedAppsPage));
       }
     } while (page != null && page.isNotEmpty);
     String sortKey(GoogleApp a) =>
         (a.displayName.isEmpty ? a.packageName : a.displayName).toLowerCase();
     apps.sort((a, b) => sortKey(a).compareTo(sortKey(b)));
     return apps;
+  }
+
+  /// URL del icono de la ficha de Google Play, o null si no hay ninguno.
+  ///
+  /// Abre una edición temporal, lee el idioma por defecto y el icono de esa
+  /// ficha, y descarta la edición siempre: nunca se confirma nada.
+  Future<String?> appIconUrl(String pkg) async {
+    final edit = await _req('POST', '/$pkg/edits', body: const {});
+    final editId = edit['id'] as String?;
+    if (editId == null) return null;
+    try {
+      final details = await _req('GET', '/$pkg/edits/$editId/details');
+      final lang = details['defaultLanguage'] as String?;
+      if (lang == null || lang.isEmpty) return null;
+      final images =
+          await _req('GET', '/$pkg/edits/$editId/listings/$lang/icon');
+      final url = ((images['images'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((i) => i['url'])
+          .whereType<String>()
+          .firstOrNull;
+      return url != null && url.startsWith('https://') ? url : null;
+    } finally {
+      try {
+        await _req('DELETE', '/$pkg/edits/$editId');
+      } catch (_) {
+        // Una edición sin confirmar caduca sola; no tapa el resultado.
+      }
+    }
   }
 
   /// Comprueba que la cuenta tiene acceso a la app.
@@ -212,8 +242,8 @@ class PlayClient {
       } on ApiException catch (legacy) {
         // El error que importa es el del API nuevo; el antiguo suele decir
         // solo «migra al API nuevo» y taparía la causa real.
-        throw ApiException(e.status,
-            '${e.message} · API antiguo inappproducts: ${legacy.message}');
+        throw ApiException.coded(
+            e.status, CoreText(CoreCode.googleLegacyApiFailed, [e, legacy]));
       }
     }
   }
@@ -470,7 +500,7 @@ class PlayClient {
       }
       token = _str(j, 'nextPageToken');
       if (token != null && token.isNotEmpty && !seenTokens.add(token)) {
-        _bad('nextPageToken repetido');
+        _badText(const CoreText(CoreCode.googleOffersRepeatedToken));
       }
     } while (token != null && token.isNotEmpty);
     return out;
@@ -478,8 +508,10 @@ class PlayClient {
 
   // Lectura estricta de la respuesta: un campo con otro tipo es un error
   // visible (ApiException), nunca un TypeError ni un descarte silencioso.
-  static Never _bad(String field) => throw ApiException(
-      0, 'Respuesta inesperada de Google Play al leer ofertas: $field');
+  static Never _bad(String field) =>
+      _badText(CoreText(CoreCode.googleOffersUnexpected, [field]));
+
+  static Never _badText(CoreText text) => throw ApiException.coded(0, text);
 
   static Map<String, dynamic> _map(Object? v, String field) =>
       v is Map<String, dynamic> ? v : _bad(field);
@@ -493,7 +525,11 @@ class PlayClient {
   static String? _str(Map<String, dynamic> m, String field,
       {bool required = false}) {
     final v = m[field];
-    if (v == null) return required ? _bad('falta $field') : null;
+    if (v == null) {
+      return required
+          ? _badText(CoreText(CoreCode.googleOffersMissingField, [field]))
+          : null;
+    }
     if (v is! String || (required && v.isEmpty)) _bad(field);
     return v;
   }

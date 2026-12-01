@@ -95,7 +95,7 @@ void main() {
       final p = plan(d, [row('ES', 'ESP', 'p-esp-new')]);
       expect(p.writes, isEmpty,
           reason: 'reenviar el calendario sin cambios no aporta nada');
-      expect(p.skipped.map((s) => (s.$1.iso3, s.$2)), [('ESP', _reason)]);
+      expect(p.skipped.map((s) => (s.$1.iso3, s.$2.es)), [('ESP', _reason)]);
     });
 
     test('con un territorio sin fecha: el calendario conserva todas las fechas',
@@ -126,7 +126,7 @@ void main() {
           ['p-esp-new|null|null'],
           reason: 'ningún territorio con fecha se envía sin fechas');
       expect(p.writes.single.rows.map((r) => r.iso3), ['ESP']);
-      expect(p.skipped.map((s) => (s.$1.iso3, s.$2)), [('JPN', _reason)]);
+      expect(p.skipped.map((s) => (s.$1.iso3, s.$2.es)), [('JPN', _reason)]);
     });
   });
 
@@ -147,7 +147,7 @@ void main() {
           'pp-esp-1.99|null|2026-12-01',
           'pp-usa-1.99|null|null',
         ]..sort());
-    expect(p.skipped.map((s) => (s.$1.iso3, s.$2)), [('ESP', _reason)]);
+    expect(p.skipped.map((s) => (s.$1.iso3, s.$2.es)), [('ESP', _reason)]);
   });
 
   test('sin entradas con fecha: el cuerpo es el de la Fase 3', () async {

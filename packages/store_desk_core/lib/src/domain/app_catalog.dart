@@ -206,10 +206,14 @@ LinkedApp mergeApps(LinkedApp origin, LinkedApp other) {
     throw ArgumentError('Solo se separa una app que está en las dos tiendas.');
   }
   bool isGoogleKey(String k) => k.startsWith('${Store.google.name}:');
-  final apple = app.copyWith(clearGoogle: true, basePrices: {
-    for (final e in app.basePrices.entries)
-      if (!isGoogleKey(e.key)) e.key: e.value
-  });
+  // Cada mitad conserva el icono elegido solo si es de su tienda.
+  final apple = app.copyWith(
+      clearGoogle: true,
+      clearIconStore: app.iconStore == Store.google,
+      basePrices: {
+        for (final e in app.basePrices.entries)
+          if (!isGoogleKey(e.key)) e.key: e.value
+      });
   final google = LinkedApp(
     id: newId,
     name: app.name,
@@ -219,6 +223,7 @@ LinkedApp mergeApps(LinkedApp origin, LinkedApp other) {
       for (final e in app.basePrices.entries)
         if (isGoogleKey(e.key)) e.key: e.value
     },
+    iconStore: app.iconStore == Store.google ? Store.google : null,
   );
   return (apple, google);
 }

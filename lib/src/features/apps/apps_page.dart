@@ -1,21 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design_system/store_theme.dart';
+import '../../design_system/desk_layout.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../pricing/app_editor.dart';
 import 'app_detail.dart';
+import 'app_icon.dart';
 import 'import_dialog.dart';
+import '../../l10n.dart';
 
 /// Pantalla principal: la lista de apps o, si hay una abierta, su ficha.
 class AppsPage extends ConsumerWidget {
-  const AppsPage({super.key});
+  const AppsPage({super.key, this.option = AppOption.pricing});
+
+  /// Opción de la app abierta elegida en la barra lateral.
+  final AppOption option;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final app = ref.watch(selectedAppProvider);
-    if (app != null) return AppDetail(key: ValueKey(app.id), app: app);
-    return const _AppList();
+    return app == null
+        ? const _AppList()
+        : AppDetail(key: ValueKey(app.id), app: app, option: option);
   }
 }
 
@@ -32,23 +40,23 @@ class _AppList extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+          padding: const EdgeInsets.fromLTRB(
+              DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.xs),
           child: Row(children: [
             Expanded(
-              child: Text('Apps',
-                  style: Theme.of(context).textTheme.headlineMedium),
+              child: DeskPageTitle(context.l10n.navApps),
             ),
             IconButton(
-              tooltip: 'Nueva app',
+              tooltip: context.l10n.newApp,
               icon: const Icon(Icons.add),
               onPressed: () => showAppEditor(context, ref, null),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: DeskSpace.xs),
             FilledButton.icon(
               onPressed:
                   connected ? () => showImportDialog(context, ref) : null,
               icon: const Icon(Icons.download_outlined),
-              label: const Text('Recuperar apps'),
+              label: Text(context.l10n.fetchApps),
             ),
           ]),
         ),
@@ -56,12 +64,14 @@ class _AppList extends ConsumerWidget {
           child: apps.isEmpty
               ? _Empty(connected: connected)
               : ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
                   children: [
                     for (final a in apps)
                       ListTile(
+                        leading: AppIconView(app: a, size: 32),
                         title: Text(a.name),
-                        subtitle: Text(storeIds(a).join(' · ')),
+                        subtitle: Text(storeIds(a).join(' · '),
+                            style: DeskType.technical),
                         trailing: StoreIcons(app: a),
                         onTap: () => selectAppAndProduct(ref, a.id, null),
                       ),
@@ -77,16 +87,10 @@ class _Empty extends StatelessWidget {
   const _Empty({required this.connected});
   final bool connected;
   @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(
-            connected
-                ? 'Sin apps todavía. Pulsa «Recuperar apps» para traerlas de las tiendas.'
-                : 'Sin apps todavía. Conecta App Store Connect o Google Play en «Cuentas» y recupera tus apps.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+  Widget build(BuildContext context) => DeskEmptyState(
+        message: connected
+            ? context.l10n.noAppsConnected
+            : context.l10n.noAppsDisconnected,
       );
 }
 

@@ -10,16 +10,19 @@ import 'package:store_desk_core/store_desk_core.dart'
         PricingReader,
         missingCredentials,
         preparePricePreview,
+        QueryIssue,
         resolveBaseUsd,
         storeIssue;
 
 import '../../core/pricing_engine.dart';
 import '../../data/local/local_store.dart';
+import '../../design_system/store_theme.dart';
 import '../../domain/models.dart';
 import '../../domain/price_table.dart';
 import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import 'discount_panel.dart';
+import '../../l10n.dart';
 
 /// Precios de una app: sus productos a la izquierda y la tabla a la derecha.
 class PricingPage extends ConsumerWidget {
@@ -35,33 +38,35 @@ class PricingPage extends ConsumerWidget {
       // Una app gratuita o sin precio no se edita (aunque venga recordada).
       if (p.key == selKey && p.editable) product = p;
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(width: 320, child: _Sidebar()),
-        const VerticalDivider(width: 1),
-        Expanded(
-          child: product == null
-              ? const _Empty()
-              : ProductPricing(
-                  key: ValueKey('${app.id}|${product.key}'),
-                  app: app,
-                  product: product),
-        ),
-      ],
-    );
+    return LayoutBuilder(
+        builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: constraints.maxWidth < 820 ? 176 : DeskSize.sidebar,
+                  child: const _Sidebar(),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: product == null
+                      ? const _Empty()
+                      : ProductPricing(
+                          key: ValueKey('${app.id}|${product.key}'),
+                          app: app,
+                          product: product),
+                ),
+              ],
+            ));
   }
 }
 
 class _Empty extends StatelessWidget {
   const _Empty();
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text(
-              'Elige un producto a la izquierda para ver y ajustar sus precios.',
-              textAlign: TextAlign.center),
+          padding: const EdgeInsets.all(32),
+          child: Text(context.l10n.chooseProduct, textAlign: TextAlign.center),
         ),
       );
 }
@@ -83,11 +88,11 @@ class _Sidebar extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
           child: Row(children: [
             Expanded(
-              child: Text('Precios',
+              child: Text(context.l10n.navPricing,
                   style: Theme.of(context).textTheme.titleSmall),
             ),
             IconButton(
-              tooltip: 'Recargar productos',
+              tooltip: context.l10n.reloadProducts,
               icon: const Icon(Icons.refresh),
               onPressed: () => ref.invalidate(productsProvider),
             ),
@@ -97,8 +102,9 @@ class _Sidebar extends ConsumerWidget {
         Expanded(
           child: products.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) =>
-                Padding(padding: const EdgeInsets.all(16), child: Text('$e')),
+            error: (e, _) => Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(errorText(context.l10n, e))),
             data: (r) => _ProductList(result: r, selectedKey: selKey),
           ),
         ),
@@ -120,11 +126,18 @@ class _ProductList extends ConsumerStatefulWidget {
 }
 
 class _ProductListState extends ConsumerState<_ProductList> {
-  static const _groups = <(String, ProductKind, IconData)>[
-    ('App', ProductKind.app, Icons.apps_outlined),
-    ('Productos', ProductKind.iap, Icons.shopping_bag_outlined),
-    ('Suscripciones', ProductKind.subscription, Icons.autorenew),
+  static const _groups = <(ProductKind, IconData)>[
+    (ProductKind.app, Icons.apps_outlined),
+    (ProductKind.iap, Icons.shopping_bag_outlined),
+    (ProductKind.subscription, Icons.autorenew),
   ];
+
+  static String _groupTitle(AppLocalizations l, ProductKind kind) =>
+      switch (kind) {
+        ProductKind.app => l.groupApp,
+        ProductKind.iap => l.groupProducts,
+        ProductKind.subscription => l.groupSubscriptions,
+      };
 
   /// Grupo abierto por la persona. Hasta que pulse uno, manda la selección.
   ProductKind? _open;
@@ -148,38 +161,45 @@ class _ProductListState extends ConsumerState<_ProductList> {
     final app = ref.watch(selectedAppProvider);
     final result = widget.result;
     final open = _openKind;
+    final l = context.l10n;
     final children = <Widget>[];
-    if (result.appleError != null) {
-      children.add(_ErrorTile('App Store: ${result.appleError}'));
+    String issueText(List<QueryIssue> issues) => issues
+        .map((issue) =>
+            issue.text == null ? issue.message : coreText(l, issue.text!))
+        .join('\n');
+    if (result.appleIssues.isNotEmpty) {
+      children.add(
+          _ErrorTile('${Store.apple.label}: ${issueText(result.appleIssues)}'));
     }
-    if (result.googleError != null) {
-      children.add(_ErrorTile('Google Play: ${result.googleError}'));
+    if (result.googleIssues.isNotEmpty) {
+      children.add(_ErrorTile(
+          '${Store.google.label}: ${issueText(result.googleIssues)}'));
     }
     for (final g in _groups) {
-      final items = result.products.where((p) => p.kind == g.$2).toList()
+      final items = result.products.where((p) => p.kind == g.$1).toList()
         ..sort((a, b) {
           final byStore = a.store.index.compareTo(b.store.index);
           return byStore != 0 ? byStore : a.productId.compareTo(b.productId);
         });
       // Google Play no expone el precio de la app: solo un aviso.
       final googleAppNote =
-          g.$2 == ProductKind.app && app?.googlePackage != null;
+          g.$1 == ProductKind.app && app?.googlePackage != null;
       if (items.isEmpty && !googleAppNote) continue;
-      final expanded = open == g.$2;
+      final expanded = open == g.$1;
       children.add(_GroupHeader(
-        key: ValueKey('group-${g.$2.name}'),
-        title: g.$1,
-        icon: g.$3,
+        key: ValueKey('group-${g.$1.name}'),
+        title: _groupTitle(l, g.$1),
+        icon: g.$2,
         count: items.length + (googleAppNote ? 1 : 0),
         expanded: expanded,
-        onTap: () => _toggle(g.$2),
+        onTap: () => _toggle(g.$1),
       ));
       if (expanded) {
         for (final p in items) {
           final status = switch (p.state) {
             _ when p.kind != ProductKind.app => null,
-            StoreProduct.appFree => 'Gratis',
-            StoreProduct.appNoPrice => 'Sin precio',
+            StoreProduct.appFree => l.appFree,
+            StoreProduct.appNoPrice => l.appNoPrice,
             _ => null,
           };
           children.add(ListTile(
@@ -201,13 +221,13 @@ class _ProductListState extends ConsumerState<_ProductList> {
           ));
         }
         if (googleAppNote) {
-          children.add(const ListTile(
-            key: ValueKey('google-app-price-note'),
+          children.add(ListTile(
+            key: const ValueKey('google-app-price-note'),
             dense: true,
-            contentPadding: EdgeInsets.only(left: 44, right: 16),
+            contentPadding: const EdgeInsets.only(left: 44, right: 16),
             enabled: false,
-            title: Text('Google Play'),
-            subtitle: Text('El precio de la app se gestiona en Play Console.'),
+            title: const Text('Google Play'),
+            subtitle: Text(l.googleAppPriceNote),
           ));
         }
         children.add(const SizedBox(height: 8));
@@ -215,10 +235,9 @@ class _ProductListState extends ConsumerState<_ProductList> {
       children.add(const Divider(height: 1));
     }
     if (children.isEmpty) {
-      children.add(const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text(
-            'No hay productos. Revisa que la app tenga enlazada su ficha de Apple o su package de Android.'),
+      children.add(Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(l.noProducts),
       ));
     }
     return ListView(children: children);
@@ -304,11 +323,11 @@ class _LoadingPrices extends StatelessWidget {
               LinearProgressIndicator(value: total == 0 ? null : done / total),
         ),
         const SizedBox(height: 12),
-        Text('Cargando precios de la app: $done de $total territorios',
+        Text(context.l10n.loadingAppPrices(done, total),
             key: const ValueKey('app-price-progress'),
             style: Theme.of(context).textTheme.bodyMedium),
         const SizedBox(height: 4),
-        Text('App Store da los precios de la app país a país.',
+        Text(context.l10n.appPricesPerCountry,
             style: Theme.of(context).textTheme.bodySmall),
       ]),
     );
@@ -384,7 +403,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     );
     if (!reader.canRead(p.store)) {
       setState(() {
-        _error = missingCredentials(p.store).message;
+        _error = missingCredentials(p.store).text;
         _loading = false;
       });
       return;
@@ -409,7 +428,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = storeIssue(p.store, e).message;
+        _error = storeIssue(p.store, e).text;
         _loading = false;
       });
     }
@@ -451,10 +470,11 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            SelectableText('No se pudieron cargar los precios:\n$_error',
+            SelectableText(
+                context.l10n.pricesLoadError(errorText(context.l10n, _error!)),
                 textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            FilledButton(onPressed: _load, child: const Text('Reintentar')),
+            FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
           ]),
         ),
       );
@@ -472,7 +492,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     final visible = rows.where((r) {
       if (_onlyChanges && !r.changes) return false;
       if (q.isEmpty) return true;
-      return '${r.country} ${r.iso2} ${r.iso3} ${r.proposed?.currency ?? ''}'
+      // Both names, so a search works whatever the UI language.
+      return '${r.country} ${countryName(context, r.iso2)} ${r.iso2} ${r.iso3} '
+              '${r.proposed?.currency ?? ''}'
           .toLowerCase()
           .contains(q);
     }).toList();
@@ -480,6 +502,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         rows.where((r) => r.changes && !_excluded.contains(r.iso2)).toList();
     final theme = Theme.of(context);
     final onFallback = rowsOnFallbackFx(rows, _data!, local);
+    final l = context.l10n;
 
     final controls = <Widget>[
       Padding(
@@ -489,64 +512,94 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.name.isEmpty ? p.productId : p.name,
-                  style: theme.textTheme.headlineSmall),
-              Text('${p.store.label} · ${p.kind.label} · ${p.subtitle}',
+                  style: theme.textTheme.headlineMedium),
+              Text('${p.store.label} · ${kindLabel(l, p.kind)} · ${p.subtitle}',
                   style: theme.textTheme.bodySmall),
             ]),
           ),
           IconButton(
-              tooltip: 'Recargar precios',
+              tooltip: l.reloadPrices,
               onPressed: _load,
               icon: const Icon(Icons.refresh)),
         ]),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final cards = <Widget>[
+            _PricingSettingCard(
+              title: l.basePrice,
+              child: TextField(
+                controller: _base,
+                style: theme.textTheme.headlineMedium
+                    ?.merge(DeskType.numeric.copyWith(fontSize: 26)),
+                decoration: InputDecoration(labelText: l.basePriceUsd),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
+                ],
+                onChanged: (_) {
+                  setState(_excluded.clear);
+                  _scheduleSave();
+                },
+              ),
+            ),
+            _PricingSettingCard(
+              title: l.pppAdjustment,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${_settings.intensity} %',
+                      style: theme.textTheme.headlineMedium),
+                  Slider(
+                    value: _settings.intensity.toDouble(),
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    label: '${_settings.intensity} %',
+                    onChanged: (v) =>
+                        _changed(_settings.copyWith(intensity: v.round())),
+                  ),
+                ],
+              ),
+            ),
+          ];
+          if (constraints.maxWidth < 480) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cards.first,
+                const SizedBox(height: DeskSpace.sm),
+                cards.last
+              ],
+            );
+          }
+          return IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: cards.first),
+                const SizedBox(width: DeskSpace.md),
+                Expanded(child: cards.last),
+              ],
+            ),
+          );
+        }),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+            DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, 0),
         child: Wrap(
-            spacing: 16,
-            runSpacing: 8,
+            spacing: DeskSpace.md,
+            runSpacing: DeskSpace.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: 140,
-                child: TextField(
-                  controller: _base,
-                  decoration:
-                      const InputDecoration(labelText: 'Precio base (US\$)'),
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
-                  ],
-                  onChanged: (_) {
-                    setState(_excluded.clear);
-                    _scheduleSave();
-                  },
-                ),
-              ),
-              SizedBox(
-                width: 260,
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                          'Ajuste por poder adquisitivo: ${_settings.intensity} %'),
-                      Slider(
-                        value: _settings.intensity.toDouble(),
-                        min: 0,
-                        max: 100,
-                        divisions: 20,
-                        label: '${_settings.intensity} %',
-                        onChanged: (v) =>
-                            _changed(_settings.copyWith(intensity: v.round())),
-                      ),
-                    ]),
-              ),
               SizedBox(
                 width: 100,
                 child: TextField(
                   controller: _minF,
-                  decoration: const InputDecoration(labelText: 'Factor mín.'),
+                  decoration: InputDecoration(labelText: l.minFactor),
                   onChanged: (v) {
                     final x = double.tryParse(v.replaceAll(',', '.'));
                     if (x != null && x > 0) {
@@ -559,7 +612,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 width: 100,
                 child: TextField(
                   controller: _maxF,
-                  decoration: const InputDecoration(labelText: 'Factor máx.'),
+                  decoration: InputDecoration(labelText: l.maxFactor),
                   onChanged: (v) {
                     final x = double.tryParse(v.replaceAll(',', '.'));
                     if (x != null && x > 0) {
@@ -574,14 +627,14 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                   child: DropdownButton<String>(
                     isExpanded: true,
                     value: _settings.ending,
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                           value: 'auto',
-                          child: Text('Terminación automática',
+                          child: Text(l.endingAuto,
                               overflow: TextOverflow.ellipsis)),
                       DropdownMenuItem(
-                          value: 'd99', child: Text('Siempre ,99')),
-                      DropdownMenuItem(value: 'r', child: Text('Redondos')),
+                          value: 'd99', child: Text(l.endingAlways99)),
+                      DropdownMenuItem(value: 'r', child: Text(l.endingRound)),
                     ],
                     onChanged: (v) => _changed(_settings.copyWith(ending: v)),
                   ),
@@ -592,14 +645,21 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                     onChanged: (v) =>
                         _changed(_settings.copyWith(googleExtendedLimit: v)),
                   ),
-                  const Flexible(child: Text('Límite de 10.000 US\$')),
+                  Flexible(child: Text(l.googleExtendedLimit)),
                 ]),
               ],
             ]),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-        child: Text(_noteFor(local), style: theme.textTheme.bodySmall),
+        child: Text(_noteFor(l, local), style: theme.textTheme.bodySmall),
+      ),
+      DiscountPanel(
+          app: widget.app, product: p, data: _data!, onChanged: _load),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+            DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, 0),
+        child: Text(l.regionalPrices, style: theme.textTheme.headlineSmall),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
@@ -612,52 +672,48 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 constraints: const BoxConstraints(maxWidth: 240),
                 child: TextField(
                   controller: _search,
-                  decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'Buscar país o moneda',
+                  decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: l.searchCountryOrCurrency,
                       isDense: true),
                   onChanged: (_) => setState(() {}),
                 ),
               ),
               FilterChip(
-                label: const Text('Solo cambios'),
+                label: Text(l.onlyChanges),
                 selected: _onlyChanges,
                 onSelected: (v) => setState(() => _onlyChanges = v),
               ),
-              Text(
-                  '${rows.length} territorios · ${rows.where((r) => r.changes).length} cambian'),
+              Text(l.regionsSummary(
+                  rows.length, rows.where((r) => r.changes).length)),
               IconButton(
-                tooltip: 'Exportar CSV',
+                tooltip: l.exportCsv,
                 icon: const Icon(Icons.download_outlined),
                 onPressed: () => _exportCsv(rows, local),
               ),
               TextButton(
                   onPressed: () => setState(_excluded.clear),
-                  child: const Text('Todos')),
+                  child: Text(l.selectAll)),
               TextButton(
                 onPressed: () =>
                     setState(() => _excluded.addAll(rows.map((r) => r.iso2))),
-                child: const Text('Ninguno'),
-              ),
-              OutlinedButton.icon(
-                onPressed:
-                    selected.isEmpty ? null : () => _simulate(selected, local),
-                icon: const Icon(Icons.preview_outlined),
-                label: Text('Simular ${selected.length} cambios'),
+                child: Text(l.selectNone),
               ),
               FilledButton.icon(
                 onPressed:
+                    selected.isEmpty ? null : () => _simulate(selected, local),
+                icon: const Icon(Icons.preview_outlined),
+                label: Text(l.simulateChanges(selected.length)),
+              ),
+              OutlinedButton.icon(
+                onPressed:
                     selected.isEmpty ? null : () => _apply(selected, local),
                 icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text('Aplicar ${selected.length} cambios'),
+                label: Text(l.applyChanges(selected.length)),
               ),
             ]),
       ),
       if (onFallback.isNotEmpty) _FallbackFxBanner(rows: onFallback),
-      DiscountPanel(
-          app: widget.app, product: p, data: _data!, onChanged: _load),
-      const _HeaderRow(),
-      const Divider(height: 1),
     ];
     return CustomScrollView(
       slivers: [
@@ -667,47 +723,34 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
             children: controls,
           ),
         ),
-        SliverFixedExtentList.builder(
-          itemCount: visible.length,
-          itemExtent: 44,
-          itemBuilder: (_, i) {
-            final r = visible[i];
-            return _PriceRowView(
-              row: r,
-              base: _baseUsd,
-              checked: r.changes && !_excluded.contains(r.iso2),
-              onChecked: r.changes
-                  ? (v) => setState(() =>
-                      v ? _excluded.remove(r.iso2) : _excluded.add(r.iso2))
-                  : null,
-            );
-          },
+        SliverToBoxAdapter(
+          child: _RegionalPriceTable(
+            rows: visible,
+            base: _baseUsd,
+            excluded: _excluded,
+            onChecked: (row, value) => setState(() =>
+                value ? _excluded.remove(row.iso2) : _excluded.add(row.iso2)),
+          ),
         ),
       ],
     );
   }
 
-  String _noteFor(LocalData local) {
-    if (p.usesAppleSchedule) {
-      return 'Apple: se envía el calendario completo. Los precios manuales no seleccionados se conservan; '
-          'los automáticos siguen calculándose desde el territorio base. '
-          'Los precios propuestos son puntos de precio reales de Apple.';
-    }
+  String _noteFor(AppLocalizations l, LocalData local) {
+    if (p.usesAppleSchedule) return l.noteAppleSchedule;
     if (p.store == Store.apple) {
       return local.preserveCurrentSubscribers
-          ? 'Apple: los suscriptores actuales conservan su precio (cambiable en Ajustes).'
-          : 'Apple: el cambio también afectará a los suscriptores actuales. Las subidas requieren su consentimiento.';
+          ? l.noteApplePreserve
+          : l.noteAppleAll;
     }
-    if (p.kind == ProductKind.subscription) {
-      return 'Google: el nuevo precio se aplica a nuevos suscriptores. Los actuales siguen con su precio hasta que migres '
-          'la cohorte desde Play Console.';
-    }
-    return 'Google: solo se cambian las regiones que el producto ya tiene configuradas.';
+    if (p.kind == ProductKind.subscription) return l.noteGoogleSubscription;
+    return l.noteGoogleRegions;
   }
 
   /// Guarda la tabla completa en CSV con el diálogo nativo de guardar.
   Future<void> _exportCsv(List<PriceRow> rows, LocalData local) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     try {
       final loc = await getSaveLocation(
         suggestedName: csvFileName(widget.app, p),
@@ -719,11 +762,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       final csv = pricesCsv(
           app: widget.app, product: p, data: _data!, local: local, rows: rows);
       await File(loc.path).writeAsString(csv);
-      messenger
-          .showSnackBar(SnackBar(content: Text('CSV guardado: ${loc.path}')));
+      messenger.showSnackBar(SnackBar(content: Text(l.csvSaved(loc.path))));
     } catch (e) {
-      messenger.showSnackBar(
-          SnackBar(content: Text('No se pudo guardar el CSV: $e')));
+      messenger.showSnackBar(SnackBar(content: Text(l.csvSaveError('$e'))));
     }
   }
 
@@ -733,6 +774,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     String? error;
     var count = 0;
     var fallbackTerritories = const <String>[];
+    final l = context.l10n;
     try {
       checkStoreClient(p,
           hasAsc: p.store == Store.apple && ref.read(ascClientProvider) != null,
@@ -750,10 +792,12 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       final plan = preview.plan;
       fallbackTerritories = preview.fallbackFxTerritories;
       count = plan.writes.length;
-      text = plan.toText();
-      if (text.isEmpty) text = 'No hay ninguna petición que enviar.';
+      text = plan.toText(
+          text: (t) => coreText(l, t),
+          country: (r) => countryName(context, r.iso2));
+      if (text.isEmpty) text = l.noRequestsToSend;
     } catch (e) {
-      error = '$e';
+      error = errorText(l, e);
       text = error;
     }
     if (!mounted) return;
@@ -761,22 +805,19 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(error != null
-            ? 'Simulación: no se podría aplicar'
-            : 'Simulación: $count ${count == 1 ? 'petición' : 'peticiones'} a ${p.store.label}'),
+            ? l.simulationWouldFail
+            : l.priceSimulationTitle(l.requestCount(count), p.store.label)),
         content: SizedBox(
           width: 720,
           height: 480,
           child: ListView(children: [
-            Text(error != null
-                ? 'Aplicar fallaría con este error. No se ha enviado nada.'
-                : 'Nada se ha enviado. Esto es exactamente lo que enviaría «Aplicar».'),
+            Text(error != null ? l.applyWouldFail : l.simulationNothingSent),
             if (fallbackTerritories.isNotEmpty)
-              Text(
-                  'Tipo de cambio de respaldo: ${fallbackTerritories.join(', ')}.'),
+              Text(l.fallbackFxList(fallbackTerritories.join(', '))),
             const SizedBox(height: 12),
             SelectableText(text,
                 style: TextStyle(
-                    fontFamily: 'Menlo',
+                    fontFamily: DeskType.technical.fontFamily,
                     fontSize: 12,
                     color: error != null
                         ? Theme.of(ctx).colorScheme.error
@@ -789,15 +830,15 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: text));
                 if (ctx.mounted) {
-                  ScaffoldMessenger.of(ctx).showSnackBar(
-                      const SnackBar(content: Text('Peticiones copiadas')));
+                  ScaffoldMessenger.of(ctx)
+                      .showSnackBar(SnackBar(content: Text(l.requestsCopied)));
                 }
               },
               icon: const Icon(Icons.copy),
-              label: const Text('Copiar'),
+              label: Text(l.copy),
             ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar')),
+              onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
         ],
       ),
     );
@@ -819,35 +860,35 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       // Si el plan no se puede construir, Aplicar mostrará el error.
     }
     if (!mounted) return;
+    final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('¿Aplicar ${selected.length} cambios en ${p.store.label}?'),
+        title: Text(l.applyChangesTitle(selected.length, p.store.label)),
+        scrollable: true,
         content: SizedBox(
           width: 480,
-          height: 320,
-          child: ListView(children: [
-            Text(_noteFor(local)),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_noteFor(l, local)),
             const SizedBox(height: 12),
             if (kept.isNotEmpty) ...[
-              Text(
-                  'Se conservan los precios con fecha (descuentos o cambios programados) de ${kept.length} ${kept.length == 1 ? 'territorio' : 'territorios'}: ${kept.join(', ')}',
+              Text(l.keptDatedPrices(kept.length, kept.join(', ')),
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
             ],
             for (final r in selected)
               Text(
-                  '${r.country}: ${r.current == null ? '—' : formatMoney(r.current!.amount, r.current!.currency)}'
-                  ' → ${formatMoney(r.proposed!.amount, r.proposed!.currency, decimals: r.proposed!.decimals)}'),
+                  '${countryName(context, r.iso2)}: ${r.current == null ? '—' : money(l, r.current!.amount, r.current!.currency)}'
+                  ' → ${money(l, r.proposed!.amount, r.proposed!.currency, decimals: r.proposed!.decimals)}'),
           ]),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+              child: Text(l.cancel)),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Aplicar')),
+              onPressed: () => Navigator.pop(ctx, true), child: Text(l.apply)),
         ],
       ),
     );
@@ -859,14 +900,14 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Aplicando cambios'),
+        title: Text(l.applyingChanges),
         content: SizedBox(
           width: 480,
           height: 300,
           child: ValueListenableBuilder<List<String>>(
             valueListenable: log,
-            builder: (_, lines, __) =>
-                ListView(children: [for (final l in lines) SelectableText(l)]),
+            builder: (_, lines, __) => ListView(
+                children: [for (final line in lines) SelectableText(line)]),
           ),
         ),
         actions: [
@@ -874,7 +915,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
             valueListenable: log,
             builder: (_, __, ___) => TextButton(
               onPressed: done ? () => Navigator.pop(ctx) : null,
-              child: const Text('Cerrar'),
+              child: Text(l.close),
             ),
           ),
         ],
@@ -889,7 +930,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       local: local,
       asc: ref.read(ascClientProvider),
       play: ref.read(playClientProvider),
-      progress: (l) => log.value = [...log.value, l],
+      progress: (line) => log.value = [...log.value, coreText(l, line)],
     );
     // Las tiendas ya respondieron: si el historial no se guarda, se avisa en el
     // registro y el diálogo se puede cerrar igualmente.
@@ -906,10 +947,10 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
             details: result.details,
           ));
     } catch (e) {
-      log.value = [...log.value, 'No se pudo guardar el historial: $e'];
+      log.value = [...log.value, l.historySaveError('$e')];
     }
     done = true;
-    log.value = [...log.value, 'Recargando precios…'];
+    log.value = [...log.value, l.reloadingPrices];
     await dialog;
     log.dispose();
     if (mounted) await _load();
@@ -924,7 +965,8 @@ class _FallbackFxBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final names = rows.take(8).map((r) => r.iso2).join(', ');
-    final more = rows.length > 8 ? ' y ${rows.length - 8} más' : '';
+    final l = context.l10n;
+    final more = rows.length > 8 ? l.andMore(rows.length - 8) : '';
     return Container(
       margin: const EdgeInsets.fromLTRB(24, 0, 24, 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -935,9 +977,7 @@ class _FallbackFxBanner extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Tipo de cambio de respaldo en ${rows.length} '
-            '${rows.length == 1 ? 'país' : 'países'} ($names$more): la tienda no dio el suyo. '
-            'Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.',
+            l.fallbackFxBanner(rows.length, '$names$more'),
             style: TextStyle(color: cs.onErrorContainer),
           ),
         ),
@@ -946,33 +986,196 @@ class _FallbackFxBanner extends StatelessWidget {
   }
 }
 
-class _HeaderRow extends StatelessWidget {
-  const _HeaderRow();
+class _PricingSettingCard extends StatelessWidget {
+  const _PricingSettingCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(DeskSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: DeskSpace.xs),
+              child,
+            ],
+          ),
+        ),
+      );
+}
+
+List<String> _priceColumnLabels(AppLocalizations l) => [
+      l.colPpp,
+      l.colFactor,
+      l.colCurrent,
+      l.colProposed,
+      '≈ US\$',
+      l.colVsBase,
+    ];
+const _priceColumnFlex = [2, 2, 4, 5, 2, 2];
+const _countryFlex = 4;
+const _totalTableFlex = 21;
+const _proposedColumn = 3;
+
+List<String> _priceValues(AppLocalizations l, PriceRow row, double base) {
+  final current = row.current;
+  final proposed = row.proposed;
+  final usd = row.proposedUsd;
+  final pct =
+      (usd != null && base > 0) ? ((usd / base - 1) * 100).round() : null;
+  return [
+    row.plr.toStringAsFixed(2),
+    row.factor.toStringAsFixed(2),
+    current == null ? '—' : money(l, current.amount, current.currency),
+    proposed == null
+        ? l.noExchangeRate
+        : money(l, proposed.amount, proposed.currency,
+                decimals: proposed.decimals) +
+            (proposed.atMinimum ? ' ${l.minimumShort}' : ''),
+    usd?.toStringAsFixed(2) ?? '',
+    pct == null ? '' : '${pct > 0 ? '+' : ''}$pct %',
+  ];
+}
+
+TextStyle? _priceNumberStyle(ThemeData theme, {bool changed = false}) =>
+    theme.textTheme.bodyMedium?.merge(DeskType.numeric).copyWith(
+          fontWeight: changed ? FontWeight.w700 : FontWeight.w400,
+        );
+
+class _RegionalPriceTable extends StatefulWidget {
+  const _RegionalPriceTable({
+    required this.rows,
+    required this.base,
+    required this.excluded,
+    required this.onChecked,
+  });
+
+  final List<PriceRow> rows;
+  final double base;
+  final Set<String> excluded;
+  final void Function(PriceRow, bool) onChecked;
+
+  @override
+  State<_RegionalPriceTable> createState() => _RegionalPriceTableState();
+}
+
+class _RegionalPriceTableState extends State<_RegionalPriceTable> {
+  final _horizontal = ScrollController();
+
+  @override
+  void dispose() {
+    _horizontal.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final s = Theme.of(context).textTheme.labelMedium;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+    final theme = Theme.of(context);
+    final l = context.l10n;
+    final labels = _priceColumnLabels(l);
+    final values = [
+      for (final row in widget.rows) _priceValues(l, row, widget.base)
+    ];
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    var minFlexUnit = 28.0;
+    for (var i = 0; i < labels.length; i++) {
+      painter.text = TextSpan(
+        text: labels[i],
+        style: theme.textTheme.labelMedium,
+      );
+      painter.layout();
+      var width = painter.width;
+      for (var j = 0; j < values.length; j++) {
+        painter.text = TextSpan(
+          text: values[j][i],
+          style: _priceNumberStyle(
+            theme,
+            changed: i == _proposedColumn && widget.rows[j].changes,
+          ),
+        );
+        painter.layout();
+        if (painter.width > width) width = painter.width;
+      }
+      final unit = (width.ceil() + DeskSpace.xs) / _priceColumnFlex[i];
+      if (unit > minFlexUnit) minFlexUnit = unit;
+    }
+    painter.dispose();
+    final minWidth =
+        DeskSize.row + DeskSpace.md * 2 + minFlexUnit * _totalTableFlex;
+    return LayoutBuilder(builder: (context, constraints) {
+      final scrolls = constraints.maxWidth < minWidth;
+      return Scrollbar(
+        controller: _horizontal,
+        thumbVisibility: scrolls,
+        scrollbarOrientation: ScrollbarOrientation.top,
+        child: SingleChildScrollView(
+          controller: _horizontal,
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.only(top: scrolls ? DeskSpace.xs : 0),
+          child: SizedBox(
+            width: scrolls ? minWidth : constraints.maxWidth,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const _HeaderRow(),
+                if (widget.rows.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(DeskSpace.xl),
+                    child: Text(l.noMatchingRegions),
+                  ),
+                for (var i = 0; i < widget.rows.length; i++)
+                  _PriceRowView(
+                    row: widget.rows[i],
+                    values: values[i],
+                    checked: widget.rows[i].changes &&
+                        !widget.excluded.contains(widget.rows[i].iso2),
+                    onChecked: widget.rows[i].changes
+                        ? (value) => widget.onChecked(widget.rows[i], value)
+                        : null,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+class _HeaderRow extends StatelessWidget {
+  const _HeaderRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.labelMedium;
+    final labels = _priceColumnLabels(context.l10n);
+    return Container(
+      color: theme.colorScheme.surfaceContainer,
+      padding: const EdgeInsets.symmetric(
+        horizontal: DeskSpace.md,
+        vertical: DeskSpace.xs,
+      ),
       child: Row(children: [
-        const SizedBox(width: 40),
-        Expanded(flex: 4, child: Text('País', style: s)),
+        const SizedBox(width: DeskSize.row),
         Expanded(
-            flex: 1, child: Text('PPA', style: s, textAlign: TextAlign.right)),
-        Expanded(
-            flex: 1,
-            child: Text('Factor', style: s, textAlign: TextAlign.right)),
-        Expanded(
-            flex: 3,
-            child: Text('Actual', style: s, textAlign: TextAlign.right)),
-        Expanded(
-            flex: 3,
-            child: Text('Propuesto', style: s, textAlign: TextAlign.right)),
-        Expanded(
-            flex: 2,
-            child: Text('≈ US\$', style: s, textAlign: TextAlign.right)),
-        Expanded(
-            flex: 2,
-            child: Text('vs base', style: s, textAlign: TextAlign.right)),
+            flex: _countryFlex,
+            child: Text(context.l10n.country, style: style)),
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            flex: _priceColumnFlex[i],
+            child: Text(labels[i],
+                style: style, textAlign: TextAlign.right, maxLines: 1),
+          ),
       ]),
     );
   }
@@ -981,11 +1184,11 @@ class _HeaderRow extends StatelessWidget {
 class _PriceRowView extends StatelessWidget {
   const _PriceRowView(
       {required this.row,
-      required this.base,
+      required this.values,
       required this.checked,
       this.onChecked});
   final PriceRow row;
-  final double base;
+  final List<String> values;
   final bool checked;
   final ValueChanged<bool>? onChecked;
 
@@ -993,84 +1196,67 @@ class _PriceRowView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final r = row;
-    final ns = theme.textTheme.bodyMedium
-        ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    final pct = (r.proposedUsd != null && base > 0)
-        ? ((r.proposedUsd! / base - 1) * 100).round()
-        : null;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+    final strings = context.l10n;
+    final country = countryName(context, r.iso2);
+    return Container(
+      constraints: const BoxConstraints(minHeight: DeskSize.row),
+      decoration: BoxDecoration(
+        color: checked ? theme.colorScheme.primaryContainer : null,
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
       child: Row(children: [
         SizedBox(
-          width: 40,
-          child: Checkbox(
+          width: DeskSize.row,
+          child: Semantics(
+            label: country,
+            child: Checkbox(
               value: checked,
               onChanged:
-                  onChecked == null ? null : (v) => onChecked!(v ?? false)),
-        ),
-        Expanded(
-          flex: 4,
-          child: LayoutBuilder(builder: (context, constraints) {
-            if (constraints.maxWidth < 72) {
-              return Tooltip(message: r.country, child: Text(r.iso2));
-            }
-            return Row(children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                    border: Border.all(color: theme.dividerColor),
-                    borderRadius: BorderRadius.circular(3)),
-                child: Text(r.iso2, style: theme.textTheme.labelSmall),
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: Text(r.country, overflow: TextOverflow.ellipsis)),
-            ]);
-          }),
-        ),
-        Expanded(
-            flex: 1,
-            child: Text(r.plr.toStringAsFixed(2),
-                style: ns, textAlign: TextAlign.right)),
-        Expanded(
-            flex: 1,
-            child: Text(r.factor.toStringAsFixed(2),
-                style: ns, textAlign: TextAlign.right)),
-        Expanded(
-          flex: 3,
-          child: Text(
-              r.current == null
-                  ? '—'
-                  : formatMoney(r.current!.amount, r.current!.currency),
-              style: ns,
-              textAlign: TextAlign.right),
-        ),
-        Expanded(
-          flex: 3,
-          child: Text(
-            r.proposed == null
-                ? 'Sin tipo de cambio'
-                : formatMoney(r.proposed!.amount, r.proposed!.currency,
-                        decimals: r.proposed!.decimals) +
-                    (r.proposed!.atMinimum ? ' (mín.)' : ''),
-            style: ns?.copyWith(
-              fontWeight: r.changes ? FontWeight.w700 : FontWeight.w400,
-              color: r.changes ? theme.colorScheme.primary : null,
+                  onChecked == null ? null : (v) => onChecked!(v ?? false),
             ),
-            textAlign: TextAlign.right,
           ),
         ),
         Expanded(
-          flex: 2,
-          child: Text(
-              r.proposedUsd == null ? '' : r.proposedUsd!.toStringAsFixed(2),
-              style: ns,
-              textAlign: TextAlign.right),
+          flex: _countryFlex,
+          child: LayoutBuilder(builder: (context, constraints) {
+            if (constraints.maxWidth < 72) {
+              return Tooltip(message: country, child: Text(r.iso2));
+            }
+            return Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xxs),
+                decoration: BoxDecoration(
+                    border: Border.all(color: theme.dividerColor),
+                    borderRadius: BorderRadius.circular(DeskRadius.xs)),
+                child: Text(r.iso2, style: theme.textTheme.labelSmall),
+              ),
+              const SizedBox(width: DeskSpace.xs),
+              Expanded(child: Text(country, overflow: TextOverflow.ellipsis)),
+            ]);
+          }),
         ),
-        Expanded(
-          flex: 2,
-          child: Text(pct == null ? '' : '${pct > 0 ? '+' : ''}$pct %',
-              style: ns, textAlign: TextAlign.right),
-        ),
+        for (var i = 0; i < values.length; i++)
+          Expanded(
+            flex: _priceColumnFlex[i],
+            child: Text(
+              values[i],
+              semanticsLabel: i == _proposedColumn && r.changes
+                  ? strings.changedPrice(values[i])
+                  : null,
+              style: _priceNumberStyle(
+                theme,
+                changed: i == _proposedColumn && r.changes,
+              )?.copyWith(
+                color: i == _proposedColumn && r.changes && !checked
+                    ? theme.colorScheme.primary
+                    : null,
+              ),
+              maxLines: 1,
+              softWrap: false,
+              textAlign: TextAlign.right,
+            ),
+          ),
       ]),
     );
   }

@@ -1,3 +1,4 @@
+import '../core/core_text.dart';
 import '../core/countries.dart';
 import '../core/discount_engine.dart';
 import '../data/google/play_client.dart';
@@ -17,7 +18,12 @@ class Discount {
   final String? endLabel;
   final int? percent;
   final bool removable;
-  final String? notRemovableReason;
+
+  /// Por qué no se puede retirar, para traducir.
+  final CoreText? notRemovable;
+
+  /// [notRemovable] en español.
+  String? get notRemovableReason => notRemovable?.es;
   final AppleDiscountRecord? appleRecord;
   final GoogleOffer? googleOffer;
 
@@ -31,7 +37,7 @@ class Discount {
     this.endLabel,
     this.percent,
     required this.removable,
-    this.notRemovableReason,
+    this.notRemovable,
     this.appleRecord,
     this.googleOffer,
     this.stale = false,
@@ -57,10 +63,8 @@ class DiscountCreatePlan {
       required this.rows});
 }
 
-const _consoleReason =
-    'Creado fuera de Store Desk: retíralo desde App Store Connect.';
-const _scheduledChangeReason =
-    'Cambio de precio programado fuera de Store Desk: Apple no admite un descuento mientras exista.';
+const _consoleReason = CoreText(CoreCode.discountConsoleCreated);
+const _scheduledChangeReason = CoreText(CoreCode.discountScheduledChange);
 const _unknownDay = '—';
 
 String _ymd(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
@@ -108,8 +112,7 @@ bool _backed(AppleDiscountRecord r, List<AppleScheduleEntry> schedule) =>
         e.endDate == r.endDate &&
         (e.startDate == r.startDate || e.startDate == null));
 
-const _staleReason =
-    'Ya no está en App Store Connect: se creó con Store Desk y se cambió o retiró fuera.';
+const _staleReason = CoreText(CoreCode.discountStale);
 
 List<Discount> _readApple(ProductPricingData data,
     List<AppleDiscountRecord> mine, String today, StoreProduct product) {
@@ -122,15 +125,17 @@ List<Discount> _readApple(ProductPricingData data,
         status != DiscountStatus.ended && !_backed(r, data.appleSchedule);
     if (stale) status = DiscountStatus.ended;
     final ended = status == DiscountStatus.ended;
-    String? reason = stale
+    CoreText? reason = stale
         ? _staleReason
-        : (ended ? 'Este descuento ya ha terminado.' : null);
+        : (ended ? const CoreText(CoreCode.discountEnded) : null);
     if (reason == null) {
       // Simulacro: solo es retirable si el plan de retirada se puede construir.
       try {
         planAppleDiscountRemove(product: product, data: data, record: r);
+      } on CoreStateError catch (e) {
+        reason = e.text;
       } on StateError catch (e) {
-        reason = e.message;
+        reason = CoreText.raw(e.message.toString());
       }
     }
     out.add(Discount(
@@ -141,7 +146,7 @@ List<Discount> _readApple(ProductPricingData data,
       endLabel: _dayBefore(r.endDate),
       percent: r.percent,
       removable: reason == null,
-      notRemovableReason: reason,
+      notRemovable: reason,
       appleRecord: r,
       stale: stale,
     ));
@@ -197,7 +202,7 @@ List<Discount> _readApple(ProductPricingData data,
       startLabel: anyOpen || starts.isEmpty ? _unknownDay : starts.first,
       endLabel: _dayBefore(ends.last),
       removable: false,
-      notRemovableReason: _consoleReason,
+      notRemovable: _consoleReason,
     ));
   }
   if (leftovers.isNotEmpty) {
@@ -211,7 +216,7 @@ List<Discount> _readApple(ProductPricingData data,
       source: DiscountSource.console,
       startLabel: starts.isEmpty ? _unknownDay : starts.first,
       removable: false,
-      notRemovableReason: _scheduledChangeReason,
+      notRemovable: _scheduledChangeReason,
     ));
   }
   out.addAll(_expiredConsolePrices(data.appleExpiredSchedule, manual, mine));
@@ -274,9 +279,8 @@ Iterable<Discount> _expiredConsolePrices(
       startLabel: start ?? _unknownDay,
       endLabel: _dayBefore(end),
       removable: false,
-      notRemovableReason: isDiscount
-          ? 'Este descuento ya ha terminado.'
-          : 'Periodo de precio terminado. Apple no indica si fue un descuento.',
+      notRemovable: CoreText(
+          isDiscount ? CoreCode.discountEnded : CoreCode.pricePeriodEnded),
     );
   }
 }
@@ -314,7 +318,7 @@ Discount _readGoogleOffer(GoogleOffer o, DateTime nowUtc) {
         : _pacificDay(end.subtract(const Duration(seconds: 1))),
     percent: _sharedPercent(o),
     removable: !ended,
-    notRemovableReason: ended ? 'Esta oferta ya ha terminado.' : null,
+    notRemovable: ended ? const CoreText(CoreCode.offerEnded) : null,
     googleOffer: o,
   );
 }
@@ -350,15 +354,18 @@ bool hasBlockingDiscount(List<Discount> ds) =>
             d.status == DiscountStatus.active);
 
 /// CA-8: motivo por el que el producto no admite descuentos, o null.
-String? unsupportedReason(StoreProduct p) {
+String? unsupportedReason(StoreProduct p) => unsupportedText(p)?.es;
+
+/// [unsupportedReason] para traducir.
+CoreText? unsupportedText(StoreProduct p) {
   if (p.kind == ProductKind.app) {
-    return 'El precio de la app no admite descuentos en esta versión.';
+    return const CoreText(CoreCode.discountAppUnsupported);
   }
   if (p.kind == ProductKind.subscription) {
-    return 'Las suscripciones no admiten descuentos en esta versión.';
+    return const CoreText(CoreCode.discountSubscriptionUnsupported);
   }
   if (p.store == Store.google && p.googleSource == 'legacy') {
-    return 'Producto de la API antigua de Google: sin soporte de descuentos.';
+    return const CoreText(CoreCode.discountLegacyUnsupported);
   }
   return null;
 }
@@ -403,8 +410,8 @@ DiscountCreatePlan buildCreate({
   required DateTime nowUtc,
   String? googlePackage,
 }) {
-  final unsupported = unsupportedReason(product);
-  if (unsupported != null) throw StateError(unsupported);
+  final unsupported = unsupportedText(product);
+  if (unsupported != null) throw CoreStateError(unsupported);
   final errors = DiscountEngine.validate(
     draft,
     today: DiscountEngine.todayInDiscountZone(nowUtc),
@@ -419,7 +426,7 @@ DiscountCreatePlan buildCreate({
   if (product.store == Store.apple) {
     final rows = DiscountEngine.rowsApple(normals, draft.percent);
     if (rows.isEmpty) {
-      throw StateError('No hay países a los que aplicar el descuento.');
+      throw CoreStateError(const CoreText(CoreCode.discountNoCountries));
     }
     final r = planAppleDiscountCreate(
       product: product,
@@ -438,15 +445,15 @@ DiscountCreatePlan buildCreate({
 
   final rows = DiscountEngine.rowsGoogle(normals, draft.percent);
   if (rows.isEmpty) {
-    throw StateError('No hay países a los que aplicar el descuento.');
+    throw CoreStateError(const CoreText(CoreCode.discountNoCountries));
   }
   final pkg = googlePackage;
   if (pkg == null || pkg.isEmpty) {
-    throw StateError('Falta el paquete de Google Play.');
+    throw CoreStateError(const CoreText(CoreCode.missingGooglePackage));
   }
   final option = product.googleSubId;
   if (option == null) {
-    throw StateError('El producto no tiene opción de compra de Google.');
+    throw CoreStateError(const CoreText(CoreCode.noGooglePurchaseOption));
   }
   final ids = [for (final o in offers) o.offerId];
   final offerId = PlayClient.discountOfferId(
@@ -511,16 +518,18 @@ WritePlan buildRemove({
   if (discount.store == Store.apple) {
     final record = discount.appleRecord;
     if (record == null) {
-      throw StateError(discount.notRemovableReason ?? _consoleReason);
+      throw CoreStateError(discount.notRemovable ?? _consoleReason);
     }
     return planAppleDiscountRemove(
         product: product, data: data, record: record);
   }
   final offer = discount.googleOffer;
-  if (offer == null) throw StateError('Falta la oferta de Google.');
+  if (offer == null) {
+    throw CoreStateError(const CoreText(CoreCode.missingGoogleOffer));
+  }
   final pkg = googlePackage;
   if (pkg == null || pkg.isEmpty) {
-    throw StateError('Falta el paquete de Google Play.');
+    throw CoreStateError(const CoreText(CoreCode.missingGooglePackage));
   }
   return WritePlan(Store.google, [
     PlannedWrite(
