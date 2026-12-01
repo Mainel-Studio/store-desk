@@ -71,8 +71,8 @@ class _FixturePricing extends PricingReader {
       };
 
   @override
-  Future<ProductPricingData> loadPricing(
-      LinkedApp app, StoreProduct product) async {
+  Future<ProductPricingData> loadPricing(LinkedApp app, StoreProduct product,
+      {ProgressCallback? onProgress}) async {
     if (app.appleAppId == 'failure') {
       throw StateError('sentinel-sensitive-secret');
     }

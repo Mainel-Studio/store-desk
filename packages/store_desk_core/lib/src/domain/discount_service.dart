@@ -351,6 +351,9 @@ bool hasBlockingDiscount(List<Discount> ds) =>
 
 /// CA-8: motivo por el que el producto no admite descuentos, o null.
 String? unsupportedReason(StoreProduct p) {
+  if (p.kind == ProductKind.app) {
+    return 'El precio de la app no admite descuentos en esta versión.';
+  }
   if (p.kind == ProductKind.subscription) {
     return 'Las suscripciones no admiten descuentos en esta versión.';
   }

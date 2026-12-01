@@ -150,7 +150,9 @@ class _FakeAsc extends AscClient {
 
   final ProductPricingData data;
   @override
-  Future<ProductPricingData> loadPricing(StoreProduct p) async => data;
+  Future<ProductPricingData> loadPricing(StoreProduct p,
+          {ProgressCallback? onProgress}) async =>
+      data;
 }
 
 class _FakePlay extends PlayClient {

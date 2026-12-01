@@ -2,9 +2,22 @@ import 'dart:convert';
 
 import 'pricing_engine.dart';
 
+/// Avance de una carga larga: elementos hechos y total.
+typedef ProgressCallback = void Function(int done, int total);
+
 enum Store { apple, google }
 
-enum ProductKind { iap, subscription }
+/// Tipo de producto. `app`: el precio de la propia app (solo App Store).
+enum ProductKind { app, iap, subscription }
+
+extension ProductKindLabel on ProductKind {
+  /// Nombre en singular para la cabecera de un producto.
+  String get label => switch (this) {
+        ProductKind.app => 'App',
+        ProductKind.iap => 'Producto',
+        ProductKind.subscription => 'Suscripción',
+      };
+}
 
 extension StoreLabel on Store {
   String get label => this == Store.apple ? 'App Store' : 'Google Play';
@@ -41,7 +54,7 @@ class GoogleApp {
   const GoogleApp(this.packageName, this.displayName);
 }
 
-/// Producto de una tienda (IAP o suscripción).
+/// Producto de una tienda: la app (precio de la app), un IAP o una suscripción.
 class StoreProduct {
   final Store store;
   final ProductKind kind;
@@ -63,6 +76,9 @@ class StoreProduct {
   /// Apple: periodo de la suscripción (ONE_MONTH, ONE_YEAR...).
   final String? period;
 
+  /// Apple, precio de la app: id del calendario de precios (`appPriceSchedules`).
+  final String? appleScheduleId;
+
   const StoreProduct({
     required this.store,
     required this.kind,
@@ -73,7 +89,22 @@ class StoreProduct {
     this.googleSubId,
     this.googleSource,
     this.period,
+    this.appleScheduleId,
   });
+
+  /// Estados del precio de la app (`kind == ProductKind.app`).
+  static const appPaid = 'PAID';
+  static const appFree = 'FREE';
+  static const appNoPrice = 'NO_PRICE';
+
+  /// Apple, IAP o precio de la app: precios en un calendario que se sustituye
+  /// entero, con territorio base, precios manuales y automáticos.
+  bool get usesAppleSchedule =>
+      store == Store.apple &&
+      (kind == ProductKind.iap || kind == ProductKind.app);
+
+  /// Se puede editar el precio: todo salvo una app gratuita o sin precio.
+  bool get editable => kind != ProductKind.app || state == appPaid;
 
   String get key =>
       '${store.name}:${kind.name}:$id${googleSubId == null ? '' : ':$googleSubId'}';

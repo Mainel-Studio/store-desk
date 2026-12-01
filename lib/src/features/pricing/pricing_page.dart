@@ -32,7 +32,8 @@ class PricingPage extends ConsumerWidget {
     final selKey = ref.watch(currentProductKeyProvider);
     StoreProduct? product;
     for (final p in products.valueOrNull?.products ?? const <StoreProduct>[]) {
-      if (p.key == selKey) product = p;
+      // Una app gratuita o sin precio no se edita (aunque venga recordada).
+      if (p.key == selKey && p.editable) product = p;
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -82,7 +83,7 @@ class _Sidebar extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
           child: Row(children: [
             Expanded(
-              child: Text('Productos',
+              child: Text('Precios',
                   style: Theme.of(context).textTheme.titleSmall),
             ),
             IconButton(
@@ -106,19 +107,47 @@ class _Sidebar extends ConsumerWidget {
   }
 }
 
-class _ProductList extends ConsumerWidget {
+/// Lista de productos agrupada por tipo. Cada grupo es una cabecera que se
+/// despliega al pulsarla; solo hay uno abierto a la vez. Al entrar, se abre el
+/// del producto elegido, si lo hay.
+class _ProductList extends ConsumerStatefulWidget {
   const _ProductList({required this.result, required this.selectedKey});
   final ProductsResult result;
   final String? selectedKey;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final groups = <(String, Store, ProductKind)>[
-      ('App Store · Compras', Store.apple, ProductKind.iap),
-      ('App Store · Suscripciones', Store.apple, ProductKind.subscription),
-      ('Google Play · Productos', Store.google, ProductKind.iap),
-      ('Google Play · Suscripciones', Store.google, ProductKind.subscription),
-    ];
+  ConsumerState<_ProductList> createState() => _ProductListState();
+}
+
+class _ProductListState extends ConsumerState<_ProductList> {
+  static const _groups = <(String, ProductKind, IconData)>[
+    ('App', ProductKind.app, Icons.apps_outlined),
+    ('Productos', ProductKind.iap, Icons.shopping_bag_outlined),
+    ('Suscripciones', ProductKind.subscription, Icons.autorenew),
+  ];
+
+  /// Grupo abierto por la persona. Hasta que pulse uno, manda la selección.
+  ProductKind? _open;
+  bool _touched = false;
+
+  ProductKind? get _openKind {
+    if (_touched) return _open;
+    for (final p in widget.result.products) {
+      if (p.key == widget.selectedKey && p.editable) return p.kind;
+    }
+    return null;
+  }
+
+  void _toggle(ProductKind kind) => setState(() {
+        _open = _openKind == kind ? null : kind;
+        _touched = true;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final app = ref.watch(selectedAppProvider);
+    final result = widget.result;
+    final open = _openKind;
     final children = <Widget>[];
     if (result.appleError != null) {
       children.add(_ErrorTile('App Store: ${result.appleError}'));
@@ -126,27 +155,64 @@ class _ProductList extends ConsumerWidget {
     if (result.googleError != null) {
       children.add(_ErrorTile('Google Play: ${result.googleError}'));
     }
-    for (final g in groups) {
-      final items = result.products
-          .where((p) => p.store == g.$2 && p.kind == g.$3)
-          .toList()
-        ..sort((a, b) => a.productId.compareTo(b.productId));
-      if (items.isEmpty) continue;
-      children.add(Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(g.$1, style: Theme.of(context).textTheme.labelLarge),
+    for (final g in _groups) {
+      final items = result.products.where((p) => p.kind == g.$2).toList()
+        ..sort((a, b) {
+          final byStore = a.store.index.compareTo(b.store.index);
+          return byStore != 0 ? byStore : a.productId.compareTo(b.productId);
+        });
+      // Google Play no expone el precio de la app: solo un aviso.
+      final googleAppNote =
+          g.$2 == ProductKind.app && app?.googlePackage != null;
+      if (items.isEmpty && !googleAppNote) continue;
+      final expanded = open == g.$2;
+      children.add(_GroupHeader(
+        key: ValueKey('group-${g.$2.name}'),
+        title: g.$1,
+        icon: g.$3,
+        count: items.length + (googleAppNote ? 1 : 0),
+        expanded: expanded,
+        onTap: () => _toggle(g.$2),
       ));
-      for (final p in items) {
-        children.add(ListTile(
-          dense: true,
-          selected: p.key == selectedKey,
-          title: Text(p.name.isEmpty ? p.productId : p.name,
-              overflow: TextOverflow.ellipsis),
-          subtitle: Text(p.subtitle, overflow: TextOverflow.ellipsis),
-          onTap: () => selectAppAndProduct(
-              ref, ref.read(selectedAppProvider)?.id, p.key),
-        ));
+      if (expanded) {
+        for (final p in items) {
+          final status = switch (p.state) {
+            _ when p.kind != ProductKind.app => null,
+            StoreProduct.appFree => 'Gratis',
+            StoreProduct.appNoPrice => 'Sin precio',
+            _ => null,
+          };
+          children.add(ListTile(
+            key: ValueKey('product-${p.key}'),
+            dense: true,
+            contentPadding: const EdgeInsets.only(left: 44, right: 16),
+            enabled: p.editable,
+            selected: p.key == widget.selectedKey && p.editable,
+            title: Text(p.name.isEmpty ? p.productId : p.name,
+                overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+                [p.store.label, if (status != null) status, p.subtitle]
+                    .join(' · '),
+                overflow: TextOverflow.ellipsis),
+            onTap: p.editable
+                ? () => selectAppAndProduct(
+                    ref, ref.read(selectedAppProvider)?.id, p.key)
+                : null,
+          ));
+        }
+        if (googleAppNote) {
+          children.add(const ListTile(
+            key: ValueKey('google-app-price-note'),
+            dense: true,
+            contentPadding: EdgeInsets.only(left: 44, right: 16),
+            enabled: false,
+            title: Text('Google Play'),
+            subtitle: Text('El precio de la app se gestiona en Play Console.'),
+          ));
+        }
+        children.add(const SizedBox(height: 8));
       }
+      children.add(const Divider(height: 1));
     }
     if (children.isEmpty) {
       children.add(const Padding(
@@ -156,6 +222,96 @@ class _ProductList extends ConsumerWidget {
       ));
     }
     return ListView(children: children);
+  }
+}
+
+/// Cabecera de un grupo: icono, nombre, número de entradas y flecha.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.count,
+    required this.expanded,
+    required this.onTap,
+  });
+  final String title;
+  final IconData icon;
+  final int count;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      button: true,
+      expanded: expanded,
+      label: '$title, $count',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          color: expanded ? scheme.surfaceContainerHigh : null,
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(children: [
+            Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(title,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text('$count', style: theme.textTheme.labelSmall),
+            ),
+            const SizedBox(width: 6),
+            AnimatedRotation(
+              turns: expanded ? 0.5 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: Icon(Icons.expand_more,
+                  size: 20, color: scheme.onSurfaceVariant),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Carga de precios. Con avance (precio de la app), dice cuántos territorios
+/// lleva: la tienda tarda y un indicador sin más parece colgado.
+class _LoadingPrices extends StatelessWidget {
+  const _LoadingPrices({this.progress});
+  final (int, int)? progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = progress;
+    if (p == null) return const Center(child: CircularProgressIndicator());
+    final (done, total) = p;
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: 240,
+          child:
+              LinearProgressIndicator(value: total == 0 ? null : done / total),
+        ),
+        const SizedBox(height: 12),
+        Text('Cargando precios de la app: $done de $total territorios',
+            key: const ValueKey('app-price-progress'),
+            style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 4),
+        Text('App Store da los precios de la app país a país.',
+            style: Theme.of(context).textTheme.bodySmall),
+      ]),
+    );
   }
 }
 
@@ -184,6 +340,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
   ProductPricingData? _data;
   Object? _error;
   bool _loading = true;
+
+  /// Avance de la carga del precio de la app: territorios leídos y total.
+  (int, int)? _progress;
   late PricingSettings _settings = widget.app.settings;
   final _base = TextEditingController();
   final _minF = TextEditingController();
@@ -217,6 +376,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     setState(() {
       _loading = true;
       _error = null;
+      _progress = null;
     });
     final reader = PricingReader(
       asc: p.store == Store.apple ? ref.read(ascClientProvider) : null,
@@ -230,7 +390,10 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       return;
     }
     try {
-      final data = await reader.loadPricing(widget.app, p);
+      final data =
+          await reader.loadPricing(widget.app, p, onProgress: (done, total) {
+        if (mounted) setState(() => _progress = (done, total));
+      });
       if (!mounted) return;
       final base = resolveBaseUsd(widget.app, p, data);
       setState(() {
@@ -282,7 +445,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return _LoadingPrices(progress: _progress);
     if (_error != null) {
       return Center(
         child: Padding(
@@ -327,8 +490,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.name.isEmpty ? p.productId : p.name,
                   style: theme.textTheme.headlineSmall),
-              Text(
-                  '${p.store.label} · ${p.kind == ProductKind.iap ? 'Compra' : 'Suscripción'} · ${p.subtitle}',
+              Text('${p.store.label} · ${p.kind.label} · ${p.subtitle}',
                   style: theme.textTheme.bodySmall),
             ]),
           ),
@@ -526,7 +688,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
   }
 
   String _noteFor(LocalData local) {
-    if (p.store == Store.apple && p.kind == ProductKind.iap) {
+    if (p.usesAppleSchedule) {
       return 'Apple: se envía el calendario completo. Los precios manuales no seleccionados se conservan; '
           'los automáticos siguen calculándose desde el territorio base. '
           'Los precios propuestos son puntos de precio reales de Apple.';

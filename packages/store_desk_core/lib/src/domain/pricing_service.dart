@@ -120,6 +120,11 @@ void _checkOneEntryPerStart(List<AppleScheduleEntry> entries) {
   }
 }
 
+/// Motivo por el que [p] no se puede editar (app gratuita o sin precio).
+String notEditableReason(StoreProduct p) => p.state == StoreProduct.appFree
+    ? 'La app es gratuita: su precio no se edita desde Store Desk.'
+    : 'La app no tiene precio en App Store: no se edita desde Store Desk.';
+
 /// Mismo guard para quien arma un calendario fuera de [planChanges].
 void checkAppleOneEntryPerStart(List<AppleScheduleEntry> entries) =>
     _checkOneEntryPerStart(entries);
@@ -138,6 +143,8 @@ WritePlan planChanges({
   required LinkedApp app,
   required LocalData local,
 }) {
+  // Una app gratuita o sin precio no se edita, venga de donde venga.
+  if (!product.editable) throw StateError(notEditableReason(product));
   if (product.store == Store.apple) {
     final withPoint =
         selected.where((r) => r.proposedApplePointId != null).toList();
@@ -145,8 +152,8 @@ WritePlan planChanges({
       for (final r in selected)
         if (r.proposedApplePointId == null) (r, _noAppleTerritory)
     ];
-    if (product.kind == ProductKind.iap) {
-      // El calendario se sustituye entero. Un territorio con alguna entrada
+    if (product.usesAppleSchedule) {
+      // IAP y precio de la app. El calendario se sustituye entero. Un territorio con alguna entrada
       // manual con fecha (temporal activo, temporal futuro o cambio
       // programado) se reenvía tal cual y sus filas seleccionadas se omiten:
       // recolocar el precio normal alrededor de un temporal exigiría
@@ -228,9 +235,11 @@ WritePlan planChanges({
           Store.apple,
           [
             PlannedWrite(
-                (datedIso3.isEmpty && offList.isEmpty)
-                    ? AscClient.iapPricesRequest(product.id, base, byIso3)
-                    : AscClient.scheduleRequest(product.id, base, entries),
+                product.kind == ProductKind.app
+                    ? AscClient.appScheduleRequest(product.id, base, entries)
+                    : (datedIso3.isEmpty && offList.isEmpty)
+                        ? AscClient.iapPricesRequest(product.id, base, byIso3)
+                        : AscClient.scheduleRequest(product.id, base, entries),
                 toWrite)
           ],
           allSkipped,
@@ -337,7 +346,7 @@ Future<ApplyResult> applyChanges({
         local: local);
     Future<void> send(WriteRequest w) async => product.store == Store.apple
         ? asc!.send(w,
-            beforeWrite: product.kind == ProductKind.iap
+            beforeWrite: product.usesAppleSchedule
                 ? () => asc.ensureIapScheduleUnchanged(product, data)
                 : null)
         : play!.send(w);

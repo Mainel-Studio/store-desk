@@ -79,6 +79,10 @@ class PricingReader {
     final List<Future<List<StoreProduct>> Function()> requests;
     if (store == Store.apple) {
       requests = [
+        () async => [
+              await asc!.listAppPrice(
+                  AppleApp(app.appleAppId!, app.name, app.bundleId ?? ''))
+            ],
         () => asc!.listIaps(app.appleAppId!),
         () => asc!.listSubscriptions(app.appleAppId!),
       ];
@@ -102,9 +106,10 @@ class PricingReader {
     return StoreProducts(products, issues, hasResult: hasResult);
   }
 
-  Future<ProductPricingData> loadPricing(LinkedApp app, StoreProduct product) =>
+  Future<ProductPricingData> loadPricing(LinkedApp app, StoreProduct product,
+          {ProgressCallback? onProgress}) =>
       product.store == Store.apple
-          ? asc!.loadPricing(product)
+          ? asc!.loadPricing(product, onProgress: onProgress)
           : play!.loadPricing(app.googlePackage!, product);
 
   void close() {
@@ -260,6 +265,9 @@ class DeskQueries {
                 : QueryResult('error', issues: result.issues);
           }
           final product = matches.first;
+          if (!product.editable) {
+            return _invalid(notEditableReason(product));
+          }
           final ProductPricingData data;
           try {
             data = await reader.loadPricing(app, product);
@@ -353,6 +361,8 @@ Map<String, Object?> _productJson(StoreProduct product) => {
       'kind': product.kind.name,
       'productId': product.productId,
       'name': product.name,
+      'state': product.state,
+      'editable': product.editable,
     };
 
 Map<String, Object?> _previewJson(LinkedApp app, StoreProduct product,

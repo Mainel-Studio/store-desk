@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show min;
 
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:http/http.dart' as http;
@@ -186,14 +187,95 @@ class AscClient {
     }).toList();
   }
 
-  /// Puntos de precio disponibles por territorio (ISO3).
-  Future<Map<String, List<ApplePricePoint>>> pricePoints(StoreProduct p) async {
+  /// Precio de la app como producto: `PAID`, `FREE` o `NO_PRICE` según el
+  /// precio vigente en el territorio base. Sin calendario, `NO_PRICE`.
+  Future<StoreProduct> listAppPrice(AppleApp app, {DateTime? nowUtc}) async {
+    StoreProduct product(String state, [String? scheduleId]) => StoreProduct(
+          store: Store.apple,
+          kind: ProductKind.app,
+          id: app.id,
+          productId: app.bundleId,
+          name: app.name,
+          state: state,
+          appleScheduleId: scheduleId,
+        );
+    final Map<String, dynamic> schedule;
+    try {
+      schedule = await _get('/v1/apps/${app.id}/appPriceSchedule');
+    } on ApiException catch (e) {
+      if (e.status == 404) return product(StoreProduct.appNoPrice);
+      rethrow;
+    }
+    final scheduleId = (schedule['data'] as Map?)?['id'] as String?;
+    if (scheduleId == null || scheduleId.isEmpty) {
+      return product(StoreProduct.appNoPrice);
+    }
+    final probe = product(StoreProduct.appNoPrice, scheduleId);
+    final base = await _readBaseTerritory(probe);
+    if (base == null || base.isEmpty) return probe;
+    final read = await readPrices(probe, const {}, nowUtc: nowUtc);
+    final price = read.current[base];
+    if (price == null) return probe;
+    return product(
+        price.amount > 0 ? StoreProduct.appPaid : StoreProduct.appFree,
+        scheduleId);
+  }
+
+  /// Puntos de precio disponibles por territorio (ISO3). En el precio de la
+  /// app, [onProgress] recibe territorios leídos y total (empieza en 0).
+  Future<Map<String, List<ApplePricePoint>>> pricePoints(StoreProduct p,
+      {ProgressCallback? onProgress}) async {
+    if (p.kind == ProductKind.app) {
+      return _appPricePoints(p, onProgress: onProgress);
+    }
     final path = p.kind == ProductKind.iap
         ? '/v2/inAppPurchases/${p.id}/pricePoints?include=territory&limit=8000'
         : '/v1/subscriptions/${p.id}/pricePoints?include=territory&limit=8000';
-    final r = await _getAll(path);
+    return _groupPoints((await _getAll(path)).data);
+  }
+
+  /// Precio de la app: Apple limita la página a 200, así que se lee cada
+  /// territorio por separado (varias páginas cada uno). Una cola reparte los
+  /// territorios entre [appPointsParallel] lecturas a la vez: ninguna espera
+  /// a la más lenta de una tanda.
+  Future<Map<String, List<ApplePricePoint>>> _appPricePoints(StoreProduct p,
+      {ProgressCallback? onProgress}) async {
+    final terr = (await territories()).keys.toList()..sort();
+    final data = <Map<String, dynamic>>[];
+    var next = 0, done = 0;
+    // Un territorio que falla para a los demás: el resultado ya no sirve.
+    var failed = false;
+    onProgress?.call(0, terr.length);
+    Future<void> worker() async {
+      while (!failed && next < terr.length) {
+        final iso3 = terr[next++];
+        try {
+          final r = await _getAll(
+              '/v1/apps/${p.id}/appPricePoints?filter%5Bterritory%5D=$iso3'
+              '&include=territory&limit=200');
+          if (failed) return;
+          data.addAll(r.data);
+          onProgress?.call(++done, terr.length);
+        } catch (_) {
+          failed = true;
+          rethrow;
+        }
+      }
+    }
+
+    await Future.wait(
+        List.generate(min(appPointsParallel, terr.length), (_) => worker()));
+    return _groupPoints(data);
+  }
+
+  /// Lecturas de puntos de la app a la vez. Apple responde 429 si se pasa;
+  /// [_get] ya reintenta con espera.
+  static const appPointsParallel = 24;
+
+  static Map<String, List<ApplePricePoint>> _groupPoints(
+      List<Map<String, dynamic>> data) {
     final out = <String, List<ApplePricePoint>>{};
-    for (final pt in r.data) {
+    for (final pt in data) {
       final terr = _relId(pt, 'territory');
       final price = double.tryParse('${_attrs(pt)['customerPrice']}');
       if (terr == null || price == null) continue;
@@ -209,9 +291,14 @@ class AscClient {
   /// Devuelve ISO3 -> precio de cliente.
   Future<Map<String, double>> equalizations(
       StoreProduct p, String pointId) async {
-    final path = p.kind == ProductKind.iap
-        ? '/v1/inAppPurchasePricePoints/$pointId/equalizations?include=territory&limit=200'
-        : '/v1/subscriptionPricePoints/$pointId/equalizations?include=territory&limit=200';
+    final path = switch (p.kind) {
+      ProductKind.app =>
+        '/v3/appPricePoints/$pointId/equalizations?include=territory&limit=200',
+      ProductKind.iap =>
+        '/v1/inAppPurchasePricePoints/$pointId/equalizations?include=territory&limit=200',
+      ProductKind.subscription =>
+        '/v1/subscriptionPricePoints/$pointId/equalizations?include=territory&limit=200',
+    };
     final r = await _getAll(path);
     final out = <String, double>{};
     for (final pt in r.data) {
@@ -244,17 +331,28 @@ class AscClient {
     final todayIso = '${day.year.toString().padLeft(4, '0')}-'
         '${day.month.toString().padLeft(2, '0')}-'
         '${day.day.toString().padLeft(2, '0')}';
-    final paths = p.kind == ProductKind.iap
-        ? [
-            '/v1/inAppPurchasePriceSchedules/${p.id}/manualPrices?include=inAppPurchasePricePoint,territory&limit=200',
-            '/v1/inAppPurchasePriceSchedules/${p.id}/automaticPrices?include=inAppPurchasePricePoint,territory&limit=200',
-          ]
-        : [
-            '/v1/subscriptions/${p.id}/prices?include=subscriptionPricePoint,territory&limit=200'
-          ];
-    final pointRel = p.kind == ProductKind.iap
-        ? 'inAppPurchasePricePoint'
-        : 'subscriptionPricePoint';
+    final schedulePaths = switch (p.kind) {
+      ProductKind.app => [
+          '/v1/appPriceSchedules/${p.appleScheduleId ?? p.id}/manualPrices?include=appPricePoint,territory&limit=200',
+          '/v1/appPriceSchedules/${p.appleScheduleId ?? p.id}/automaticPrices?include=appPricePoint,territory&limit=200',
+        ],
+      _ => null,
+    };
+    final paths = schedulePaths ??
+        (p.kind == ProductKind.iap
+            ? [
+                '/v1/inAppPurchasePriceSchedules/${p.id}/manualPrices?include=inAppPurchasePricePoint,territory&limit=200',
+                '/v1/inAppPurchasePriceSchedules/${p.id}/automaticPrices?include=inAppPurchasePricePoint,territory&limit=200',
+              ]
+            : [
+                '/v1/subscriptions/${p.id}/prices?include=subscriptionPricePoint,territory&limit=200'
+              ]);
+    final pointRel = switch (p.kind) {
+      ProductKind.app => 'appPricePoint',
+      ProductKind.iap => 'inAppPurchasePricePoint',
+      ProductKind.subscription => 'subscriptionPricePoint',
+    };
+    final scheduled = p.usesAppleSchedule;
     final best =
         <String, (String, CurrentPrice)>{}; // iso3 -> (startDate, precio)
     // Precio manual permanente vigente por territorio (iso3 -> (startDate,
@@ -267,8 +365,8 @@ class AscClient {
     final expired = <AppleScheduleEntry>[];
     final permanent = <String, (String, AppleScheduleEntry)>{};
     for (final (i, path) in paths.indexed) {
-      // IAP: la primera ruta es manualPrices. Suscripciones: no aplica.
-      final manual = p.kind == ProductKind.iap && i == 0;
+      // IAP y app: la primera ruta es manualPrices. Suscripciones: no aplica.
+      final manual = scheduled && i == 0;
       final r = await _getAllOrNull(path);
       if (r == null) continue; // sin calendario todavía
       final pointPrice = <String, double>{
@@ -287,7 +385,7 @@ class AscClient {
         final pointId = _relId(pr, pointRel);
         if (terr == null || pointId == null) continue;
         final future = start.compareTo(todayIso) > 0;
-        if (p.kind == ProductKind.iap) {
+        if (scheduled) {
           final entry = AppleScheduleEntry(
             iso3: terr,
             pointId: pointId,
@@ -343,13 +441,14 @@ class AscClient {
   }
 
   Future<String?> _readBaseTerritory(StoreProduct p) async {
-    final response =
-        await _get('/v1/inAppPurchasePriceSchedules/${p.id}/baseTerritory');
+    final response = await _get(p.kind == ProductKind.app
+        ? '/v1/appPriceSchedules/${p.appleScheduleId ?? p.id}/baseTerritory'
+        : '/v1/inAppPurchasePriceSchedules/${p.id}/baseTerritory');
     return (response['data'] as Map?)?['id'] as String?;
   }
 
   Future<String> baseTerritory(StoreProduct p) async {
-    if (p.kind != ProductKind.iap) return 'USA';
+    if (!p.usesAppleSchedule) return 'USA';
     final base = await _readBaseTerritory(p);
     if (base == null || base.isEmpty) {
       throw ApiException(
@@ -453,6 +552,48 @@ class AscClient {
     });
   }
 
+  /// Precio de la app: sustituye el calendario completo con las entradas
+  /// dadas, igual que [scheduleRequest] en los IAP. El territorio sale del
+  /// punto de precio, así que las entradas no lo llevan. Solo construye la
+  /// petición.
+  static WriteRequest appScheduleRequest(
+      String appId, String baseIso3, List<AppleScheduleEntry> entries) {
+    if (!entries.any((e) => e.iso3 == baseIso3)) {
+      throw ApiException(0, 'Falta el precio del territorio base ($baseIso3).');
+    }
+    final refs = <Map<String, dynamic>>[];
+    final included = <Map<String, dynamic>>[];
+    for (final (i, e) in entries.indexed) {
+      final localId = '\${price$i}';
+      refs.add({'type': 'appPrices', 'id': localId});
+      included.add({
+        'type': 'appPrices',
+        'id': localId,
+        'attributes': {'startDate': e.startDate, 'endDate': e.endDate},
+        'relationships': {
+          'appPricePoint': {
+            'data': {'type': 'appPricePoints', 'id': e.pointId}
+          },
+        },
+      });
+    }
+    return WriteRequest('POST', '$_host/v1/appPriceSchedules', {
+      'data': {
+        'type': 'appPriceSchedules',
+        'relationships': {
+          'app': {
+            'data': {'type': 'apps', 'id': appId}
+          },
+          'baseTerritory': {
+            'data': {'type': 'territories', 'id': baseIso3}
+          },
+          'manualPrices': {'data': refs},
+        },
+      },
+      'included': included,
+    });
+  }
+
   /// Suscripción: un cambio por territorio. Solo construye la petición.
   static WriteRequest subscriptionPriceRequest(
     String subscriptionId,
@@ -484,9 +625,10 @@ class AscClient {
   // ------------------------------------------------------------ Conveniencia
 
   /// Reúne precios actuales, puntos disponibles y el tipo de cambio de Apple.
-  Future<ProductPricingData> loadPricing(StoreProduct p) async {
+  Future<ProductPricingData> loadPricing(StoreProduct p,
+      {ProgressCallback? onProgress}) async {
     final terrCur = await territories();
-    final points = await pricePoints(p);
+    final points = await pricePoints(p, onProgress: onProgress);
     final read = await readPrices(p, terrCur);
     final current3 = read.current;
     final base = await baseTerritory(p);

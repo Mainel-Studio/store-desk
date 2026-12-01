@@ -164,6 +164,8 @@ void main() {
           'kind': 'iap',
           'productId': 'demo',
           'name': 'Compra',
+          'state': 'READY',
+          'editable': true,
         }
       ],
       'issues': [

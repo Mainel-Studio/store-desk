@@ -66,6 +66,9 @@ Future<_MemoryStore> _open(WidgetTester tester, LocalData data,
   return store;
 }
 
+/// La lista de Precios, con sus grupos colapsados: basta su cabecera.
+final _pricingList = find.byKey(const ValueKey('group-iap'));
+
 void main() {
   testWidgets('CA-11: lista → ficha → Precios muestra los productos de la app',
       (tester) async {
@@ -76,7 +79,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Volver a las apps'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Precios'), findsOneWidget);
-    expect(find.text('100 monedas'), findsOneWidget);
+    expect(_pricingList, findsOneWidget);
 
     await tester.tap(find.byTooltip('Volver a las apps'));
     await tester.pumpAndSettle();
