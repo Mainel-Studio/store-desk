@@ -13,6 +13,24 @@
         "CAD",
         "demo-ca-normal",
         null
+      ],
+      "GB": [
+        4.99,
+        "GBP",
+        "demo-gb-normal",
+        "demo-gb-normal"
+      ],
+      "JP": [
+        800,
+        "JPY",
+        "demo-jp-normal",
+        null
+      ],
+      "KW": [
+        1.99,
+        "KWD",
+        "demo-kw-normal",
+        null
       ]
     },
     "points": {
@@ -35,6 +53,52 @@
           "demo-ca-normal",
           8.49
         ]
+      ],
+      "GBR": [
+        [
+          "demo-gb-low",
+          2.99
+        ],
+        [
+          "demo-gb-discount",
+          3.49
+        ],
+        [
+          "demo-gb-normal",
+          4.99
+        ]
+      ],
+      "JPN": [
+        [
+          "demo-jp-low",
+          500
+        ],
+        [
+          "demo-jp-discount",
+          560
+        ],
+        [
+          "demo-jp-mid",
+          600
+        ],
+        [
+          "demo-jp-normal",
+          800
+        ]
+      ],
+      "KWT": [
+        [
+          "demo-kw-low",
+          0.99
+        ],
+        [
+          "demo-kw-discount",
+          1.39
+        ],
+        [
+          "demo-kw-normal",
+          1.99
+        ]
       ]
     },
     "schedule": [
@@ -44,6 +108,13 @@
         null,
         null,
         5.99
+      ],
+      [
+        "GBR",
+        "demo-gb-normal",
+        null,
+        null,
+        4.99
       ]
     ]
   },
@@ -58,6 +129,18 @@
       "CA": [
         8.49,
         "CAD",
+        null,
+        null
+      ],
+      "JP": [
+        800,
+        "JPY",
+        null,
+        null
+      ],
+      "KW": [
+        1.99,
+        "KWD",
         null,
         null
       ]

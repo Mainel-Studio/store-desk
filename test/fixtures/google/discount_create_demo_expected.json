@@ -23,6 +23,16 @@
               "regionCode": "CA",
               "availability": "AVAILABLE",
               "relativeDiscount": 0.3
+            },
+            {
+              "regionCode": "KW",
+              "availability": "AVAILABLE",
+              "relativeDiscount": 0.3
+            },
+            {
+              "regionCode": "JP",
+              "availability": "AVAILABLE",
+              "relativeDiscount": 0.3
             }
           ]
         },

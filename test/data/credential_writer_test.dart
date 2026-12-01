@@ -1,0 +1,70 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/core/keychain.dart';
+import 'package:store_desk/src/credential_writer.dart';
+import 'package:store_desk/src/l10n.dart';
+
+/// The account names the native side accepts, read from the Swift source.
+List<String> _swiftAccounts() {
+  final swift = File('macos/Runner/MainFlutterWindow.swift').readAsStringSync();
+  final list = RegExp(r'credentialAccounts\s*=\s*\[([^\]]*)\]', dotAll: true)
+      .firstMatch(swift)!
+      .group(1)!;
+  return RegExp(r'"([^"]+)"').allMatches(list).map((m) => m.group(1)!).toList();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final calls = <MethodCall>[];
+
+  tearDown(() {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, null);
+    calls.clear();
+  });
+
+  test('the Dart accounts are exactly the ones the native side accepts', () {
+    expect(CredentialWriter.accounts.toSet(), _swiftAccounts().toSet());
+    expect(CredentialWriter.accounts, [
+      'apple.issuer',
+      'apple.keyId',
+      'apple.p8',
+      'google.serviceAccount',
+    ]);
+  });
+
+  test('a credential is written through the native channel', () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
+      calls.add(call);
+      return null;
+    });
+    await CredentialWriter.write(CredentialWriter.applePem, 'PEM');
+    expect(calls, hasLength(1));
+    expect(calls.single.method, 'write');
+    expect(calls.single.arguments, {'account': 'apple.p8', 'value': 'PEM'});
+  });
+
+  test('a native failure becomes a translated keychain error', () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
+      throw PlatformException(
+          code: 'keychain_write_failed',
+          message: 'texto nativo',
+          details: -25293);
+    });
+    final error =
+        await CredentialWriter.write(CredentialWriter.appleIssuer, 'issuer')
+            .then<Object?>((_) => null, onError: (Object e) => e);
+    expect(error, isA<KeychainException>());
+    final en = lookupAppLocalizations(const Locale('en'));
+    final es = lookupAppLocalizations(const Locale('es'));
+    expect(errorText(en, error!),
+        'Could not save to the keychain: keychain_write_failed -25293');
+    expect(errorText(es, error),
+        'No se pudo guardar en el llavero: keychain_write_failed -25293');
+    expect(errorText(en, error), isNot(contains('texto nativo')));
+  });
+}

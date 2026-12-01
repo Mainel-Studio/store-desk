@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart'
     show PricingReader, QueryIssue;
 
 import 'core/keychain.dart';
+import 'credential_writer.dart';
 import 'data/apple/asc_client.dart';
 import 'data/google/play_client.dart';
 import 'data/local/local_store.dart';
@@ -85,16 +85,12 @@ class Credentials {
 }
 
 class CredentialsNotifier extends AsyncNotifier<Credentials> {
-  static const _keychain = MethodChannel('store_desk/keychain');
+  static const _writeCredential = CredentialWriter.write;
 
-  static Future<void> _writeCredential(String account, String value) =>
-      _keychain
-          .invokeMethod<void>('write', {'account': account, 'value': value});
-
-  static const _aIssuer = 'apple.issuer';
-  static const _aKeyId = 'apple.keyId';
-  static const _aPem = 'apple.p8';
-  static const _gJson = 'google.serviceAccount';
+  static const _aIssuer = CredentialWriter.appleIssuer;
+  static const _aKeyId = CredentialWriter.appleKeyId;
+  static const _aPem = CredentialWriter.applePem;
+  static const _gJson = CredentialWriter.googleServiceAccount;
 
   @override
   Future<Credentials> build() async {

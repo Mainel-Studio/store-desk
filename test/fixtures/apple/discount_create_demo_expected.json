@@ -34,6 +34,26 @@
             {
               "type": "inAppPurchasePrices",
               "id": "${price3}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price4}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price5}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price6}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price7}"
+            },
+            {
+              "type": "inAppPurchasePrices",
+              "id": "${price8}"
             }
           ]
         }
@@ -124,6 +144,116 @@
             "data": {
               "type": "inAppPurchasePricePoints",
               "id": "demo-ca-discount"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price4}",
+        "attributes": {
+          "startDate": null,
+          "endDate": "2026-12-02"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-gb-normal"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price5}",
+        "attributes": {
+          "startDate": "2026-12-02",
+          "endDate": "2026-12-09"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-gb-discount"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price6}",
+        "attributes": {
+          "startDate": "2026-12-09",
+          "endDate": null
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-gb-normal"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price7}",
+        "attributes": {
+          "startDate": "2026-12-02",
+          "endDate": "2026-12-09"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-kw-discount"
+            }
+          }
+        }
+      },
+      {
+        "type": "inAppPurchasePrices",
+        "id": "${price8}",
+        "attributes": {
+          "startDate": "2026-12-02",
+          "endDate": "2026-12-09"
+        },
+        "relationships": {
+          "inAppPurchaseV2": {
+            "data": {
+              "type": "inAppPurchases",
+              "id": "9000012345"
+            }
+          },
+          "inAppPurchasePricePoint": {
+            "data": {
+              "type": "inAppPurchasePricePoints",
+              "id": "demo-jp-discount"
             }
           }
         }
