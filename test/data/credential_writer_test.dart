@@ -67,4 +67,25 @@ void main() {
         'No se pudo guardar en el llavero: keychain_write_failed -25293');
     expect(errorText(en, error), isNot(contains('texto nativo')));
   });
+
+  test('a failure without details shows only its code', () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
+      throw PlatformException(code: 'invalid_credential');
+    });
+    final error = await CredentialWriter.write(CredentialWriter.appleKeyId, 'k')
+        .then<Object?>((_) => null, onError: (Object e) => e);
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(errorText(en, error!),
+        'Could not save to the keychain: invalid_credential');
+  });
+
+  test('a missing native handler is a translated error too', () async {
+    // No mock handler: the channel has no implementation.
+    final error = await CredentialWriter.write(CredentialWriter.appleKeyId, 'k')
+        .then<Object?>((_) => null, onError: (Object e) => e);
+    expect(error, isA<KeychainException>());
+    final es = lookupAppLocalizations(const Locale('es'));
+    expect(errorText(es, error!),
+        'No se pudo guardar en el llavero: missing_plugin');
+  });
 }

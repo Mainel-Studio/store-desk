@@ -32,6 +32,10 @@ class CredentialWriter {
       final detail = e.details == null ? e.code : '${e.code} ${e.details}';
       throw KeychainException.coded(
           CoreText(CoreCode.keychainSaveFailed, [detail]));
+    } on MissingPluginException {
+      // No native handler (tests, or a build without the macOS runner).
+      throw KeychainException.coded(
+          const CoreText(CoreCode.keychainSaveFailed, ['missing_plugin']));
     }
   }
 }
