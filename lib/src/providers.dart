@@ -58,8 +58,7 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
         return d.copyWith(apps: list);
       });
 
-  Future<void> deleteApp(String id) =>
-      mutate((d) => d.copyWith(apps: d.apps.where((a) => a.id != id).toList()));
+  Future<void> deleteApp(String id) => mutate((d) => d.deleteApp(id));
 
   /// Guarda la app y el producto elegidos para restaurarlos al abrir.
   Future<void> rememberSelection(String? appId, String? productKey) =>

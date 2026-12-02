@@ -46,3 +46,13 @@ slug: textos-de-ficha
 - risk: tier 1 — 1 revisor (Opus)
 - review: 5 reportados → 5 únicos → 1 a verificador (reproducido en rojo) → 2 arreglados (F1 should-fix, F2 question), 3 nits cerrados (L6 irrelevant, L7 intentional, L8 irrelevant). Ronda 1 de 3.
 - controls: tests ✅ build/analyze ✅ format ✅ security n/a (sin E/S ni secretos) · traceability ✅ (CA-3, CA-4, CA-6, CA-8, CA-18)
+
+## T003 — 2026-12-02
+- status: complete
+- red: `flutter test test/core/local_data_listing_test.dart` → `+3 -4` (ida y vuelta, quitar, splitListingDraft, separar), contra stubs que compilan. Arreglo de la revisión: `unir dos apps…` en rojo (`['a1','g1']` en vez de `['a1']`) antes de implementar.
+- green: `flutter test` → `+601` (más el test de precedencia al unir); `flutter analyze` sin avisos; formato limpio.
+- triangulation: el test «la app que queda gana» mata el mutante que invierte la precedencia (comprobado).
+- files: packages/store_desk_core/lib/src/core/{listing_text,local_data,models}.dart, lib/src/providers.dart, lib/src/features/apps/app_detail.dart, test/core/local_data_listing_test.dart
+- risk: tier 1 — 1 revisor (Opus), 2 rondas
+- review: r1 2 reportados → L9 should-fix (unir apps dejaba borrador y caché huérfanos) arreglado; L10 nit (un JSON corrupto vacía los datos al guardar) fuera de alcance, ya existía antes → tarea aparte. r2: pass, 1 hueco de test (L11) arreglado.
+- controls: tests ✅ build/analyze ✅ format ✅ security n/a (sin red ni secretos) · traceability ✅ (CA-2, CA-13, CA-19, suposición «los borradores son de la app»)

@@ -49,8 +49,10 @@ class _AppDetailState extends ConsumerState<AppDetail> {
     await ref.read(localDataProvider.notifier).mutate((d) {
       final current = d.apps.where((a) => a.id == app.id).firstOrNull;
       if (current == null) return d;
-      return d.copyWith(
-          apps: replaceAfterSplit(d.apps, splitApp(current, newId)));
+      return d
+          .copyWith(apps: replaceAfterSplit(d.apps, splitApp(current, newId)))
+          // Borrador y caché de Google viajan con su tienda.
+          .splitListingData(current.id, newId);
     });
     ref.invalidate(productsProvider);
   }
@@ -248,9 +250,11 @@ class _MergeDialog extends ConsumerWidget {
         if (origin == null || second == null || !canMerge(origin, second)) {
           return d;
         }
-        return d.copyWith(
-            apps: replaceAfterMerge(
-                d.apps, mergeApps(origin, second), second.id));
+        return d
+            .copyWith(
+                apps: replaceAfterMerge(
+                    d.apps, mergeApps(origin, second), second.id))
+            .mergeListingData(origin.id, second.id);
       });
       ref.invalidate(productsProvider);
       if (context.mounted) Navigator.pop(context);

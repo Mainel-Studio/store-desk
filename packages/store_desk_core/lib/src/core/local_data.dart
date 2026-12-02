@@ -1,3 +1,4 @@
+import 'listing_text.dart';
 import 'models.dart';
 import 'rate_tables.dart';
 
@@ -51,6 +52,13 @@ class LocalData {
   final String? lastAppId;
   final String? lastProductKey;
 
+  /// Borradores de textos de ficha por id de app. Son de la app, no de la
+  /// tienda: sobreviven a cerrarla (CA-2).
+  final Map<String, ListingDraft> listingDrafts;
+
+  /// Última lectura de Google Play por id de app (CA-19).
+  final Map<String, CachedGoogleListing> googleListingCache;
+
   const LocalData({
     this.apps = const [],
     this.rateTables = const [],
@@ -64,6 +72,8 @@ class LocalData {
     this.appleDiscounts = const [],
     this.lastAppId,
     this.lastProductKey,
+    this.listingDrafts = const {},
+    this.googleListingCache = const {},
   });
 
   LocalData copyWith({
@@ -77,6 +87,8 @@ class LocalData {
     AppLanguage? language,
     List<HistoryEntry>? history,
     List<AppleDiscountRecord>? appleDiscounts,
+    Map<String, ListingDraft>? listingDrafts,
+    Map<String, CachedGoogleListing>? googleListingCache,
   }) =>
       LocalData(
         apps: apps ?? this.apps,
@@ -92,6 +104,8 @@ class LocalData {
         appleDiscounts: appleDiscounts ?? this.appleDiscounts,
         lastAppId: lastAppId,
         lastProductKey: lastProductKey,
+        listingDrafts: listingDrafts ?? this.listingDrafts,
+        googleListingCache: googleListingCache ?? this.googleListingCache,
       );
 
   /// Cambia la selección recordada; admite null para olvidarla.
@@ -108,7 +122,65 @@ class LocalData {
         appleDiscounts: appleDiscounts,
         lastAppId: appId,
         lastProductKey: productKey,
+        listingDrafts: listingDrafts,
+        googleListingCache: googleListingCache,
       );
+
+  /// Quita una app y todo lo suyo de textos: borrador y caché de Google.
+  LocalData deleteApp(String id) => copyWith(
+        apps: apps.where((a) => a.id != id).toList(),
+        listingDrafts: Map.of(listingDrafts)..remove(id),
+        googleListingCache: Map.of(googleListingCache)..remove(id),
+      );
+
+  /// Junta borrador y caché al unir [removedId] en [keepId].
+  /// Lo de [keepId] gana si los dos tienen el mismo campo o la caché.
+  LocalData mergeListingData(String keepId, String removedId) {
+    final gone = listingDrafts[removedId];
+    final goneCache = googleListingCache[removedId];
+    if (gone == null && goneCache == null) return this;
+    final drafts = Map.of(listingDrafts)..remove(removedId);
+    if (gone != null) {
+      final kept = listingDrafts[keepId];
+      drafts[keepId] = kept == null
+          ? gone
+          : ListingDraft(
+              edits: {...gone.edits, ...kept.edits},
+              newLocales: {...gone.newLocales, ...kept.newLocales},
+              pendingVersion: kept.pendingVersion ?? gone.pendingVersion,
+            );
+    }
+    final cache = Map.of(googleListingCache)..remove(removedId);
+    if (goneCache != null) {
+      cache[keepId] = googleListingCache[keepId] ?? goneCache;
+    }
+    return copyWith(listingDrafts: drafts, googleListingCache: cache);
+  }
+
+  /// Reparte borrador y caché al separar una app: el borrador de Apple y las
+  /// ediciones se quedan en [originalId]; lo de Google pasa a [newId].
+  LocalData splitListingData(String originalId, String newId) {
+    final draft = listingDrafts[originalId];
+    final cached = googleListingCache[originalId];
+    if (draft == null && cached == null) return this;
+    final drafts = Map.of(listingDrafts);
+    if (draft != null) {
+      final (apple, google) = splitListingDraft(draft);
+      // Un borrador vacío no se guarda.
+      if (apple.isEmpty) {
+        drafts.remove(originalId);
+      } else {
+        drafts[originalId] = apple;
+      }
+      if (!google.isEmpty) drafts[newId] = google;
+    }
+    final cache = Map.of(googleListingCache);
+    if (cached != null) {
+      cache.remove(originalId);
+      cache[newId] = cached;
+    }
+    return copyWith(listingDrafts: drafts, googleListingCache: cache);
+  }
 
   // ------------------------------------------------------ Tablas de valores
 
@@ -248,6 +320,14 @@ class LocalData {
       'appleDiscounts': appleDiscounts.map((d) => d.toJson()).toList(),
       if (lastAppId != null) 'lastAppId': lastAppId,
       if (lastProductKey != null) 'lastProductKey': lastProductKey,
+      if (listingDrafts.isNotEmpty)
+        'listingDrafts': {
+          for (final e in listingDrafts.entries) e.key: e.value.toJson(),
+        },
+      if (googleListingCache.isNotEmpty)
+        'googleListingCache': {
+          for (final e in googleListingCache.entries) e.key: e.value.toJson(),
+        },
     };
   }
 
@@ -313,6 +393,16 @@ class LocalData {
           .toList(),
       lastAppId: j['lastAppId'] as String?,
       lastProductKey: j['lastProductKey'] as String?,
+      listingDrafts: {
+        for (final e in ((j['listingDrafts'] as Map?) ?? const {}).entries)
+          e.key as String:
+              ListingDraft.fromJson((e.value as Map).cast<String, Object?>()),
+      },
+      googleListingCache: {
+        for (final e in ((j['googleListingCache'] as Map?) ?? const {}).entries)
+          e.key as String: CachedGoogleListing.fromJson(
+              (e.value as Map).cast<String, Object?>()),
+      },
     );
   }
 }

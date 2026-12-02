@@ -550,3 +550,48 @@ Map<DraftKey, List<ListingIssue>> validateListing({
   }
   return out;
 }
+
+/// Reparte un borrador al separar una app: Apple (ediciones, idiomas nuevos
+/// y versión pendiente) se queda con la original; Google, con la nueva.
+(ListingDraft apple, ListingDraft google) splitListingDraft(ListingDraft d) => (
+      ListingDraft(
+        edits: {
+          for (final e in d.edits.entries)
+            if (e.key.store == Store.apple) e.key: e.value,
+        },
+        newLocales: {
+          for (final e in d.newLocales.entries)
+            if (e.key.$1 == Store.apple) e.key: e.value,
+        },
+        pendingVersion: d.pendingVersion,
+      ),
+      ListingDraft(
+        edits: {
+          for (final e in d.edits.entries)
+            if (e.key.store == Store.google) e.key: e.value,
+        },
+        newLocales: {
+          for (final e in d.newLocales.entries)
+            if (e.key.$1 == Store.google) e.key: e.value,
+        },
+      ),
+    );
+
+/// Última lectura de Google Play que hizo la app, con su fecha.
+class CachedGoogleListing {
+  CachedGoogleListing({required this.snapshot, required this.readAt});
+  final GoogleListingSnapshot snapshot;
+  final DateTime readAt;
+
+  Map<String, Object?> toJson() => {
+        'snapshot': snapshot.toJson(),
+        'readAt': readAt.toUtc().toIso8601String(),
+      };
+
+  factory CachedGoogleListing.fromJson(Map<String, Object?> j) =>
+      CachedGoogleListing(
+        snapshot: GoogleListingSnapshot.fromJson(
+            (j['snapshot'] as Map).cast<String, Object?>()),
+        readAt: DateTime.parse(j['readAt'] as String).toUtc(),
+      );
+}

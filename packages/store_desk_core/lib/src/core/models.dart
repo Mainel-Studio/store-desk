@@ -348,6 +348,10 @@ class HistoryEntry {
   final String? rateTableName;
   final int? rateTableVersion;
 
+  /// Tipo de entrada: `'texts'` para cambios de textos de ficha; null es el
+  /// comportamiento de siempre (precios y descuentos).
+  final String? kind;
+
   const HistoryEntry({
     required this.date,
     required this.appId,
@@ -359,6 +363,7 @@ class HistoryEntry {
     required this.details,
     this.rateTableName,
     this.rateTableVersion,
+    this.kind,
   });
 
   Map<String, dynamic> toJson() => {
@@ -372,6 +377,7 @@ class HistoryEntry {
         'details': details,
         if (rateTableName != null) 'rateTableName': rateTableName,
         if (rateTableVersion != null) 'rateTableVersion': rateTableVersion,
+        if (kind != null) 'kind': kind,
       };
 
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
@@ -387,6 +393,7 @@ class HistoryEntry {
             .toList(),
         rateTableName: j['rateTableName'] as String?,
         rateTableVersion: (j['rateTableVersion'] as num?)?.toInt(),
+        kind: j['kind'] as String?,
       );
 }
 
