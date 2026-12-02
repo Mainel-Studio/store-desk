@@ -40,6 +40,10 @@ Round 2 evidence (source_state ui-apple-content, dirty, 2026-12-02):
 - Goldens: settings-light and pricing-confirmation regenerated and reviewed by eye. Goldens draw dialog shadows as a solid grey ring; the running app draws them soft.
 - General settings now scroll in a `SingleChildScrollView` (not lazy), so every row is built.
 
+Pre-commit gate (source_state 4b2d94e + working tree, dirty, 2026-12-02): `.claude/skills/flutter/scripts/verify.sh` → PASS (dart format 0 changed, `dart analyze --fatal-infos` no issues, `flutter test --coverage` 516 passed). The first run failed only because `packages/store_desk_tools` had no `pub get` in this worktree; after `dart pub get` it passed.
+- SUSTITUIDA — coverage: `flutter test --coverage` runs with no threshold (a report, not a gate); it cannot detect coverage falling.
+- Note — analysis of `packages/store_desk_core` warns that `package:flutter_lints/flutter.yaml` does not resolve there, so the lint set may not apply to that package. Not touched by this change.
+
 Approval: Manel tried both rounds in the running app and accepted the restyle on 2026-12-02.
 
 Rollback: `git revert` of the commit; no data format changed.
