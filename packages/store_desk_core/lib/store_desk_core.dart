@@ -1,3 +1,4 @@
+export 'src/core/listing_text.dart';
 export 'src/core/local_data.dart';
 export 'src/core/rate_tables.dart';
 export 'src/core/models.dart';

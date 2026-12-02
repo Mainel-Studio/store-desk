@@ -1,0 +1,552 @@
+import 'models.dart';
+
+/// Dónde vive un campo de la ficha en la tienda (decide cuándo es editable).
+enum ListingScope { appInfo, version, always, google }
+
+/// Campos de texto de la ficha, por tienda, con su límite y su clave de API.
+enum ListingField {
+  appleName(Store.apple, 30, ListingScope.appInfo, 'name'),
+  appleSubtitle(Store.apple, 30, ListingScope.appInfo, 'subtitle'),
+  appleDescription(Store.apple, 4000, ListingScope.version, 'description'),
+  appleKeywords(Store.apple, 100, ListingScope.version, 'keywords'),
+  applePromotionalText(
+      Store.apple, 170, ListingScope.always, 'promotionalText'),
+  appleWhatsNew(Store.apple, 4000, ListingScope.version, 'whatsNew'),
+  googleTitle(Store.google, 30, ListingScope.google, 'title'),
+  googleShortDescription(
+      Store.google, 80, ListingScope.google, 'shortDescription'),
+  googleFullDescription(
+      Store.google, 4000, ListingScope.google, 'fullDescription');
+
+  const ListingField(this.store, this.limit, this.scope, this.apiKey);
+
+  final Store store;
+
+  /// Máximo de caracteres Unicode (runas) que admite la tienda.
+  final int limit;
+  final ListingScope scope;
+
+  /// Nombre del atributo en la API de la tienda.
+  final String apiKey;
+
+  static List<ListingField> forStore(Store s) =>
+      values.where((f) => f.store == s).toList(growable: false);
+}
+
+/// Longitud como la cuenta la tienda: runas Unicode, no bytes ni unidades UTF-16.
+int listingLength(String s) => s.runes.length;
+
+/// Estados de App Store en los que se pueden editar los textos.
+const kAppleEditableStates = {
+  'PREPARE_FOR_SUBMISSION',
+  'DEVELOPER_REJECTED',
+  'REJECTED',
+  'METADATA_REJECTED',
+  'INVALID_BINARY',
+};
+
+bool isEditableState(String? state) =>
+    state != null && kAppleEditableStates.contains(state);
+
+Map<K, V> _frozen<K, V>(Map<K, V> m) => Map.unmodifiable(Map<K, V>.of(m));
+
+Map<ListingField, String> _valuesFromJson(Object? json) {
+  final out = <ListingField, String>{};
+  for (final e in ((json as Map?) ?? const {}).entries) {
+    final f = ListingField.values.byName(e.key as String);
+    out[f] = e.value as String;
+  }
+  return out;
+}
+
+Map<String, String> _valuesToJson(Map<ListingField, String> v) =>
+    {for (final e in v.entries) e.key.name: e.value};
+
+class AppleInfoRef {
+  const AppleInfoRef({required this.id, this.state});
+  final String id;
+  final String? state;
+
+  Map<String, Object?> toJson() => {'id': id, 'state': state};
+  factory AppleInfoRef.fromJson(Map<String, Object?> j) =>
+      AppleInfoRef(id: j['id'] as String, state: j['state'] as String?);
+}
+
+class AppleVersionRef {
+  const AppleVersionRef({
+    required this.id,
+    required this.platform,
+    required this.versionString,
+    this.state,
+  });
+  final String id;
+  final String platform;
+  final String versionString;
+  final String? state;
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'platform': platform,
+        'versionString': versionString,
+        'state': state,
+      };
+  factory AppleVersionRef.fromJson(Map<String, Object?> j) => AppleVersionRef(
+        id: j['id'] as String,
+        platform: j['platform'] as String,
+        versionString: j['versionString'] as String,
+        state: j['state'] as String?,
+      );
+}
+
+/// Textos de un idioma de App Store y los ids de sus localizaciones.
+class AppleLocaleTexts {
+  AppleLocaleTexts({
+    required Map<ListingField, String> values,
+    this.infoLocId,
+    this.versionLocId,
+  }) : values = _frozen(values);
+  final Map<ListingField, String> values;
+  final String? infoLocId;
+  final String? versionLocId;
+
+  Map<String, Object?> toJson() => {
+        'values': _valuesToJson(values),
+        'infoLocId': infoLocId,
+        'versionLocId': versionLocId,
+      };
+  factory AppleLocaleTexts.fromJson(Map<String, Object?> j) => AppleLocaleTexts(
+        values: _valuesFromJson(j['values']),
+        infoLocId: j['infoLocId'] as String?,
+        versionLocId: j['versionLocId'] as String?,
+      );
+}
+
+/// Lectura de la ficha de App Store (inmutable).
+class AppleListingSnapshot {
+  AppleListingSnapshot({
+    this.editableInfo,
+    this.liveInfo,
+    this.editableVersion,
+    this.liveVersion,
+    List<String> platforms = const [],
+    this.platform,
+    Map<String, AppleLocaleTexts> locales = const {},
+  })  : platforms = List.unmodifiable(platforms),
+        locales = _frozen(locales);
+
+  final AppleInfoRef? editableInfo;
+  final AppleInfoRef? liveInfo;
+  final AppleVersionRef? editableVersion;
+  final AppleVersionRef? liveVersion;
+  final List<String> platforms;
+  final String? platform;
+  final Map<String, AppleLocaleTexts> locales;
+
+  /// Nombre y subtítulo se pueden editar.
+  bool get infoEditable =>
+      editableInfo != null && isEditableState(editableInfo!.state);
+
+  /// Descripción, keywords y novedades se pueden editar.
+  bool get versionEditable =>
+      editableVersion != null && isEditableState(editableVersion!.state);
+
+  Map<String, Object?> toJson() => {
+        'editableInfo': editableInfo?.toJson(),
+        'liveInfo': liveInfo?.toJson(),
+        'editableVersion': editableVersion?.toJson(),
+        'liveVersion': liveVersion?.toJson(),
+        'platforms': platforms,
+        'platform': platform,
+        'locales': {for (final e in locales.entries) e.key: e.value.toJson()},
+      };
+
+  factory AppleListingSnapshot.fromJson(Map<String, Object?> j) {
+    AppleInfoRef? info(String k) => j[k] == null
+        ? null
+        : AppleInfoRef.fromJson((j[k] as Map).cast<String, Object?>());
+    AppleVersionRef? ver(String k) => j[k] == null
+        ? null
+        : AppleVersionRef.fromJson((j[k] as Map).cast<String, Object?>());
+    return AppleListingSnapshot(
+      editableInfo: info('editableInfo'),
+      liveInfo: info('liveInfo'),
+      editableVersion: ver('editableVersion'),
+      liveVersion: ver('liveVersion'),
+      platforms: ((j['platforms'] as List?) ?? const []).cast<String>(),
+      platform: j['platform'] as String?,
+      locales: {
+        for (final e in ((j['locales'] as Map?) ?? const {}).entries)
+          e.key as String: AppleLocaleTexts.fromJson(
+              (e.value as Map).cast<String, Object?>()),
+      },
+    );
+  }
+}
+
+/// Lectura de la ficha de Google Play (inmutable).
+class GoogleListingSnapshot {
+  GoogleListingSnapshot({
+    this.defaultLanguage,
+    Map<String, Map<ListingField, String>> locales = const {},
+  }) : locales = Map.unmodifiable({
+          for (final e in locales.entries) e.key: _frozen(e.value),
+        });
+
+  final String? defaultLanguage;
+  final Map<String, Map<ListingField, String>> locales;
+
+  Map<String, Object?> toJson() => {
+        'defaultLanguage': defaultLanguage,
+        'locales': {
+          for (final e in locales.entries) e.key: _valuesToJson(e.value),
+        },
+      };
+
+  factory GoogleListingSnapshot.fromJson(Map<String, Object?> j) =>
+      GoogleListingSnapshot(
+        defaultLanguage: j['defaultLanguage'] as String?,
+        locales: {
+          for (final e in ((j['locales'] as Map?) ?? const {}).entries)
+            e.key as String: _valuesFromJson(e.value),
+        },
+      );
+}
+
+/// Celda del borrador: tienda, plataforma (solo App Store), idioma y campo.
+class DraftKey {
+  const DraftKey({
+    required this.store,
+    this.platform,
+    required this.locale,
+    required this.field,
+  });
+  final Store store;
+  final String? platform;
+  final String locale;
+  final ListingField field;
+
+  /// Forma estable en texto, apta como clave de un mapa JSON.
+  String toKeyString() =>
+      '${store.name}|${platform ?? ''}|$locale|${field.name}';
+
+  factory DraftKey.parse(String s) {
+    final p = s.split('|');
+    if (p.length != 4) throw FormatException('DraftKey inválida: $s');
+    return DraftKey(
+      store: Store.values.byName(p[0]),
+      platform: p[1].isEmpty ? null : p[1],
+      locale: p[2],
+      field: ListingField.values.byName(p[3]),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is DraftKey &&
+      other.store == store &&
+      other.platform == platform &&
+      other.locale == locale &&
+      other.field == field;
+
+  @override
+  int get hashCode => Object.hash(store, platform, locale, field);
+
+  @override
+  String toString() => 'DraftKey(${toKeyString()})';
+}
+
+/// Valor editado; `base` es el valor de la tienda al empezar a editar.
+class DraftValue {
+  const DraftValue({required this.base, required this.value});
+  final String base;
+  final String value;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DraftValue && other.base == base && other.value == value;
+
+  @override
+  int get hashCode => Object.hash(base, value);
+}
+
+/// Versión de App Store que se creará al aplicar («Preparar versión»).
+class PendingVersion {
+  const PendingVersion({required this.platform, required this.versionString});
+  final String platform;
+  final String versionString;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PendingVersion &&
+      other.platform == platform &&
+      other.versionString == versionString;
+
+  @override
+  int get hashCode => Object.hash(platform, versionString);
+}
+
+/// Borrador de textos de una app (inmutable).
+class ListingDraft {
+  ListingDraft({
+    Map<DraftKey, DraftValue> edits = const {},
+    Map<(Store, String), String?> newLocales = const {},
+    this.pendingVersion,
+  })  : edits = _frozen(edits),
+        newLocales = _frozen(newLocales);
+
+  final Map<DraftKey, DraftValue> edits;
+
+  /// (tienda, idioma) -> idioma del que se copió (si se copió).
+  final Map<(Store, String), String?> newLocales;
+  final PendingVersion? pendingVersion;
+
+  bool get isEmpty =>
+      edits.isEmpty && newLocales.isEmpty && pendingVersion == null;
+
+  ListingDraft copyWith({
+    Map<DraftKey, DraftValue>? edits,
+    Map<(Store, String), String?>? newLocales,
+    PendingVersion? pendingVersion,
+    bool clearPendingVersion = false,
+  }) =>
+      ListingDraft(
+        edits: edits ?? this.edits,
+        newLocales: newLocales ?? this.newLocales,
+        pendingVersion: clearPendingVersion
+            ? null
+            : (pendingVersion ?? this.pendingVersion),
+      );
+
+  /// Guarda la edición; si vuelve al valor de la tienda, quita la entrada.
+  ListingDraft withEdit(DraftKey key, String base, String value) {
+    final next = Map<DraftKey, DraftValue>.of(edits);
+    if (value == base) {
+      next.remove(key);
+    } else {
+      next[key] = DraftValue(base: base, value: value);
+    }
+    return copyWith(edits: next);
+  }
+
+  ListingDraft discardField(DraftKey key) =>
+      copyWith(edits: Map.of(edits)..remove(key));
+
+  ListingDraft discardLocale(Store store, String locale) => copyWith(
+        edits: Map.of(edits)
+          ..removeWhere((k, _) => k.store == store && k.locale == locale),
+        newLocales: Map.of(newLocales)..remove((store, locale)),
+      );
+
+  /// Descarta todo lo de una tienda; la versión pendiente es de App Store.
+  ListingDraft discardStore(Store store) => copyWith(
+        edits: Map.of(edits)..removeWhere((k, _) => k.store == store),
+        newLocales: Map.of(newLocales)..removeWhere((k, _) => k.$1 == store),
+        clearPendingVersion: store == Store.apple,
+      );
+
+  ListingDraft withNewLocale(Store store, String locale, String? copiedFrom) =>
+      copyWith(newLocales: Map.of(newLocales)..[(store, locale)] = copiedFrom);
+
+  ListingDraft withPendingVersion(PendingVersion? v) =>
+      copyWith(pendingVersion: v, clearPendingVersion: v == null);
+
+  Map<String, Object?> toJson() => {
+        'edits': {
+          for (final e in edits.entries)
+            e.key.toKeyString(): {'base': e.value.base, 'value': e.value.value},
+        },
+        'newLocales': [
+          for (final e in newLocales.entries)
+            {
+              'store': e.key.$1.name,
+              'locale': e.key.$2,
+              'copiedFrom': e.value,
+            },
+        ],
+        'pendingVersion': pendingVersion == null
+            ? null
+            : {
+                'platform': pendingVersion!.platform,
+                'versionString': pendingVersion!.versionString,
+              },
+      };
+
+  factory ListingDraft.fromJson(Map<String, Object?> j) {
+    final pv = j['pendingVersion'] as Map?;
+    return ListingDraft(
+      edits: {
+        for (final e in ((j['edits'] as Map?) ?? const {}).entries)
+          DraftKey.parse(e.key as String): DraftValue(
+            base: (e.value as Map)['base'] as String,
+            value: (e.value as Map)['value'] as String,
+          ),
+      },
+      newLocales: {
+        for (final n in ((j['newLocales'] as List?) ?? const []))
+          (
+            Store.values.byName((n as Map)['store'] as String),
+            n['locale'] as String,
+          ): n['copiedFrom'] as String?,
+      },
+      pendingVersion: pv == null
+          ? null
+          : PendingVersion(
+              platform: pv['platform'] as String,
+              versionString: pv['versionString'] as String,
+            ),
+    );
+  }
+}
+
+/// Si el campo se puede editar ahora (o tras preparar la versión pendiente).
+bool fieldEditable(
+  ListingField f,
+  AppleListingSnapshot? apple,
+  ListingDraft draft,
+) {
+  final pending = draft.pendingVersion != null;
+  return switch (f.scope) {
+    ListingScope.google => true,
+    ListingScope.appInfo => (apple?.infoEditable ?? false) || pending,
+    ListingScope.version => (apple?.versionEditable ?? false) || pending,
+    ListingScope.always =>
+      apple?.editableVersion != null || apple?.liveVersion != null || pending,
+  };
+}
+
+enum ListingIssueKind {
+  overLimit(true),
+  missingRequired(true),
+  duplicateKeyword(false),
+  keywordInNameOrSubtitle(false),
+  spaceAfterComma(false);
+
+  const ListingIssueKind(this.blocking);
+
+  /// Un problema bloqueante saca el cambio de la simulación; un aviso no.
+  final bool blocking;
+}
+
+class ListingIssue {
+  const ListingIssue(this.kind, [this.detail]);
+  final ListingIssueKind kind;
+  final String? detail;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListingIssue && other.kind == kind && other.detail == detail;
+
+  @override
+  int get hashCode => Object.hash(kind, detail);
+
+  @override
+  String toString() => 'ListingIssue($kind, $detail)';
+}
+
+const _appleRequired = [
+  ListingField.appleName,
+  ListingField.appleDescription,
+];
+const _googleRequired = [
+  ListingField.googleTitle,
+  ListingField.googleShortDescription,
+  ListingField.googleFullDescription,
+];
+
+final _wordSplit = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+
+Set<String> _words(String s) =>
+    s.toLowerCase().split(_wordSplit).where((w) => w.isNotEmpty).toSet();
+
+/// Valida el borrador: errores (bloquean) y avisos (no bloquean) por celda.
+Map<DraftKey, List<ListingIssue>> validateListing({
+  AppleListingSnapshot? apple,
+  GoogleListingSnapshot? google,
+  required ListingDraft draft,
+}) {
+  final out = <DraftKey, List<ListingIssue>>{};
+  void add(DraftKey k, ListingIssue i) => (out[k] ??= []).add(i);
+
+  String? effective(DraftKey k) {
+    final d = draft.edits[k];
+    if (d != null) return d.value;
+    return switch (k.store) {
+      Store.apple => apple?.locales[k.locale]?.values[k.field],
+      Store.google => google?.locales[k.locale]?[k.field],
+    };
+  }
+
+  for (final e in draft.edits.entries) {
+    final k = e.key;
+    if (listingLength(e.value.value) > k.field.limit) {
+      add(
+        k,
+        ListingIssue(
+          ListingIssueKind.overLimit,
+          '${listingLength(e.value.value)}/${k.field.limit}',
+        ),
+      );
+    }
+    if (k.field != ListingField.appleKeywords) continue;
+
+    final value = e.value.value;
+    if (RegExp(r'\s,|,\s').hasMatch(value)) {
+      add(k, const ListingIssue(ListingIssueKind.spaceAfterComma));
+    }
+    final terms = value
+        .split(',')
+        .map((t) => t.trim().toLowerCase())
+        .where((t) => t.isNotEmpty)
+        .toList();
+    // Repetida = la misma palabra en dos sitios del campo, aunque esté en
+    // términos distintos («photo editor,photo filter» repite «photo»).
+    final seen = <String>{};
+    final reported = <String>{};
+    for (final t in terms) {
+      for (final w in t.split(_wordSplit).where((w) => w.isNotEmpty)) {
+        if (!seen.add(w) && reported.add(w)) {
+          add(k, ListingIssue(ListingIssueKind.duplicateKeyword, w));
+        }
+      }
+    }
+    DraftKey sibling(ListingField f) => DraftKey(
+          store: k.store,
+          platform: k.platform,
+          locale: k.locale,
+          field: f,
+        );
+    final titleWords = {
+      ..._words(effective(sibling(ListingField.appleName)) ?? ''),
+      ..._words(effective(sibling(ListingField.appleSubtitle)) ?? ''),
+    };
+    final hit = <String>{};
+    for (final t in terms) {
+      for (final w in _words(t)) {
+        if (titleWords.contains(w) && hit.add(w)) {
+          add(k, ListingIssue(ListingIssueKind.keywordInNameOrSubtitle, w));
+        }
+      }
+    }
+  }
+
+  for (final nl in draft.newLocales.keys) {
+    final (store, locale) = nl;
+    final required = store == Store.apple ? _appleRequired : _googleRequired;
+    for (final f in required) {
+      final key = DraftKey(
+        store: store,
+        // Con versión pendiente, sus textos van a la plataforma de esa versión.
+        platform: store == Store.apple
+            ? (draft.pendingVersion?.platform ?? apple?.platform)
+            : null,
+        locale: locale,
+        field: f,
+      );
+      final v = draft.edits[key]?.value ?? '';
+      if (v.trim().isEmpty) {
+        add(key, ListingIssue(ListingIssueKind.missingRequired, f.name));
+      }
+    }
+  }
+  return out;
+}

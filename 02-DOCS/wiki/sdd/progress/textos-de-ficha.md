@@ -37,3 +37,12 @@ slug: textos-de-ficha
 - files: REVIEW.md, .rsc/sello-config.json
 - risk: tier 0 (docs) — sin revisión
 - controls: tests no ejecutados (sin código) · build no ejecutado (sin código) · traceability ✅ (CA-5, CA-14)
+
+## T002 — 2026-12-02
+- status: complete
+- red: reconstruido por el implementador (escribió el código antes que el test y luego lo probó contra un stub sin lógica: `+15 -10` en aserciones). Las correcciones de la revisión sí fueron test-first: `palabra repetida entre términos distintos` y `App Store usa la plataforma de la versión pendiente` en rojo por aserción.
+- green: `flutter test test/core` → `+133: All tests passed!`
+- files: packages/store_desk_core/lib/src/core/listing_text.dart, packages/store_desk_core/lib/store_desk_core.dart, test/core/listing_text_test.dart
+- risk: tier 1 — 1 revisor (Opus)
+- review: 5 reportados → 5 únicos → 1 a verificador (reproducido en rojo) → 2 arreglados (F1 should-fix, F2 question), 3 nits cerrados (L6 irrelevant, L7 intentional, L8 irrelevant). Ronda 1 de 3.
+- controls: tests ✅ build/analyze ✅ format ✅ security n/a (sin E/S ni secretos) · traceability ✅ (CA-3, CA-4, CA-6, CA-8, CA-18)
