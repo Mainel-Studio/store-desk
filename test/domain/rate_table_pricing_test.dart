@@ -91,6 +91,26 @@ void main() {
         fxSourceFor('BR', _data, local, rateTableId: 'b'), FxSource.fallback);
   });
 
+  test('la fuente del tipo de cambio sigue la tabla de la app', () {
+    // La por defecto da MXN; la de la app, no.
+    final local = const LocalData()
+        .createRateTable(
+            id: 'con',
+            name: 'Con',
+            source: '',
+            plr: {},
+            fx: {'MXN': 20},
+            now: _day)
+        .createRateTable(
+            id: 'sin', name: 'Sin', source: '', plr: {}, fx: {}, now: _day)
+        .setDefaultRateTable('con')
+        .copyWith(useStoreFx: false);
+    expect(
+        fxSourceFor('MX', _data, local, rateTableId: 'sin'), FxSource.fallback);
+    expect(
+        fxSourceFor('MX', _data, local, rateTableId: null), FxSource.settings);
+  });
+
   test('CA-13: la vista previa de CLI y MCP usa la tabla de la app', () {
     final local = _twoTables();
     final app = local.apps.single.copyWith(

@@ -118,6 +118,8 @@ class LocalData {
   /// Valores con los que calcula una app: su tabla si existe, si no la de
   /// por defecto, si no la integrada. Siempre la última versión.
   RateSet ratesFor(String? appTableId) {
+    // La integrada es virtual: elegirla expresamente da los de fábrica.
+    if (appTableId == kBuiltInRateTableId) return RateSet.builtIn;
     final table = (appTableId == null ? null : rateTable(appTableId)) ??
         rateTable(defaultRateTableId);
     if (table == null || table.versions.isEmpty) return RateSet.builtIn;
@@ -252,8 +254,17 @@ class LocalData {
   factory LocalData.fromJson(Map<String, dynamic> j) {
     var tables = ((j['rateTables'] as List?) ?? const [])
         .map((e) => RateTable.fromJson((e as Map).cast<String, dynamic>()))
-        .where((t) => t.id.isNotEmpty && t.id != kBuiltInRateTableId)
+        .where((t) =>
+            t.id.isNotEmpty &&
+            t.id != kBuiltInRateTableId &&
+            t.versions.isNotEmpty)
         .toList();
+    // Un id repetido se queda con la primera tabla.
+    final seen = <String>{};
+    tables = [
+      for (final t in tables)
+        if (seen.add(t.id)) t
+    ];
     var defaultId = j['defaultRateTableId'] as String? ?? kBuiltInRateTableId;
     if (!j.containsKey('rateTables')) {
       // Datos de antes de las tablas: lo editado en Ajustes pasa a una tabla.

@@ -144,6 +144,42 @@ void main() {
         })));
   });
 
+  test('una app con tabla elegida también se simula desde CLI y MCP', () async {
+    final keys = await TestKeys.generate();
+    final google = FakeStore([
+      Route('POST', '/token', googleToken()),
+      Route('GET', '$_path/oneTimeProducts', '{"oneTimeProducts":[]}',
+          query: {'pageToken': 'p2'}),
+      Route('GET', '$_path/oneTimeProducts',
+          fixture('google/onetime_page1.json')),
+      Route('GET', '$_path/subscriptions', '{"subscriptions":[]}'),
+      Route('GET', '$_path/oneTimeProducts/coins_100',
+          fixture('google/onetime_raw.json')),
+      Route('POST', '$_path/pricing:convertRegionPrices',
+          '{"convertedRegionPrices":{"US":{"regionCode":"US","price":{"currencyCode":"USD","units":"100"}}},"regionVersion":{"version":"2025/03"}}'),
+    ]);
+    final local = LocalData(apps: [
+      _app.copyWith(settings: const PricingSettings().withRateTable('t')),
+    ]).createRateTable(
+        id: 't',
+        name: 'T',
+        source: '',
+        plr: const {},
+        fx: const {},
+        now: DateTime(2026, 12, 2));
+    final queries = DeskQueries(
+      () async => local,
+      (stores) async => PricingReader(
+        play: PlayClient(
+            GoogleCredentials('account@example.test', keys.rsaPem,
+                'https://oauth2.test/token'),
+            httpClient: google.client),
+      ),
+    );
+    final preview = await queries.preview(_preview);
+    expect(preview.status, 'ok', reason: jsonEncode(preview));
+  });
+
   test('Apple IAP no sustituye por USA un territorio base inaccesible',
       () async {
     final keys = await TestKeys.generate();

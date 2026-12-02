@@ -339,7 +339,8 @@ QueryResult _invalid(String message) =>
     QueryResult('error', issues: [QueryIssue('invalid_input', message)]);
 
 PricingSettings _settings(PricingSettings saved, Map<String, Object?>? input) {
-  final values = {...saved.toJson(), ...?input};
+  // La tabla no se cambia desde CLI o MCP: se valida el resto y se conserva.
+  final values = {...saved.toJson()..remove('rateTableId'), ...?input};
   final intensity = values['intensity'];
   final min = values['minFactor'];
   final max = values['maxFactor'];
@@ -359,7 +360,7 @@ PricingSettings _settings(PricingSettings saved, Map<String, Object?>? input) {
       extended is! bool) {
     throw const FormatException('La configuración de precios no es válida.');
   }
-  return PricingSettings.fromJson(values);
+  return PricingSettings.fromJson(values).withRateTable(saved.rateTableId);
 }
 
 Map<String, Object?> _productJson(StoreProduct product) => {

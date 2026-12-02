@@ -41,6 +41,47 @@ void main() {
       expect(rates.fxFor('MXN'), 19.5);
     });
 
+    test('CA-1: basta con haber editado solo índices o solo tipos de cambio',
+        () {
+      final onlyPlr = LocalData.fromJson({
+        'plrOverrides': {'MX': 0.45},
+        'fxOverrides': <String, Object>{},
+      });
+      expect(onlyPlr.ratesFor(null).plr, {'MX': 0.45});
+      final onlyFx = LocalData.fromJson({
+        'plrOverrides': <String, Object>{},
+        'fxOverrides': {'MXN': 19.5},
+      });
+      expect(onlyFx.ratesFor(null).fx, {'MXN': 19.5});
+    });
+
+    test('un JSON editado a mano no mete valores imposibles ni tablas vacías',
+        () {
+      final data = LocalData.fromJson({
+        'rateTables': [
+          {
+            'id': 'a',
+            'name': 'A',
+            'versions': [
+              {
+                'number': 1,
+                'date': '2026-12-01T00:00:00.000',
+                'plr': {'MX': -1, 'BR': 0.4, 'AR': 'x'},
+                'fx': {'MXN': 0},
+              }
+            ],
+          },
+          {'id': 'a', 'name': 'Repetida', 'versions': []},
+          {'id': 'vacia', 'name': 'Vacía', 'versions': []},
+        ],
+        'defaultRateTableId': 'vacia',
+      });
+      expect(data.rateTables.map((t) => t.name), ['A']);
+      expect(data.rateTable('a')!.latest.plr, {'BR': 0.4});
+      expect(data.rateTable('a')!.latest.fx, isEmpty);
+      expect(data.defaultRateTableId, kBuiltInRateTableId);
+    });
+
     test('CA-2: sin valores editados solo existe la integrada', () {
       final data = LocalData.fromJson({
         'plrOverrides': {'US': 1.0},
@@ -96,6 +137,27 @@ void main() {
       expect(data.ratesFor('wb').plrFor(_country('MX')), 0.6);
     });
 
+    test('CA-3: cambiar solo un tipo de cambio o añadir un código es cambio',
+        () {
+      final fxOnly = _withTable().saveRateVersion('wb',
+          plr: {'MX': 0.5}, fx: {'MXN': 19.0}, now: _day2);
+      expect(fxOnly.rateTable('wb')!.versions, hasLength(2));
+      final added = _withTable().saveRateVersion('wb',
+          plr: {'MX': 0.5, 'BR': 0.3}, fx: {'MXN': 18.0}, now: _day2);
+      expect(added.rateTable('wb')!.versions, hasLength(2));
+    });
+
+    test('restaurar: guardar la v1 otra vez crea la v3 igual que la v1', () {
+      var data = _withTable()
+          .saveRateVersion('wb', plr: {'MX': 0.6}, fx: {}, now: _day2);
+      final v1 = data.ratesOfVersion('wb', 1);
+      expect(v1.version, 1);
+      data = data.saveRateVersion('wb', plr: v1.plr, fx: v1.fx, now: _day2);
+      expect(data.ratesFor('wb').version, 3);
+      expect(data.ratesFor('wb').plr, {'MX': 0.5});
+      expect(data.ratesFor('wb').fx, {'MXN': 18.0});
+    });
+
     test('CA-4: guardar sin cambios no crea versión', () {
       final data = _withTable();
       final again = data.saveRateVersion('wb',
@@ -145,14 +207,20 @@ void main() {
 
     test('CA-7: borrar una tabla en uso devuelve sus apps a la por defecto',
         () {
-      final data = _withTable().copyWith(apps: [
+      final data = _withTable()
+          .createRateTable(
+              id: 'b', name: 'B', source: '', plr: {}, fx: {}, now: _day1)
+          .copyWith(apps: [
         const LinkedApp(id: 'x', name: 'X'),
         const LinkedApp(id: 'y', name: 'Y'),
+        const LinkedApp(id: 'z', name: 'Z'),
       ]);
       final using = data.copyWith(apps: [
-        data.apps.first
+        data.apps[0]
             .copyWith(settings: const PricingSettings().withRateTable('wb')),
-        data.apps.last,
+        data.apps[1],
+        data.apps[2]
+            .copyWith(settings: const PricingSettings().withRateTable('b')),
       ]);
       expect(using.appsUsingTable('wb').map((a) => a.name), ['X']);
       final after = using.deleteRateTable('wb');
@@ -160,6 +228,16 @@ void main() {
       expect(after.apps.first.settings.rateTableId, isNull);
       expect(after.ratesFor(after.apps.first.settings.rateTableId).tableId,
           kBuiltInRateTableId);
+      // Las que usaban otra tabla la conservan.
+      expect(after.apps.last.settings.rateTableId, 'b');
+    });
+
+    test('elegir la integrada da los de fábrica aunque la por defecto sea otra',
+        () {
+      final data = _withTable().setDefaultRateTable('wb');
+      final rates = data.ratesFor(kBuiltInRateTableId);
+      expect(rates.isBuiltIn, isTrue);
+      expect(rates.plrFor(_country('MX')), _country('MX').plr);
     });
 
     test('borrar la tabla por defecto no se permite', () {
@@ -177,6 +255,14 @@ void main() {
       expect(PricingSettings.fromJson(s.toJson()).rateTableId, 'wb');
       expect(s.withRateTable(null).rateTableId, isNull);
       expect(s.copyWith(intensity: 40).rateTableId, 'wb');
+      const custom = PricingSettings(
+          intensity: 30,
+          minFactor: 0.5,
+          maxFactor: 1.1,
+          ending: 'r',
+          googleExtendedLimit: true);
+      final picked = custom.withRateTable('wb').toJson()..remove('rateTableId');
+      expect(picked, custom.toJson());
     });
   });
 
@@ -218,6 +304,13 @@ void main() {
       );
       expect(r.values, {'MX': 0.5, 'CL': 0.52, 'US': 1.0});
       // zz (desconocido), BR (no numérico), AR (≤ 0), «# nota». Las vacías no cuentan.
+      expect(r.ignored, 4);
+    });
+
+    test('NaN e infinito no son valores válidos', () {
+      final r = parseRateLines('MX;NaN\nBR;Infinity\nAR;1e400\nCL;-0,5',
+          validCodes: kCountries.map((c) => c.iso2).toSet());
+      expect(r.values, isEmpty);
       expect(r.ignored, 4);
     });
 

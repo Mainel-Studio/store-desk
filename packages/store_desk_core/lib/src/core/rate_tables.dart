@@ -163,7 +163,7 @@ class RateSet {
 
 /// Lee líneas `CÓDIGO;valor` (admite coma decimal). Las vacías no cuentan;
 /// el resto que no se entiende (código desconocido, valor no numérico o ≤ 0)
-/// se ignora y se cuenta.
+/// se ignora y se cuenta. NaN e infinito no son números válidos.
 ({Map<String, double> values, int ignored}) parseRateLines(String text,
     {required Set<String> validCodes}) {
   final values = <String, double>{};
@@ -176,7 +176,7 @@ class RateSet {
     final value = parts.length < 2
         ? null
         : double.tryParse(parts[1].trim().replaceAll(',', '.'));
-    if (!validCodes.contains(code) || value == null || value <= 0) {
+    if (!validCodes.contains(code) || value == null || !_valid(value)) {
       ignored++;
       continue;
     }
@@ -185,8 +185,17 @@ class RateSet {
   return (values: values, ignored: ignored);
 }
 
-Map<String, double> numMap(Object? o) => ((o as Map?) ?? const {})
-    .map((k, v) => MapEntry(k as String, (v as num).toDouble()));
+/// Lee un mapa de valores. Descarta lo que no es un número finito y positivo,
+/// para que un JSON editado a mano no llegue al cálculo.
+Map<String, double> numMap(Object? o) => {
+      for (final e in ((o is Map) ? o : const {}).entries)
+        if (e.key is String &&
+            e.value is num &&
+            _valid((e.value as num).toDouble()))
+          e.key as String: (e.value as num).toDouble(),
+    };
+
+bool _valid(double v) => v.isFinite && v > 0;
 
 bool _same(double a, double b) => (a - b).abs() < 1e-9;
 
