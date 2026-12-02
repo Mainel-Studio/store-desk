@@ -316,6 +316,23 @@ void main() {
       expect(r.ignored, 1);
     });
 
+    test('valores lejanos a fábrica: índices ×2, tipos de cambio ×3', () {
+      final mx = _country('MX').plr; // 0.6
+      final mxn = kFallbackFx['MXN']!;
+      final far = farFromFactory({
+        'MX': mx * 2.01, // lejos
+        'BR': _country('BR').plr * 2, // justo en el límite: no avisa
+        'AR': _country('AR').plr / 2.01, // lejos
+        'ZZ': 99, // sin fábrica: no se compara
+      }, {
+        'MXN': mxn * 2.9, // dentro para tipos de cambio
+        'ILS': 9.9, // fábrica 3.3: justo ×3; 3.3 × 3 redondea a 9.899…
+        'ARS': 1 / kFallbackFx['ARS']!, // relación invertida: lejos
+      });
+      expect(far.map((v) => v.code), ['MX', 'AR', 'ARS']);
+      expect(far.first.factory, mx);
+    });
+
     test('NaN e infinito no son valores válidos', () {
       final r = parseRateLines('MX;NaN\nBR;Infinity\nAR;1e400\nCL;-0,5',
           validCodes: kCountries.map((c) => c.iso2).toSet());

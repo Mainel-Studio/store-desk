@@ -362,5 +362,10 @@
   "tableFromSettings": "Settings ({name})",
   "historyTable": "PPP: {name} · v{version}",
   "historyTableFactory": "PPP: {name}",
-  "tableDetailsSaved": "Name and source saved; the values did not change."
+  "tableDetailsSaved": "Name and source saved; the values did not change.",
+  "farValuesTitle": "Save values far from the factory ones?",
+  "farValuesBody": "These indices are more than double or less than half the factory value, or these exchange rates more than triple or less than a third. It may be a typo or an inverted ratio.",
+  "farValueLine": "{code}: {value} (factory {factory})",
+  "farValuesMore": "and {count} more",
+  "saveAnyway": "Save anyway"
 }

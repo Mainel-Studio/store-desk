@@ -1529,4 +1529,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tableDetailsSaved =>
       'Name and source saved; the values did not change.';
+
+  @override
+  String get farValuesTitle => 'Save values far from the factory ones?';
+
+  @override
+  String get farValuesBody =>
+      'These indices are more than double or less than half the factory value, or these exchange rates more than triple or less than a third. It may be a typo or an inverted ratio.';
+
+  @override
+  String farValueLine(String code, String value, String factory) {
+    return '$code: $value (factory $factory)';
+  }
+
+  @override
+  String farValuesMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get saveAnyway => 'Save anyway';
 }

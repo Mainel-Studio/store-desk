@@ -161,6 +161,31 @@ class RateSet {
   );
 }
 
+/// Un valor de una tabla muy alejado del de fábrica.
+typedef FarValue = ({String code, double value, double factory});
+
+/// Valores que se alejan del de fábrica más de [plrRatio] veces (índices) o
+/// [fxRatio] veces (tipos de cambio), hacia arriba o hacia abajo. Suelen ser
+/// un error al teclear o una relación invertida. Los códigos sin valor de
+/// fábrica no se comparan.
+List<FarValue> farFromFactory(Map<String, double> plr, Map<String, double> fx,
+    {double plrRatio = 2, double fxRatio = 3}) {
+  final byIso2 = {for (final c in kCountries) c.iso2: c.plr};
+  // Un margen mínimo: justo en el límite (p. ej. 0.7 × 3) no avisa por
+  // redondeo de coma flotante.
+  bool far(double value, double factory, double ratio) =>
+      value > factory * ratio * (1 + 1e-9) ||
+      value < factory / ratio * (1 - 1e-9);
+  return [
+    for (final e in plr.entries)
+      if (byIso2[e.key] case final f? when far(e.value, f, plrRatio))
+        (code: e.key, value: e.value, factory: f),
+    for (final e in fx.entries)
+      if (kFallbackFx[e.key] case final f? when far(e.value, f, fxRatio))
+        (code: e.key, value: e.value, factory: f),
+  ];
+}
+
 /// Lee líneas `CÓDIGO;valor` (admite coma decimal). Las vacías no cuentan;
 /// el resto que no se entiende (código desconocido, valor no numérico o ≤ 0)
 /// se ignora y se cuenta. NaN e infinito no son números válidos.

@@ -2275,6 +2275,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardados el nombre y el origen; los valores no cambian.'**
   String get tableDetailsSaved;
+
+  /// No description provided for @farValuesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Guardar valores muy distintos de los de fábrica?'**
+  String get farValuesTitle;
+
+  /// No description provided for @farValuesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Estos índices son más del doble o menos de la mitad del de fábrica, o estos tipos de cambio más del triple o menos de un tercio. Puede ser un error al teclear o una relación invertida.'**
+  String get farValuesBody;
+
+  /// No description provided for @farValueLine.
+  ///
+  /// In es, this message translates to:
+  /// **'{code}: {value} (fábrica {factory})'**
+  String farValueLine(String code, String value, String factory);
+
+  /// No description provided for @farValuesMore.
+  ///
+  /// In es, this message translates to:
+  /// **'y {count} más'**
+  String farValuesMore(int count);
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar igualmente'**
+  String get saveAnyway;
 }
 
 class _AppLocalizationsDelegate

@@ -115,6 +115,33 @@ void main() {
     expect(find.textContaining('v2 ·'), findsNothing);
   });
 
+  testWidgets('un valor muy lejano al de fábrica pide confirmación',
+      (tester) async {
+    final store = await _openTables(tester, _withTable(defaultId: 'wb'));
+    // MX de fábrica es 0.6: 6 parece un error al teclear.
+    await tester.enterText(_plrEditor(), 'MX;6');
+    await _tapKey(tester, 'save-rate-version');
+    expect(find.text('¿Guardar valores muy distintos de los de fábrica?'),
+        findsOneWidget);
+    expect(find.text('MX: 6.0 (fábrica 0.6)'), findsOneWidget);
+
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(store.data.rateTable('wb')!.versions, hasLength(1));
+
+    await _tapKey(tester, 'save-rate-version');
+    await tester.tap(find.byKey(const ValueKey('save-far-values')));
+    await tester.pumpAndSettle();
+    expect(store.data.rateTable('wb')!.latest.plr, {'MX': 6.0});
+
+    // Ya guardado: el mismo valor no vuelve a avisar.
+    await tester.enterText(_plrEditor(), 'MX;6\nBR;0.45');
+    await _tapKey(tester, 'save-rate-version');
+    expect(find.text('¿Guardar valores muy distintos de los de fábrica?'),
+        findsNothing);
+    expect(store.data.rateTable('wb')!.versions, hasLength(3));
+  });
+
   testWidgets('cambiar solo el nombre se guarda y se dice así', (tester) async {
     final store = await _openTables(tester, _withTable(defaultId: 'wb'));
     await tester.enterText(

@@ -1532,4 +1532,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tableDetailsSaved =>
       'Guardados el nombre y el origen; los valores no cambian.';
+
+  @override
+  String get farValuesTitle =>
+      '¿Guardar valores muy distintos de los de fábrica?';
+
+  @override
+  String get farValuesBody =>
+      'Estos índices son más del doble o menos de la mitad del de fábrica, o estos tipos de cambio más del triple o menos de un tercio. Puede ser un error al teclear o una relación invertida.';
+
+  @override
+  String farValueLine(String code, String value, String factory) {
+    return '$code: $value (fábrica $factory)';
+  }
+
+  @override
+  String farValuesMore(int count) {
+    return 'y $count más';
+  }
+
+  @override
+  String get saveAnyway => 'Guardar igualmente';
 }

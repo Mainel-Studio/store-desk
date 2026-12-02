@@ -1235,5 +1235,30 @@
       }
     }
   },
-  "tableDetailsSaved": "Guardados el nombre y el origen; los valores no cambian."
+  "tableDetailsSaved": "Guardados el nombre y el origen; los valores no cambian.",
+  "farValuesTitle": "¿Guardar valores muy distintos de los de fábrica?",
+  "farValuesBody": "Estos índices son más del doble o menos de la mitad del de fábrica, o estos tipos de cambio más del triple o menos de un tercio. Puede ser un error al teclear o una relación invertida.",
+  "farValueLine": "{code}: {value} (fábrica {factory})",
+  "@farValueLine": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "factory": {
+        "type": "String"
+      }
+    }
+  },
+  "farValuesMore": "y {count} más",
+  "@farValuesMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveAnyway": "Guardar igualmente"
 }

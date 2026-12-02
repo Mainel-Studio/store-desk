@@ -94,10 +94,60 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
     if (ok && mounted) _select(id);
   }
 
+  /// Avisa de los valores nuevos muy alejados de los de fábrica (un error al
+  /// teclear o una relación invertida). Lo que ya estaba guardado no avisa.
+  Future<bool> _confirmFarValues(
+      RateSet? latest, Map<String, double> plr, Map<String, double> fx) async {
+    bool changed(Map<String, double> saved, FarValue v) =>
+        saved[v.code] == null || (saved[v.code]! - v.value).abs() > 1e-9;
+    final far = [
+      for (final v in farFromFactory(plr, const {}))
+        if (latest == null || changed(latest.plr, v)) v,
+      for (final v in farFromFactory(const {}, fx))
+        if (latest == null || changed(latest.fx, v)) v,
+    ];
+    if (far.isEmpty) return true;
+    final l = context.l10n;
+    const shown = 8;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.farValuesTitle),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.farValuesBody),
+              const SizedBox(height: DeskSpace.md),
+              for (final v in far.take(shown))
+                Text(l.farValueLine(v.code, '${v.value}', '${v.factory}'),
+                    style: DeskType.technical),
+              if (far.length > shown) Text(l.farValuesMore(far.length - shown)),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel)),
+          FilledButton(
+              key: const ValueKey('save-far-values'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.saveAnyway)),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
   Future<void> _save(String id) async {
     final plr = parseRateLines(_plr.text, validCodes: _isoCodes).values;
     final fx = parseRateLines(_fx.text, validCodes: kKnownCurrencies).values;
     final before = ref.read(localDataProvider).valueOrNull;
+    if (!await _confirmFarValues(before?.ratesFor(id), plr, fx)) return;
+    if (!mounted) return;
     final name = _name.text.trim();
     var after = before;
     final ok = await _mutate((d) {
