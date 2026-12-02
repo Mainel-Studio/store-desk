@@ -122,22 +122,31 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
   Timer? _rvSave;
   String Function(AppLocalizations)? _msg;
 
+  LocalDataNotifier? _notifier;
+
   @override
   void dispose() {
-    _rvSave?.cancel();
+    // Lo escrito en la pausa no se pierde al salir de Ajustes.
+    if (_rvSave?.isActive ?? false) {
+      _rvSave!.cancel();
+      _saveRegionsVersion(_rv.text);
+    }
     _rv.dispose();
     super.dispose();
+  }
+
+  void _saveRegionsVersion(String text) {
+    final v = text.trim().isEmpty ? '2022/02' : text.trim();
+    _notifier
+        ?.mutate((d) => d.copyWith(googleRegionsVersion: v))
+        .catchError((Object _) {});
   }
 
   /// La versión de regiones se guarda sola, tras una pausa corta al escribir.
   void _regionsVersionChanged(String text) {
     _rvSave?.cancel();
-    _rvSave = Timer(const Duration(milliseconds: 600), () {
-      final v = text.trim().isEmpty ? '2022/02' : text.trim();
-      ref
-          .read(localDataProvider.notifier)
-          .mutate((d) => d.copyWith(googleRegionsVersion: v));
-    });
+    _rvSave = Timer(
+        const Duration(milliseconds: 600), () => _saveRegionsVersion(text));
   }
 
   @override
@@ -149,6 +158,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
       _filled = true;
     }
     final notifier = ref.read(localDataProvider.notifier);
+    _notifier = notifier;
     final strings = context.l10n;
     // Not lazy: the form is short and every row stays reachable.
     return SingleChildScrollView(

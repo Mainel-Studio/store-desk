@@ -91,7 +91,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
         plr: from.plr,
         fx: from.fx,
         now: DateTime.now()));
-    if (ok) _select(id);
+    if (ok && mounted) _select(id);
   }
 
   Future<void> _save(String id) async {
@@ -121,11 +121,14 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
   }
 
   Future<void> _import(TextEditingController target, Set<String> codes) async {
+    final key = _loadedKey;
     final file = await openFile(acceptedTypeGroups: const [
       XTypeGroup(label: 'CSV', extensions: ['csv', 'txt']),
     ]);
-    if (file == null) return;
+    if (file == null || !mounted) return;
     final text = await file.readAsString();
+    // Si mientras tanto se cambió de tabla o de versión, no se mezcla.
+    if (!mounted || _loadedKey != key) return;
     final merged = mergeRateLines(target.text, text, validCodes: codes);
     setState(() {
       target.text = merged.text;
@@ -156,9 +159,10 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
         ],
       ),
     );
-    if (ok != true) return;
-    if (await _mutate((d) => d.deleteRateTable(id))) {
-      _select(local.defaultRateTableId);
+    if (ok != true || !mounted) return;
+    if (await _mutate((d) => d.deleteRateTable(id)) && mounted) {
+      _select(ref.read(localDataProvider).valueOrNull?.defaultRateTableId ??
+          kBuiltInRateTableId);
     }
   }
 
@@ -210,8 +214,9 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
 
     Widget editor(String title, String format, TextEditingController c,
             Set<String> codes, String importKey) =>
-        SizedBox(
-          width: 320,
+        // Como mucho 320: en una ventana estrecha se encoge.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
           child: DeskGroup(
             header: title,
             footer: format,
@@ -292,7 +297,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
                       DeskRow(
                         title: l.name,
                         trailing: SizedBox(
-                          width: 260,
+                          width: 200,
                           child: TextField(
                             key: const ValueKey('rate-table-name'),
                             controller: _name,
@@ -303,7 +308,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
                       DeskRow(
                         title: l.tableSource,
                         trailing: SizedBox(
-                          width: 260,
+                          width: 200,
                           child: TextField(
                             key: const ValueKey('rate-table-source'),
                             controller: _source,

@@ -149,6 +149,29 @@ void main() {
     expect(copy.latest.plr, {'MX': 0.5});
   });
 
+  testWidgets('la versión de regiones se guarda aunque se salga enseguida',
+      (tester) async {
+    final store = await _openTables(tester, const LocalData());
+    await tester.tap(find.byKey(const ValueKey('settings-section-general')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.widgetWithText(TextField, '2022/02').first, '2025/03');
+    await tester.pump(const Duration(milliseconds: 100));
+    // Salir de Ajustes antes de la pausa de guardado: Ajustes sigue montado
+    // y el guardado llega igualmente.
+    await tester.tap(find.text('Historial').last);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(store.data.googleRegionsVersion, '2025/03');
+  });
+
+  testWidgets('Tablas cabe en una ventana estrecha', (tester) async {
+    await _openTables(tester, _withTable(defaultId: 'wb'));
+    tester.view.physicalSize = const Size(720, 900);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('CA-11: el historial muestra tabla y versión si las tiene',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
