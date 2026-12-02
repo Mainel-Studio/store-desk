@@ -1,5 +1,6 @@
 import '../core/listing_text.dart';
 import '../core/models.dart';
+import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 
@@ -594,4 +595,392 @@ ListingPlan reconcile(
         s.kind == ListingStepKind.commit);
   }
   return ListingPlan(steps: steps, skipped: plan.skipped, conflicts: conflicts);
+}
+
+// ---------------------------------------------------------------- Apply
+
+enum ListingStepOutcome { ok, failed, conflict, skipped }
+
+typedef ListingSender = Future<Map<String, dynamic>> Function(WriteRequest);
+typedef ListingReread = Future<AppleListingSnapshot> Function();
+
+class ListingStepResult {
+  const ListingStepResult({
+    required this.step,
+    required this.outcome,
+    this.error,
+    this.reason,
+    this.conflicts = const [],
+  });
+  final ListingStep step;
+  final ListingStepOutcome outcome;
+  final ApiException? error;
+  final String? reason;
+  final List<ListingConflict> conflicts;
+}
+
+class ListingApplyResult {
+  const ListingApplyResult({
+    this.perStep = const [],
+    this.rereadError,
+    this.googleCleanupError,
+  });
+  final List<ListingStepResult> perStep;
+  final ApiException? rereadError;
+  final ApiException? googleCleanupError;
+  bool get rereadFailed => rereadError != null;
+}
+
+/// Ejecuta, en orden, los pasos de [plan] (y nada más: solo la limpieza de
+/// una edición de Google que falla construye otra petición). Sustituye los
+/// marcadores con lo que devuelven los pasos anteriores y no envía nunca una
+/// petición que aún lleve uno. Devuelve un resultado por cada paso del plan.
+///
+/// Apple: tras crear la versión se relee ([appleReread]); lo que ya no
+/// coincide con la tienda no se envía (conflicto) y un fallo no detiene los
+/// pasos independientes. Google: un fallo antes del commit, o en él, borra la
+/// edición y no deja ningún cambio aplicado.
+Future<ListingApplyResult> applyListingChanges(
+  ListingPlan plan, {
+  required ListingSender appleSend,
+  required ListingSender googleSend,
+  required ListingReread appleReread,
+}) async {
+  final results = List<ListingStepResult?>.filled(plan.steps.length, null);
+  final apple = await _applyApple(plan, results, appleSend, appleReread);
+  final google = await _applyGoogle(plan, results, googleSend);
+  return ListingApplyResult(
+    perStep: [for (final r in results) r!],
+    rereadError: apple,
+    googleCleanupError: google,
+  );
+}
+
+ApiException _asApiException(Object e) =>
+    e is ApiException ? e : ApiException(0, '$e');
+
+ListingStepResult _skip(ListingStep s, String reason) => ListingStepResult(
+    step: s, outcome: ListingStepOutcome.skipped, reason: reason);
+
+ListingStepResult _fail(ListingStep s, Object e) => ListingStepResult(
+    step: s, outcome: ListingStepOutcome.failed, error: _asApiException(e));
+
+/// Resuelve los marcadores con [values]; null si falta alguno.
+WriteRequest? _resolveOrNull(WriteRequest w, Map<String, String> values) {
+  try {
+    final r = resolveListingPlaceholders(w, values);
+    return writeRequestHasPlaceholder(r) ? null : r;
+  } on StateError {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
+}
+
+final _newInfoPattern = RegExp(r'\{info nueva(?:/[^{}/]+)?\}');
+
+bool _hasNewInfoId(Object? v) => switch (v) {
+      Map m => m.entries.any((e) =>
+          (e.key == 'id' &&
+              e.value is String &&
+              _newInfoPattern.matchAsPrefix(e.value as String)?.end ==
+                  (e.value as String).length) ||
+          _hasNewInfoId(e.value)),
+      List l => l.any(_hasNewInfoId),
+      _ => false,
+    };
+
+/// True si el marcador que queda sin resolver es el de la info nueva: lo
+/// dicen la URL o un campo `id`, nunca el texto de la ficha.
+bool _needsNewInfo(WriteRequest r) {
+  String decoded;
+  try {
+    decoded = Uri.decodeFull(r.url);
+  } on ArgumentError {
+    decoded = r.url;
+  } on FormatException {
+    decoded = r.url;
+  }
+  return _newInfoPattern.hasMatch(r.url) ||
+      _newInfoPattern.hasMatch(decoded) ||
+      _hasNewInfoId(r.body);
+}
+
+String? _bodyId(Map<String, dynamic> body, String relation) {
+  final data = body['data'];
+  if (data is! Map) return null;
+  final rel = ((data['relationships'] as Map?)?[relation] as Map?)?['data'];
+  final id = rel is Map ? rel['id'] : null;
+  return id is String ? id : null;
+}
+
+/// True si el destino del paso (ya resuelto) sigue siendo el de la info o
+/// versión editable de la lectura fresca.
+bool _targetStillEditable(
+    ListingStep s, WriteRequest w, AppleListingSnapshot a) {
+  final locale = s.changes.isEmpty ? null : s.changes.first.key.locale;
+  switch (s.kind) {
+    case ListingStepKind.createInfoLoc:
+      return a.infoEditable && _bodyId(w.body, 'appInfo') == a.editableInfo!.id;
+    case ListingStepKind.createVersionLoc:
+      return a.versionEditable &&
+          _bodyId(w.body, 'appStoreVersion') == a.editableVersion!.id;
+    case ListingStepKind.patchInfoLoc:
+      final id = (w.body['data'] as Map?)?['id'];
+      return a.infoEditable &&
+          locale != null &&
+          id != null &&
+          id == a.locales[locale]?.infoLocId;
+    case ListingStepKind.patchVersionLoc:
+      final id = (w.body['data'] as Map?)?['id'];
+      return a.versionEditable &&
+          locale != null &&
+          id != null &&
+          id == a.locales[locale]?.versionLocId;
+    default:
+      return true;
+  }
+}
+
+Future<ApiException?> _applyApple(
+  ListingPlan plan,
+  List<ListingStepResult?> results,
+  ListingSender send,
+  ListingReread reread,
+) async {
+  final hasCreate =
+      plan.steps.any((s) => s.kind == ListingStepKind.createVersion);
+  final values = <String, String>{};
+  AppleListingSnapshot? fresh;
+  ApiException? rereadError;
+  var createFailed = false;
+  // Un idioma nuevo sin su localización de info no puede tener la de versión.
+  bool infoLocNotCreated(int i, String locale) {
+    for (var j = 0; j < i; j++) {
+      final p = plan.steps[j];
+      if (p.store == Store.apple &&
+          p.kind == ListingStepKind.createInfoLoc &&
+          p.changes.isNotEmpty &&
+          p.changes.first.key.locale == locale &&
+          results[j]?.outcome != ListingStepOutcome.ok) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (var i = 0; i < plan.steps.length; i++) {
+    final step = plan.steps[i];
+    if (step.store != Store.apple) continue;
+    final stepLocale =
+        step.changes.isEmpty ? null : step.changes.first.key.locale;
+    if (step.kind == ListingStepKind.createVersion) {
+      final req = _resolveOrNull(step.request, values);
+      if (req == null) {
+        results[i] = _skip(step, 'unresolvedPlaceholder');
+        createFailed = true;
+        continue;
+      }
+      try {
+        final resp = await send(req);
+        final id = (resp['data'] as Map?)?['id'];
+        if (id is! String || id.isEmpty) {
+          throw ApiException(0, 'App Store no devolvió el id de la versión.');
+        }
+        values[kNewVersionId] = id;
+        results[i] =
+            ListingStepResult(step: step, outcome: ListingStepOutcome.ok);
+      } catch (e) {
+        results[i] = _fail(step, e);
+        createFailed = true;
+        continue;
+      }
+      try {
+        fresh = await reread();
+        final v = fresh.editableVersion;
+        final newId = values[kNewVersionId];
+        if (v != null && v.id == newId && fresh.versionEditable) {
+          for (final e in fresh.locales.entries) {
+            final vl = e.value.versionLocId;
+            if (vl != null) values[newVersionLocId(e.key)] = vl;
+          }
+        }
+        // Solo la info editable: nunca la publicada.
+        if (fresh.infoEditable &&
+            fresh.editableInfo!.id != fresh.liveInfo?.id) {
+          values[kNewInfoId] = fresh.editableInfo!.id;
+          for (final e in fresh.locales.entries) {
+            final il = e.value.infoLocId;
+            if (il != null) values[newInfoLocId(e.key)] = il;
+          }
+        }
+      } catch (e) {
+        fresh = null;
+        rereadError = _asApiException(e);
+      }
+      continue;
+    }
+
+    var req = step.request;
+    if (writeRequestHasPlaceholder(req)) {
+      if (!hasCreate) {
+        results[i] = _skip(step, 'unresolvedPlaceholder');
+        continue;
+      }
+      if (createFailed) {
+        results[i] = _skip(step, 'createVersionFailed');
+        continue;
+      }
+      if (rereadError != null) {
+        results[i] = _skip(step, 'rereadFailed: ${rereadError.message}');
+        continue;
+      }
+      final resolved = _resolveOrNull(req, values);
+      if (resolved == null) {
+        results[i] = _skip(step,
+            _needsNewInfo(req) ? 'noEditableInfo' : 'unresolvedPlaceholder');
+        continue;
+      }
+      req = resolved;
+    }
+
+    var toSend = ListingStep(
+        store: step.store,
+        kind: step.kind,
+        request: req,
+        changes: step.changes);
+    var conflicts = const <ListingConflict>[];
+    var reported = step;
+    if (fresh != null) {
+      if (!_targetStillEditable(step, req, fresh)) {
+        results[i] = ListingStepResult(
+            step: step,
+            outcome: ListingStepOutcome.conflict,
+            reason: 'targetChanged');
+        continue;
+      }
+      final rec = reconcile(ListingPlan(steps: [toSend]), apple: fresh);
+      conflicts = rec.conflicts;
+      if (rec.steps.isEmpty) {
+        results[i] = ListingStepResult(
+            step: step,
+            outcome: ListingStepOutcome.conflict,
+            reason: 'storeChanged',
+            conflicts: conflicts);
+        continue;
+      }
+      toSend = rec.steps.single;
+      // Recortado: se informa lo que de verdad sale, no el paso entero.
+      if (conflicts.isNotEmpty) reported = toSend;
+    }
+    if (writeRequestHasPlaceholder(toSend.request)) {
+      results[i] = _skip(step, 'unresolvedPlaceholder');
+      continue;
+    }
+    // Solo si el paso se enviaría: un conflicto con la tienda se informa antes.
+    if (step.kind == ListingStepKind.createVersionLoc &&
+        stepLocale != null &&
+        infoLocNotCreated(i, stepLocale)) {
+      results[i] = _skip(step, 'localeInfoNotCreated');
+      continue;
+    }
+    try {
+      await send(toSend.request);
+      results[i] = ListingStepResult(
+          step: reported, outcome: ListingStepOutcome.ok, conflicts: conflicts);
+    } catch (e) {
+      results[i] = ListingStepResult(
+          step: reported,
+          outcome: ListingStepOutcome.failed,
+          error: _asApiException(e),
+          conflicts: conflicts);
+    }
+  }
+  return rereadError;
+}
+
+Future<ApiException?> _applyGoogle(
+  ListingPlan plan,
+  List<ListingStepResult?> results,
+  ListingSender send,
+) async {
+  final idx = [
+    for (var i = 0; i < plan.steps.length; i++)
+      if (plan.steps[i].store == Store.google) i
+  ];
+  if (idx.isEmpty) return null;
+  final values = <String, String>{};
+  String? editId;
+  String? editsUrl;
+  var failed = false;
+  var unknown = false;
+
+  for (final i in idx) {
+    final step = plan.steps[i];
+    if (failed) {
+      results[i] = _skip(step, 'googleEditFailed');
+      continue;
+    }
+    final req = _resolveOrNull(step.request, values);
+    if (req == null) {
+      results[i] = _skip(step, 'unresolvedPlaceholder');
+      failed = true;
+      continue;
+    }
+    try {
+      final resp = await send(req);
+      if (step.kind == ListingStepKind.insertEdit) {
+        final id = resp['id'];
+        if (id is! String || id.isEmpty) {
+          throw ApiException(0, 'Google no devolvió el id de la edición.');
+        }
+        editId = id;
+        editsUrl = req.url;
+        values[kGoogleEditId] = id;
+      }
+      results[i] =
+          ListingStepResult(step: step, outcome: ListingStepOutcome.ok);
+    } catch (e) {
+      results[i] = _fail(step, e);
+      failed = true;
+      // Sin estado HTTP, o con un 5xx, no se sabe si Google aplicó el commit:
+      // borrar la edición podría deshacer algo ya publicado. Un 4xx es un
+      // rechazo definitivo.
+      if (step.kind == ListingStepKind.commit &&
+          (results[i]!.error!.status == 0 ||
+              results[i]!.error!.status >= 500)) {
+        unknown = true;
+        results[i] = ListingStepResult(
+            step: step,
+            outcome: ListingStepOutcome.failed,
+            error: results[i]!.error,
+            reason: 'commitOutcomeUnknown');
+      }
+    }
+  }
+  if (!failed) return null;
+
+  // Nada de Google queda aplicado: lo que salió bien en la edición se
+  // descarta con ella.
+  for (final i in idx) {
+    final r = results[i]!;
+    if (r.outcome == ListingStepOutcome.ok) {
+      results[i] =
+          _skip(r.step, unknown ? 'commitOutcomeUnknown' : 'editDiscarded');
+    }
+  }
+  if (unknown || editId == null || editsUrl == null) return null;
+  try {
+    final del = WriteRequest(
+        'DELETE', '$editsUrl/${encodeListingSegment(editId)}', const {});
+    if (writeRequestHasPlaceholder(del)) {
+      return ApiException(
+          0, 'La edición de Google no se pudo borrar: id sin resolver.');
+    }
+    await send(del);
+  } catch (e) {
+    // Una edición sin confirmar caduca sola; el fallo no tapa el resultado.
+    return _asApiException(e);
+  }
+  return null;
 }
