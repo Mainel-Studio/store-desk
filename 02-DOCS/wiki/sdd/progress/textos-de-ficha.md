@@ -28,6 +28,9 @@ slug: textos-de-ficha
 | 9 | review-after | T008: con «Preparar versión» y sin info editable, nombre, subtítulo e idiomas nuevos van a la info nueva (`{info nueva}`); nunca a la publicada. | Que es lo esperado. |
 | 10 | review-after | T008: si todos los textos de App Store chocan, el plan puede quedarse solo con «crear versión». Se recomienda que la confirmación (T012) lo avise. | Si prefieres que en ese caso tampoco se cree la versión. |
 | 11 | review-after | T008: el ledger avisa de posible hueco de evidencia en CA-9 (objeciones distintas en rondas 1 y 2; ronda 3 sin hallazgos de código). Se demuestra con los tests de `reconcile` por lado, sin lectura fresca y conflictos parciales, y 13 mutantes comprobados. Queda para T009: comprobar el id de destino y la editabilidad en la relectura (SEC-T008-R3-Q1). | Si quieres que CA-9 nombre los casos (idioma borrado, lado borrado, envío a revisión entre lectura y Aplicar). |
+| 12 | review-after | T009: si falla la relectura de App Store tras crear la versión, los pasos sin marcador se siguen enviando sin comprobar de nuevo el destino; los que llevan marcador se omiten y el resultado dice `rereadFailed` (SEC-T009-Q1, L77). | Si prefieres que una relectura fallida pare todo lo de App Store. |
+| 13 | review-after | T009: si el commit de Google falla sin estado HTTP o con 5xx, el resultado es «desconocido»: no se borra la edición y se marca `commitOutcomeUnknown`; un 4xx borra la edición (`decisions.md`). | Si quieres tratar algún 5xx como rechazo seguro. |
+| 14 | review-after | T010: guardar la caché de Google solo atrapa `Exception`; el `StateError` con el que `LocalDataFile.save` rehúsa guardar se trataría como error de programa. Hoy no se puede dar (los datos locales no se recargan tras arrancar) (L102). | Si al añadir una recarga ese rechazo debe ser un `Exception`. |
 
 ## Implementación
 
@@ -104,3 +107,14 @@ slug: textos-de-ficha
 - controls: tests ✅ analyze ✅ format ✅ security ✅ (panel) traceability ✅ (CA-3, CA-5, CA-8, CA-9, CA-15, CA-16, CA-18)
 - supuestos del constructor (revisados en el panel): motivos de omisión en tokens ingleses estables (la UI los traduce en T011/T012); celdas de otra plataforma se omiten (`platformMismatch`); conflicto parcial quita solo ese campo de la petición
 - para T009 (applyListingChanges): (a) tras resolver marcadores y antes de cada `send`, `writeRequestHasPlaceholder` debe ser falso; (b) `{info nueva}` / `{info nueva/xx}` solo se sustituyen con la info EDITABLE releída tras crear la versión, nunca con la publicada; si no hay info editable nueva o `createVersion` falla, esos pasos se omiten; (c) en la relectura, comprobar que el id de destino del paso sigue siendo el de la info/versión editable (SEC-T008-R3-Q1); (d) si falla la relectura de una tienda, el resultado lo dice aunque el plan solo tuviera «crear versión» (R3-C-Q1)
+
+## T009 — 2026-12-02
+- status: complete
+- red: stubs de `applyListingChanges` → rojos por aserción; rojos de rondas 1 y 2 por aserción (C1, T5, C2, Q2 ×2, Q3 ×2; R2C-1, R2C-Q1 ×4); los tests que solo fijan se comprobaron con mutantes
+- files: packages/store_desk_core/lib/src/domain/listing_service.dart (`applyListingChanges`), test/domain/listing_apply_test.dart (49 tests)
+- risk: tier 2 — tres refuters (Opus), refuter de tests en copia aislada en las tres rondas
+- ronda 1: 13 hallazgos (L73–L85). Paso recortado informado con el campo no enviado (C1); motivo de omisión por texto (C2); error de transporte tras el commit dado como «nada cambió» (Q2); idioma a medias si falla `createInfoLoc` (Q3); DELETE con marcador (T5); 8 huecos de tests. L77 (relectura fallida) aparcado → cola #12
+- ronda 2: seguridad sin hallazgos; corrección R2C-1 (la omisión Q3 tapaba un conflicto) y R2C-Q1 (5xx en el commit también es desconocido, decisión en `decisions.md`); R2C-N1 aceptado (lado seguro); tests 4 huecos (L95–L98)
+- ronda 3: seguridad sin hallazgos; corrección solo la redacción de la fila de `decisions.md` (corregida); tests 2 huecos (L105, L106) cerrados con tests; los 3 mutantes supervivientes (umbral 499, tope 504, guardia del commit en 5xx) ahora mueren
+- controls: tests ✅ (801) analyze ✅ format ✅ security ✅ (panel) traceability ✅ (CA-5, CA-7, CA-9, CA-10, CA-11, CA-16, CA-18; notas (a)–(d) de T008)
+
