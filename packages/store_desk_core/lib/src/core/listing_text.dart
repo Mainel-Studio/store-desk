@@ -595,3 +595,74 @@ class CachedGoogleListing {
         readAt: DateTime.parse(j['readAt'] as String).toUtc(),
       );
 }
+
+// ------------------------------------------------------------ Marcadores
+
+/// Id de la versión de App Store que crea el mismo Aplicar (plan §0).
+const kNewVersionId = '{versión nueva}';
+
+/// Id de la edición de Google Play que abre el mismo Aplicar (plan §0).
+const kGoogleEditId = '{edición}';
+
+/// Id de la localización de [locale] en la versión que crea el mismo Aplicar.
+String newVersionLocId(String locale) {
+  if (locale.isEmpty || locale.contains(RegExp(r'[{}/]'))) {
+    throw ArgumentError.value(locale, 'locale', 'no vale para un marcador');
+  }
+  return '{versión nueva/$locale}';
+}
+
+final _placeholderPattern =
+    RegExp(r'\{(?:versión nueva(?:/[^{}/]+)?|edición)\}');
+
+/// True si [s] es exactamente un marcador.
+bool isListingPlaceholder(String s) {
+  final m = _placeholderPattern.matchAsPrefix(s);
+  return m != null && m.end == s.length;
+}
+
+/// True si la URL o algún texto del cuerpo de [w] lleva un marcador.
+/// También detecta un marcador codificado con `%` en la URL.
+bool writeRequestHasPlaceholder(WriteRequest w) =>
+    _placeholderPattern.hasMatch(w.url) ||
+    _placeholderPattern.hasMatch(_decodedOrSelf(w.url)) ||
+    _hasPlaceholder(w.body);
+
+String _decodedOrSelf(String s) {
+  try {
+    return Uri.decodeFull(s);
+  } on ArgumentError {
+    return s;
+  } on FormatException {
+    return s;
+  }
+}
+
+bool _hasPlaceholder(Object? v) => switch (v) {
+      String s => _placeholderPattern.hasMatch(s),
+      Map m => m.keys.any(_hasPlaceholder) || m.values.any(_hasPlaceholder),
+      List l => l.any(_hasPlaceholder),
+      _ => false,
+    };
+
+/// Cambia cada marcador de [w] por su valor en [values]. Un marcador sin
+/// valor lanza [StateError]: nunca se envía una petición con un marcador.
+WriteRequest resolveListingPlaceholders(
+    WriteRequest w, Map<String, String> values) {
+  String fill(String s) => s.replaceAllMapped(_placeholderPattern, (m) {
+        final v = values[m[0]];
+        if (v == null) throw StateError('Falta el valor de ${m[0]}.');
+        return v;
+      });
+  Object? walk(Object? v) => switch (v) {
+        String s => fill(s),
+        Map<String, dynamic> m => <String, dynamic>{
+            for (final e in m.entries) fill(e.key): walk(e.value)
+          },
+        Map m => {for (final e in m.entries) walk(e.key): walk(e.value)},
+        List<dynamic> l => <dynamic>[for (final x in l) walk(x)],
+        _ => v,
+      };
+  return WriteRequest(
+      w.method, fill(w.url), (walk(w.body) as Map).cast<String, dynamic>());
+}

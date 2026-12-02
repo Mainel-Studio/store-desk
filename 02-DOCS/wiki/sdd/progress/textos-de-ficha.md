@@ -67,3 +67,12 @@ slug: textos-de-ficha
 - review: r1 12 reportados → 11 únicos (2+2 should-fix reproducidos) → arreglados; r2 4 (host check por texto, confirmado por seguridad y corrección; 2 mutantes) → arreglados con `_ascUri` (URL analizada: https, host exacto, sin usuario, puerto 443), también en `send`; r3 seguridad+corrección pass (25 entradas hostiles), tests 1 should-fix (esquema sin test) → arreglado como trivial. L25 (plataforma explícita sin versiones) intentional: hace falta para preparar la primera versión de una app nueva.
 - controls: tests ✅ build/analyze ✅ format ✅ security ✅ (panel; token solo a App Store Connect) · traceability ✅ (CA-1, CA-6, CA-14, CA-18)
 - aprobación humana: según la decisión de Manel del 2026-12-02 (basta el resumen tras el panel).
+
+## T006-prep (marcadores) — 2026-12-02
+- status: complete
+- red: `test/core/listing_placeholders_test.dart`: 4 tests fallaron contra funciones stub (aserción, no import)
+- green: mismos tests en verde; triangulación con id real, `{a` y valor ausente (StateError)
+- files: packages/store_desk_core/lib/src/core/listing_text.dart, test/core/listing_placeholders_test.dart
+- risk: tier 1 — un revisor (Opus)
+- review: 3 reportados → 3 únicos (nits) → 3 arreglados test-first en ronda 1 (L29 marcador codificado en URL, L30 idioma inválido en `newVersionLocId`, L31 tipos de mapas anidados)
+- controls: tests ✅ analyze ✅ format ✅ security n/a (sin E/S) ✅ traceability ✅ (plan §0 Marcadores; CA-5, CA-15)
