@@ -27,5 +27,6 @@
 | Spec — Precio de la app y tipos de producto separados (aprobada en autopiloto) | `02-DOCS/wiki/sdd/specs/precio-app-y-tipos.md`, `02-DOCS/wiki/sdd/plans/precio-app-y-tipos.md`, `02-DOCS/wiki/sdd/progress/precio-app-y-tipos.md` |
 | Spec — Un solo repositorio en Mainel-Studio (aprobada) | `02-DOCS/wiki/sdd/specs/unificar-mainel.md` |
 | Spec — Error del Llavero traducido y tests más fuertes (aprobada) | `02-DOCS/wiki/sdd/specs/llavero-y-contrato.md` |
+| Spec — Harness rsc 4.2.2 versionado (aprobada) | `02-DOCS/wiki/sdd/specs/harness-rsc-4-2-2.md` |
 | Plan y análisis — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/plans/simulacion-precios-gui-cli-mcp.md`, `02-DOCS/wiki/sdd/analysis/simulacion-precios-gui-cli-mcp.md` |
 | Verificación — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/verifications/simulacion-precios-gui-cli-mcp-2026-11-30.md` |
