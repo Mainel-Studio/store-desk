@@ -178,7 +178,9 @@ applyListingChanges(plan, clients, reread) -> ListingApplyResult
 ## 4. Data model & flow
 
 - **Archivo local**: `LocalData.listingDrafts: Map<appId, ListingDraft>` (clave JSON
-  `listingDrafts`, ausente = vacío). `HistoryEntry.kind` opcional (`texts`; ausente = como hoy) y
+  `listingDrafts`, ausente = vacío) y `LocalData.googleListingCache: Map<appId, {snapshot, readAt}>`
+  (clave `googleListingCache`), que la GUI actualiza en cada lectura correcta de Google y que la
+  CLI/MCP usan en lugar de leer Google (CA-19). `HistoryEntry.kind` opcional (`texts`; ausente = como hoy) y
   `details` con `{store, locale, field, before, after, ok, message}` por cambio.
 - **Quitar app** borra su borrador; **separar** reparte el borrador por tienda
   (`replaceAfterSplit`).
@@ -204,6 +206,7 @@ applyListingChanges(plan, clients, reread) -> ListingApplyResult
 | CA-11, CA-17 | unit domain | Google: fallo en commit → DELETE de la edición; commit con ERROR_IF_IN_REVIEW | `MockClient` 400 `CHANGES_ALREADY_IN_REVIEW` |
 | CA-13 | unit core | archivo antiguo sin claves nuevas carga | fixture JSON antiguo |
 | CA-14 | unit data | todas las URLs construidas empiezan por los hosts permitidos | — |
+| CA-19 | proceso + unit | CLI/MCP no hacen ninguna petición a Google; usan la caché y su fecha | `MockClient` que falla si se llama a Google |
 | CA-16 | unit domain | idioma nuevo en App Store = alta en info y en versión | — |
 | widget | widget | app → Textos → editar → Simular → la lista contiene el cambio | providers falsos |
 | tools | proceso | `texts list` / `texts preview` y MCP `list_texts` / `preview_texts` | fixture de datos locales |
@@ -253,17 +256,17 @@ terminar. «Pasa» = `flutter test <ruta>` en verde, salvo que se diga otra cosa
 | --- | --- | --- | --- | --- | --- | --- |
 | T001 |  | Add `listing_service.dart` to always-human paths | `REVIEW.md` lo lista; `npx @ericrisco/rsc risk packages/store_desk_core/lib/src/domain/listing_service.dart` → tier 2 | — | CA-5, CA-14 | 1 |
 | T002 |  | Implement listing fields, limits, snapshot, draft and validation in core | `test/core/listing_text_test.dart` pasa: límites por campo (runas), avisos de keywords, obligatorios de idioma nuevo, desbloqueo con versión pendiente | T001 | CA-3, CA-4, CA-8, CA-18 | 1 |
-| T003 |  | Persist drafts and history kind in local data; handle remove and split | `test/core/local_data_listing_test.dart` pasa: ida y vuelta JSON, fixture antiguo sin claves carga, quitar borra, separar reparte; `test/core` completo verde | T002 | CA-2, CA-13 | 1 |
+| T003 |  | Persist drafts and history kind in local data; handle remove and split | `test/core/local_data_listing_test.dart` pasa: ida y vuelta JSON, fixture antiguo sin claves carga, quitar borra, separar reparte, caché de Google con `readAt`; `test/core` completo verde | T002 | CA-2, CA-13, CA-19 | 1 |
 | T004 | [P] | Implement App Store listing read | `test/data/asc_listing_read_test.dart` pasa con fixtures: info publicada+editable, sin versión editable, varias plataformas, 403 → `ApiException` | T002 | CA-1, CA-6, CA-18 | 2 |
 | T005 | [P] | Implement Google Play listing read | `test/data/play_listing_read_test.dart` pasa: abre edición, lista, borra la edición también si la lista falla | T002 | CA-1 | 2 |
 | T006 |  | Add App Store write request builders | `test/data/asc_listing_requests_test.dart` pasa: cuerpos de crear versión, alta/PATCH de info y versión, marcador `{versión nueva}`, URLs solo de `api.appstoreconnect.apple.com` | T004 | CA-7, CA-14, CA-16 | 2 |
 | T007 |  | Add Google Play write request builders | `test/data/play_listing_requests_test.dart` pasa: insert, PATCH, PUT de idioma nuevo, validate, commit con `ERROR_IF_IN_REVIEW`, marcador `{edición}`, URLs solo de `androidpublisher.googleapis.com` | T005 | CA-11, CA-14, CA-17 | 2 |
 | T008 |  | Implement `planListingChanges` and `reconcile` | `test/domain/listing_plan_test.dart` pasa: orden de pasos, omitidos con motivo, determinismo, conflictos antes de confirmar, idioma nuevo en info y versión | T003, T006, T007 | CA-3, CA-5, CA-8, CA-9, CA-15, CA-16 | 2 |
 | T009 |  | Implement `applyListingChanges` | `test/domain/listing_apply_test.dart` pasa: solo envía `plan.steps`, sustituye marcadores, relectura tras crear versión, fallo de alta omite versión, App Store parcial, Google fallo → DELETE edición, sin cancelar revisión | T008 | CA-5, CA-7, CA-9, CA-10, CA-11, CA-15, CA-17 | 2 |
-| T010 |  | Add listing queries and providers | `test/domain/listing_queries_test.dart` pasa: lee las tiendas vinculadas, un fallo de una tienda no tapa la otra | T004, T005 | CA-1 | 1 |
+| T010 |  | Add listing queries and providers | `test/domain/listing_queries_test.dart` pasa: lee las tiendas vinculadas, un fallo de una tienda no tapa la otra, una lectura correcta de Google actualiza la caché | T004, T005 | CA-1 | 1 |
 | T011 |  | Build «Textos» read and edit UI | `test/features/listing_page_test.dart` pasa: app → Textos → tablas, contador, aviso de keywords, solo lectura sin versión, borrador marcado, descartar campo/idioma/app, elegir plataforma con varias, Recargar relee; `flutter analyze` 0 avisos | T003, T010 | CA-1, CA-2, CA-4, CA-6, CA-18 | 1 |
 | T012 |  | Build add-language, prepare-version, simulate, apply, conflict and result flows | `test/features/listing_apply_flow_test.dart` pasa: editar → Simular lista el cambio; confirmación nombra app, tienda, idiomas, campos; conflicto visible; resultado por cambio; historial `texts`; aviso de ediciones de Google en la confirmación; «Preparar versión» propone el publicado +1 en el último componente | T009, T011 | CA-5, CA-7, CA-8, CA-9, CA-10, CA-15, CA-16 | 1 |
-| T013 |  | Add `texts list` / `texts preview` CLI and `list_texts` / `preview_texts` MCP | `cd packages/store_desk_tools && dart test` pasa: misma lista de cambios que `planListingChanges`, ninguna escritura | T008, T010 | CA-12 | 1 |
+| T013 |  | Add `texts list` / `texts preview` CLI and `list_texts` / `preview_texts` MCP | `cd packages/store_desk_tools && dart test` pasa: misma lista de cambios que `planListingChanges`, ninguna escritura, ninguna petición a Google (caché con fecha o «sin lectura») | T008, T010 | CA-12, CA-19 | 1 |
 | T014 |  | All done-checks pass + closing verification | `dart format --set-exit-if-changed lib test packages`, `flutter analyze`, `flutter test` y `dart test` del paquete de herramientas en verde; salida en `02-DOCS/wiki/sdd/verifications/textos-de-ficha-<fecha>.md`; captura de «Textos» como `review-after` | all | all ACs | — |
 
 **T008 — Interfaces**
@@ -277,7 +280,7 @@ terminar. «Pasa» = `flutter test <ruta>` en verde, salvo que se diga otra cosa
 
 **T013 — Interfaces**
 - Consumes: `planListingChanges` (T008), `listing_queries` (T010), datos locales con `listingDrafts` (T003).
-- Produces: CLI `store_desk texts list --app <id>` / `texts preview --app <id>`; MCP `list_texts{app}` / `preview_texts{app}`; salida = `ListingPlan.toText()`.
+- Produces: CLI `store_desk texts list --app <id>` / `texts preview --app <id>`; MCP `list_texts{app}` / `preview_texts{app}`; salida = `ListingPlan.toText()`; Google desde `googleListingCache` con su fecha, nunca en directo.
 
 ## Review Workload Forecast
 

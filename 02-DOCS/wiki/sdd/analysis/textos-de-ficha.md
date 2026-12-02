@@ -12,7 +12,10 @@ slug: textos-de-ficha
 
 > [Spec](../specs/textos-de-ficha.md) · [Plan y tareas](../plans/textos-de-ficha.md) · [Constitución](../constitution.md)
 
-**GATE: BLOCKED** — 0 CRITICAL · 1 HIGH · 5 MEDIUM · 2 LOW.
+**GATE: PASS** (2026-12-02, tras resolver) — inicialmente BLOCKED: 0 CRITICAL · 1 HIGH · 5 MEDIUM · 2 LOW.
+
+Resolución: hallazgo 1 → Manel elige la opción (b), CA-19; hallazgos 2–5, 7, 8 → resueltos en plan y
+tareas (commit 90b345f); hallazgo 6 → aceptado.
 
 ## Cobertura
 
