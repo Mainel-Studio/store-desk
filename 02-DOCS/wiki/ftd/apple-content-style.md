@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: ui-apple-content
-status: in-review
+status: approved
 ---
 
 # Apple-style main content
@@ -39,6 +39,8 @@ Round 2 evidence (source_state ui-apple-content, dirty, 2026-12-02):
 - Build: PASS — `flutter build macos --debug`.
 - Goldens: settings-light and pricing-confirmation regenerated and reviewed by eye. Goldens draw dialog shadows as a solid grey ring; the running app draws them soft.
 - General settings now scroll in a `SingleChildScrollView` (not lazy), so every row is built.
+
+Approval: Manel tried both rounds in the running app and accepted the restyle on 2026-12-02.
 
 Rollback: `git revert` of the commit; no data format changed.
 
