@@ -209,7 +209,8 @@ final selectedAppProvider = Provider<LinkedApp?>((ref) {
 });
 
 /// Fichas de una app en sus tiendas. Una lectura correcta de Google se guarda
-/// en la caché local; un fallo la deja como está.
+/// en la caché local; un fallo la deja como está. Si la caché no se guarda, se
+/// devuelve igual y el error va en `cacheError`.
 final listingSnapshotsProvider = FutureProvider.autoDispose
     .family<ListingSnapshots, String>((ref, appId) async {
   // read, no watch: guardar la caché cambia localData y recargaría en bucle.
@@ -227,9 +228,21 @@ final listingSnapshotsProvider = FutureProvider.autoDispose
   final google = r.google;
   final readAt = r.googleReadAt;
   if (google != null && readAt != null) {
-    await ref
-        .read(localDataProvider.notifier)
-        .mutate((d) => withGoogleListingCache(d, appId, google, readAt));
+    try {
+      await ref
+          .read(localDataProvider.notifier)
+          .mutate((d) => withGoogleListingCache(d, appId, google, readAt));
+    } catch (e) {
+      // Las lecturas valen aunque no se pueda guardar la caché (CA-1).
+      return ListingSnapshots(
+        apple: r.apple,
+        appleError: r.appleError,
+        google: r.google,
+        googleError: r.googleError,
+        googleReadAt: r.googleReadAt,
+        cacheError: e,
+      );
+    }
   }
   return r;
 });

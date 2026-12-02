@@ -13,6 +13,7 @@ class ListingSnapshots {
     this.google,
     this.googleError,
     this.googleReadAt,
+    this.cacheError,
   });
 
   final AppleListingSnapshot? apple;
@@ -20,6 +21,10 @@ class ListingSnapshots {
   final GoogleListingSnapshot? google;
   final Object? googleError;
   final DateTime? googleReadAt;
+
+  /// No se pudo guardar la lectura de Google en la caché. Las lecturas siguen
+  /// siendo válidas; la pantalla puede avisar.
+  final Object? cacheError;
 }
 
 /// Lee las tiendas vinculadas a la vez. Una tienda sin vincular o sin cliente

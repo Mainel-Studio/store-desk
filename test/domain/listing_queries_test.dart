@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/data/api_exception.dart';
@@ -10,8 +12,12 @@ import 'package:store_desk_core/src/core/listing_text.dart';
 import 'package:store_desk_core/src/core/models.dart';
 
 class _Asc extends AscClient {
-  _Asc({this.error}) : super(const AppleCredentials('i', 'k', 'pem'));
+  _Asc({this.error, this.gate})
+      : super(const AppleCredentials('i', 'k', 'pem'));
   final Object? error;
+
+  /// Si hay, la lectura no termina hasta que se complete.
+  final Completer<void>? gate;
   String? lastId;
   String? lastPlatform;
   bool started = false;
@@ -22,38 +28,41 @@ class _Asc extends AscClient {
     lastId = appId;
     lastPlatform = platform;
     await Future<void>.delayed(const Duration(milliseconds: 20));
+    await gate?.future;
     if (error != null) throw error!;
     return AppleListingSnapshot(platform: platform ?? 'IOS');
   }
 }
 
 class _Play extends PlayClient {
-  _Play({this.error, this.asc})
+  _Play({this.error})
       : super(const GoogleCredentials('s', 'pem', 'https://o.test'));
   final Object? error;
-  final _Asc? asc;
   String? lastPkg;
-  bool? appleStartedBefore;
   @override
   Future<GoogleListingSnapshot> readListings(String packageName) async {
     lastPkg = packageName;
-    appleStartedBefore = asc?.started;
     if (error != null) throw error!;
     return GoogleListingSnapshot(defaultLanguage: 'es-ES');
   }
 }
 
 class _Store extends LocalStore {
-  _Store(this.data);
+  _Store(this.data, {this.saveError});
   LocalData data;
+  final Object? saveError;
   @override
   Future<LocalData> load() async => data;
   @override
-  Future<void> save(LocalData d) async => data = d;
+  Future<void> save(LocalData d) async {
+    if (saveError != null) throw saveError!;
+    data = d;
+  }
 }
 
-LinkedApp _app({String? apple = '111', String? pkg = 'com.x'}) =>
-    LinkedApp(id: 'a1', name: 'X', appleAppId: apple, googlePackage: pkg);
+LinkedApp _app(
+        {String id = 'a1', String? apple = '111', String? pkg = 'com.x'}) =>
+    LinkedApp(id: id, name: 'X', appleAppId: apple, googlePackage: pkg);
 
 void main() {
   final at = DateTime.utc(2026, 1, 2, 3);
@@ -111,10 +120,22 @@ void main() {
   });
 
   test('stores are read in parallel', () async {
-    final asc = _Asc();
-    final play = _Play(asc: asc);
-    await loadListingSnapshots(_app(), asc: asc, play: play);
-    expect(play.appleStartedBefore, isTrue);
+    final gate = Completer<void>();
+    final asc = _Asc(gate: gate);
+    final play = _Play();
+    final done = loadListingSnapshots(_app(), asc: asc, play: play);
+    try {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      // Apple sigue pendiente y Google ya empezó.
+      expect(asc.started, isTrue);
+      expect(gate.isCompleted, isFalse);
+      expect(play.lastPkg, 'com.x');
+    } finally {
+      gate.complete();
+    }
+    final r = await done;
+    expect(r.apple, isNotNull);
+    expect(r.google, isNotNull);
   });
 
   test('successful Google read produces the cache entry', () {
@@ -140,10 +161,10 @@ void main() {
   });
 
   group('listingSnapshotsProvider', () {
-    ProviderContainer container(_Store store, {_Play? play}) {
+    ProviderContainer container(_Store store, {_Play? play, _Asc? asc}) {
       final c = ProviderContainer(overrides: [
         localStoreProvider.overrideWithValue(store),
-        ascClientProvider.overrideWithValue(_Asc()),
+        ascClientProvider.overrideWithValue(asc ?? _Asc()),
         playClientProvider.overrideWithValue(play ?? _Play()),
       ]);
       addTearDown(c.dispose);
@@ -170,6 +191,58 @@ void main() {
       final r = await c.read(listingSnapshotsProvider('a1').future);
       expect(r.googleError, isA<ApiException>());
       expect(store.data.googleListingCache['a1'], same(cached));
+    });
+
+    test('cache save failure keeps both reads and reports the error', () async {
+      final boom = StateError('disk full');
+      final store = _Store(LocalData(apps: [_app()]), saveError: boom);
+      final c = container(store);
+      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
+      final r = await c.read(listingSnapshotsProvider('a1').future);
+      expect(r.apple, isNotNull);
+      expect(r.google, isNotNull);
+      expect(r.googleReadAt, isNotNull);
+      expect(identical(r.cacheError, boom), isTrue);
+    });
+
+    test('successful save leaves cacheError empty', () async {
+      final store = _Store(LocalData(apps: [_app()]));
+      final c = container(store);
+      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
+      final r = await c.read(listingSnapshotsProvider('a1').future);
+      expect(r.cacheError, isNull);
+    });
+
+    test('reads and caches the app that matches appId', () async {
+      final store = _Store(LocalData(apps: [
+        _app(id: 'a0', apple: '000', pkg: 'com.first'),
+        _app(id: 'a1', apple: '111', pkg: 'com.second'),
+      ]));
+      final asc = _Asc();
+      final play = _Play();
+      final c = container(store, play: play, asc: asc);
+      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
+      await c.read(listingSnapshotsProvider('a1').future);
+      expect(asc.lastId, '111');
+      expect(play.lastPkg, 'com.second');
+      expect(store.data.googleListingCache.keys, ['a1']);
+    });
+
+    test('unknown appId gives empty snapshots and no store call', () async {
+      final store = _Store(LocalData(apps: [_app()]));
+      final asc = _Asc();
+      final play = _Play();
+      final c = container(store, play: play, asc: asc);
+      c.listen(listingSnapshotsProvider('nope'), (_, __) {});
+      final r = await c.read(listingSnapshotsProvider('nope').future);
+      expect(r.apple, isNull);
+      expect(r.google, isNull);
+      expect(r.appleError, isNull);
+      expect(r.googleError, isNull);
+      expect(r.cacheError, isNull);
+      expect(asc.started, isFalse);
+      expect(play.lastPkg, isNull);
+      expect(store.data.googleListingCache, isEmpty);
     });
   });
 }
