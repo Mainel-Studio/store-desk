@@ -118,3 +118,14 @@ slug: textos-de-ficha
 - ronda 3: seguridad sin hallazgos; corrección solo la redacción de la fila de `decisions.md` (corregida); tests 2 huecos (L105, L106) cerrados con tests; los 3 mutantes supervivientes (umbral 499, tope 504, guardia del commit en 5xx) ahora mueren
 - controls: tests ✅ (801) analyze ✅ format ✅ security ✅ (panel) traceability ✅ (CA-5, CA-7, CA-9, CA-10, CA-11, CA-16, CA-18; notas (a)–(d) de T008)
 
+## T010 — 2026-12-02
+- status: complete
+- red: 9 tests nuevos fallaron por aserción contra stubs; arreglos de ronda 1 y 2 con rojo por aserción (F1 guardado fallido, R2-02 memoria≠disco, R2-03 Error tragado); los tests que solo fijan se comprobaron con mutantes
+- files: packages/store_desk_core/lib/src/domain/listing_queries.dart (nuevo: `ListingSnapshots`, `loadListingSnapshots`, `withGoogleListingCache`), lib/src/providers.dart (`listingSnapshotsProvider`), packages/store_desk_core/lib/store_desk_core.dart, test/domain/listing_queries_test.dart (15 tests)
+- risk: tier 1 — un revisor (Opus) por ronda; hecho en un worktree aislado y traído a main con cherry-pick (`71a2a92`, `2a1a0bb`, `5e7d296`)
+- ronda 1: F1 si fallaba guardar la caché de Google se perdían las dos lecturas → `cacheError`; F2 el test de lectura en paralelo no podía fallar; F3 sin test de dos apps ni de app desconocida
+- ronda 2: el test de paralelo seguía pasando con Google primero → las dos lecturas con compuerta; memoria ≠ disco tras un guardado fallido → `mutateOrRevert`; `catch` sin tipo → `on Exception`
+- ronda 3: sin hallazgos que arreglar; L102 → cola #14; L103 (aserciones redundantes) descartado
+- controls: tests ✅ (816 con T009) analyze ✅ format ✅ security n/a ✅ traceability ✅ (CA-1, CA-19)
+- para T011: el provider no recibe plataforma de Apple; con varias plataformas, la clave de la familia tendrá que ser (appId, plataforma)
+
