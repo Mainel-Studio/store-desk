@@ -32,17 +32,25 @@ void main() {
     expect(writeRequestHasPlaceholder(clean), isFalse);
   });
 
-  test('resolver sustituye los marcadores en URL y cuerpo', () {
+  test('resolver sustituye los marcadores en URL y en los campos id', () {
     final w = WriteRequest(
         'PATCH',
         'https://androidpublisher.googleapis.com/x/edits/$kGoogleEditId/listings/en-US',
         {
-          'ids': [kNewVersionId]
+          'data': {
+            'id': kNewVersionId,
+            'relationships': {
+              'v': {
+                'data': {'id': kNewVersionId}
+              }
+            }
+          }
         });
     final r = resolveListingPlaceholders(
         w, {kGoogleEditId: 'e1', kNewVersionId: 'v9'});
     expect(r.url, endsWith('/edits/e1/listings/en-US'));
-    expect(r.body['ids'], ['v9']);
+    expect(r.body['data']['id'], 'v9');
+    expect(r.body['data']['relationships']['v']['data']['id'], 'v9');
     expect(writeRequestHasPlaceholder(r), isFalse);
   });
 
@@ -72,5 +80,103 @@ void main() {
     });
     final r = resolveListingPlaceholders(w, {kNewVersionId: 'v'});
     expect(r.body['data'], isA<Map<String, dynamic>>());
+  });
+
+  group('fix ronda 1 T006/T007', () {
+    test('L33/L38: el texto del usuario con un marcador no se toca', () {
+      final w = WriteRequest('PATCH', 'https://x/$kGoogleEditId/l', {
+        'fullDescription': 'Ya disponible la {edición} 2027',
+        'data': {
+          'attributes': {'whatsNew': kNewVersionId, 'id2': kNewVersionId}
+        }
+      });
+      final r = resolveListingPlaceholders(w, {kGoogleEditId: 'e1'});
+      expect(r.body['fullDescription'], 'Ya disponible la {edición} 2027');
+      expect(r.body['data']['attributes']['whatsNew'], kNewVersionId);
+      expect(r.body['data']['attributes']['id2'], kNewVersionId);
+      expect(r.url, 'https://x/e1/l');
+    });
+
+    test('L33/L38: texto con un marcador no cuenta como marcador pendiente',
+        () {
+      const w = WriteRequest('PATCH', 'https://x/abc', {
+        'data': {
+          'id': 'abc',
+          'attributes': {'description': 'Ver {versión nueva} ya'}
+        }
+      });
+      expect(writeRequestHasPlaceholder(w), isFalse);
+    });
+
+    test(
+        'L32/L37: el valor que sustituye a un marcador va codificado en la URL',
+        () {
+      final w = WriteRequest(
+          'POST',
+          'https://h/edits/$kGoogleEditId:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+          const {});
+      final r = resolveListingPlaceholders(w, {
+        kGoogleEditId:
+            'e1:commit?changesInReviewBehavior=CANCEL_IN_REVIEW_AND_SUBMIT#'
+      });
+      final u = Uri.parse(r.url);
+      expect(
+          u.queryParameters['changesInReviewBehavior'], 'ERROR_IF_IN_REVIEW');
+      expect(u.fragment, isEmpty);
+      expect(u.pathSegments, hasLength(2));
+    });
+
+    test('L32/L34: un valor vacío, "." o ".." para un marcador se rechaza', () {
+      final w =
+          WriteRequest('PATCH', 'https://h/v1/x/$kNewVersionId', const {});
+      for (final bad in ['', '.', '..']) {
+        expect(() => resolveListingPlaceholders(w, {kNewVersionId: bad}),
+            throwsArgumentError,
+            reason: bad);
+      }
+    });
+
+    test('L34/L39: encodeListingSegment', () {
+      expect(encodeListingSegment('a/b?c'), 'a%2Fb%3Fc');
+      expect(encodeListingSegment('x{y}/../../v1'), isNot(contains('/')));
+      for (final bad in ['', '.', '..']) {
+        expect(() => encodeListingSegment(bad), throwsArgumentError);
+      }
+    });
+  });
+
+  group('fix ronda 2 T006/T007', () {
+    test('L42: un id marcador dentro de una lista se detecta y se resuelve',
+        () {
+      final w = WriteRequest('PATCH', 'https://x/a', {
+        'data': [
+          {'type': 't', 'id': kNewVersionId}
+        ]
+      });
+      expect(writeRequestHasPlaceholder(w), isTrue);
+      final r = resolveListingPlaceholders(w, {kNewVersionId: 'V9'});
+      expect(r.body['data'][0]['id'], 'V9');
+      expect(writeRequestHasPlaceholder(r), isFalse);
+    });
+
+    test('L43: un campo de texto igual a un marcador no cuenta como pendiente',
+        () {
+      const w = WriteRequest('PATCH', 'https://x/a', {
+        'data': {
+          'id': 'a',
+          'attributes': {'whatsNew': '{versión nueva}'}
+        }
+      });
+      expect(writeRequestHasPlaceholder(w), isFalse);
+    });
+
+    test('L44: un id que solo contiene un marcador no se toca', () {
+      const w = WriteRequest('PATCH', 'https://x/a', {
+        'data': {'id': 'L{edición}'}
+      });
+      expect(writeRequestHasPlaceholder(w), isFalse);
+      final r = resolveListingPlaceholders(w, {kGoogleEditId: 'e9'});
+      expect(r.body['data']['id'], 'L{edición}');
+    });
   });
 }

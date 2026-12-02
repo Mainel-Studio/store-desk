@@ -621,12 +621,22 @@ bool isListingPlaceholder(String s) {
   return m != null && m.end == s.length;
 }
 
-/// True si la URL o algún texto del cuerpo de [w] lleva un marcador.
-/// También detecta un marcador codificado con `%` en la URL.
+/// Un segmento de ruta seguro: codificado, y nunca vacío, `.` ni `..`
+/// (Uri.parse quitaría esos y la petición iría a otra ruta).
+String encodeListingSegment(String s) {
+  if (s.isEmpty || s == '.' || s == '..') {
+    throw ArgumentError.value(s, 'segment', 'no vale como segmento de ruta');
+  }
+  return Uri.encodeComponent(s);
+}
+
+/// True si la URL de [w] lleva un marcador (también codificado con `%`) o si
+/// un campo `id` del cuerpo es un marcador. El texto de la ficha nunca cuenta:
+/// lo que escribe el usuario no se interpreta.
 bool writeRequestHasPlaceholder(WriteRequest w) =>
     _placeholderPattern.hasMatch(w.url) ||
     _placeholderPattern.hasMatch(_decodedOrSelf(w.url)) ||
-    _hasPlaceholder(w.body);
+    _hasIdPlaceholder(w.body);
 
 String _decodedOrSelf(String s) {
   try {
@@ -638,31 +648,45 @@ String _decodedOrSelf(String s) {
   }
 }
 
-bool _hasPlaceholder(Object? v) => switch (v) {
-      String s => _placeholderPattern.hasMatch(s),
-      Map m => m.keys.any(_hasPlaceholder) || m.values.any(_hasPlaceholder),
-      List l => l.any(_hasPlaceholder),
+bool _hasIdPlaceholder(Object? v) => switch (v) {
+      Map m => m.entries.any((e) =>
+          (e.key == 'id' &&
+              e.value is String &&
+              isListingPlaceholder(e.value)) ||
+          _hasIdPlaceholder(e.value)),
+      List l => l.any(_hasIdPlaceholder),
       _ => false,
     };
 
-/// Cambia cada marcador de [w] por su valor en [values]. Un marcador sin
-/// valor lanza [StateError]: nunca se envía una petición con un marcador.
+/// Cambia cada marcador por su valor: en la URL, codificado como segmento;
+/// en el cuerpo, solo en campos `id` cuyo valor entero es un marcador. El
+/// texto de la ficha no se toca. Un marcador sin valor lanza [StateError]
+/// y un valor que no vale como segmento lanza [ArgumentError]: nunca se
+/// envía una petición con un marcador ni con una ruta cambiada.
 WriteRequest resolveListingPlaceholders(
     WriteRequest w, Map<String, String> values) {
-  String fill(String s) => s.replaceAllMapped(_placeholderPattern, (m) {
-        final v = values[m[0]];
-        if (v == null) throw StateError('Falta el valor de ${m[0]}.');
-        return v;
-      });
-  Object? walk(Object? v) => switch (v) {
-        String s => fill(s),
-        Map<String, dynamic> m => <String, dynamic>{
-            for (final e in m.entries) fill(e.key): walk(e.value)
-          },
-        Map m => {for (final e in m.entries) walk(e.key): walk(e.value)},
-        List<dynamic> l => <dynamic>[for (final x in l) walk(x)],
-        _ => v,
-      };
-  return WriteRequest(
-      w.method, fill(w.url), (walk(w.body) as Map).cast<String, dynamic>());
+  String valueOf(String placeholder) {
+    final v = values[placeholder];
+    if (v == null) throw StateError('Falta el valor de $placeholder.');
+    return v;
+  }
+
+  final url = w.url.replaceAllMapped(
+      _placeholderPattern, (m) => encodeListingSegment(valueOf(m[0]!)));
+  Object? walk(Object? v) {
+    Object? slot(Object? key, Object? value) =>
+        key == 'id' && value is String && isListingPlaceholder(value)
+            ? valueOf(value)
+            : walk(value);
+    return switch (v) {
+      Map<String, dynamic> m => <String, dynamic>{
+          for (final e in m.entries) e.key: slot(e.key, e.value)
+        },
+      Map m => {for (final e in m.entries) e.key: slot(e.key, e.value)},
+      List<dynamic> l => <dynamic>[for (final x in l) walk(x)],
+      _ => v,
+    };
+  }
+
+  return WriteRequest(w.method, url, walk(w.body) as Map<String, dynamic>);
 }

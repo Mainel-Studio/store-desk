@@ -829,6 +829,113 @@ class AscClient {
         },
       });
 
+  // ------------------------------------------------- Escritura de la ficha
+
+  static const _infoAttrs = {'name', 'subtitle'};
+  static const _versionAttrs = {
+    'description',
+    'keywords',
+    'promotionalText',
+    'whatsNew'
+  };
+
+  static void _checkAttrs(
+      Map<String, String> attrs, Set<String> allowed, bool nonEmpty) {
+    if (nonEmpty && attrs.isEmpty) {
+      throw ArgumentError.value(attrs, 'attrs', 'no puede estar vacío');
+    }
+    for (final k in attrs.keys) {
+      if (!allowed.contains(k)) {
+        throw ArgumentError.value(k, 'attrs', 'campo desconocido');
+      }
+    }
+  }
+
+  /// Un id real va codificado en la ruta; un marcador va tal cual para que
+  /// Simular lo muestre y se sustituya antes de enviar.
+  static String _pathId(String id) =>
+      isListingPlaceholder(id) ? id : encodeListingSegment(id);
+
+  /// Crea una versión de la app. [versionString] llega tal cual; el cliente
+  /// que llama ya lo ha validado. Solo construye la petición.
+  static WriteRequest createVersionRequest(
+          String appId, String platform, String versionString) =>
+      WriteRequest('POST', '$_host/v1/appStoreVersions', {
+        'data': {
+          'type': 'appStoreVersions',
+          'attributes': {'platform': platform, 'versionString': versionString},
+          'relationships': {
+            'app': {
+              'data': {'type': 'apps', 'id': appId}
+            },
+          },
+        },
+      });
+
+  /// Alta de la localización de [locale] en la info de la app.
+  static WriteRequest createInfoLocRequest(
+      String appInfoId, String locale, Map<String, String> attrs) {
+    _checkAttrs(attrs, _infoAttrs, false);
+    return WriteRequest('POST', '$_host/v1/appInfoLocalizations', {
+      'data': {
+        'type': 'appInfoLocalizations',
+        'attributes': {'locale': locale, ...attrs},
+        'relationships': {
+          'appInfo': {
+            'data': {'type': 'appInfos', 'id': appInfoId}
+          },
+        },
+      },
+    });
+  }
+
+  /// Cambia los campos de una localización de info ya existente.
+  static WriteRequest patchInfoLocRequest(
+      String id, Map<String, String> attrs) {
+    _checkAttrs(attrs, _infoAttrs, true);
+    return WriteRequest(
+        'PATCH', '$_host/v1/appInfoLocalizations/${_pathId(id)}', {
+      'data': {
+        'type': 'appInfoLocalizations',
+        'id': id,
+        'attributes': attrs,
+      },
+    });
+  }
+
+  /// Alta de la localización de [locale] en una versión; [versionId] puede
+  /// ser [kNewVersionId].
+  static WriteRequest createVersionLocRequest(
+      String versionId, String locale, Map<String, String> attrs) {
+    _checkAttrs(attrs, _versionAttrs, false);
+    return WriteRequest('POST', '$_host/v1/appStoreVersionLocalizations', {
+      'data': {
+        'type': 'appStoreVersionLocalizations',
+        'attributes': {'locale': locale, ...attrs},
+        'relationships': {
+          'appStoreVersion': {
+            'data': {'type': 'appStoreVersions', 'id': versionId}
+          },
+        },
+      },
+    });
+  }
+
+  /// Cambia los campos de una localización de versión; [id] puede ser
+  /// [newVersionLocId] (la copia que hace la versión nueva).
+  static WriteRequest patchVersionLocRequest(
+      String id, Map<String, String> attrs) {
+    _checkAttrs(attrs, _versionAttrs, true);
+    return WriteRequest(
+        'PATCH', '$_host/v1/appStoreVersionLocalizations/${_pathId(id)}', {
+      'data': {
+        'type': 'appStoreVersionLocalizations',
+        'id': id,
+        'attributes': attrs,
+      },
+    });
+  }
+
   // ------------------------------------------------------------ Conveniencia
 
   /// Reúne precios actuales, puntos disponibles y el tipo de cambio de Apple.

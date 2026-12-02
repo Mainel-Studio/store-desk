@@ -76,3 +76,15 @@ slug: textos-de-ficha
 - risk: tier 1 — un revisor (Opus)
 - review: 3 reportados → 3 únicos (nits) → 3 arreglados test-first en ronda 1 (L29 marcador codificado en URL, L30 idioma inválido en `newVersionLocId`, L31 tipos de mapas anidados)
 - controls: tests ✅ analyze ✅ format ✅ security n/a (sin E/S) ✅ traceability ✅ (plan §0 Marcadores; CA-5, CA-15)
+
+## T006 + T007 — 2026-12-02
+- status: complete
+- red: T006 `test/data/asc_listing_requests_test.dart` y T007 `test/data/play_listing_requests_test.dart` fallaron por compilación (constructores ausentes), no por aserción. Desviación del rojo pedido (stub + aserción), registrada; los rojos de los arreglos de ronda 1 y 2 sí fallaron por aserción
+- green: 12 tests (T006) y 10 (T007); tras rondas, 44 en los tres archivos de la tarea
+- files: packages/store_desk_core/lib/src/data/apple/asc_client.dart, packages/store_desk_core/lib/src/data/google/play_client.dart, packages/store_desk_core/lib/src/core/listing_text.dart, test/data/asc_listing_requests_test.dart, test/data/play_listing_requests_test.dart, test/core/listing_placeholders_test.dart
+- risk: tier 2 (data/apple, data/google) — tres refuters (Opus)
+- review ronda 1: 9 hallazgos (L32–L40). Causa común: el marcador se sustituía como texto. Arreglo: en la URL el valor va como segmento codificado (`encodeListingSegment`, rechaza '', '.', '..'); en el cuerpo solo campos `id` con el marcador entero; el texto de la ficha nunca se toca. Decisión en `decisions.md`
+- review ronda 2: seguridad y corrección sin hallazgos nuevos; tests 6 huecos (L41–L46: L35 no podía fallar, ramas de listas sin fijar, `key == 'id'` sin fijar en detección, coincidencia entera, `pkg` en `_editUrl`, doc). Arreglo solo de tests + doc; los 7 mutantes que sobrevivían ahora mueren (script `mut2.py`), así que no se abrió ronda 3
+- proceso: en ronda 2 el refuter de tests mutó el árbol compartido mientras el de corrección leía. Antes del commit se comprobó que el árbol = diff revisado. Siguiente panel: el de tests trabaja en una copia aislada
+- controls: tests ✅ (704) analyze ✅ format ✅ security ✅ (panel) traceability ✅ (CA-5, CA-7, CA-11, CA-14, CA-15, CA-16, CA-17)
+- nota para T009: ningún `send` rechaza marcadores sin resolver; `applyListingChanges` debe llamar `writeRequestHasPlaceholder` tras resolver y antes de cada `send`

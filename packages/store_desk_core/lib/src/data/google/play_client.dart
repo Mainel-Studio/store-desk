@@ -506,6 +506,70 @@ class PlayClient {
     return (request: WriteRequest('PATCH', url, body), applied: applied);
   }
 
+  // ------------------------------------------------- Escritura de fichas
+
+  static final _googleListingKeys = {
+    for (final f in ListingField.forStore(Store.google)) f.apiKey
+  };
+
+  /// Id de edición en una URL: el marcador va tal cual (Simular lo muestra y
+  /// se sustituye al aplicar); un id real se codifica.
+  static String _editSegment(String editId) =>
+      editId == kGoogleEditId ? editId : encodeListingSegment(editId);
+
+  static String _editUrl(String pkg, String editId) =>
+      '$_base/${encodeListingSegment(pkg)}/edits/${_editSegment(editId)}';
+
+  static void _checkListingAttrs(Map<String, String> attrs) {
+    final bad = attrs.keys.where((k) => !_googleListingKeys.contains(k));
+    if (bad.isNotEmpty) {
+      throw ArgumentError.value(
+          attrs, 'attrs', 'campos que no son de la ficha de Google: $bad');
+    }
+  }
+
+  /// Abre una edición.
+  static WriteRequest insertEditRequest(String pkg) =>
+      WriteRequest('POST', '$_base/${encodeListingSegment(pkg)}/edits', {});
+
+  /// Cambia solo los campos de [attrs] de un idioma que ya existe.
+  static WriteRequest patchListingRequest(
+      String pkg, String editId, String language, Map<String, String> attrs) {
+    if (attrs.isEmpty) {
+      throw ArgumentError.value(attrs, 'attrs', 'no hay nada que cambiar');
+    }
+    _checkListingAttrs(attrs);
+    return WriteRequest(
+        'PATCH',
+        '${_editUrl(pkg, editId)}/listings/${encodeListingSegment(language)}',
+        {...attrs, 'language': language});
+  }
+
+  /// Crea un idioma nuevo: Google exige los tres textos.
+  static WriteRequest putListingRequest(String pkg, String editId,
+      String language, Map<String, String> fullListing) {
+    _checkListingAttrs(fullListing);
+    final missing = _googleListingKeys.where((k) => fullListing[k] == null);
+    if (missing.isNotEmpty) {
+      throw ArgumentError.value(
+          fullListing, 'fullListing', 'faltan campos: $missing');
+    }
+    return WriteRequest(
+        'PUT',
+        '${_editUrl(pkg, editId)}/listings/${encodeListingSegment(language)}',
+        {...fullListing, 'language': language});
+  }
+
+  static WriteRequest validateRequest(String pkg, String editId) =>
+      WriteRequest('POST', '${_editUrl(pkg, editId)}:validate', {});
+
+  /// Confirma la edición. Nunca pisa cambios que ya están en revisión.
+  static WriteRequest commitRequest(String pkg, String editId) => WriteRequest(
+      'POST',
+      '${_editUrl(pkg, editId)}:commit'
+          '?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+      {});
+
   // --------------------------------------------------------------- Ofertas
 
   /// Ofertas con `discountedOffer` de una opción de compra. Los productos
