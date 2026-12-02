@@ -1,18 +1,21 @@
 import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design_system/desk_layout.dart';
-import '../../core/countries.dart';
 import '../../data/local/local_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../accounts/accounts_page.dart';
+import 'rate_tables_page.dart';
 import '../../l10n.dart';
 
-enum _SettingsTab { accounts, general }
+enum _SettingsTab { accounts, general, tables }
 
-/// Ajustes: las cuentas de las tiendas y las preferencias generales.
+/// Ajustes: preferencias generales, cuentas de las tiendas y tablas de
+/// índices y tipos de cambio.
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
   @override
@@ -38,10 +41,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         l.accounts,
         noKeys
       ),
+      (
+        _SettingsTab.tables,
+        Icons.table_chart_outlined,
+        Icons.table_chart,
+        l.rateTables,
+        false
+      ),
     ];
     final title = switch (_tab) {
       _SettingsTab.general => l.general,
       _SettingsTab.accounts => l.accounts,
+      _SettingsTab.tables => l.rateTables,
     };
     return LayoutBuilder(
       builder: (context, constraints) => Row(
@@ -87,6 +98,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   child: IndexedStack(index: _tab.index, children: const [
                     AccountsPage(),
                     _GeneralSettings(),
+                    RateTablesSettings(),
                   ]),
                 ),
               ],
@@ -105,101 +117,39 @@ class _GeneralSettings extends ConsumerStatefulWidget {
 }
 
 class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
-  final _plr = TextEditingController();
-  final _fx = TextEditingController();
   final _rv = TextEditingController();
   bool _filled = false;
+  Timer? _rvSave;
   String Function(AppLocalizations)? _msg;
 
   @override
   void dispose() {
-    _plr.dispose();
-    _fx.dispose();
+    _rvSave?.cancel();
     _rv.dispose();
     super.dispose();
   }
 
-  void _fill(LocalData d) {
-    _plr.text = kCountries
-        .map((c) => '${c.iso2};${d.plrOverrides[c.iso2] ?? c.plr}')
-        .join('\n');
-    final fx = {...kFallbackFx, ...d.fxOverrides};
-    _fx.text = (fx.keys.toList()..sort())
-        .where((k) => k != 'USD')
-        .map((k) => '$k;${fx[k]}')
-        .join('\n');
-    _rv.text = d.googleRegionsVersion;
-    _filled = true;
-  }
-
-  Map<String, double> _parse(String text) {
-    final out = <String, double>{};
-    for (final line in text.split('\n')) {
-      final parts = line.split(';');
-      if (parts.length < 2) continue;
-      final v = double.tryParse(parts[1].trim().replaceAll(',', '.'));
-      if (v != null && v > 0) out[parts[0].trim().toUpperCase()] = v;
-    }
-    return out;
-  }
-
-  Future<void> _saveData() async {
-    final plr = _parse(_plr.text);
-    final fx = _parse(_fx.text);
-    final plrOverrides = <String, double>{};
-    for (final c in kCountries) {
-      final v = plr[c.iso2];
-      if (v != null && (v - c.plr).abs() > 1e-9) plrOverrides[c.iso2] = v;
-    }
-    final fxOverrides = <String, double>{};
-    fx.forEach((k, v) {
-      if (kFallbackFx[k] == null || (kFallbackFx[k]! - v).abs() > 1e-9) {
-        fxOverrides[k] = v;
-      }
+  /// La versión de regiones se guarda sola, tras una pausa corta al escribir.
+  void _regionsVersionChanged(String text) {
+    _rvSave?.cancel();
+    _rvSave = Timer(const Duration(milliseconds: 600), () {
+      final v = text.trim().isEmpty ? '2022/02' : text.trim();
+      ref
+          .read(localDataProvider.notifier)
+          .mutate((d) => d.copyWith(googleRegionsVersion: v));
     });
-    await ref.read(localDataProvider.notifier).mutate((d) => d.copyWith(
-          plrOverrides: plrOverrides,
-          fxOverrides: fxOverrides,
-          googleRegionsVersion:
-              _rv.text.trim().isEmpty ? '2022/02' : _rv.text.trim(),
-        ));
-    if (!mounted) return;
-    setState(() => _msg =
-        (l) => l.savedOverrides(plrOverrides.length, fxOverrides.length));
   }
 
   @override
   Widget build(BuildContext context) {
     final local = ref.watch(localDataProvider).valueOrNull;
     if (local == null) return const Center(child: CircularProgressIndicator());
-    if (!_filled) _fill(local);
+    if (!_filled) {
+      _rv.text = local.googleRegionsVersion;
+      _filled = true;
+    }
     final notifier = ref.read(localDataProvider.notifier);
     final strings = context.l10n;
-    const mono = DeskType.technical;
-
-    Widget dataEditor(String title, String format, TextEditingController c) =>
-        SizedBox(
-          width: 320,
-          child: DeskGroup(
-            header: title,
-            footer: format,
-            children: [
-              TextField(
-                controller: c,
-                maxLines: 18,
-                style: mono,
-                decoration: const InputDecoration(
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.all(DeskSpace.md),
-                ),
-              ),
-            ],
-          ),
-        );
-
     // Not lazy: the form is short and every row stays reachable.
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -275,6 +225,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                         width: 110,
                         child: TextField(
                           controller: _rv,
+                          onChanged: _regionsVersionChanged,
                           style: const TextStyle(fontSize: 13),
                           decoration: InputDecoration(
                               hintText: strings.googleRegionsVersion),
@@ -287,20 +238,11 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
             ),
           ),
           const SizedBox(height: DeskSpace.xl),
-          Wrap(spacing: DeskSpace.xl, runSpacing: DeskSpace.xl, children: [
-            dataEditor(strings.plrTitle, strings.plrFormat, _plr),
-            dataEditor(strings.fxTitle, strings.fxFormat, _fx),
-          ]),
-          const SizedBox(height: DeskSpace.lg),
           Wrap(
               spacing: DeskSpace.xs,
               runSpacing: DeskSpace.xs,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                OutlinedButton(
-                  onPressed: () => setState(() => _fill(const LocalData())),
-                  child: Text(strings.restoreDefaults),
-                ),
                 OutlinedButton(
                   onPressed: () async {
                     final json =
@@ -312,8 +254,6 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                   },
                   child: Text(strings.copyBackup),
                 ),
-                FilledButton(
-                    onPressed: _saveData, child: Text(strings.saveData)),
                 if (_msg != null)
                   Padding(
                     padding:

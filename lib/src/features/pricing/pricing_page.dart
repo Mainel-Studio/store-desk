@@ -23,7 +23,9 @@ import '../../domain/price_table.dart';
 import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import 'discount_panel.dart';
+import '../../core/rate_tables.dart';
 import '../../l10n.dart';
+import '../settings/rate_tables_page.dart';
 
 /// Precios de una app: sus productos a la izquierda y la tabla a la derecha.
 class PricingPage extends ConsumerWidget {
@@ -501,7 +503,8 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     final selected =
         rows.where((r) => r.changes && !_excluded.contains(r.iso2)).toList();
     final theme = Theme.of(context);
-    final onFallback = rowsOnFallbackFx(rows, _data!, local);
+    final onFallback = rowsOnFallbackFx(rows, _data!, local,
+        rateTableId: _settings.rateTableId);
     final l = context.l10n;
 
     final controls = <Widget>[
@@ -609,6 +612,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
               runSpacing: DeskSpace.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                _tableSelector(l, local),
                 _InlineField(
                   label: l.minFactor,
                   child: TextField(
@@ -807,7 +811,12 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       );
       if (loc == null) return; // cancelado
       final csv = pricesCsv(
-          app: widget.app, product: p, data: _data!, local: local, rows: rows);
+          app: widget.app,
+          product: p,
+          data: _data!,
+          local: local,
+          rows: rows,
+          rateTableId: _settings.rateTableId);
       await File(loc.path).writeAsString(csv);
       messenger.showSnackBar(SnackBar(content: Text(l.csvSaved(loc.path))));
     } catch (e) {
@@ -888,6 +897,43 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
               onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
         ],
       ),
+    );
+  }
+
+  /// «Tabla»: la de Ajustes (sin elegir) o una concreta. Cambiarla
+  /// recalcula y se guarda en la app; no escribe en las tiendas.
+  Widget _tableSelector(AppLocalizations l, LocalData local) {
+    String label(String id, String name) => rateTableLabel(l, id, name);
+    final fromSettings = local.ratesFor(null);
+    final chosen = _settings.rateTableId;
+    final known = chosen == kBuiltInRateTableId ||
+        (chosen != null && local.rateTable(chosen) != null);
+    return MergeSemantics(
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text(l.rateTableField,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13)),
+        ),
+        const SizedBox(width: DeskSpace.xs),
+        // Flexible: en una ficha estrecha el selector se encoge.
+        Flexible(
+          flex: 4,
+          child: DeskSelect<String>(
+            key: const ValueKey('pricing-rate-table'),
+            width: 220,
+            value: known ? chosen! : '',
+            options: {
+              '': l.tableFromSettings(
+                  label(fromSettings.tableId, fromSettings.tableName)),
+              kBuiltInRateTableId: l.builtInTableName,
+              for (final t in local.rateTables) t.id: t.name,
+            },
+            onChanged: (id) =>
+                _changed(_settings.withRateTable(id.isEmpty ? null : id)),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -981,6 +1027,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     );
     // Las tiendas ya respondieron: si el historial no se guarda, se avisa en el
     // registro y el diálogo se puede cerrar igualmente.
+    // La tabla con la que se calcularon las filas, como texto: borrarla o
+    // renombrarla después no cambia el historial.
+    final rates = local.ratesFor(_settings.rateTableId);
     try {
       await ref.read(localDataProvider.notifier).addHistory(HistoryEntry(
             date: DateTime.now(),
@@ -992,6 +1041,8 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
             changed: result.ok,
             failed: result.failed,
             details: result.details,
+            rateTableName: rateTableLabel(l, rates.tableId, rates.tableName),
+            rateTableVersion: rates.version,
           ));
     } catch (e) {
       log.value = [...log.value, l.historySaveError('$e')];

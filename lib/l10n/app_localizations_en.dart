@@ -425,11 +425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get general => 'General';
 
   @override
-  String savedOverrides(int plr, int fx) {
-    return 'Saved: $plr custom indices and $fx custom exchange rates.';
-  }
-
-  @override
   String get useStoreFx => 'Use each store\'s exchange rates';
 
   @override
@@ -462,12 +457,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fxFormat => 'CURRENCY;units per 1 US\$';
-
-  @override
-  String get saveData => 'Save data';
-
-  @override
-  String get restoreDefaults => 'Restore defaults';
 
   @override
   String get backupCopied => 'Backup copied to the clipboard.';
@@ -1420,4 +1409,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pacificTimeZone => 'Pacific Time (US)';
+
+  @override
+  String get rateTables => 'Tables';
+
+  @override
+  String get rateTablesHelp =>
+      'Price level indices and exchange rates. Each app uses the default table unless it picks another one in Prices.';
+
+  @override
+  String get builtInTableName => 'Built-in';
+
+  @override
+  String get builtInTableHelp =>
+      'Factory values. Read-only: duplicate it to change it.';
+
+  @override
+  String get defaultTableBadge => 'Default';
+
+  @override
+  String tableVersionInfo(int version, String date) {
+    return 'v$version · $date';
+  }
+
+  @override
+  String get newRateTable => 'New table';
+
+  @override
+  String get newRateTableName => 'New table';
+
+  @override
+  String copyOfTable(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get duplicateTable => 'Duplicate';
+
+  @override
+  String get useAsDefault => 'Use as default';
+
+  @override
+  String get tableSource => 'Source';
+
+  @override
+  String get tableVersion => 'Version';
+
+  @override
+  String get saveNewVersion => 'Save as new version';
+
+  @override
+  String get importCsv => 'Import CSV…';
+
+  @override
+  String csvImported(int count, int ignored) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values imported',
+      one: '1 value imported',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      ignored,
+      locale: localeName,
+      other: '$ignored lines ignored',
+      one: '1 line ignored',
+      zero: 'no lines ignored',
+    );
+    return '$_temp0 · $_temp1.';
+  }
+
+  @override
+  String versionSaved(int version) {
+    return 'Saved version $version.';
+  }
+
+  @override
+  String get noChangesToSave => 'No changes: no new version was created.';
+
+  @override
+  String get olderVersionNote =>
+      'This is an older version. Saving it creates a new version with these values.';
+
+  @override
+  String deleteTableTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get deleteTableBody =>
+      'All its versions are deleted. History keeps its name.';
+
+  @override
+  String deleteTableApps(String apps) {
+    return 'These apps will switch to the default table: $apps.';
+  }
+
+  @override
+  String get tableSaveError => 'The table could not be saved.';
+
+  @override
+  String get rateTableField => 'Table';
+
+  @override
+  String tableFromSettings(String name) {
+    return 'Settings ($name)';
+  }
+
+  @override
+  String historyTable(String name, int version) {
+    return 'Table: $name · v$version';
+  }
+
+  @override
+  String historyTableFactory(String name) {
+    return 'Table: $name';
+  }
 }

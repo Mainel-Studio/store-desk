@@ -433,16 +433,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get general => 'General';
 
   @override
-  String savedOverrides(int plr, int fx) {
-    return 'Guardado: $plr índices y $fx tipos de cambio personalizados.';
-  }
-
-  @override
   String get useStoreFx => 'Usar los tipos de cambio de cada tienda';
 
   @override
   String get useStoreFxHelp =>
-      'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de abajo.';
+      'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de la tabla.';
 
   @override
   String get preserveSubscribers =>
@@ -470,12 +465,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fxFormat => 'MONEDA;unidades por 1 US\$';
-
-  @override
-  String get saveData => 'Guardar datos';
-
-  @override
-  String get restoreDefaults => 'Restaurar valores por defecto';
 
   @override
   String get backupCopied => 'Copia de seguridad copiada al portapapeles.';
@@ -1423,4 +1412,120 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pacificTimeZone => 'hora del Pacífico (EE. UU.)';
+
+  @override
+  String get rateTables => 'Tablas';
+
+  @override
+  String get rateTablesHelp =>
+      'Índices de nivel de precios y tipos de cambio. Cada app usa la tabla predeterminada, salvo que elija otra en Precios.';
+
+  @override
+  String get builtInTableName => 'Por defecto';
+
+  @override
+  String get builtInTableHelp =>
+      'Valores de fábrica. Solo lectura: duplícala para cambiarla.';
+
+  @override
+  String get defaultTableBadge => 'Predeterminada';
+
+  @override
+  String tableVersionInfo(int version, String date) {
+    return 'v$version · $date';
+  }
+
+  @override
+  String get newRateTable => 'Nueva tabla';
+
+  @override
+  String get newRateTableName => 'Tabla nueva';
+
+  @override
+  String copyOfTable(String name) {
+    return '$name (copia)';
+  }
+
+  @override
+  String get duplicateTable => 'Duplicar';
+
+  @override
+  String get useAsDefault => 'Usar por defecto';
+
+  @override
+  String get tableSource => 'Origen';
+
+  @override
+  String get tableVersion => 'Versión';
+
+  @override
+  String get saveNewVersion => 'Guardar como versión nueva';
+
+  @override
+  String get importCsv => 'Importar CSV…';
+
+  @override
+  String csvImported(int count, int ignored) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count valores importados',
+      one: '1 valor importado',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      ignored,
+      locale: localeName,
+      other: '$ignored líneas ignoradas',
+      one: '1 línea ignorada',
+      zero: 'ninguna línea ignorada',
+    );
+    return '$_temp0 · $_temp1.';
+  }
+
+  @override
+  String versionSaved(int version) {
+    return 'Guardada la versión $version.';
+  }
+
+  @override
+  String get noChangesToSave => 'Sin cambios: no se crea versión nueva.';
+
+  @override
+  String get olderVersionNote =>
+      'Es una versión anterior. Guardarla crea una versión nueva con estos valores.';
+
+  @override
+  String deleteTableTitle(String name) {
+    return '¿Eliminar «$name»?';
+  }
+
+  @override
+  String get deleteTableBody =>
+      'Se borran todas sus versiones. El historial conserva el nombre.';
+
+  @override
+  String deleteTableApps(String apps) {
+    return 'Estas apps pasarán a la tabla predeterminada: $apps.';
+  }
+
+  @override
+  String get tableSaveError => 'No se pudo guardar la tabla.';
+
+  @override
+  String get rateTableField => 'Tabla';
+
+  @override
+  String tableFromSettings(String name) {
+    return 'Ajustes ($name)';
+  }
+
+  @override
+  String historyTable(String name, int version) {
+    return 'Tabla: $name · v$version';
+  }
+
+  @override
+  String historyTableFactory(String name) {
+    return 'Tabla: $name';
+  }
 }

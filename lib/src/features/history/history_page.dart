@@ -48,6 +48,13 @@ class HistoryPage extends ConsumerWidget {
                               context.l10n.historyChanged(h.changed),
                               if (h.failed > 0)
                                 context.l10n.historyFailed(h.failed),
+                              if (h.rateTableName != null &&
+                                  h.rateTableVersion != null)
+                                h.rateTableVersion == 0
+                                    ? context.l10n
+                                        .historyTableFactory(h.rateTableName!)
+                                    : context.l10n.historyTable(
+                                        h.rateTableName!, h.rateTableVersion!),
                             ].join(' · ')),
                             children: [
                               for (final d in h.details)

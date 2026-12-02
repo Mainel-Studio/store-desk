@@ -1,0 +1,274 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' hide Route;
+import 'package:store_desk/src/app.dart';
+import 'package:store_desk/src/core/pricing_engine.dart';
+import 'package:store_desk/src/core/rate_tables.dart';
+import 'package:store_desk/src/data/google/play_client.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/domain/models.dart';
+import 'package:store_desk/src/providers.dart';
+
+import '../support/fake_store.dart';
+
+// Ajustes › Tablas, selector de Precios e historial (spec tablas-ppa-fx).
+
+class _MemoryStore extends LocalStore {
+  _MemoryStore(this.data);
+  LocalData data;
+  @override
+  Future<LocalData> load() async => data;
+  @override
+  Future<void> save(LocalData d) async => data = d;
+}
+
+class _NoCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials();
+}
+
+final _day = DateTime(2026, 12, 1);
+
+LocalData _withTable({String? defaultId, List<LinkedApp> apps = const []}) {
+  var d = LocalData(apps: apps).createRateTable(
+      id: 'wb',
+      name: 'Banco Mundial',
+      source: 'ICP',
+      plr: const {'MX': 0.5},
+      fx: const {},
+      now: _day);
+  if (defaultId != null) d = d.setDefaultRateTable(defaultId);
+  return d;
+}
+
+Future<_MemoryStore> _openTables(WidgetTester tester, LocalData data) async {
+  tester.view.physicalSize = const Size(1280, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final store = _MemoryStore(data);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      localStoreProvider.overrideWithValue(store),
+      credentialsProvider.overrideWith(_NoCredentials.new),
+    ],
+    child: const StoreDeskApp(),
+  ));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Ajustes').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('settings-section-tables')));
+  await tester.pumpAndSettle();
+  return store;
+}
+
+Finder _plrEditor() => find.byKey(const ValueKey('import-plr-editor'));
+
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late TestKeys keys;
+  setUpAll(() async => keys = await TestKeys.generate());
+
+  testWidgets('CA-3/CA-4: guardar crea la v2; guardar sin cambios, no',
+      (tester) async {
+    final store = await _openTables(tester, _withTable(defaultId: 'wb'));
+    expect(find.text('Banco Mundial'), findsWidgets);
+    expect(find.text('Predeterminada'), findsOneWidget);
+
+    await tester.enterText(_plrEditor(), 'MX;0.66');
+    await _tapKey(tester, 'save-rate-version');
+    final t = store.data.rateTable('wb')!;
+    expect(t.versions.map((v) => v.number), [1, 2]);
+    expect(t.latest.plr, {'MX': 0.66});
+    expect(t.versions.first.plr, {'MX': 0.5});
+    expect(find.text('Guardada la versión 2.'), findsOneWidget);
+
+    await _tapKey(tester, 'save-rate-version');
+    expect(store.data.rateTable('wb')!.versions, hasLength(2));
+    expect(find.text('Sin cambios: no se crea versión nueva.'), findsOneWidget);
+  });
+
+  testWidgets('CA-8: la integrada no tiene acciones para editar ni borrar',
+      (tester) async {
+    await _openTables(tester, _withTable());
+    await _tapKey(tester, 'rate-table-$kBuiltInRateTableId');
+    expect(find.byKey(const ValueKey('save-rate-version')), findsNothing);
+    expect(find.byKey(const ValueKey('delete-rate-table')), findsNothing);
+    expect(find.byKey(const ValueKey('import-plr')), findsNothing);
+    expect(tester.widget<TextField>(_plrEditor()).readOnly, isTrue);
+    // Sí se puede duplicar para partir de ella.
+    expect(find.byKey(const ValueKey('duplicate-rate-table')), findsOneWidget);
+  });
+
+  testWidgets('CA-7: borrar avisa de las apps que la usan y las devuelve',
+      (tester) async {
+    final store = await _openTables(
+        tester,
+        _withTable(apps: [
+          const LinkedApp(
+              id: 'x',
+              name: 'Atlas',
+              settings: PricingSettings(rateTableId: 'wb')),
+        ]));
+    await _tapKey(tester, 'rate-table-wb');
+    await _tapKey(tester, 'delete-rate-table');
+    expect(find.textContaining('Atlas'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('confirm-delete-table')));
+    await tester.pumpAndSettle();
+    expect(store.data.rateTable('wb'), isNull);
+    expect(store.data.apps.single.settings.rateTableId, isNull);
+  });
+
+  testWidgets('la tabla por defecto no se puede borrar; se cambia con un botón',
+      (tester) async {
+    final store = await _openTables(tester, _withTable(defaultId: 'wb'));
+    final delete = tester.widget<OutlinedButton>(
+        find.byKey(const ValueKey('delete-rate-table')));
+    expect(delete.onPressed, isNull);
+    await _tapKey(tester, 'rate-table-$kBuiltInRateTableId');
+    await _tapKey(tester, 'default-rate-table');
+    expect(store.data.defaultRateTableId, kBuiltInRateTableId);
+  });
+
+  testWidgets('nueva tabla y duplicar crean tablas del usuario',
+      (tester) async {
+    final store = await _openTables(tester, _withTable());
+    await _tapKey(tester, 'new-rate-table');
+    expect(store.data.rateTables.map((t) => t.name),
+        ['Banco Mundial', 'Tabla nueva']);
+    await _tapKey(tester, 'rate-table-wb');
+    await _tapKey(tester, 'duplicate-rate-table');
+    final copy = store.data.rateTables.last;
+    expect(copy.name, 'Banco Mundial (copia)');
+    expect(copy.latest.plr, {'MX': 0.5});
+  });
+
+  testWidgets('CA-11: el historial muestra tabla y versión si las tiene',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    HistoryEntry entry({String? name, int? version}) => HistoryEntry(
+          date: _day,
+          appId: 'x',
+          productKey: 'k',
+          productName: name == null ? 'Antigua' : 'Nueva',
+          store: Store.google,
+          changed: 1,
+          failed: 0,
+          details: const [],
+          rateTableName: name,
+          rateTableVersion: version,
+        );
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        localStoreProvider.overrideWithValue(_MemoryStore(LocalData(history: [
+          entry(),
+          entry(name: 'Banco Mundial', version: 2),
+        ]))),
+        credentialsProvider.overrideWith(_NoCredentials.new),
+      ],
+      child: const StoreDeskApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Historial').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Tabla: Banco Mundial · v2'), findsOneWidget);
+    expect(find.textContaining('Tabla:'), findsOneWidget);
+  });
+
+  testWidgets(
+      'CA-10: elegir tabla en Precios recalcula, se guarda en la app '
+      'y no escribe en las tiendas', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const pkg = 'com.ejemplo.juego';
+    const base = '/androidpublisher/v3/applications/$pkg';
+    const product = StoreProduct(
+        store: Store.google,
+        kind: ProductKind.iap,
+        id: 'coins_100',
+        productId: 'coins_100',
+        name: '100 monedas',
+        state: 'ACTIVE',
+        googleSubId: 'buy',
+        googleSource: 'onetime');
+    final fake = FakeStore([
+      Route('POST', '/token', googleToken()),
+      Route('GET', '$base/oneTimeProducts/coins_100',
+          fixture('google/onetime_raw.json')),
+      Route('GET', '$base/oneTimeProducts/coins_100/purchaseOptions/buy/offers',
+          '{"oneTimeProductOffers":[]}'),
+      Route('POST', '$base/pricing:convertRegionPrices',
+          '{"convertedRegionPrices":{},"regionVersion":{"version":"2025/03"}}'),
+    ]);
+    final play = PlayClient(
+      GoogleCredentials(
+          'example@example.test', keys.rsaPem, 'https://oauth2.test/token'),
+      httpClient: fake.client,
+    );
+    final app = LinkedApp(
+      id: 'demo',
+      name: 'Atlas de bolsillo',
+      googlePackage: pkg,
+      basePrices: {product.key: 4.99},
+    );
+    // Una tabla que baja todos los índices al mínimo: cambia muchas filas.
+    final store = _MemoryStore(LocalData(
+      apps: [app],
+      lastAppId: app.id,
+      lastProductKey: product.key,
+      useStoreFx: false,
+    ).createRateTable(
+        id: 'low',
+        name: 'Baja',
+        source: '',
+        plr: {
+          for (final iso in const ['MX', 'BR', 'IN', 'ES', 'DE']) iso: 0.31
+        },
+        fx: const {},
+        now: _day));
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        localStoreProvider.overrideWithValue(store),
+        credentialsProvider.overrideWith(_NoCredentials.new),
+        playClientProvider.overrideWithValue(play),
+        productsProvider
+            .overrideWith((ref) async => const ProductsResult([product])),
+      ],
+      child: const StoreDeskApp(),
+    ));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    String texts() => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .join('|');
+    final before = texts();
+    expect(before, contains('Ajustes (Por defecto)'));
+
+    await tester.tap(find.byKey(const ValueKey('pricing-rate-table')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Baja').last);
+    await tester.pumpAndSettle();
+    expect(texts(), isNot(before), reason: 'la tabla de precios se recalcula');
+
+    // El ajuste se guarda en la app tras la pausa de guardado.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(store.data.apps.single.settings.rateTableId, 'low');
+    expect(fake.requests.where((r) => r.method == 'PATCH'), isEmpty);
+  });
+}

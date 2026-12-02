@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -183,10 +184,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('General'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Guardar datos'));
-      await tester.tap(find.text('Guardar datos'));
+      // Portapapeles simulado: el test no toca el del sistema.
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform, (call) async => null);
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+      await tester.ensureVisible(find.text('Copiar copia de seguridad'));
+      await tester.tap(find.text('Copiar copia de seguridad'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Guardado:'), findsOneWidget);
+      expect(find.textContaining('Copia de seguridad copiada'), findsOneWidget);
       await tester.ensureVisible(find.byType(DropdownButton<AppLanguage>));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButton<AppLanguage>));
@@ -194,9 +200,9 @@ void main() {
       await tester.tap(find.text('English').last);
       await tester.pumpAndSettle();
       expect(store.data.language, AppLanguage.en);
-      await tester.ensureVisible(find.text('Save data'));
-      expect(find.textContaining('Guardado:'), findsNothing);
-      expect(find.textContaining('Saved:'), findsOneWidget);
+      await tester.ensureVisible(find.text('Copy backup'));
+      expect(find.textContaining('Copia de seguridad copiada'), findsNothing);
+      expect(find.textContaining('Backup copied'), findsOneWidget);
     });
   });
 }

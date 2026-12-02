@@ -185,6 +185,21 @@ class RateSet {
   return (values: values, ignored: ignored);
 }
 
+/// Mezcla un CSV importado sobre el texto que se está editando: los códigos
+/// del archivo sustituyen a los mismos códigos; el resto se queda (CA-12).
+({String text, int imported, int ignored}) mergeRateLines(
+    String editing, String csv,
+    {required Set<String> validCodes}) {
+  final current = parseRateLines(editing, validCodes: validCodes).values;
+  final incoming = parseRateLines(csv, validCodes: validCodes);
+  final merged = {...current, ...incoming.values};
+  return (
+    text: merged.entries.map((e) => '${e.key};${e.value}').join('\n'),
+    imported: incoming.values.length,
+    ignored: incoming.ignored,
+  );
+}
+
 /// Lee un mapa de valores. Descarta lo que no es un número finito y positivo,
 /// para que un JSON editado a mano no llegue al cálculo.
 Map<String, double> numMap(Object? o) => {

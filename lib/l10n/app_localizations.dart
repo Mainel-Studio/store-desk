@@ -758,12 +758,6 @@ abstract class AppLocalizations {
   /// **'General'**
   String get general;
 
-  /// No description provided for @savedOverrides.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardado: {plr} índices y {fx} tipos de cambio personalizados.'**
-  String savedOverrides(int plr, int fx);
-
   /// No description provided for @useStoreFx.
   ///
   /// In es, this message translates to:
@@ -773,7 +767,7 @@ abstract class AppLocalizations {
   /// No description provided for @useStoreFxHelp.
   ///
   /// In es, this message translates to:
-  /// **'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de abajo.'**
+  /// **'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de la tabla.'**
   String get useStoreFxHelp;
 
   /// No description provided for @preserveSubscribers.
@@ -823,18 +817,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'MONEDA;unidades por 1 US\$'**
   String get fxFormat;
-
-  /// No description provided for @saveData.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar datos'**
-  String get saveData;
-
-  /// No description provided for @restoreDefaults.
-  ///
-  /// In es, this message translates to:
-  /// **'Restaurar valores por defecto'**
-  String get restoreDefaults;
 
   /// No description provided for @backupCopied.
   ///
@@ -2125,6 +2107,168 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'hora del Pacífico (EE. UU.)'**
   String get pacificTimeZone;
+
+  /// No description provided for @rateTables.
+  ///
+  /// In es, this message translates to:
+  /// **'Tablas'**
+  String get rateTables;
+
+  /// No description provided for @rateTablesHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Índices de nivel de precios y tipos de cambio. Cada app usa la tabla predeterminada, salvo que elija otra en Precios.'**
+  String get rateTablesHelp;
+
+  /// No description provided for @builtInTableName.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto'**
+  String get builtInTableName;
+
+  /// No description provided for @builtInTableHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Valores de fábrica. Solo lectura: duplícala para cambiarla.'**
+  String get builtInTableHelp;
+
+  /// No description provided for @defaultTableBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Predeterminada'**
+  String get defaultTableBadge;
+
+  /// No description provided for @tableVersionInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'v{version} · {date}'**
+  String tableVersionInfo(int version, String date);
+
+  /// No description provided for @newRateTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva tabla'**
+  String get newRateTable;
+
+  /// No description provided for @newRateTableName.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla nueva'**
+  String get newRateTableName;
+
+  /// No description provided for @copyOfTable.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} (copia)'**
+  String copyOfTable(String name);
+
+  /// No description provided for @duplicateTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Duplicar'**
+  String get duplicateTable;
+
+  /// No description provided for @useAsDefault.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar por defecto'**
+  String get useAsDefault;
+
+  /// No description provided for @tableSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Origen'**
+  String get tableSource;
+
+  /// No description provided for @tableVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get tableVersion;
+
+  /// No description provided for @saveNewVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar como versión nueva'**
+  String get saveNewVersion;
+
+  /// No description provided for @importCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar CSV…'**
+  String get importCsv;
+
+  /// No description provided for @csvImported.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 valor importado} other{{count} valores importados}} · {ignored, plural, =0{ninguna línea ignorada} =1{1 línea ignorada} other{{ignored} líneas ignoradas}}.'**
+  String csvImported(int count, int ignored);
+
+  /// No description provided for @versionSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardada la versión {version}.'**
+  String versionSaved(int version);
+
+  /// No description provided for @noChangesToSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios: no se crea versión nueva.'**
+  String get noChangesToSave;
+
+  /// No description provided for @olderVersionNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Es una versión anterior. Guardarla crea una versión nueva con estos valores.'**
+  String get olderVersionNote;
+
+  /// No description provided for @deleteTableTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar «{name}»?'**
+  String deleteTableTitle(String name);
+
+  /// No description provided for @deleteTableBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borran todas sus versiones. El historial conserva el nombre.'**
+  String get deleteTableBody;
+
+  /// No description provided for @deleteTableApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Estas apps pasarán a la tabla predeterminada: {apps}.'**
+  String deleteTableApps(String apps);
+
+  /// No description provided for @tableSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la tabla.'**
+  String get tableSaveError;
+
+  /// No description provided for @rateTableField.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla'**
+  String get rateTableField;
+
+  /// No description provided for @tableFromSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes ({name})'**
+  String tableFromSettings(String name);
+
+  /// No description provided for @historyTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla: {name} · v{version}'**
+  String historyTable(String name, int version);
+
+  /// No description provided for @historyTableFactory.
+  ///
+  /// In es, this message translates to:
+  /// **'Tabla: {name}'**
+  String historyTableFactory(String name);
 }
 
 class _AppLocalizationsDelegate

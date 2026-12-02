@@ -194,6 +194,12 @@ void main() {
         expect(find.text('Apariencia'), findsOneWidget);
         await expectLater(find.byType(StoreDeskApp),
             matchesGoldenFile('goldens/settings-light.png'));
+        await tester.tap(find.byKey(const ValueKey('settings-section-tables')));
+        await tester.pumpAndSettle();
+        expect(find.text('Por defecto'), findsWidgets);
+        expect(tester.takeException(), isNull);
+        await expectLater(find.byType(StoreDeskApp),
+            matchesGoldenFile('goldens/settings-tables-light.png'));
       }
       expect(store.requests.where((r) => r.method == 'PATCH'), isEmpty);
     });

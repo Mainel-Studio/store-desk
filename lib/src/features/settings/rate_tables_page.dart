@@ -1,0 +1,387 @@
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/countries.dart';
+import '../../core/rate_tables.dart';
+import '../../data/local/local_store.dart';
+import '../../design_system/desk_layout.dart';
+import '../../design_system/store_theme.dart';
+import '../../l10n.dart';
+import '../../providers.dart';
+
+/// Nombre visible de una tabla: la integrada se traduce.
+String rateTableLabel(AppLocalizations l, String id, String name) =>
+    id == kBuiltInRateTableId ? l.builtInTableName : name;
+
+/// Ajustes › Tablas: tablas de índices y tipos de cambio, con versiones.
+class RateTablesSettings extends ConsumerStatefulWidget {
+  const RateTablesSettings({super.key});
+  @override
+  ConsumerState<RateTablesSettings> createState() => _RateTablesState();
+}
+
+class _RateTablesState extends ConsumerState<RateTablesSettings> {
+  String? _selected;
+  int? _version;
+  String? _loadedKey;
+  final _name = TextEditingController();
+  final _source = TextEditingController();
+  final _plr = TextEditingController();
+  final _fx = TextEditingController();
+  String Function(AppLocalizations)? _msg;
+
+  static final _isoCodes = {for (final c in kCountries) c.iso2};
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _source.dispose();
+    _plr.dispose();
+    _fx.dispose();
+    super.dispose();
+  }
+
+  String _plrText(RateSet r) =>
+      kCountries.map((c) => '${c.iso2};${r.plrFor(c)}').join('\n');
+
+  String _fxText(RateSet r) {
+    final fx = r.effectiveFx;
+    return (fx.keys.toList()..sort())
+        .where((k) => k != 'USD')
+        .map((k) => '$k;${fx[k]}')
+        .join('\n');
+  }
+
+  void _load(LocalData local, String id, RateSet rates) {
+    final table = local.rateTable(id);
+    _name.text = table?.name ?? '';
+    _source.text = table?.source ?? '';
+    _plr.text = _plrText(rates);
+    _fx.text = _fxText(rates);
+  }
+
+  Future<bool> _mutate(LocalData Function(LocalData) change) async {
+    try {
+      await ref.read(localDataProvider.notifier).mutate(change);
+      return true;
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.tableSaveError)));
+      }
+      return false;
+    }
+  }
+
+  void _select(String id) => setState(() {
+        _selected = id;
+        _version = null;
+        _msg = null;
+      });
+
+  String _newId() => 't${DateTime.now().microsecondsSinceEpoch}';
+
+  Future<void> _create(String name, RateSet from) async {
+    final id = _newId();
+    final ok = await _mutate((d) => d.createRateTable(
+        id: id,
+        name: name,
+        source: '',
+        plr: from.plr,
+        fx: from.fx,
+        now: DateTime.now()));
+    if (ok) _select(id);
+  }
+
+  Future<void> _save(String id) async {
+    final plr = parseRateLines(_plr.text, validCodes: _isoCodes).values;
+    final fx = parseRateLines(_fx.text, validCodes: kKnownCurrencies).values;
+    final before = ref.read(localDataProvider).valueOrNull;
+    final name = _name.text.trim();
+    var after = before;
+    final ok = await _mutate((d) {
+      final table = d.rateTable(id)!;
+      var next = d.renameRateTable(id,
+          name: name.isEmpty ? table.name : name, source: _source.text.trim());
+      next = next.saveRateVersion(id, plr: plr, fx: fx, now: DateTime.now());
+      after = next;
+      return next;
+    });
+    if (!ok || !mounted) return;
+    final oldN = before?.rateTable(id)?.latest.number;
+    final newN = after?.rateTable(id)?.latest.number;
+    setState(() {
+      _version = null;
+      _loadedKey = null;
+      _msg = newN != oldN
+          ? (l) => l.versionSaved(newN!)
+          : (l) => l.noChangesToSave;
+    });
+  }
+
+  Future<void> _import(TextEditingController target, Set<String> codes) async {
+    final file = await openFile(acceptedTypeGroups: const [
+      XTypeGroup(label: 'CSV', extensions: ['csv', 'txt']),
+    ]);
+    if (file == null) return;
+    final text = await file.readAsString();
+    final merged = mergeRateLines(target.text, text, validCodes: codes);
+    setState(() {
+      target.text = merged.text;
+      _msg = (l) => l.csvImported(merged.imported, merged.ignored);
+    });
+  }
+
+  Future<void> _delete(LocalData local, String id) async {
+    final l = context.l10n;
+    final table = local.rateTable(id)!;
+    final apps = local.appsUsingTable(id).map((a) => a.name).toList();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.deleteTableTitle(table.name)),
+        content: Text([
+          l.deleteTableBody,
+          if (apps.isNotEmpty) l.deleteTableApps(apps.join(', ')),
+        ].join('\n\n')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel)),
+          FilledButton(
+              key: const ValueKey('confirm-delete-table'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.delete)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (await _mutate((d) => d.deleteRateTable(id))) {
+      _select(local.defaultRateTableId);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final local = ref.watch(localDataProvider).valueOrNull;
+    if (local == null) return const Center(child: CircularProgressIndicator());
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final materialL = MaterialLocalizations.of(context);
+
+    var id = _selected ?? local.defaultRateTableId;
+    if (id != kBuiltInRateTableId && local.rateTable(id) == null) {
+      id = local.defaultRateTableId;
+    }
+    final table = local.rateTable(id);
+    final builtIn = table == null;
+    if (builtIn) id = kBuiltInRateTableId;
+    final rates =
+        builtIn ? RateSet.builtIn : local.ratesOfVersion(id, _version);
+    final key = '$id/${rates.version}/${table?.latest.number}';
+    if (_loadedKey != key) {
+      _load(local, id, rates);
+      _loadedKey = key;
+    }
+    final older = table != null && rates.version != table.latest.number;
+    final readOnly = builtIn;
+
+    Widget tableRow(String rowId, String name, String subtitle) {
+      final selected = rowId == id;
+      return DeskRow(
+        key: ValueKey('rate-table-$rowId'),
+        title: name,
+        subtitle: subtitle,
+        titleStyle: selected ? DeskType.semibold(13) : null,
+        leading: Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_off,
+          size: DeskSize.icon,
+          color: selected ? theme.colorScheme.primary : null,
+        ),
+        trailing: rowId == local.defaultRateTableId
+            ? Text(l.defaultTableBadge,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.primary))
+            : null,
+        onTap: () => _select(rowId),
+      );
+    }
+
+    Widget editor(String title, String format, TextEditingController c,
+            Set<String> codes, String importKey) =>
+        SizedBox(
+          width: 320,
+          child: DeskGroup(
+            header: title,
+            footer: format,
+            children: [
+              TextField(
+                key: ValueKey('$importKey-editor'),
+                controller: c,
+                readOnly: readOnly,
+                maxLines: 14,
+                style: DeskType.technical,
+                decoration: const InputDecoration(
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.all(DeskSpace.md),
+                ),
+              ),
+              if (!readOnly)
+                Padding(
+                  padding: const EdgeInsets.all(DeskSpace.xs),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: ValueKey(importKey),
+                      onPressed: () => _import(c, codes),
+                      child: Text(l.importCsv),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xl, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DeskGroup(
+                    footer: l.rateTablesHelp,
+                    children: [
+                      tableRow(kBuiltInRateTableId, l.builtInTableName,
+                          l.builtInTableHelp),
+                      for (final t in local.rateTables)
+                        tableRow(
+                            t.id,
+                            t.name,
+                            [
+                              l.tableVersionInfo(t.latest.number,
+                                  materialL.formatMediumDate(t.latest.date)),
+                              if (t.source.isNotEmpty) t.source,
+                            ].join(' · ')),
+                    ],
+                  ),
+                  const SizedBox(height: DeskSpace.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('new-rate-table'),
+                      icon: const Icon(Icons.add, size: DeskSize.icon),
+                      label: Text(l.newRateTable),
+                      onPressed: () =>
+                          _create(l.newRateTableName, RateSet.builtIn),
+                    ),
+                  ),
+                  const SizedBox(height: DeskSpace.xl),
+                  if (!builtIn)
+                    DeskGroup(children: [
+                      DeskRow(
+                        title: l.name,
+                        trailing: SizedBox(
+                          width: 260,
+                          child: TextField(
+                            key: const ValueKey('rate-table-name'),
+                            controller: _name,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      ),
+                      DeskRow(
+                        title: l.tableSource,
+                        trailing: SizedBox(
+                          width: 260,
+                          child: TextField(
+                            key: const ValueKey('rate-table-source'),
+                            controller: _source,
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        ),
+                      ),
+                      DeskRow(
+                        title: l.tableVersion,
+                        subtitle: older ? l.olderVersionNote : null,
+                        trailing: DeskSelect<int>(
+                          width: 200,
+                          value: rates.version,
+                          options: {
+                            for (final v in table.versions.reversed)
+                              v.number: l.tableVersionInfo(
+                                  v.number, materialL.formatMediumDate(v.date)),
+                          },
+                          onChanged: (n) => setState(() {
+                            _version = n;
+                            _msg = null;
+                          }),
+                        ),
+                      ),
+                    ]),
+                ],
+              ),
+            ),
+          ),
+          if (!builtIn) const SizedBox(height: DeskSpace.xl),
+          Wrap(spacing: DeskSpace.xl, runSpacing: DeskSpace.xl, children: [
+            editor(l.plrTitle, l.plrFormat, _plr, _isoCodes, 'import-plr'),
+            editor(l.fxTitle, l.fxFormat, _fx, kKnownCurrencies, 'import-fx'),
+          ]),
+          const SizedBox(height: DeskSpace.lg),
+          Wrap(
+            spacing: DeskSpace.xs,
+            runSpacing: DeskSpace.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (!builtIn)
+                FilledButton(
+                  key: const ValueKey('save-rate-version'),
+                  onPressed: () => _save(id),
+                  child: Text(l.saveNewVersion),
+                ),
+              OutlinedButton(
+                key: const ValueKey('duplicate-rate-table'),
+                onPressed: () => _create(
+                    l.copyOfTable(rateTableLabel(l, id, table?.name ?? '')),
+                    rates),
+                child: Text(l.duplicateTable),
+              ),
+              OutlinedButton(
+                key: const ValueKey('default-rate-table'),
+                onPressed: id == local.defaultRateTableId
+                    ? null
+                    : () => _mutate((d) => d.setDefaultRateTable(id)),
+                child: Text(l.useAsDefault),
+              ),
+              if (!builtIn)
+                OutlinedButton(
+                  key: const ValueKey('delete-rate-table'),
+                  onPressed: id == local.defaultRateTableId
+                      ? null
+                      : () => _delete(local, id),
+                  child: Text(l.delete),
+                ),
+              if (_msg != null)
+                Padding(
+                  padding:
+                      const EdgeInsetsDirectional.only(start: DeskSpace.xs),
+                  child: Text(_msg!(l), style: theme.textTheme.bodySmall),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

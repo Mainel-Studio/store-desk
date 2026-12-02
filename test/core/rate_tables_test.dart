@@ -307,6 +307,15 @@ void main() {
       expect(r.ignored, 4);
     });
 
+    test('CA-12: importar mezcla sobre lo que se edita y cuenta lo ignorado',
+        () {
+      final r = mergeRateLines('MX;0.5\nBR;0.4', 'BR;0.45\nCL;0.6\nZZ;1',
+          validCodes: kCountries.map((c) => c.iso2).toSet());
+      expect(r.text.split('\n'), ['MX;0.5', 'BR;0.45', 'CL;0.6']);
+      expect(r.imported, 2);
+      expect(r.ignored, 1);
+    });
+
     test('NaN e infinito no son valores válidos', () {
       final r = parseRateLines('MX;NaN\nBR;Infinity\nAR;1e400\nCL;-0,5',
           validCodes: kCountries.map((c) => c.iso2).toSet());
