@@ -23,6 +23,16 @@ Modo: piloto automático (Manel, 2026-12-02). Rama `feat/tablas-ppa-fx`, worktre
   - Intencional: L11, la igualdad CA-9 la cubren además los tests `compute_rows*` adaptados.
 - Controles: tests `flutter test test/core test/domain` → 323 pasan. El test de L4 falla sin el arreglo (comprobado). Build de la app: todavía no compila (T3/T4 pendientes). Seguridad: sin secretos ni red en el diff. Trazabilidad: CA-1..9, 11 (modelo), 12 (parser), 13.
 
+### T3 + T4 — Ajustes › Tablas, selector en Precios, historial
+
+- Riesgo: `rsc risk` sobre los archivos de `649527c` → tier 1. Un revisor de contexto limpio (Flutter), ronda 1 de 3. 6 hallazgos (L12–L17).
+  - Arreglados: el guardado con pausa de la versión de regiones se completa al cerrar (L12; en la app Ajustes no se desmonta, así que no se perdía, pero queda cubierto); comprobaciones `mounted` tras cada `await` (L13); importar no mezcla si se cambió de tabla mientras tanto (L14).
+  - Intencional: L15, cambiar de tabla descarta lo no guardado; la spec dice «nada se guarda hasta pulsar Guardar».
+  - Falso: L16, el desbordamiento en ventana estrecha. El test «Tablas cabe en una ventana estrecha» (720 px) pasa también con los anchos fijos de antes: el `Wrap` ya encoge a sus hijos. Queda como guarda.
+  - Aparcado: L17, `ref.read` tras aplicar sin `mounted`; ya existía antes de esta rama → Q8.
+- CSV: la mezcla pasó a una función pura del núcleo (`mergeRateLines`) con test; el selector de archivos en sí no se prueba (necesitaría otra dependencia de desarrollo).
+- Controles: verify completo verde (format, analyze sin avisos, tests). Tests de widgets: `test/features/rate_tables_ui_test.dart` (CA-3, 4, 7, 8, 10, 11, nueva/duplicar, versión de regiones). Captura nueva `settings-tables-light`; `pricing-*` y `settings-light` regeneradas y revisadas a ojo.
+
 ## Decision queue
 
 - [review-after] Q1 — una app sigue siempre la última versión de su tabla, spec › Points to clarify, T1
@@ -32,3 +42,4 @@ Modo: piloto automático (Manel, 2026-12-02). Rama `feat/tablas-ppa-fx`, worktre
 - [review-after] Q5 — valores migrados como «Personalizada» / «Ajustes anteriores», spec › Points to clarify, T1
 - [review-after] Q6 — la referencia de «Qué resultado obtiene» la escribió el agente en piloto automático, spec › What result they get, T3/T4
 - [review-after] Q7 — no se avisa de un índice o tipo de cambio muy lejano al de fábrica (posible error al teclear); los límites del cálculo y la confirmación humana acotan el daño, hallazgo L5 del panel, T2
+- [review-after] Q8 — tras aplicar, `ref.read` sin comprobar `mounted` podría perder la entrada del historial si la página se cierra a mitad; ya existía antes de esta rama, hallazgo L17, T4
