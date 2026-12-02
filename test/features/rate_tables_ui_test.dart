@@ -109,7 +109,7 @@ void main() {
     await _openTables(tester, _withTable(defaultId: 'wb'), failSaves: true);
     await tester.enterText(_plrEditor(), 'MX;0.66');
     await _tapKey(tester, 'save-rate-version');
-    expect(find.text('No se pudo guardar la tabla.'), findsOneWidget);
+    expect(find.text('No se pudo guardar la PPP.'), findsOneWidget);
     // Lo que se ve es lo de disco: sigue la v1.
     expect(find.textContaining('v1 ·'), findsWidgets);
     expect(find.textContaining('v2 ·'), findsNothing);
@@ -172,7 +172,7 @@ void main() {
     final store = await _openTables(tester, _withTable());
     await _tapKey(tester, 'new-rate-table');
     expect(store.data.rateTables.map((t) => t.name),
-        ['Banco Mundial', 'Tabla nueva']);
+        ['Banco Mundial', 'PPP nueva']);
     await _tapKey(tester, 'rate-table-wb');
     await _tapKey(tester, 'duplicate-rate-table');
     final copy = store.data.rateTables.last;
@@ -233,8 +233,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Historial').last);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Tabla: Banco Mundial · v2'), findsOneWidget);
-    expect(find.textContaining('Tabla:'), findsOneWidget);
+    expect(find.textContaining('PPP: Banco Mundial · v2'), findsOneWidget);
+    expect(find.textContaining('PPP:'), findsOneWidget);
   });
 
   testWidgets(

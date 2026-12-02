@@ -284,7 +284,7 @@
   "accounts": "Cuentas",
   "general": "General",
   "useStoreFx": "Usar los tipos de cambio de cada tienda",
-  "useStoreFxHelp": "Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US$. Si se desactiva, se usan los de la tabla.",
+  "useStoreFxHelp": "Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US$. Si se desactiva, se usan los de la PPP.",
   "preserveSubscribers": "Mantener el precio a los suscriptores actuales de Apple",
   "preserveSubscribersHelp": "Si se desactiva, las bajadas se aplican a todos y las subidas piden consentimiento.",
   "googleRegionsVersion": "Versión de regiones de Google Play",
@@ -791,7 +791,7 @@
       }
     }
   },
-  "fallbackFxBanner": "Tipo de cambio de respaldo en {count, plural, =1{1 país} other{{count} países}} ({names}): la tienda no dio el suyo. Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.",
+  "fallbackFxBanner": "Tipo de cambio de respaldo en {count, plural, =1{1 país} other{{count} países}} ({names}): la tienda no dio el suyo. Se usa el de la PPP o el de fábrica. Revisa esos precios antes de aplicar.",
   "@fallbackFxBanner": {
     "placeholders": {
       "count": {
@@ -1136,8 +1136,8 @@
     }
   },
   "pacificTimeZone": "hora del Pacífico (EE. UU.)",
-  "rateTables": "Tablas",
-  "rateTablesHelp": "Índices de nivel de precios y tipos de cambio. Cada app usa la tabla predeterminada, salvo que elija otra en Precios.",
+  "rateTables": "PPP",
+  "rateTablesHelp": "Índices de paridad de poder de compra (PPP) y tipos de cambio. Cada app usa la PPP predeterminada, salvo que elija otra en Precios.",
   "builtInTableName": "Por defecto",
   "builtInTableHelp": "Valores de fábrica. Solo lectura: duplícala para cambiarla.",
   "defaultTableBadge": "Predeterminada",
@@ -1152,8 +1152,8 @@
       }
     }
   },
-  "newRateTable": "Nueva tabla",
-  "newRateTableName": "Tabla nueva",
+  "newRateTable": "Nueva PPP",
+  "newRateTableName": "PPP nueva",
   "copyOfTable": "{name} (copia)",
   "@copyOfTable": {
     "placeholders": {
@@ -1198,7 +1198,7 @@
     }
   },
   "deleteTableBody": "Se borran todas sus versiones. El historial conserva el nombre.",
-  "deleteTableApps": "Estas apps pasarán a la tabla predeterminada: {apps}.",
+  "deleteTableApps": "Estas apps pasarán a la PPP predeterminada: {apps}.",
   "@deleteTableApps": {
     "placeholders": {
       "apps": {
@@ -1206,8 +1206,8 @@
       }
     }
   },
-  "tableSaveError": "No se pudo guardar la tabla.",
-  "rateTableField": "Tabla",
+  "tableSaveError": "No se pudo guardar la PPP.",
+  "rateTableField": "PPP",
   "tableFromSettings": "Ajustes ({name})",
   "@tableFromSettings": {
     "placeholders": {
@@ -1216,7 +1216,7 @@
       }
     }
   },
-  "historyTable": "Tabla: {name} · v{version}",
+  "historyTable": "PPP: {name} · v{version}",
   "@historyTable": {
     "placeholders": {
       "name": {
@@ -1227,7 +1227,7 @@
       }
     }
   },
-  "historyTableFactory": "Tabla: {name}",
+  "historyTableFactory": "PPP: {name}",
   "@historyTableFactory": {
     "placeholders": {
       "name": {

@@ -767,7 +767,7 @@ abstract class AppLocalizations {
   /// No description provided for @useStoreFxHelp.
   ///
   /// In es, this message translates to:
-  /// **'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de la tabla.'**
+  /// **'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de la PPP.'**
   String get useStoreFxHelp;
 
   /// No description provided for @preserveSubscribers.
@@ -1667,7 +1667,7 @@ abstract class AppLocalizations {
   /// No description provided for @fallbackFxBanner.
   ///
   /// In es, this message translates to:
-  /// **'Tipo de cambio de respaldo en {count, plural, =1{1 país} other{{count} países}} ({names}): la tienda no dio el suyo. Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.'**
+  /// **'Tipo de cambio de respaldo en {count, plural, =1{1 país} other{{count} países}} ({names}): la tienda no dio el suyo. Se usa el de la PPP o el de fábrica. Revisa esos precios antes de aplicar.'**
   String fallbackFxBanner(int count, String names);
 
   /// No description provided for @colPpp.
@@ -2111,13 +2111,13 @@ abstract class AppLocalizations {
   /// No description provided for @rateTables.
   ///
   /// In es, this message translates to:
-  /// **'Tablas'**
+  /// **'PPP'**
   String get rateTables;
 
   /// No description provided for @rateTablesHelp.
   ///
   /// In es, this message translates to:
-  /// **'Índices de nivel de precios y tipos de cambio. Cada app usa la tabla predeterminada, salvo que elija otra en Precios.'**
+  /// **'Índices de paridad de poder de compra (PPP) y tipos de cambio. Cada app usa la PPP predeterminada, salvo que elija otra en Precios.'**
   String get rateTablesHelp;
 
   /// No description provided for @builtInTableName.
@@ -2147,13 +2147,13 @@ abstract class AppLocalizations {
   /// No description provided for @newRateTable.
   ///
   /// In es, this message translates to:
-  /// **'Nueva tabla'**
+  /// **'Nueva PPP'**
   String get newRateTable;
 
   /// No description provided for @newRateTableName.
   ///
   /// In es, this message translates to:
-  /// **'Tabla nueva'**
+  /// **'PPP nueva'**
   String get newRateTableName;
 
   /// No description provided for @copyOfTable.
@@ -2237,19 +2237,19 @@ abstract class AppLocalizations {
   /// No description provided for @deleteTableApps.
   ///
   /// In es, this message translates to:
-  /// **'Estas apps pasarán a la tabla predeterminada: {apps}.'**
+  /// **'Estas apps pasarán a la PPP predeterminada: {apps}.'**
   String deleteTableApps(String apps);
 
   /// No description provided for @tableSaveError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo guardar la tabla.'**
+  /// **'No se pudo guardar la PPP.'**
   String get tableSaveError;
 
   /// No description provided for @rateTableField.
   ///
   /// In es, this message translates to:
-  /// **'Tabla'**
+  /// **'PPP'**
   String get rateTableField;
 
   /// No description provided for @tableFromSettings.
@@ -2261,13 +2261,13 @@ abstract class AppLocalizations {
   /// No description provided for @historyTable.
   ///
   /// In es, this message translates to:
-  /// **'Tabla: {name} · v{version}'**
+  /// **'PPP: {name} · v{version}'**
   String historyTable(String name, int version);
 
   /// No description provided for @historyTableFactory.
   ///
   /// In es, this message translates to:
-  /// **'Tabla: {name}'**
+  /// **'PPP: {name}'**
   String historyTableFactory(String name);
 
   /// No description provided for @tableDetailsSaved.

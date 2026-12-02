@@ -437,7 +437,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get useStoreFxHelp =>
-      'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de la tabla.';
+      'Apple: equivalencias de sus puntos de precio (incluyen impuestos). Google: su conversión oficial desde US\$. Si se desactiva, se usan los de la PPP.';
 
   @override
   String get preserveSubscribers =>
@@ -1091,7 +1091,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$count países',
       one: '1 país',
     );
-    return 'Tipo de cambio de respaldo en $_temp0 ($names): la tienda no dio el suyo. Se usa el de Ajustes o la tabla interna. Revisa esos precios antes de aplicar.';
+    return 'Tipo de cambio de respaldo en $_temp0 ($names): la tienda no dio el suyo. Se usa el de la PPP o el de fábrica. Revisa esos precios antes de aplicar.';
   }
 
   @override
@@ -1414,11 +1414,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pacificTimeZone => 'hora del Pacífico (EE. UU.)';
 
   @override
-  String get rateTables => 'Tablas';
+  String get rateTables => 'PPP';
 
   @override
   String get rateTablesHelp =>
-      'Índices de nivel de precios y tipos de cambio. Cada app usa la tabla predeterminada, salvo que elija otra en Precios.';
+      'Índices de paridad de poder de compra (PPP) y tipos de cambio. Cada app usa la PPP predeterminada, salvo que elija otra en Precios.';
 
   @override
   String get builtInTableName => 'Por defecto';
@@ -1436,10 +1436,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get newRateTable => 'Nueva tabla';
+  String get newRateTable => 'Nueva PPP';
 
   @override
-  String get newRateTableName => 'Tabla nueva';
+  String get newRateTableName => 'PPP nueva';
 
   @override
   String copyOfTable(String name) {
@@ -1505,14 +1505,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String deleteTableApps(String apps) {
-    return 'Estas apps pasarán a la tabla predeterminada: $apps.';
+    return 'Estas apps pasarán a la PPP predeterminada: $apps.';
   }
 
   @override
-  String get tableSaveError => 'No se pudo guardar la tabla.';
+  String get tableSaveError => 'No se pudo guardar la PPP.';
 
   @override
-  String get rateTableField => 'Tabla';
+  String get rateTableField => 'PPP';
 
   @override
   String tableFromSettings(String name) {
@@ -1521,12 +1521,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String historyTable(String name, int version) {
-    return 'Tabla: $name · v$version';
+    return 'PPP: $name · v$version';
   }
 
   @override
   String historyTableFactory(String name) {
-    return 'Tabla: $name';
+    return 'PPP: $name';
   }
 
   @override
