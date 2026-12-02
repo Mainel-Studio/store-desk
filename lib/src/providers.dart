@@ -9,6 +9,7 @@ import 'credential_writer.dart';
 import 'data/apple/asc_client.dart';
 import 'data/google/play_client.dart';
 import 'data/local/local_store.dart';
+import 'domain/listing_queries.dart';
 import 'domain/models.dart';
 
 // ------------------------------------------------------------ Datos locales
@@ -205,6 +206,32 @@ final selectedAppProvider = Provider<LinkedApp?>((ref) {
     if (a.id == id) return a;
   }
   return null;
+});
+
+/// Fichas de una app en sus tiendas. Una lectura correcta de Google se guarda
+/// en la caché local; un fallo la deja como está.
+final listingSnapshotsProvider = FutureProvider.autoDispose
+    .family<ListingSnapshots, String>((ref, appId) async {
+  // read, no watch: guardar la caché cambia localData y recargaría en bucle.
+  final local = await ref.read(localDataProvider.future);
+  LinkedApp? app;
+  for (final a in local.apps) {
+    if (a.id == appId) app = a;
+  }
+  if (app == null) return const ListingSnapshots();
+  final r = await loadListingSnapshots(
+    app,
+    asc: ref.watch(ascClientProvider),
+    play: ref.watch(playClientProvider),
+  );
+  final google = r.google;
+  final readAt = r.googleReadAt;
+  if (google != null && readAt != null) {
+    await ref
+        .read(localDataProvider.notifier)
+        .mutate((d) => withGoogleListingCache(d, appId, google, readAt));
+  }
+  return r;
 });
 
 class ProductsResult {
