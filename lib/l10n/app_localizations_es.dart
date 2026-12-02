@@ -1528,4 +1528,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String historyTableFactory(String name) {
     return 'Tabla: $name';
   }
+
+  @override
+  String get tableDetailsSaved =>
+      'Guardados el nombre y el origen; los valores no cambian.';
 }

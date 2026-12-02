@@ -361,5 +361,6 @@
   "rateTableField": "Table",
   "tableFromSettings": "Settings ({name})",
   "historyTable": "Table: {name} · v{version}",
-  "historyTableFactory": "Table: {name}"
+  "historyTableFactory": "Table: {name}",
+  "tableDetailsSaved": "Name and source saved; the values did not change."
 }

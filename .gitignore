@@ -80,3 +80,6 @@ store_desk.json
 .codex/agents/refuter-correctness.toml
 .codex/agents/refuter-security.toml
 .codex/agents/refuter-tests.toml
+
+# Salida de goldens fallidos (flutter test)
+test/**/failures/

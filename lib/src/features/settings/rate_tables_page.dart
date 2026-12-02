@@ -63,7 +63,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
 
   Future<bool> _mutate(LocalData Function(LocalData) change) async {
     try {
-      await ref.read(localDataProvider.notifier).mutate(change);
+      await ref.read(localDataProvider.notifier).mutateOrRevert(change);
       return true;
     } catch (_) {
       if (mounted) {
@@ -109,14 +109,19 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
       return next;
     });
     if (!ok || !mounted) return;
-    final oldN = before?.rateTable(id)?.latest.number;
-    final newN = after?.rateTable(id)?.latest.number;
+    final oldT = before?.rateTable(id);
+    final newT = after?.rateTable(id);
+    final newN = newT?.latest.number;
+    final detailsChanged =
+        oldT?.name != newT?.name || oldT?.source != newT?.source;
     setState(() {
       _version = null;
       _loadedKey = null;
-      _msg = newN != oldN
+      _msg = newN != oldT?.latest.number
           ? (l) => l.versionSaved(newN!)
-          : (l) => l.noChangesToSave;
+          : detailsChanged
+              ? (l) => l.tableDetailsSaved
+              : (l) => l.noChangesToSave;
     });
   }
 

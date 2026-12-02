@@ -1234,5 +1234,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tableDetailsSaved": "Guardados el nombre y el origen; los valores no cambian."
 }

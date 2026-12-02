@@ -34,6 +34,19 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
     await save;
   }
 
+  /// Como [mutate], pero si no se puede guardar vuelve a lo de antes: lo que
+  /// se ve coincide con lo que hay en disco.
+  Future<void> mutateOrRevert(LocalData Function(LocalData) change) async {
+    final before = state.valueOrNull ?? const LocalData();
+    LocalData? next;
+    try {
+      await mutate((d) => next = change(d));
+    } catch (_) {
+      if (identical(state.valueOrNull, next)) state = AsyncData(before);
+      rethrow;
+    }
+  }
+
   Future<void> upsertApp(LinkedApp app) => mutate((d) {
         final list = [...d.apps];
         final i = list.indexWhere((a) => a.id == app.id);

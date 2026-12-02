@@ -457,8 +457,14 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
           ? current.appleAppId != null
           : (current.googlePackage ?? '').isNotEmpty;
       if (!stillHere) return;
+      // Una tabla borrada en Ajustes mientras tanto no se vuelve a guardar.
+      final local = ref.read(localDataProvider).valueOrNull;
+      final table = _settings.rateTableId;
+      final gone = table != null &&
+          table != kBuiltInRateTableId &&
+          local?.rateTable(table) == null;
       ref.read(localDataProvider.notifier).upsertApp(current.copyWith(
-            settings: _settings,
+            settings: gone ? _settings.withRateTable(null) : _settings,
             basePrices: {...current.basePrices, p.key: _baseUsd},
           ));
     });

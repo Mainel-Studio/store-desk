@@ -2269,6 +2269,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tabla: {name}'**
   String historyTableFactory(String name);
+
+  /// No description provided for @tableDetailsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardados el nombre y el origen; los valores no cambian.'**
+  String get tableDetailsSaved;
 }
 
 class _AppLocalizationsDelegate
