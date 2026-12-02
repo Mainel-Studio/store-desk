@@ -28,6 +28,11 @@ store_desk.json
 /.rsc/.team-safe-3
 /.rsc/.team-safe-3-rescue
 /.rsc/review-ledger.jsonl
+/.rsc/knowledge-sync.json
+/.rsc/knowledge-sync.index
+/.rsc/knowledge-sync.lock
+/.rsc/auto-update.json
+/.rsc/auto-update.log
 /.rsc/sello-log.jsonl
 
 # Local worktrees and managed Codex files
