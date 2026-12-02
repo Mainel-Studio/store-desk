@@ -206,7 +206,9 @@ confirmación (constitución, principio 14).
   sigue funcionando.
 - **Sin cambios.** Simular y Aplicar quedan desactivados y lo dicen.
 - **CLI y MCP.** Listan los textos de una app por tienda e idioma y simulan el borrador local como
-  lista de cambios. No escriben en las tiendas.
+  lista de cambios. No escriben en las tiendas. App Store se lee en directo. Google Play se lee de la
+  última lectura que hizo la app de escritorio, y la respuesta dice de cuándo es; si la app nunca
+  la leyó, lo dice y no consulta a Google. Así un agente nunca abre una edición en Google.
 
 ## Acceptance criteria
 
@@ -256,6 +258,9 @@ confirmación (constitución, principio 14).
 - **CA-18.** Given una app de App Store sin información de app editable, When Manel abre «Textos»,
   Then nombre y subtítulo aparecen en solo lectura con el motivo, y al preparar una versión pasan a
   editables en el borrador.
+- **CA-19.** Given una app con Google Play, When se listan o simulan sus textos desde la CLI o el
+  MCP, Then no se hace ninguna petición a Google Play, los textos de Google son los de la última
+  lectura de la app de escritorio y la respuesta incluye su fecha (o dice que no hay lectura).
 - **CA-16.** Given un idioma nuevo añadido en App Store, When se aplica con éxito, Then ese idioma
   existe tanto en la información de la app como en la versión editable.
 
@@ -326,6 +331,9 @@ suposición tomada y como `review-after` en la cola de decisiones de
 - ¿Qué pasa con los borradores al quitar o separar una app? → siguen a su app y su tienda.
 - ¿Qué guarda el historial? → antes, después y resultado por cambio.
 - ¿Otra edición abierta en Google con la misma cuenta? → se invalida; aviso en la confirmación.
+- (analyze, hallazgo 1, 2026-12-02) ¿Cómo leen Google la CLI y el MCP, si leer abre una edición? →
+  de la última lectura de la app de escritorio, con su fecha (CA-19) → decisión de Manel; mantiene
+  el MCP de solo lectura también en el efecto (decisions.md 2026-11-30).
 
 Resultado de cada punto del traspaso: límites de App Store → validado (se mantiene; la API no
 publica límites). Límites de Google → validado con la documentación. Estado editable de App Store →
