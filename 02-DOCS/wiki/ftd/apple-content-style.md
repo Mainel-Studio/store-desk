@@ -26,6 +26,20 @@ Evidence (source_state ui-apple-content, dirty, 2026-12-02):
 - Security: NO-APLICA — visual change only.
 - New dependency: `cupertino_ui` (already a transitive dependency of `material_ui`), for the native switch.
 
+## Round 2 (2026-12-02)
+
+- [x] Dialogs: labels above fields (`DeskField`), date fields as picker fields, pop-up buttons instead of Material dropdowns, lists and the discount preview inside rounded boxes (`DeskListBox`). Covers new/edit app, new discount, fetch apps, merge apps and icon choice.
+- [x] Ajustes in sections: a side column like the Precios product list, with General first and Cuentas second; the content shows the section name as its title. The segmented control is gone. Ajustes still opens on Cuentas, and the missing-keys dot moves to the Cuentas item.
+- [x] Dialog body text uses Inter and the dialog shadow is softer.
+
+Round 2 evidence (source_state ui-apple-content, dirty, 2026-12-02):
+
+- Tests: PASS — `flutter test`, 516 passed. The smoke test finds the app editor fields through their `DeskField` label.
+- Analysis: PASS — `dart analyze --fatal-infos lib test` clean, `dart format` no changes.
+- Build: PASS — `flutter build macos --debug`.
+- Goldens: settings-light and pricing-confirmation regenerated and reviewed by eye. Goldens draw dialog shadows as a solid grey ring; the running app draws them soft.
+- General settings now scroll in a `SingleChildScrollView` (not lazy), so every row is built.
+
 Rollback: `git revert` of the commit; no data format changed.
 
-Next step: Try it in the running app; then decide whether the dialogs (new discount, import, app editor) should get the same label-above-field treatment.
+Next step: Try round 2 in the running app (Ajustes sections and the dialogs), then commit the branch.
