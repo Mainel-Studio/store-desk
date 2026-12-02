@@ -16,6 +16,7 @@
 | Estilo macOS: barra lateral, paleta grafito y azul de sistema (FTD) | `02-DOCS/wiki/ftd/macos-desk-style.md` |
 | Estilo Apple en el contenido, diálogos y secciones de Ajustes (FTD) | `02-DOCS/wiki/ftd/apple-content-style.md` |
 | Tablas de índices y tipos de cambio con versiones (spec, plan, análisis, progreso, verificación) | `02-DOCS/wiki/sdd/specs/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/plans/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/analysis/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/progress/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/verifications/tablas-ppa-fx-2026-12-02.md` |
+| Ajustes abre en General (FTD) | `02-DOCS/wiki/ftd/settings-opens-general.md` |
 | Aviso de valores PPP lejanos a los de fábrica (FTD) | `02-DOCS/wiki/ftd/ppp-far-values.md` |
 | «Tablas» pasa a llamarse «PPP» (FTD) | `02-DOCS/wiki/ftd/ppp-naming.md` |
 | Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |

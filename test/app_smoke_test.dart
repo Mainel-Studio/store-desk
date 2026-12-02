@@ -111,7 +111,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ajustes').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('General'));
+    await tester.tap(find.byKey(const ValueKey('settings-section-general')));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButton<Appearance>));
     await tester.pumpAndSettle();
@@ -160,11 +160,11 @@ void main() {
 
     // Cada pestaña muestra su pantalla; las demás quedan fuera de escena
     // (IndexedStack), así que el finder por defecto no las ve. Ajustes abre
-    // en Cuentas.
+    // en General, su primera sección.
     const general = 'Usar los tipos de cambio de cada tienda';
     const screens = {
       'Historial': 'Historial de cambios',
-      'Ajustes': 'App Store Connect',
+      'Ajustes': general,
       'Apps': _emptyApps,
     };
     expect(find.text(_emptyApps), findsOneWidget);
@@ -177,11 +177,7 @@ void main() {
         expect(find.text(other), findsNothing,
             reason: '$other no debería verse en $label');
       }
-      expect(find.text(general), findsNothing, reason: 'pantalla $label');
       if (label == 'Ajustes') {
-        await tester.tap(find.text('General'));
-        await tester.pumpAndSettle();
-        expect(find.text(general), findsOneWidget);
         expect(find.text('App Store Connect'), findsNothing);
         await tester.tap(find.text('Cuentas'));
         await tester.pumpAndSettle();

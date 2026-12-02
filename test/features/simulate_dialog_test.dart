@@ -189,7 +189,8 @@ void main() {
 
         await tester.tap(find.text('Ajustes').last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('General'));
+        await tester
+            .tap(find.byKey(const ValueKey('settings-section-general')));
         await tester.pumpAndSettle();
         expect(find.text('Apariencia'), findsOneWidget);
         await expectLater(find.byType(StoreDeskApp),

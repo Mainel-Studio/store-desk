@@ -67,6 +67,7 @@ const menuChannel = MethodChannel('store_desk/menu');
 
 class _ShellState extends ConsumerState<_Shell> {
   _Page _page = _Page.workspace;
+  int _accountsRequest = 0;
   AppOption _option = AppOption.pricing;
   bool _expanded = true;
 
@@ -160,7 +161,11 @@ class _ShellState extends ConsumerState<_Shell> {
               child: Column(children: [
                 _ConnectionStatus(
                   expanded: _expanded,
-                  onOpen: () => setState(() => _page = _Page.settings),
+                  // El estado de las tiendas lleva directo a Cuentas.
+                  onOpen: () => setState(() {
+                    _page = _Page.settings;
+                    _accountsRequest++;
+                  }),
                 ),
                 _SettingsButton(
                   expanded: _expanded,
@@ -188,7 +193,7 @@ class _ShellState extends ConsumerState<_Shell> {
               child: IndexedStack(index: _page.index, children: [
                 AppsPage(option: _option),
                 const HistoryPage(),
-                const SettingsPage(),
+                SettingsPage(accountsRequest: _accountsRequest),
               ]),
             ),
           ),

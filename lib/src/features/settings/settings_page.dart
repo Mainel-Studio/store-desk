@@ -17,13 +17,27 @@ enum _SettingsTab { accounts, general, tables }
 /// Ajustes: preferencias generales, cuentas de las tiendas y tablas de
 /// índices y tipos de cambio.
 class SettingsPage extends ConsumerStatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.accountsRequest = 0});
+
+  /// Cada vez que cambia, Ajustes salta a Cuentas (p. ej. al pulsar el estado
+  /// de conexión de las tiendas). Si no, abre en General.
+  final int accountsRequest;
+
   @override
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
 class _SettingsPageState extends ConsumerState<SettingsPage> {
-  _SettingsTab _tab = _SettingsTab.accounts;
+  // La primera sección de la columna, como en Ajustes del Sistema.
+  _SettingsTab _tab = _SettingsTab.general;
+
+  @override
+  void didUpdateWidget(SettingsPage old) {
+    super.didUpdateWidget(old);
+    if (widget.accountsRequest != old.accountsRequest) {
+      _tab = _SettingsTab.accounts;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

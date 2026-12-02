@@ -117,8 +117,23 @@ void main() {
 
     await tester.tap(find.text('Ajustes'));
     await tester.pumpAndSettle();
-    expect(find.text('App Store Connect'), findsOneWidget);
+    // Abre en General, la primera sección.
+    expect(find.text('Apariencia'), findsOneWidget);
+    expect(find.text('App Store Connect'), findsNothing);
     expect(tester.widget<NavigationRail>(rail).selectedIndex, isNull);
+  });
+
+  testWidgets('el estado de conexión de las tiendas abre Ajustes en Cuentas',
+      (tester) async {
+    await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+    await tester.tap(find.text('Google Play').last);
+    await tester.pumpAndSettle();
+    expect(find.text('App Store Connect'), findsOneWidget);
+    // Y el botón Ajustes (el de la barra, el primero) no la cambia: la
+    // sección elegida se conserva.
+    await tester.tap(find.text('Ajustes').first);
+    await tester.pumpAndSettle();
+    expect(find.text('App Store Connect'), findsOneWidget);
   });
 
   testWidgets('Store Desk › Settings… del menú de macOS abre Ajustes',
@@ -132,7 +147,7 @@ void main() {
             .encodeMethodCall(const MethodCall('openSettings')),
         (_) {});
     await tester.pumpAndSettle();
-    expect(find.text('App Store Connect'), findsOneWidget);
+    expect(find.text('Apariencia'), findsOneWidget);
     expect(_pricingList, findsNothing);
   });
 

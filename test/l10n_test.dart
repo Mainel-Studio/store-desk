@@ -157,7 +157,7 @@ void main() {
       final store = await start(tester);
       await tester.tap(find.text('Ajustes').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('General'));
+      await tester.tap(find.byKey(const ValueKey('settings-section-general')));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(DropdownButton<AppLanguage>));
       await tester.pumpAndSettle();
@@ -182,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ajustes').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('General'));
+      await tester.tap(find.byKey(const ValueKey('settings-section-general')));
       await tester.pumpAndSettle();
       // Portapapeles simulado: el test no toca el del sistema.
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
