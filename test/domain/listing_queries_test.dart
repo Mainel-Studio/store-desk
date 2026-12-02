@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,13 +36,17 @@ class _Asc extends AscClient {
 }
 
 class _Play extends PlayClient {
-  _Play({this.error})
+  _Play({this.error, this.gate})
       : super(const GoogleCredentials('s', 'pem', 'https://o.test'));
   final Object? error;
+
+  /// Si hay, la lectura no termina hasta que se complete.
+  final Completer<void>? gate;
   String? lastPkg;
   @override
   Future<GoogleListingSnapshot> readListings(String packageName) async {
     lastPkg = packageName;
+    await gate?.future;
     if (error != null) throw error!;
     return GoogleListingSnapshot(defaultLanguage: 'es-ES');
   }
@@ -120,18 +125,21 @@ void main() {
   });
 
   test('stores are read in parallel', () async {
-    final gate = Completer<void>();
-    final asc = _Asc(gate: gate);
-    final play = _Play();
+    final appleGate = Completer<void>();
+    final googleGate = Completer<void>();
+    final asc = _Asc(gate: appleGate);
+    final play = _Play(gate: googleGate);
     final done = loadListingSnapshots(_app(), asc: asc, play: play);
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-      // Apple sigue pendiente y Google ya empezó.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Cada lectura ha empezado mientras la otra sigue pendiente.
+      expect(appleGate.isCompleted, isFalse);
+      expect(googleGate.isCompleted, isFalse);
       expect(asc.started, isTrue);
-      expect(gate.isCompleted, isFalse);
       expect(play.lastPkg, 'com.x');
     } finally {
-      gate.complete();
+      appleGate.complete();
+      googleGate.complete();
     }
     final r = await done;
     expect(r.apple, isNotNull);
@@ -194,7 +202,7 @@ void main() {
     });
 
     test('cache save failure keeps both reads and reports the error', () async {
-      final boom = StateError('disk full');
+      final boom = FileSystemException('disk full');
       final store = _Store(LocalData(apps: [_app()]), saveError: boom);
       final c = container(store);
       c.listen(listingSnapshotsProvider('a1'), (_, __) {});
@@ -203,6 +211,27 @@ void main() {
       expect(r.google, isNotNull);
       expect(r.googleReadAt, isNotNull);
       expect(identical(r.cacheError, boom), isTrue);
+    });
+
+    test('cache save failure leaves no cache entry in memory', () async {
+      final store = _Store(LocalData(apps: [_app()]),
+          saveError: FileSystemException('disk full'));
+      final c = container(store);
+      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
+      final r = await c.read(listingSnapshotsProvider('a1').future);
+      expect(r.cacheError, isA<FileSystemException>());
+      final mem = c.read(localDataProvider).valueOrNull;
+      expect(mem, isNotNull);
+      expect(mem!.googleListingCache.containsKey('a1'), isFalse);
+    });
+
+    test('an Error thrown while saving the cache propagates', () async {
+      final store =
+          _Store(LocalData(apps: [_app()]), saveError: StateError('bug'));
+      final c = container(store);
+      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
+      await expectLater(
+          c.read(listingSnapshotsProvider('a1').future), throwsStateError);
     });
 
     test('successful save leaves cacheError empty', () async {

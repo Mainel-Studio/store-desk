@@ -229,10 +229,9 @@ final listingSnapshotsProvider = FutureProvider.autoDispose
   final readAt = r.googleReadAt;
   if (google != null && readAt != null) {
     try {
-      await ref
-          .read(localDataProvider.notifier)
-          .mutate((d) => withGoogleListingCache(d, appId, google, readAt));
-    } catch (e) {
+      await ref.read(localDataProvider.notifier).mutateOrRevert(
+          (d) => withGoogleListingCache(d, appId, google, readAt));
+    } on Exception catch (e) {
       // Las lecturas valen aunque no se pueda guardar la caché (CA-1).
       return ListingSnapshots(
         apple: r.apple,
