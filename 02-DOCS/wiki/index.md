@@ -15,6 +15,7 @@
 | Fase 4 — CSV, recordar selección, aviso de cambio de respaldo (FTD) | `02-DOCS/wiki/ftd/fase-4-mejoras-de-uso.md` |
 | Estilo macOS: barra lateral, paleta grafito y azul de sistema (FTD) | `02-DOCS/wiki/ftd/macos-desk-style.md` |
 | Estilo Apple en el contenido, diálogos y secciones de Ajustes (FTD) | `02-DOCS/wiki/ftd/apple-content-style.md` |
+| Tablas de índices y tipos de cambio con versiones (spec, plan, análisis, progreso) | `02-DOCS/wiki/sdd/specs/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/plans/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/analysis/tablas-ppa-fx.md`, `02-DOCS/wiki/sdd/progress/tablas-ppa-fx.md` |
 | Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |
 | Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |
 | Revisión final — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/reviews/descuentos-temporales.md` |
