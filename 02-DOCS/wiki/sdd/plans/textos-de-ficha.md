@@ -12,7 +12,7 @@ status: approved
 # Plan — Textos de ficha
 
 > Spec: [../specs/textos-de-ficha.md](../specs/textos-de-ficha.md) · Constitution: [../constitution.md](../constitution.md) · Status: approved (autopiloto)
-> Last updated: 2026-12-02
+> Last updated: 2026-12-02 · tras analyze: `isEditable` pasa a core; T011 y T012 amplían done-checks (hallazgos 2–5, 7, 8)
 
 ## 0. Global Constraints
 
@@ -128,7 +128,7 @@ ListingField = apple{name, subtitle, description, keywords, promotionalText, wha
   - promotionalText: scope always (se edita también en la versión publicada)
 
 ListingSnapshot (por tienda, inmutable)
-  apple: appInfo{id, state, editable}, version{id, platform, versionString, state, editable}?,
+  apple: appInfo{id, state}, version{id, platform, versionString, state}?,
          locales{locale -> {field -> value, infoLocId?, versionLocId?}}, platforms[]
   google: locales{lang -> {field -> value}}, defaultLanguage
 
@@ -142,6 +142,7 @@ validate(snapshot, draft) -> {cell -> [Error(overLimit|missingRequired)|Warning(
                                         keywordInNameOrSubtitle|spaceAfterComma)]}
   - cuenta caracteres Unicode (runas), no bytes
   - required nuevo idioma: apple {name, description}; google {title, shortDescription, fullDescription}
+isEditable(appInfoState | appVersionState) -> bool   (core; los clientes solo devuelven el estado, principio 8)
 
 data (constructores puros, devuelven WriteRequest):
 asc.readListing(appId, platform?) -> AppleListingSnapshot | ApiException
@@ -260,8 +261,8 @@ terminar. «Pasa» = `flutter test <ruta>` en verde, salvo que se diga otra cosa
 | T008 |  | Implement `planListingChanges` and `reconcile` | `test/domain/listing_plan_test.dart` pasa: orden de pasos, omitidos con motivo, determinismo, conflictos antes de confirmar, idioma nuevo en info y versión | T003, T006, T007 | CA-3, CA-5, CA-8, CA-9, CA-15, CA-16 | 2 |
 | T009 |  | Implement `applyListingChanges` | `test/domain/listing_apply_test.dart` pasa: solo envía `plan.steps`, sustituye marcadores, relectura tras crear versión, fallo de alta omite versión, App Store parcial, Google fallo → DELETE edición, sin cancelar revisión | T008 | CA-5, CA-7, CA-9, CA-10, CA-11, CA-15, CA-17 | 2 |
 | T010 |  | Add listing queries and providers | `test/domain/listing_queries_test.dart` pasa: lee las tiendas vinculadas, un fallo de una tienda no tapa la otra | T004, T005 | CA-1 | 1 |
-| T011 |  | Build «Textos» read and edit UI | `test/features/listing_page_test.dart` pasa: app → Textos → tablas, contador, aviso de keywords, solo lectura sin versión, borrador marcado; `flutter analyze` 0 avisos | T003, T010 | CA-1, CA-2, CA-4, CA-6, CA-18 | 1 |
-| T012 |  | Build add-language, prepare-version, simulate, apply, conflict and result flows | `test/features/listing_apply_flow_test.dart` pasa: editar → Simular lista el cambio; confirmación nombra app, tienda, idiomas, campos; conflicto visible; resultado por cambio; historial `texts` | T009, T011 | CA-5, CA-7, CA-8, CA-9, CA-10, CA-15, CA-16 | 1 |
+| T011 |  | Build «Textos» read and edit UI | `test/features/listing_page_test.dart` pasa: app → Textos → tablas, contador, aviso de keywords, solo lectura sin versión, borrador marcado, descartar campo/idioma/app, elegir plataforma con varias, Recargar relee; `flutter analyze` 0 avisos | T003, T010 | CA-1, CA-2, CA-4, CA-6, CA-18 | 1 |
+| T012 |  | Build add-language, prepare-version, simulate, apply, conflict and result flows | `test/features/listing_apply_flow_test.dart` pasa: editar → Simular lista el cambio; confirmación nombra app, tienda, idiomas, campos; conflicto visible; resultado por cambio; historial `texts`; aviso de ediciones de Google en la confirmación; «Preparar versión» propone el publicado +1 en el último componente | T009, T011 | CA-5, CA-7, CA-8, CA-9, CA-10, CA-15, CA-16 | 1 |
 | T013 |  | Add `texts list` / `texts preview` CLI and `list_texts` / `preview_texts` MCP | `cd packages/store_desk_tools && dart test` pasa: misma lista de cambios que `planListingChanges`, ninguna escritura | T008, T010 | CA-12 | 1 |
 | T014 |  | All done-checks pass + closing verification | `dart format --set-exit-if-changed lib test packages`, `flutter analyze`, `flutter test` y `dart test` del paquete de herramientas en verde; salida en `02-DOCS/wiki/sdd/verifications/textos-de-ficha-<fecha>.md`; captura de «Textos» como `review-after` | all | all ACs | — |
 
