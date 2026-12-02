@@ -13,6 +13,7 @@ import '../../domain/models.dart';
 import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
+import '../../design_system/desk_layout.dart';
 
 /// Reloj de la pantalla de descuentos (los tests lo sustituyen).
 final discountClockProvider =
@@ -837,21 +838,26 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
             Wrap(
                 spacing: 16,
                 runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
                   SizedBox(
                     width: 120,
-                    child: TextField(
-                      controller: _percent,
-                      autofocus: true,
-                      decoration: InputDecoration(
-                          labelText: l.discountPercentLabel, suffixText: '%'),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      onChanged: (_) => setState(_recalc),
-                      onSubmitted: (_) {
-                        if (_valid) _apply();
-                      },
+                    child: DeskField(
+                      label: l.discountPercentLabel,
+                      child: TextField(
+                        controller: _percent,
+                        autofocus: true,
+                        style: DeskType.numeric,
+                        decoration: const InputDecoration(suffixText: '%'),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        onChanged: (_) => setState(_recalc),
+                        onSubmitted: (_) {
+                          if (_valid) _apply();
+                        },
+                      ),
                     ),
                   ),
                   _DayField(
@@ -862,14 +868,18 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
                       label: l.lastDayIncluded,
                       value: _end,
                       onTap: () => _pickDay(false)),
-                  Tooltip(
-                    message: l.timeZoneHelp,
-                    child: Text(l.timeZone(l.pacificTimeZone),
-                        style: theme.textTheme.bodySmall),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DeskSpace.xs),
+                    child: Tooltip(
+                      message: l.timeZoneHelp,
+                      child: Text(l.timeZone(l.pacificTimeZone),
+                          style: theme.textTheme.bodySmall),
+                    ),
                   ),
                 ]),
-            const SizedBox(height: 12),
-            Text(l.stores, style: theme.textTheme.labelLarge),
+            const SizedBox(height: DeskSpace.lg),
+            Text(l.stores, style: theme.textTheme.titleSmall),
+            const SizedBox(height: DeskSpace.xxs),
             Wrap(spacing: 24, runSpacing: 4, children: [
               for (final t in _targets) _storeChoice(t),
               if (_otherLoading)
@@ -896,14 +906,22 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
               if (_googleOption != null)
                 Text(l.googlePurchaseOption(_googleOption!),
                     style: theme.textTheme.bodySmall),
-              const _PreviewHeader(),
-              const Divider(height: 1),
+              const SizedBox(height: DeskSpace.xs),
               Expanded(
-                child: ListView.builder(
-                  itemCount: rows.length,
-                  itemExtent: 34,
-                  itemBuilder: (_, i) =>
-                      _PreviewRow(store: rows[i].$1, row: rows[i].$2),
+                child: DeskListBox(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _PreviewHeader(),
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: rows.length,
+                            itemExtent: 34,
+                            itemBuilder: (_, i) =>
+                                _PreviewRow(store: rows[i].$1, row: rows[i].$2),
+                          ),
+                        ),
+                      ]),
                 ),
               ),
             ] else
@@ -944,37 +962,29 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
           _otherOptions.length > 1)
         Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: SizedBox(
-            width: 200,
-            child: InputDecorator(
-              decoration: InputDecoration(
-                  labelText: context.l10n.purchaseOption, isDense: true),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  key: const ValueKey('purchase-option'),
-                  isDense: true,
-                  isExpanded: true,
-                  value: t.product.key,
-                  items: [
-                    for (final o in _otherOptions)
-                      DropdownMenuItem(
-                          value: o.key,
-                          child: Text(o.googleSubId ?? o.productId)),
-                  ],
-                  onChanged: _busy || _otherLoading
-                      ? null
-                      : (k) {
-                          final o = _otherOptions
-                              .where((x) => x.key == k)
-                              .firstOrNull;
-                          if (o != null && o.key != t.product.key) {
-                            _loadOther(o);
-                          }
-                        },
-                ),
-              ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(context.l10n.purchaseOption,
+                style: const TextStyle(fontSize: 13)),
+            const SizedBox(width: DeskSpace.xs),
+            DeskSelect<String>(
+              key: const ValueKey('purchase-option'),
+              width: 200,
+              value: t.product.key,
+              options: {
+                for (final o in _otherOptions)
+                  o.key: o.googleSubId ?? o.productId,
+              },
+              onChanged: _busy || _otherLoading
+                  ? null
+                  : (k) {
+                      final o =
+                          _otherOptions.where((x) => x.key == k).firstOrNull;
+                      if (o != null && o.key != t.product.key) {
+                        _loadOther(o);
+                      }
+                    },
             ),
-          ),
+          ]),
         ),
       if (t.unavailable != null)
         ConstrainedBox(
@@ -999,13 +1009,12 @@ class _DayField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
         width: 190,
-        child: InkWell(
-          onTap: onTap,
-          child: InputDecorator(
-            decoration: InputDecoration(
-                labelText: label,
-                suffixIcon: const Icon(Icons.calendar_today, size: 18)),
-            child: Text(_day(context, value)),
+        child: DeskField(
+          label: label,
+          child: DeskPickerField(
+            text: _day(context, value),
+            icon: Icons.calendar_today,
+            onTap: onTap,
           ),
         ),
       );
@@ -1017,8 +1026,14 @@ class _PreviewHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).textTheme.labelMedium;
     final l = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+      ),
+      padding: const EdgeInsets.symmetric(
+          horizontal: DeskSpace.md, vertical: DeskSpace.xs),
       child: Row(children: [
         Expanded(flex: 4, child: Text(l.country, style: s)),
         Expanded(
@@ -1048,45 +1063,52 @@ class _PreviewRow extends StatelessWidget {
         ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     final r = row;
     final name = countryName(context, r.iso2);
-    return Row(children: [
-      Expanded(
-        flex: 4,
+    return Container(
+        padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
+        decoration: BoxDecoration(
+            border: Border(
+                bottom: BorderSide(
+                    color: theme.dividerColor.withValues(alpha: .7)))),
         child: Row(children: [
-          Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
-          if (r.flagged)
-            Tooltip(
-              message: r.atMinimum
-                  ? context.l10n.storeMinimumPrice
-                  : context.l10n.outsideFivePoints,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child:
-                    Text('⚠', style: TextStyle(color: theme.colorScheme.error)),
-              ),
-            ),
-        ]),
-      ),
-      Expanded(
-          flex: 3,
-          child: Text(
-              money(context.l10n, r.normal.amount, r.normal.currency,
-                  decimals: r.normal.decimals),
-              style: ns,
-              textAlign: TextAlign.right)),
-      Expanded(
-          flex: 3,
-          child: Text(
-              money(context.l10n, r.discounted.amount, r.discounted.currency,
-                  decimals: r.discounted.decimals),
-              style: ns?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.primary),
-              textAlign: TextAlign.right)),
-      Expanded(
-          flex: 2,
-          child: Text('−${_pct(r.realPercent, comma: _spanish(context))} %',
-              style: ns, textAlign: TextAlign.right)),
-      Expanded(flex: 2, child: Text('  ${store.label}')),
-    ]);
+          Expanded(
+            flex: 4,
+            child: Row(children: [
+              Flexible(child: Text(name, overflow: TextOverflow.ellipsis)),
+              if (r.flagged)
+                Tooltip(
+                  message: r.atMinimum
+                      ? context.l10n.storeMinimumPrice
+                      : context.l10n.outsideFivePoints,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Text('⚠',
+                        style: TextStyle(color: theme.colorScheme.error)),
+                  ),
+                ),
+            ]),
+          ),
+          Expanded(
+              flex: 3,
+              child: Text(
+                  money(context.l10n, r.normal.amount, r.normal.currency,
+                      decimals: r.normal.decimals),
+                  style: ns,
+                  textAlign: TextAlign.right)),
+          Expanded(
+              flex: 3,
+              child: Text(
+                  money(
+                      context.l10n, r.discounted.amount, r.discounted.currency,
+                      decimals: r.discounted.decimals),
+                  style: ns?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.primary),
+                  textAlign: TextAlign.right)),
+          Expanded(
+              flex: 2,
+              child: Text('−${_pct(r.realPercent, comma: _spanish(context))} %',
+                  style: ns, textAlign: TextAlign.right)),
+          Expanded(flex: 2, child: Text('  ${store.label}')),
+        ]));
   }
 }

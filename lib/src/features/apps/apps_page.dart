@@ -36,45 +36,55 @@ class _AppList extends ConsumerWidget {
         ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
     final creds = ref.watch(credentialsProvider).valueOrNull;
     final connected = creds?.apple != null || creds?.google != null;
+    final strings = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.xs),
-          child: Row(children: [
-            Expanded(
-              child: DeskPageTitle(context.l10n.navApps),
-            ),
-            IconButton(
-              tooltip: context.l10n.newApp,
-              icon: const Icon(Icons.add),
+        DeskPageHeader(
+          title: strings.navApps,
+          subtitle: apps.isEmpty ? null : strings.appCount(apps.length),
+          actions: [
+            OutlinedButton.icon(
               onPressed: () => showAppEditor(context, ref, null),
+              icon: const Icon(Icons.add),
+              label: Text(strings.newApp),
             ),
-            const SizedBox(width: DeskSpace.xs),
             FilledButton.icon(
               onPressed:
                   connected ? () => showImportDialog(context, ref) : null,
               icon: const Icon(Icons.download_outlined),
-              label: Text(context.l10n.fetchApps),
+              label: Text(strings.fetchApps),
             ),
-          ]),
+          ],
         ),
         Expanded(
           child: apps.isEmpty
               ? _Empty(connected: connected)
               : ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
+                  padding: const EdgeInsets.fromLTRB(
+                      DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
                   children: [
-                    for (final a in apps)
-                      ListTile(
-                        leading: AppIconView(app: a, size: 32),
-                        title: Text(a.name),
-                        subtitle: Text(storeIds(a).join(' · '),
-                            style: DeskType.technical),
-                        trailing: StoreIcons(app: a),
-                        onTap: () => selectAppAndProduct(ref, a.id, null),
-                      ),
+                    DeskGroup(children: [
+                      for (final a in apps)
+                        DeskRow(
+                          key: ValueKey('app-row-${a.id}'),
+                          leading: AppIconView(app: a, size: DeskSize.button),
+                          title: a.name,
+                          titleStyle: DeskType.semibold(14),
+                          subtitle: storeIds(a).join(' · '),
+                          trailing:
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                            StoreIcons(app: a),
+                            const SizedBox(width: DeskSpace.xs),
+                            Icon(Icons.chevron_right,
+                                size: DeskSize.icon,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant),
+                          ]),
+                          onTap: () => selectAppAndProduct(ref, a.id, null),
+                        ),
+                    ]),
                   ],
                 ),
         ),
@@ -106,13 +116,21 @@ class StoreIcons extends StatelessWidget {
   const StoreIcons({super.key, required this.app});
   final LinkedApp app;
   @override
-  Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (app.appleAppId != null)
-            const Tooltip(message: 'App Store', child: Icon(Icons.apple)),
-          if (app.googlePackage != null && app.googlePackage!.isNotEmpty)
-            const Tooltip(message: 'Google Play', child: Icon(Icons.android)),
-        ],
-      );
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: DeskSpace.xxs,
+      children: [
+        if (app.appleAppId != null)
+          Tooltip(
+              message: 'App Store',
+              child: Icon(Icons.apple, size: DeskSize.icon, color: color)),
+        if (app.googlePackage != null && app.googlePackage!.isNotEmpty)
+          Tooltip(
+              message: 'Google Play',
+              child: Icon(Icons.android, size: DeskSize.icon, color: color)),
+      ],
+    );
+  }
 }

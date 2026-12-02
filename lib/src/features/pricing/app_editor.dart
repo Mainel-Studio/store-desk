@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
+import '../../design_system/desk_layout.dart';
+import '../../design_system/store_theme.dart';
 
 /// Crea o edita una app del registro local y la enlaza con cada tienda.
 Future<void> showAppEditor(
@@ -93,15 +95,16 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
       title: Text(
           widget.existing == null ? context.l10n.newApp : context.l10n.editApp),
       content: SizedBox(
-        width: 460,
+        width: 440,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-                controller: _name,
-                decoration: InputDecoration(labelText: context.l10n.name)),
-            const SizedBox(height: 16),
+            DeskField(
+              label: context.l10n.name,
+              child: TextField(controller: _name, autofocus: true),
+            ),
+            const SizedBox(height: DeskSpace.md),
             if (!hasApple)
               Text(context.l10n.connectAppleToLink)
             else
@@ -109,59 +112,57 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => Text(
                     context.l10n.appleAppsError(errorText(context.l10n, e))),
-                data: (list) => DropdownButtonFormField<String?>(
-                  initialValue:
-                      list.any((a) => a.id == _appleId) ? _appleId : null,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                      labelText: context.l10n.appInAppStoreConnect),
-                  items: [
-                    DropdownMenuItem<String?>(
-                        value: null, child: Text(context.l10n.notLinked)),
-                    for (final a in list)
-                      DropdownMenuItem<String?>(
-                          value: a.id,
-                          child: Text('${a.name} · ${a.bundleId}',
-                              overflow: TextOverflow.ellipsis)),
-                  ],
-                  onChanged: (id) {
-                    setState(() {
-                      _appleId = id;
-                      AppleApp? sel;
-                      for (final a in list) {
-                        if (a.id == id) sel = a;
-                      }
-                      _bundle = sel?.bundleId;
-                      if (sel != null && _name.text.trim().isEmpty) {
-                        _name.text = sel.name;
-                      }
-                      if (sel != null && _pkg.text.trim().isEmpty) {
-                        _pkg.text = sel.bundleId;
-                      }
-                    });
-                  },
-                ),
-              ),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _pkg,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.androidPackage,
-                    hintText: 'com.estudio.juego',
-                    helperText: context.l10n.androidPackageHelp,
+                data: (list) => DeskField(
+                  label: context.l10n.appInAppStoreConnect,
+                  child: DeskSelect<String?>(
+                    width: double.infinity,
+                    value: list.any((a) => a.id == _appleId) ? _appleId : null,
+                    options: {
+                      null: context.l10n.notLinked,
+                      for (final a in list) a.id: '${a.name} · ${a.bundleId}',
+                    },
+                    onChanged: (id) {
+                      setState(() {
+                        _appleId = id;
+                        AppleApp? sel;
+                        for (final a in list) {
+                          if (a.id == id) sel = a;
+                        }
+                        _bundle = sel?.bundleId;
+                        if (sel != null && _name.text.trim().isEmpty) {
+                          _name.text = sel.name;
+                        }
+                        if (sel != null && _pkg.text.trim().isEmpty) {
+                          _pkg.text = sel.bundleId;
+                        }
+                      });
+                    },
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                  onPressed: _testPkg, child: Text(context.l10n.test)),
-            ]),
+            const SizedBox(height: DeskSpace.md),
+            DeskField(
+              label: context.l10n.androidPackage,
+              helper: context.l10n.androidPackageHelp,
+              child: Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _pkg,
+                    style: DeskType.technical,
+                    decoration:
+                        const InputDecoration(hintText: 'com.estudio.juego'),
+                  ),
+                ),
+                const SizedBox(width: DeskSpace.xs),
+                OutlinedButton(
+                    onPressed: _testPkg, child: Text(context.l10n.test)),
+              ]),
+            ),
             if (_pkgStatus != null)
               Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(_pkgStatus!)),
+                  padding: const EdgeInsets.only(top: DeskSpace.xs),
+                  child: Text(_pkgStatus!,
+                      style: Theme.of(context).textTheme.bodySmall)),
           ],
         ),
       ),

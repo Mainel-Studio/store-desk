@@ -183,11 +183,11 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
             ? context.l10n.cannotCreateWithoutReading
             : storeBlockReason(context.l10n, _p, ds);
     return Container(
-      margin: const EdgeInsets.fromLTRB(24, 4, 24, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      margin: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+      padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
       decoration: BoxDecoration(
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(8),
+        color: cs.surfaceContainer,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(
@@ -198,7 +198,10 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
                 tooltip: _open
                     ? context.l10n.hideDiscounts
                     : context.l10n.showDiscounts,
-                icon: Icon(_open ? Icons.expand_less : Icons.expand_more),
+                icon: AnimatedRotation(
+                    turns: _open ? .25 : 0,
+                    duration: const Duration(milliseconds: 150),
+                    child: const Icon(Icons.chevron_right)),
                 onPressed: () => setState(() => _open = !_open),
               ),
               Text(context.l10n.discounts, style: theme.textTheme.titleSmall),

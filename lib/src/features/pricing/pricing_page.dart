@@ -16,6 +16,7 @@ import 'package:store_desk_core/store_desk_core.dart'
 
 import '../../core/pricing_engine.dart';
 import '../../data/local/local_store.dart';
+import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../domain/models.dart';
 import '../../domain/price_table.dart';
@@ -85,11 +86,12 @@ class _Sidebar extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+          padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
           child: Row(children: [
             Expanded(
               child: Text(context.l10n.navPricing,
-                  style: Theme.of(context).textTheme.titleSmall),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
             IconButton(
               tooltip: context.l10n.reloadProducts,
@@ -98,7 +100,6 @@ class _Sidebar extends ConsumerWidget {
             ),
           ]),
         ),
-        const Divider(),
         Expanded(
           child: products.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -202,29 +203,31 @@ class _ProductListState extends ConsumerState<_ProductList> {
             StoreProduct.appNoPrice => l.appNoPrice,
             _ => null,
           };
-          children.add(ListTile(
-            key: ValueKey('product-${p.key}'),
-            dense: true,
-            contentPadding: const EdgeInsets.only(left: 44, right: 16),
-            enabled: p.editable,
-            selected: p.key == widget.selectedKey && p.editable,
-            title: Text(p.name.isEmpty ? p.productId : p.name,
-                overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-                [p.store.label, if (status != null) status, p.subtitle]
-                    .join(' · '),
-                overflow: TextOverflow.ellipsis),
-            onTap: p.editable
-                ? () => selectAppAndProduct(
-                    ref, ref.read(selectedAppProvider)?.id, p.key)
-                : null,
-          ));
+          children.add(Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+              child: ListTile(
+                key: ValueKey('product-${p.key}'),
+                dense: true,
+                contentPadding: const EdgeInsets.only(left: 30, right: 10),
+                enabled: p.editable,
+                selected: p.key == widget.selectedKey && p.editable,
+                title: Text(p.name.isEmpty ? p.productId : p.name,
+                    overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                    [p.store.label, if (status != null) status, p.subtitle]
+                        .join(' · '),
+                    overflow: TextOverflow.ellipsis),
+                onTap: p.editable
+                    ? () => selectAppAndProduct(
+                        ref, ref.read(selectedAppProvider)?.id, p.key)
+                    : null,
+              )));
         }
         if (googleAppNote) {
           children.add(ListTile(
             key: const ValueKey('google-app-price-note'),
             dense: true,
-            contentPadding: const EdgeInsets.only(left: 44, right: 16),
+            contentPadding: const EdgeInsets.only(left: 38, right: 18),
             enabled: false,
             title: const Text('Google Play'),
             subtitle: Text(l.googleAppPriceNote),
@@ -232,7 +235,6 @@ class _ProductListState extends ConsumerState<_ProductList> {
         }
         children.add(const SizedBox(height: 8));
       }
-      children.add(const Divider(height: 1));
     }
     if (children.isEmpty) {
       children.add(Padding(
@@ -269,35 +271,33 @@ class _GroupHeader extends StatelessWidget {
       expanded: expanded,
       label: '$title, $count',
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          color: expanded ? scheme.surfaceContainerHigh : null,
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          child: Row(children: [
-            Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(title,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(DeskRadius.md),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(4, 8, 10, 8),
+            child: Row(children: [
+              AnimatedRotation(
+                turns: expanded ? 0.25 : 0,
+                duration: const Duration(milliseconds: 150),
+                child: Icon(Icons.chevron_right,
+                    size: 16, color: scheme.onSurfaceVariant),
               ),
-              child: Text('$count', style: theme.textTheme.labelSmall),
-            ),
-            const SizedBox(width: 6),
-            AnimatedRotation(
-              turns: expanded ? 0.5 : 0,
-              duration: const Duration(milliseconds: 150),
-              child: Icon(Icons.expand_more,
-                  size: 20, color: scheme.onSurfaceVariant),
-            ),
-          ]),
+              const SizedBox(width: 4),
+              Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(title,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+              ),
+              Text('$count',
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: scheme.onSurfaceVariant)),
+            ]),
+          ),
         ),
       ),
     );
@@ -533,7 +533,12 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 controller: _base,
                 style: theme.textTheme.headlineMedium
                     ?.merge(DeskType.numeric.copyWith(fontSize: 26)),
-                decoration: InputDecoration(labelText: l.basePriceUsd),
+                decoration: InputDecoration(
+                  hintText: l.basePriceUsd,
+                  suffixText: 'US\$',
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+                ),
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [
@@ -551,7 +556,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('${_settings.intensity} %',
-                      style: theme.textTheme.headlineMedium),
+                      style: theme.textTheme.headlineMedium
+                          ?.merge(DeskType.numeric.copyWith(fontSize: 26))),
+                  const SizedBox(height: DeskSpace.xs),
                   Slider(
                     value: _settings.intensity.toDouble(),
                     min: 0,
@@ -590,68 +597,76 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       Padding(
         padding: const EdgeInsets.fromLTRB(
             DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, 0),
-        child: Wrap(
-            spacing: DeskSpace.md,
-            runSpacing: DeskSpace.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SizedBox(
-                width: 100,
-                child: TextField(
-                  controller: _minF,
-                  decoration: InputDecoration(labelText: l.minFactor),
-                  onChanged: (v) {
-                    final x = double.tryParse(v.replaceAll(',', '.'));
-                    if (x != null && x > 0) {
-                      _changed(_settings.copyWith(minFactor: x));
-                    }
-                  },
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+              horizontal: DeskSpace.md, vertical: DeskSpace.sm),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(DeskRadius.lg),
+          ),
+          child: Wrap(
+              spacing: DeskSpace.xl,
+              runSpacing: DeskSpace.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _InlineField(
+                  label: l.minFactor,
+                  child: TextField(
+                    controller: _minF,
+                    style: DeskType.numeric,
+                    decoration: InputDecoration(hintText: l.minFactor),
+                    onChanged: (v) {
+                      final x = double.tryParse(v.replaceAll(',', '.'));
+                      if (x != null && x > 0) {
+                        _changed(_settings.copyWith(minFactor: x));
+                      }
+                    },
+                  ),
                 ),
-              ),
-              SizedBox(
-                width: 100,
-                child: TextField(
-                  controller: _maxF,
-                  decoration: InputDecoration(labelText: l.maxFactor),
-                  onChanged: (v) {
-                    final x = double.tryParse(v.replaceAll(',', '.'));
-                    if (x != null && x > 0) {
-                      _changed(_settings.copyWith(maxFactor: x));
-                    }
-                  },
+                _InlineField(
+                  label: l.maxFactor,
+                  child: TextField(
+                    controller: _maxF,
+                    style: DeskType.numeric,
+                    decoration: InputDecoration(hintText: l.maxFactor),
+                    onChanged: (v) {
+                      final x = double.tryParse(v.replaceAll(',', '.'));
+                      if (x != null && x > 0) {
+                        _changed(_settings.copyWith(maxFactor: x));
+                      }
+                    },
+                  ),
                 ),
-              ),
-              if (p.store == Store.google) ...[
-                SizedBox(
-                  width: 220,
-                  child: DropdownButton<String>(
-                    isExpanded: true,
+                if (p.store == Store.google) ...[
+                  DeskSelect<String>(
+                    width: 220,
                     value: _settings.ending,
-                    items: [
-                      DropdownMenuItem(
-                          value: 'auto',
-                          child: Text(l.endingAuto,
-                              overflow: TextOverflow.ellipsis)),
-                      DropdownMenuItem(
-                          value: 'd99', child: Text(l.endingAlways99)),
-                      DropdownMenuItem(value: 'r', child: Text(l.endingRound)),
-                    ],
+                    options: {
+                      'auto': l.endingAuto,
+                      'd99': l.endingAlways99,
+                      'r': l.endingRound,
+                    },
                     onChanged: (v) => _changed(_settings.copyWith(ending: v)),
                   ),
-                ),
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  Switch(
-                    value: _settings.googleExtendedLimit,
-                    onChanged: (v) =>
-                        _changed(_settings.copyWith(googleExtendedLimit: v)),
+                  MergeSemantics(
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      DeskSwitch(
+                        value: _settings.googleExtendedLimit,
+                        onChanged: (v) => _changed(
+                            _settings.copyWith(googleExtendedLimit: v)),
+                      ),
+                      const SizedBox(width: DeskSpace.xxs),
+                      Flexible(
+                          child: Text(l.googleExtendedLimit,
+                              style: const TextStyle(fontSize: 13))),
+                    ]),
                   ),
-                  Flexible(child: Text(l.googleExtendedLimit)),
-                ]),
-              ],
-            ]),
+                ],
+              ]),
+        ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+        padding: const EdgeInsets.fromLTRB(28, 6, 24, 0),
         child: Text(_noteFor(l, local), style: theme.textTheme.bodySmall),
       ),
       DiscountPanel(
@@ -659,10 +674,32 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       Padding(
         padding: const EdgeInsets.fromLTRB(
             DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, 0),
-        child: Text(l.regionalPrices, style: theme.textTheme.headlineSmall),
+        child: Wrap(
+          spacing: DeskSpace.xs,
+          runSpacing: DeskSpace.xs,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l.regionalPrices, style: theme.textTheme.headlineSmall),
+            Wrap(spacing: DeskSpace.xs, runSpacing: DeskSpace.xs, children: [
+              OutlinedButton.icon(
+                onPressed:
+                    selected.isEmpty ? null : () => _simulate(selected, local),
+                icon: const Icon(Icons.preview_outlined),
+                label: Text(l.simulateChanges(selected.length)),
+              ),
+              FilledButton.icon(
+                onPressed:
+                    selected.isEmpty ? null : () => _apply(selected, local),
+                icon: const Icon(Icons.cloud_upload_outlined),
+                label: Text(l.applyChanges(selected.length)),
+              ),
+            ]),
+          ],
+        ),
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
         child: Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -672,8 +709,10 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 constraints: const BoxConstraints(maxWidth: 240),
                 child: TextField(
                   controller: _search,
+                  style: const TextStyle(fontSize: 13),
                   decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon:
+                          const Icon(Icons.search, size: DeskSize.smallIcon),
                       hintText: l.searchCountryOrCurrency,
                       isDense: true),
                   onChanged: (_) => setState(() {}),
@@ -684,12 +723,12 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 selected: _onlyChanges,
                 onSelected: (v) => setState(() => _onlyChanges = v),
               ),
-              Text(l.regionsSummary(
-                  rows.length, rows.where((r) => r.changes).length)),
-              IconButton(
-                tooltip: l.exportCsv,
-                icon: const Icon(Icons.download_outlined),
-                onPressed: () => _exportCsv(rows, local),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                    l.regionsSummary(
+                        rows.length, rows.where((r) => r.changes).length),
+                    style: theme.textTheme.bodySmall),
               ),
               TextButton(
                   onPressed: () => setState(_excluded.clear),
@@ -699,17 +738,10 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                     setState(() => _excluded.addAll(rows.map((r) => r.iso2))),
                 child: Text(l.selectNone),
               ),
-              FilledButton.icon(
-                onPressed:
-                    selected.isEmpty ? null : () => _simulate(selected, local),
-                icon: const Icon(Icons.preview_outlined),
-                label: Text(l.simulateChanges(selected.length)),
-              ),
-              OutlinedButton.icon(
-                onPressed:
-                    selected.isEmpty ? null : () => _apply(selected, local),
-                icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(l.applyChanges(selected.length)),
+              IconButton(
+                tooltip: l.exportCsv,
+                icon: const Icon(Icons.ios_share),
+                onPressed: () => _exportCsv(rows, local),
               ),
             ]),
       ),
@@ -723,13 +755,28 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
             children: controls,
           ),
         ),
-        SliverToBoxAdapter(
-          child: _RegionalPriceTable(
-            rows: visible,
-            base: _baseUsd,
-            excluded: _excluded,
-            onChecked: (row, value) => setState(() =>
-                value ? _excluded.remove(row.iso2) : _excluded.add(row.iso2)),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+              DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
+          sliver: SliverToBoxAdapter(
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(DeskRadius.lg),
+                border: Border.all(color: theme.dividerColor),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(DeskRadius.lg),
+                child: _RegionalPriceTable(
+                  rows: visible,
+                  base: _baseUsd,
+                  excluded: _excluded,
+                  onChecked: (row, value) => setState(() => value
+                      ? _excluded.remove(row.iso2)
+                      : _excluded.add(row.iso2)),
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -968,10 +1015,10 @@ class _FallbackFxBanner extends StatelessWidget {
     final l = context.l10n;
     final more = rows.length > 8 ? l.andMore(rows.length - 8) : '';
     return Container(
-      margin: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-          color: cs.errorContainer, borderRadius: BorderRadius.circular(8)),
+          color: cs.errorContainer, borderRadius: BorderRadius.circular(10)),
       child: Row(children: [
         Icon(Icons.warning_amber_rounded, color: cs.onErrorContainer),
         const SizedBox(width: 8),
@@ -1000,8 +1047,8 @@ class _PricingSettingCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: DeskSpace.xs),
+              Text(title, style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: DeskSpace.sm),
               child,
             ],
           ),
@@ -1160,7 +1207,10 @@ class _HeaderRow extends StatelessWidget {
     final style = theme.textTheme.labelMedium;
     final labels = _priceColumnLabels(context.l10n);
     return Container(
-      color: theme.colorScheme.surfaceContainer,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+      ),
       padding: const EdgeInsets.symmetric(
         horizontal: DeskSpace.md,
         vertical: DeskSpace.xs,
@@ -1201,8 +1251,12 @@ class _PriceRowView extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: DeskSize.row),
       decoration: BoxDecoration(
-        color: checked ? theme.colorScheme.primaryContainer : null,
-        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+        color: checked
+            ? theme.colorScheme.primaryContainer.withValues(alpha: .6)
+            : theme.colorScheme.surface,
+        border: Border(
+            bottom:
+                BorderSide(color: theme.dividerColor.withValues(alpha: .7))),
       ),
       padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
       child: Row(children: [
@@ -1225,11 +1279,15 @@ class _PriceRowView extends StatelessWidget {
             }
             return Row(children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xxs),
+                width: 26,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(vertical: 1),
                 decoration: BoxDecoration(
-                    border: Border.all(color: theme.dividerColor),
+                    color: theme.colorScheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(DeskRadius.xs)),
-                child: Text(r.iso2, style: theme.textTheme.labelSmall),
+                child: Text(r.iso2,
+                    style: theme.textTheme.labelSmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ),
               const SizedBox(width: DeskSpace.xs),
               Expanded(child: Text(country, overflow: TextOverflow.ellipsis)),
@@ -1260,4 +1318,24 @@ class _PriceRowView extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// A short label in front of a compact field, on one line.
+class _InlineField extends StatelessWidget {
+  const _InlineField({required this.label, required this.child});
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: Text(label,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13)),
+          ),
+          const SizedBox(width: DeskSpace.xs),
+          SizedBox(width: 64, child: child),
+        ]),
+      );
 }

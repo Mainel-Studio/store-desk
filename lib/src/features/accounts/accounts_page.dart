@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../data/apple/asc_client.dart';
 import '../../data/google/play_client.dart';
@@ -23,13 +24,34 @@ class AccountsPage extends ConsumerWidget {
       error: (e, _) => Center(
           child: Text(context.l10n.keychainError(errorText(context.l10n, e)))),
       data: (c) => ListView(
-        padding: const EdgeInsets.all(DeskSpace.xl),
+        padding: const EdgeInsets.fromLTRB(
+            DeskSpace.xl, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
         children: [
-          Text(context.l10n.keysInKeychain),
-          const SizedBox(height: 24),
-          _AppleCard(current: c.apple),
-          const SizedBox(height: DeskSpace.md),
-          _GoogleCard(current: c.google),
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AppleCard(current: c.apple),
+                  const SizedBox(height: DeskSpace.xl),
+                  _GoogleCard(current: c.google),
+                  const SizedBox(height: DeskSpace.md),
+                  Row(children: [
+                    Icon(Icons.lock_outline,
+                        size: DeskSize.smallIcon,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    const SizedBox(width: DeskSpace.xs),
+                    Expanded(
+                      child: Text(context.l10n.keysInKeychain,
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ),
+                  ]),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -107,62 +129,65 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final l = context.l10n;
+    final connected = widget.current != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeskGroup(
           children: [
-            Row(children: [
-              const Icon(Icons.apple),
-              const SizedBox(width: DeskSpace.xs),
-              Text('App Store Connect',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const Spacer(),
-              if (widget.current != null)
-                Chip(label: Text(context.l10n.connected)),
-            ]),
-            const SizedBox(height: 8),
-            Text(context.l10n.appleKeyHelp),
-            const SizedBox(height: DeskSpace.md),
-            TextField(
-                controller: _issuer,
-                decoration: const InputDecoration(labelText: 'Issuer ID')),
-            const SizedBox(height: 8),
-            TextField(
-                controller: _keyId,
-                decoration: const InputDecoration(labelText: 'Key ID')),
-            const SizedBox(height: 12),
-            Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: _pick,
-                    icon: const Icon(Icons.file_open_outlined),
-                    label: Text(_pemName ??
-                        (widget.current != null
-                            ? context.l10n.changeP8
-                            : context.l10n.chooseP8)),
-                  ),
-                  FilledButton(
-                      onPressed: _busy ? null : _save,
-                      child: Text(context.l10n.testAndSave)),
-                  if (widget.current != null)
-                    TextButton(
-                      onPressed: () =>
-                          ref.read(credentialsProvider.notifier).clearApple(),
-                      child: Text(context.l10n.remove),
-                    ),
-                ]),
-            if (_status != null) ...[
-              const SizedBox(height: 12),
-              SelectableText(_status!(context.l10n))
-            ],
+            _StoreHeaderRow(
+              icon: Icons.apple,
+              title: 'App Store Connect',
+              help: l.appleKeyHelp,
+              connected: connected,
+            ),
+            DeskRow(
+              title: 'Issuer ID',
+              trailing: SizedBox(
+                width: 300,
+                child: TextField(
+                    controller: _issuer,
+                    style: DeskType.technical,
+                    decoration: const InputDecoration(hintText: 'Issuer ID')),
+              ),
+            ),
+            DeskRow(
+              title: 'Key ID',
+              trailing: SizedBox(
+                width: 300,
+                child: TextField(
+                    controller: _keyId,
+                    style: DeskType.technical,
+                    decoration: const InputDecoration(hintText: 'Key ID')),
+              ),
+            ),
+            DeskRow(
+              title: l.p8Key,
+              subtitle: _pemName,
+              trailing: OutlinedButton(
+                onPressed: _pick,
+                child: Text(
+                    connected && _pemName == null ? l.changeP8 : l.chooseP8),
+              ),
+            ),
           ],
         ),
-      ),
+        const SizedBox(height: DeskSpace.sm),
+        _CardActions(
+          onRemove: connected
+              ? () => ref.read(credentialsProvider.notifier).clearApple()
+              : null,
+          primary: FilledButton(
+              onPressed: _busy ? null : _save, child: Text(l.testAndSave)),
+        ),
+        if (_status != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DeskSpace.xs),
+            child: SelectableText(_status!(l),
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
+      ],
     );
   }
 }
@@ -206,50 +231,104 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final l = context.l10n;
+    final current = widget.current;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeskGroup(
           children: [
-            Row(children: [
-              const Icon(Icons.android),
-              const SizedBox(width: DeskSpace.xs),
-              Text('Google Play Console',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const Spacer(),
-              if (widget.current != null)
-                Chip(label: Text(context.l10n.connected)),
-            ]),
-            const SizedBox(height: 8),
-            Text(context.l10n.googleKeyHelp),
-            if (widget.current != null) ...[
-              const SizedBox(height: 8),
-              Text(context.l10n.account(widget.current!.clientEmail)),
-            ],
-            const SizedBox(height: 12),
-            Wrap(spacing: 12, children: [
-              FilledButton.icon(
-                onPressed: _busy ? null : _pickAndSave,
-                icon: const Icon(Icons.file_open_outlined),
-                label: Text(widget.current != null
-                    ? context.l10n.changeJson
-                    : context.l10n.chooseJsonAndSave),
+            _StoreHeaderRow(
+              icon: Icons.android,
+              title: 'Google Play Console',
+              help: l.googleKeyHelp,
+              connected: current != null,
+            ),
+            if (current != null)
+              DeskRow(
+                title: l.account(current.clientEmail),
               ),
-              if (widget.current != null)
-                TextButton(
-                  onPressed: () =>
-                      ref.read(credentialsProvider.notifier).clearGoogle(),
-                  child: Text(context.l10n.remove),
-                ),
-            ]),
-            if (_status != null) ...[
-              const SizedBox(height: 12),
-              SelectableText(_status!(context.l10n))
-            ],
           ],
         ),
+        const SizedBox(height: DeskSpace.sm),
+        _CardActions(
+          onRemove: current != null
+              ? () => ref.read(credentialsProvider.notifier).clearGoogle()
+              : null,
+          primary: FilledButton.icon(
+            onPressed: _busy ? null : _pickAndSave,
+            icon: const Icon(Icons.file_open_outlined),
+            label: Text(current != null ? l.changeJson : l.chooseJsonAndSave),
+          ),
+        ),
+        if (_status != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DeskSpace.xs),
+            child: SelectableText(_status!(l),
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+}
+
+/// First row of a store group: the store, what its key is, and whether it
+/// is connected.
+class _StoreHeaderRow extends StatelessWidget {
+  const _StoreHeaderRow({
+    required this.icon,
+    required this.title,
+    required this.help,
+    required this.connected,
+  });
+
+  final IconData icon;
+  final String title, help;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DeskRow(
+      leading: Container(
+        width: DeskSize.button,
+        height: DeskSize.button,
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(DeskRadius.md),
+          border: Border.all(color: theme.dividerColor),
+        ),
+        child: Icon(icon, size: DeskSize.largeIcon - 4),
+      ),
+      title: title,
+      titleStyle: theme.textTheme.titleMedium,
+      subtitle: help,
+      trailing: DeskStatusLabel(
+        on: connected,
+        text: connected ? context.l10n.connected : context.l10n.notConnected,
       ),
     );
   }
+}
+
+/// Actions under a store group: remove on the leading side, the main action
+/// on the trailing side.
+class _CardActions extends StatelessWidget {
+  const _CardActions({required this.primary, this.onRemove});
+
+  final Widget primary;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        if (onRemove != null)
+          TextButton(
+            style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error),
+            onPressed: onRemove,
+            child: Text(context.l10n.remove),
+          ),
+        const Spacer(),
+        primary,
+      ]);
 }

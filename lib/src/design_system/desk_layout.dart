@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoSwitch;
 
 import 'store_theme.dart';
 
@@ -97,14 +98,12 @@ class DeskSection extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(title,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          child: Text(title, style: theme.textTheme.titleSmall),
         ),
         const SizedBox(height: DeskSpace.xs),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: DeskSurfaces.of(context).section,
+            color: Theme.of(context).colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(DeskRadius.lg),
           ),
           child: Padding(
@@ -114,5 +113,362 @@ class DeskSection extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Page header in the macOS large-title style: title, optional subtitle and
+/// trailing actions on one line.
+class DeskPageHeader extends StatelessWidget {
+  const DeskPageHeader(
+      {super.key, required this.title, this.subtitle, this.actions = const []});
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+            DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.md),
+        child: Row(children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DeskPageTitle(title),
+                if (subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: DeskSpace.xxs),
+                    child: Text(subtitle!,
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ),
+              ],
+            ),
+          ),
+          for (final action in actions) ...[
+            const SizedBox(width: DeskSpace.xs),
+            action,
+          ],
+        ]),
+      );
+}
+
+/// An inset group of rows, like a System Settings form: a rounded secondary
+/// surface with hairlines between rows, an optional header above and an
+/// optional footnote below.
+class DeskGroup extends StatelessWidget {
+  const DeskGroup(
+      {super.key, this.header, this.footer, required this.children});
+
+  final String? header;
+  final String? footer;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (header != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                DeskSpace.xxs, 0, DeskSpace.xxs, DeskSpace.xs),
+            child: Semantics(
+              header: true,
+              child: Text(header!, style: theme.textTheme.titleSmall),
+            ),
+          ),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(DeskRadius.lg),
+          child: ColoredBox(
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                        height: 1, indent: DeskSpace.md, endIndent: 0),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                DeskSpace.xxs, DeskSpace.xs, DeskSpace.xxs, 0),
+            child: Text(footer!, style: theme.textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+}
+
+/// One row of a [DeskGroup]: a title (and caption) on the leading side and
+/// the control on the trailing side.
+class DeskRow extends StatelessWidget {
+  const DeskRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.titleStyle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final TextStyle? titleStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final row = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: DeskSize.largeButton),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: DeskSpace.md, vertical: DeskSpace.xs + 2),
+        child: Row(children: [
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: DeskSpace.sm),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: titleStyle ?? const TextStyle(fontSize: 13)),
+                if (subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(subtitle!, style: theme.textTheme.bodySmall),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: DeskSpace.md),
+            trailing!,
+          ],
+        ]),
+      ),
+    );
+    return MergeSemantics(
+      child: onTap == null ? row : InkWell(onTap: onTap, child: row),
+    );
+  }
+}
+
+/// A label above its control, for forms laid out in columns, with an
+/// optional helper line below.
+class DeskField extends StatelessWidget {
+  const DeskField(
+      {super.key, required this.label, required this.child, this.helper});
+
+  final String label;
+  final Widget child;
+  final String? helper;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: DeskType.semibold(12).copyWith(color: muted)),
+        const SizedBox(height: DeskSpace.xxs + 2),
+        child,
+        if (helper != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DeskSpace.xxs),
+            child: Text(helper!, style: TextStyle(fontSize: 11, color: muted)),
+          ),
+      ],
+    );
+  }
+}
+
+/// A field-looking button that opens a picker, such as a date.
+class DeskPickerField extends StatelessWidget {
+  const DeskPickerField(
+      {super.key, required this.text, required this.icon, this.onTap});
+
+  final String text;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final input = theme.inputDecorationTheme;
+    final borderColor =
+        (input.enabledBorder as OutlineInputBorder?)?.borderSide.color ??
+            theme.dividerColor;
+    final radius = BorderRadius.circular(DeskRadius.sm + 1);
+    return Material(
+      color: input.fillColor,
+      shape: RoundedRectangleBorder(
+          borderRadius: radius, side: BorderSide(color: borderColor)),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: DeskSpace.sm - 2, vertical: DeskSpace.xs - 1),
+          child: Row(children: [
+            Expanded(
+                child: Text(text,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13))),
+            Icon(icon,
+                size: DeskSize.smallIcon - 2,
+                color: theme.colorScheme.onSurfaceVariant),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A rounded, hairline-bordered box that clips a list or table inside it.
+class DeskListBox extends StatelessWidget {
+  const DeskListBox({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(DeskRadius.lg);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Material(
+            color: Theme.of(context).colorScheme.surface, child: child),
+      ),
+    );
+  }
+}
+
+/// The macOS toggle switch.
+class DeskSwitch extends StatelessWidget {
+  const DeskSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => Transform.scale(
+        scale: .8,
+        child: CupertinoSwitch(
+          value: value,
+          onChanged: onChanged,
+          activeTrackColor: Theme.of(context).colorScheme.primary,
+        ),
+      );
+}
+
+/// A pop-up button: the macOS take on a dropdown.
+class DeskSelect<T> extends StatelessWidget {
+  const DeskSelect({
+    super.key,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+    this.width,
+  });
+
+  final T value;
+  final Map<T, String> options;
+  final ValueChanged<T>? onChanged;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final input = theme.inputDecorationTheme;
+    final borderColor =
+        (input.enabledBorder as OutlineInputBorder?)?.borderSide.color ??
+            theme.dividerColor;
+    return Container(
+      width: width,
+      height: DeskSize.compactButton - 4,
+      padding: const EdgeInsetsDirectional.only(
+          start: DeskSpace.sm - 2, end: DeskSpace.xxs),
+      decoration: BoxDecoration(
+        color: input.fillColor,
+        borderRadius: BorderRadius.circular(DeskRadius.sm + 1),
+        border: Border.all(color: borderColor),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          isExpanded: width != null,
+          isDense: true,
+          value: value,
+          borderRadius: BorderRadius.circular(DeskRadius.md + 2),
+          dropdownColor: theme.popupMenuTheme.color,
+          focusColor: Colors.transparent,
+          style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13,
+              color: theme.colorScheme.onSurface),
+          icon: Padding(
+            padding: const EdgeInsetsDirectional.only(start: DeskSpace.xs),
+            child: Icon(Icons.unfold_more,
+                size: 14, color: theme.colorScheme.onSurfaceVariant),
+          ),
+          items: [
+            for (final MapEntry(:key, value: text) in options.entries)
+              DropdownMenuItem(
+                  value: key,
+                  child: Text(text, overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: onChanged == null
+              ? null
+              : (picked) {
+                  if (picked != null) onChanged!(picked);
+                },
+        ),
+      ),
+    );
+  }
+}
+
+/// A coloured dot with a short status, such as «Connected».
+class DeskStatusLabel extends StatelessWidget {
+  const DeskStatusLabel({super.key, required this.text, required this.on});
+
+  final String text;
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = on
+        ? DeskStatus.of(context).success
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+      ),
+      const SizedBox(width: DeskSpace.xs - 2),
+      Text(text, style: TextStyle(fontSize: 12, color: color)),
+    ]);
   }
 }

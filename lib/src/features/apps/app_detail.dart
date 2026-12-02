@@ -10,6 +10,7 @@ import '../pricing/pricing_page.dart';
 import 'app_icon.dart';
 import 'apps_page.dart';
 import '../../l10n.dart';
+import '../../design_system/desk_layout.dart';
 
 /// Opciones disponibles para una app. Hoy solo precios. La barra lateral
 /// las lista bajo el selector de app.
@@ -270,19 +271,30 @@ class _MergeDialog extends ConsumerWidget {
                       .storeListError(errorText(context.l10n, fetched.error!)),
                   style: TextStyle(color: Theme.of(context).colorScheme.error)),
             Expanded(
-              child: options.isEmpty
-                  ? Center(child: Text(context.l10n.noAppsToMerge))
-                  : ListView(children: [
-                      for (final o in options)
-                        ListTile(
-                          title: Text(o.name),
-                          subtitle: Text([
-                            ...storeIds(o),
-                            if (o.id.isNotEmpty) context.l10n.alreadyInStoreDesk
-                          ].join(' · ')),
-                          onTap: () => merge(o),
-                        ),
-                    ]),
+              child: DeskListBox(
+                child: options.isEmpty
+                    ? Center(child: Text(context.l10n.noAppsToMerge))
+                    : ListView.separated(
+                        itemCount: options.length,
+                        separatorBuilder: (_, __) =>
+                            const Divider(height: 1, indent: DeskSpace.md),
+                        itemBuilder: (_, i) {
+                          final o = options[i];
+                          return ListTile(
+                            shape: const RoundedRectangleBorder(),
+                            title: Text(o.name),
+                            subtitle: Text([
+                              ...storeIds(o),
+                              if (o.id.isNotEmpty)
+                                context.l10n.alreadyInStoreDesk
+                            ].join(' · ')),
+                            trailing: const Icon(Icons.chevron_right,
+                                size: DeskSize.icon),
+                            onTap: () => merge(o),
+                          );
+                        },
+                      ),
+              ),
             ),
           ],
         ),

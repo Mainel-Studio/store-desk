@@ -26,50 +26,74 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget build(BuildContext context) {
     final creds = ref.watch(credentialsProvider).valueOrNull;
     final noKeys = creds != null && creds.apple == null && creds.google == null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.xs),
-          child: Wrap(
-            spacing: DeskSpace.md,
-            runSpacing: DeskSpace.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              DeskPageTitle(context.l10n.settings),
-              SegmentedButton<_SettingsTab>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: _SettingsTab.accounts,
-                    icon: Badge(
-                      isLabelVisible: noKeys,
-                      child: const Icon(Icons.key_outlined,
-                          size: DeskSize.smallIcon),
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    // Same order the person reads them in: general first, then accounts.
+    final sections = <(_SettingsTab, IconData, IconData, String, bool)>[
+      (_SettingsTab.general, Icons.tune_outlined, Icons.tune, l.general, false),
+      (
+        _SettingsTab.accounts,
+        Icons.key_outlined,
+        Icons.key,
+        l.accounts,
+        noKeys
+      ),
+    ];
+    final title = switch (_tab) {
+      _SettingsTab.general => l.general,
+      _SettingsTab.accounts => l.accounts,
+    };
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: constraints.maxWidth < 820 ? 176 : DeskSize.sidebar,
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: DeskSpace.xs),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 8, 10),
+                  child: Text(l.settings,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ),
+                for (final (tab, icon, selectedIcon, label, badge) in sections)
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                    child: ListTile(
+                      key: ValueKey('settings-section-${tab.name}'),
+                      selected: _tab == tab,
+                      leading: Badge(
+                        isLabelVisible: badge,
+                        child: Icon(_tab == tab ? selectedIcon : icon,
+                            size: DeskSize.icon),
+                      ),
+                      title: Text(label),
+                      onTap: () => setState(() => _tab = tab),
                     ),
-                    label: Text(context.l10n.accounts),
                   ),
-                  ButtonSegment(
-                    value: _SettingsTab.general,
-                    icon: const Icon(Icons.tune_outlined,
-                        size: DeskSize.smallIcon),
-                    label: Text(context.l10n.general),
-                  ),
-                ],
-                selected: {_tab},
-                onSelectionChanged: (v) => setState(() => _tab = v.single),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: IndexedStack(index: _tab.index, children: const [
-            AccountsPage(),
-            _GeneralSettings(),
-          ]),
-        ),
-      ],
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DeskPageHeader(title: title),
+                Expanded(
+                  child: IndexedStack(index: _tab.index, children: const [
+                    AccountsPage(),
+                    _GeneralSettings(),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -153,120 +177,153 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
     final strings = context.l10n;
     const mono = DeskType.technical;
 
-    return ListView(
-      padding: const EdgeInsets.all(DeskSpace.xl),
-      children: [
-        Wrap(spacing: DeskSpace.md, runSpacing: DeskSpace.md, children: [
-          _Choice<Appearance>(
-            label: strings.appearance,
-            value: local.appearance,
-            options: {
-              Appearance.system: strings.themeSystem,
-              Appearance.light: strings.themeLight,
-              Appearance.dark: strings.themeDark,
-            },
-            saveError: strings.appearanceSaveError,
-            onChanged: (value) =>
-                notifier.mutate((d) => d.copyWith(appearance: value)),
-          ),
-          _Choice<AppLanguage>(
-            label: strings.language,
-            value: local.language,
-            // Language names stay in their own language, so anyone can
-            // find theirs whatever the current one is.
-            options: {
-              AppLanguage.system: strings.languageSystem,
-              AppLanguage.es: 'Español',
-              AppLanguage.en: 'English',
-            },
-            saveError: strings.languageSaveError,
-            onChanged: (value) =>
-                notifier.mutate((d) => d.copyWith(language: value)),
-          ),
-        ]),
-        const SizedBox(height: DeskSpace.md),
-        SwitchListTile(
-          title: Text(strings.useStoreFx),
-          subtitle: Text(strings.useStoreFxHelp),
-          value: local.useStoreFx,
-          onChanged: (v) => notifier.mutate((d) => d.copyWith(useStoreFx: v)),
-        ),
-        SwitchListTile(
-          title: Text(strings.preserveSubscribers),
-          subtitle: Text(strings.preserveSubscribersHelp),
-          value: local.preserveCurrentSubscribers,
-          onChanged: (v) =>
-              notifier.mutate((d) => d.copyWith(preserveCurrentSubscribers: v)),
-        ),
-        const SizedBox(height: DeskSpace.md),
+    Widget dataEditor(String title, String format, TextEditingController c) =>
         SizedBox(
           width: 320,
-          child: TextField(
-            controller: _rv,
-            decoration: InputDecoration(
-              labelText: strings.googleRegionsVersion,
-              helperText: strings.googleRegionsVersionHelp,
+          child: DeskGroup(
+            header: title,
+            footer: format,
+            children: [
+              TextField(
+                controller: c,
+                maxLines: 18,
+                style: mono,
+                decoration: const InputDecoration(
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.all(DeskSpace.md),
+                ),
+              ),
+            ],
+          ),
+        );
+
+    // Not lazy: the form is short and every row stays reachable.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xl, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DeskGroup(children: [
+                    DeskRow(
+                      title: strings.appearance,
+                      trailing: _Choice<Appearance>(
+                        label: strings.appearance,
+                        value: local.appearance,
+                        options: {
+                          Appearance.system: strings.themeSystem,
+                          Appearance.light: strings.themeLight,
+                          Appearance.dark: strings.themeDark,
+                        },
+                        saveError: strings.appearanceSaveError,
+                        onChanged: (value) => notifier
+                            .mutate((d) => d.copyWith(appearance: value)),
+                      ),
+                    ),
+                    DeskRow(
+                      title: strings.language,
+                      trailing: _Choice<AppLanguage>(
+                        label: strings.language,
+                        value: local.language,
+                        // Language names stay in their own language, so anyone
+                        // can find theirs whatever the current one is.
+                        options: {
+                          AppLanguage.system: strings.languageSystem,
+                          AppLanguage.es: 'Español',
+                          AppLanguage.en: 'English',
+                        },
+                        saveError: strings.languageSaveError,
+                        onChanged: (value) =>
+                            notifier.mutate((d) => d.copyWith(language: value)),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: DeskSpace.xl),
+                  DeskGroup(children: [
+                    DeskRow(
+                      title: strings.useStoreFx,
+                      subtitle: strings.useStoreFxHelp,
+                      trailing: DeskSwitch(
+                        value: local.useStoreFx,
+                        onChanged: (v) =>
+                            notifier.mutate((d) => d.copyWith(useStoreFx: v)),
+                      ),
+                    ),
+                    DeskRow(
+                      title: strings.preserveSubscribers,
+                      subtitle: strings.preserveSubscribersHelp,
+                      trailing: DeskSwitch(
+                        value: local.preserveCurrentSubscribers,
+                        onChanged: (v) => notifier.mutate(
+                            (d) => d.copyWith(preserveCurrentSubscribers: v)),
+                      ),
+                    ),
+                    DeskRow(
+                      title: strings.googleRegionsVersion,
+                      subtitle: strings.googleRegionsVersionHelp,
+                      trailing: SizedBox(
+                        width: 110,
+                        child: TextField(
+                          controller: _rv,
+                          style: const TextStyle(fontSize: 13),
+                          decoration: InputDecoration(
+                              hintText: strings.googleRegionsVersion),
+                        ),
+                      ),
+                    ),
+                  ]),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 24),
-        Wrap(spacing: 24, runSpacing: 24, children: [
-          SizedBox(
-            width: 320,
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(strings.plrTitle,
-                  style: Theme.of(context).textTheme.titleMedium),
-              Text(strings.plrFormat),
-              const SizedBox(height: 8),
-              TextField(
-                  controller: _plr,
-                  maxLines: 18,
-                  style: mono,
-                  decoration:
-                      const InputDecoration(border: OutlineInputBorder())),
-            ]),
-          ),
-          SizedBox(
-            width: 320,
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(strings.fxTitle,
-                  style: Theme.of(context).textTheme.titleMedium),
-              Text(strings.fxFormat),
-              const SizedBox(height: 8),
-              TextField(
-                  controller: _fx,
-                  maxLines: 18,
-                  style: mono,
-                  decoration:
-                      const InputDecoration(border: OutlineInputBorder())),
-            ]),
-          ),
-        ]),
-        const SizedBox(height: DeskSpace.md),
-        Wrap(spacing: 12, children: [
-          FilledButton(onPressed: _saveData, child: Text(strings.saveData)),
-          OutlinedButton(
-            onPressed: () => setState(() => _fill(const LocalData())),
-            child: Text(strings.restoreDefaults),
-          ),
-          OutlinedButton(
-            onPressed: () async {
-              final json = await ref.read(localStoreProvider).exportJson(local);
-              await Clipboard.setData(ClipboardData(text: json));
-              if (mounted) {
-                setState(() => _msg = (l) => l.backupCopied);
-              }
-            },
-            child: Text(strings.copyBackup),
-          ),
-        ]),
-        if (_msg != null)
-          Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(_msg!(strings))),
-      ],
+          const SizedBox(height: DeskSpace.xl),
+          Wrap(spacing: DeskSpace.xl, runSpacing: DeskSpace.xl, children: [
+            dataEditor(strings.plrTitle, strings.plrFormat, _plr),
+            dataEditor(strings.fxTitle, strings.fxFormat, _fx),
+          ]),
+          const SizedBox(height: DeskSpace.lg),
+          Wrap(
+              spacing: DeskSpace.xs,
+              runSpacing: DeskSpace.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton(
+                  onPressed: () => setState(() => _fill(const LocalData())),
+                  child: Text(strings.restoreDefaults),
+                ),
+                OutlinedButton(
+                  onPressed: () async {
+                    final json =
+                        await ref.read(localStoreProvider).exportJson(local);
+                    await Clipboard.setData(ClipboardData(text: json));
+                    if (mounted) {
+                      setState(() => _msg = (l) => l.backupCopied);
+                    }
+                  },
+                  child: Text(strings.copyBackup),
+                ),
+                FilledButton(
+                    onPressed: _saveData, child: Text(strings.saveData)),
+                if (_msg != null)
+                  Padding(
+                    padding:
+                        const EdgeInsetsDirectional.only(start: DeskSpace.xs),
+                    child: Text(_msg!(strings),
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ),
+              ]),
+        ],
+      ),
     );
   }
 }
@@ -288,34 +345,22 @@ class _Choice<T> extends StatelessWidget {
   final Future<void> Function(T value) onChanged;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 260,
-        child: Semantics(
-          label: label,
-          child: InputDecorator(
-            decoration: InputDecoration(labelText: label),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<T>(
-                isExpanded: true,
-                value: value,
-                items: [
-                  for (final MapEntry(:key, value: text) in options.entries)
-                    DropdownMenuItem(value: key, child: Text(text)),
-                ],
-                onChanged: (picked) async {
-                  if (picked == null) return;
-                  try {
-                    await onChanged(picked);
-                  } catch (_) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(saveError)),
-                    );
-                  }
-                },
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => Semantics(
+        label: label,
+        child: DeskSelect<T>(
+          width: 180,
+          value: value,
+          options: options,
+          onChanged: (picked) async {
+            try {
+              await onChanged(picked);
+            } catch (_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(saveError)),
+              );
+            }
+          },
         ),
       );
 }

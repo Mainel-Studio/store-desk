@@ -87,6 +87,7 @@ abstract final class DeskType {
   );
 
   static TextStyle bold(double size) => TextStyle(
+        fontFamily: 'Inter',
         fontSize: size,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
@@ -94,6 +95,7 @@ abstract final class DeskType {
       );
 
   static TextStyle semibold(double size) => TextStyle(
+        fontFamily: 'Inter',
         fontSize: size,
         fontWeight: FontWeight.w600,
         fontVariations: const [FontVariation('wght', 600)],
@@ -114,6 +116,12 @@ ThemeData storeTheme(Brightness brightness) {
   final selection = dark ? const Color(0xff16304d) : const Color(0xffe3eefc);
   final primary = dark ? DeskBrand.primary : DeskBrand.blue;
   final error = dark ? const Color(0xffff6961) : const Color(0xffc8102e);
+  // macOS controls: text fields sit lighter than the group they live in,
+  // secondary buttons are a soft grey fill, not an outline.
+  final field = dark ? const Color(0xff1c1c1e) : Colors.white;
+  final fieldBorder = dark ? const Color(0xff48484a) : const Color(0xffd2d2d7);
+  final quiet = dark ? const Color(0xff3a3a3c) : const Color(0xffe8e8ed);
+  final track = dark ? const Color(0xff48484a) : const Color(0xffd1d1d6);
 
   final scheme = ColorScheme.fromSeed(
     seedColor: DeskBrand.primary,
@@ -140,16 +148,24 @@ ThemeData storeTheme(Brightness brightness) {
   );
   final radius = BorderRadius.circular(DeskRadius.md);
   final shape = RoundedRectangleBorder(borderRadius: radius);
+  final controlText = DeskType.semibold(13);
+  OutlineInputBorder fieldOutline(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+          borderRadius: BorderRadius.circular(DeskRadius.sm + 1),
+          borderSide: BorderSide(color: color, width: width));
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: background,
+    canvasColor: surface,
     dividerColor: border,
     focusColor: primary.withValues(alpha: .20),
-    hoverColor: primary.withValues(alpha: .08),
-    highlightColor: primary.withValues(alpha: .14),
+    hoverColor: text.withValues(alpha: .05),
+    highlightColor: text.withValues(alpha: .08),
+    splashFactory: NoSplash.splashFactory,
     fontFamily: 'Inter',
     visualDensity: VisualDensity.compact,
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     extensions: [
       dark
           ? const DeskStatus(
@@ -164,52 +180,83 @@ ThemeData storeTheme(Brightness brightness) {
         .copyWith(
           displaySmall: DeskType.bold(32),
           headlineMedium: DeskType.bold(26),
-          headlineSmall: DeskType.semibold(20),
-          titleMedium: DeskType.semibold(16),
+          headlineSmall: DeskType.bold(20),
+          titleLarge: DeskType.semibold(17),
+          titleMedium: DeskType.semibold(15),
+          titleSmall: DeskType.semibold(13),
           bodyLarge: const TextStyle(fontSize: 14),
           bodyMedium: const TextStyle(fontSize: 14),
-          bodySmall: const TextStyle(fontSize: 12),
+          bodySmall: TextStyle(fontSize: 12, color: muted),
           labelLarge:
               const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          labelMedium: TextStyle(
+              fontSize: 11,
+              color: muted,
+              fontWeight: FontWeight.w600,
+              fontVariations: const [FontVariation('wght', 600)]),
         )
         .apply(fontFamily: 'Inter', bodyColor: text, displayColor: text),
-    dividerTheme: DividerThemeData(color: border, thickness: 1),
+    dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
     cardTheme: CardThemeData(
-      color: surface,
+      color: secondarySurface,
       elevation: 0,
-      shape: shape.copyWith(side: BorderSide(color: border)),
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DeskRadius.lg)),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: surface,
+      backgroundColor: dark ? secondarySurface : surface,
+      elevation: 6,
+      shadowColor: Colors.black.withValues(alpha: .18),
+      titleTextStyle: DeskType.bold(17).copyWith(color: text),
+      contentTextStyle: TextStyle(
+          fontFamily: 'Inter', fontSize: 13, color: text, height: 1.4),
+      actionsPadding: const EdgeInsets.fromLTRB(
+          DeskSpace.lg, 0, DeskSpace.lg, DeskSpace.lg),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DeskRadius.lg),
+        borderRadius: BorderRadius.circular(DeskRadius.lg + 2),
       ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       isDense: true,
       filled: true,
-      fillColor: secondarySurface,
-      border: OutlineInputBorder(
-          borderRadius: radius, borderSide: BorderSide(color: border)),
-      enabledBorder: OutlineInputBorder(
-          borderRadius: radius, borderSide: BorderSide(color: border)),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: radius,
-        borderSide: BorderSide(color: primary, width: 2),
-      ),
+      fillColor: field,
+      contentPadding: const EdgeInsets.symmetric(
+          horizontal: DeskSpace.sm - 2, vertical: DeskSpace.xs + 1),
+      labelStyle: TextStyle(fontSize: 13, color: muted),
+      floatingLabelStyle: TextStyle(fontSize: 13, color: muted),
+      hintStyle: TextStyle(fontSize: 13, color: muted),
+      helperStyle: TextStyle(fontSize: 11, color: muted),
+      prefixIconColor: muted,
+      suffixStyle: TextStyle(fontSize: 13, color: muted),
+      prefixIconConstraints:
+          const BoxConstraints(minWidth: DeskSize.button, minHeight: 28),
+      border: fieldOutline(fieldBorder),
+      enabledBorder: fieldOutline(fieldBorder),
+      disabledBorder: fieldOutline(border),
+      focusedBorder: fieldOutline(primary.withValues(alpha: .7), 2),
+      errorBorder: fieldOutline(error),
+      focusedErrorBorder: fieldOutline(error, 2),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: secondarySurface,
+      backgroundColor: quiet,
       selectedColor: selection,
-      side: BorderSide(color: border),
-      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      showCheckmark: false,
+      padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xxs),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DeskRadius.md)),
       labelStyle: TextStyle(fontFamily: 'Inter', color: text, fontSize: 13),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: surface,
+      color: dark ? secondarySurface : surface,
+      elevation: 8,
+      shadowColor: Colors.black.withValues(alpha: .25),
+      menuPadding: const EdgeInsets.all(DeskSpace.xxs + 1),
+      textStyle: TextStyle(fontFamily: 'Inter', fontSize: 13, color: text),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DeskRadius.md),
-        side: BorderSide(color: border),
+        borderRadius: BorderRadius.circular(DeskRadius.md + 2),
+        side: BorderSide(color: border, width: .5),
       ),
     ),
     tooltipTheme: TooltipThemeData(
@@ -219,6 +266,15 @@ ThemeData storeTheme(Brightness brightness) {
       ),
       textStyle: const TextStyle(
           fontFamily: 'Inter', color: Colors.white, fontSize: 12),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: dark ? const Color(0xff3a3a3c) : const Color(0xff1d1d1f),
+      contentTextStyle: const TextStyle(
+          fontFamily: 'Inter', color: Colors.white, fontSize: 13),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DeskRadius.lg)),
+      width: 420,
     ),
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: sidebar,
@@ -237,21 +293,146 @@ ThemeData storeTheme(Brightness brightness) {
       unselectedLabelTextStyle:
           TextStyle(fontFamily: 'Inter', color: text, fontSize: 14),
     ),
+    listTileTheme: ListTileThemeData(
+      shape: shape,
+      dense: true,
+      selectedColor: primary,
+      selectedTileColor: selection,
+      iconColor: muted,
+      minLeadingWidth: DeskSpace.lg,
+      horizontalTitleGap: DeskSpace.sm,
+      contentPadding: const EdgeInsets.symmetric(horizontal: DeskSpace.sm),
+      titleTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 13,
+          color: text,
+          fontWeight: FontWeight.w500,
+          fontVariations: const [FontVariation('wght', 500)]),
+      subtitleTextStyle:
+          TextStyle(fontFamily: 'Inter', fontSize: 12, color: muted),
+    ),
+    expansionTileTheme: ExpansionTileThemeData(
+      shape: const RoundedRectangleBorder(side: BorderSide.none),
+      collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
+      tilePadding: const EdgeInsets.symmetric(horizontal: DeskSpace.sm),
+      childrenPadding: const EdgeInsets.only(bottom: DeskSpace.xs),
+      iconColor: muted,
+      collapsedIconColor: muted,
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(DeskRadius.xs)),
+      side: WidgetStateBorderSide.resolveWith((states) => states
+              .contains(WidgetState.selected)
+          ? BorderSide.none
+          : BorderSide(
+              color:
+                  states.contains(WidgetState.disabled) ? border : fieldBorder,
+              width: 1.2)),
+      fillColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return states.contains(WidgetState.disabled)
+              ? primary.withValues(alpha: .4)
+              : primary;
+        }
+        return field;
+      }),
+      checkColor: const WidgetStatePropertyAll(Colors.white),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      splashRadius: 0,
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: const WidgetStatePropertyAll(Colors.white),
+      trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? primary : track),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+    ),
+    sliderTheme: SliderThemeData(
+      trackHeight: 4,
+      activeTrackColor: primary,
+      inactiveTrackColor: track,
+      thumbColor: Colors.white,
+      disabledThumbColor: Colors.white,
+      overlayColor: Colors.transparent,
+      overlayShape: SliderComponentShape.noOverlay,
+      thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 10, elevation: 2, pressedElevation: 3),
+      tickMarkShape: SliderTickMarkShape.noTickMark,
+      valueIndicatorColor:
+          dark ? const Color(0xff3a3a3c) : const Color(0xff1d1d1f),
+      valueIndicatorTextStyle: const TextStyle(
+          fontFamily: 'Inter', color: Colors.white, fontSize: 12),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: primary,
+      linearTrackColor: track,
+      linearMinHeight: 4,
+      borderRadius: BorderRadius.circular(2),
+      circularTrackColor: Colors.transparent,
+    ),
+    scrollbarTheme: ScrollbarThemeData(
+      radius: const Radius.circular(4),
+      thickness: const WidgetStatePropertyAll(6),
+      thumbColor: WidgetStatePropertyAll(muted.withValues(alpha: .45)),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: const WidgetStatePropertyAll(Size(0, 28)),
+        padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: DeskSpace.sm)),
+        textStyle: WidgetStatePropertyAll(controlText),
+        iconSize: const WidgetStatePropertyAll(DeskSize.smallIcon),
+        side: WidgetStatePropertyAll(BorderSide(color: quiet, width: 2)),
+        shape: WidgetStatePropertyAll(shape),
+        backgroundColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? (dark ? const Color(0xff636366) : Colors.white)
+                : quiet),
+        foregroundColor: WidgetStatePropertyAll(text),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: muted,
+        iconSize: DeskSize.icon,
+        minimumSize: const Size(DeskSize.compactButton, DeskSize.compactButton),
+        padding: const EdgeInsets.all(DeskSpace.xs - 2),
+        shape: shape,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(DeskSize.button, DeskSize.button),
+        minimumSize: const Size(DeskSize.compactButton, DeskSize.compactButton),
+        padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md - 2),
+        iconSize: DeskSize.smallIcon,
+        textStyle: controlText,
+        elevation: 0,
         shape: shape,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(DeskSize.button, DeskSize.button),
+        minimumSize: const Size(DeskSize.compactButton, DeskSize.compactButton),
+        padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md - 2),
+        iconSize: DeskSize.smallIcon,
+        textStyle: controlText,
+        foregroundColor: text,
+        backgroundColor: quiet,
+        disabledBackgroundColor: quiet.withValues(alpha: .5),
+        side: BorderSide.none,
         shape: shape,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        minimumSize: const Size(DeskSize.button, DeskSize.button),
+        minimumSize: const Size(DeskSize.compactButton, DeskSize.compactButton),
+        padding: const EdgeInsets.symmetric(horizontal: DeskSpace.sm),
+        iconSize: DeskSize.smallIcon,
+        textStyle: controlText,
         shape: shape,
       ),
     ),

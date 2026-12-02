@@ -6,6 +6,8 @@ import '../../domain/models.dart';
 import '../../providers.dart';
 import '../pricing/app_editor.dart';
 import '../../l10n.dart';
+import '../../design_system/desk_layout.dart';
+import '../../design_system/store_theme.dart';
 
 /// Recupera las apps de las tiendas conectadas y deja elegir cuáles entran.
 /// Solo lee de las tiendas.
@@ -97,15 +99,22 @@ class _ImportState extends ConsumerState<_Import> {
             status('App Store', creds?.apple != null, apple),
             status('Google Play', creds?.google != null, google,
                 hint: l.importGoogleHint),
-            const Divider(),
+            const SizedBox(height: DeskSpace.xs),
             Expanded(
-              child: loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : cs.isEmpty
-                      ? Center(child: Text(l.importNoApps))
-                      : ListView(children: [
-                          for (final c in cs) _tile(c),
-                        ]),
+              child: DeskListBox(
+                child: loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : cs.isEmpty
+                        ? Center(child: Text(l.importNoApps))
+                        : ListView.separated(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: DeskSpace.xxs),
+                            itemCount: cs.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1, indent: DeskSpace.md),
+                            itemBuilder: (_, i) => _tile(cs[i]),
+                          ),
+              ),
             ),
           ],
         ),
@@ -150,14 +159,16 @@ class _ImportState extends ConsumerState<_Import> {
                   () => v == true ? _selected.add(k) : _selected.remove(k)),
           title: Text(c.name),
           subtitle: Text(note == null ? ids : '$ids\n$note'),
+          controlAffinity: ListTileControlAffinity.leading,
           secondary: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (c.apple != null) const Icon(Icons.apple),
-            if (c.google != null) const Icon(Icons.android),
+            if (c.apple != null) const Icon(Icons.apple, size: DeskSize.icon),
+            if (c.google != null)
+              const Icon(Icons.android, size: DeskSize.icon),
           ]),
         ),
         if (c.suggested && !c.alreadyAdded)
           Padding(
-            padding: const EdgeInsets.only(left: 72, bottom: 8),
+            padding: const EdgeInsets.only(left: 52, bottom: 8),
             child: Wrap(
                 spacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
+import 'package:store_desk/src/design_system/desk_layout.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/providers.dart';
@@ -188,12 +189,18 @@ void main() {
       }
     }
 
-    await tester.tap(find.byTooltip('Nueva app'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Nueva app'));
     await tester.pumpAndSettle();
     expect(find.text('Nueva app'), findsWidgets);
     await tester.enterText(
-        find.widgetWithText(TextField, 'Nombre'), 'Juego de prueba');
-    await tester.enterText(find.widgetWithText(TextField, 'Package de Android'),
+        find.descendant(
+            of: find.widgetWithText(DeskField, 'Nombre'),
+            matching: find.byType(TextField)),
+        'Juego de prueba');
+    await tester.enterText(
+        find.descendant(
+            of: find.widgetWithText(DeskField, 'Package de Android'),
+            matching: find.byType(TextField)),
         'com.ejemplo.juego');
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();

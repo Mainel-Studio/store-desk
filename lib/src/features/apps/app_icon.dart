@@ -198,12 +198,14 @@ class _IconChoiceDialogState extends State<_IconChoiceDialog> {
             width: 160,
             padding: const EdgeInsets.all(DeskSpace.md),
             decoration: BoxDecoration(
-              color: selected ? DeskSurfaces.of(context).selection : null,
+              color: selected
+                  ? theme.colorScheme.primaryContainer
+                  : theme.colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(DeskRadius.lg),
               border: Border.all(
                 color:
-                    selected ? theme.colorScheme.primary : theme.dividerColor,
-                width: selected ? 2 : 1,
+                    selected ? theme.colorScheme.primary : Colors.transparent,
+                width: 2,
               ),
             ),
             child: Column(children: [
