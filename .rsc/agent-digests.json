@@ -5,5 +5,12 @@
   ".claude/agents/flutter-reviewer.md": "8da39e2f4da0863e808a1f096720976454c8638fe924c78c5a10d60d71fb661f",
   ".claude/agents/refuter-correctness.md": "49b0fec00ace564f695ee32c47cee97293aaf2d0c55bbf6000a20f3c05abf2fd",
   ".claude/agents/refuter-security.md": "bf647a5b3a25642093dbfb05dd540b46cf1db59ba1791a526939898e80ab187b",
-  ".claude/agents/refuter-tests.md": "e8463b44874ceebbe334dadcf0c4566c5f952580a77017ca4fe2428299afd94b"
+  ".claude/agents/refuter-tests.md": "e8463b44874ceebbe334dadcf0c4566c5f952580a77017ca4fe2428299afd94b",
+  ".codex/agents/developer.toml": "46d9dcde8fbd8c4d7253e4c89a2b3c088b1d525267d7814f7ae7b046f6cecdc4",
+  ".codex/agents/finding-verifier.toml": "3876b784e9d950d41922055e8a3d19d0376f29a53270cc19fcdc0f01391fc4c0",
+  ".codex/agents/flutter-build-resolver.toml": "a59cc1047e3132ae493b45cf0b5db50435b5f49d495be1aaa82cb2666f0f28d3",
+  ".codex/agents/flutter-reviewer.toml": "d2e1d51e5f7d38abef7bdf674b273fbc0f109183bd86bee6941b414624aa49c4",
+  ".codex/agents/refuter-correctness.toml": "f67b2894a673ea205a258a9b2a2d9925430706a5e041d3a82c0e62242c946c5f",
+  ".codex/agents/refuter-security.toml": "55954dc3a585b7bf253e868268f7a24088b62b32c80bec80ce769d592f6f66a4",
+  ".codex/agents/refuter-tests.toml": "1b1a40a02d6195ce22b131342de4de381a4c12868891a6e1829357b4f20d56e0"
 }
