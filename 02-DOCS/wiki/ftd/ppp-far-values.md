@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: main
-status: in-progress
+status: done
 ---
 
 # Aviso de valores PPP lejanos a los de fábrica
@@ -15,8 +15,11 @@ Scope:
 
 ## Checklist
 
-- [ ] Función del núcleo con tests (umbrales, límites, códigos sin fábrica).
-- [ ] Diálogo al guardar, textos es/en, test de widget (cancelar no guarda; guardar igualmente sí; un valor normal no avisa).
-- [ ] `rsc risk`, revisor si tier 1, gate verde.
+- [x] Función del núcleo `farFromFactory` con tests: lejos ×2 en índices, justo ×2 no avisa, justo ×3 en tipos de cambio no avisa por redondeo (ILS 9.9 frente a 3.3; el test falla sin el margen, comprobado), código sin fábrica ignorado, relación invertida (ARS) detectada. `test/core/rate_tables_test.dart`.
+- [x] Diálogo al guardar con los valores y su valor de fábrica (máx. 8 y «y N más»), textos es/en. Solo avisa de lo nuevo o cambiado respecto a la última versión. Test de widget: cancelar no guarda, «Guardar igualmente» guarda, un valor lejano ya guardado no vuelve a avisar. `test/features/rate_tables_ui_test.dart`.
+- [x] `rsc risk` → tier 1; un revisor (corrección): sin bloqueos. L2 (límite y redondeo) arreglado; L1 (los números se muestran con punto) intencional: es el mismo formato que los editores (`MX;0.6`).
+- [x] Gate verde: analyze sin avisos, tests en verde.
 
-Next: implementar.
+Not covered: la rama «y N más» (más de 8 valores) no tiene test de widget.
+
+Next: ninguno.
