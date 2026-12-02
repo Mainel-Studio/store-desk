@@ -23,3 +23,17 @@ slug: textos-de-ficha
 | 4 | review-after | Historial de textos con antes/después completos. | Tamaño del archivo local aceptable. |
 | 5 | review-after | Aviso en la confirmación de Google sobre ediciones abiertas por otras herramientas. | Si usas la misma cuenta de servicio en CI. |
 | 6 | review-after | Primera captura de «Textos» como referencia visual. | Aprobarla cuando exista. |
+
+## Implementación
+
+> Fallbacks: no existe `02-DOCS/wiki/sdd/config.yaml` ni `.rsc/skill-registry.json`; se usan los
+> comandos de la constitución (`dart format --set-exit-if-changed lib test`, `flutter analyze`,
+> `flutter test`), como en `descuentos-temporales`. Modelos (pedido de Manel, 2026-11-29):
+> implementadores `developer` en Sonnet; revisión en Opus. `main` abierto (principio 11).
+
+## T001 — 2026-12-02
+- status: complete
+- done-check: `REVIEW.md` lista `listing_service.dart`; `rsc risk …/domain/listing_service.dart` → tier 2 (antes tier 1)
+- files: REVIEW.md, .rsc/sello-config.json
+- risk: tier 0 (docs) — sin revisión
+- controls: tests no ejecutados (sin código) · build no ejecutado (sin código) · traceability ✅ (CA-5, CA-14)

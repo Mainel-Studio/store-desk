@@ -3,6 +3,7 @@
     "raise": [
       { "class": "store-writes", "tier": 2, "pattern": "(^|/)lib/src/data/(apple|google)/" },
       { "class": "store-writes", "tier": 2, "pattern": "(^|/)lib/src/domain/pricing_service\\.dart$" },
+      { "class": "store-writes", "tier": 2, "pattern": "(^|/)lib/src/domain/listing_service\\.dart$" },
       { "class": "secrets", "tier": 2, "pattern": "(^|/)lib/src/core/keychain\\.dart$" },
       { "class": "entitlements", "tier": 2, "pattern": "(^|/)macos/Runner/[^/]*\\.entitlements$" }
     ]

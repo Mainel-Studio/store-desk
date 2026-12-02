@@ -41,5 +41,6 @@ Nunca se integran sin revisión de una persona. Se imponen como tier 2 en `.rsc/
 - `lib/src/data/apple/` — cliente de App Store Connect (JWT y escrituras de precios).
 - `lib/src/data/google/` — cliente de Google Play (cuenta de servicio y PATCH de productos).
 - `lib/src/domain/pricing_service.dart` — `applyChanges`, lo que se envía a las tiendas.
+- `lib/src/domain/listing_service.dart` — `planListingChanges` y `applyListingChanges`, los textos de ficha y las versiones que se envían a App Store y Google Play.
 - `lib/src/core/keychain.dart` — credenciales.
 - `macos/Runner/*.entitlements` — sandbox y acceso a red.
