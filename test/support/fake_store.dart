@@ -45,7 +45,7 @@ String fixture(String name) => File('test/fixtures/$name').readAsStringSync();
 /// Una respuesta fija para una ruta.
 class Route {
   Route(this.method, this.path, this.body,
-      {this.status = 200, this.query = const {}, this.bodyContains});
+      {this.status = 200, this.query = const {}, this.bodyContains, this.hold});
   final String method;
   final String path;
   final String body;
@@ -56,6 +56,9 @@ class Route {
 
   /// Si se da, el cuerpo de la petición debe contener este texto.
   final String? bodyContains;
+
+  /// Si se da, la respuesta espera a que termine (simula una tienda lenta).
+  final Future<void>? hold;
 
   bool matches(http.Request r) =>
       r.method == method &&
@@ -75,6 +78,7 @@ class FakeStore {
     requests.add(req);
     for (final r in routes) {
       if (r.matches(req)) {
+        if (r.hold != null) await r.hold;
         return http.Response(r.body, r.status,
             headers: {'content-type': 'application/json; charset=utf-8'});
       }

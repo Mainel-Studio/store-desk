@@ -68,3 +68,4 @@ git merge --ff-only feat/tablas-ppa-fx
 - [review-after] Q7 — no se avisa de un índice o tipo de cambio muy lejano al de fábrica (posible error al teclear); los límites del cálculo y la confirmación humana acotan el daño, hallazgo L5 del panel, T2
   - Resuelto 2026-12-02: aviso al guardar una PPP con valores lejanos a fábrica (`02-DOCS/wiki/ftd/ppp-far-values.md`).
 - [review-after] Q8 — tras aplicar, `ref.read` sin comprobar `mounted` podría perder la entrada del historial si la página se cierra a mitad; ya existía antes de esta rama, hallazgo L17, T4
+  - Resuelto 2026-12-02: el historial se guarda aunque Precios se cierre a mitad de aplicar (`02-DOCS/wiki/ftd/apply-history-survives-close.md`).

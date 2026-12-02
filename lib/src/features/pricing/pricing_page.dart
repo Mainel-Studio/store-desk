@@ -1021,35 +1021,44 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       ),
     );
 
+    // Todo lo que el historial necesita se toma antes de escribir en las
+    // tiendas: si la página se cierra mientras tanto, `ref` y `widget` ya no
+    // sirven, pero la entrada se guarda igual (las tiendas sí cambiaron).
+    final history = ref.read(localDataProvider.notifier);
+    final app = widget.app;
+    final product = p;
+    // La tabla con la que se calcularon las filas, como texto: borrarla o
+    // renombrarla después no cambia el historial.
+    final rates = local.ratesFor(_settings.rateTableId);
+    final asc = ref.read(ascClientProvider);
+    final play = ref.read(playClientProvider);
+
     final result = await applyChanges(
       product: p,
       data: reviewed,
       selected: selected,
       app: widget.app,
       local: local,
-      asc: ref.read(ascClientProvider),
-      play: ref.read(playClientProvider),
+      asc: asc,
+      play: play,
       progress: (line) => log.value = [...log.value, coreText(l, line)],
     );
     // Las tiendas ya respondieron: si el historial no se guarda, se avisa en el
     // registro y el diálogo se puede cerrar igualmente.
-    // La tabla con la que se calcularon las filas, como texto: borrarla o
-    // renombrarla después no cambia el historial.
-    final rates = local.ratesFor(_settings.rateTableId);
     try {
-      await ref.read(localDataProvider.notifier).addHistory(HistoryEntry(
-            date: DateTime.now(),
-            appId: widget.app.id,
-            productKey: p.key,
-            productName:
-                '${widget.app.name} · ${p.name.isEmpty ? p.productId : p.name}',
-            store: p.store,
-            changed: result.ok,
-            failed: result.failed,
-            details: result.details,
-            rateTableName: rateTableLabel(l, rates.tableId, rates.tableName),
-            rateTableVersion: rates.version,
-          ));
+      await history.addHistory(HistoryEntry(
+        date: DateTime.now(),
+        appId: app.id,
+        productKey: product.key,
+        productName: '${app.name} · '
+            '${product.name.isEmpty ? product.productId : product.name}',
+        store: product.store,
+        changed: result.ok,
+        failed: result.failed,
+        details: result.details,
+        rateTableName: rateTableLabel(l, rates.tableId, rates.tableName),
+        rateTableVersion: rates.version,
+      ));
     } catch (e) {
       log.value = [...log.value, l.historySaveError('$e')];
     }
