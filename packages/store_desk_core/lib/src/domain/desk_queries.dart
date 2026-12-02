@@ -180,7 +180,9 @@ PricePreview preparePricePreview({
   return PricePreview(
     selected,
     plan,
-    rowsOnFallbackFx(selected, data, local).map((row) => row.iso2).toList(),
+    rowsOnFallbackFx(selected, data, local, rateTableId: settings.rateTableId)
+        .map((row) => row.iso2)
+        .toList(),
   );
 }
 

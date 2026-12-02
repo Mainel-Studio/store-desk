@@ -4,6 +4,7 @@ import 'package:store_desk/src/core/pricing_engine.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/domain/pricing_service.dart';
+import '../support/rate_tables_support.dart';
 
 // Conexiones de computeRows que la primera versión de la suite no fijaba.
 const _google = StoreProduct(
@@ -41,7 +42,7 @@ void main() {
         _rows(
             currencies: const {'US': 'USD'},
             storeFx: const {'US': 1},
-            local: const LocalData(plrOverrides: {'US': 0.5})),
+            local: localWithRates(plr: {'US': 0.5})),
         'US');
     expect(us.factor, 1);
     expect(us.proposed!.amount, closeTo(4.99, 1e-9));
@@ -70,7 +71,7 @@ void main() {
     final kr = _row(
         _rows(
             currencies: const {'KR': 'KRW'},
-            local: const LocalData(useStoreFx: false, fxOverrides: {'KRW': 0})),
+            local: localWithRates(useStoreFx: false, fx: {'KRW': 0})),
         'KR');
     expect(kr.proposed, isNull);
     expect(kr.proposedUsd, isNull);

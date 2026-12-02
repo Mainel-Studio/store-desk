@@ -3,6 +3,7 @@ import 'package:store_desk/src/core/pricing_engine.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/domain/pricing_service.dart';
+import '../support/rate_tables_support.dart';
 
 const _appleIap = StoreProduct(
     store: Store.apple,
@@ -132,9 +133,8 @@ void main() {
     });
 
     test('con el cambio de la tienda desactivado usa el de respaldo', () {
-      final r = rows(
-          local:
-              const LocalData(useStoreFx: false, fxOverrides: {'KRW': 1000}));
+      final r =
+          rows(local: localWithRates(useStoreFx: false, fx: {'KRW': 1000}));
       // 4,99 × 1000 = 4990 → 5000 (no 7000)
       expect(_row(r, 'KR').proposed!.amount, 5000);
     });
@@ -144,7 +144,7 @@ void main() {
         product: _googleIap,
         data: data,
         settings: const PricingSettings(intensity: 100),
-        local: const LocalData(plrOverrides: {'BR': 0.4}),
+        local: localWithRates(plr: {'BR': 0.4}),
         baseUsd: 4.99,
       );
       final br = _row(r, 'BR');

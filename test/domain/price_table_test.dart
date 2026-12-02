@@ -4,6 +4,7 @@ import 'package:store_desk/src/core/pricing_engine.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/domain/price_table.dart';
+import '../support/rate_tables_support.dart';
 
 const _app = LinkedApp(id: 'a1', name: 'Merge, "Tiles"');
 const _product = StoreProduct(
@@ -38,16 +39,21 @@ void main() {
 
   group('fxSourceFor', () {
     test('sigue el orden de computeRows', () {
-      const local = LocalData(fxOverrides: {'JOD': 0.7});
-      expect(fxSourceFor('US', data, local), FxSource.store);
-      expect(fxSourceFor('JO', data, local), FxSource.settings);
-      expect(fxSourceFor('BR', data, local), FxSource.fallback);
-      expect(fxSourceFor('XX', data, local), FxSource.none);
-      expect(fxSourceFor('ZZ', data, local), FxSource.none); // sin moneda
+      final local = localWithRates(fx: {'JOD': 0.7});
+      expect(fxSourceFor('US', data, local, rateTableId: null), FxSource.store);
+      expect(
+          fxSourceFor('JO', data, local, rateTableId: null), FxSource.settings);
+      expect(
+          fxSourceFor('BR', data, local, rateTableId: null), FxSource.fallback);
+      expect(fxSourceFor('XX', data, local, rateTableId: null), FxSource.none);
+      expect(fxSourceFor('ZZ', data, local, rateTableId: null),
+          FxSource.none); // sin moneda
     });
 
     test('USD sin cambio de la tienda vale 1: no es respaldo', () {
-      expect(fxSourceFor('US', data, const LocalData(useStoreFx: false)),
+      expect(
+          fxSourceFor('US', data, const LocalData(useStoreFx: false),
+              rateTableId: null),
           FxSource.usd);
       expect(kFallbackFx['USD'], 1); // mismo valor que usa computeRows
     });
@@ -62,13 +68,17 @@ void main() {
     ];
 
     test('lista los países sin tipo de la tienda que sí tienen propuesta', () {
-      const local = LocalData(fxOverrides: {'JOD': 0.7});
+      final local = localWithRates(fx: {'JOD': 0.7});
       expect(
-          rowsOnFallbackFx(rows, data, local).map((r) => r.iso2), ['BR', 'JO']);
+          rowsOnFallbackFx(rows, data, local, rateTableId: null)
+              .map((r) => r.iso2),
+          ['BR', 'JO']);
     });
 
     test('si no se pide el de la tienda, no hay aviso', () {
-      expect(rowsOnFallbackFx(rows, data, const LocalData(useStoreFx: false)),
+      expect(
+          rowsOnFallbackFx(rows, data, const LocalData(useStoreFx: false),
+              rateTableId: null),
           isEmpty);
     });
   });
@@ -76,6 +86,7 @@ void main() {
   group('pricesCsv', () {
     test('cabecera, columnas y escape RFC 4180', () {
       final csv = pricesCsv(
+        rateTableId: null,
         app: _app,
         product: _product,
         data: data,
@@ -107,6 +118,7 @@ void main() {
 
     test('fila sin precios: celdas vacías, sin "null"', () {
       final csv = pricesCsv(
+          rateTableId: null,
           app: _app,
           product: _product,
           data: data,
@@ -126,6 +138,7 @@ void main() {
           name: 'Supporter',
           state: 'APPROVED');
       final csv = pricesCsv(
+          rateTableId: null,
           app: const LinkedApp(id: 'a', name: 'Orbit Notes'),
           product: apple,
           data: data,

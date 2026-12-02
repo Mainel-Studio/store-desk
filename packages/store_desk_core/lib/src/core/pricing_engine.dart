@@ -10,12 +10,17 @@ class PricingSettings {
   final String ending; // auto | d99 | r
   final bool googleExtendedLimit;
 
+  /// Tabla de índices y tipos de cambio elegida para la app. Null: la de
+  /// Ajustes.
+  final String? rateTableId;
+
   const PricingSettings({
     this.intensity = 60,
     this.minFactor = 0.30,
     this.maxFactor = 1.15,
     this.ending = 'auto',
     this.googleExtendedLimit = false,
+    this.rateTableId,
   });
 
   PricingSettings copyWith({
@@ -31,6 +36,17 @@ class PricingSettings {
         maxFactor: maxFactor ?? this.maxFactor,
         ending: ending ?? this.ending,
         googleExtendedLimit: googleExtendedLimit ?? this.googleExtendedLimit,
+        rateTableId: rateTableId,
+      );
+
+  /// Elige la tabla de la app; null vuelve a la de Ajustes.
+  PricingSettings withRateTable(String? id) => PricingSettings(
+        intensity: intensity,
+        minFactor: minFactor,
+        maxFactor: maxFactor,
+        ending: ending,
+        googleExtendedLimit: googleExtendedLimit,
+        rateTableId: id,
       );
 
   Map<String, dynamic> toJson() => {
@@ -39,6 +55,7 @@ class PricingSettings {
         'maxFactor': maxFactor,
         'ending': ending,
         'googleExtendedLimit': googleExtendedLimit,
+        if (rateTableId != null) 'rateTableId': rateTableId,
       };
 
   factory PricingSettings.fromJson(Map<String, dynamic> j) => PricingSettings(
@@ -47,6 +64,7 @@ class PricingSettings {
         maxFactor: (j['maxFactor'] as num?)?.toDouble() ?? 1.15,
         ending: j['ending'] as String? ?? 'auto',
         googleExtendedLimit: j['googleExtendedLimit'] as bool? ?? false,
+        rateTableId: j['rateTableId'] as String?,
       );
 }
 

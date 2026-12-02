@@ -16,11 +16,13 @@ extension FxSourceLabel on FxSource {
       };
 }
 
-FxSource fxSourceFor(String iso2, ProductPricingData data, LocalData local) {
+FxSource fxSourceFor(String iso2, ProductPricingData data, LocalData local,
+    {required String? rateTableId}) {
   if (local.useStoreFx && data.storeFx[iso2] != null) return FxSource.store;
   final cur = data.currencies[iso2];
   if (cur == null) return FxSource.none;
-  if (local.fxOverrides[cur] != null) return FxSource.settings;
+  // «settings»: el valor viene de la tabla en uso (antes, de Ajustes).
+  if (local.ratesFor(rateTableId).hasOwnFx(cur)) return FxSource.settings;
   // USD vale 1 siempre (la tabla también dice 1): no es un respaldo dudoso.
   if (cur == 'USD') return FxSource.usd;
   if (kFallbackFx[cur] != null) return FxSource.fallback;
@@ -31,13 +33,14 @@ FxSource fxSourceFor(String iso2, ProductPricingData data, LocalData local) {
 /// pidió usarlo (la tienda no lo dio): se calcularon con Ajustes o con la
 /// tabla de respaldo. Vacío si no se usa el de la tienda o no falta ninguno.
 List<PriceRow> rowsOnFallbackFx(
-    List<PriceRow> rows, ProductPricingData data, LocalData local) {
+    List<PriceRow> rows, ProductPricingData data, LocalData local,
+    {required String? rateTableId}) {
   if (!local.useStoreFx) return const [];
   return [
     for (final r in rows)
       if (r.proposed != null &&
-          const {FxSource.settings, FxSource.fallback}
-              .contains(fxSourceFor(r.iso2, data, local)))
+          const {FxSource.settings, FxSource.fallback}.contains(
+              fxSourceFor(r.iso2, data, local, rateTableId: rateTableId)))
         r
   ];
 }
@@ -71,6 +74,7 @@ String pricesCsv({
   required ProductPricingData data,
   required LocalData local,
   required List<PriceRow> rows,
+  required String? rateTableId,
 }) {
   final out = StringBuffer()..write('\uFEFF${csvColumns.join(',')}\r\n');
   for (final r in rows) {
@@ -98,7 +102,7 @@ String pricesCsv({
       _num(r.plr),
       r.changes ? 'yes' : 'no',
       r.proposedApplePointId ?? '',
-      fxSourceFor(r.iso2, data, local).csv,
+      fxSourceFor(r.iso2, data, local, rateTableId: rateTableId).csv,
     ];
     out.write('${cells.map(_cell).join(',')}\r\n');
   }

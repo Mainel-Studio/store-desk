@@ -15,6 +15,8 @@ List<PriceRow> computeRows({
   required double baseUsd,
 }) {
   final rows = <PriceRow>[];
+  // La tabla de la app (o la de Ajustes), siempre en su última versión.
+  final rates = local.ratesFor(settings.rateTableId);
   for (final c in kCountries) {
     final cur = data.currencies[c.iso2];
     if (cur == null) continue;
@@ -23,11 +25,11 @@ List<PriceRow> computeRows({
       continue;
     }
 
-    final plr = local.plrOverrides[c.iso2] ?? c.plr;
+    final plr = rates.plrFor(c);
     final f = PricingEngine.factor(settings, plr, isBase: c.iso2 == 'US');
     double? fx;
     if (local.useStoreFx) fx = data.storeFx[c.iso2];
-    fx ??= local.fxOverrides[cur] ?? kFallbackFx[cur];
+    fx ??= rates.fxFor(cur);
     if (cur == 'USD') fx ??= 1;
 
     LocalPrice? proposed;

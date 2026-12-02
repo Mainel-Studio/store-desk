@@ -343,6 +343,11 @@ class HistoryEntry {
   final int failed;
   final List<Map<String, dynamic>> details;
 
+  /// Tabla y versión con las que se calcularon los precios, guardadas como
+  /// texto al aplicar. Null en entradas antiguas y en descuentos.
+  final String? rateTableName;
+  final int? rateTableVersion;
+
   const HistoryEntry({
     required this.date,
     required this.appId,
@@ -352,6 +357,8 @@ class HistoryEntry {
     required this.changed,
     required this.failed,
     required this.details,
+    this.rateTableName,
+    this.rateTableVersion,
   });
 
   Map<String, dynamic> toJson() => {
@@ -363,6 +370,8 @@ class HistoryEntry {
         'changed': changed,
         'failed': failed,
         'details': details,
+        if (rateTableName != null) 'rateTableName': rateTableName,
+        if (rateTableVersion != null) 'rateTableVersion': rateTableVersion,
       };
 
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
@@ -376,6 +385,8 @@ class HistoryEntry {
         details: ((j['details'] as List?) ?? const [])
             .map((e) => (e as Map).cast<String, dynamic>())
             .toList(),
+        rateTableName: j['rateTableName'] as String?,
+        rateTableVersion: (j['rateTableVersion'] as num?)?.toInt(),
       );
 }
 
