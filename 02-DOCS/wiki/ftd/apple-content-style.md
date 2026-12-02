@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: ui-apple-content
-status: approved
+status: done
+merged: 2026-12-02
+merged_by: Manel Fernandez
 ---
 
 # Apple-style main content
@@ -51,3 +53,6 @@ Rollback: `git revert` of the commit; no data format changed.
 Next step: Try round 2 in the running app (Ajustes sections and the dialogs), then commit the branch.
 
 After this branch closes: start an ASDD spec for named, versioned price-level and exchange-rate tables (default table in Ajustes, per-app choice, selector in Precios, table and version recorded in the history). Agreed with Manel on 2026-12-02.
+
+## Next
+Fusionado en main el 2026-12-02 (3cbed88).
