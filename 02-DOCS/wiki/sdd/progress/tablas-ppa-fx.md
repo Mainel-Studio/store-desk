@@ -39,7 +39,11 @@ Modo: piloto automático (Manel, 2026-12-02). Rama `feat/tablas-ppa-fx`, worktre
 - Revisión de cierre (rama entera contra la spec): todos los CA con evidencia. Hallazgos L18–L22 arreglados: un guardado fallido ahora deja la tabla como estaba; se borraron las imágenes de goldens fallidos que se habían colado; el test CA-10 comprueba la columna PPA; Precios no vuelve a guardar una tabla borrada; guardar solo el nombre lo dice.
 - Ledger: 22 hallazgos, 0 abiertos.
 
-## Aparcado para Manel (tier 2)
+## Fusionado
+
+- 2026-12-02: Manel aprobó el merge («Yes, merge it»). `main` avanzó en fast-forward hasta `db30b69`; gate en main verde (analyze sin avisos, 561 tests).
+
+## Aparcado para Manel (tier 2) — resuelto
 
 La rama toca `pricing_service.dart` (cálculo de lo que se escribe en las tiendas), así que el merge necesita tu aprobación. No hay remoto: la rama queda guardada, sin fusionar.
 
