@@ -7,12 +7,12 @@ timestamp: 2026-12-02T12:30:00Z
 topic: sdd
 slug: textos-de-ficha
 branch: main
-status: draft
+status: clarified
 ---
 
 # Spec — Textos de ficha
 
-> Slug: `textos-de-ficha` · Status: draft · aprobada en autopiloto, no punto por punto · Created: 2026-12-02
+> Slug: `textos-de-ficha` · Status: clarified · aprobada en autopiloto, no punto por punto · Created: 2026-12-02
 > Inherits: [constitution](../constitution.md)
 > Decisiones de Manel (2026-12-02): alcance completo (ver, editar, simular, aplicar, CLI/MCP de
 > lectura) · si Apple no tiene versión editable, Store Desk la crea · editar y añadir idiomas, no
@@ -130,6 +130,8 @@ confirmación (constitución, principio 14).
 - **Errores visibles** (principio 9 y 17): todo fallo de la tienda se ve con su mensaje; nunca se
   traga ni se sustituye por un valor por defecto.
 - **Confirmación previa** con la lista de cambios para toda escritura (principio 17); uso con teclado.
+  Para textos, el equivalente de «producto y países» del principio 14 es: la confirmación nombra la
+  app, la tienda, los idiomas y los campos que cambian, y las versiones o idiomas que se crean.
 - **Documentación oficial** (principio 16): campos, límites, estados editables y forma de las
   peticiones se contrastan con la documentación vigente de cada tienda y el enlace queda registrado.
 - **Datos locales**: los borradores viven en el archivo local de Store Desk, nunca en el llavero ni
@@ -164,24 +166,40 @@ confirmación (constitución, principio 14).
 - **Sin versión editable en App Store.** Los campos que dependen de la versión se muestran de la
   versión publicada, en solo lectura, con el motivo. El texto promocional sigue editable. «Preparar
   versión» pide un número de versión (propone el siguiente al publicado) y lo trata como un cambio
-  más: aparece en Simular y en la confirmación como alta, y al aplicarse la versión nueva queda
-  editable con los textos que la tienda le asigne al crearla.
+  más: aparece en Simular y en la confirmación como alta. En cuanto hay una versión pendiente de
+  crear, la descripción, las keywords y las novedades se desbloquean en el borrador, tomando como
+  punto de partida los textos de la versión publicada. Al aplicar, primero se crea la versión;
+  después Store Desk lee los textos que la tienda le asignó y envía los cambios del borrador en el
+  mismo Aplicar. Si un campo de la versión nueva no coincide con el punto de partida del borrador,
+  ese cambio se trata como conflicto (ver abajo). Si la creación falla, no se envía ningún texto de
+  versión y todo sigue como borrador.
 - **Varias plataformas en App Store.** Si la app tiene versiones de más de una plataforma, Manel
   elige de cuál ve y edita los textos de versión.
 - **Añadir idioma.** Elige un idioma admitido por la tienda que la ficha no tenga. La fila aparece
   vacía o con los textos copiados del idioma que elija, marcada como alta. No se puede aplicar mientras
-  falte un campo que la tienda exige para un idioma nuevo.
+  falte un campo que la tienda exige para un idioma nuevo. En App Store un idioma nuevo se añade a
+  la vez a la información de la app y a la versión editable, porque la tienda rechaza el envío a
+  revisión si no tienen los mismos idiomas; por eso añadir un idioma en App Store requiere una
+  versión editable o una pendiente de crear en el mismo Aplicar.
 - **Límite superado.** La celda se marca en error y Simular/Aplicar no incluyen ese cambio hasta
   corregirlo; se dice cuál y por qué.
 - **Keywords.** Avisos que no bloquean: palabra repetida dentro del campo, palabra que ya está en el
   nombre o el subtítulo del mismo idioma, espacios junto a las comas.
-- **Cambio en la consola mientras tanto.** Antes de enviar, Store Desk vuelve a leer lo que va a
-  cambiar. Si un campo ya no coincide con el valor del que partió el borrador, ese cambio no se envía
-  y se muestra como conflicto (valor de la tienda, valor del borrador) para que Manel decida.
-- **Aplicación parcial.** Si unos cambios entran y otros fallan, los aplicados dejan de ser borrador,
+- **Cambio en la consola mientras tanto.** Al simular y otra vez antes de mostrar la confirmación,
+  Store Desk vuelve a leer lo que va a cambiar. Si un campo ya no coincide con el valor del que partió
+  el borrador, ese cambio sale de la lista y se muestra como conflicto (valor de la tienda, valor del
+  borrador) para que Manel decida. Si al enviar se detecta un conflicto nuevo, ese cambio tampoco se
+  envía: lo enviado es siempre la lista confirmada o una parte de ella, nunca algo de fuera.
+- **Aplicación parcial (App Store).** Si unos cambios entran y otros fallan, los aplicados dejan de ser borrador,
   los fallidos siguen como borrador con el mensaje de la tienda, y el historial registra ambos.
 - **Google Play.** Todos los cambios de Google de un mismo Aplicar entran juntos o no entra ninguno;
   si la tienda rechaza el conjunto, se muestra su mensaje y todo sigue como borrador.
+- **Google Play con cambios en revisión.** Aplicar textos nunca cancela lo que ya está en revisión
+  en Google Play. Si hay algo en revisión, la tienda rechaza el envío, se muestra el motivo y todo
+  sigue como borrador.
+- **Nombre y subtítulo en App Store.** Siguen la misma regla que los campos de versión: si la app no
+  tiene información editable, se ven en solo lectura con el motivo, y se desbloquean al preparar
+  una versión nueva.
 - **Tienda no conectada o app solo en una tienda.** Solo se muestra la tabla de la tienda que aplica;
   la otra se indica como no conectada o no vinculada.
 - **Fallo al leer.** Se muestra el mensaje de la tienda en la tabla de esa tienda; la otra tienda
@@ -202,8 +220,9 @@ confirmación (constitución, principio 14).
 - **CA-4.** Given unas keywords con una palabra repetida, una palabra del nombre del mismo idioma o un
   espacio junto a una coma, When Manel las escribe, Then la celda muestra el aviso correspondiente y
   el cambio se puede simular igualmente.
-- **CA-5.** Given un borrador con cambios, When Manel simula y luego aplica, Then la lista de cambios
-  confirmada es idéntica a la simulada y es lo único que se envía.
+- **CA-5.** Given un borrador con cambios y sin cambios en la tienda entre medias, When Manel simula
+  y luego aplica, Then la lista confirmada es idéntica a la simulada y lo enviado es exactamente esa
+  lista; en cualquier caso, nunca se envía nada que no esté en la lista confirmada.
 - **CA-6.** Given una app de App Store sin versión editable, When Manel abre «Textos», Then la
   descripción, las keywords y las novedades aparecen en solo lectura con el motivo, el texto
   promocional es editable y se ofrece «Preparar versión».
@@ -214,7 +233,7 @@ confirmación (constitución, principio 14).
   simula, Then el alta de ese idioma no se incluye y se indica qué falta.
 - **CA-9.** Given un campo cambiado en la consola después de leerlo, When Manel aplica, Then ese
   cambio no se envía y se muestra como conflicto con ambos valores.
-- **CA-10.** Given un Aplicar donde la tienda rechaza un cambio, When termina, Then el resultado
+- **CA-10.** Given un Aplicar donde App Store rechaza un cambio y acepta otros, When termina, Then el resultado
   muestra el mensaje de la tienda para ese cambio, ese campo sigue como borrador y el historial
   registra aplicados y fallidos.
 - **CA-11.** Given cambios en Google Play y la tienda rechaza el conjunto, When termina Aplicar, Then
@@ -223,15 +242,37 @@ confirmación (constitución, principio 14).
   Then devuelve la misma lista de cambios que la GUI y no envía nada.
 - **CA-13.** Given los datos locales guardados antes de este cambio, When Store Desk arranca, Then
   carga sin errores y «Precios» se comporta como antes.
-- **CA-14.** Given el código de la feature, When se revisan sus dependencias y peticiones, Then solo
-  se dirigen a los dominios de App Store Connect y Google Play.
+- **CA-14.** Given el código de la feature, When se revisan sus peticiones, Then solo van a
+  `api.appstoreconnect.apple.com`, `androidpublisher.googleapis.com` y `oauth2.googleapis.com`
+  (autenticación de Google), y la feature no añade ninguna dependencia nueva que contacte con otro
+  servicio; toda dependencia nueva queda registrada en `decisions.md` (principio 2).
+- **CA-15.** Given una app de App Store sin versión editable, «Preparar versión» pendiente y cambios
+  en la descripción, When Manel aplica, Then la confirmación muestra primero el alta de la versión y
+  después el cambio de descripción, y si la tienda acepta ambos, la versión nueva tiene la
+  descripción del borrador.
+- **CA-17.** Given cambios en Google Play y un envío de la app en revisión en Google Play, When Manel
+  aplica, Then el envío en revisión no se cancela, no cambia ningún texto de Google y se muestra el
+  mensaje de la tienda.
+- **CA-18.** Given una app de App Store sin información de app editable, When Manel abre «Textos»,
+  Then nombre y subtítulo aparecen en solo lectura con el motivo, y al preparar una versión pasan a
+  editables en el borrador.
+- **CA-16.** Given un idioma nuevo añadido en App Store, When se aplica con éxito, Then ese idioma
+  existe tanto en la información de la app como en la versión editable.
 
 ## Points to clarify
 
-- **suposición tomada** — límites por campo: App Store nombre 30, subtítulo 30, descripción 4000,
-  keywords 100, texto promocional 170, novedades 4000; Google Play título 30, descripción corta 80,
-  descripción completa 4000. *Base:* documentación de las tiendas conocida a 2026. *Riesgo:* si
-  cambian, cambian CA-3 y los contadores; se verifican en la fase de plan (principio 16).
+- **suposición tomada** — límites por campo en App Store: nombre 30, subtítulo 30, descripción
+  4000, keywords 100, texto promocional 170, novedades 4000. *Base:* ayuda de App Store Connect
+  conocida a 2026; la referencia de la API no publica límites (comprobado 2026-12-02). *Riesgo:* si
+  cambian, cambian CA-3 y los contadores; un exceso no detectado lo rechaza la tienda con su mensaje
+  (principio 9), así que el daño es solo un aviso tardío.
+- **suposición tomada** — límites en Google Play: título 30, descripción corta 80, descripción
+  completa 4000. *Base:* verificado el 2026-12-02 en
+  https://support.google.com/googleplay/android-developer/answer/9859152. *Riesgo:* bajo.
+- **suposición tomada** — campos obligatorios de un idioma nuevo: App Store, nombre (información de
+  la app) y descripción (versión); Google Play, título, descripción corta y descripción completa.
+  *Base:* los ejemplos de alta de la documentación de cada tienda. *Riesgo:* si la tienda exige
+  otros, CA-8 se amplía; se confirma en el plan.
 - **suposición tomada** — en App Store, nombre y subtítulo dependen de la información de la app en
   estado editable, y descripción, keywords y novedades de la versión editable; el texto promocional
   se edita siempre. *Base:* comportamiento conocido de App Store Connect. *Riesgo:* si el nombre y el
@@ -248,6 +289,20 @@ confirmación (constitución, principio 14).
   *Base:* recomendación aceptada (son parte de los lanzamientos). *Riesgo:* bajo.
 - **suposición tomada** — los avisos de keywords no bloquean; solo bloquea superar el límite o faltar
   un campo obligatorio. *Base:* el usuario puede repetir palabras a propósito. *Riesgo:* bajo.
+- **suposición tomada** — si la app tiene a la vez información publicada y editable en App Store,
+  «Textos» muestra y edita la editable; la publicada solo se usa como punto de partida. *Base:* la
+  documentación dice que una app puede tener dos y se distinguen por su estado. *Riesgo:* bajo.
+- **suposición tomada** — los borradores pertenecen a la app de Store Desk: si se quita la app, se
+  borran con ella; si se separa, cada parte se queda con los de su tienda. *Base:* coherente con
+  `apps-como-centro`. *Riesgo:* bajo.
+- **suposición tomada** — la entrada de historial de «textos» guarda, por cambio, tienda, idioma,
+  campo, valor anterior, valor nuevo y resultado. *Base:* sin el antes y el después el historial no
+  sirve para deshacer a mano. *Riesgo:* el archivo local crece con descripciones largas; aceptable
+  para un solo usuario.
+- **suposición tomada** — en Google Play, aplicar abre una edición propia; si la misma cuenta de
+  servicio tenía otra edición abierta (otra herramienta), esa queda invalidada, como documenta Google.
+  *Base:* https://developers.google.com/android-publisher/edits. *Riesgo:* si Manel usa la misma
+  cuenta en CI, un Aplicar puede romper una subida en curso; se avisa en la confirmación.
 - **decisión diferida** — URLs de la ficha, nombres localizados de compras integradas y suscripciones,
   y notas de la versión de Google Play: misma maquinaria, otro ciclo.
 - **decisión diferida** — un módulo de versiones completo (build, envío a revisión, publicación).
@@ -255,6 +310,35 @@ confirmación (constitución, principio 14).
 - **área no formulable** — cómo convivirá «Preparar versión» con el futuro módulo de versiones; habrá
   una pregunta cuando ese módulo tenga spec.
 
+## Clarifications
+
+Clarify en autopiloto (2026-12-02). Sin nadie a quien preguntar: cada pregunta queda como
+suposición tomada y como `review-after` en la cola de decisiones de
+`02-DOCS/wiki/sdd/progress/textos-de-ficha.md`.
+
+- ¿Aplicar en Google puede cancelar un envío en revisión? → No: se rechaza y se avisa (CA-17) →
+  el comportamiento por defecto de Google cancela lo que esté en revisión, y eso es una escritura que
+  Manel no ha pedido (principio 14).
+- ¿Nombre y subtítulo de App Store se bloquean como los de versión? → Sí, con la misma regla y el
+  mismo desbloqueo al preparar versión (CA-18) → la documentación separa la información de la app
+  por estado, igual que las versiones.
+- ¿Qué información de la app se muestra si hay dos? → la editable → documentación de App Store.
+- ¿Qué pasa con los borradores al quitar o separar una app? → siguen a su app y su tienda.
+- ¿Qué guarda el historial? → antes, después y resultado por cambio.
+- ¿Otra edición abierta en Google con la misma cuenta? → se invalida; aviso en la confirmación.
+
+Resultado de cada punto del traspaso: límites de App Store → validado (se mantiene; la API no
+publica límites). Límites de Google → validado con la documentación. Estado editable de App Store →
+validado y ampliado a nombre y subtítulo. Número de versión → validado. Textos de la versión nueva →
+validado; CA-15 cubre el caso. Novedades → validado. Avisos de keywords → validado. Campos
+obligatorios → validado, pendiente de confirmar en el plan. Diferidas → se dejan. Área no
+formulable (módulo de versiones) → sigue sin formular.
+
 ## Revisions
 
 - 2026-12-02 — borrador inicial en autopiloto con las respuestas de Manel.
+- 2026-12-02 — revisión con ojos frescos: se arreglan CA-5 frente a CA-9 (relectura antes de
+  confirmar; lo enviado nunca sale de la lista confirmada), CA-10 limitado a App Store, versión
+  pendiente con textos en el mismo Aplicar (CA-15), campos obligatorios de un idioma nuevo, CA-14
+  con hosts concretos, y confirmación que nombra app, tienda, idiomas y campos. De la documentación
+  de Apple: un idioma nuevo va a la información de la app y a la versión a la vez (CA-16).
