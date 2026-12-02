@@ -85,3 +85,4 @@ Then ningún fichero listado lo ignora una regla de .gitignore
 ## Revisions
 
 - 2026-12-02 — creada.
+- 2026-12-02 — el cursor de sincronización y los ficheros de auto-actualización de rsc se ignoran; `.rsc/knowledge-sync.json` deja de versionarse (rsc lo recrea en local).
