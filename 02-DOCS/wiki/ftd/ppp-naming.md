@@ -16,6 +16,6 @@ Scope: solo textos (es/en). Ni claves de l10n ni código ni datos guardados camb
 - [x] Los avisos de tipo de cambio que decían «tabla» o «Ajustes» ahora dicen «PPP» (`useStoreFxHelp`, `fallbackFxBanner`).
 - [x] Tests y capturas actualizados; gate verde (analyze sin avisos, 561 tests). Captura `settings-tables-light` revisada.
 
-Note: la columna de la tabla de precios sigue diciendo «PPA» (el nombre en español). Si se quiere uniformar, es otro cambio de texto.
+- [x] La columna de la tabla de precios en español pasa de «PPA» a «PPP», como en inglés y en el selector (`colPpp`). Evidencia: captura `pricing-light` revisada; gate verde (561 tests).
 
 Next: ninguno.

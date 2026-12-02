@@ -802,7 +802,7 @@
       }
     }
   },
-  "colPpp": "PPA",
+  "colPpp": "PPP",
   "colFactor": "Factor",
   "colCurrent": "Actual",
   "colProposed": "Propuesto",

@@ -1095,7 +1095,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get colPpp => 'PPA';
+  String get colPpp => 'PPP';
 
   @override
   String get colFactor => 'Factor';

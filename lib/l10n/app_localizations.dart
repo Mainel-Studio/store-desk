@@ -1673,7 +1673,7 @@ abstract class AppLocalizations {
   /// No description provided for @colPpp.
   ///
   /// In es, this message translates to:
-  /// **'PPA'**
+  /// **'PPP'**
   String get colPpp;
 
   /// No description provided for @colFactor.
