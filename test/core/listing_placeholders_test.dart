@@ -179,4 +179,39 @@ void main() {
       expect(r.body['data']['id'], 'L{edición}');
     });
   });
+
+  test('marcadores de la info nueva: se reconocen y no se mezclan', () {
+    expect(kNewInfoId, '{info nueva}');
+    expect(newInfoLocId('en-US'), '{info nueva/en-US}');
+    expect(isListingPlaceholder(kNewInfoId), isTrue);
+    expect(isListingPlaceholder(newInfoLocId('en-US')), isTrue);
+    expect(newInfoLocId('en-US'), isNot(newVersionLocId('en-US')));
+    expect(newInfoLocId('en-US'), isNot(newInfoLocId('fr-FR')));
+    for (final bad in ['', 'a/b', 'a{', 'a}', '/']) {
+      expect(() => newInfoLocId(bad), throwsArgumentError);
+    }
+    const url = WriteRequest(
+        'PATCH', 'https://x/v1/appInfoLocalizations/{info nueva/en-US}', {});
+    expect(writeRequestHasPlaceholder(url), isTrue);
+    final body = WriteRequest('POST', 'https://x/v1/y', {
+      'data': {
+        'relationships': {
+          'appInfo': {
+            'data': {'type': 'appInfos', 'id': kNewInfoId}
+          }
+        }
+      }
+    });
+    expect(writeRequestHasPlaceholder(body), isTrue);
+    final r = resolveListingPlaceholders(url, {newInfoLocId('en-US'): 'il9'});
+    expect(r.url, endsWith('/appInfoLocalizations/il9'));
+    final rb = resolveListingPlaceholders(body, {kNewInfoId: 'i9'});
+    expect(rb.body['data']['relationships']['appInfo']['data']['id'], 'i9');
+    // `{info nueva/xx}` y `{versión nueva/xx}` son valores distintos.
+    final both = WriteRequest('PATCH',
+        'https://x/${newInfoLocId('xx')}/${newVersionLocId('xx')}', {});
+    final rr = resolveListingPlaceholders(
+        both, {newInfoLocId('xx'): 'I', newVersionLocId('xx'): 'V'});
+    expect(rr.url, 'https://x/I/V');
+  });
 }

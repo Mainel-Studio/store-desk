@@ -24,6 +24,10 @@ slug: textos-de-ficha
 | 5 | review-after | Aviso en la confirmación de Google sobre ediciones abiertas por otras herramientas. | Si usas la misma cuenta de servicio en CI. |
 | 6 | review-after | Primera captura de «Textos» como referencia visual. | Aprobarla cuando exista. |
 | 7 | review-after | T004: el ledger avisa de posible hueco de evidencia en CA-1 y CA-14 (objeciones distintas en las rondas 1 y 2, convergidas en la 3). Se demuestra con la lista explícita de entradas hostiles (R2-H1, 9 casos) y los mutantes comprobados. | Si quieres que CA-14 diga en la spec qué entradas hostiles se prueban. |
+| 8 | review-after | T006/T007: los marcadores solo se sustituyen en la URL y en campos `id`; el texto de la ficha nunca se interpreta. | Que un `{edición}` escrito en una descripción se publique tal cual. |
+| 9 | review-after | T008: con «Preparar versión» y sin info editable, nombre, subtítulo e idiomas nuevos van a la info nueva (`{info nueva}`); nunca a la publicada. | Que es lo esperado. |
+| 10 | review-after | T008: si todos los textos de App Store chocan, el plan puede quedarse solo con «crear versión». Se recomienda que la confirmación (T012) lo avise. | Si prefieres que en ese caso tampoco se cree la versión. |
+| 11 | review-after | T008: el ledger avisa de posible hueco de evidencia en CA-9 (objeciones distintas en rondas 1 y 2; ronda 3 sin hallazgos de código). Se demuestra con los tests de `reconcile` por lado, sin lectura fresca y conflictos parciales, y 13 mutantes comprobados. Queda para T009: comprobar el id de destino y la editabilidad en la relectura (SEC-T008-R3-Q1). | Si quieres que CA-9 nombre los casos (idioma borrado, lado borrado, envío a revisión entre lectura y Aplicar). |
 
 ## Implementación
 
@@ -88,3 +92,15 @@ slug: textos-de-ficha
 - proceso: en ronda 2 el refuter de tests mutó el árbol compartido mientras el de corrección leía. Antes del commit se comprobó que el árbol = diff revisado. Siguiente panel: el de tests trabaja en una copia aislada
 - controls: tests ✅ (704) analyze ✅ format ✅ security ✅ (panel) traceability ✅ (CA-5, CA-7, CA-11, CA-14, CA-15, CA-16, CA-17)
 - nota para T009: ningún `send` rechaza marcadores sin resolver; `applyListingChanges` debe llamar `writeRequestHasPlaceholder` tras resolver y antes de cada `send`
+
+## T008 — 2026-12-02
+- status: complete
+- red: stubs de `planListingChanges`/`reconcile` → 12 de 16 fallaron por aserción; rojos de rondas 1 y 2 por aserción (9 + 6); ronda 3 solo tests, verificados con mutantes
+- files: packages/store_desk_core/lib/src/domain/listing_service.dart (nuevo), lib/src/domain/listing_service.dart (re-export), packages/store_desk_core/lib/src/core/listing_text.dart (marcadores `{info nueva}`), test/domain/listing_plan_test.dart (47 tests), test/core/listing_placeholders_test.dart
+- risk: tier 2 (`listing_service.dart`) — tres refuters (Opus), refuter de tests en copia aislada
+- ronda 1: 15 hallazgos (L47–L61; L51 repetido). Bloqueante C1: base '' contra campo ausente siempre era conflicto. C2: con versión pendiente y sin info editable se escribía en la info publicada → marcadores `{info nueva}` (decisión en `decisions.md`). C3: `reconcile` sin lectura fresca dejaba pasar todo. C4: idioma a medias nunca se completaba. 10 huecos de tests
+- ronda 2: 6 hallazgos (L62–L67). R2-C-1: el arreglo de C1 dejaba pasar un PATCH a una localización borrada → existencia por lado. Editabilidad en vez de «existe». Nombre/descripción obligatorios al crear el lado que falta. Sin lectura fresca tampoco pasa un `createVersion` solo
+- ronda 3: seguridad y corrección sin hallazgos que arreglar; tests 3 huecos (L68–L70) cerrados con tests; 5 mutantes supervivientes ahora mueren (`mut4.py`). Preguntas L71, L72 aparcadas para T009
+- controls: tests ✅ analyze ✅ format ✅ security ✅ (panel) traceability ✅ (CA-3, CA-5, CA-8, CA-9, CA-15, CA-16, CA-18)
+- supuestos del constructor (revisados en el panel): motivos de omisión en tokens ingleses estables (la UI los traduce en T011/T012); celdas de otra plataforma se omiten (`platformMismatch`); conflicto parcial quita solo ese campo de la petición
+- para T009 (applyListingChanges): (a) tras resolver marcadores y antes de cada `send`, `writeRequestHasPlaceholder` debe ser falso; (b) `{info nueva}` / `{info nueva/xx}` solo se sustituyen con la info EDITABLE releída tras crear la versión, nunca con la publicada; si no hay info editable nueva o `createVersion` falla, esos pasos se omiten; (c) en la relectura, comprobar que el id de destino del paso sigue siendo el de la info/versión editable (SEC-T008-R3-Q1); (d) si falla la relectura de una tienda, el resultado lo dice aunque el plan solo tuviera «crear versión» (R3-C-Q1)

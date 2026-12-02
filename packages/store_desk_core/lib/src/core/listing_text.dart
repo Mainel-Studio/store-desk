@@ -612,8 +612,20 @@ String newVersionLocId(String locale) {
   return '{versión nueva/$locale}';
 }
 
+/// Id de la info de app que crea el mismo Aplicar con la versión nueva.
+const kNewInfoId = '{info nueva}';
+
+/// Id de la localización de info de [locale] en la info que crea el mismo
+/// Aplicar.
+String newInfoLocId(String locale) {
+  if (locale.isEmpty || locale.contains(RegExp(r'[{}/]'))) {
+    throw ArgumentError.value(locale, 'locale', 'no vale para un marcador');
+  }
+  return '{info nueva/$locale}';
+}
+
 final _placeholderPattern =
-    RegExp(r'\{(?:versión nueva(?:/[^{}/]+)?|edición)\}');
+    RegExp(r'\{(?:(?:versión|info) nueva(?:/[^{}/]+)?|edición)\}');
 
 /// True si [s] es exactamente un marcador.
 bool isListingPlaceholder(String s) {
