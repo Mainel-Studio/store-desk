@@ -33,6 +33,26 @@ Modo: piloto automático (Manel, 2026-12-02). Rama `feat/tablas-ppa-fx`, worktre
 - CSV: la mezcla pasó a una función pura del núcleo (`mergeRateLines`) con test; el selector de archivos en sí no se prueba (necesitaría otra dependencia de desarrollo).
 - Controles: verify completo verde (format, analyze sin avisos, tests). Tests de widgets: `test/features/rate_tables_ui_test.dart` (CA-3, 4, 7, 8, 10, 11, nueva/duplicar, versión de regiones). Captura nueva `settings-tables-light`; `pricing-*` y `settings-light` regeneradas y revisadas a ojo.
 
+### Cierre
+
+- Gate en `f716b8f`: format, analyze sin avisos, 561 tests. `main` no ha avanzado (`e0b899a`). Registro: `verifications/tablas-ppa-fx-2026-12-02.md` → PASS.
+- Revisión de cierre (rama entera contra la spec): todos los CA con evidencia. Hallazgos L18–L22 arreglados: un guardado fallido ahora deja la tabla como estaba; se borraron las imágenes de goldens fallidos que se habían colado; el test CA-10 comprueba la columna PPA; Precios no vuelve a guardar una tabla borrada; guardar solo el nombre lo dice.
+- Ledger: 22 hallazgos, 0 abiertos.
+
+## Aparcado para Manel (tier 2)
+
+La rama toca `pricing_service.dart` (cálculo de lo que se escribe en las tiendas), así que el merge necesita tu aprobación. No hay remoto: la rama queda guardada, sin fusionar.
+
+**Qué cambia, en corto:** puedes tener varias tablas de índices y tipos de cambio, con versiones fechadas. Se gestionan en Ajustes › Tablas. Cada app elige la suya en Precios (o sigue la predeterminada). El Historial anota la tabla y la versión usadas al aplicar. Tus valores editados de antes pasan a la tabla «Personalizada», que queda como predeterminada: los precios propuestos no cambian.
+
+**Para fusionar** (desde la carpeta principal del repo, en `main`):
+
+```bash
+git merge --ff-only feat/tablas-ppa-fx
+```
+
+**Abiertos para después** (no bloquean): Q1–Q8 abajo.
+
 ## Decision queue
 
 - [review-after] Q1 — una app sigue siempre la última versión de su tabla, spec › Points to clarify, T1
