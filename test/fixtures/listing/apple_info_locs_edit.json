@@ -1,0 +1,5 @@
+{"data":[
+ {"type":"appInfoLocalizations","id":"il-en","attributes":{"locale":"en-US","name":"Demo App","subtitle":"Draft subtitle"}},
+ {"type":"appInfoLocalizations","id":"il-es","attributes":{"locale":"es-ES","name":"Demo App ES","subtitle":null}},
+ {"type":"appInfoLocalizations","id":"il-de","attributes":{"locale":"de-DE","name":"Demo App DE","subtitle":"Untertitel"}}
+]}

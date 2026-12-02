@@ -1,0 +1,7 @@
+{
+  "kind": "androidpublisher#listingsListResponse",
+  "listings": [
+    {"language": "en-US", "title": "Orbit Notes", "shortDescription": "Notes in orbit", "fullDescription": "Take notes anywhere."},
+    {"language": "es-ES", "title": "Orbit Notas", "fullDescription": "Toma notas donde quieras."}
+  ]
+}

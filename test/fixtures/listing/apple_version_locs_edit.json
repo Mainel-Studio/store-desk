@@ -1,0 +1,5 @@
+{"data":[
+ {"type":"appStoreVersionLocalizations","id":"vl-en","attributes":{"locale":"en-US","description":"Edit description","keywords":"demo,app","promotionalText":"Edit promo","whatsNew":"Edit news"}},
+ {"type":"appStoreVersionLocalizations","id":"vl-es","attributes":{"locale":"es-ES","description":"Descripción","keywords":null,"promotionalText":null,"whatsNew":null}},
+ {"type":"appStoreVersionLocalizations","id":"vl-fr","attributes":{"locale":"fr-FR","description":"Description FR","keywords":"demo","promotionalText":null,"whatsNew":null}}
+]}

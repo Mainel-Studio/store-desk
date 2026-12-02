@@ -1,0 +1,4 @@
+{"data":[
+ {"type":"appInfos","id":"info-live","attributes":{"appStoreState":"READY_FOR_DISTRIBUTION"}},
+ {"type":"appInfos","id":"info-edit","attributes":{"state":"PREPARE_FOR_SUBMISSION"}}
+]}

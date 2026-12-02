@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/listing_text.dart';
 import '../../core/models.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
@@ -202,6 +203,57 @@ class PlayClient {
         // Una edición sin confirmar caduca sola; no tapa el resultado.
       }
     }
+  }
+
+  /// Lee los textos de la ficha en todos los idiomas.
+  ///
+  /// Abre una edición, lee `listings` y `details`, y la borra siempre: nunca
+  /// se escribe ni se confirma nada y no queda ninguna edición abierta.
+  Future<GoogleListingSnapshot> readListings(String packageName) async {
+    final pkg = Uri.encodeComponent(packageName);
+    final edit = await _req('POST', '/$pkg/edits', body: const {});
+    final editId = edit['id'];
+    if (editId is! String || editId.isEmpty) {
+      throw ApiException(0, 'Google no devolvió el id de la edición.');
+    }
+    final editPath = '/$pkg/edits/${Uri.encodeComponent(editId)}';
+    GoogleListingSnapshot? snapshot;
+    Object? readError;
+    StackTrace? readStack;
+    try {
+      final listings = await _req('GET', '$editPath/listings');
+      final details = await _req('GET', '$editPath/details');
+      final locales = <String, Map<ListingField, String>>{};
+      for (final l
+          in ((listings['listings'] as List?) ?? const []).whereType<Map>()) {
+        final lang = l['language'];
+        if (lang is! String || lang.isEmpty) continue;
+        final values = <ListingField, String>{};
+        void put(ListingField f, Object? v) {
+          if (v is String) values[f] = v;
+        }
+
+        put(ListingField.googleTitle, l['title']);
+        put(ListingField.googleShortDescription, l['shortDescription']);
+        put(ListingField.googleFullDescription, l['fullDescription']);
+        locales[lang] = values;
+      }
+      snapshot = GoogleListingSnapshot(
+          defaultLanguage: details['defaultLanguage'] as String?,
+          locales: locales);
+    } catch (e, st) {
+      readError = e;
+      readStack = st;
+    } finally {
+      try {
+        await _req('DELETE', editPath);
+      } catch (_) {
+        // El error de la lectura, si lo hubo, es el que importa.
+        if (readError == null) rethrow;
+      }
+    }
+    if (readError != null) Error.throwWithStackTrace(readError, readStack!);
+    return snapshot!;
   }
 
   /// Comprueba que la cuenta tiene acceso a la app.

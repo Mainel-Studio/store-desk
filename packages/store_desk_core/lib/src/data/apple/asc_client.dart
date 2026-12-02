@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/countries.dart';
 import '../../core/discount_engine.dart';
+import '../../core/listing_text.dart';
 import '../../core/models.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
@@ -49,9 +50,26 @@ class AscClient {
         'Content-Type': 'application/json',
       };
 
+  /// La URL ya analizada, solo si es de App Store Connect: https, el host
+  /// exacto, sin usuario y sin otro puerto. Se compara la URL analizada, no
+  /// el texto, para que `@otro.host` o `.otro.host` no cuelen.
+  static Uri _ascUri(String pathOrUrl) {
+    final uri = Uri.tryParse(
+        pathOrUrl.startsWith('/') ? '$_host$pathOrUrl' : pathOrUrl);
+    final host = Uri.parse(_host);
+    if (uri == null ||
+        uri.scheme != host.scheme ||
+        uri.host != host.host ||
+        uri.userInfo.isNotEmpty ||
+        uri.port != host.port) {
+      throw ArgumentError.value(pathOrUrl, 'url', 'no es de App Store Connect');
+    }
+    return uri;
+  }
+
   Future<Map<String, dynamic>> _get(String pathOrUrl) async {
-    final uri = Uri.parse(
-        pathOrUrl.startsWith('http') ? pathOrUrl : '$_host$pathOrUrl');
+    // El token solo viaja a App Store Connect (también en los `links.next`).
+    final uri = _ascUri(pathOrUrl);
     for (var attempt = 0;; attempt++) {
       final r = await _http.get(uri, headers: _headers);
       if (r.statusCode == 429 && attempt < 3) {
@@ -70,10 +88,7 @@ class AscClient {
   Future<Map<String, dynamic>> send(WriteRequest w,
       {Future<void> Function()? beforeWrite}) async {
     // El token solo viaja a App Store Connect.
-    if (!w.url.startsWith('$_host/')) {
-      throw ArgumentError.value(w.url, 'url', 'no es de App Store Connect');
-    }
-    final uri = Uri.parse(w.url);
+    final uri = _ascUri(w.url);
     for (var attempt = 0;; attempt++) {
       if (beforeWrite != null) await beforeWrite();
       final req = http.Request(w.method, uri)
@@ -135,6 +150,134 @@ class AscClient {
   // ---------------------------------------------------------------- Lectura
 
   Future<void> ping() async => _get('/v1/apps?limit=1');
+
+  /// Lee los textos de la ficha de App Store (spec textos-de-ficha).
+  Future<AppleListingSnapshot> readListing(String appId,
+      {String? platform}) async {
+    // Solo mapea datos: qué es editable lo decide core (isEditableState).
+    String? stateOf(Map<String, dynamic> at, String primary) =>
+        (at[primary] ?? at['appStoreState']) as String?;
+
+    bool isPublished(String? s) =>
+        s == 'READY_FOR_DISTRIBUTION' || s == 'READY_FOR_SALE';
+
+    final id = Uri.encodeComponent(appId);
+    final infoRes = await _getAll('/v1/apps/$id/appInfos?limit=200');
+    AppleInfoRef? editableInfo, publishedInfo, otherInfo;
+    for (final i in infoRes.data) {
+      final ref = AppleInfoRef(
+        id: i['id'] as String,
+        state: (_attrs(i)['state'] ?? _attrs(i)['appStoreState']) as String?,
+      );
+      if (isEditableState(ref.state)) {
+        editableInfo ??= ref;
+      } else if (isPublished(ref.state)) {
+        publishedInfo ??= ref;
+      } else {
+        otherInfo ??= ref;
+      }
+    }
+    // La publicada manda; si no hay, la primera no editable (en revisión).
+    final liveInfo = publishedInfo ?? otherInfo;
+
+    final verRes = await _getAll('/v1/apps/$id/appStoreVersions?limit=200');
+    final versions = [
+      for (final v in verRes.data)
+        AppleVersionRef(
+          id: v['id'] as String,
+          platform: (_attrs(v)['platform'] as String?) ?? '',
+          versionString: (_attrs(v)['versionString'] as String?) ?? '',
+          state: stateOf(_attrs(v), 'appVersionState'),
+        ),
+    ];
+    final platforms = <String>[];
+    for (final v in versions) {
+      if (!platforms.contains(v.platform)) platforms.add(v.platform);
+    }
+    if (platform != null &&
+        platforms.isNotEmpty &&
+        !platforms.contains(platform)) {
+      throw ArgumentError.value(
+          platform, 'platform', 'la app no tiene versiones de esa plataforma');
+    }
+    final chosen = platform ??
+        (platforms.length == 1
+            ? platforms.first
+            : platforms.contains('IOS')
+                ? 'IOS'
+                : (platforms.isEmpty ? null : platforms.first));
+    AppleVersionRef? editableVersion, publishedVersion, otherVersion;
+    for (final v in versions.where((v) => v.platform == chosen)) {
+      if (isEditableState(v.state)) {
+        editableVersion ??= v;
+      } else if (isPublished(v.state)) {
+        publishedVersion ??= v;
+      } else {
+        otherVersion ??= v;
+      }
+    }
+    final liveVersion = publishedVersion ?? otherVersion;
+
+    final infoSource = editableInfo ?? liveInfo;
+    final versionSource = editableVersion ?? liveVersion;
+    final infoLocs = infoSource == null
+        ? const <Map<String, dynamic>>[]
+        : (await _getAll(
+                '/v1/appInfos/${infoSource.id}/appInfoLocalizations?limit=200'))
+            .data;
+    final versionLocs = versionSource == null
+        ? const <Map<String, dynamic>>[]
+        : (await _getAll(
+                '/v1/appStoreVersions/${versionSource.id}/appStoreVersionLocalizations?limit=200'))
+            .data;
+
+    final values = <String, Map<ListingField, String>>{};
+    final infoIds = <String, String>{};
+    final versionIds = <String, String>{};
+    void collect(
+      List<Map<String, dynamic>> locs,
+      Map<String, String> ids,
+      List<ListingField> fields,
+    ) {
+      for (final l in locs) {
+        final at = _attrs(l);
+        final locale = at['locale'] as String?;
+        if (locale == null) continue;
+        ids[locale] = l['id'] as String;
+        final m = values.putIfAbsent(locale, () => {});
+        for (final f in fields) {
+          final v = at[f.apiKey];
+          if (v is String) m[f] = v;
+        }
+      }
+    }
+
+    collect(infoLocs, infoIds,
+        [ListingField.appleName, ListingField.appleSubtitle]);
+    collect(versionLocs, versionIds, [
+      ListingField.appleDescription,
+      ListingField.appleKeywords,
+      ListingField.applePromotionalText,
+      ListingField.appleWhatsNew,
+    ]);
+
+    return AppleListingSnapshot(
+      editableInfo: editableInfo,
+      liveInfo: liveInfo,
+      editableVersion: editableVersion,
+      liveVersion: liveVersion,
+      platforms: platforms,
+      platform: chosen,
+      locales: {
+        for (final e in values.entries)
+          e.key: AppleLocaleTexts(
+            values: e.value,
+            infoLocId: infoIds[e.key],
+            versionLocId: versionIds[e.key],
+          ),
+      },
+    );
+  }
 
   Future<List<AppleApp>> listApps() async {
     final r = await _getAll('/v1/apps?limit=200');

@@ -23,6 +23,7 @@ slug: textos-de-ficha
 | 4 | review-after | Historial de textos con antes/después completos. | Tamaño del archivo local aceptable. |
 | 5 | review-after | Aviso en la confirmación de Google sobre ediciones abiertas por otras herramientas. | Si usas la misma cuenta de servicio en CI. |
 | 6 | review-after | Primera captura de «Textos» como referencia visual. | Aprobarla cuando exista. |
+| 7 | review-after | T004: el ledger avisa de posible hueco de evidencia en CA-1 y CA-14 (objeciones distintas en las rondas 1 y 2, convergidas en la 3). Se demuestra con la lista explícita de entradas hostiles (R2-H1, 9 casos) y los mutantes comprobados. | Si quieres que CA-14 diga en la spec qué entradas hostiles se prueban. |
 
 ## Implementación
 
@@ -56,3 +57,13 @@ slug: textos-de-ficha
 - risk: tier 1 — 1 revisor (Opus), 2 rondas
 - review: r1 2 reportados → L9 should-fix (unir apps dejaba borrador y caché huérfanos) arreglado; L10 nit (un JSON corrupto vacía los datos al guardar) fuera de alcance, ya existía antes → tarea aparte. r2: pass, 1 hueco de test (L11) arreglado.
 - controls: tests ✅ build/analyze ✅ format ✅ security n/a (sin red ni secretos) · traceability ✅ (CA-2, CA-13, CA-19, suposición «los borradores son de la app»)
+
+## T004 y T005 — 2026-12-02
+- status: complete
+- red: T004 `+0 -13` y T005 `+0 -5` en aserciones contra stubs vacíos. Ronda 1: A1, A2b, A3, A6, A7, G1b en rojo antes del arreglo; A2a, A4, A5, G1a, G2, G3 eran guardas (ya pasaban) y se comprobó que matan sus mutantes (M3, M7, M1, M13, M17, M16). Ronda 2: R2-H1 en rojo con 4 de 8 entradas hostiles; R2-H2/H3 matan `liveInfo = publishedInfo` y `platforms.length > 1`. Ronda 3: la entrada `http://…:443` mata el mutante sin comprobación de esquema.
+- green: `flutter test` → `+660` (incluye el arreglo de carga local fusionado en `main`, 10977e7); `flutter analyze` sin avisos; formato limpio.
+- files: packages/store_desk_core/lib/src/data/apple/asc_client.dart, packages/store_desk_core/lib/src/data/google/play_client.dart, test/data/asc_listing_read_test.dart, test/data/play_listing_read_test.dart, test/fixtures/listing/*
+- risk: tier 2 (store-writes) — panel de tres refuters (Opus) en cada ronda
+- review: r1 12 reportados → 11 únicos (2+2 should-fix reproducidos) → arreglados; r2 4 (host check por texto, confirmado por seguridad y corrección; 2 mutantes) → arreglados con `_ascUri` (URL analizada: https, host exacto, sin usuario, puerto 443), también en `send`; r3 seguridad+corrección pass (25 entradas hostiles), tests 1 should-fix (esquema sin test) → arreglado como trivial. L25 (plataforma explícita sin versiones) intentional: hace falta para preparar la primera versión de una app nueva.
+- controls: tests ✅ build/analyze ✅ format ✅ security ✅ (panel; token solo a App Store Connect) · traceability ✅ (CA-1, CA-6, CA-14, CA-18)
+- aprobación humana: según la decisión de Manel del 2026-12-02 (basta el resumen tras el panel).
