@@ -37,3 +37,4 @@
 | Plan y análisis — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/plans/simulacion-precios-gui-cli-mcp.md`, `02-DOCS/wiki/sdd/analysis/simulacion-precios-gui-cli-mcp.md` |
 | Verificación — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/verifications/simulacion-precios-gui-cli-mcp-2026-11-30.md` |
 | Spec — Textos de ficha: nombre, subtítulo, descripción, keywords, promocional y novedades (autopiloto) | `02-DOCS/wiki/sdd/specs/textos-de-ficha.md` |
+| Plan, tareas y análisis — Textos de ficha | `02-DOCS/wiki/sdd/plans/textos-de-ficha.md`, `02-DOCS/wiki/sdd/analysis/textos-de-ficha.md`, `02-DOCS/wiki/sdd/progress/textos-de-ficha.md` |
