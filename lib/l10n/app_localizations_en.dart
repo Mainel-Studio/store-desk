@@ -1549,4 +1549,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveAnyway => 'Save anyway';
+
+  @override
+  String localDataUnreadable(String detail, String backup) {
+    return 'The local data file could not be read ($detail). Store Desk starts empty; the file as it was is copied to $backup.';
+  }
+
+  @override
+  String localDataSkipped(int count, String entries, String backup) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Skipped $count damaged entries',
+      one: 'Skipped 1 damaged entry',
+    );
+    return '$_temp0 in the local data ($entries). The rest loaded; the file as it was is copied to $backup.';
+  }
+
+  @override
+  String localDataLoadError(String error) {
+    return 'The local data could not be read: $error. Nothing will be saved until the file can be read.';
+  }
 }

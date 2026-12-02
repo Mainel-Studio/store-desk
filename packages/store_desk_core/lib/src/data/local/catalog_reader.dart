@@ -29,14 +29,21 @@ class CatalogReader {
       } on PathNotFoundException {
         continue;
       }
-      final json = jsonDecode(source);
-      if (json is! Map<String, dynamic> ||
-          json['apps'] is! List ||
-          (json.containsKey('version') && json['version'] != 1)) {
-        throw const FormatException('Formato de catálogo no reconocido.');
-      }
-      return LocalData.fromJson(json);
+      return parse(source);
     }
     return const LocalData();
+  }
+
+  /// Lee el texto de un catálogo. Lanza [FormatException] si no es JSON o no
+  /// tiene la forma de un catálogo; una entrada suelta dañada se salta y se
+  /// avisa por [onSkip] (ver [LocalData.fromJson]).
+  static LocalData parse(String source, {void Function(String where)? onSkip}) {
+    final json = jsonDecode(source);
+    if (json is! Map<String, dynamic> ||
+        json['apps'] is! List ||
+        (json.containsKey('version') && json['version'] != 1)) {
+      throw const FormatException('Formato de catálogo no reconocido.');
+    }
+    return LocalData.fromJson(json, onSkip: onSkip);
   }
 }

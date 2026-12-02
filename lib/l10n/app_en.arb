@@ -367,5 +367,8 @@
   "farValuesBody": "These indices are more than double or less than half the factory value, or these exchange rates more than triple or less than a third. It may be a typo or an inverted ratio.",
   "farValueLine": "{code}: {value} (factory {factory})",
   "farValuesMore": "and {count} more",
-  "saveAnyway": "Save anyway"
+  "saveAnyway": "Save anyway",
+  "localDataUnreadable": "The local data file could not be read ({detail}). Store Desk starts empty; the file as it was is copied to {backup}.",
+  "localDataSkipped": "{count, plural, =1{Skipped 1 damaged entry} other{Skipped {count} damaged entries}} in the local data ({entries}). The rest loaded; the file as it was is copied to {backup}.",
+  "localDataLoadError": "The local data could not be read: {error}. Nothing will be saved until the file can be read."
 }

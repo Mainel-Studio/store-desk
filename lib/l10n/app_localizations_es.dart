@@ -1553,4 +1553,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saveAnyway => 'Guardar igualmente';
+
+  @override
+  String localDataUnreadable(String detail, String backup) {
+    return 'No se pudo leer el archivo de datos locales ($detail). Store Desk empieza vacío; el archivo tal como estaba está copiado en $backup.';
+  }
+
+  @override
+  String localDataSkipped(int count, String entries, String backup) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se saltaron $count entradas dañadas',
+      one: 'Se saltó 1 entrada dañada',
+    );
+    return '$_temp0 de los datos locales ($entries). El resto se cargó; el archivo tal como estaba está copiado en $backup.';
+  }
+
+  @override
+  String localDataLoadError(String error) {
+    return 'No se pudieron leer los datos locales: $error. No se guardará nada hasta que se pueda leer el archivo.';
+  }
 }

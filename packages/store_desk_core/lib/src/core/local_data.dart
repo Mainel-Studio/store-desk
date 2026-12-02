@@ -331,9 +331,60 @@ class LocalData {
     };
   }
 
-  factory LocalData.fromJson(Map<String, dynamic> j) {
-    var tables = ((j['rateTables'] as List?) ?? const [])
-        .map((e) => RateTable.fromJson((e as Map).cast<String, dynamic>()))
+  /// Lee los datos locales entrada a entrada. Una app, tabla, entrada del
+  /// historial, descuento, borrador o caché que no se puede leer se salta y
+  /// se avisa por [onSkip] con su ubicación (p. ej. `listingDrafts.a2`); un
+  /// ajuste con un tipo inesperado vuelve a su valor por defecto y también se
+  /// avisa. Así una entrada dañada no se lleva por delante el resto.
+  factory LocalData.fromJson(Map<String, dynamic> j,
+      {void Function(String where)? onSkip}) {
+    void skip(String where) => onSkip?.call(where);
+
+    List<T> list<T>(String key, T Function(Map<String, dynamic>) read) {
+      final raw = j[key];
+      if (raw == null) return [];
+      if (raw is! List) {
+        skip(key);
+        return [];
+      }
+      final out = <T>[];
+      for (var i = 0; i < raw.length; i++) {
+        try {
+          out.add(read((raw[i] as Map).cast<String, dynamic>()));
+        } catch (_) {
+          skip('$key[$i]');
+        }
+      }
+      return out;
+    }
+
+    Map<String, T> byId<T>(String key, T Function(Map<String, Object?>) read) {
+      final raw = j[key];
+      if (raw == null) return {};
+      if (raw is! Map) {
+        skip(key);
+        return {};
+      }
+      final out = <String, T>{};
+      for (final e in raw.entries) {
+        try {
+          out[e.key as String] = read((e.value as Map).cast<String, Object?>());
+        } catch (_) {
+          skip('$key.${e.key}');
+        }
+      }
+      return out;
+    }
+
+    T scalar<T>(String key, T fallback) {
+      final raw = j[key];
+      if (raw == null) return fallback;
+      if (raw is T) return raw;
+      skip(key);
+      return fallback;
+    }
+
+    var tables = list('rateTables', RateTable.fromJson)
         .where((t) =>
             t.id.isNotEmpty &&
             t.id != kBuiltInRateTableId &&
@@ -345,7 +396,7 @@ class LocalData {
       for (final t in tables)
         if (seen.add(t.id)) t
     ];
-    var defaultId = j['defaultRateTableId'] as String? ?? kBuiltInRateTableId;
+    var defaultId = scalar('defaultRateTableId', kBuiltInRateTableId);
     if (!j.containsKey('rateTables')) {
       // Datos de antes de las tablas: lo editado en Ajustes pasa a una tabla.
       final legacy =
@@ -373,36 +424,21 @@ class LocalData {
       defaultId = kBuiltInRateTableId;
     }
     return LocalData(
-      apps: ((j['apps'] as List?) ?? const [])
-          .map((e) => LinkedApp.fromJson((e as Map).cast<String, dynamic>()))
-          .toList(),
+      apps: list('apps', LinkedApp.fromJson),
       rateTables: tables,
       defaultRateTableId: defaultId,
-      googleRegionsVersion: j['googleRegionsVersion'] as String? ?? '2022/02',
-      preserveCurrentSubscribers:
-          j['preserveCurrentSubscribers'] as bool? ?? true,
-      useStoreFx: j['useStoreFx'] as bool? ?? true,
+      googleRegionsVersion: scalar('googleRegionsVersion', '2022/02'),
+      preserveCurrentSubscribers: scalar('preserveCurrentSubscribers', true),
+      useStoreFx: scalar('useStoreFx', true),
       appearance: Appearance.fromJson(j['appearance']),
       language: AppLanguage.fromJson(j['language']),
-      history: ((j['history'] as List?) ?? const [])
-          .map((e) => HistoryEntry.fromJson((e as Map).cast<String, dynamic>()))
-          .toList(),
-      appleDiscounts: ((j['appleDiscounts'] as List?) ?? const [])
-          .map((e) =>
-              AppleDiscountRecord.fromJson((e as Map).cast<String, dynamic>()))
-          .toList(),
-      lastAppId: j['lastAppId'] as String?,
-      lastProductKey: j['lastProductKey'] as String?,
-      listingDrafts: {
-        for (final e in ((j['listingDrafts'] as Map?) ?? const {}).entries)
-          e.key as String:
-              ListingDraft.fromJson((e.value as Map).cast<String, Object?>()),
-      },
-      googleListingCache: {
-        for (final e in ((j['googleListingCache'] as Map?) ?? const {}).entries)
-          e.key as String: CachedGoogleListing.fromJson(
-              (e.value as Map).cast<String, Object?>()),
-      },
+      history: list('history', HistoryEntry.fromJson),
+      appleDiscounts: list('appleDiscounts', AppleDiscountRecord.fromJson),
+      lastAppId: scalar<String?>('lastAppId', null),
+      lastProductKey: scalar<String?>('lastProductKey', null),
+      listingDrafts: byId('listingDrafts', ListingDraft.fromJson),
+      googleListingCache:
+          byId('googleListingCache', CachedGoogleListing.fromJson),
     );
   }
 }

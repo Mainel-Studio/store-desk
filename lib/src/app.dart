@@ -9,6 +9,7 @@ import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
 import 'features/apps/apps_page.dart';
 import 'features/history/history_page.dart';
+import 'features/local_data/local_data_notice.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n.dart';
 import 'providers.dart';
@@ -190,10 +191,15 @@ class _ShellState extends ConsumerState<_Shell> {
           Expanded(
             child: Material(
               color: Theme.of(context).scaffoldBackgroundColor,
-              child: IndexedStack(index: _page.index, children: [
-                AppsPage(option: _option),
-                const HistoryPage(),
-                SettingsPage(accountsRequest: _accountsRequest),
+              child: Column(children: [
+                const LocalDataNotice(),
+                Expanded(
+                  child: IndexedStack(index: _page.index, children: [
+                    AppsPage(option: _option),
+                    const HistoryPage(),
+                    SettingsPage(accountsRequest: _accountsRequest),
+                  ]),
+                ),
               ]),
             ),
           ),

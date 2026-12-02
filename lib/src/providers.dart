@@ -24,6 +24,10 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
   Future<void> _lastSave = Future.value();
 
   Future<void> mutate(LocalData Function(LocalData) change) async {
+    // Si la carga falló, editar partiría de vacío y taparía el aviso.
+    if (state.hasError && !state.hasValue) {
+      throw StateError('No se guarda: los datos locales no se cargaron.');
+    }
     final current = state.valueOrNull ?? const LocalData();
     final next = change(current);
     state = AsyncData(next);
@@ -42,7 +46,9 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
     try {
       await mutate((d) => next = change(d));
     } catch (_) {
-      if (identical(state.valueOrNull, next)) state = AsyncData(before);
+      if (next != null && identical(state.valueOrNull, next)) {
+        state = AsyncData(before);
+      }
       rethrow;
     }
   }

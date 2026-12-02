@@ -1260,5 +1260,38 @@
       }
     }
   },
-  "saveAnyway": "Guardar igualmente"
+  "saveAnyway": "Guardar igualmente",
+  "localDataUnreadable": "No se pudo leer el archivo de datos locales ({detail}). Store Desk empieza vacío; el archivo tal como estaba está copiado en {backup}.",
+  "@localDataUnreadable": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "backup": {
+        "type": "String"
+      }
+    }
+  },
+  "localDataSkipped": "{count, plural, =1{Se saltó 1 entrada dañada} other{Se saltaron {count} entradas dañadas}} de los datos locales ({entries}). El resto se cargó; el archivo tal como estaba está copiado en {backup}.",
+  "@localDataSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "entries": {
+        "type": "String"
+      },
+      "backup": {
+        "type": "String"
+      }
+    }
+  },
+  "localDataLoadError": "No se pudieron leer los datos locales: {error}. No se guardará nada hasta que se pueda leer el archivo.",
+  "@localDataLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

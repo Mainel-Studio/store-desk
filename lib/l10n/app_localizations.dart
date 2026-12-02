@@ -2305,6 +2305,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardar igualmente'**
   String get saveAnyway;
+
+  /// No description provided for @localDataUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el archivo de datos locales ({detail}). Store Desk empieza vacío; el archivo tal como estaba está copiado en {backup}.'**
+  String localDataUnreadable(String detail, String backup);
+
+  /// No description provided for @localDataSkipped.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Se saltó 1 entrada dañada} other{Se saltaron {count} entradas dañadas}} de los datos locales ({entries}). El resto se cargó; el archivo tal como estaba está copiado en {backup}.'**
+  String localDataSkipped(int count, String entries, String backup);
+
+  /// No description provided for @localDataLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer los datos locales: {error}. No se guardará nada hasta que se pueda leer el archivo.'**
+  String localDataLoadError(String error);
 }
 
 class _AppLocalizationsDelegate
