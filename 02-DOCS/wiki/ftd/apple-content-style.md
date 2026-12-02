@@ -43,3 +43,5 @@ Round 2 evidence (source_state ui-apple-content, dirty, 2026-12-02):
 Rollback: `git revert` of the commit; no data format changed.
 
 Next step: Try round 2 in the running app (Ajustes sections and the dialogs), then commit the branch.
+
+After this branch closes: start an ASDD spec for named, versioned price-level and exchange-rate tables (default table in Ajustes, per-app choice, selector in Precios, table and version recorded in the history). Agreed with Manel on 2026-12-02.
