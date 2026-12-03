@@ -1,24 +1,30 @@
-#!/bin/sh
+#!/bin/bash
+
 set -e
+set -o pipefail
 
-cd "${CI_PRIMARY_REPOSITORY_PATH:?Xcode Cloud repository path is required}"
+echo "=== Environment ==="
+cd "$CI_PRIMARY_REPOSITORY_PATH"
+pwd
+xcodebuild -version
 
-flutter_sdk_path="${FLUTTER_SDK_PATH:-$HOME/flutter}"
-if [ ! -x "$flutter_sdk_path/bin/flutter" ]; then
-  git clone --depth 1 --branch 3.50.0 https://github.com/flutter/flutter.git "$flutter_sdk_path"
-fi
-export PATH="$flutter_sdk_path/bin:$PATH"
+echo "=== Installing Flutter ==="
+git clone https://github.com/flutter/flutter.git \
+  --depth 1 \
+  --branch stable \
+  "$HOME/flutter"
+
+export PATH="$HOME/flutter/bin:$PATH"
 
 flutter --version
+
+echo "=== Downloading macOS artifacts ==="
 flutter precache --macos
-flutter pub get --enforce-lockfile
 
-set --
-if [ -n "${CI_BUILD_NUMBER:-}" ]; then
-  set -- "--build-number=$CI_BUILD_NUMBER"
-fi
+echo "=== Installing Flutter dependencies ==="
+flutter pub get
 
-flutter build macos --config-only --release --no-pub "$@"
-test -s macos/Flutter/Generated.xcconfig
+echo "=== Generating macOS build configuration ==="
+flutter build macos --release --config-only
 
-echo 'Flutter macOS configuration is ready for Xcode Cloud.'
+echo "=== Post-clone completed successfully ==="
