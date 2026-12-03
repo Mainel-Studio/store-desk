@@ -9,6 +9,7 @@ import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/providers.dart';
 
+import '../support/open_section.dart';
 import '../support/fake_store.dart';
 
 // Spec precio-app-y-tipos: CA-1, CA-2, CA-4 y CA-5.
@@ -60,6 +61,7 @@ Future<void> _pump(
     await tester.pump();
   }
   await tester.pumpAndSettle();
+  await openSection(tester, 'Precios');
 }
 
 double _y(WidgetTester tester, String text) =>

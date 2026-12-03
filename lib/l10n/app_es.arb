@@ -1442,7 +1442,9 @@
   "listingLocaleIssues": "{count, plural, =1{1 aviso} other{{count} avisos}}",
   "@listingLocaleIssues": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "listingToggleLocale": "Abrir o cerrar el idioma",
@@ -1692,5 +1694,55 @@
   "listingReasonLocaleInfoNotCreated": "El idioma no se creó en la información de la app, así que no se crea en la versión.",
   "listingReasonGoogleEditFailed": "Otro paso de Google Play falló: la edición se descarta y no se aplica nada.",
   "listingReasonEditDiscarded": "Google Play rechazó el conjunto: la edición se descartó y nada se aplicó.",
-  "listingReasonCommitOutcomeUnknown": "resultado desconocido: Google Play no confirmó el envío."
+  "listingReasonCommitOutcomeUnknown": "resultado desconocido: Google Play no confirmó el envío.",
+  "navOverview": "Resumen",
+  "overviewRefresh": "Actualizar",
+  "overviewRefreshing": "Actualizando…",
+  "overviewLoading": "Cargando el resumen…",
+  "overviewDownloads": "Descargas (30 días)",
+  "overviewRevenue": "Ingresos (30 días)",
+  "overviewRating": "Puntuación",
+  "overviewPublished": "Publicada",
+  "overviewNotPublished": "No publicada",
+  "overviewNotLinked": "No enlazada",
+  "overviewStatusUnknown": "Estado desconocido",
+  "overviewNoRatings": "Sin valoraciones",
+  "overviewMissingVendor": "Falta el número de vendedor",
+  "overviewMissingBucket": "Falta el ID del bucket de informes",
+  "overviewNoPermission": "Sin permiso para los informes",
+  "overviewOpenAccounts": "Ajustes › Cuentas",
+  "overviewOld": "antiguo",
+  "overviewDataUntil": "Datos hasta el {date}",
+  "@overviewDataUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNoData": "Sin datos en el periodo",
+  "overviewUpdatedAt": "Actualizado: {time}",
+  "@overviewUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewUnconverted": "Sin convertir, falta el tipo de cambio: {amounts}",
+  "@overviewUnconverted": {
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewRefreshFailed": "No se pudo actualizar: {error}",
+  "@overviewRefreshFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

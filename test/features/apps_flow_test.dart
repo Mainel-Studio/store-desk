@@ -8,6 +8,8 @@ import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/providers.dart';
 
+import '../support/open_section.dart';
+
 class _MemoryStore extends LocalStore {
   _MemoryStore(this.data);
   LocalData data;
@@ -85,6 +87,13 @@ void main() {
             of: find.byType(SideNav), matching: find.text('Precios')),
         findsOneWidget);
     expect(find.text('Apps'), findsNothing);
+    // Se abre el Resumen, primera entrada, por encima de Precios (CA-1 del
+    // Resumen).
+    expect(_pricingList, findsNothing);
+    final nav = find.byType(SideNav);
+    expect(tester.widget<SideNav>(nav).items.first.label, 'Resumen');
+    expect(tester.widget<SideNav>(nav).selectedIndex, 0);
+    await openSection(tester, 'Precios');
     expect(_pricingList, findsOneWidget);
 
     await tester.tap(find.byTooltip('Volver a las apps'));
@@ -110,8 +119,9 @@ void main() {
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
     final rail = find.byType(SideNav);
-    expect(tester.widget<SideNav>(rail).items, hasLength(3));
-    final status = tester.getBottomLeft(find.text('Google Play').last);
+    expect(tester.widget<SideNav>(rail).items, hasLength(4));
+    final status = tester.getBottomLeft(
+        find.descendant(of: rail, matching: find.text('Google Play')));
     final settings = tester.getTopLeft(find.text('Ajustes'));
     expect(settings.dy, greaterThan(status.dy));
 
@@ -126,7 +136,8 @@ void main() {
   testWidgets('el estado de conexión de las tiendas abre Ajustes en Cuentas',
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
-    await tester.tap(find.text('Google Play').last);
+    await tester.tap(find.descendant(
+        of: find.byType(SideNav), matching: find.text('Google Play')));
     await tester.pumpAndSettle();
     expect(find.text('App Store Connect'), findsOneWidget);
     // Y el botón Ajustes (el de la barra, el primero) no la cambia: la
@@ -139,6 +150,7 @@ void main() {
   testWidgets('Store Desk › Settings… del menú de macOS abre Ajustes',
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+    await openSection(tester, 'Precios');
     expect(_pricingList, findsOneWidget);
 
     await tester.binding.defaultBinaryMessenger.handlePlatformMessage(

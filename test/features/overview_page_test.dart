@@ -1,0 +1,294 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:store_desk/src/app.dart';
+import 'package:store_desk/src/data/apple/asc_client.dart';
+import 'package:store_desk/src/data/google/play_client.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+// Página Resumen: primera y por defecto, estados de cada tarjeta, actualizar
+// a mano y acceso a Cuentas (CA-1, CA-2, CA-4..CA-7, CA-10, CA-13).
+
+class _MemoryStore extends LocalStore {
+  _MemoryStore(this.data);
+  LocalData data;
+  @override
+  Future<LocalData> load() async => data;
+  @override
+  Future<void> save(LocalData d) async => data = d;
+}
+
+class _NoCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials();
+}
+
+final _now = DateTime(2026, 12, 3, 10, 30);
+var _clock = _now;
+
+const _app = LinkedApp(
+    id: 'a', name: 'Orbit', appleAppId: '1', googlePackage: 'com.orbit');
+
+StoreOverview _store(
+  Store s, {
+  bool linked = true,
+  Metric<bool> published = const Value(true),
+  Metric<int> downloads = const Value(1234),
+  Metric<Revenue> revenue = const Value(Revenue(usd: 456.78, unconverted: {})),
+  Metric<Rating> rating = const Value(Rating(average: 4.6, count: 321)),
+  DateTime? dataUntil,
+}) =>
+    StoreOverview(
+      store: s,
+      linked: linked,
+      published: published,
+      downloads: downloads,
+      revenue: revenue,
+      rating: rating,
+      dataUntil: dataUntil ?? DateTime.utc(2026, 12, 1),
+    );
+
+AppOverview _shot({StoreOverview? apple, StoreOverview? google}) => AppOverview(
+      appId: 'a',
+      apple: apple ?? _store(Store.apple),
+      google: google ?? _store(Store.google),
+      refreshedAt: _now.subtract(const Duration(minutes: 5)),
+    );
+
+/// Refresco que espera a que la prueba lo complete.
+class _Refresher {
+  int calls = 0;
+  Completer<AppOverview>? pending;
+  Future<AppOverview> call({
+    required LinkedApp app,
+    required LocalData data,
+    required AscClient? asc,
+    required PlayClient? play,
+    required DateTime now,
+    AppOverview? previous,
+  }) {
+    calls++;
+    return (pending = Completer<AppOverview>()).future;
+  }
+}
+
+late _Refresher _refresher;
+
+Future<void> _open(WidgetTester tester, LocalData data,
+    {Size size = const Size(1280, 860)}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  _refresher = _Refresher();
+  _clock = _now;
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      localStoreProvider.overrideWithValue(_MemoryStore(data)),
+      credentialsProvider.overrideWith(_NoCredentials.new),
+      overviewRefresherProvider.overrideWithValue(_refresher.call),
+      overviewClockProvider.overrideWithValue(() => _clock),
+      productsProvider.overrideWith((ref) async => const ProductsResult([])),
+    ],
+    child: const StoreDeskApp(),
+  ));
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
+}
+
+LocalData _data(AppOverview? shot) => LocalData(
+      apps: const [_app],
+      lastAppId: 'a',
+      overviews: {if (shot != null) 'a': shot},
+    );
+
+/// Pulsa Tab hasta que el foco cae en el botón con [label]; luego Enter.
+Future<void> _tabTo(WidgetTester tester, String label) async {
+  for (var i = 0; i < 60; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final ctx = FocusManager.instance.primaryFocus?.context;
+    ButtonStyleButton? button;
+    ctx?.visitAncestorElements((e) {
+      if (e.widget is ButtonStyleButton) {
+        button = e.widget as ButtonStyleButton;
+        return false;
+      }
+      return true;
+    });
+    if (button != null &&
+        find
+            .descendant(of: find.byWidget(button!), matching: find.text(label))
+            .evaluate()
+            .isNotEmpty) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      return;
+    }
+  }
+  fail('El foco nunca llegó a «$label»');
+}
+
+void main() {
+  testWidgets('CA-1: Resumen es la primera entrada y la que se abre',
+      (tester) async {
+    await _open(tester, _data(_shot()));
+    final nav = tester.widget<SideNav>(find.byType(SideNav));
+    expect(nav.items.map((i) => i.label).take(3),
+        ['Resumen', 'Precios', 'Textos']);
+    expect(nav.selectedIndex, 0);
+    expect(find.text('Descargas (30 días)'), findsNWidgets(2));
+  });
+
+  testWidgets('CA-2: la foto se ve sin red, con fecha de datos y hora',
+      (tester) async {
+    await _open(tester, _data(_shot()));
+    // La foto es de hace 5 minutos: no se pide nada.
+    expect(_refresher.calls, 0);
+    expect(find.text('1.234'), findsNWidgets(2));
+    expect(find.text('456,78 USD'), findsNWidgets(2));
+    expect(find.text('4,6 ★ (321)'), findsNWidgets(2));
+    expect(find.text('Datos hasta el 1 dic'), findsNWidgets(2));
+    expect(find.textContaining('Actualizado: 3 dic'), findsOneWidget);
+    expect(find.text('Publicada'), findsNWidgets(2));
+  });
+
+  testWidgets('sin foto: estado de carga hasta la primera respuesta',
+      (tester) async {
+    await _open(tester, _data(null));
+    expect(find.text('Cargando el resumen…'), findsOneWidget);
+    expect(_refresher.calls, 1);
+    _refresher.pending!.complete(_shot());
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Cargando el resumen…'), findsNothing);
+    expect(find.text('1.234'), findsNWidgets(2));
+  });
+
+  testWidgets('CA-4 y CA-5: no enlazada y no publicada en gris',
+      (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          apple: const StoreOverview.notLinked(Store.apple),
+          google: _store(Store.google,
+              published: const Value(false),
+              downloads: const Unavailable(UnavailableReason.notPublished),
+              revenue: const Unavailable(UnavailableReason.notPublished),
+              rating: const Unavailable(UnavailableReason.notPublished)),
+        )));
+    expect(find.text('No enlazada'), findsOneWidget);
+    expect(find.text('No publicada'), findsOneWidget);
+    expect(find.text('—'), findsNWidgets(6));
+  });
+
+  testWidgets(
+      'CA-6 y CA-7: falta un acceso: motivo y enlace a Cuentas con el '
+      'teclado', (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          apple: _store(Store.apple,
+              downloads: const Unavailable(UnavailableReason.missingVendor),
+              revenue: const Unavailable(UnavailableReason.missingVendor)),
+          google: _store(Store.google,
+              downloads: const Unavailable(UnavailableReason.noPermission),
+              revenue: const Unavailable(UnavailableReason.noPermission),
+              rating: const Unavailable(UnavailableReason.noPermission)),
+        )));
+    expect(find.text('Falta el número de vendedor'), findsNWidgets(2));
+    expect(find.text('Sin permiso para los informes'), findsNWidgets(3));
+    // La puntuación de Apple y el estado se ven normal.
+    expect(find.text('4,6 ★ (321)'), findsOneWidget);
+    expect(find.text('Publicada'), findsNWidgets(2));
+    expect(find.text('Ajustes › Cuentas'), findsNWidgets(5));
+
+    await _tabTo(tester, 'Ajustes › Cuentas');
+    await tester.pumpAndSettle();
+    expect(find.text('App Store Connect'), findsOneWidget);
+  });
+
+  testWidgets('CA-10: error de la tienda con el valor anterior marcado',
+      (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          google: _store(Store.google,
+              downloads: const Failed(
+                  status: 500, message: 'Play: Backend error', stale: 77)),
+        )));
+    expect(find.text('77 (antiguo)'), findsOneWidget);
+    expect(find.text('Play: Backend error'), findsOneWidget);
+    expect(find.text('1.234'), findsOneWidget);
+  });
+
+  testWidgets('sin valoraciones y moneda sin convertir', (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          apple: _store(Store.apple,
+              rating: const Unavailable(UnavailableReason.noRatings),
+              revenue:
+                  const Value(Revenue(usd: 10, unconverted: {'XTS': 100}))),
+        )));
+    expect(find.text('Sin valoraciones'), findsOneWidget);
+    expect(find.text('Sin convertir, falta el tipo de cambio: 100,00 XTS'),
+        findsOneWidget);
+  });
+
+  testWidgets('CA-13: actualizar con el teclado muestra el progreso',
+      (tester) async {
+    await _open(tester, _data(_shot()));
+    expect(_refresher.calls, 0);
+    await _tabTo(tester, 'Actualizar');
+    expect(_refresher.calls, 1);
+    await tester.pump();
+    expect(find.text('Actualizando…'), findsOneWidget);
+    _refresher.pending!
+        .complete(_shot(apple: _store(Store.apple, downloads: const Value(9))));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Actualizando…'), findsNothing);
+    expect(find.text('9'), findsOneWidget);
+  });
+
+  testWidgets('si el refresco falla, se dice y la foto sigue', (tester) async {
+    await _open(tester, _data(_shot()));
+    await tester.tap(find.text('Actualizar'));
+    await tester.pump();
+    _refresher.pending!.completeError(StateError('llavero'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('No se pudo actualizar'), findsOneWidget);
+    expect(find.text('1.234'), findsNWidgets(2));
+  });
+
+  testWidgets('ventana estrecha: las tarjetas se apilan', (tester) async {
+    await _open(tester, _data(_shot()), size: const Size(900, 900));
+    final apple = tester.getTopLeft(find.text('App Store').last);
+    final google = tester.getTopLeft(find.text('Google Play').last);
+    expect(google.dy, greaterThan(apple.dy));
+  });
+
+  testWidgets('CA-15: volver al Resumen con la foto ya antigua la renueva',
+      (tester) async {
+    await _open(tester, _data(_shot()));
+    expect(_refresher.calls, 0);
+    await tester.tap(find.descendant(
+        of: find.byType(SideNav), matching: find.text('Precios')));
+    await tester.pumpAndSettle();
+    _clock = _now.add(const Duration(minutes: 56));
+    await tester.tap(find.descendant(
+        of: find.byType(SideNav), matching: find.text('Resumen')));
+    await tester.pump();
+    await tester.pump();
+    expect(_refresher.calls, 1);
+  });
+}

@@ -2074,4 +2074,78 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get listingReasonCommitOutcomeUnknown =>
       'resultado desconocido: Google Play no confirmó el envío.';
+
+  @override
+  String get navOverview => 'Resumen';
+
+  @override
+  String get overviewRefresh => 'Actualizar';
+
+  @override
+  String get overviewRefreshing => 'Actualizando…';
+
+  @override
+  String get overviewLoading => 'Cargando el resumen…';
+
+  @override
+  String get overviewDownloads => 'Descargas (30 días)';
+
+  @override
+  String get overviewRevenue => 'Ingresos (30 días)';
+
+  @override
+  String get overviewRating => 'Puntuación';
+
+  @override
+  String get overviewPublished => 'Publicada';
+
+  @override
+  String get overviewNotPublished => 'No publicada';
+
+  @override
+  String get overviewNotLinked => 'No enlazada';
+
+  @override
+  String get overviewStatusUnknown => 'Estado desconocido';
+
+  @override
+  String get overviewNoRatings => 'Sin valoraciones';
+
+  @override
+  String get overviewMissingVendor => 'Falta el número de vendedor';
+
+  @override
+  String get overviewMissingBucket => 'Falta el ID del bucket de informes';
+
+  @override
+  String get overviewNoPermission => 'Sin permiso para los informes';
+
+  @override
+  String get overviewOpenAccounts => 'Ajustes › Cuentas';
+
+  @override
+  String get overviewOld => 'antiguo';
+
+  @override
+  String overviewDataUntil(String date) {
+    return 'Datos hasta el $date';
+  }
+
+  @override
+  String get overviewNoData => 'Sin datos en el periodo';
+
+  @override
+  String overviewUpdatedAt(String time) {
+    return 'Actualizado: $time';
+  }
+
+  @override
+  String overviewUnconverted(String amounts) {
+    return 'Sin convertir, falta el tipo de cambio: $amounts';
+  }
+
+  @override
+  String overviewRefreshFailed(String error) {
+    return 'No se pudo actualizar: $error';
+  }
 }

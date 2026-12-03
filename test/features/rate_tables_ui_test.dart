@@ -13,6 +13,8 @@ import 'package:store_desk/src/providers.dart';
 
 import '../support/fake_store.dart';
 
+import '../support/open_section.dart';
+
 // Ajustes › Tablas, selector de Precios e historial (spec tablas-ppa-fx).
 
 class _MemoryStore extends LocalStore {
@@ -332,6 +334,7 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
+    await openSection(tester, 'Precios');
     String texts() => tester
         .widgetList<Text>(find.byType(Text))
         .map((t) => t.data ?? '')
@@ -426,6 +429,7 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
+    await openSection(tester, 'Precios');
     await tester.tap(find.textContaining('Aplicar ').first);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Aplicar'));

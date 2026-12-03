@@ -69,7 +69,8 @@ const menuChannel = MethodChannel('store_desk/menu');
 class _ShellState extends ConsumerState<_Shell> {
   _Page _page = _Page.workspace;
   int _accountsRequest = 0;
-  AppOption _option = AppOption.pricing;
+  // Al elegir una app se abre su Resumen (CA-1).
+  AppOption _option = AppOption.overview;
   bool _expanded = true;
 
   @override
@@ -91,6 +92,18 @@ class _ShellState extends ConsumerState<_Shell> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(selectedAppIdProvider, (previous, next) {
+      if (next != null && next != previous) {
+        setState(() => _option = AppOption.overview);
+      }
+    });
+    // El Resumen pide abrir Ajustes › Cuentas cuando falta un acceso.
+    ref.listen(openAccountsRequestProvider, (_, __) {
+      setState(() {
+        _page = _Page.settings;
+        _accountsRequest++;
+      });
+    });
     final creds = ref.watch(credentialsProvider);
     final noKeys = creds.hasValue &&
         creds.value!.apple == null &&

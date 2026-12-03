@@ -17,6 +17,8 @@ import 'package:store_desk_core/store_desk_core.dart'
 
 import '../support/fake_store.dart';
 
+import '../support/open_section.dart';
+
 class _MemoryStore extends LocalStore {
   _MemoryStore([this.data = const LocalData()]);
   final LocalData data;
@@ -111,6 +113,7 @@ void main() {
         await tester.pump();
       }
       await tester.pumpAndSettle();
+      await openSection(tester, 'Precios');
       expect(find.text('Propuesto'), findsOneWidget,
           reason: tester
               .widgetList<Text>(find.byType(Text))

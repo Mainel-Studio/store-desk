@@ -198,6 +198,9 @@ final googleAppsProvider = FutureProvider<List<GoogleApp>>((ref) async {
 
 final selectedAppIdProvider = StateProvider<String?>((ref) => null);
 
+/// Cada incremento pide al shell abrir Ajustes › Cuentas (desde el Resumen).
+final openAccountsRequestProvider = StateProvider<int>((ref) => 0);
+
 /// App abierta. Null: se ve la lista de apps.
 final selectedAppProvider = Provider<LinkedApp?>((ref) {
   final local = ref.watch(localDataProvider).valueOrNull;

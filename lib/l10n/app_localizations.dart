@@ -3115,6 +3115,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'resultado desconocido: Google Play no confirmó el envío.'**
   String get listingReasonCommitOutcomeUnknown;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get navOverview;
+
+  /// No description provided for @overviewRefresh.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get overviewRefresh;
+
+  /// No description provided for @overviewRefreshing.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizando…'**
+  String get overviewRefreshing;
+
+  /// No description provided for @overviewLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el resumen…'**
+  String get overviewLoading;
+
+  /// No description provided for @overviewDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas (30 días)'**
+  String get overviewDownloads;
+
+  /// No description provided for @overviewRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos (30 días)'**
+  String get overviewRevenue;
+
+  /// No description provided for @overviewRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntuación'**
+  String get overviewRating;
+
+  /// No description provided for @overviewPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicada'**
+  String get overviewPublished;
+
+  /// No description provided for @overviewNotPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'No publicada'**
+  String get overviewNotPublished;
+
+  /// No description provided for @overviewNotLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'No enlazada'**
+  String get overviewNotLinked;
+
+  /// No description provided for @overviewStatusUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado desconocido'**
+  String get overviewStatusUnknown;
+
+  /// No description provided for @overviewNoRatings.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin valoraciones'**
+  String get overviewNoRatings;
+
+  /// No description provided for @overviewMissingVendor.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el número de vendedor'**
+  String get overviewMissingVendor;
+
+  /// No description provided for @overviewMissingBucket.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el ID del bucket de informes'**
+  String get overviewMissingBucket;
+
+  /// No description provided for @overviewNoPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin permiso para los informes'**
+  String get overviewNoPermission;
+
+  /// No description provided for @overviewOpenAccounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes › Cuentas'**
+  String get overviewOpenAccounts;
+
+  /// No description provided for @overviewOld.
+  ///
+  /// In es, this message translates to:
+  /// **'antiguo'**
+  String get overviewOld;
+
+  /// No description provided for @overviewDataUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos hasta el {date}'**
+  String overviewDataUntil(String date);
+
+  /// No description provided for @overviewNoData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos en el periodo'**
+  String get overviewNoData;
+
+  /// No description provided for @overviewUpdatedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizado: {time}'**
+  String overviewUpdatedAt(String time);
+
+  /// No description provided for @overviewUnconverted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin convertir, falta el tipo de cambio: {amounts}'**
+  String overviewUnconverted(String amounts);
+
+  /// No description provided for @overviewRefreshFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo actualizar: {error}'**
+  String overviewRefreshFailed(String error);
 }
 
 class _AppLocalizationsDelegate

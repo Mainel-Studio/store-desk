@@ -15,6 +15,8 @@ import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart'
     show QueryIssue, missingCredentials, storeIssue;
 
+import 'support/open_section.dart';
+
 /// A store error the core wrote, so it translates too.
 final _coded =
     ApiException.coded(0, const CoreText(CoreCode.appleScheduleChanged));
@@ -414,6 +416,7 @@ void main() {
       await tester.pump();
     }
     await tester.pumpAndSettle();
+    await openSection(tester, 'Pricing');
 
     expect(find.text('Google Play: Could not query Google Play (HTTP 503).'),
         findsOneWidget);

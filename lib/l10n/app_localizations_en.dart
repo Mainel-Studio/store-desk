@@ -2072,4 +2072,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get listingReasonCommitOutcomeUnknown =>
       'unknown outcome: Google Play did not confirm the commit.';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get overviewRefresh => 'Refresh';
+
+  @override
+  String get overviewRefreshing => 'Refreshing…';
+
+  @override
+  String get overviewLoading => 'Loading the overview…';
+
+  @override
+  String get overviewDownloads => 'Downloads (30 days)';
+
+  @override
+  String get overviewRevenue => 'Revenue (30 days)';
+
+  @override
+  String get overviewRating => 'Rating';
+
+  @override
+  String get overviewPublished => 'Published';
+
+  @override
+  String get overviewNotPublished => 'Not published';
+
+  @override
+  String get overviewNotLinked => 'Not linked';
+
+  @override
+  String get overviewStatusUnknown => 'Status unknown';
+
+  @override
+  String get overviewNoRatings => 'No ratings';
+
+  @override
+  String get overviewMissingVendor => 'Vendor number missing';
+
+  @override
+  String get overviewMissingBucket => 'Reports bucket ID missing';
+
+  @override
+  String get overviewNoPermission => 'No access to reports';
+
+  @override
+  String get overviewOpenAccounts => 'Settings › Accounts';
+
+  @override
+  String get overviewOld => 'old';
+
+  @override
+  String overviewDataUntil(String date) {
+    return 'Data up to $date';
+  }
+
+  @override
+  String get overviewNoData => 'No data in the period';
+
+  @override
+  String overviewUpdatedAt(String time) {
+    return 'Updated: $time';
+  }
+
+  @override
+  String overviewUnconverted(String amounts) {
+    return 'Not converted, exchange rate missing: $amounts';
+  }
+
+  @override
+  String overviewRefreshFailed(String error) {
+    return 'Could not refresh: $error';
+  }
 }

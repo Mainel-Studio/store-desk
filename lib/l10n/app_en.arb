@@ -519,7 +519,9 @@
   "listingLocaleIssues": "{count, plural, =1{1 warning} other{{count} warnings}}",
   "@listingLocaleIssues": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "listingToggleLocale": "Open or close the language",
@@ -769,5 +771,27 @@
   "listingReasonLocaleInfoNotCreated": "The language was not created in the app information, so it is not created in the version.",
   "listingReasonGoogleEditFailed": "Another Google Play step failed: the edit is discarded and nothing is applied.",
   "listingReasonEditDiscarded": "Google Play rejected the set: the edit was discarded and nothing was applied.",
-  "listingReasonCommitOutcomeUnknown": "unknown outcome: Google Play did not confirm the commit."
+  "listingReasonCommitOutcomeUnknown": "unknown outcome: Google Play did not confirm the commit.",
+  "navOverview": "Overview",
+  "overviewRefresh": "Refresh",
+  "overviewRefreshing": "Refreshing…",
+  "overviewLoading": "Loading the overview…",
+  "overviewDownloads": "Downloads (30 days)",
+  "overviewRevenue": "Revenue (30 days)",
+  "overviewRating": "Rating",
+  "overviewPublished": "Published",
+  "overviewNotPublished": "Not published",
+  "overviewNotLinked": "Not linked",
+  "overviewStatusUnknown": "Status unknown",
+  "overviewNoRatings": "No ratings",
+  "overviewMissingVendor": "Vendor number missing",
+  "overviewMissingBucket": "Reports bucket ID missing",
+  "overviewNoPermission": "No access to reports",
+  "overviewOpenAccounts": "Settings › Accounts",
+  "overviewOld": "old",
+  "overviewDataUntil": "Data up to {date}",
+  "overviewNoData": "No data in the period",
+  "overviewUpdatedAt": "Updated: {time}",
+  "overviewUnconverted": "Not converted, exchange rate missing: {amounts}",
+  "overviewRefreshFailed": "Could not refresh: {error}"
 }

@@ -6,6 +6,7 @@ import '../../domain/app_catalog.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../listing/listing_page.dart';
+import '../overview/overview_page.dart';
 import '../pricing/app_editor.dart';
 import '../pricing/pricing_page.dart';
 import 'app_icon.dart';
@@ -15,18 +16,21 @@ import '../../design_system/desk_layout.dart';
 
 /// Opciones disponibles para una app. La barra lateral las lista bajo el
 /// selector de app.
-enum AppOption { pricing, texts }
+enum AppOption { overview, pricing, texts }
 
 extension AppOptionView on AppOption {
   String label(AppLocalizations l) => switch (this) {
+        AppOption.overview => l.navOverview,
         AppOption.pricing => l.navPricing,
         AppOption.texts => l.navTexts,
       };
   IconData get icon => switch (this) {
+        AppOption.overview => Icons.dashboard_outlined,
         AppOption.pricing => Icons.sell_outlined,
         AppOption.texts => Icons.article_outlined,
       };
   IconData get selectedIcon => switch (this) {
+        AppOption.overview => Icons.dashboard,
         AppOption.pricing => Icons.sell,
         AppOption.texts => Icons.article,
       };
@@ -179,6 +183,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
         const Divider(height: 1),
         Expanded(
           child: switch (widget.option) {
+            AppOption.overview => OverviewPage(app: app),
             AppOption.pricing => PricingPage(app: app),
             AppOption.texts => ListingPage(app: app),
           },
