@@ -69,6 +69,31 @@ slug: overview-de-app
 - review: ronda 1 → F1-F5 + nits arreglados (ccf929c, 6941a6e): error del refresco visible; temporizador cancelado al desechar; una app borrada no se guarda ni se muestra; refresco ligado a su build
 - controls: tests ✅ build ✅ security n/a traceability ✅ (CA-2, CA-15)
 
+## T007 — 2026-12-03
+- status: complete
+- red: las pruebas de `test/features/overview_page_test.dart` fallaban sin la página; cada arreglo de revisión se probó con un mutante (la prueba falla al quitarlo)
+- green: 17/17 (página) y 16/16 (proveedor)
+- files: lib/src/features/overview/overview_page.dart, lib/src/features/overview/overview_provider.dart, lib/src/features/apps/app_detail.dart, lib/src/app.dart, lib/src/providers.dart, lib/l10n/*, test/features/overview_page_test.dart, test/support/open_section.dart y 6 pruebas que ahora abren Precios con `openSection`, goldens de precios y ajustes regenerados
+- risk: tier 1 — 1 revisor
+- review: ronda 1 → F1-F6 arreglados (4015096): refresco al volver de Ajustes/Historial y al cambiar el acceso a informes; mensaje del estado de publicación que falla; elegir app en el selector abre Resumen; aviso de moneda también con valor antiguo. Ronda 2 → 2 should-fix arreglados (743cc4b): un refresco forzado que llega durante otro se repite al acabar; prueba de elegir la misma app. Ronda 3 → limpia
+- controls: tests ✅ (1119) build ✅ security n/a traceability ✅ (CA-1, CA-2, CA-4..CA-7, CA-10, CA-13, CA-15)
+
+## T008 — 2026-12-03
+- status: complete
+- red: `test/features/settings_overview_test.dart` y `test/domain/report_access_test.dart` fallaban sin las filas y las comprobaciones
+- green: 14/14 y 11/11
+- files: lib/src/features/accounts/report_access_row.dart, lib/src/features/accounts/accounts_page.dart, packages/store_desk_core/lib/src/domain/overview_service.dart (normalizar, validar y comprobar), lib/l10n/*, las dos pruebas
+- risk: tier 1 — 1 revisor
+- review: ronda 1 → F1, F2, F4, F5 arreglados (994ae38): validación local antes de guardar o enviar; `gs://` sin distinguir mayúsculas; guardas `mounted`; prueba de Tab que falla si no se llega. F3 (nit: la comprobación de Google pagina todo `stats/installs/`) queda así. Ronda 2 → 1 should-fix + 2 nits arreglados (743cc4b): pruebas de datos que llegan tarde; tocar el campo ya no impide rellenarlo. Ronda 3 → 1 nit arreglado (bd2e092): se quita cualquier carácter de formato invisible (`\p{Cf}`)
+- controls: tests ✅ build ✅ security ✅ (no son secretos: van a datos locales, no al llavero; solo lectura) traceability ✅ (CA-11, CA-12)
+
+## T009 — 2026-12-03
+- status: complete
+- files: test/features/overview_golden_test.dart, test/features/goldens/overview-light.png, test/features/goldens/overview-dark.png
+- risk: tier 0 (solo pruebas)
+- review: goldens revisados a ojo: Resumen primero; cifras, gris con motivo y enlace a Ajustes › Cuentas; valor antiguo con su error; aviso de moneda; legible en oscuro
+- controls: tests ✅ traceability ✅ (CA-1, CA-4..CA-7, CA-10)
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
