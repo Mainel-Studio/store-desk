@@ -769,6 +769,17 @@ void main() {
           isA<Failed<int>>().having((f) => f.status, 's', 500));
     });
 
+    test('500 ayer y ningún informe los días anteriores: llega el error',
+        () async {
+      final a = _AppleFake(
+          salesFor: (_) => null,
+          salesStatusFor: (day) => day == '2026-12-02' ? 500 : null);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.downloads,
+          isA<Failed<int>>().having((f) => f.status, 's', 500));
+    });
+
     test('400 ayer no se salta: llega el error', () async {
       final a = _AppleFake(
           salesFor: appleSales,
