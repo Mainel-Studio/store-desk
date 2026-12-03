@@ -61,7 +61,10 @@ sealed class Metric<T> {
       case 'failed':
         final stale = json['stale'];
         return Failed<T>(
-          status: (json['status'] as num?)?.toInt() ?? 0,
+          status: switch (json['status']) {
+            final num n => n.toInt(),
+            _ => throw const FormatException('failed metric without status'),
+          },
           message: json['message'] as String? ?? '',
           stale: stale == null ? null : decode(stale),
         );
@@ -101,7 +104,11 @@ class Revenue {
   factory Revenue.fromJson(Object? json) {
     final m = _asMap(json);
     return Revenue(
-      usd: (m['usd'] as num?)?.toDouble() ?? 0,
+      usd: switch (m['usd']) {
+        final num n => n.toDouble(),
+        // Una foto dañada se salta; nunca se lee como 0 dólares.
+        _ => throw const FormatException('revenue without usd'),
+      },
       unconverted: {
         for (final e in ((m['unconverted'] as Map?) ?? const {}).entries)
           e.key as String: (e.value as num).toDouble(),
@@ -247,10 +254,9 @@ DateTime _parseIsoUtc(Object? v) {
 // Ventana y antigüedad
 // ---------------------------------------------------------------------------
 
-DateTime _dayUtc(DateTime t) {
-  final u = t.toUtc();
-  return DateTime.utc(u.year, u.month, u.day);
-}
+/// El día del calendario de [t] tal como lo ve quien lo creó (local o UTC),
+/// a medianoche UTC. No se pasa a UTC antes: en UTC+1 correría un día.
+DateTime _dayUtc(DateTime t) => DateTime.utc(t.year, t.month, t.day);
 
 /// Los 30 días que acaban en [lastDay] (incluido), en UTC a medianoche.
 List<DateTime> window30(DateTime lastDay) {
@@ -387,7 +393,9 @@ Map<String, double> appleRevenue(
   final keys = _windowKeys(window);
   final out = <String, double>{};
   for (final r in rows) {
-    final mine = r.appleId == appId || (sku != null && r.parentId == sku);
+    // Un SKU vacío casaría con todas las filas sin padre (otras apps).
+    final mine = r.appleId == appId ||
+        (sku != null && sku.isNotEmpty && r.parentId == sku);
     if (r.units <= 0 ||
         r.customerPrice == 0 ||
         r.currency.isEmpty ||
@@ -650,7 +658,11 @@ StoreOverview _mergeStore(StoreOverview? p, StoreOverview f) => StoreOverview(
       downloads: _mergeMetric(p?.downloads, f.downloads),
       revenue: _mergeMetric(p?.revenue, f.revenue),
       rating: _mergeMetric(p?.rating, f.rating),
-      dataUntil: f.dataUntil,
+      // Si descargas e ingresos fallan los dos, la cifra que se ve es la
+      // previa: su fecha también. Si alguna trae dato, manda la nueva.
+      dataUntil: f.downloads is Failed && f.revenue is Failed
+          ? (p?.dataUntil ?? f.dataUntil)
+          : f.dataUntil,
     );
 
 /// Fusiona la foto nueva con la previa: una cifra que falló conserva como

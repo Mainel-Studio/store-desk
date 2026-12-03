@@ -533,4 +533,77 @@ void main() {
           isNull);
     });
   });
+
+  // Ronda 2 de T001: hallazgos R1-R5 de la revisión.
+  group('ronda 2', () {
+    test('R1 window30 con fecha local acaba ese mismo día', () {
+      for (final t in [
+        DateTime(2026, 12, 3, 0, 30),
+        DateTime(2026, 12, 3, 23, 30)
+      ]) {
+        final w = window30(t);
+        expect(w.last, d(2026, 12, 3), reason: '$t');
+        expect(w.first, d(2026, 11, 4), reason: '$t');
+      }
+    });
+
+    test('R2 si descargas e ingresos fallan, se conserva la fecha previa', () {
+      final prev = app(
+          apple: store(Store.apple,
+              downloads: const Value(40), dataUntil: d(2026, 12, 1)));
+      final fresh = app(
+          apple: store(Store.apple,
+              downloads: const Failed(status: 500, message: 'x'),
+              revenue: const Failed(status: 500, message: 'x')));
+      expect(mergeOverview(prev, fresh).apple.dataUntil, d(2026, 12, 1));
+    });
+
+    test('R2 si alguna de las dos trae dato nuevo, manda la fecha nueva', () {
+      final prev = app(apple: store(Store.apple, dataUntil: d(2026, 12, 1)));
+      final fresh = app(
+          apple: store(Store.apple,
+              downloads: const Failed(status: 500, message: 'x'),
+              dataUntil: d(2026, 12, 2)));
+      expect(mergeOverview(prev, fresh).apple.dataUntil, d(2026, 12, 2));
+    });
+
+    test('R3 un importe sin usd no se lee como 0', () {
+      expect(() => Revenue.fromJson({'unconverted': {}}),
+          throwsA(isA<FormatException>()));
+    });
+
+    test('R3 una cifra fallida sin estado hace saltar la foto', () {
+      final json = app(
+              apple: store(Store.apple,
+                  downloads: const Failed(status: 500, message: 'x')))
+          .toJson();
+      void strip(Object? o) {
+        if (o is Map) {
+          if (o['kind'] == 'failed') o.remove('status');
+          o.values.forEach(strip);
+        } else if (o is List) {
+          o.forEach(strip);
+        }
+      }
+
+      final damaged = jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
+      strip(damaged);
+      expect(
+          () => AppOverview.fromJson(damaged), throwsA(isA<FormatException>()));
+    });
+
+    test('R4 un SKU vacío no atribuye ventas de otras apps', () {
+      final rows = parseAppleSummary(tsv([
+        appleRow('2', '1F', '3', '1.99', 'USD', '12/02/2026'),
+      ]));
+      expect(appleRevenue(rows, '1', '', window30(d(2026, 12, 3))), isEmpty);
+    });
+
+    test('R5 sumUsd usa la tasa de reserva si la tabla no trae la moneda', () {
+      final empty = RateTableVersion(number: 1, date: DateTime.utc(2026));
+      final r = sumUsd({'EUR': 10}, empty);
+      expect(r.unconverted, isEmpty);
+      expect(r.usd, greaterThan(0));
+    });
+  });
 }
