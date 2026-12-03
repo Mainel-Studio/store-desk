@@ -807,5 +807,7 @@
   "reportsSaveFailed": "Could not save: {error}",
   "reportsCheckFailed": "Saved, but the store answered: {error}",
   "reportsVendorInvalid": "Not saved: the vendor number is digits only.",
-  "reportsBucketInvalid": "Not saved: the bucket ID starts with pubsite_prod_ and has only letters, digits and _."
+  "reportsBucketInvalid": "Not saved: the bucket ID starts with pubsite_prod_ and has only letters, digits and _.",
+  "overviewRefreshAll": "Refresh all",
+  "overviewOpenApp": "Open {name}"
 }

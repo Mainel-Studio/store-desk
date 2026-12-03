@@ -2201,4 +2201,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reportsBucketInvalid =>
       'No se guarda: el ID del bucket empieza por pubsite_prod_ y solo lleva letras, cifras y _.';
+
+  @override
+  String get overviewRefreshAll => 'Actualizar todas';
+
+  @override
+  String overviewOpenApp(String name) {
+    return 'Abrir $name';
+  }
 }

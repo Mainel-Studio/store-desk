@@ -96,10 +96,13 @@ void main() {
     await openSection(tester, 'Precios');
     expect(_pricingList, findsOneWidget);
 
+    // Volver deja «Todas las apps» donde estaba: su Resumen.
     await tester.tap(find.byTooltip('Volver a las apps'));
     await tester.pumpAndSettle();
-    expect(find.text('Recuperar apps'), findsOneWidget);
     expect(find.text('Precios'), findsNothing);
+    expect(find.text('Actualizar todas'), findsOneWidget);
+    await openSection(tester, 'Apps');
+    expect(find.text('Recuperar apps'), findsOneWidget);
   });
 
   testWidgets('el estado de conexión de la barra abre Ajustes › Cuentas',
@@ -181,8 +184,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Todas las apps').last);
     await tester.pumpAndSettle();
-    expect(find.text('Recuperar apps'), findsOneWidget);
+    // «Todas las apps» abre su Resumen; la lista queda en Apps.
+    expect(find.text('Actualizar todas'), findsOneWidget);
     expect(store.data.lastAppId, isNull);
+    await openSection(tester, 'Apps');
+    expect(find.text('Recuperar apps'), findsOneWidget);
   });
 
   testWidgets('CA-15: al abrir vuelve a la app recordada', (tester) async {

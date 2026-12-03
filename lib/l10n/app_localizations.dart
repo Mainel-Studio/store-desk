@@ -3331,6 +3331,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se guarda: el ID del bucket empieza por pubsite_prod_ y solo lleva letras, cifras y _.'**
   String get reportsBucketInvalid;
+
+  /// Botón del Resumen de todas las apps: pide cifras nuevas de todas.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar todas'**
+  String get overviewRefreshAll;
+
+  /// Lectura accesible de la cabecera de una app en el Resumen de todas las apps.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {name}'**
+  String overviewOpenApp(String name);
 }
 
 class _AppLocalizationsDelegate

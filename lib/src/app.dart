@@ -71,6 +71,8 @@ class _ShellState extends ConsumerState<_Shell> {
   int _accountsRequest = 0;
   // Al elegir una app se abre su Resumen (CA-1).
   AppOption _option = AppOption.overview;
+  // Sin app elegida se abre el Resumen de todas las apps.
+  HomeOption _home = HomeOption.overview;
   bool _expanded = true;
 
   @override
@@ -119,10 +121,22 @@ class _ShellState extends ConsumerState<_Shell> {
     final app = ref.watch(selectedAppProvider);
     // Under the switcher: the open app's options, or the app list.
     final appOptions = app == null ? const <AppOption>[] : AppOption.values;
-    final workspaceCount = app == null ? 1 : appOptions.length;
+    // Sin apps no hay nada que resumir: solo Apps, para crearlas o traerlas.
+    final noApps = ref.watch(
+        localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty ?? true));
+    final homeOptions = noApps ? const [HomeOption.apps] : HomeOption.values;
+    // Ya cargado y sin apps se está en Apps: al traer las primeras, la vista
+    // sigue ahí y no salta al Resumen sin pedirlo.
+    if (ref.watch(
+        localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty == true))) {
+      _home = HomeOption.apps;
+    }
+    final home = homeOptions.contains(_home) ? _home : homeOptions.first;
+    final workspaceCount = app == null ? homeOptions.length : appOptions.length;
     // Ajustes lives in the sidebar foot, outside the rail destinations.
     final selectedIndex = switch (_page) {
-      _Page.workspace => app == null ? 0 : appOptions.indexOf(_option),
+      _Page.workspace =>
+        app == null ? homeOptions.indexOf(home) : appOptions.indexOf(_option),
       _Page.history => workspaceCount,
       _Page.settings => null,
     };
@@ -136,7 +150,11 @@ class _ShellState extends ConsumerState<_Shell> {
             onSelected: (i) => setState(() {
               if (i < workspaceCount) {
                 _enterWorkspace();
-                if (app != null) _option = appOptions[i];
+                if (app == null) {
+                  _home = homeOptions[i];
+                } else {
+                  _option = appOptions[i];
+                }
               } else {
                 _page = _Page.history;
               }
@@ -155,6 +173,7 @@ class _ShellState extends ConsumerState<_Shell> {
                 onPicked: () => setState(() {
                   _enterWorkspace();
                   _option = AppOption.overview;
+                  _home = HomeOption.overview;
                 }),
               ),
             ]),
@@ -183,8 +202,9 @@ class _ShellState extends ConsumerState<_Shell> {
             ]),
             items: [
               if (app == null)
-                SideNavItem(
-                    Icons.grid_view_outlined, Icons.grid_view, strings.navApps)
+                for (final option in homeOptions)
+                  SideNavItem(
+                      option.icon, option.selectedIcon, option.label(strings))
               else
                 for (final option in appOptions)
                   SideNavItem(
@@ -200,7 +220,7 @@ class _ShellState extends ConsumerState<_Shell> {
                 const LocalDataNotice(),
                 Expanded(
                   child: IndexedStack(index: _page.index, children: [
-                    AppsPage(option: _option),
+                    AppsPage(option: _option, home: home),
                     const HistoryPage(),
                     SettingsPage(accountsRequest: _accountsRequest),
                   ]),

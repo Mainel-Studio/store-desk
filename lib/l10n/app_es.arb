@@ -1772,5 +1772,9 @@
     }
   },
   "reportsVendorInvalid": "No se guarda: el número de vendedor son solo cifras.",
-  "reportsBucketInvalid": "No se guarda: el ID del bucket empieza por pubsite_prod_ y solo lleva letras, cifras y _."
+  "reportsBucketInvalid": "No se guarda: el ID del bucket empieza por pubsite_prod_ y solo lleva letras, cifras y _.",
+  "overviewRefreshAll": "Actualizar todas",
+  "@overviewRefreshAll": {"description": "Botón del Resumen de todas las apps: pide cifras nuevas de todas."},
+  "overviewOpenApp": "Abrir {name}",
+  "@overviewOpenApp": {"description": "Lectura accesible de la cabecera de una app en el Resumen de todas las apps.", "placeholders": {"name": {"type": "String"}}}
 }

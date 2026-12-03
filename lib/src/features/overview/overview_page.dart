@@ -117,15 +117,17 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
         else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
-            child: _Cards(overview: overview),
+            child: OverviewCards(overview: overview),
           ),
       ],
     );
   }
 }
 
-class _Cards extends StatelessWidget {
-  const _Cards({required this.overview});
+/// Las tarjetas App Store y Google Play de una foto del Resumen; también las
+/// usa el Resumen de todas las apps.
+class OverviewCards extends StatelessWidget {
+  const OverviewCards({super.key, required this.overview});
   final AppOverview overview;
 
   @override
