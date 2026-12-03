@@ -55,6 +55,37 @@ void main() {
       expect(asked, ['2026-12-02', '2026-12-01', '2026-11-30']);
     });
 
+    // Prueba manual 2026-12-03: Apple responde 500 (no 404) por el
+    // informe de ayer mientras no lo ha publicado.
+    test('un 500 en un día reciente no impide ver el anterior', () async {
+      final asked = <String>[];
+      final c = asc(
+          (day) => switch (day) {
+                '2026-12-02' => _json({
+                    'errors': [
+                      {'status': '500', 'detail': 'unexpected'}
+                    ]
+                  }, 500),
+                _ => http.Response.bytes(
+                    GZipCodec().encode(utf8.encode('Provider\tUnits\n')), 200),
+              },
+          asked);
+      expect(await checkAppleSalesAccess(c, '85', now), ReportAccess.ok);
+      expect(asked, ['2026-12-02', '2026-12-01']);
+    });
+
+    test('500 en los 7 días: llega el error de la tienda', () async {
+      final c = asc(
+          (_) => _json({
+                'errors': [
+                  {'status': '500', 'detail': 'unexpected'}
+                ]
+              }, 500),
+          []);
+      await expectLater(checkAppleSalesAccess(c, '85', now),
+          throwsA(isA<ApiException>().having((e) => e.status, 's', 500)));
+    });
+
     test('7 días sin informe: aviso, no se da por bueno', () async {
       final asked = <String>[];
       final c = asc((_) => http.Response('', 404), asked);

@@ -153,24 +153,37 @@ Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
   );
 }
 
+/// El último resumen diario de la cuenta, de ayer hacia atrás, en
+/// [kAppleReportLookback] días; null si ninguno existe. Apple responde con un
+/// error de servidor (5xx), no con 404, por un día que aún no ha publicado:
+/// ese día se salta. Si ningún día sale y alguno dio 5xx, llega ese error.
+/// Otros errores (400, 401, 403…) llegan en el acto.
+Future<({DateTime day, String report})?> _latestAppleReport(
+    AscClient asc, String vendor, DateTime now) async {
+  final yesterday = _yesterday(now);
+  ApiException? serverError;
+  for (var i = 0; i < kAppleReportLookback; i++) {
+    final day =
+        DateTime.utc(yesterday.year, yesterday.month, yesterday.day - i);
+    try {
+      final report = await asc.salesSummary(vendor, day);
+      if (report != null) return (day: day, report: report);
+    } on ApiException catch (e) {
+      if (e.status < 500) rethrow;
+      serverError ??= e;
+    }
+  }
+  if (serverError != null) throw serverError;
+  return null;
+}
+
 /// Filas de ventas de los 30 días que acaban en el último día con informe de
 /// la cuenta. Sin informe en [kAppleReportLookback] días: sin filas ni fecha.
 Future<({List<AppleSalesRow> rows, List<DateTime> window, DateTime? lastDay})>
     _appleSales(AscClient asc, String vendor, DateTime now) async {
-  // El último día con informe de la cuenta, de ayer hacia atrás.
-  DateTime? lastDay;
-  String? lastReport;
-  final yesterday = _yesterday(now);
-  for (var i = 0; i < kAppleReportLookback; i++) {
-    final day =
-        DateTime.utc(yesterday.year, yesterday.month, yesterday.day - i);
-    final report = await asc.salesSummary(vendor, day);
-    if (report != null) {
-      lastDay = day;
-      lastReport = report;
-      break;
-    }
-  }
+  final latest = await _latestAppleReport(asc, vendor, now);
+  final lastDay = latest?.day;
+  final lastReport = latest?.report;
   if (lastDay == null) {
     return (
       rows: const <AppleSalesRow>[],
@@ -351,14 +364,10 @@ bool isValidVendorNumber(String vendor) => _vendorPattern.hasMatch(vendor);
 /// permiso.
 Future<ReportAccess> checkAppleSalesAccess(
     AscClient asc, String vendor, DateTime now) async {
-  final yesterday = _yesterday(now);
   try {
-    for (var i = 0; i < kAppleReportLookback; i++) {
-      final day =
-          DateTime.utc(yesterday.year, yesterday.month, yesterday.day - i);
-      if (await asc.salesSummary(vendor, day) != null) return ReportAccess.ok;
-    }
-    return ReportAccess.noRecentReports;
+    return await _latestAppleReport(asc, vendor, now) != null
+        ? ReportAccess.ok
+        : ReportAccess.noRecentReports;
   } on ApiException catch (e) {
     if (e.status == 401 || e.status == 403) return ReportAccess.noPermission;
     rethrow;

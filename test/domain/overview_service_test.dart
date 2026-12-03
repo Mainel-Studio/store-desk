@@ -41,8 +41,10 @@ class _AppleFake {
     this.skuStatus,
     this.salesDetail = 'no sales role',
     this.salesThrows,
+    this.salesStatusFor,
   });
   final String? salesThrows;
+  final int? Function(String day)? salesStatusFor;
   final String salesDetail;
   final List<String> states;
   final String? Function(String day)? salesFor;
@@ -95,6 +97,15 @@ class _AppleFake {
         }
         if (p == '/v1/salesReports') {
           if (salesThrows != null) throw http.ClientException(salesThrows!);
+          final failDay = salesStatusFor
+              ?.call(r.url.queryParameters['filter[reportDate]']!);
+          if (failDay != null) {
+            return _json({
+              'errors': [
+                {'status': '$failDay', 'detail': 'unexpected'}
+              ]
+            }, failDay);
+          }
           if (salesStatus != null) {
             return _json({
               'errors': [
@@ -731,6 +742,41 @@ void main() {
           app: both, data: data, asc: null, play: play(g), now: _now);
       expect(
           o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 4));
+    });
+  });
+
+  // Prueba manual 2026-12-03: Apple responde 500 por el informe de ayer
+  // mientras no lo ha publicado; el Resumen usa el último día que sí tiene.
+  group('Apple informe de ayer aún no publicado', () {
+    test('500 ayer: cifras hasta anteayer', () async {
+      final a = _AppleFake(
+          salesFor: appleSales,
+          salesStatusFor: (day) => day == '2026-12-02' ? 500 : null);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.downloads, isA<Value<int>>());
+      expect(o.apple.revenue, isA<Value<Revenue>>());
+      expect(o.apple.dataUntil, DateTime.utc(2026, 12, 1));
+    });
+
+    test('500 en un día dentro de la ventana sí es un error', () async {
+      final a = _AppleFake(
+          salesFor: appleSales,
+          salesStatusFor: (day) => day == '2026-11-20' ? 500 : null);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.downloads,
+          isA<Failed<int>>().having((f) => f.status, 's', 500));
+    });
+
+    test('400 ayer no se salta: llega el error', () async {
+      final a = _AppleFake(
+          salesFor: appleSales,
+          salesStatusFor: (day) => day == '2026-12-02' ? 400 : null);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.downloads,
+          isA<Failed<int>>().having((f) => f.status, 's', 400));
     });
   });
 }
