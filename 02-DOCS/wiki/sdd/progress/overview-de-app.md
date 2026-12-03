@@ -94,6 +94,11 @@ slug: overview-de-app
 - review: goldens revisados a ojo: Resumen primero; cifras, gris con motivo y enlace a Ajustes › Cuentas; valor antiguo con su error; aviso de moneda; legible en oscuro
 - controls: tests ✅ traceability ✅ (CA-1, CA-4..CA-7, CA-10)
 
+## T010 — 2026-12-03
+- status: complete salvo la prueba manual
+- controls: `dart format --set-exit-if-changed lib test packages` ✅ · `flutter analyze lib test` 0 issues ✅ · `flutter test` 1121 ✅
+- prueba manual en solo lectura contra las cuentas reales: **no ejecutada**. Necesita a Manel con la app abierta, el número de vendedor y el ID del bucket. Pasos: abrir una app enlazada en las dos tiendas → Resumen; Ajustes › Cuentas → «Guardar y comprobar» de vendedor y bucket; volver a Resumen y ver las cifras. Solo hace lecturas (principio 14 no aplica)
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
