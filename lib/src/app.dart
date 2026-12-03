@@ -89,22 +89,6 @@ class _ShellState extends ConsumerState<_Shell> {
     super.dispose();
   }
 
-  /// A sidebar item. Only items given [badge] carry the attention dot.
-  NavigationRailDestination _destination(
-      IconData icon, IconData selected, String label,
-      {bool? badge}) {
-    Widget item(IconData glyph) {
-      final tip = Tooltip(message: label, child: Icon(glyph));
-      return badge == null ? tip : Badge(isLabelVisible: badge, child: tip);
-    }
-
-    return NavigationRailDestination(
-      icon: item(icon),
-      selectedIcon: item(selected),
-      label: Text(label),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final creds = ref.watch(credentialsProvider);
@@ -122,13 +106,13 @@ class _ShellState extends ConsumerState<_Shell> {
       _Page.settings => null,
     };
     final strings = context.l10n;
-    final width = _expanded ? DeskSize.sidebar : DeskSize.collapsedSidebar;
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
+          SideNav(
+            expanded: _expanded,
             selectedIndex: selectedIndex,
-            onDestinationSelected: (i) => setState(() {
+            onSelected: (i) => setState(() {
               if (i < workspaceCount) {
                 _page = _Page.workspace;
                 if (app != null) _option = appOptions[i];
@@ -136,55 +120,50 @@ class _ShellState extends ConsumerState<_Shell> {
                 _page = _Page.history;
               }
             }),
-            extended: _expanded,
-            minWidth: DeskSize.collapsedSidebar,
-            minExtendedWidth: DeskSize.sidebar,
-            labelType: NavigationRailLabelType.none,
-            trailingAtBottom: true,
-            leading: SizedBox(
-              width: width,
-              child: Column(children: [
-                _SidebarHeader(
-                  expanded: _expanded,
-                  tooltip: _expanded
-                      ? strings.collapseSidebar
-                      : strings.expandSidebar,
-                  onToggle: () => setState(() => _expanded = !_expanded),
-                ),
-                _AppSwitcher(
-                  expanded: _expanded,
-                  onPicked: () => setState(() => _page = _Page.workspace),
-                ),
-              ]),
-            ),
-            trailing: SizedBox(
-              width: width,
-              child: Column(children: [
-                _ConnectionStatus(
-                  expanded: _expanded,
-                  // El estado de las tiendas lleva directo a Cuentas.
-                  onOpen: () => setState(() {
-                    _page = _Page.settings;
-                    _accountsRequest++;
-                  }),
-                ),
-                _SettingsButton(
+            header: Column(children: [
+              _SidebarHeader(
+                expanded: _expanded,
+                tooltip:
+                    _expanded ? strings.collapseSidebar : strings.expandSidebar,
+                onToggle: () => setState(() => _expanded = !_expanded),
+              ),
+              _AppSwitcher(
+                expanded: _expanded,
+                onPicked: () => setState(() => _page = _Page.workspace),
+              ),
+            ]),
+            footer: Column(children: [
+              _ConnectionStatus(
+                expanded: _expanded,
+                // El estado de las tiendas lleva directo a Cuentas.
+                onOpen: () => setState(() {
+                  _page = _Page.settings;
+                  _accountsRequest++;
+                }),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: DeskSpace.xxs),
+                child: _NavItem(
                   expanded: _expanded,
                   selected: _page == _Page.settings,
-                  attention: noKeys,
-                  onOpen: () => setState(() => _page = _Page.settings),
+                  icon: Icons.settings_outlined,
+                  selectedIcon: Icons.settings,
+                  label: strings.settings,
+                  tooltip: strings.settingsShortcut,
+                  badge: noKeys,
+                  onTap: () => setState(() => _page = _Page.settings),
                 ),
-              ]),
-            ),
-            destinations: [
+              ),
+            ]),
+            items: [
               if (app == null)
-                _destination(
+                SideNavItem(
                     Icons.grid_view_outlined, Icons.grid_view, strings.navApps)
               else
                 for (final option in appOptions)
-                  _destination(
+                  SideNavItem(
                       option.icon, option.selectedIcon, option.label(strings)),
-              _destination(Icons.history, Icons.history, strings.navHistory),
+              SideNavItem(Icons.history, Icons.history, strings.navHistory),
             ],
           ),
           const VerticalDivider(width: 1),
@@ -423,57 +402,133 @@ class _ConnectionStatus extends ConsumerWidget {
   }
 }
 
-/// Ajustes at the foot of the sidebar, under the connection status.
-class _SettingsButton extends StatelessWidget {
-  const _SettingsButton({
+/// One destination of the sidebar list.
+class SideNavItem {
+  const SideNavItem(this.icon, this.selectedIcon, this.label);
+  final IconData icon, selectedIcon;
+  final String label;
+}
+
+/// The source-list sidebar: [header], the [items] and a [footer] pinned to
+/// the bottom. Every row, Ajustes included, is the same [_NavItem], so the
+/// list and the foot share one look.
+class SideNav extends StatelessWidget {
+  const SideNav({
+    super.key,
     required this.expanded,
-    required this.selected,
-    required this.attention,
-    required this.onOpen,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.items,
+    required this.header,
+    required this.footer,
   });
 
-  final bool expanded, selected, attention;
-  final VoidCallback onOpen;
+  final bool expanded;
+  final int? selectedIndex;
+  final ValueChanged<int> onSelected;
+  final List<SideNavItem> items;
+  final Widget header, footer;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: DeskSurfaces.of(context).sidebar,
+        child: SizedBox(
+          width: expanded ? DeskSize.sidebar : DeskSize.collapsedSidebar,
+          child: Column(children: [
+            header,
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(children: [
+                  for (final (i, item) in items.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: DeskSpace.xxs),
+                      child: _NavItem(
+                        expanded: expanded,
+                        selected: i == selectedIndex,
+                        icon: item.icon,
+                        selectedIcon: item.selectedIcon,
+                        label: item.label,
+                        onTap: () => onSelected(i),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
+            footer,
+          ]),
+        ),
+      );
+}
+
+/// A sidebar row: icon and label, a selection pill when selected, and only
+/// the icon (with its label as tooltip) when the sidebar is collapsed. Only
+/// rows given [badge] carry the attention dot.
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.expanded,
+    required this.selected,
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.onTap,
+    this.tooltip,
+    this.badge,
+  });
+
+  final bool expanded, selected;
+  final IconData icon, selectedIcon;
+  final String label;
+  final String? tooltip;
+  final bool? badge;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final strings = context.l10n;
-    final color =
-        selected ? theme.colorScheme.primary : theme.colorScheme.onSurface;
-    final icon = Badge(
-      isLabelVisible: attention,
-      child: Icon(selected ? Icons.settings : Icons.settings_outlined,
-          size: DeskSize.icon,
-          color: selected ? color : theme.colorScheme.onSurfaceVariant),
-    );
+    final primary = theme.colorScheme.primary;
+    final glyph = Icon(selected ? selectedIcon : icon,
+        size: DeskSize.icon,
+        color: selected ? primary : theme.colorScheme.onSurfaceVariant);
+    final mark =
+        badge == null ? glyph : Badge(isLabelVisible: badge!, child: glyph);
+    final radius = BorderRadius.circular(DeskRadius.md);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          DeskSpace.xs, 0, DeskSpace.xs, DeskSpace.xs),
+      padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xs),
       child: Semantics(
         selected: selected,
         button: true,
         child: Tooltip(
-          message: strings.settingsShortcut,
-          child: InkWell(
-            onTap: onOpen,
-            borderRadius: BorderRadius.circular(DeskRadius.md),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
-              child: expanded
-                  ? Row(children: [
-                      icon,
-                      const SizedBox(width: DeskSpace.sm),
-                      Expanded(
-                        child: Text(strings.settings,
-                            overflow: TextOverflow.ellipsis,
-                            style: selected
-                                ? DeskType.semibold(14).copyWith(color: color)
-                                : TextStyle(fontSize: 14, color: color)),
-                      ),
-                    ])
-                  : Center(child: icon),
+          // Expanded, the label is already on screen: only a hint (Ajustes'
+          // shortcut) earns a tooltip, so readers do not hear it twice.
+          message: tooltip ?? (expanded ? '' : label),
+          child: Material(
+            color: selected
+                ? DeskSurfaces.of(context).selection
+                : Colors.transparent,
+            borderRadius: radius,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: radius,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+                child: expanded
+                    ? Row(children: [
+                        mark,
+                        const SizedBox(width: DeskSpace.sm),
+                        Expanded(
+                          child: Text(label,
+                              overflow: TextOverflow.ellipsis,
+                              style: selected
+                                  ? DeskType.semibold(14)
+                                      .copyWith(color: primary)
+                                  : TextStyle(
+                                      fontSize: 14,
+                                      color: theme.colorScheme.onSurface)),
+                        ),
+                      ])
+                    : Center(child: mark),
+              ),
             ),
           ),
         ),

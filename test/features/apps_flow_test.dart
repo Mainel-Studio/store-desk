@@ -82,7 +82,7 @@ void main() {
     // La opción de la app aparece en la barra lateral, bajo el selector.
     expect(
         find.descendant(
-            of: find.byType(NavigationRail), matching: find.text('Precios')),
+            of: find.byType(SideNav), matching: find.text('Precios')),
         findsOneWidget);
     expect(find.text('Apps'), findsNothing);
     expect(_pricingList, findsOneWidget);
@@ -109,8 +109,8 @@ void main() {
   testWidgets('Ajustes está al pie, bajo la conexión, y fuera de la lista',
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
-    final rail = find.byType(NavigationRail);
-    expect(tester.widget<NavigationRail>(rail).destinations, hasLength(3));
+    final rail = find.byType(SideNav);
+    expect(tester.widget<SideNav>(rail).items, hasLength(3));
     final status = tester.getBottomLeft(find.text('Google Play').last);
     final settings = tester.getTopLeft(find.text('Ajustes'));
     expect(settings.dy, greaterThan(status.dy));
@@ -120,7 +120,7 @@ void main() {
     // Abre en General, la primera sección.
     expect(find.text('Apariencia'), findsOneWidget);
     expect(find.text('App Store Connect'), findsNothing);
-    expect(tester.widget<NavigationRail>(rail).selectedIndex, isNull);
+    expect(tester.widget<SideNav>(rail).selectedIndex, isNull);
   });
 
   testWidgets('el estado de conexión de las tiendas abre Ajustes en Cuentas',

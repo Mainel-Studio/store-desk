@@ -276,23 +276,6 @@ ThemeData storeTheme(Brightness brightness) {
           borderRadius: BorderRadius.circular(DeskRadius.lg)),
       width: 420,
     ),
-    navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: sidebar,
-      indicatorColor: selection,
-      indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(DeskRadius.sm)),
-      selectedIconTheme: IconThemeData(color: primary, size: DeskSize.icon),
-      unselectedIconTheme: IconThemeData(color: muted, size: DeskSize.icon),
-      useIndicator: false,
-      selectedLabelTextStyle: TextStyle(
-          fontFamily: 'Inter',
-          color: primary,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          fontVariations: const [FontVariation('wght', 600)]),
-      unselectedLabelTextStyle:
-          TextStyle(fontFamily: 'Inter', color: text, fontSize: 14),
-    ),
     listTileTheme: ListTileThemeData(
       shape: shape,
       dense: true,

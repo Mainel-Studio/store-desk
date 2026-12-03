@@ -178,7 +178,7 @@ void main() {
     await tester.tap(find.text('Orbit Notes'));
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(
-        of: find.byType(NavigationRail), matching: find.text('Textos')));
+        of: find.byType(SideNav), matching: find.text('Textos')));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('store-apple')), findsOneWidget);

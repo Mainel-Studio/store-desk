@@ -105,8 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended,
-        isFalse);
+    expect(tester.widget<SideNav>(find.byType(SideNav)).expanded, isFalse);
     await tester.tap(find.byTooltip('Expandir barra lateral'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ajustes').last);
@@ -124,13 +123,13 @@ void main() {
     await start();
     expect(mode(), ThemeMode.dark);
 
-    final rail = find.byType(NavigationRail);
+    final rail = find.byType(SideNav);
     await tester.tap(find.byTooltip('Contraer barra lateral'));
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationRail>(rail).extended, isFalse);
+    expect(tester.widget<SideNav>(rail).expanded, isFalse);
     await tester.tap(find.byTooltip('Expandir barra lateral'));
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationRail>(rail).extended, isTrue);
+    expect(tester.widget<SideNav>(rail).expanded, isTrue);
     expect(tester.takeException(), isNull);
   });
 
