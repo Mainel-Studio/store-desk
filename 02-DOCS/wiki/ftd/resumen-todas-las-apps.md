@@ -40,14 +40,23 @@ lejana: la lista «Todas las apps» de Play Console. Pedido por Manel el 2026-12
       apps pedidas (59 min no, 61 min y sin foto sí).
 - [x] Sin apps: solo Apps en la barra — test «sin apps…»; `apps_flow_test` (CA-12, CA-13) en verde.
 - [x] Goldens claro/oscuro `all-apps-overview-*.png`, revisados a ojo.
-- [ ] `flutter analyze` sin issues y `flutter test` en verde; `rsc risk` y revisor si tier ≥ 1.
+- [x] Sin apps y en Apps, al llegar las primeras la vista sigue en Apps (hallazgo 1 del revisor)
+      — test «sin apps en Apps…», que falla sin el arreglo (comprobado quitándolo).
+- [x] `flutter analyze` sin issues y `flutter test` en verde; `rsc risk` tier 1 y un revisor.
 
 ## Evidencia
 - 2026-12-03: `flutter analyze lib test` → «No issues found!». `flutter test` → «+1150: All tests
   passed!». `dart format --set-exit-if-changed lib test` → 0.
 - `rsc risk` → tier 1 (sin rutas de autenticación ni capa de datos).
+- Revisor (flutter-reviewer, contexto limpio): aprobado, sin hallazgos altos ni medios. H1 (salto
+  a Resumen al llegar las primeras apps) corregido; H2 (N refrescos a la vez) es el riesgo ya
+  anotado en Alcance; H3 (un acceso nuevo refresca aunque se esté en Ajustes) igual que el Resumen
+  de una app, se deja.
+- Tras el arreglo: `flutter analyze` → «No issues found!»; `flutter test` → «+1151: All tests
+  passed!»; formato → 0.
 - `apps_flow_test`: dos pruebas actualizadas («lista → ficha → Precios» y «el selector… vuelve a
   todas»), que daban por hecho que sin app se abría la lista; ahora pasan por Apps.
 
 ## Next
-Esperar al revisor (tier 1) y corregir lo que encuentre; luego commit en `resumen-todas-apps`.
+Checklist completo, sin commit todavía. Pendiente de Manel: probarlo en la app real y decidir el
+commit y la fusión de `resumen-todas-apps` en `main`.
