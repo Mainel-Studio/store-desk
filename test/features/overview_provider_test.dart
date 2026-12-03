@@ -181,6 +181,20 @@ void main() {
     expect(refresher.calls, ['a']);
   });
 
+  // Cierre F1: separar o unir apps reescribe la foto guardada; lo que se ve
+  // la sigue sin esperar al siguiente refresco.
+  test('si la foto guardada cambia (separar o unir), se ve la nueva', () async {
+    c = container(LocalData(apps: apps, overviews: {'a': _shot('a', 5, _now)}));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    expect(refresher.calls, isEmpty);
+    await c.read(localDataProvider.notifier).mutate((d) =>
+        d.copyWith(overviews: {...d.overviews, 'a': _shot('a', 6, _now)}));
+    await settle();
+    expect(_downloads(c.read(overviewProvider('a')).value), 6);
+    expect(refresher.calls, isEmpty);
+  });
+
   test('la foto nueva se guarda en los datos locales', () async {
     c = container(const LocalData(apps: apps));
     await c.read(overviewProvider('a').future);

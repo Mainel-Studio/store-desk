@@ -61,6 +61,15 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
     });
     final data = await ref.read(localDataProvider.future);
     final shot = data.overviews[appId];
+    // La foto guardada puede cambiar fuera de este proveedor (al separar o
+    // unir apps): lo que se ve la sigue sin esperar al siguiente refresco.
+    ref.listen<AppOverview?>(
+        localDataProvider.select((d) => d.valueOrNull?.overviews[appId]),
+        (_, next) {
+      if (!life.closed && next != null && !identical(next, state.valueOrNull)) {
+        state = AsyncData(next);
+      }
+    });
     // Tras devolver la foto: la página la pinta y el refresco llega después.
     if (!life.closed) timer = Timer(Duration.zero, refresh);
     return shot;

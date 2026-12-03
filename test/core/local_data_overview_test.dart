@@ -77,7 +77,12 @@ void main() {
   });
 
   test('una foto dañada se salta y avisa; las demás se leen', () {
-    final json = LocalData(overviews: {'a1': overview('a1')}).toJson();
+    final json = LocalData(apps: const [
+      LinkedApp(id: 'a1', name: 'A'),
+      LinkedApp(id: 'a2', name: 'B'),
+    ], overviews: {
+      'a1': overview('a1')
+    }).toJson();
     final raw = jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
     (raw['overviews'] as Map)['a2'] = {'appId': 'a2', 'refreshedAt': 'nope'};
     final skipped = <String>[];
@@ -87,14 +92,26 @@ void main() {
   });
 
   test('una foto guardada bajo otro id se salta', () {
-    final raw = jsonDecode(
-            jsonEncode(LocalData(overviews: {'a1': overview('a1')}).toJson()))
-        as Map<String, dynamic>;
+    final raw = jsonDecode(jsonEncode(LocalData(apps: const [
+      LinkedApp(id: 'a1', name: 'A'),
+      LinkedApp(id: 'a9', name: 'B'),
+    ], overviews: {
+      'a1': overview('a1')
+    }).toJson())) as Map<String, dynamic>;
     (raw['overviews'] as Map)['a9'] = (raw['overviews'] as Map)['a1'];
     final skipped = <String>[];
     final back = LocalData.fromJson(raw, onSkip: skipped.add);
     expect(back.overviews.keys, ['a1']);
     expect(skipped, ['overviews.a9']);
+  });
+
+  // Cierre F3: una foto de una app que ya no está no se carga.
+  test('una foto sin su app se descarta al cargar', () {
+    final data = LocalData(
+      apps: const [LinkedApp(id: 'a1', name: 'A')],
+      overviews: {'a1': overview('a1'), 'gone': overview('gone')},
+    );
+    expect(roundTrip(data).overviews.keys, ['a1']);
   });
 
   test('vendedor o bucket con tipo inesperado vuelven a null y avisan', () {

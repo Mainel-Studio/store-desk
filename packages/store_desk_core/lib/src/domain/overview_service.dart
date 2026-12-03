@@ -54,6 +54,9 @@ Future<AppOverview> refreshOverview({
 DateTime _yesterday(DateTime now) =>
     DateTime.utc(now.year, now.month, now.day - 1);
 
+/// Largo máximo del mensaje de error que se guarda en la foto.
+const kMaxFailureMessage = 300;
+
 /// Convierte un fallo en su cifra: 401/403 = sin permiso (gris); el resto,
 /// error visible con el estado y el mensaje.
 Metric<T> _failure<T>(Object e) {
@@ -61,10 +64,16 @@ Metric<T> _failure<T>(Object e) {
     if (e.status == 401 || e.status == 403) {
       return Unavailable<T>(UnavailableReason.noPermission);
     }
-    return Failed<T>(status: e.status, message: e.message);
+    return Failed<T>(status: e.status, message: _short(e.message));
   }
-  return Failed<T>(status: 0, message: e.toString());
+  return Failed<T>(status: 0, message: _short(e.toString()));
 }
+
+/// El mensaje tal cual si es corto; si no, su principio con «…» (una página
+/// HTML de un proxy no se guarda entera en la foto).
+String _short(String m) => m.length <= kMaxFailureMessage
+    ? m
+    : '${m.substring(0, kMaxFailureMessage)}…';
 
 /// Ejecuta [read] y devuelve su cifra, o el fallo convertido.
 Future<Metric<T>> _metric<T>(Future<Metric<T>> Function() read) async {

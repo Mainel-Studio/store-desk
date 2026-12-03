@@ -14,6 +14,7 @@ export 'src/domain/overview_service.dart'
         ReportAccess,
         checkAppleSalesAccess,
         checkGoogleReportsAccess,
+        kMaxFailureMessage,
         isValidReportsBucket,
         isValidVendorNumber,
         normalizeReportsBucket,

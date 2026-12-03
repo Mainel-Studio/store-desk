@@ -511,12 +511,15 @@ class LocalData {
         skip('overviews.$id');
       }
     }
+    final apps = list('apps', LinkedApp.fromJson);
+    // Una foto de una app que ya no está no sirve: se descarta sin avisar.
+    overviews.removeWhere((id, _) => !apps.any((a) => a.id == id));
     if (defaultId != kBuiltInRateTableId &&
         !tables.any((t) => t.id == defaultId)) {
       defaultId = kBuiltInRateTableId;
     }
     return LocalData(
-      apps: list('apps', LinkedApp.fromJson),
+      apps: apps,
       rateTables: tables,
       defaultRateTableId: defaultId,
       googleRegionsVersion: scalar('googleRegionsVersion', '2022/02'),

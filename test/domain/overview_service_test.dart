@@ -39,7 +39,9 @@ class _AppleFake {
     this.salesStatus,
     this.versionsStatus,
     this.skuStatus,
+    this.salesDetail = 'no sales role',
   });
+  final String salesDetail;
   final List<String> states;
   final String? Function(String day)? salesFor;
   final Map<String, Object>? rating;
@@ -93,7 +95,7 @@ class _AppleFake {
           if (salesStatus != null) {
             return _json({
               'errors': [
-                {'status': '$salesStatus', 'detail': 'no sales role'}
+                {'status': '$salesStatus', 'detail': salesDetail}
               ]
             }, salesStatus!);
           }
@@ -547,6 +549,17 @@ void main() {
           isA<Failed<int>>().having((f) => f.status, 's', 500));
       expect(o.apple.revenue, isA<Failed<Revenue>>());
       expect(o.apple.rating, isA<Value<Rating>>());
+    });
+
+    // Cierre SEC-3: un mensaje enorme (p. ej. una página HTML de un proxy)
+    // no se guarda entero en la foto.
+    test('un mensaje de error muy largo se recorta', () async {
+      final a = _AppleFake(salesStatus: 500, salesDetail: 'x' * 5000);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      final f = o.apple.downloads as Failed<int>;
+      expect(f.message.length, lessThanOrEqualTo(kMaxFailureMessage + 1));
+      expect(f.message, endsWith('…'));
     });
 
     test('F4b Apple busca el último informe varios días atrás', () async {
