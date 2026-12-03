@@ -31,6 +31,7 @@ slug: textos-de-ficha
 | 12 | review-after | T009: si falla la relectura de App Store tras crear la versión, los pasos sin marcador se siguen enviando sin comprobar de nuevo el destino; los que llevan marcador se omiten y el resultado dice `rereadFailed` (SEC-T009-Q1, L77). | Si prefieres que una relectura fallida pare todo lo de App Store. |
 | 13 | review-after | T009: si el commit de Google falla sin estado HTTP o con 5xx, el resultado es «desconocido»: no se borra la edición y se marca `commitOutcomeUnknown`; un 4xx borra la edición (`decisions.md`). | Si quieres tratar algún 5xx como rechazo seguro. |
 | 14 | review-after | T010: guardar la caché de Google solo atrapa `Exception`; el `StateError` con el que `LocalDataFile.save` rehúsa guardar se trataría como error de programa. Hoy no se puede dar (los datos locales no se recargan tras arrancar) (L102). | Si al añadir una recarga ese rechazo debe ser un `Exception`. |
+| 15 | review-after | T012: los códigos de idioma de App Store para «Añadir idioma» (ar-SA, de-DE, zh-Hans…) no se pudieron comprobar en una fuente oficial: la página de Apple solo da nombres y la del API daba 404 (2026-12-03). Faltan, por nombre: bengalí, guyaratí, canarés, malayalam, maratí, oriya, panyabí, tamil, telugu, urdu y esloveno. Si un código está mal, App Store rechaza ese idioma con su mensaje. La lista de Google sí se comprobó contra la ayuda de Play Console. | Si quieres que se añadan los idiomas que faltan y con qué códigos. |
 
 ## Implementación
 
