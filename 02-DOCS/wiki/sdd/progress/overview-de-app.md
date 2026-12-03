@@ -99,6 +99,11 @@ slug: overview-de-app
 - controls: `dart format --set-exit-if-changed lib test packages` ✅ · `flutter analyze lib test` 0 issues ✅ · `flutter test` 1121 ✅
 - prueba manual en solo lectura contra las cuentas reales: **no ejecutada**. Necesita a Manel con la app abierta, el número de vendedor y el ID del bucket. Pasos: abrir una app enlazada en las dos tiendas → Resumen; Ajustes › Cuentas → «Guardar y comprobar» de vendedor y bucket; volver a Resumen y ver las cifras. Solo hace lecturas (principio 14 no aplica)
 
+## Cierre — 2026-12-03
+- review: tier 2, 3 refutadores, 2 rondas → APPROVE WITH NITS ([registro](../reviews/overview-de-app.md)); panel registrado sobre 593923b
+- controls: format ✅ analyze ✅ tests 1135 ✅; prueba manual no ejecutada
+- decision: Q11 (blocking) sigue abierta — aprobación humana tier 2 antes de fusionar
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
