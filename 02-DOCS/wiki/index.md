@@ -21,6 +21,7 @@
 | Aviso de valores PPP lejanos a los de fábrica (FTD) | `02-DOCS/wiki/ftd/ppp-far-values.md` |
 | «Tablas» pasa a llamarse «PPP» (FTD) | `02-DOCS/wiki/ftd/ppp-naming.md` |
 | Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |
+| Los datos locales sobreviven a un archivo dañado (FTD) | `02-DOCS/wiki/ftd/local-data-survives-damage.md` |
 | Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |
 | Revisión final — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/reviews/descuentos-temporales.md` |
 | Spec — Store Desk centrado en las apps (aprobada en autopiloto) | `02-DOCS/wiki/sdd/specs/apps-como-centro.md` |
@@ -38,3 +39,4 @@
 | Verificación — Simulación local desde GUI, CLI y MCP | `02-DOCS/wiki/sdd/verifications/simulacion-precios-gui-cli-mcp-2026-11-30.md` |
 | Spec — Textos de ficha: nombre, subtítulo, descripción, keywords, promocional y novedades (autopiloto) | `02-DOCS/wiki/sdd/specs/textos-de-ficha.md` |
 | Plan, tareas y análisis — Textos de ficha | `02-DOCS/wiki/sdd/plans/textos-de-ficha.md`, `02-DOCS/wiki/sdd/analysis/textos-de-ficha.md`, `02-DOCS/wiki/sdd/progress/textos-de-ficha.md` |
+| Verificación — Textos de ficha (PASS) | `02-DOCS/wiki/sdd/verifications/textos-de-ficha-2026-12-03.md` |
