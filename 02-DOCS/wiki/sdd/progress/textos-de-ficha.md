@@ -32,6 +32,7 @@ slug: textos-de-ficha
 | 13 | review-after | T009: si el commit de Google falla sin estado HTTP o con 5xx, el resultado es «desconocido»: no se borra la edición y se marca `commitOutcomeUnknown`; un 4xx borra la edición (`decisions.md`). | Si quieres tratar algún 5xx como rechazo seguro. |
 | 14 | review-after | T010: guardar la caché de Google solo atrapa `Exception`; el `StateError` con el que `LocalDataFile.save` rehúsa guardar se trataría como error de programa. Hoy no se puede dar (los datos locales no se recargan tras arrancar) (L102). | Si al añadir una recarga ese rechazo debe ser un `Exception`. |
 | 15 | review-after | T012: los códigos de idioma de App Store para «Añadir idioma» (ar-SA, de-DE, zh-Hans…) no se pudieron comprobar en una fuente oficial: la página de Apple solo da nombres y la del API daba 404 (2026-12-03). Faltan, por nombre: bengalí, guyaratí, canarés, malayalam, maratí, oriya, panyabí, tamil, telugu, urdu y esloveno. Si un código está mal, App Store rechaza ese idioma con su mensaje. La lista de Google sí se comprobó contra la ayuda de Play Console. | Si quieres que se añadan los idiomas que faltan y con qué códigos. |
+| 16 | review-after | T013: si el borrador tiene para un mismo campo de App Store una entrada de la plataforma de la versión y otra sin plataforma, `texts list` enseña la de la plataforma y Simular/Aplicar envían la última que se guardó. Hoy la app solo guarda entradas sin plataforma cuando la lectura no tiene plataforma, así que el caso es difícil de dar (L136). | Si el plan debe preferir siempre la entrada de la plataforma. |
 
 ## Implementación
 
@@ -149,3 +150,13 @@ slug: textos-de-ficha
 - ronda 2: sin hallazgos que arreglar; 2 notas cerradas (L128 guardas de `planCovers` fijadas una a una con mutantes; L129 resumen del historial con «resultado desconocido»)
 - controls: tests ✅ (913) analyze ✅ format ✅ security n/a (sin red en tests) ✅ traceability ✅ (CA-5, CA-7, CA-8, CA-9, CA-10, CA-11, CA-15, CA-16; notas (e)–(g) de T011)
 
+## T013 — 2026-12-03
+- status: complete
+- red: stubs de `listTexts` / `previewTexts` y de los comandos `texts list|preview` y las herramientas `list_texts` / `preview_texts` → los tests de proceso fallaron por aserción; los arreglos de las rondas, con rojo propio o con mutante (el de L135 quitando la guarda `platform != null`: el test nuevo falla)
+- files: packages/store_desk_core/lib/src/domain/desk_queries.dart, listing_preview.dart (nuevo), store_desk_core.dart, packages/store_desk_tools/lib/src/cli.dart, mcp.dart, test/process_test.dart, texts_fixture.dart, fixture_entry.dart, lib/src/features/listing/listing_flow.dart (usa `previewListingPlan`), test/domain/listing_preview_test.dart (nuevo)
+- risk: tier 1 — un revisor (Opus) por ronda
+- desviación: el primer commit (904c3f0) se hizo antes de arreglar el bloqueante de la ronda 1 (L130: la vista previa de la CLI no era la lista de Simular). El arreglo va en el commit siguiente. No debió hacerse en ese orden
+- ronda 1: 5 hallazgos (L130–L134). L130 bloqueante → nueva función de core `previewListingPlan` (recorta lo que no cambia → plan → reconcilia con la lectura → omite obligatorios que faltan) que usan la GUI (`computeListingPlan`) y la CLI/MCP: misma lista por construcción (CA-12). L131 plataforma que la app no tiene → `invalid_input`. L132 conflictos ejercitados en el test. L133 `list` enseña el borrador de la plataforma del plan. L134 ayuda de `texts preview`
+- ronda 2: 4 notas (L135–L138). L135 solo un `ArgumentError` de nombre `platform` y con `--platform` es entrada inválida; cualquier otro error de lectura es `store_unavailable`. L137 `list` añade `readPlatform` (plataforma leída) junto a `platform` (la del plan). L138 la ayuda mira el comando, no cualquier argumento. L136 aparcada → cola #16
+- decisión: `listTexts` muestra el borrador de la plataforma sobre la que actuaría el plan (la de la versión pendiente si la hay), no el primero que encuentre (`decisions.md`)
+- controls: tests ✅ (917 app + 27 herramientas) analyze ✅ format ✅ security ✅ (los mensajes de la tienda no filtran el secreto: test con `sentinel-sensitive-secret`; la CLI/MCP no abre cliente de Google) traceability ✅ (CA-12, CA-19)
