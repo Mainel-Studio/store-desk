@@ -40,7 +40,9 @@ class _AppleFake {
     this.versionsStatus,
     this.skuStatus,
     this.salesDetail = 'no sales role',
+    this.salesThrows,
   });
+  final String? salesThrows;
   final String salesDetail;
   final List<String> states;
   final String? Function(String day)? salesFor;
@@ -92,6 +94,7 @@ class _AppleFake {
           });
         }
         if (p == '/v1/salesReports') {
+          if (salesThrows != null) throw http.ClientException(salesThrows!);
           if (salesStatus != null) {
             return _json({
               'errors': [
@@ -554,12 +557,34 @@ void main() {
     // Cierre SEC-3: un mensaje enorme (p. ej. una página HTML de un proxy)
     // no se guarda entero en la foto.
     test('un mensaje de error muy largo se recorta', () async {
-      final a = _AppleFake(salesStatus: 500, salesDetail: 'x' * 5000);
+      Future<String> message(_AppleFake a) async {
+        final o = await refreshOverview(
+            app: both, data: data, asc: asc(a), play: null, now: _now);
+        return (o.apple.downloads as Failed<int>).message;
+      }
+
+      expect(
+          await message(_AppleFake(salesStatus: 500, salesDetail: 'x' * 5000)),
+          '${'x' * kMaxFailureMessage}…');
+      final exact = 'y' * kMaxFailureMessage;
+      expect(await message(_AppleFake(salesStatus: 500, salesDetail: exact)),
+          exact);
+      // Un fallo que no es de la tienda (p. ej. de red) también se recorta.
+      final other = await message(_AppleFake(salesThrows: 'z' * 5000));
+      expect(other.length, kMaxFailureMessage + 1);
+      expect(other, endsWith('…'));
+    });
+
+    test('el recorte no parte un carácter en dos', () async {
+      final a = _AppleFake(
+          salesStatus: 500,
+          salesDetail: '${'x' * (kMaxFailureMessage - 1)}😀${'y' * 50}');
       final o = await refreshOverview(
           app: both, data: data, asc: asc(a), play: null, now: _now);
-      final f = o.apple.downloads as Failed<int>;
-      expect(f.message.length, lessThanOrEqualTo(kMaxFailureMessage + 1));
-      expect(f.message, endsWith('…'));
+      final m = (o.apple.downloads as Failed<int>).message;
+      final last = m.codeUnitAt(m.length - 2);
+      expect(last >= 0xD800 && last <= 0xDBFF, isFalse, reason: 'mitad de 😀');
+      expect(m, endsWith('…'));
     });
 
     test('F4b Apple busca el último informe varios días atrás', () async {

@@ -30,13 +30,13 @@ class _NoCredentials extends CredentialsNotifier {
   Future<Credentials> build() async => const Credentials();
 }
 
-/// Llavero lento: las claves llegan cuando la prueba lo dice.
-final _slowKeychain = Completer<void>();
-
+/// Llavero lento: las claves llegan cuando la prueba completa [gate].
 class _SlowCredentials extends CredentialsNotifier {
+  _SlowCredentials(this.gate);
+  final Completer<void> gate;
   @override
   Future<Credentials> build() async {
-    await _slowKeychain.future;
+    await gate.future;
     return const Credentials();
   }
 }
@@ -227,9 +227,10 @@ void main() {
       'a': _shot('a', 7, _now.subtract(const Duration(hours: 3)))
     }));
     refresher = _Refresher();
+    final keychain = Completer<void>();
     final slow = ProviderContainer(overrides: [
       localStoreProvider.overrideWithValue(store),
-      credentialsProvider.overrideWith(_SlowCredentials.new),
+      credentialsProvider.overrideWith(() => _SlowCredentials(keychain)),
       overviewRefresherProvider.overrideWithValue(refresher.call),
       overviewClockProvider.overrideWithValue(() => _now),
     ]);
@@ -238,10 +239,40 @@ void main() {
     await settle();
     await settle();
     expect(refresher.calls, isEmpty);
-    _slowKeychain.complete();
+    keychain.complete();
     await settle();
     await settle();
     expect(refresher.calls, ['a']);
+  });
+
+  // Cierre r2 C1: un refresco que empezó antes de separar la app no pisa
+  // la foto separada con la forma antigua.
+  test('un refresco empezado antes de cambiar las tiendas de la app se tira',
+      () async {
+    c = container(const LocalData(apps: apps));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    expect(refresher.calls, ['a']);
+    await c.read(localDataProvider.notifier).mutate((d) => d.copyWith(apps: [
+          const LinkedApp(id: 'a', name: 'A', appleAppId: '9'),
+          apps[1],
+        ]));
+    refresher.complete('a', 5);
+    await settle();
+    await settle();
+    expect(c.read(overviewProvider('a')).value, isNull);
+    expect(store.data.overviews['a'], isNull);
+  });
+
+  test('si la foto guardada desaparece, se sigue viendo la última', () async {
+    c = container(LocalData(apps: apps, overviews: {'a': _shot('a', 5, _now)}));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    await c
+        .read(localDataProvider.notifier)
+        .mutate((d) => d.copyWith(overviews: const {}));
+    await settle();
+    expect(_downloads(c.read(overviewProvider('a')).value), 5);
   });
 
   test('la foto nueva se guarda en los datos locales', () async {

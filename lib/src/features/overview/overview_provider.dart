@@ -61,6 +61,7 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
     });
     final data = await ref.read(localDataProvider.future);
     final shot = data.overviews[appId];
+    if (life.closed) return shot;
     // La foto guardada puede cambiar fuera de este proveedor (al separar o
     // unir apps): lo que se ve la sigue sin esperar al siguiente refresco.
     ref.listen<AppOverview?>(
@@ -115,14 +116,25 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
       );
       if (gone()) return;
       // Si la app se borró mientras tanto, la foto no se enseña ni se guarda.
+      // Si cambiaron sus tiendas (p. ej. al separarla), la foto ya no le
+      // corresponde: se tira y vale la que dejó ese cambio.
       final latest = ref.read(localDataProvider).valueOrNull;
-      if (latest != null && !latest.apps.any((a) => a.id == arg)) return;
+      if (latest != null) {
+        final now = latest.apps.where((a) => a.id == arg).firstOrNull;
+        if (now == null ||
+            now.appleAppId != app.appleAppId ||
+            now.googlePackage != app.googlePackage) {
+          return;
+        }
+      }
       state = AsyncData(fresh);
       error.state = null;
-      await ref.read(localDataProvider.notifier).mutate((d) =>
-          d.apps.any((a) => a.id == arg)
-              ? d.copyWith(overviews: {...d.overviews, arg: fresh})
-              : d);
+      await ref.read(localDataProvider.notifier).mutate((d) => d.apps.any((a) =>
+              a.id == arg &&
+              a.appleAppId == app.appleAppId &&
+              a.googlePackage == app.googlePackage)
+          ? d.copyWith(overviews: {...d.overviews, arg: fresh})
+          : d);
     } catch (e) {
       // La foto que había sigue a la vista; la página enseña el fallo.
       if (!gone()) error.state = e;

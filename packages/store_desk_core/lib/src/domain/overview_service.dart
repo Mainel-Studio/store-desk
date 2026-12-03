@@ -71,9 +71,14 @@ Metric<T> _failure<T>(Object e) {
 
 /// El mensaje tal cual si es corto; si no, su principio con «…» (una página
 /// HTML de un proxy no se guarda entera en la foto).
-String _short(String m) => m.length <= kMaxFailureMessage
-    ? m
-    : '${m.substring(0, kMaxFailureMessage)}…';
+String _short(String m) {
+  if (m.length <= kMaxFailureMessage) return m;
+  var end = kMaxFailureMessage;
+  // No partir un carácter de dos unidades (p. ej. un emoji).
+  final u = m.codeUnitAt(end - 1);
+  if (u >= 0xD800 && u <= 0xDBFF) end--;
+  return '${m.substring(0, end)}…';
+}
 
 /// Ejecuta [read] y devuelve su cifra, o el fallo convertido.
 Future<Metric<T>> _metric<T>(Future<Metric<T>> Function() read) async {

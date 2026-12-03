@@ -111,7 +111,9 @@ void main() {
       apps: const [LinkedApp(id: 'a1', name: 'A')],
       overviews: {'a1': overview('a1'), 'gone': overview('gone')},
     );
-    expect(roundTrip(data).overviews.keys, ['a1']);
+    final skipped = <String>[];
+    expect(roundTrip(data, onSkip: skipped.add).overviews.keys, ['a1']);
+    expect(skipped, isEmpty);
   });
 
   test('vendedor o bucket con tipo inesperado vuelven a null y avisan', () {
