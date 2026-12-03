@@ -295,3 +295,51 @@ Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
         downloads is Value ? lastDay : (revenue is Value ? window.last : null),
   );
 }
+
+// ------------------------------------------------- Ajustes › Cuentas (CA-12)
+
+/// Resultado de «Comprobar» un acceso a informes. Un fallo de la tienda que
+/// no sea de permisos llega como [ApiException] con su mensaje.
+enum ReportAccess { ok, noRecentReports, noPermission }
+
+/// Deja solo el nombre del bucket: admite lo que copia Play Console
+/// (`gs://pubsite_prod_…/stats/…`). Vacío → null.
+String? normalizeReportsBucket(String raw) {
+  var s = raw.trim();
+  if (s.startsWith('gs://')) s = s.substring(5);
+  final slash = s.indexOf('/');
+  if (slash >= 0) s = s.substring(0, slash);
+  return s.isEmpty ? null : s;
+}
+
+/// Apple: correcto si algún resumen de ventas de los 7 días anteriores
+/// existe; si ninguno, aviso (el número podría estar mal); 401/403, sin
+/// permiso.
+Future<ReportAccess> checkAppleSalesAccess(
+    AscClient asc, String vendor, DateTime now) async {
+  final yesterday = _yesterday(now);
+  try {
+    for (var i = 0; i < kAppleReportLookback; i++) {
+      final day =
+          DateTime.utc(yesterday.year, yesterday.month, yesterday.day - i);
+      if (await asc.salesSummary(vendor, day) != null) return ReportAccess.ok;
+    }
+    return ReportAccess.noRecentReports;
+  } on ApiException catch (e) {
+    if (e.status == 401 || e.status == 403) return ReportAccess.noPermission;
+    rethrow;
+  }
+}
+
+/// Google: lista los informes de estadísticas del bucket; 401/403, sin
+/// permiso.
+Future<ReportAccess> checkGoogleReportsAccess(
+    PlayClient play, String bucket) async {
+  try {
+    await play.listReports(bucket, 'stats/installs/');
+    return ReportAccess.ok;
+  } on ApiException catch (e) {
+    if (e.status == 401 || e.status == 403) return ReportAccess.noPermission;
+    rethrow;
+  }
+}

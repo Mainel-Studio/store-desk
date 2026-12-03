@@ -1744,5 +1744,31 @@
         "type": "String"
       }
     }
+  },
+  "reportsVendorNumber": "Número de vendedor",
+  "reportsVendorHelp": "Para descargas e ingresos del Resumen. Está en App Store Connect › Pagos e informes financieros.",
+  "reportsBucket": "Bucket de informes",
+  "reportsBucketHelp": "Para descargas, ingresos y puntuación del Resumen. En Play Console › Descargar informes, «Copiar URI de Cloud Storage» (gs://pubsite_prod_…).",
+  "reportsCheck": "Guardar y comprobar",
+  "reportsOk": "Guardado. El acceso funciona.",
+  "reportsNoRecent": "Guardado, pero no hay informes en los últimos 7 días: revisa el número de vendedor.",
+  "reportsNoPermission": "Guardado, pero la clave no tiene permiso para leer informes.",
+  "reportsSavedNoAccount": "Guardado. Conecta la cuenta para comprobarlo.",
+  "reportsCleared": "Borrado.",
+  "reportsSaveFailed": "No se pudo guardar: {error}",
+  "@reportsSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsCheckFailed": "Guardado, pero la tienda respondió: {error}",
+  "@reportsCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

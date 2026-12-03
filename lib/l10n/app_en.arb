@@ -793,5 +793,17 @@
   "overviewNoData": "No data in the period",
   "overviewUpdatedAt": "Updated: {time}",
   "overviewUnconverted": "Not converted, exchange rate missing: {amounts}",
-  "overviewRefreshFailed": "Could not refresh: {error}"
+  "overviewRefreshFailed": "Could not refresh: {error}",
+  "reportsVendorNumber": "Vendor number",
+  "reportsVendorHelp": "For Overview downloads and revenue. Find it in App Store Connect › Payments and Financial Reports.",
+  "reportsBucket": "Reports bucket",
+  "reportsBucketHelp": "For Overview downloads, revenue and rating. In Play Console › Download reports, «Copy Cloud Storage URI» (gs://pubsite_prod_…).",
+  "reportsCheck": "Save and check",
+  "reportsOk": "Saved. Access works.",
+  "reportsNoRecent": "Saved, but there are no reports in the last 7 days: check the vendor number.",
+  "reportsNoPermission": "Saved, but the key has no access to reports.",
+  "reportsSavedNoAccount": "Saved. Connect the account to check it.",
+  "reportsCleared": "Removed.",
+  "reportsSaveFailed": "Could not save: {error}",
+  "reportsCheckFailed": "Saved, but the store answered: {error}"
 }

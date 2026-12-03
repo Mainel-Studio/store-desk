@@ -3,6 +3,11 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:store_desk_core/store_desk_core.dart'
+    show
+        checkAppleSalesAccess,
+        checkGoogleReportsAccess,
+        normalizeReportsBucket;
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
@@ -11,6 +16,7 @@ import '../../data/google/play_client.dart';
 import '../../domain/models.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
+import 'report_access_row.dart';
 
 /// Cuentas de las tiendas. Se muestra como pestaña de Ajustes.
 class AccountsPage extends ConsumerWidget {
@@ -171,6 +177,21 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
                     connected && _pemName == null ? l.changeP8 : l.chooseP8),
               ),
             ),
+            ReportAccessRow(
+              title: l.reportsVendorNumber,
+              help: l.reportsVendorHelp,
+              fieldKey: const ValueKey('vendor-number'),
+              read: (d) => d.appleVendorNumber,
+              write: (d, v) => d.withReportAccess(
+                  appleVendorNumber: v,
+                  googleReportsBucket: d.googleReportsBucket),
+              normalize: (raw) => raw.trim().isEmpty ? null : raw.trim(),
+              check: (ref) {
+                final asc = ref.read(ascClientProvider);
+                if (asc == null) return null;
+                return (v) => checkAppleSalesAccess(asc, v, DateTime.now());
+              },
+            ),
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
@@ -248,6 +269,21 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
               DeskRow(
                 title: l.account(current.clientEmail),
               ),
+            ReportAccessRow(
+              title: l.reportsBucket,
+              help: l.reportsBucketHelp,
+              fieldKey: const ValueKey('reports-bucket'),
+              read: (d) => d.googleReportsBucket,
+              write: (d, v) => d.withReportAccess(
+                  appleVendorNumber: d.appleVendorNumber,
+                  googleReportsBucket: v),
+              normalize: normalizeReportsBucket,
+              check: (ref) {
+                final play = ref.read(playClientProvider);
+                if (play == null) return null;
+                return (v) => checkGoogleReportsAccess(play, v);
+              },
+            ),
           ],
         ),
         const SizedBox(height: DeskSpace.sm),

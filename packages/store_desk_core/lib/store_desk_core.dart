@@ -9,6 +9,12 @@ export 'src/data/local/catalog_reader.dart';
 export 'src/data/local/local_data_file.dart';
 export 'src/domain/desk_queries.dart';
 export 'src/domain/listing_service.dart' show planListingChanges;
-export 'src/domain/overview_service.dart' show refreshOverview;
+export 'src/domain/overview_service.dart'
+    show
+        ReportAccess,
+        checkAppleSalesAccess,
+        checkGoogleReportsAccess,
+        normalizeReportsBucket,
+        refreshOverview;
 export 'src/domain/listing_preview.dart'
     show ListingPreview, previewListingPlan, pruneUnchanged;

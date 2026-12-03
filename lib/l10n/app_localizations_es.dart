@@ -2148,4 +2148,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String overviewRefreshFailed(String error) {
     return 'No se pudo actualizar: $error';
   }
+
+  @override
+  String get reportsVendorNumber => 'Número de vendedor';
+
+  @override
+  String get reportsVendorHelp =>
+      'Para descargas e ingresos del Resumen. Está en App Store Connect › Pagos e informes financieros.';
+
+  @override
+  String get reportsBucket => 'Bucket de informes';
+
+  @override
+  String get reportsBucketHelp =>
+      'Para descargas, ingresos y puntuación del Resumen. En Play Console › Descargar informes, «Copiar URI de Cloud Storage» (gs://pubsite_prod_…).';
+
+  @override
+  String get reportsCheck => 'Guardar y comprobar';
+
+  @override
+  String get reportsOk => 'Guardado. El acceso funciona.';
+
+  @override
+  String get reportsNoRecent =>
+      'Guardado, pero no hay informes en los últimos 7 días: revisa el número de vendedor.';
+
+  @override
+  String get reportsNoPermission =>
+      'Guardado, pero la clave no tiene permiso para leer informes.';
+
+  @override
+  String get reportsSavedNoAccount =>
+      'Guardado. Conecta la cuenta para comprobarlo.';
+
+  @override
+  String get reportsCleared => 'Borrado.';
+
+  @override
+  String reportsSaveFailed(String error) {
+    return 'No se pudo guardar: $error';
+  }
+
+  @override
+  String reportsCheckFailed(String error) {
+    return 'Guardado, pero la tienda respondió: $error';
+  }
 }

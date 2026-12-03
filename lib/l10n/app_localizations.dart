@@ -3247,6 +3247,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo actualizar: {error}'**
   String overviewRefreshFailed(String error);
+
+  /// No description provided for @reportsVendorNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de vendedor'**
+  String get reportsVendorNumber;
+
+  /// No description provided for @reportsVendorHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Para descargas e ingresos del Resumen. Está en App Store Connect › Pagos e informes financieros.'**
+  String get reportsVendorHelp;
+
+  /// No description provided for @reportsBucket.
+  ///
+  /// In es, this message translates to:
+  /// **'Bucket de informes'**
+  String get reportsBucket;
+
+  /// No description provided for @reportsBucketHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Para descargas, ingresos y puntuación del Resumen. En Play Console › Descargar informes, «Copiar URI de Cloud Storage» (gs://pubsite_prod_…).'**
+  String get reportsBucketHelp;
+
+  /// No description provided for @reportsCheck.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y comprobar'**
+  String get reportsCheck;
+
+  /// No description provided for @reportsOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado. El acceso funciona.'**
+  String get reportsOk;
+
+  /// No description provided for @reportsNoRecent.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado, pero no hay informes en los últimos 7 días: revisa el número de vendedor.'**
+  String get reportsNoRecent;
+
+  /// No description provided for @reportsNoPermission.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado, pero la clave no tiene permiso para leer informes.'**
+  String get reportsNoPermission;
+
+  /// No description provided for @reportsSavedNoAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado. Conecta la cuenta para comprobarlo.'**
+  String get reportsSavedNoAccount;
+
+  /// No description provided for @reportsCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrado.'**
+  String get reportsCleared;
+
+  /// No description provided for @reportsSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar: {error}'**
+  String reportsSaveFailed(String error);
+
+  /// No description provided for @reportsCheckFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado, pero la tienda respondió: {error}'**
+  String reportsCheckFailed(String error);
 }
 
 class _AppLocalizationsDelegate

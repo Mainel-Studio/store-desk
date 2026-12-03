@@ -2146,4 +2146,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String overviewRefreshFailed(String error) {
     return 'Could not refresh: $error';
   }
+
+  @override
+  String get reportsVendorNumber => 'Vendor number';
+
+  @override
+  String get reportsVendorHelp =>
+      'For Overview downloads and revenue. Find it in App Store Connect › Payments and Financial Reports.';
+
+  @override
+  String get reportsBucket => 'Reports bucket';
+
+  @override
+  String get reportsBucketHelp =>
+      'For Overview downloads, revenue and rating. In Play Console › Download reports, «Copy Cloud Storage URI» (gs://pubsite_prod_…).';
+
+  @override
+  String get reportsCheck => 'Save and check';
+
+  @override
+  String get reportsOk => 'Saved. Access works.';
+
+  @override
+  String get reportsNoRecent =>
+      'Saved, but there are no reports in the last 7 days: check the vendor number.';
+
+  @override
+  String get reportsNoPermission =>
+      'Saved, but the key has no access to reports.';
+
+  @override
+  String get reportsSavedNoAccount => 'Saved. Connect the account to check it.';
+
+  @override
+  String get reportsCleared => 'Removed.';
+
+  @override
+  String reportsSaveFailed(String error) {
+    return 'Could not save: $error';
+  }
+
+  @override
+  String reportsCheckFailed(String error) {
+    return 'Saved, but the store answered: $error';
+  }
 }
