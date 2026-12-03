@@ -129,3 +129,13 @@ slug: textos-de-ficha
 - controls: tests ✅ (816 con T009) analyze ✅ format ✅ security n/a ✅ traceability ✅ (CA-1, CA-19)
 - para T011: el provider no recibe plataforma de Apple; con varias plataformas, la clave de la familia tendrá que ser (appId, plataforma)
 
+## T011 — 2026-12-03
+- status: complete
+- red: stub de `ListingPage` → 12 de 13 tests de página fallaron por aserción (el de «una sola plataforma» pasaba en vacío). Desviación: el constructor se cortó por el límite de uso y escribió la página antes que su test; se declaró. Arreglos de ronda 1: rojos por aserción (T011-01, -06, -07); los demás tests de fijación, comprobados con mutantes
+- files: lib/src/features/listing/listing_page.dart (nuevo), lib/src/features/apps/app_detail.dart (`AppOption.texts`), lib/src/providers.dart (`appleListingProvider((appId, plataforma))` y `googleListingProvider(appId)` sustituyen a `listingSnapshotsProvider`), packages/store_desk_core/lib/src/core/listing_text.dart (`withEdit(..., {current})`), lib/l10n/*, test/features/listing_page_test.dart, test/domain/listing_queries_test.dart, test/core/listing_text_test.dart, test/features/apps_flow_test.dart (carril 2→3), 7 goldens (solo el elemento «Textos» nuevo del carril; comprobado a ojo en pricing-light)
+- risk: tier 1 — un revisor (Opus) por ronda
+- ronda 1: 10 hallazgos (L107–L116). Volver a escribir la base tras un cambio en la consola borraba el borrador (CA-2) → la entrada solo se quita si el valor coincide con el valor actual de la tienda; «Borrador» = distinto de la tienda; cabecera de versión de App Store (spec l.109); cambiar de plataforma releía Google (abre una edición) → proveedores separados; 5 huecos de tests. L115 (aviso de edición de Google) intencionado: plan §7 riesgo 1
+- ronda 2: sin bloqueos; 3 notas aparcadas para T012 (L117–L119)
+- controls: tests ✅ (847) analyze ✅ format ✅ security n/a ✅ traceability ✅ (CA-1, CA-2, CA-4, CA-6, CA-18)
+- para T012: (e) antes de planificar, quitar del borrador las entradas cuyo valor ya coincide con la tienda (si no, salen como cambio o conflicto falso, y «Descartar idioma» se ofrece sin marca visible); (f) fijar con un test que la etiqueta «Editable» de la cabecera sigue a la versión y no a la información de app; (g) con «Preparar versión» pendiente, la cabecera debe reflejarlo
+
