@@ -536,7 +536,13 @@ void main() {
 
   // Ronda 2 de T001: hallazgos R1-R5 de la revisión.
   group('ronda 2', () {
-    test('R1 window30 con fecha local acaba ese mismo día', () {
+    // Con desfase 0 (TZ=UTC) la fecha local y la UTC coinciden y la prueba no
+    // distingue nada: se salta y lo dice. 0:30 cubre desfases positivos y
+    // 23:30 los negativos.
+    test('R1 window30 con fecha local acaba ese mismo día',
+        skip: DateTime(2026, 12, 3).timeZoneOffset == Duration.zero
+            ? 'necesita una zona horaria distinta de UTC'
+            : false, () {
       for (final t in [
         DateTime(2026, 12, 3, 0, 30),
         DateTime(2026, 12, 3, 23, 30)
@@ -565,6 +571,39 @@ void main() {
               downloads: const Failed(status: 500, message: 'x'),
               dataUntil: d(2026, 12, 2)));
       expect(mergeOverview(prev, fresh).apple.dataUntil, d(2026, 12, 2));
+    });
+
+    test(
+        'R2 ronda 3: fallo con la otra cifra no disponible conserva la fecha previa',
+        () {
+      final prev = app(
+          google: store(Store.google,
+              downloads: const Value(40), dataUntil: d(2026, 12, 1)));
+      final fresh = app(
+          google: store(Store.google,
+              downloads: const Failed(status: 500, message: 'x'),
+              revenue: const Unavailable(UnavailableReason.noPermission),
+              dataUntil: d(2026, 12, 2)));
+      expect(mergeOverview(prev, fresh).google.dataUntil, d(2026, 12, 1));
+    });
+
+    test('R2 ronda 3: las dos fallan sin foto previa, queda la fecha nueva',
+        () {
+      final fresh = app(
+          apple: store(Store.apple,
+              downloads: const Failed(status: 500, message: 'x'),
+              revenue: const Failed(status: 500, message: 'x'),
+              dataUntil: d(2026, 12, 2)));
+      expect(mergeOverview(null, fresh).apple.dataUntil, d(2026, 12, 2));
+    });
+
+    test('R2 ronda 3: las dos no disponibles no heredan la fecha previa', () {
+      final prev = app(apple: store(Store.apple, dataUntil: d(2026, 12, 1)));
+      final fresh = app(
+          apple: store(Store.apple,
+              downloads: const Unavailable(UnavailableReason.missingVendor),
+              revenue: const Unavailable(UnavailableReason.missingVendor)));
+      expect(mergeOverview(prev, fresh).apple.dataUntil, isNull);
     });
 
     test('R3 un importe sin usd no se lee como 0', () {

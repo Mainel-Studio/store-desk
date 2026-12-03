@@ -658,9 +658,12 @@ StoreOverview _mergeStore(StoreOverview? p, StoreOverview f) => StoreOverview(
       downloads: _mergeMetric(p?.downloads, f.downloads),
       revenue: _mergeMetric(p?.revenue, f.revenue),
       rating: _mergeMetric(p?.rating, f.rating),
-      // Si descargas e ingresos fallan los dos, la cifra que se ve es la
-      // previa: su fecha también. Si alguna trae dato, manda la nueva.
-      dataUntil: f.downloads is Failed && f.revenue is Failed
+      // Si ni descargas ni ingresos traen dato nuevo y alguna falló, la cifra
+      // que se ve es la previa: su fecha también. Si alguna trae dato, manda
+      // la nueva.
+      dataUntil: f.downloads is! Value &&
+              f.revenue is! Value &&
+              (f.downloads is Failed || f.revenue is Failed)
           ? (p?.dataUntil ?? f.dataUntil)
           : f.dataUntil,
     );
