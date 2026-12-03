@@ -186,4 +186,104 @@ void main() {
     await settle();
     expect(store.data.overviews.containsKey('a'), isFalse);
   });
+
+  // Ronda 2 de T006.
+  test('F2 si el refresco falla: foto previa, sin progreso y con el fallo',
+      () async {
+    c = container(LocalData(apps: apps, overviews: {
+      'a': _shot('a', 7, _now.subtract(const Duration(hours: 2)))
+    }));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    refresher.pending.remove('a')!.completeError(StateError('keychain'));
+    await settle();
+    await settle();
+    expect(c.read(overviewRefreshingProvider('a')), isFalse);
+    expect(c.read(overviewRefreshErrorProvider('a')), isA<StateError>());
+    expect(_downloads(c.read(overviewProvider('a')).value), 7);
+    // Un refresco bueno borra el fallo.
+    final again = c.read(overviewProvider('a').notifier).refresh(force: true);
+    await settle();
+    refresher.complete('a', 8);
+    await again;
+    expect(c.read(overviewRefreshErrorProvider('a')), isNull);
+  });
+
+  test('F3 cerrar antes del refresco no deja temporizadores ni errores',
+      () async {
+    final local = container(const LocalData(apps: apps));
+    await local.read(overviewProvider('a').future);
+    local.dispose();
+    await settle();
+    expect(refresher.calls, isEmpty);
+  });
+
+  test('F3 cerrar a mitad de refresco no rompe nada', () async {
+    final local = container(const LocalData(apps: apps));
+    await local.read(overviewProvider('a').future);
+    await settle();
+    expect(refresher.calls, ['a']);
+    local.dispose();
+    refresher.complete('a', 3);
+    await settle();
+    await settle();
+    expect(store.data.overviews, isEmpty);
+  });
+
+  test('F4 app borrada a mitad de refresco: no se enseña', () async {
+    c = container(const LocalData(apps: apps));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    await c.read(localDataProvider.notifier).deleteApp('a');
+    refresher.complete('a', 5);
+    await settle();
+    await settle();
+    expect(c.read(overviewProvider('a')).value, isNull);
+  });
+
+  test('F5 dos refrescos a la vez, acabados en orden cruzado', () async {
+    c = container(const LocalData(apps: apps));
+    await c.read(overviewProvider('a').future);
+    await c.read(overviewProvider('b').future);
+    await settle();
+    expect(refresher.calls, ['a', 'b']);
+    expect(c.read(overviewRefreshingProvider('a')), isTrue);
+    expect(c.read(overviewRefreshingProvider('b')), isTrue);
+    refresher.complete('b', 22);
+    await settle();
+    await settle();
+    expect(c.read(overviewRefreshingProvider('a')), isTrue);
+    expect(c.read(overviewRefreshingProvider('b')), isFalse);
+    refresher.complete('a', 11);
+    await settle();
+    await settle();
+    expect(_downloads(c.read(overviewProvider('a')).value), 11);
+    expect(_downloads(c.read(overviewProvider('b')).value), 22);
+    expect(_downloads(store.data.overviews['a']), 11);
+    expect(_downloads(store.data.overviews['b']), 22);
+  });
+
+  test('F1 abrir de nuevo con la foto ya antigua refresca', () async {
+    var clock = _now;
+    store = _MemoryStore(
+        LocalData(apps: apps, overviews: {'a': _shot('a', 1, _now)}));
+    refresher = _Refresher();
+    c = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(store),
+      credentialsProvider.overrideWith(_NoCredentials.new),
+      overviewRefresherProvider.overrideWithValue(refresher.call),
+      overviewClockProvider.overrideWithValue(() => clock),
+    ]);
+    addTearDown(c.dispose);
+    await c.read(overviewProvider('a').future);
+    await settle();
+    expect(refresher.calls, isEmpty);
+    clock = _now.add(const Duration(minutes: 61));
+    // Lo que hace la página al abrirse.
+    await Future.wait([
+      c.read(overviewProvider('a').notifier).refresh(),
+      Future(() => refresher.complete('a', 2)),
+    ]);
+    expect(refresher.calls, ['a']);
+  });
 }
