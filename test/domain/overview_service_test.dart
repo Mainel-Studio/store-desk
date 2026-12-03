@@ -503,7 +503,7 @@ void main() {
       expect(o.apple.dataUntil, DateTime.utc(2026, 12, 2));
     });
 
-    test('F2 Google sin informe de instalaciones: ingresos con su fecha',
+    test('F2 Google sin informe de instalaciones: 0 y sin fecha de datos',
         () async {
       final objs = googleObjects()
         ..removeWhere((k, _) => k.startsWith('stats/installs/'));

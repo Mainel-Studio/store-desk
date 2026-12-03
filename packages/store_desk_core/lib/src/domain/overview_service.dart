@@ -115,6 +115,10 @@ Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
       // El SKU solo hace falta para los ingresos: si falla, las descargas
       // siguen en pie.
       revenue = await _metric<Revenue>(() async {
+        // Sin informes no hay ventas que atribuir: no hace falta el SKU.
+        if (sales.lastDay == null) {
+          return const Value(Revenue(usd: 0, unconverted: {}));
+        }
         final sku = await asc.appSku(appId);
         return Value(
             sumUsd(appleRevenue(sales.rows, appId, sku, sales.window), table));
