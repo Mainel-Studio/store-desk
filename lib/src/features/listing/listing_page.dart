@@ -30,6 +30,15 @@ class _ListingPageState extends ConsumerState<ListingPage> {
 
   ListingKey get _key => (app.id, _platform);
 
+  /// Tienda que se ve; null: App Store si la app la tiene, si no Google Play.
+  Store? _store;
+
+  Store get _shownStore =>
+      _store ?? (app.appleAppId != null ? Store.apple : Store.google);
+
+  /// Idiomas abiertos (`<tienda>-<idioma>`); se recuerdan al cambiar de tienda.
+  final _openLocales = <String>{};
+
   /// Cambia el borrador de la app sobre lo guardado en este momento. Si no se
   /// puede guardar, vuelve a lo de antes y se avisa (principio 9).
   Future<void> _update(ListingDraft Function(ListingDraft) change) async {
@@ -309,6 +318,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final platform = store == Store.apple
         ? (draft.pendingVersion?.platform ?? a?.platform)
         : null;
+    // El idioma recién añadido se abre para poder escribirlo.
+    setState(() => _openLocales.add('${store.name}-${picked.locale}'));
     await _update((d) {
       var next = d.withNewLocale(store, picked.locale, picked.copyFrom);
       final from = picked.copyFrom;
@@ -406,24 +417,114 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-                DeskSpace.xl, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (google.valueOrNull?.cacheError != null)
-                _Notice(
-                    l.listingCacheError(
-                        errorText(l, google.valueOrNull!.cacheError!)),
-                    warning: true),
-              _asyncSection(apple,
-                  (s) => _appleSection(s, google.valueOrNull?.google, draft)),
-              const SizedBox(height: DeskSpace.lg),
-              _asyncSection(google,
-                  (s) => _googleSection(s, apple.valueOrNull?.apple, draft)),
+              _storeMenu(apple, google, draft),
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                      DeskSpace.lg, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
+                  children: [
+                    if (_shownStore == Store.apple)
+                      _asyncSection(
+                          apple,
+                          (s) => _appleSection(
+                              s, google.valueOrNull?.google, draft))
+                    else ...[
+                      if (google.valueOrNull?.cacheError != null)
+                        _Notice(
+                            l.listingCacheError(
+                                errorText(l, google.valueOrNull!.cacheError!)),
+                            warning: true),
+                      _asyncSection(
+                          google,
+                          (s) => _googleSection(
+                              s, apple.valueOrNull?.apple, draft)),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  /// Menú lateral: qué tienda se ve, y si tiene borrador o avisos.
+  /// Marca lo mismo que marcan los paneles: la plataforma que se ve y solo lo
+  /// que difiere de la tienda.
+  Widget _storeMenu(AsyncValue<ListingSnapshots> appleRead,
+      AsyncValue<ListingSnapshots> googleRead, ListingDraft draft) {
+    final l = context.l10n;
+    final apple = appleRead.valueOrNull?.apple;
+    final google = googleRead.valueOrNull?.google;
+    final validation =
+        validateListing(apple: apple, google: google, draft: draft);
+    final applePlatform = draft.pendingVersion?.platform ?? apple?.platform;
+    bool shown(DraftKey k) =>
+        k.platform == (k.store == Store.apple ? applePlatform : null);
+    String? current(DraftKey k) => k.store == Store.apple
+        ? (apple == null
+            ? null
+            : apple.locales[k.locale]?.values[k.field] ?? '')
+        : (google == null ? null : google.locales[k.locale]?[k.field] ?? '');
+    bool hasDraft(Store s) =>
+        (s == Store.apple && draft.pendingVersion != null) ||
+        draft.newLocales.keys.any((k) => k.$1 == s) ||
+        draft.edits.entries.any((e) =>
+            e.key.store == s &&
+            shown(e.key) &&
+            e.value.value != current(e.key));
+    bool hasIssues(Store s) => validation.entries
+        .any((e) => e.key.store == s && shown(e.key) && e.value.isNotEmpty);
+    bool readFailed(Store s) => s == Store.apple
+        ? appleRead.hasError || appleRead.valueOrNull?.appleError != null
+        : googleRead.hasError || googleRead.valueOrNull?.googleError != null;
+    return SizedBox(
+      width: 200,
+      child: Semantics(
+        label: l.listingStoreMenu,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(
+              horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+          children: [
+            for (final s in [Store.apple, Store.google])
+              ListTile(
+                key: ValueKey('listing-store-${s.name}'),
+                selected: _shownStore == s,
+                dense: true,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(DeskRadius.md)),
+                selectedTileColor:
+                    Theme.of(context).colorScheme.secondaryContainer,
+                title: Text(s.label),
+                subtitle: hasDraft(s)
+                    ? Text(l.listingStoreHasDraft,
+                        style: TextStyle(color: DeskStatus.of(context).warning))
+                    : null,
+                trailing: readFailed(s)
+                    ? Tooltip(
+                        message: l.listingStoreReadFailed,
+                        child: Icon(Icons.error_outline,
+                            size: DeskSize.smallIcon,
+                            semanticLabel: l.listingStoreReadFailed,
+                            color: Theme.of(context).colorScheme.error))
+                    : hasIssues(s)
+                        ? Tooltip(
+                            message: l.listingStoreHasIssues,
+                            child: Icon(Icons.warning_amber_rounded,
+                                size: DeskSize.smallIcon,
+                                semanticLabel: l.listingStoreHasIssues,
+                                color: DeskStatus.of(context).warning))
+                        : null,
+                onTap: () => setState(() => _store = s),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -654,52 +755,126 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             e.key.locale == locale &&
             e.key.platform == platform &&
             e.value.value != (values[e.key.field] ?? ''));
+    final id = '${store.name}-$locale';
+    final open = _openLocales.contains(id);
+    final nameField = store == Store.apple
+        ? ListingField.appleName
+        : ListingField.googleTitle;
+    final name =
+        draft.edits[keyOf(nameField)]?.value ?? values[nameField] ?? '';
+    final issues = [
+      for (final f in ListingField.forStore(store)) ...?validation[keyOf(f)],
+    ].length;
+    final theme = Theme.of(context);
     return Container(
       key: ValueKey('locale-${store.name}-$locale'),
       margin: const EdgeInsets.only(bottom: DeskSpace.sm),
-      padding: const EdgeInsets.all(DeskSpace.sm),
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).dividerColor),
+        border: Border.all(color: theme.dividerColor),
         borderRadius: BorderRadius.circular(DeskRadius.md),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            Expanded(
-                child: Semantics(
-                    header: true,
-                    child: Text(locale,
-                        style: Theme.of(context).textTheme.titleSmall))),
-            if (isNew)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: DeskSpace.sm),
-                child: Text(l.listingNewLocaleMark,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: DeskStatus.of(context).warning)),
+          Semantics(
+            button: true,
+            expanded: open,
+            hint: l.listingToggleLocale,
+            child: InkWell(
+              key: ValueKey('locale-header-$id'),
+              borderRadius: BorderRadius.circular(DeskRadius.md),
+              onTap: () => setState(
+                  () => open ? _openLocales.remove(id) : _openLocales.add(id)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+                child: Row(children: [
+                  Icon(open ? Icons.expand_less : Icons.expand_more,
+                      size: DeskSize.smallIcon),
+                  const SizedBox(width: DeskSpace.xs),
+                  SizedBox(
+                    width: 72,
+                    child: Semantics(
+                        header: true,
+                        child: Text(locale, style: theme.textTheme.titleSmall)),
+                  ),
+                  // Abierto, los campos ya enseñan nombre, marcas y avisos.
+                  if (open) const Spacer(),
+                  if (!open)
+                    Expanded(
+                      child: Text(name.isEmpty ? '—' : name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: name.isEmpty
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : null)),
+                    ),
+                  if (isNew)
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.only(start: DeskSpace.sm),
+                      child: Text(l.listingNewLocaleMark,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: DeskStatus.of(context).warning)),
+                    ),
+                  if (!open && edited && !isNew)
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.only(start: DeskSpace.sm),
+                      child: Text(l.listingDraftMark,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: DeskStatus.of(context).warning)),
+                    ),
+                  if (!open && issues > 0)
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.only(start: DeskSpace.sm),
+                      child: Text(l.listingLocaleIssues(issues),
+                          style:
+                              TextStyle(color: DeskStatus.of(context).warning)),
+                    ),
+                  if (edited)
+                    Padding(
+                      padding:
+                          const EdgeInsetsDirectional.only(start: DeskSpace.xs),
+                      child: TextButton(
+                        onPressed: () =>
+                            _discardLocale(store, platform, locale),
+                        child: Text(l.listingDiscardLocale),
+                      ),
+                    ),
+                ]),
               ),
-            if (edited)
-              TextButton(
-                onPressed: () => _discardLocale(store, platform, locale),
-                child: Text(l.listingDiscardLocale),
+            ),
+          ),
+          if (open)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  DeskSpace.sm, 0, DeskSpace.sm, DeskSpace.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final f in ListingField.forStore(store))
+                    _FieldCell(
+                      key: ValueKey('cell-${store.name}-$locale-${f.name}'),
+                      label: listingFieldLabel(l, f),
+                      limit: f.limit,
+                      storeValue: values[f] ?? '',
+                      draftValue: draft.edits[keyOf(f)]?.value,
+                      editable: editable(f),
+                      issues: validation[keyOf(f)] ?? const [],
+                      // Se quita solo al igualar lo que la tienda tiene ahora; la base
+                      // es la de la primera edición (T012 ve el cambio de la consola).
+                      onChanged: (v) => _update((d) => d.withEdit(keyOf(f),
+                          d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
+                          current: values[f] ?? '')),
+                      onDiscard: () => _update((d) => d.discardField(keyOf(f))),
+                    ),
+                ],
               ),
-          ]),
-          for (final f in ListingField.forStore(store))
-            _FieldCell(
-              key: ValueKey('cell-${store.name}-$locale-${f.name}'),
-              label: listingFieldLabel(l, f),
-              limit: f.limit,
-              storeValue: values[f] ?? '',
-              draftValue: draft.edits[keyOf(f)]?.value,
-              editable: editable(f),
-              issues: validation[keyOf(f)] ?? const [],
-              // Se quita solo al igualar lo que la tienda tiene ahora; la base
-              // es la de la primera edición (T012 ve el cambio de la consola).
-              onChanged: (v) => _update((d) => d.withEdit(
-                  keyOf(f), d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
-                  current: values[f] ?? '')),
-              onDiscard: () => _update((d) => d.discardField(keyOf(f))),
             ),
         ],
       ),

@@ -22,6 +22,7 @@
 | «Tablas» pasa a llamarse «PPP» (FTD) | `02-DOCS/wiki/ftd/ppp-naming.md` |
 | Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |
 | Los datos locales sobreviven a un archivo dañado (FTD) | `02-DOCS/wiki/ftd/local-data-survives-damage.md` |
+| «Textos»: menú de tienda e idiomas en acordeón (FTD) | `02-DOCS/wiki/ftd/textos-menu-y-acordeones.md` |
 | Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |
 | Revisión final — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/reviews/descuentos-temporales.md` |
 | Spec — Store Desk centrado en las apps (aprobada en autopiloto) | `02-DOCS/wiki/sdd/specs/apps-como-centro.md` |

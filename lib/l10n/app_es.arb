@@ -1435,6 +1435,17 @@
   "listingEditPendingVersion": "Editar versión",
   "listingRemovePendingVersion": "Quitar versión",
   "listingNewLocaleMark": "Idioma nuevo",
+  "listingStoreMenu": "Tienda",
+  "listingStoreHasDraft": "Con borrador",
+  "listingStoreHasIssues": "Con avisos",
+  "listingStoreReadFailed": "No se pudo leer",
+  "listingLocaleIssues": "{count, plural, =1{1 aviso} other{{count} avisos}}",
+  "@listingLocaleIssues": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "listingToggleLocale": "Abrir o cerrar el idioma",
   "listingVersionPending": "Versión {version} · se creará al aplicar · Editable",
   "@listingVersionPending": {
     "placeholders": {

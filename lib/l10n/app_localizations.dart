@@ -2612,6 +2612,42 @@ abstract class AppLocalizations {
   /// **'Idioma nuevo'**
   String get listingNewLocaleMark;
 
+  /// No description provided for @listingStoreMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda'**
+  String get listingStoreMenu;
+
+  /// No description provided for @listingStoreHasDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Con borrador'**
+  String get listingStoreHasDraft;
+
+  /// No description provided for @listingStoreHasIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Con avisos'**
+  String get listingStoreHasIssues;
+
+  /// No description provided for @listingStoreReadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer'**
+  String get listingStoreReadFailed;
+
+  /// No description provided for @listingLocaleIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 aviso} other{{count} avisos}}'**
+  String listingLocaleIssues(int count);
+
+  /// No description provided for @listingToggleLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir o cerrar el idioma'**
+  String get listingToggleLocale;
+
   /// No description provided for @listingVersionPending.
   ///
   /// In es, this message translates to:

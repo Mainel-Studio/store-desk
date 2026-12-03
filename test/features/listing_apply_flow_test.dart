@@ -194,6 +194,22 @@ Finder _cell(Store s, String locale, ListingField f) =>
 Finder _input(Store s, String locale, ListingField f) =>
     find.descendant(of: _cell(s, locale, f), matching: find.byType(TextField));
 
+/// Elige la tienda en el menú y abre esos idiomas (los cerrados).
+Future<void> _reveal(WidgetTester tester, Store s, List<String> locales) async {
+  await tester.tap(find.byKey(ValueKey('listing-store-${s.name}')));
+  await tester.pumpAndSettle();
+  for (final loc in locales) {
+    final open = find.byWidgetPredicate((w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('cell-${s.name}-$loc-'));
+    if (open.evaluate().isNotEmpty) continue;
+    final header = find.byKey(ValueKey('locale-header-${s.name}-$loc'));
+    await tester.ensureVisible(header);
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+  }
+}
+
 DraftKey _key(String locale, ListingField f, {String platform = 'IOS'}) =>
     DraftKey(store: Store.apple, platform: platform, locale: locale, field: f);
 DraftKey _gkey(String locale, ListingField f) =>
@@ -233,6 +249,7 @@ void main() {
     testWidgets('edita, simula y ve el cambio; no se envía nada',
         (tester) async {
       final h = await _open(tester);
+      await _reveal(tester, Store.apple, ['es-ES']);
       await tester.enterText(
           _input(Store.apple, 'es-ES', ListingField.appleDescription),
           'Nueva descripción');
@@ -290,6 +307,7 @@ void main() {
         'CA-8: un idioma nuevo al que le falta un obligatorio no se da de alta y dice qué falta',
         (tester) async {
       final h = await _open(tester);
+      await _reveal(tester, Store.google, []);
       await _tap(tester, find.byKey(const ValueKey('add-locale-google')));
       await _tap(tester, find.byKey(const ValueKey('add-locale-pick')));
       await _tap(tester, find.text('fr-FR').last);
@@ -799,6 +817,7 @@ void main() {
         (tester) async {
       final h = noVersion();
       await _open(tester, harness: h);
+      await _reveal(tester, Store.apple, ['es-ES']);
       expect(_input(Store.apple, 'es-ES', ListingField.appleDescription),
           findsNothing);
 
@@ -887,6 +906,7 @@ void main() {
   group('Añadir idioma', () {
     Future<void> add(WidgetTester tester, Store s, String locale,
         {String? copyFrom}) async {
+      await _reveal(tester, s, []);
       await _tap(tester, find.byKey(ValueKey('add-locale-${s.name}')));
       await _tap(tester, find.byKey(const ValueKey('add-locale-pick')));
       await _tap(tester, find.text(locale).last);

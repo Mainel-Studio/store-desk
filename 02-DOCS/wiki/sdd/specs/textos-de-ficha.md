@@ -213,8 +213,10 @@ confirmación (constitución, principio 14).
 ## Acceptance criteria
 
 - **CA-1.** Given una app vinculada a App Store y Google Play con ambas cuentas conectadas, When Manel
-  abre «Textos», Then ve una tabla por tienda con una fila por idioma de la ficha y los textos que
-  devuelve cada tienda.
+  abre «Textos», Then elige la tienda en un menú lateral y ve un panel por idioma de la ficha con el
+  idioma y el nombre de la app; al abrir el panel ve los textos que devuelve la tienda. *(Antes: «una
+  tabla por tienda con una fila por idioma»; cambiado a petición de Manel el 2026-12-03, ver
+  [FTD](../../ftd/textos-menu-y-acordeones.md).)*
 - **CA-2.** Given un campo editado y no aplicado, When Manel cierra y vuelve a abrir Store Desk, Then
   el campo muestra el valor del borrador marcado como borrador.
 - **CA-3.** Given un texto que supera el límite de su campo, When Manel simula, Then ese cambio no

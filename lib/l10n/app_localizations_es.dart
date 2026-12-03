@@ -1750,6 +1750,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingNewLocaleMark => 'Idioma nuevo';
 
   @override
+  String get listingStoreMenu => 'Tienda';
+
+  @override
+  String get listingStoreHasDraft => 'Con borrador';
+
+  @override
+  String get listingStoreHasIssues => 'Con avisos';
+
+  @override
+  String get listingStoreReadFailed => 'No se pudo leer';
+
+  @override
+  String listingLocaleIssues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avisos',
+      one: '1 aviso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listingToggleLocale => 'Abrir o cerrar el idioma';
+
+  @override
   String listingVersionPending(String version) {
     return 'Versión $version · se creará al aplicar · Editable';
   }
