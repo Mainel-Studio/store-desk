@@ -129,4 +129,4 @@ slug: overview-de-app
 - [review-after] Q8 — App Store con varias plataformas: publicada si alguna lo está, cifras sumadas, spec › Points to clarify, clarify
 - [review-after] Q9 — boceto de la tarjeta escrito por el agente como referencia, spec › What result they get, specify
 - [review-after] Q10 — puntuación de App Store por iTunes Lookup (pública de Apple, ya usada para iconos), plan §0, analyze
-- [blocking] Q11 — T003 y T004 (tier 2, lecturas de App Store Connect y Google Play): aprobación humana antes de fusionar. Recomendación: aprobar; panel de 3 limpio en ronda 2. Evidencia: commits 93f4314..9064215, este registro.
+- [cerrada 2026-12-03 por Manel: «Sí, fusiona», tras su prueba manual] Q11 — T003 y T004 (tier 2, lecturas de App Store Connect y Google Play): aprobación humana antes de fusionar. Recomendación: aprobar; panel de 3 limpio en ronda 2. Evidencia: commits 93f4314..9064215, este registro.
