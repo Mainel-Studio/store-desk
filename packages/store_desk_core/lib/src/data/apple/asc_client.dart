@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show GZipCodec;
 import 'dart:math' show min;
 
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
@@ -350,6 +351,78 @@ class AscClient {
     final first = results.first as Map;
     final url = first['artworkUrl512'] ?? first['artworkUrl100'];
     return url is String && url.startsWith('https://') ? url : null;
+  }
+
+  /// SKU de la app (atributo `sku` de `/v1/apps/{id}`).
+  Future<String?> appSku(String appId) async {
+    final j = await _get('/v1/apps/$appId');
+    final attrs = (j['data'] as Map?)?['attributes'] as Map?;
+    return attrs?['sku'] as String?;
+  }
+
+  /// Estado de cada versión de la app, en cualquier plataforma:
+  /// `appVersionState` o, si falta, el obsoleto `appStoreState`.
+  Future<List<String?>> appVersionStates(String appId) async {
+    final r = await _getAll('/v1/apps/$appId/appStoreVersions?limit=200');
+    return [
+      for (final v in r.data)
+        ((v['attributes'] as Map?)?['appVersionState'] ??
+            (v['attributes'] as Map?)?['appStoreState']) as String?,
+    ];
+  }
+
+  /// Informe diario de ventas (SALES/SUMMARY) como texto TSV ya descomprimido.
+  /// `null` si Apple dice 404 (aún no hay informe de ese día). Cualquier otro
+  /// fallo, incluidos 401/403, es [ApiException]. El número de vendedor solo
+  /// viaja a App Store Connect y no se registra.
+  Future<String?> salesSummary(String vendorNumber, DateTime day) async {
+    final date = '${day.year.toString().padLeft(4, '0')}-'
+        '${day.month.toString().padLeft(2, '0')}-'
+        '${day.day.toString().padLeft(2, '0')}';
+    final uri =
+        _ascUri(Uri.https('api.appstoreconnect.apple.com', '/v1/salesReports', {
+      'filter[frequency]': 'DAILY',
+      'filter[reportType]': 'SALES',
+      'filter[reportSubType]': 'SUMMARY',
+      'filter[version]': '1_0',
+      'filter[vendorNumber]': vendorNumber,
+      'filter[reportDate]': date,
+    }).toString());
+    for (var attempt = 0;; attempt++) {
+      final r = await _http.get(uri, headers: {
+        'Authorization': 'Bearer ${_bearer()}',
+        'Accept': 'application/a-gzip',
+      });
+      if (r.statusCode == 429 && attempt < 3) {
+        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
+        continue;
+      }
+      if (r.statusCode == 404) return null;
+      if (r.statusCode < 200 || r.statusCode >= 300) {
+        throw ApiException.fromApple(r.statusCode, r.body);
+      }
+      final b = r.bodyBytes;
+      final gz = b.length > 2 && b[0] == 0x1f && b[1] == 0x8b;
+      return utf8.decode(gz ? GZipCodec().decode(b) : b);
+    }
+  }
+
+  /// Valoración pública (iTunes Lookup, sin credenciales). `null` si la
+  /// tienda no devuelve la app o no tiene media.
+  Future<({double average, int count})?> lookupRating(String appId,
+      {String country = 'us'}) async {
+    final r = await _http.get(Uri.https(
+        'itunes.apple.com', '/lookup', {'id': appId, 'country': country}));
+    if (r.statusCode != 200) {
+      throw ApiException(r.statusCode, 'iTunes lookup: HTTP ${r.statusCode}');
+    }
+    final results = (jsonDecode(r.body) as Map)['results'];
+    if (results is! List || results.isEmpty) return null;
+    final first = results.first as Map;
+    final avg = first['averageUserRating'];
+    if (avg is! num) return null;
+    final count = first['userRatingCount'];
+    return (average: avg.toDouble(), count: count is num ? count.toInt() : 0);
   }
 
   /// ISO3 -> moneda de la tienda.
