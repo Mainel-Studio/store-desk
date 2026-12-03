@@ -29,6 +29,9 @@ abstract final class DeskBrand {
   static const blue = Color(0xff0066cc);
   static const graphite = Color(0xff1e1e1e);
   static const accent = Color(0xff30d158);
+
+  /// Estrellas de la puntuación: el mismo ámbar en claro y en oscuro.
+  static const rating = Color(0xffffb020);
 }
 
 /// Surfaces that Material roles do not name: the source-list sidebar and the

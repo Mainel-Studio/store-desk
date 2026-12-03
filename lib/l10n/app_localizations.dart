@@ -3343,6 +3343,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir {name}'**
   String overviewOpenApp(String name);
+
+  /// Número de valoraciones bajo la media en la tarjeta del Resumen.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 valoración} other{{count} valoraciones}}'**
+  String overviewRatingCount(int count);
+
+  /// Lectura accesible del guion de una cifra que falta en el Resumen.
+  ///
+  /// In es, this message translates to:
+  /// **'No disponible'**
+  String get overviewUnavailable;
+
+  /// Pie de la tarjeta de una tienda no enlazada en el Resumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app no está enlazada a esta tienda.'**
+  String get overviewNotLinkedHint;
 }
 
 class _AppLocalizationsDelegate

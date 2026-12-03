@@ -7,6 +7,7 @@ import 'package:store_desk_core/store_desk_core.dart'
         Failed,
         Metric,
         Rating,
+        Store,
         StoreOverview,
         Unavailable,
         UnavailableReason,
@@ -132,9 +133,14 @@ class OverviewCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final apple = _StoreCard(store: overview.apple, title: 'App Store');
-        final google = _StoreCard(store: overview.google, title: 'Google Play');
-        if (c.maxWidth < 640) {
+        final side = c.maxWidth >= 640;
+        // Lado a lado, la puntuación y la fecha van al pie de cada tarjeta:
+        // así quedan a la misma altura en las dos.
+        final apple = _StoreCard(
+            store: overview.apple, title: 'App Store', pinFoot: side);
+        final google = _StoreCard(
+            store: overview.google, title: 'Google Play', pinFoot: side);
+        if (!side) {
           return Column(children: [
             apple,
             const SizedBox(height: DeskSpace.md),
@@ -152,9 +158,14 @@ class OverviewCards extends StatelessWidget {
 }
 
 class _StoreCard extends ConsumerWidget {
-  const _StoreCard({required this.store, required this.title});
+  const _StoreCard(
+      {required this.store, required this.title, this.pinFoot = false});
   final StoreOverview store;
   final String title;
+
+  /// La tarjeta tiene alto fijo (lado a lado): el hueco que sobra va encima
+  /// de la puntuación, no bajo la fecha.
+  final bool pinFoot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -172,18 +183,25 @@ class _StoreCard extends ConsumerWidget {
           borderRadius: BorderRadius.circular(DeskRadius.lg),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(DeskSpace.md),
+          padding: const EdgeInsets.all(DeskSpace.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: pinFoot ? MainAxisSize.max : MainAxisSize.min,
             children: [
               Row(children: [
+                ExcludeSemantics(
+                  child: Icon(
+                      store.store == Store.apple ? Icons.apple : Icons.android,
+                      size: DeskSize.icon,
+                      color: linked ? theme.colorScheme.onSurface : muted),
+                ),
+                const SizedBox(width: DeskSpace.xs),
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(title,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(color: linked ? null : muted)),
+                        style: DeskType.semibold(15)
+                            .copyWith(color: linked ? null : muted)),
                   ),
                 ),
                 _Badge(store: store),
@@ -195,37 +213,54 @@ class _StoreCard extends ConsumerWidget {
                       style: theme.textTheme.bodySmall
                           ?.copyWith(color: theme.colorScheme.error)),
                 ),
-              const SizedBox(height: DeskSpace.sm),
-              _Figure(
-                label: l.overviewDownloads,
-                metric: store.downloads,
-                show: (v) =>
-                    NumberFormat.decimalPattern(l.localeName).format(v),
-              ),
-              _Figure(
-                label: l.overviewRevenue,
-                metric: store.revenue,
-                show: (r) => money(l, r.usd, 'USD', decimals: 2),
-                note: (r) => r.unconverted.isEmpty
-                    ? null
-                    : l.overviewUnconverted(r.unconverted.entries
-                        .map((e) => money(l, e.value, e.key, decimals: 2))
-                        .join(' · ')),
-              ),
-              _Figure(
-                label: l.overviewRating,
-                metric: store.rating,
-                show: (r) => _rating(l, r),
-              ),
-              if (linked) ...[
-                const SizedBox(height: DeskSpace.sm),
-                Text(
-                  until == null
-                      ? l.overviewNoData
-                      : l.overviewDataUntil(_day(l, until)),
-                  style: theme.textTheme.bodySmall,
+              const SizedBox(height: DeskSpace.lg),
+              // Las dos cifras del periodo, lado a lado: lo que más se mira.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _Kpi(
+                        label: l.overviewDownloads,
+                        metric: store.downloads,
+                        show: (v) =>
+                            NumberFormat.decimalPattern(l.localeName).format(v),
+                      ),
+                    ),
+                    VerticalDivider(
+                        width: DeskSpace.xl,
+                        thickness: 1,
+                        color: theme.dividerColor),
+                    Expanded(
+                      child: _Kpi(
+                        label: l.overviewRevenue,
+                        metric: store.revenue,
+                        show: (r) => money(l, r.usd, 'USD', decimals: 2),
+                        note: (r) => r.unconverted.isEmpty
+                            ? null
+                            : l.overviewUnconverted(r.unconverted.entries
+                                .map((e) =>
+                                    money(l, e.value, e.key, decimals: 2))
+                                .join(' · ')),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              const SizedBox(height: DeskSpace.md),
+              if (pinFoot) const Spacer(),
+              Divider(height: 1, thickness: 1, color: theme.dividerColor),
+              const SizedBox(height: DeskSpace.sm),
+              _RatingRow(metric: store.rating),
+              const SizedBox(height: DeskSpace.md),
+              Text(
+                !linked
+                    ? l.overviewNotLinkedHint
+                    : until == null
+                        ? l.overviewNoData
+                        : l.overviewDataUntil(_day(l, until)),
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
             ],
           ),
         ),
@@ -259,10 +294,15 @@ class _Badge extends StatelessWidget {
   }
 }
 
-/// Una cifra de la tarjeta: su valor, gris con el motivo, o el error de la
-/// tienda con el último valor bueno marcado como antiguo.
-class _Figure<T> extends ConsumerWidget {
-  const _Figure({
+/// Alto de la línea de la cifra grande: un guion o un valor antiguo ocupan
+/// lo mismo y las dos columnas quedan alineadas.
+const _kpiValueHeight = 36.0;
+
+/// Una cifra grande del periodo: su valor; un guion gris pequeño con el
+/// motivo si falta; o el error de la tienda con el último valor bueno
+/// marcado como antiguo.
+class _Kpi<T> extends ConsumerWidget {
+  const _Kpi({
     required this.label,
     required this.metric,
     required this.show,
@@ -275,89 +315,232 @@ class _Figure<T> extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final error = theme.colorScheme.error;
-    final (String text, bool grey) = switch (metric) {
-      Value(:final value) => (show(value), false),
-      Unavailable(reason: UnavailableReason.noRatings) => (
-          l.overviewNoRatings,
-          true
+    final big = DeskType.semibold(28).copyWith(
+        letterSpacing: -0.5,
+        fontFeatures: const [FontFeature.tabularFigures()]);
+    final Widget value = switch (metric) {
+      Value(:final value) => Text(show(value), style: big),
+      Failed(:final stale?) => Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(show(stale), style: big.copyWith(color: muted)),
+            const SizedBox(width: DeskSpace.xs),
+            _OldTag(),
+          ],
         ),
-      Failed(:final stale?) => ('${show(stale)} (${l.overviewOld})', true),
-      _ => ('—', true),
+      _ => _Dash(),
     };
-    final extra = <Widget>[];
-    // El aviso de monedas sin convertir vale también para el valor antiguo.
-    final shown = switch (metric) {
-      Value(:final value) => value,
-      Failed(:final stale?) => stale,
-      _ => null,
-    };
-    if (shown != null) {
-      final n = note?.call(shown);
-      if (n != null) {
-        extra.add(Text(n,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: DeskStatus.of(context).warning)));
-      }
-    }
-    switch (metric) {
-      case Value():
-        break;
-      case Unavailable(:final reason):
-        final why = switch (reason) {
-          UnavailableReason.missingVendor => l.overviewMissingVendor,
-          UnavailableReason.missingBucket => l.overviewMissingBucket,
-          UnavailableReason.noPermission => l.overviewNoPermission,
-          _ => null,
-        };
-        if (why != null) {
-          extra.add(Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: DeskSpace.xs,
-            children: [
-              Text(why,
-                  style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-              TextButton(
-                onPressed: () =>
-                    ref.read(openAccountsRequestProvider.notifier).state++,
-                child: Text(l.overviewOpenAccounts),
-              ),
-            ],
-          ));
-        }
-      case Failed(:final message):
-        extra.add(Text(message,
-            style: theme.textTheme.bodySmall?.copyWith(color: error)));
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DeskSpace.xxs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(children: [
-            Expanded(child: Text(label, style: TextStyle(color: muted))),
-            Text(text,
-                style: DeskType.numeric.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: grey ? muted : null)),
-          ]),
-          ...extra,
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: TextStyle(fontSize: 12, color: muted)),
+        const SizedBox(height: DeskSpace.xxs),
+        SizedBox(
+          height: _kpiValueHeight,
+          child: Align(
+            alignment: AlignmentDirectional.bottomStart,
+            // En una tarjeta estrecha la cifra se encoge, nunca se corta.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.bottomStart,
+              child: value,
+            ),
+          ),
+        ),
+        ..._notes(context, ref, metric, note),
+      ],
     );
   }
 }
 
-String _rating(AppLocalizations l, Rating r) {
-  final avg = NumberFormat('0.0', l.localeName).format(r.average);
-  final count = r.count;
-  if (count == null) return '$avg ★';
-  return '$avg ★ (${NumberFormat.decimalPattern(l.localeName).format(count)})';
+/// La puntuación: cinco estrellas rellenas según la media, la media y el
+/// número de valoraciones; o el motivo de que falte.
+class _RatingRow extends ConsumerWidget {
+  const _RatingRow({required this.metric});
+  final Metric<Rating> metric;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final figure = DeskType.semibold(18)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    String avg(Rating r) => NumberFormat('0.0', l.localeName).format(r.average);
+    final List<Widget> line = switch (metric) {
+      Value(:final value) => [
+          _Stars(average: value.average, color: DeskBrand.rating),
+          const SizedBox(width: DeskSpace.xs),
+          Text(avg(value), style: figure),
+          if (value.count case final count?) ...[
+            const SizedBox(width: DeskSpace.xs),
+            Text(l.overviewRatingCount(count),
+                style: TextStyle(fontSize: 13, color: muted)),
+          ],
+        ],
+      Failed(:final stale?) => [
+          _Stars(average: stale.average, color: muted.withValues(alpha: .55)),
+          const SizedBox(width: DeskSpace.xs),
+          Text(avg(stale), style: figure.copyWith(color: muted)),
+          const SizedBox(width: DeskSpace.xs),
+          _OldTag(),
+        ],
+      Unavailable(reason: UnavailableReason.noRatings) => [
+          Text(l.overviewNoRatings,
+              style: TextStyle(fontSize: 15, color: muted)),
+        ],
+      _ => [_Dash()],
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l.overviewRating, style: TextStyle(fontSize: 12, color: muted)),
+        const SizedBox(height: DeskSpace.xxs),
+        SizedBox(
+          height: 26,
+          // En una tarjeta estrecha la línea entera se encoge, nunca se sale.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: line,
+            ),
+          ),
+        ),
+        ..._notes(context, ref, metric, null),
+      ],
+    );
+  }
+}
+
+/// Una cifra que falta: un guion gris pequeño que el lector de pantalla lee
+/// como «No disponible»; el motivo, si lo hay, va debajo.
+class _Dash extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Text('—',
+      semanticsLabel: context.l10n.overviewUnavailable,
+      style: TextStyle(
+          fontSize: 18, color: Theme.of(context).colorScheme.onSurfaceVariant));
+}
+
+/// Marca de valor antiguo (la tienda falló y se ve el último bueno): una
+/// etiqueta pequeña, para que no se lea como dato al día.
+class _OldTag extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        border: Border.all(color: muted.withValues(alpha: .5)),
+        borderRadius: BorderRadius.circular(DeskRadius.xs),
+      ),
+      child: Text(context.l10n.overviewOld,
+          style: TextStyle(fontSize: 11, color: muted)),
+    );
+  }
+}
+
+/// Cinco estrellas con la parte de la media rellena (4,6 → cuatro y tres
+/// quintos). Solo decoración: la media va escrita al lado.
+class _Stars extends StatelessWidget {
+  const _Stars({required this.average, required this.color});
+  final double average;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final track =
+        Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .25);
+    Widget row(Color c) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 5; i++)
+              Icon(Icons.star_rounded, size: 20, color: c),
+          ],
+        );
+    return ExcludeSemantics(
+      child: Stack(children: [
+        row(track),
+        ClipRect(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: (average / 5).clamp(0.0, 1.0),
+            heightFactor: 1,
+            child: row(color),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Lo que acompaña a una cifra: monedas sin convertir, el motivo de que
+/// falte con el acceso a Ajustes › Cuentas, o el mensaje de la tienda.
+List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
+    String? Function(T)? note) {
+  final l = context.l10n;
+  final theme = Theme.of(context);
+  final muted = theme.colorScheme.onSurfaceVariant;
+  final extra = <Widget>[];
+  // El aviso de monedas sin convertir vale también para el valor antiguo.
+  final shown = switch (metric) {
+    Value(:final value) => value,
+    Failed(:final stale?) => stale,
+    _ => null,
+  };
+  if (shown != null) {
+    final n = note?.call(shown);
+    if (n != null) {
+      extra.add(Text(n,
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: DeskStatus.of(context).warning)));
+    }
+  }
+  switch (metric) {
+    case Value():
+      break;
+    case Unavailable(:final reason):
+      final why = switch (reason) {
+        UnavailableReason.missingVendor => l.overviewMissingVendor,
+        UnavailableReason.missingBucket => l.overviewMissingBucket,
+        UnavailableReason.noPermission => l.overviewNoPermission,
+        _ => null,
+      };
+      if (why != null) {
+        extra.add(Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: DeskSpace.xs,
+          children: [
+            Text(why, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+            TextButton(
+              style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(0, DeskSize.compactRow),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              onPressed: () =>
+                  ref.read(openAccountsRequestProvider.notifier).state++,
+              child: Text(l.overviewOpenAccounts),
+            ),
+          ],
+        ));
+      }
+    case Failed(:final message):
+      extra.add(Text(message,
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.error)));
+  }
+  return extra;
 }
 
 String _day(AppLocalizations l, DateTime d) =>

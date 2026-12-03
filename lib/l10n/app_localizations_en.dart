@@ -2206,4 +2206,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String overviewOpenApp(String name) {
     return 'Open $name';
   }
+
+  @override
+  String overviewRatingCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString ratings',
+      one: '1 rating',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewUnavailable => 'Not available';
+
+  @override
+  String get overviewNotLinkedHint => 'This app is not linked to this store.';
 }

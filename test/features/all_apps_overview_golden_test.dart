@@ -121,7 +121,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('12.840'), findsOneWidget);
-      expect(find.text('4,2 ★ (antiguo)'), findsOneWidget);
+      expect(find.text('4,2'), findsOneWidget);
+      expect(find.text('antiguo'), findsOneWidget);
       expect(find.text('312'), findsOneWidget);
       expect(find.text('Actualizar todas'), findsOneWidget);
       expect(find.text('Actualizando…'), findsNothing);

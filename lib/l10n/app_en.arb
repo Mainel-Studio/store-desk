@@ -809,5 +809,8 @@
   "reportsVendorInvalid": "Not saved: the vendor number is digits only.",
   "reportsBucketInvalid": "Not saved: the bucket ID starts with pubsite_prod_ and has only letters, digits and _.",
   "overviewRefreshAll": "Refresh all",
-  "overviewOpenApp": "Open {name}"
+  "overviewOpenApp": "Open {name}",
+  "overviewRatingCount": "{count, plural, =1{1 rating} other{{count} ratings}}",
+  "overviewUnavailable": "Not available",
+  "overviewNotLinkedHint": "This app is not linked to this store."
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,9 @@ import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/apple/asc_client.dart';
 import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/design_system/store_theme.dart';
+import 'package:store_desk/src/features/overview/overview_page.dart';
+import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -154,7 +158,10 @@ void main() {
     expect(_refresher.calls, 0);
     expect(find.text('1.234'), findsNWidgets(2));
     expect(find.text('456,78 USD'), findsNWidgets(2));
-    expect(find.text('4,6 ★ (321)'), findsNWidgets(2));
+    // La media va escrita junto a las estrellas, con su número de
+    // valoraciones.
+    expect(find.text('4,6'), findsNWidgets(2));
+    expect(find.text('321 valoraciones'), findsNWidgets(2));
     expect(find.text('Datos hasta el 1 dic'), findsNWidgets(2));
     expect(find.textContaining('Actualizado: 3 dic'), findsOneWidget);
     expect(find.text('Publicada'), findsNWidgets(2));
@@ -225,7 +232,8 @@ void main() {
     expect(find.text('Falta el número de vendedor'), findsNWidgets(2));
     expect(find.text('Sin permiso para los informes'), findsNWidgets(3));
     // La puntuación de Apple y el estado se ven normal.
-    expect(find.text('4,6 ★ (321)'), findsOneWidget);
+    expect(find.text('4,6'), findsOneWidget);
+    expect(find.text('321 valoraciones'), findsOneWidget);
     expect(find.text('Publicada'), findsNWidgets(2));
     expect(find.text('Ajustes › Cuentas'), findsNWidgets(5));
 
@@ -243,7 +251,9 @@ void main() {
               downloads: const Failed(
                   status: 500, message: 'Play: Backend error', stale: 77)),
         )));
-    expect(find.text('77 (antiguo)'), findsOneWidget);
+    // La cifra antigua lleva su etiqueta «antiguo» al lado.
+    expect(find.text('77'), findsOneWidget);
+    expect(find.text('antiguo'), findsOneWidget);
     expect(find.text('Play: Backend error'), findsOneWidget);
     expect(find.text('1.234'), findsOneWidget);
   });
@@ -287,6 +297,109 @@ void main() {
     await tester.pump();
     expect(find.textContaining('No se pudo actualizar'), findsOneWidget);
     expect(find.text('1.234'), findsNWidgets(2));
+  });
+
+  testWidgets('puntuación: singular y sin número de valoraciones',
+      (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          apple: _store(Store.apple,
+              rating: const Value(Rating(average: 5, count: 1))),
+          google:
+              _store(Store.google, rating: const Value(Rating(average: 3.8))),
+        )));
+    expect(find.text('1 valoración'), findsOneWidget);
+    expect(find.text('5,0'), findsOneWidget);
+    // Google sin número: solo la media, sin texto de valoraciones.
+    expect(find.text('3,8'), findsOneWidget);
+    expect(find.textContaining('valoraciones'), findsNothing);
+  });
+
+  testWidgets('lado a lado, la puntuación queda a la misma altura',
+      (tester) async {
+    // App Store con un aviso bajo los ingresos; Google sin él: los bloques
+    // de cifras miden distinto.
+    await _open(
+        tester,
+        _data(_shot(
+          apple: _store(Store.apple,
+              revenue: const Value(Revenue(usd: 1, unconverted: {'XTS': 9}))),
+        )));
+    final labels = find.text('Puntuación');
+    expect(labels, findsNWidgets(2));
+    expect(
+        tester.getTopLeft(labels.at(0)).dy, tester.getTopLeft(labels.at(1)).dy);
+  });
+
+  testWidgets('no enlazada: el pie lo explica y el guion se lee',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester,
+        _data(_shot(google: const StoreOverview.notLinked(Store.google))));
+    expect(
+        find.text('Esta app no está enlazada a esta tienda.'), findsOneWidget);
+    final dashes = tester.widgetList<Text>(find.text('—')).toList();
+    expect(dashes, hasLength(3));
+    expect(dashes.map((t) => t.semanticsLabel), everyElement('No disponible'));
+    // Y el lector de pantalla lo recibe dentro de la tarjeta.
+    expect(
+        find.bySemanticsLabel(
+            RegExp('Descargas \\(30 días\\)\\nNo disponible')),
+        findsWidgets);
+    semantics.dispose();
+  });
+
+  testWidgets('tarjeta de 200 px: la puntuación no se sale', (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: deskLocalizationsDelegates,
+        theme: storeTheme(Brightness.light),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Center(
+              child: SizedBox(
+                width: 200,
+                child: OverviewCards(
+                    overview: _shot(
+                        apple: _store(Store.apple,
+                            rating: const Value(
+                                Rating(average: 4.6, count: 1321))))),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(find.text('1.321 valoraciones'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cifras largas en tarjetas estrechas no se desbordan',
+      (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          apple: _store(Store.apple,
+              downloads: const Value(123456789),
+              revenue: const Value(Revenue(usd: 98765432.1, unconverted: {}))),
+        )),
+        size: const Size(1000, 860));
+    await tester.pump();
+    expect(find.text('123.456.789'), findsOneWidget);
+    expect(find.text('98.765.432,10 USD'), findsOneWidget);
+    // Entera en una línea: la cifra se encoge para caber, nunca se parte ni
+    // se recorta.
+    for (final t in ['123.456.789', '98.765.432,10 USD']) {
+      final text = tester.renderObject<RenderParagraph>(find.text(t));
+      expect(text.size.width,
+          greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity)),
+          reason: '$t no cabe entero');
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('ventana estrecha: las tarjetas se apilan', (tester) async {
@@ -409,7 +522,8 @@ void main() {
           google: _store(Store.google,
               downloads: const Failed(status: 503, message: 'Play caída')),
         )));
-    expect(find.text('10,00 USD (antiguo)'), findsOneWidget);
+    expect(find.text('10,00 USD'), findsOneWidget);
+    expect(find.text('antiguo'), findsOneWidget);
     expect(find.text('Sin convertir, falta el tipo de cambio: 100,00 XTS'),
         findsOneWidget);
     expect(find.text('Play caída'), findsOneWidget);

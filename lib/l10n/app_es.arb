@@ -1776,5 +1776,11 @@
   "overviewRefreshAll": "Actualizar todas",
   "@overviewRefreshAll": {"description": "Botón del Resumen de todas las apps: pide cifras nuevas de todas."},
   "overviewOpenApp": "Abrir {name}",
-  "@overviewOpenApp": {"description": "Lectura accesible de la cabecera de una app en el Resumen de todas las apps.", "placeholders": {"name": {"type": "String"}}}
+  "@overviewOpenApp": {"description": "Lectura accesible de la cabecera de una app en el Resumen de todas las apps.", "placeholders": {"name": {"type": "String"}}},
+  "overviewRatingCount": "{count, plural, =1{1 valoración} other{{count} valoraciones}}",
+  "@overviewRatingCount": {"description": "Número de valoraciones bajo la media en la tarjeta del Resumen.", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "overviewUnavailable": "No disponible",
+  "@overviewUnavailable": {"description": "Lectura accesible del guion de una cifra que falta en el Resumen."},
+  "overviewNotLinkedHint": "Esta app no está enlazada a esta tienda.",
+  "@overviewNotLinkedHint": {"description": "Pie de la tarjeta de una tienda no enlazada en el Resumen."}
 }

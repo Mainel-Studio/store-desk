@@ -107,7 +107,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(find.text('12.840'), findsOneWidget);
-      expect(find.text('4,2 ★ (antiguo)'), findsOneWidget);
+      expect(find.text('4,2'), findsOneWidget);
+      expect(find.text('antiguo'), findsOneWidget);
       expect(find.text('Actualizando…'), findsNothing);
       expect(tester.takeException(), isNull);
       await expectLater(find.byType(StoreDeskApp),
