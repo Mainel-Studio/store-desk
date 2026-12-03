@@ -1,5 +1,6 @@
 import 'listing_text.dart';
 import 'models.dart';
+import 'overview.dart';
 import 'rate_tables.dart';
 
 enum Appearance {
@@ -59,6 +60,15 @@ class LocalData {
   /// Última lectura de Google Play por id de app (CA-19).
   final Map<String, CachedGoogleListing> googleListingCache;
 
+  /// Última foto del Resumen por id de app (CA-3).
+  final Map<String, AppOverview> overviews;
+
+  /// Número de vendedor de App Store Connect para los informes de ventas.
+  final String? appleVendorNumber;
+
+  /// Bucket de informes de Play Console (`pubsite_prod_rev_…`).
+  final String? googleReportsBucket;
+
   const LocalData({
     this.apps = const [],
     this.rateTables = const [],
@@ -74,6 +84,9 @@ class LocalData {
     this.lastProductKey,
     this.listingDrafts = const {},
     this.googleListingCache = const {},
+    this.overviews = const {},
+    this.appleVendorNumber,
+    this.googleReportsBucket,
   });
 
   LocalData copyWith({
@@ -89,6 +102,7 @@ class LocalData {
     List<AppleDiscountRecord>? appleDiscounts,
     Map<String, ListingDraft>? listingDrafts,
     Map<String, CachedGoogleListing>? googleListingCache,
+    Map<String, AppOverview>? overviews,
   }) =>
       LocalData(
         apps: apps ?? this.apps,
@@ -106,6 +120,32 @@ class LocalData {
         lastProductKey: lastProductKey,
         listingDrafts: listingDrafts ?? this.listingDrafts,
         googleListingCache: googleListingCache ?? this.googleListingCache,
+        overviews: overviews ?? this.overviews,
+        appleVendorNumber: appleVendorNumber,
+        googleReportsBucket: googleReportsBucket,
+      );
+
+  /// Fija los accesos a informes tal cual: null los borra.
+  LocalData withReportAccess(
+          {String? appleVendorNumber, String? googleReportsBucket}) =>
+      LocalData(
+        apps: apps,
+        rateTables: rateTables,
+        defaultRateTableId: defaultRateTableId,
+        googleRegionsVersion: googleRegionsVersion,
+        preserveCurrentSubscribers: preserveCurrentSubscribers,
+        useStoreFx: useStoreFx,
+        appearance: appearance,
+        language: language,
+        history: history,
+        appleDiscounts: appleDiscounts,
+        lastAppId: lastAppId,
+        lastProductKey: lastProductKey,
+        listingDrafts: listingDrafts,
+        googleListingCache: googleListingCache,
+        overviews: overviews,
+        appleVendorNumber: appleVendorNumber,
+        googleReportsBucket: googleReportsBucket,
       );
 
   /// Cambia la selección recordada; admite null para olvidarla.
@@ -124,21 +164,36 @@ class LocalData {
         lastProductKey: productKey,
         listingDrafts: listingDrafts,
         googleListingCache: googleListingCache,
+        overviews: overviews,
+        appleVendorNumber: appleVendorNumber,
+        googleReportsBucket: googleReportsBucket,
       );
 
-  /// Quita una app y todo lo suyo de textos: borrador y caché de Google.
+  /// Quita una app y todo lo suyo: borrador, caché de Google y foto del
+  /// Resumen.
   LocalData deleteApp(String id) => copyWith(
         apps: apps.where((a) => a.id != id).toList(),
         listingDrafts: Map.of(listingDrafts)..remove(id),
         googleListingCache: Map.of(googleListingCache)..remove(id),
+        overviews: Map.of(overviews)..remove(id),
       );
 
   /// Junta borrador y caché al unir [removedId] en [keepId].
   /// Lo de [keepId] gana si los dos tienen el mismo campo o la caché.
+  /// La foto del Resumen de [removedId] se va: la de [keepId] ya no
+  /// describe la app unida, pero es la única que se conserva hasta refrescar.
   LocalData mergeListingData(String keepId, String removedId) {
     final gone = listingDrafts[removedId];
     final goneCache = googleListingCache[removedId];
-    if (gone == null && goneCache == null) return this;
+    final data = overviews.containsKey(removedId)
+        ? copyWith(overviews: Map.of(overviews)..remove(removedId))
+        : this;
+    if (gone == null && goneCache == null) return data;
+    return data._mergeListing(keepId, removedId, gone, goneCache);
+  }
+
+  LocalData _mergeListing(String keepId, String removedId, ListingDraft? gone,
+      CachedGoogleListing? goneCache) {
     final drafts = Map.of(listingDrafts)..remove(removedId);
     if (gone != null) {
       final kept = listingDrafts[keepId];
@@ -157,9 +212,31 @@ class LocalData {
     return copyWith(listingDrafts: drafts, googleListingCache: cache);
   }
 
-  /// Reparte borrador y caché al separar una app: el borrador de Apple y las
-  /// ediciones se quedan en [originalId]; lo de Google pasa a [newId].
+  /// Reparte borrador, caché y foto del Resumen al separar una app: lo de
+  /// Apple se queda en [originalId]; lo de Google pasa a [newId].
   LocalData splitListingData(String originalId, String newId) {
+    final shot = overviews[originalId];
+    final data = shot == null
+        ? this
+        : copyWith(overviews: {
+            ...overviews,
+            originalId: AppOverview(
+              appId: originalId,
+              apple: shot.apple,
+              google: StoreOverview.notLinked(Store.google),
+              refreshedAt: shot.refreshedAt,
+            ),
+            newId: AppOverview(
+              appId: newId,
+              apple: StoreOverview.notLinked(Store.apple),
+              google: shot.google,
+              refreshedAt: shot.refreshedAt,
+            ),
+          });
+    return data._splitListing(originalId, newId);
+  }
+
+  LocalData _splitListing(String originalId, String newId) {
     final draft = listingDrafts[originalId];
     final cached = googleListingCache[originalId];
     if (draft == null && cached == null) return this;
@@ -328,6 +405,13 @@ class LocalData {
         'googleListingCache': {
           for (final e in googleListingCache.entries) e.key: e.value.toJson(),
         },
+      if (overviews.isNotEmpty)
+        'overviews': {
+          for (final e in overviews.entries) e.key: e.value.toJson(),
+        },
+      if (appleVendorNumber != null) 'appleVendorNumber': appleVendorNumber,
+      if (googleReportsBucket != null)
+        'googleReportsBucket': googleReportsBucket,
     };
   }
 
@@ -419,6 +503,14 @@ class LocalData {
         defaultId = kCustomRateTableId;
       }
     }
+    final overviews = byId('overviews', (m) => AppOverview.fromJson(m));
+    // Una foto guardada bajo otro id no es de esa app: se salta.
+    for (final id in [...overviews.keys]) {
+      if (overviews[id]!.appId != id) {
+        overviews.remove(id);
+        skip('overviews.$id');
+      }
+    }
     if (defaultId != kBuiltInRateTableId &&
         !tables.any((t) => t.id == defaultId)) {
       defaultId = kBuiltInRateTableId;
@@ -439,6 +531,9 @@ class LocalData {
       listingDrafts: byId('listingDrafts', ListingDraft.fromJson),
       googleListingCache:
           byId('googleListingCache', CachedGoogleListing.fromJson),
+      overviews: overviews,
+      appleVendorNumber: scalar<String?>('appleVendorNumber', null),
+      googleReportsBucket: scalar<String?>('googleReportsBucket', null),
     );
   }
 }

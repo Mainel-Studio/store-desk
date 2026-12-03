@@ -159,6 +159,15 @@ class StoreOverview {
     this.dataUntil,
   });
 
+  /// Tienda sin enlazar: todo en gris, sin fecha de datos.
+  const StoreOverview.notLinked(this.store)
+      : linked = false,
+        published = const Unavailable(UnavailableReason.notLinked),
+        downloads = const Unavailable(UnavailableReason.notLinked),
+        revenue = const Unavailable(UnavailableReason.notLinked),
+        rating = const Unavailable(UnavailableReason.notLinked),
+        dataUntil = null;
+
   Map<String, dynamic> toJson() => {
         'store': store.name,
         'linked': linked,
