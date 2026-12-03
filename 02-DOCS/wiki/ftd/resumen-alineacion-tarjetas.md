@@ -24,11 +24,16 @@ de la otra cuando una traía un error bajo la puntuación (límite anotado en
       `OrdinalSortKey` (mutante) falla.
 - [x] Goldens regenerados y revisados a ojo en claro y oscuro: todo alineado, sin costuras entre
       franjas.
-- [ ] Revisor (tier 1).
+- [x] Revisor (tier 1, flutter-reviewer): sin altos; goldens «ship». Medio: en el Resumen de todas
+      las apps las claves de orden 0-5 se repiten por app. Comprobado que el orden ya era correcto
+      (las cabeceras de app separan los grupos: el test nuevo pasa también sin arreglo); aun así,
+      cada app tiene ahora su propio nodo de semántica, y el test queda de guarda. Bajos (posible
+      costura a escala no entera, granularidad distinta en estrecho, hueco bajo la puntuación) se
+      dejan: los goldens no muestran costura.
 
 ## Evidencia
 - 2026-12-03: `dart format` 0 cambios; `dart analyze --fatal-infos` → «No issues found!»;
   `flutter test --coverage` → «+1157: All tests passed!»; `rsc risk` → tier 1.
 
 ## Next
-Esperar al revisor y corregir lo que encuentre; luego commit y fusión en `main`.
+Pendiente de Manel: commit y fusión en `main`.
