@@ -42,3 +42,4 @@
 | Plan, tareas y análisis — Textos de ficha | `02-DOCS/wiki/sdd/plans/textos-de-ficha.md`, `02-DOCS/wiki/sdd/analysis/textos-de-ficha.md`, `02-DOCS/wiki/sdd/progress/textos-de-ficha.md` |
 | Verificación — Textos de ficha (PASS) | `02-DOCS/wiki/sdd/verifications/textos-de-ficha-2026-12-03.md` |
 | Spec — Overview de la app: estado, descargas, ingresos y puntuación por tienda (autopiloto) | `02-DOCS/wiki/sdd/specs/overview-de-app.md` |
+| Plan, análisis y progreso — Overview de la app | `02-DOCS/wiki/sdd/plans/overview-de-app.md`, `02-DOCS/wiki/sdd/analysis/overview-de-app.md`, `02-DOCS/wiki/sdd/progress/overview-de-app.md` |
