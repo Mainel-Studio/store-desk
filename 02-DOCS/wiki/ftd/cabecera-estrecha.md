@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: cabecera-estrecha
-status: in-progress
+status: done
+merged: 2026-12-03
+merged_by: Manel Fernandez
 ---
 
 # Cabecera de página en ventana estrecha
@@ -28,4 +30,4 @@ caben y la fila se desborda (visto el 2026-12-03 al probar el Resumen). Manel pi
 - 2026-12-03: salidas citadas en el checklist.
 
 ## Next
-Pendiente de Manel: commit y fusión en `main`.
+Fusionado en main el 2026-12-03 (f542777).
