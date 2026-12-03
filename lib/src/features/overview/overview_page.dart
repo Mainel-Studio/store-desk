@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,144 +128,207 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
 
 /// Las tarjetas App Store y Google Play de una foto del Resumen; también las
 /// usa el Resumen de todas las apps.
+///
+/// Cada tarjeta son tres franjas: cabecera con las cifras, puntuación y pie.
+/// Lado a lado, cada franja mide lo mismo en las dos tarjetas, así líneas,
+/// puntuación y fecha quedan a la misma altura aunque una lleve avisos.
 class OverviewCards extends StatelessWidget {
   const OverviewCards({super.key, required this.overview});
   final AppOverview overview;
 
+  static const _gap = DeskSpace.md;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final side = c.maxWidth >= 640;
-        // Lado a lado, la puntuación y la fecha van al pie de cada tarjeta:
-        // así quedan a la misma altura en las dos.
-        final apple = _StoreCard(
-            store: overview.apple, title: 'App Store', pinFoot: side);
-        final google = _StoreCard(
-            store: overview.google, title: 'Google Play', pinFoot: side);
-        if (!side) {
+        final cards = [
+          (store: overview.apple, title: 'App Store'),
+          (store: overview.google, title: 'Google Play'),
+        ];
+        if (c.maxWidth < 640) {
           return Column(children: [
-            apple,
-            const SizedBox(height: DeskSpace.md),
-            google,
+            for (final (i, card) in cards.indexed) ...[
+              if (i > 0) const SizedBox(height: _gap),
+              _StoreCard(store: card.store, title: card.title),
+            ],
           ]);
         }
-        return IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: apple),
-            const SizedBox(width: DeskSpace.md),
-            Expanded(child: google),
-          ]),
-        );
+        // Un nodo propio por app: el orden de las franjas vale dentro de él y
+        // no se mezcla con las de otras apps del Resumen de todas.
+        return Semantics(
+            container: true,
+            explicitChildNodes: true,
+            child: Column(children: [
+              for (final band in _Band.values)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, card) in cards.indexed) ...[
+                        if (i > 0) const SizedBox(width: _gap),
+                        Expanded(
+                          // El lector de pantalla recorre una tarjeta entera
+                          // antes de la otra, no franja por franja.
+                          child: Semantics(
+                            container: true,
+                            sortKey: OrdinalSortKey(
+                                (i * _Band.values.length + band.index)
+                                    .toDouble()),
+                            child: _CardBand(
+                                band: band,
+                                store: card.store,
+                                title: card.title),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ]));
       });
 }
 
-class _StoreCard extends ConsumerWidget {
-  const _StoreCard(
-      {required this.store, required this.title, this.pinFoot = false});
+/// Las franjas de una tarjeta de tienda, de arriba abajo.
+enum _Band { figures, rating, foot }
+
+/// Una tarjeta entera, cuando va sola (ventana estrecha).
+class _StoreCard extends StatelessWidget {
+  const _StoreCard({required this.store, required this.title});
   final StoreOverview store;
   final String title;
 
-  /// La tarjeta tiene alto fijo (lado a lado): el hueco que sobra va encima
-  /// de la puntuación, no bajo la fecha.
-  final bool pinFoot;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final band in _Band.values)
+              _CardBand(band: band, store: store, title: title),
+          ],
+        ),
+      );
+}
+
+/// Una franja de una tarjeta de tienda con su trozo de fondo: la primera
+/// redondea arriba, la última abajo, y juntas se ven como una tarjeta.
+class _CardBand extends ConsumerWidget {
+  const _CardBand(
+      {required this.band, required this.store, required this.title});
+  final _Band band;
+  final StoreOverview store;
+  final String title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    const r = Radius.circular(DeskRadius.lg);
+    final first = band == _Band.values.first;
+    final last = band == _Band.values.last;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
+        borderRadius: BorderRadius.vertical(
+            top: first ? r : Radius.zero, bottom: last ? r : Radius.zero),
+      ),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(DeskSpace.lg, first ? DeskSpace.lg : 0,
+            DeskSpace.lg, last ? DeskSpace.lg : 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: switch (band) {
+            _Band.figures => _figures(context),
+            _Band.rating => [
+                Divider(height: 1, thickness: 1, color: theme.dividerColor),
+                const SizedBox(height: DeskSpace.sm),
+                _RatingRow(metric: store.rating),
+                const SizedBox(height: DeskSpace.md),
+              ],
+            _Band.foot => [_foot(context)],
+          },
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _figures(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final linked = store.linked;
-    final until = store.dataUntil;
-    return Semantics(
-      container: true,
-      label: title,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(DeskRadius.lg),
+    return [
+      Row(children: [
+        ExcludeSemantics(
+          child: Icon(store.store == Store.apple ? Icons.apple : Icons.android,
+              size: DeskSize.icon,
+              color: linked ? theme.colorScheme.onSurface : muted),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(DeskSpace.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: pinFoot ? MainAxisSize.max : MainAxisSize.min,
-            children: [
-              Row(children: [
-                ExcludeSemantics(
-                  child: Icon(
-                      store.store == Store.apple ? Icons.apple : Icons.android,
-                      size: DeskSize.icon,
-                      color: linked ? theme.colorScheme.onSurface : muted),
-                ),
-                const SizedBox(width: DeskSpace.xs),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title,
-                        style: DeskType.semibold(15)
-                            .copyWith(color: linked ? null : muted)),
-                  ),
-                ),
-                _Badge(store: store),
-              ]),
-              if (store.published case Failed(:final message))
-                Padding(
-                  padding: const EdgeInsets.only(top: DeskSpace.xxs),
-                  child: Text(message,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.error)),
-                ),
-              const SizedBox(height: DeskSpace.lg),
-              // Las dos cifras del periodo, lado a lado: lo que más se mira.
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _Kpi(
-                        label: l.overviewDownloads,
-                        metric: store.downloads,
-                        show: (v) =>
-                            NumberFormat.decimalPattern(l.localeName).format(v),
-                      ),
-                    ),
-                    VerticalDivider(
-                        width: DeskSpace.xl,
-                        thickness: 1,
-                        color: theme.dividerColor),
-                    Expanded(
-                      child: _Kpi(
-                        label: l.overviewRevenue,
-                        metric: store.revenue,
-                        show: (r) => money(l, r.usd, 'USD', decimals: 2),
-                        note: (r) => r.unconverted.isEmpty
-                            ? null
-                            : l.overviewUnconverted(r.unconverted.entries
-                                .map((e) =>
-                                    money(l, e.value, e.key, decimals: 2))
-                                .join(' · ')),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: DeskSpace.md),
-              if (pinFoot) const Spacer(),
-              Divider(height: 1, thickness: 1, color: theme.dividerColor),
-              const SizedBox(height: DeskSpace.sm),
-              _RatingRow(metric: store.rating),
-              const SizedBox(height: DeskSpace.md),
-              Text(
-                !linked
-                    ? l.overviewNotLinkedHint
-                    : until == null
-                        ? l.overviewNoData
-                        : l.overviewDataUntil(_day(l, until)),
-                style: theme.textTheme.bodySmall?.copyWith(color: muted),
-              ),
-            ],
+        const SizedBox(width: DeskSpace.xs),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title,
+                style: DeskType.semibold(15)
+                    .copyWith(color: linked ? null : muted)),
           ),
         ),
+        _Badge(store: store),
+      ]),
+      if (store.published case Failed(:final message))
+        Padding(
+          padding: const EdgeInsets.only(top: DeskSpace.xxs),
+          child: Text(message,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.error)),
+        ),
+      const SizedBox(height: DeskSpace.lg),
+      // Las dos cifras del periodo, lado a lado: lo que más se mira.
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _Kpi(
+                label: l.overviewDownloads,
+                metric: store.downloads,
+                show: (v) =>
+                    NumberFormat.decimalPattern(l.localeName).format(v),
+              ),
+            ),
+            VerticalDivider(
+                width: DeskSpace.xl, thickness: 1, color: theme.dividerColor),
+            Expanded(
+              child: _Kpi(
+                label: l.overviewRevenue,
+                metric: store.revenue,
+                show: (r) => money(l, r.usd, 'USD', decimals: 2),
+                note: (r) => r.unconverted.isEmpty
+                    ? null
+                    : l.overviewUnconverted(r.unconverted.entries
+                        .map((e) => money(l, e.value, e.key, decimals: 2))
+                        .join(' · ')),
+              ),
+            ),
+          ],
+        ),
       ),
+      const SizedBox(height: DeskSpace.md),
+    ];
+  }
+
+  Widget _foot(BuildContext context) {
+    final l = context.l10n;
+    final until = store.dataUntil;
+    return Text(
+      !store.linked
+          ? l.overviewNotLinkedHint
+          : until == null
+              ? l.overviewNoData
+              : l.overviewDataUntil(_day(l, until)),
+      style: Theme.of(context)
+          .textTheme
+          .bodySmall
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
     );
   }
 }
