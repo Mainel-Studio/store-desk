@@ -316,20 +316,64 @@ void main() {
     expect(find.textContaining('valoraciones'), findsNothing);
   });
 
-  testWidgets('lado a lado, la puntuación queda a la misma altura',
+  testWidgets('lado a lado, separador, puntuación y fecha a la misma altura',
       (tester) async {
-    // App Store con un aviso bajo los ingresos; Google sin él: los bloques
-    // de cifras miden distinto.
+    // App Store con un aviso bajo los ingresos; Google con un error bajo la
+    // puntuación: cada franja mide distinto en cada tarjeta.
     await _open(
         tester,
         _data(_shot(
           apple: _store(Store.apple,
               revenue: const Value(Revenue(usd: 1, unconverted: {'XTS': 9}))),
+          google: _store(Store.google,
+              rating: const Failed(
+                  status: 503,
+                  message: 'Play: Backend error',
+                  stale: Rating(average: 4.2))),
         )));
-    final labels = find.text('Puntuación');
-    expect(labels, findsNWidgets(2));
+    for (final text in ['Puntuación', 'Datos hasta el 1 dic']) {
+      final both = find.text(text);
+      expect(both, findsNWidgets(2), reason: text);
+      expect(tester.getTopLeft(both.at(0)).dy, tester.getTopLeft(both.at(1)).dy,
+          reason: text);
+    }
+    final rules = find.descendant(
+        of: find.byType(OverviewCards),
+        matching: find.byWidgetPredicate((w) => w is Divider));
+    expect(rules, findsNWidgets(2));
     expect(
-        tester.getTopLeft(labels.at(0)).dy, tester.getTopLeft(labels.at(1)).dy);
+        tester.getTopLeft(rules.at(0)).dy, tester.getTopLeft(rules.at(1)).dy);
+  });
+
+  testWidgets('lado a lado, se lee una tarjeta entera y luego la otra',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, _data(_shot()));
+    final order = <String>[];
+    void walk(SemanticsNode n) {
+      final kids =
+          n.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder);
+      if (n.label.isNotEmpty) order.add(n.label);
+      kids.forEach(walk);
+    }
+
+    walk(tester
+        .binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+    int card(String store) {
+      final i = order.indexWhere((o) => o.startsWith('$store\nPublicada'));
+      expect(i, isNonNegative, reason: store);
+      return i;
+    }
+
+    final apple = card('App Store'), google = card('Google Play');
+    expect(apple, lessThan(google));
+    // Entre la cabecera de App Store y la de Google: su puntuación y su
+    // fecha. Después de Google: las de Google.
+    expect(order.sublist(apple, google),
+        containsAll([startsWith('Puntuación'), 'Datos hasta el 1 dic']));
+    expect(order.sublist(google),
+        containsAll([startsWith('Puntuación'), 'Datos hasta el 1 dic']));
+    semantics.dispose();
   });
 
   testWidgets('no enlazada: el pie lo explica y el guion se lee',

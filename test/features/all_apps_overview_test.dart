@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -205,6 +206,34 @@ void main() {
     // Las cifras de las dos siguen a la vista.
     expect(find.text('10'), findsOneWidget);
     expect(find.text('20'), findsOneWidget);
+  });
+
+  testWidgets('el lector recorre cada app entera, tarjeta a tarjeta',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(
+        tester,
+        LocalData(
+            apps: const [_orbit, _tiles],
+            overviews: {'a': _shot('a', 1234), 'b': _shot('b', 77)}));
+    final order = <String>[];
+    void walk(SemanticsNode n) {
+      if (n.label.isNotEmpty) order.add(n.label);
+      n
+          .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+          .forEach(walk);
+    }
+
+    walk(tester
+        .binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+    final text = order.join('\n');
+    // Orbit entera (sus dos tiendas) antes que la cabecera de Tiles.
+    final tiles = text.indexOf('Abrir Tiles');
+    expect(text.indexOf('1.235'), lessThan(tiles));
+    expect(text.lastIndexOf('Puntuación', tiles),
+        greaterThan(text.indexOf('1.235')));
+    expect(text.indexOf('77'), greaterThan(tiles));
+    semantics.dispose();
   });
 
   testWidgets('sin apps: solo Apps, que invita a traerlas', (tester) async {
