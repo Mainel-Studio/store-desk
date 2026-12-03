@@ -93,6 +93,15 @@ class PlayClient {
   Future<Map<String, dynamic>> _call(
       String method, Uri uri, Map<String, dynamic>? body,
       {String scope = _scope, Future<void> Function()? beforeWrite}) async {
+    final r =
+        await _raw(method, uri, body, scope: scope, beforeWrite: beforeWrite);
+    return r.body.isEmpty ? {} : jsonDecode(r.body) as Map<String, dynamic>;
+  }
+
+  /// Envía la petición y devuelve la respuesta tal cual (bytes sin tocar).
+  /// Todo estado >= 400 es una [ApiException] con el mensaje de Google.
+  Future<http.Response> _raw(String method, Uri uri, Map<String, dynamic>? body,
+      {String scope = _scope, Future<void> Function()? beforeWrite}) async {
     for (var attempt = 0;; attempt++) {
       if (beforeWrite != null) await beforeWrite();
       final req = http.Request(method, uri)
@@ -107,7 +116,7 @@ class PlayClient {
       if (r.statusCode >= 400) {
         throw ApiException.fromGoogle(r.statusCode, r.body);
       }
-      return r.body.isEmpty ? {} : jsonDecode(r.body) as Map<String, dynamic>;
+      return r;
     }
   }
 
@@ -254,6 +263,106 @@ class PlayClient {
     }
     if (readError != null) Error.throwWithStackTrace(readError, readStack!);
     return snapshot!;
+  }
+
+  /// Estado de cada release de la pista `production`; vacía si no hay pista
+  /// o no tiene releases. Abre una edición temporal y la borra SIEMPRE
+  /// (también si la lectura falla): nunca se confirma nada.
+  Future<List<String>> productionReleaseStatuses(String packageName) async {
+    final pkg = Uri.encodeComponent(packageName);
+    final edit = await _req('POST', '/$pkg/edits', body: const {});
+    final editId = edit['id'];
+    if (editId is! String || editId.isEmpty) {
+      throw ApiException(0, 'Google no devolvió el id de la edición.');
+    }
+    final editPath = '/$pkg/edits/${Uri.encodeComponent(editId)}';
+    List<String>? statuses;
+    Object? readError;
+    StackTrace? readStack;
+    try {
+      try {
+        final track = await _req('GET', '$editPath/tracks/production');
+        statuses = [
+          for (final r
+              in ((track['releases'] as List?) ?? const []).whereType<Map>())
+            if (r['status'] is String) r['status'] as String
+        ];
+      } on ApiException catch (e) {
+        if (e.status != 404) rethrow;
+        statuses = const [];
+      }
+    } catch (e, st) {
+      readError = e;
+      readStack = st;
+    } finally {
+      try {
+        await _req('DELETE', editPath);
+      } catch (_) {
+        // El error de la lectura, si lo hubo, es el que importa.
+        if (readError == null) rethrow;
+      }
+    }
+    if (readError != null) Error.throwWithStackTrace(readError, readStack!);
+    return statuses!;
+  }
+
+  // ---------------------------------------------------- Informes (storage)
+
+  static const _storageHost = 'storage.googleapis.com';
+  static const _storageScope =
+      'https://www.googleapis.com/auth/devstorage.read_only';
+  static final _bucketPattern = RegExp(r'^pubsite_prod_[A-Za-z0-9_]+$');
+
+  static void _checkBucket(String bucket) {
+    if (!_bucketPattern.hasMatch(bucket)) {
+      throw ApiException(0,
+          'El bucket de informes no es válido: debe ser pubsite_prod_ seguido de letras, números o guiones bajos.');
+    }
+  }
+
+  /// El token de storage solo viaja a storage.googleapis.com.
+  Future<http.Response> _storageGet(Uri uri) {
+    if (uri.scheme != 'https' || uri.host != _storageHost) {
+      throw ArgumentError.value(uri, 'uri', 'no es de Google Cloud Storage');
+    }
+    return _raw('GET', uri, null, scope: _storageScope);
+  }
+
+  /// Nombres de los objetos del bucket de informes de Play Console que
+  /// empiezan por [prefix], de todas las páginas. Solo lee.
+  Future<List<String>> listReports(String bucket, String prefix) async {
+    _checkBucket(bucket);
+    final names = <String>[];
+    final seen = <String>{};
+    String? page;
+    do {
+      final uri = Uri.parse('https://$_storageHost/storage/v1/b/$bucket/o')
+          .replace(queryParameters: {
+        'prefix': prefix,
+        if (page != null) 'pageToken': page
+      });
+      final r = await _storageGet(uri);
+      final j = r.body.isEmpty
+          ? const <String, dynamic>{}
+          : jsonDecode(r.body) as Map<String, dynamic>;
+      for (final o in ((j['items'] as List?) ?? const []).whereType<Map>()) {
+        final name = o['name'];
+        if (name is String && name.isNotEmpty) names.add(name);
+      }
+      page = j['nextPageToken'] as String?;
+      if (page != null && page.isNotEmpty && !seen.add(page)) {
+        throw ApiException(0, 'Google repitió la página de informes.');
+      }
+    } while (page != null && page.isNotEmpty);
+    return names;
+  }
+
+  /// Bytes del informe [object], tal como están en el bucket (sin decodificar).
+  Future<List<int>> downloadReport(String bucket, String object) async {
+    _checkBucket(bucket);
+    final uri = Uri.parse(
+        'https://$_storageHost/storage/v1/b/$bucket/o/${Uri.encodeComponent(object)}?alt=media');
+    return (await _storageGet(uri)).bodyBytes;
   }
 
   /// Comprueba que la cuenta tiene acceso a la app.
