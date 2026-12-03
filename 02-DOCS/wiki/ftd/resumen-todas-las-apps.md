@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: resumen-todas-apps
-status: in-progress
+status: done
+merged: 2026-12-03
+merged_by: Manel Fernandez
 ---
 
 # Resumen de todas las apps
@@ -64,5 +66,4 @@ lejana: la lista «Todas las apps» de Play Console. Pedido por Manel el 2026-12
   todas»), que daban por hecho que sin app se abría la lista; ahora pasan por Apps.
 
 ## Next
-Commit hecho en `resumen-todas-apps`. Pendiente de Manel: probarlo en la app real y decidir la
-fusión en `main`.
+Fusionado en main el 2026-12-03 (fa733cb).
