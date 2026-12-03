@@ -9,6 +9,8 @@
 - [x] Selección = pastilla `DeskSurfaces.selection` + icono y texto en `primary`, igual que los menús internos (Precios, Ajustes, Textos) — evidencia: goldens `pricing-*.png` y `settings-*.png` revisados a ojo.
 - [x] Barra contraída: solo icono, etiqueta en tooltip.
 - [x] Eliminado `navigationRailTheme`, ya sin uso.
+- [x] Expandida, la etiqueta no se repite en tooltip (salvo el atajo de Ajustes): un lector de pantalla no la lee dos veces.
+- [x] `rsc risk`: tier 1. Un revisor (flutter-reviewer): aprobado, sin hallazgos altos ni medios; el leve (tooltip duplicado) corregido.
 - [x] `flutter analyze lib test`: sin issues. `flutter test`: 928 en verde.
 
-**Siguiente paso.** Revisarlo en la app y fusionar la rama `sidebar-nav-style` en `main`.
+**Estado.** Fusionado en `main` el 2026-12-03.
