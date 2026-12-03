@@ -54,6 +54,18 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
   Widget build(BuildContext context) {
     final id = widget.app.id;
     final l = context.l10n;
+    // Volver desde Ajustes o Historial cuenta como abrir (CA-15).
+    ref.listen(workspaceVisitProvider, (_, __) => _refreshOnOpen());
+    // Un acceso a informes nuevo o cambiado vuelve a pedir las cifras.
+    ref.listen(
+        localDataProvider.select((d) => (
+              d.valueOrNull?.appleVendorNumber,
+              d.valueOrNull?.googleReportsBucket,
+            )), (previous, next) {
+      if (previous != null && previous != next) {
+        ref.read(overviewProvider(id).notifier).refresh(force: true);
+      }
+    });
     final shot = ref.watch(overviewProvider(id));
     final refreshing = ref.watch(overviewRefreshingProvider(id));
     final error = ref.watch(overviewRefreshErrorProvider(id));
@@ -174,6 +186,13 @@ class _StoreCard extends ConsumerWidget {
                 ),
                 _Badge(store: store),
               ]),
+              if (store.published case Failed(:final message))
+                Padding(
+                  padding: const EdgeInsets.only(top: DeskSpace.xxs),
+                  child: Text(message,
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: theme.colorScheme.error)),
+                ),
               const SizedBox(height: DeskSpace.sm),
               _Figure(
                 label: l.overviewDownloads,
@@ -268,14 +287,23 @@ class _Figure<T> extends ConsumerWidget {
       _ => ('—', true),
     };
     final extra = <Widget>[];
+    // El aviso de monedas sin convertir vale también para el valor antiguo.
+    final shown = switch (metric) {
+      Value(:final value) => value,
+      Failed(:final stale?) => stale,
+      _ => null,
+    };
+    if (shown != null) {
+      final n = note?.call(shown);
+      if (n != null) {
+        extra.add(Text(n,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: DeskStatus.of(context).warning)));
+      }
+    }
     switch (metric) {
-      case Value(:final value):
-        final n = note?.call(value);
-        if (n != null) {
-          extra.add(Text(n,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: DeskStatus.of(context).warning)));
-        }
+      case Value():
+        break;
       case Unavailable(:final reason):
         final why = switch (reason) {
           UnavailableReason.missingVendor => l.overviewMissingVendor,

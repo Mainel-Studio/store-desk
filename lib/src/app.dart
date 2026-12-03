@@ -84,6 +84,14 @@ class _ShellState extends ConsumerState<_Shell> {
     });
   }
 
+  /// Vuelve al espacio de la app; si se venía de otro sitio, lo avisa.
+  void _enterWorkspace() {
+    if (_page != _Page.workspace) {
+      ref.read(workspaceVisitProvider.notifier).state++;
+    }
+    _page = _Page.workspace;
+  }
+
   @override
   void dispose() {
     menuChannel.setMethodCallHandler(null);
@@ -127,7 +135,7 @@ class _ShellState extends ConsumerState<_Shell> {
             selectedIndex: selectedIndex,
             onSelected: (i) => setState(() {
               if (i < workspaceCount) {
-                _page = _Page.workspace;
+                _enterWorkspace();
                 if (app != null) _option = appOptions[i];
               } else {
                 _page = _Page.history;
@@ -142,7 +150,12 @@ class _ShellState extends ConsumerState<_Shell> {
               ),
               _AppSwitcher(
                 expanded: _expanded,
-                onPicked: () => setState(() => _page = _Page.workspace),
+                // Elegir en el selector abre el Resumen, también si es la
+                // app que ya estaba abierta (CA-1).
+                onPicked: () => setState(() {
+                  _enterWorkspace();
+                  _option = AppOption.overview;
+                }),
               ),
             ]),
             footer: Column(children: [

@@ -291,4 +291,86 @@ void main() {
     await tester.pump();
     expect(_refresher.calls, 1);
   });
+
+  // Ronda 2 de T007.
+  testWidgets('F1 volver desde Ajustes con la foto ya antigua la renueva',
+      (tester) async {
+    await _open(tester, _data(_shot()));
+    await tester.tap(find.text('Ajustes'));
+    await tester.pumpAndSettle();
+    _clock = _now.add(const Duration(minutes: 56));
+    await tester.tap(find.descendant(
+        of: find.byType(SideNav), matching: find.text('Resumen')));
+    await tester.pump();
+    await tester.pump();
+    expect(_refresher.calls, 1);
+  });
+
+  testWidgets('F1 guardar un acceso a informes vuelve a pedir las cifras',
+      (tester) async {
+    await _open(tester, _data(_shot()));
+    expect(_refresher.calls, 0);
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(SideNav)));
+    await tester.runAsync(() => container
+        .read(localDataProvider.notifier)
+        .mutate((d) => d.withReportAccess(appleVendorNumber: '85')));
+    await tester.pump();
+    await tester.pump();
+    expect(_refresher.calls, 1);
+  });
+
+  testWidgets('F2 el estado de publicación que falla enseña el mensaje',
+      (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+            apple: _store(Store.apple,
+                published: const Failed(
+                    status: 401, message: 'ASC: NOT_AUTHORIZED')))));
+    expect(find.text('Estado desconocido'), findsOneWidget);
+    expect(find.text('ASC: NOT_AUTHORIZED'), findsOneWidget);
+  });
+
+  testWidgets('F3 elegir otra app desde Precios abre su Resumen',
+      (tester) async {
+    const other = LinkedApp(id: 'b', name: 'Pixel', appleAppId: '2');
+    await _open(
+        tester,
+        LocalData(
+            apps: const [_app, other],
+            lastAppId: 'a',
+            overviews: {'a': _shot()}));
+    await tester.tap(find.descendant(
+        of: find.byType(SideNav), matching: find.text('Precios')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SideNav>(find.byType(SideNav)).selectedIndex, 1);
+    await tester.tap(find.byTooltip('Cambiar de app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pixel').last);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<SideNav>(find.byType(SideNav)).selectedIndex, 0);
+    expect(find.text('Cargando el resumen…'), findsOneWidget);
+  });
+
+  testWidgets('F5 y F6: valor antiguo con su aviso; error sin valor previo',
+      (tester) async {
+    await _open(
+        tester,
+        _data(_shot(
+          apple: _store(Store.apple,
+              revenue: const Failed(
+                  status: 500,
+                  message: 'boom',
+                  stale: Revenue(usd: 10, unconverted: {'XTS': 100}))),
+          google: _store(Store.google,
+              downloads: const Failed(status: 503, message: 'Play caída')),
+        )));
+    expect(find.text('10,00 USD (antiguo)'), findsOneWidget);
+    expect(find.text('Sin convertir, falta el tipo de cambio: 100,00 XTS'),
+        findsOneWidget);
+    expect(find.text('Play caída'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+  });
 }

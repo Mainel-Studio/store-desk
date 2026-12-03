@@ -201,6 +201,10 @@ final selectedAppIdProvider = StateProvider<String?>((ref) => null);
 /// Cada incremento pide al shell abrir Ajustes › Cuentas (desde el Resumen).
 final openAccountsRequestProvider = StateProvider<int>((ref) => 0);
 
+/// Cada incremento dice que se vuelve al espacio de la app (desde Ajustes o
+/// Historial): el Resumen, que sigue montado, cuenta como abierto otra vez.
+final workspaceVisitProvider = StateProvider<int>((ref) => 0);
+
 /// App abierta. Null: se ve la lista de apps.
 final selectedAppProvider = Provider<LinkedApp?>((ref) {
   final local = ref.watch(localDataProvider).valueOrNull;
