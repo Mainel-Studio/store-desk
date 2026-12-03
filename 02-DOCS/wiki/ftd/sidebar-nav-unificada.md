@@ -1,3 +1,11 @@
+---
+author: Manel Fernandez
+branch: sidebar-nav-style
+status: done
+merged: 2026-12-03
+merged_by: Manel Fernandez
+---
+
 # Barra lateral: un solo estilo de item
 
 **Intención.** Precios, Textos e Historial (destinos de `NavigationRail`) no se veían como Ajustes (widget propio): otro espaciado, otro hueco icono-texto, sin pastilla de selección.
@@ -14,3 +22,6 @@
 - [x] `flutter analyze lib test`: sin issues. `flutter test`: 928 en verde.
 
 **Estado.** Fusionado en `main` el 2026-12-03.
+
+## Next
+Fusionado en main el 2026-12-03 (1df180f).
