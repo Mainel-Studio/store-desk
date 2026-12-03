@@ -313,12 +313,8 @@ String? normalizeReportsBucket(String raw) {
 }
 
 /// Quita espacios y caracteres invisibles que se cuelan al pegar.
-String _clean(String raw) => raw
-    .replaceAll(
-        RegExp('[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064'
-            '\u2066-\u2069\uFEFF]'),
-        '')
-    .trim();
+String _clean(String raw) =>
+    raw.replaceAll(RegExp(r'\p{Cf}', unicode: true), '').trim();
 
 /// Número de vendedor limpio; vacío → null.
 String? normalizeVendorNumber(String raw) {

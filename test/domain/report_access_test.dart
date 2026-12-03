@@ -144,6 +144,8 @@ void main() {
       '\u2060',
       '\u2066',
       '\u2069',
+      '\u061C',
+      '\u180E',
       '\uFEFF',
     ]) {
       expect(normalizeReportsBucket('${c}pubsite_prod_rev_1$c'),
