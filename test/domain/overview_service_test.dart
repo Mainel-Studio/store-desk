@@ -1,0 +1,475 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+import 'package:store_desk_core/src/data/apple/asc_client.dart';
+import 'package:store_desk_core/src/data/google/play_client.dart';
+
+import '../core/overview_test.dart' show appleRow, tsv, utf16, zipOf;
+import '../support/fake_store.dart';
+
+// Orquestación del Resumen: fuentes independientes, estados en gris y
+// conversión a US$ con la tabla de la app (CA-4..CA-7, CA-9, CA-10).
+
+const _pkg = 'com.x';
+const _bucket = 'pubsite_prod_rev_123';
+const _itunes = 'itunes.apple.com';
+const _play = 'androidpublisher.googleapis.com';
+const _storage = 'storage.googleapis.com';
+
+final _now = DateTime(2026, 12, 3, 10);
+
+http.Response _json(Object o, [int status = 200]) =>
+    http.Response(jsonEncode(o), status,
+        headers: {'content-type': 'application/json; charset=utf-8'});
+
+String _us(DateTime d) => '${d.month.toString().padLeft(2, '0')}/'
+    '${d.day.toString().padLeft(2, '0')}/${d.year}';
+
+/// Tienda falsa de Apple. [salesFor] da el TSV de un día (`yyyy-MM-dd`) o
+/// null para 404.
+class _AppleFake {
+  _AppleFake({
+    this.states = const ['READY_FOR_SALE'],
+    this.salesFor,
+    this.rating = const {'averageUserRating': 4.5, 'userRatingCount': 120},
+    this.salesStatus,
+    this.versionsStatus,
+  });
+  final List<String> states;
+  final String? Function(String day)? salesFor;
+  final Map<String, Object>? rating;
+  final int? salesStatus;
+  final int? versionsStatus;
+  final requests = <http.Request>[];
+
+  http.Client get client => MockClient((r) async {
+        requests.add(r);
+        if (r.url.host == _itunes) {
+          return _json({
+            'results': [if (rating != null) rating]
+          });
+        }
+        final p = r.url.path;
+        if (p == '/v1/apps/111') {
+          return _json({
+            'data': {
+              'id': '111',
+              'attributes': {'sku': 'SKU1'}
+            }
+          });
+        }
+        if (p == '/v1/apps/111/appStoreVersions') {
+          if (versionsStatus != null) {
+            return _json({
+              'errors': [
+                {'status': '$versionsStatus', 'detail': 'boom'}
+              ]
+            }, versionsStatus!);
+          }
+          return _json({
+            'data': [
+              for (final s in states)
+                {
+                  'id': 'v$s',
+                  'attributes': {'appVersionState': s}
+                }
+            ]
+          });
+        }
+        if (p == '/v1/salesReports') {
+          if (salesStatus != null) {
+            return _json({
+              'errors': [
+                {'status': '$salesStatus', 'detail': 'no sales role'}
+              ]
+            }, salesStatus!);
+          }
+          final day = r.url.queryParameters['filter[reportDate]']!;
+          final body = salesFor?.call(day);
+          if (body == null) return http.Response('', 404);
+          return http.Response.bytes(
+              GZipCodec().encode(utf8.encode(body)), 200);
+        }
+        return http.Response('unexpected ${r.url}', 599);
+      });
+}
+
+/// Tienda falsa de Google: edición, pistas y bucket de informes.
+class _GoogleFake {
+  _GoogleFake({
+    this.tracks = const ['completed'],
+    this.objects = const {},
+    this.storageStatus,
+  });
+  final List<String> tracks;
+  final Map<String, List<int>> objects;
+  final int? storageStatus;
+  final requests = <http.Request>[];
+
+  http.Client get client => MockClient((r) async {
+        if (r.url.host == 'oauth2.test') {
+          return _json({'access_token': 'tok', 'expires_in': 3600});
+        }
+        requests.add(r);
+        final p = r.url.path;
+        if (r.url.host == _play) {
+          if (r.method == 'POST') return _json({'id': 'e1'});
+          if (r.method == 'DELETE') return http.Response('', 204);
+          return _json({
+            'track': 'production',
+            'releases': [
+              for (final s in tracks) {'status': s}
+            ]
+          });
+        }
+        if (r.url.host == _storage) {
+          if (storageStatus != null) {
+            return _json({
+              'error': {'code': storageStatus, 'message': 'denied'}
+            }, storageStatus!);
+          }
+          if (p == '/storage/v1/b/$_bucket/o') {
+            final prefix = r.url.queryParameters['prefix'] ?? '';
+            return _json({
+              'items': [
+                for (final n in objects.keys)
+                  if (n.startsWith(prefix)) {'name': n}
+              ]
+            });
+          }
+          final name = Uri.decodeComponent(
+              p.substring('/storage/v1/b/$_bucket/o/'.length));
+          final bytes = objects[name];
+          if (bytes == null) return http.Response('', 404);
+          return http.Response.bytes(bytes, 200);
+        }
+        return http.Response('unexpected ${r.url}', 599);
+      });
+}
+
+String _installs(Map<String, int> byDay) =>
+    'Date,Package Name,Daily User Installs\n'
+    '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
+
+String _ratings(Map<String, String> byDay) =>
+    'Date,Package Name,Total Average Rating\n'
+    '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
+
+String _sales(List<(String day, String amount, String cur, String pkg)> rows) =>
+    'Order Charged Date,Financial Status,Package ID,Charged Amount,Currency of Sale\n'
+    '${rows.map((r) => '${r.$1},Charged,${r.$4},${r.$2},${r.$3}').join('\n')}\n';
+
+void main() {
+  late TestKeys keys;
+  setUpAll(() async => keys = await TestKeys.generate());
+
+  AscClient asc(_AppleFake f) =>
+      AscClient(AppleCredentials('issuer-1', 'KEY123', keys.ecPem),
+          httpClient: f.client, retryDelay: (_) async {});
+  PlayClient play(_GoogleFake f) => PlayClient(
+      GoogleCredentials(
+          'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
+      httpClient: f.client);
+
+  const both =
+      LinkedApp(id: 'a1', name: 'A', appleAppId: '111', googlePackage: _pkg);
+
+  // Tabla de la app: 1 US$ = 0,9 EUR.
+  final data = LocalData(
+    apps: const [both],
+    rateTables: [
+      RateTable(id: 't1', name: 'T', versions: [
+        RateTableVersion(
+            number: 1,
+            date: DateTime.utc(2026),
+            plr: const {},
+            fx: const {'EUR': 0.9}),
+      ]),
+    ],
+    defaultRateTableId: 't1',
+    appleVendorNumber: '85000000',
+    googleReportsBucket: _bucket,
+  );
+
+  // Apple: informes del 3 nov al 2 dic (ayer); ventas el 2 dic y el 1 nov.
+  String? appleSales(String day) {
+    final d = DateTime.parse(day);
+    if (d.isAfter(DateTime(2026, 12, 2))) return null;
+    final rows = <String>[];
+    if (day == '2026-12-02') {
+      rows
+        ..add(appleRow('111', '1', '5', '0', 'USD', _us(d)))
+        ..add(appleRow('111', '1F', '2', '0.99', 'USD', _us(d)))
+        ..add(appleRow('999', 'IA1', '1', '9', 'EUR', _us(d), parent: 'SKU1'))
+        ..add(appleRow('222', '1', '50', '0', 'USD', _us(d)));
+    }
+    if (day == '2026-11-03') {
+      rows.add(appleRow('111', '1', '1', '0', 'USD', _us(d)));
+    }
+    if (day == '2026-11-02') {
+      rows.add(appleRow('111', '1', '100', '0', 'USD', _us(d)));
+    }
+    return tsv(rows);
+  }
+
+  Map<String, List<int>> googleObjects() => {
+        'stats/installs/installs_${_pkg}_202612_overview.csv':
+            utf16(_installs({'2026-12-01': 4}), le: true),
+        'stats/installs/installs_${_pkg}_202611_overview.csv':
+            utf16(_installs({'2026-11-02': 100, '2026-11-15': 6}), le: true),
+        'stats/ratings/ratings_${_pkg}_202612_overview.csv':
+            utf16(_ratings({'2026-12-01': '4.2'}), le: true),
+        'sales/salesreport_202611.zip': zipOf({
+          'salesreport_202611.csv': utf8.encode(_sales([
+            ('2026-11-20', '9', 'EUR', _pkg),
+            ('2026-11-20', '3', 'USD', 'com.other'),
+          ])),
+        }, stored: {}),
+        'sales/salesreport_202612.zip': zipOf({
+          'salesreport_202612.csv':
+              utf8.encode(_sales([('2026-12-01', '2', 'USD', _pkg)])),
+        }, stored: {
+          'salesreport_202612.csv'
+        }),
+      };
+
+  test('camino feliz: cifras de las dos tiendas en US\$ con la tabla',
+      () async {
+    final a = _AppleFake(salesFor: appleSales);
+    final g = _GoogleFake(objects: googleObjects());
+    final o = await refreshOverview(
+        app: both, data: data, asc: asc(a), play: play(g), now: _now);
+
+    expect(o.appId, 'a1');
+    expect(o.refreshedAt, _now);
+    expect(o.apple.linked, isTrue);
+    expect(o.apple.published,
+        isA<Value<bool>>().having((v) => v.value, 'v', true));
+    // 5 + 2 (2 dic) + 1 (3 nov); 2 nov queda fuera de la ventana.
+    expect(o.apple.downloads, isA<Value<int>>().having((v) => v.value, 'v', 8));
+    final rev = (o.apple.revenue as Value<Revenue>).value;
+    expect(rev.usd, closeTo(2 * 0.99 + 9 / 0.9, 1e-9));
+    expect(rev.unconverted, isEmpty);
+    expect(
+        o.apple.rating,
+        isA<Value<Rating>>()
+            .having((v) => (v.value.average, v.value.count), 'r', (4.5, 120)));
+    expect(o.apple.dataUntil, DateTime.utc(2026, 12, 2));
+
+    expect(o.google.published,
+        isA<Value<bool>>().having((v) => v.value, 'v', true));
+    // Último día con datos: 1 dic → ventana 2 nov..1 dic.
+    expect(o.google.dataUntil, DateTime.utc(2026, 12, 1));
+    expect(
+        o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 110));
+    final grev = (o.google.revenue as Value<Revenue>).value;
+    expect(grev.usd, closeTo(9 / 0.9 + 2, 1e-9));
+    expect(
+        o.google.rating,
+        isA<Value<Rating>>()
+            .having((v) => (v.value.average, v.value.count), 'r', (4.2, null)));
+  });
+
+  test('tienda no enlazada: gris y sin peticiones', () async {
+    final a = _AppleFake(salesFor: appleSales);
+    final g = _GoogleFake(objects: googleObjects());
+    const onlyApple = LinkedApp(id: 'a1', name: 'A', appleAppId: '111');
+    final o = await refreshOverview(
+        app: onlyApple, data: data, asc: asc(a), play: play(g), now: _now);
+    expect(o.google.linked, isFalse);
+    for (final m in [
+      o.google.published,
+      o.google.downloads,
+      o.google.revenue,
+      o.google.rating
+    ]) {
+      expect(
+          m,
+          isA<Unavailable>()
+              .having((u) => u.reason, 'r', UnavailableReason.notLinked));
+    }
+    expect(g.requests, isEmpty);
+  });
+
+  test('sin credenciales de una tienda cuenta como no enlazada', () async {
+    final o = await refreshOverview(
+        app: both, data: data, asc: null, play: null, now: _now);
+    expect(o.apple.linked, isFalse);
+    expect(o.google.linked, isFalse);
+  });
+
+  test('no publicada: cifras en gris sin pedir ventas ni informes', () async {
+    final a = _AppleFake(
+        states: const ['PREPARE_FOR_SUBMISSION'], salesFor: appleSales);
+    final g = _GoogleFake(tracks: const ['draft'], objects: googleObjects());
+    final o = await refreshOverview(
+        app: both, data: data, asc: asc(a), play: play(g), now: _now);
+    expect(o.apple.published,
+        isA<Value<bool>>().having((v) => v.value, 'v', false));
+    expect(o.google.published,
+        isA<Value<bool>>().having((v) => v.value, 'v', false));
+    for (final m in [
+      o.apple.downloads,
+      o.apple.revenue,
+      o.apple.rating,
+      o.google.downloads,
+      o.google.revenue,
+      o.google.rating,
+    ]) {
+      expect(
+          m,
+          isA<Unavailable>()
+              .having((u) => u.reason, 'r', UnavailableReason.notPublished));
+    }
+    expect(a.requests.where((r) => r.url.path == '/v1/salesReports'), isEmpty);
+    expect(g.requests.where((r) => r.url.host == _storage), isEmpty);
+  });
+
+  test('sin vendedor ni bucket: missingVendor / missingBucket', () async {
+    final a = _AppleFake(salesFor: appleSales);
+    final g = _GoogleFake(objects: googleObjects());
+    final bare = data.withReportAccess();
+    final o = await refreshOverview(
+        app: both, data: bare, asc: asc(a), play: play(g), now: _now);
+    for (final m in [o.apple.downloads, o.apple.revenue]) {
+      expect(
+          m,
+          isA<Unavailable>()
+              .having((u) => u.reason, 'r', UnavailableReason.missingVendor));
+    }
+    // La puntuación de Apple no necesita vendedor.
+    expect(o.apple.rating, isA<Value<Rating>>());
+    for (final m in [o.google.downloads, o.google.revenue, o.google.rating]) {
+      expect(
+          m,
+          isA<Unavailable>()
+              .having((u) => u.reason, 'r', UnavailableReason.missingBucket));
+    }
+    expect(a.requests.where((r) => r.url.path == '/v1/salesReports'), isEmpty);
+    expect(g.requests.where((r) => r.url.host == _storage), isEmpty);
+  });
+
+  test('403 de ventas o de informes: noPermission', () async {
+    final a = _AppleFake(salesStatus: 403);
+    final g = _GoogleFake(storageStatus: 403);
+    final o = await refreshOverview(
+        app: both, data: data, asc: asc(a), play: play(g), now: _now);
+    for (final m in [
+      o.apple.downloads,
+      o.apple.revenue,
+      o.google.downloads,
+      o.google.revenue,
+      o.google.rating,
+    ]) {
+      expect(
+          m,
+          isA<Unavailable>()
+              .having((u) => u.reason, 'r', UnavailableReason.noPermission));
+    }
+    expect(o.apple.rating, isA<Value<Rating>>());
+  });
+
+  test('500 en una fuente: Failed con stale, el resto Value', () async {
+    final a = _AppleFake(versionsStatus: 500, salesFor: appleSales);
+    final g = _GoogleFake(storageStatus: 500);
+    final previous = await refreshOverview(
+        app: both,
+        data: data,
+        asc: asc(_AppleFake(salesFor: appleSales)),
+        play: play(_GoogleFake(objects: googleObjects())),
+        now: _now.subtract(const Duration(hours: 2)));
+    final o = await refreshOverview(
+        app: both,
+        data: data,
+        asc: asc(a),
+        play: play(g),
+        now: _now,
+        previous: previous);
+    expect(
+        o.apple.published,
+        isA<Failed<bool>>()
+            .having((f) => (f.status, f.stale), 'f', (500, true)));
+    expect(o.apple.downloads, isA<Value<int>>());
+    expect(o.apple.rating, isA<Value<Rating>>());
+    expect(o.google.published, isA<Value<bool>>());
+    expect(o.google.downloads,
+        isA<Failed<int>>().having((f) => (f.status, f.stale), 'f', (500, 110)));
+    expect(o.google.dataUntil, DateTime.utc(2026, 12, 1));
+  });
+
+  test('error que no es de la tienda también queda en su cifra', () async {
+    final a = _AppleFake(salesFor: (_) => 'not a report');
+    final o = await refreshOverview(
+        app: both, data: data, asc: asc(a), play: null, now: _now);
+    expect(o.apple.downloads, isA<Failed<int>>());
+    expect(o.apple.revenue, isA<Failed<Revenue>>());
+    expect(o.apple.published, isA<Value<bool>>());
+  });
+
+  test('sin valoraciones: noRatings en las dos tiendas', () async {
+    final a = _AppleFake(salesFor: appleSales, rating: null);
+    final objs = googleObjects()
+      ..remove('stats/ratings/ratings_${_pkg}_202612_overview.csv');
+    final g = _GoogleFake(objects: objs);
+    final o = await refreshOverview(
+        app: both, data: data, asc: asc(a), play: play(g), now: _now);
+    expect(
+        o.apple.rating,
+        isA<Unavailable<Rating>>()
+            .having((u) => u.reason, 'r', UnavailableReason.noRatings));
+    expect(
+        o.google.rating,
+        isA<Unavailable<Rating>>()
+            .having((u) => u.reason, 'r', UnavailableReason.noRatings));
+  });
+
+  test('moneda sin tipo va aparte, sin sumar', () async {
+    String? sales(String day) => day == '2026-12-02'
+        ? tsv([appleRow('111', '1F', '1', '100', 'XTS', '12/02/2026')])
+        : (DateTime.parse(day).isAfter(DateTime(2026, 12, 2)) ? null : tsv([]));
+    final o = await refreshOverview(
+        app: both,
+        data: data,
+        asc: asc(_AppleFake(salesFor: sales)),
+        play: null,
+        now: _now);
+    final rev = (o.apple.revenue as Value<Revenue>).value;
+    expect(rev.usd, 0);
+    expect(rev.unconverted, {'XTS': 100});
+  });
+
+  test('Apple sin informes en 7 días: 0 sin fecha de datos', () async {
+    final a = _AppleFake(salesFor: (_) => null);
+    final o = await refreshOverview(
+        app: both, data: data, asc: asc(a), play: null, now: _now);
+    expect(o.apple.downloads, isA<Value<int>>().having((v) => v.value, 'v', 0));
+    expect(o.apple.dataUntil, isNull);
+    expect(a.requests.where((r) => r.url.path == '/v1/salesReports').length, 7);
+  });
+
+  test('Google: sin fichero overview usa el de países', () async {
+    final g = _GoogleFake(objects: {
+      'stats/installs/installs_${_pkg}_202612_country.csv': utf16(
+          'Date,Package Name,Country,Daily User Installs\n'
+          '2026-12-01,$_pkg,ES,3\n2026-12-01,$_pkg,US,4\n',
+          le: true),
+    });
+    final o = await refreshOverview(
+        app: both, data: data, asc: null, play: play(g), now: _now);
+    expect(
+        o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 7));
+  });
+
+  test('Google: nunca escribe ni confirma una edición', () async {
+    final g = _GoogleFake(objects: googleObjects());
+    await refreshOverview(
+        app: both, data: data, asc: null, play: play(g), now: _now);
+    expect(g.requests.where((r) => r.url.path.contains(':commit')), isEmpty);
+    expect(g.requests.where((r) => r.url.host == _storage && r.method != 'GET'),
+        isEmpty);
+  });
+}
