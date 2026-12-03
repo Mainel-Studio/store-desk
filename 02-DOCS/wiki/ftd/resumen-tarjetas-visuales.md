@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: resumen-tarjetas
-status: in-progress
+status: done
+merged: 2026-12-03
+merged_by: Manel Fernandez
 ---
 
 # Tarjetas del Resumen más llamativas
@@ -45,10 +47,15 @@ se vean más llamativas y eligió el estilo «cifras protagonistas».
   puntos (alineación, estado antiguo, tarjeta no enlazada vacía); los tres atendidos.
 - Límite conocido: si la puntuación de una tienda trae un mensaje de error debajo, su fila baja
   unos 16 px respecto a la otra tarjeta. Igualarlo exige una rejilla compartida entre tarjetas.
+  Resuelto después en `resumen-alineacion-tarjetas` (fusionado el 2026-12-03, a842a60).
 - Una ventana de 560 px desborda la cabecera de página (`DeskPageHeader`), que ya pasaba antes;
   no es de este cambio.
+- verify antes del commit: `dart format` 0 cambios, `dart analyze --fatal-infos` sin issues,
+  `flutter test --coverage` → «+1156: All tests passed!». La primera pasada del gate se colgó
+  10 min al compilar a la vez que un `flutter run` en la misma carpeta; parada y repetida paso a
+  paso. Build: el `flutter run -d macos` de Manel en esta rama → «Built Store Desk.app».
 - Tras los arreglos: formato 0, `flutter analyze` sin issues, `flutter test` → «+1156: All tests
   passed!», goldens regenerados y revisados en claro y oscuro. Sin segunda ronda de revisor.
 
 ## Next
-Listo para que Manel lo pruebe desde `.worktrees/resumen-tarjetas`; luego commit y fusión.
+Fusionado en main el 2026-12-03 (14bcacd).
