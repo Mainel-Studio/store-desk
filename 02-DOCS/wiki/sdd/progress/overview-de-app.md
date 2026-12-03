@@ -104,6 +104,11 @@ slug: overview-de-app
 - controls: format ✅ analyze ✅ tests 1135 ✅; prueba manual no ejecutada
 - decision: Q11 (blocking) sigue abierta — aprobación humana tier 2 antes de fusionar
 
+## Prueba manual — 2026-12-03
+- Manel probó la app desde la rama con sus cuentas reales (número de vendedor y bucket en Ajustes › Cuentas, Resumen de una app enlazada en las dos tiendas): «Todo bien». Solo lecturas.
+- Copia previa de los datos locales: `store_desk.json.bak-antes-resumen-2026-12-03`.
+- Q11 sigue abierta hasta que Manel la apruebe.
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
