@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
-import '../../domain/app_catalog.dart';
-import '../../domain/models.dart';
 import '../../providers.dart';
 import '../listing/listing_page.dart';
 import '../overview/overview_page.dart';

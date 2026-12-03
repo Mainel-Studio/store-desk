@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
-import 'package:store_desk/src/data/apple/asc_client.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/providers.dart';

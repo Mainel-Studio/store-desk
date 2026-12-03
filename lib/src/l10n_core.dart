@@ -1,8 +1,6 @@
-import 'package:store_desk_core/store_desk_core.dart' show Store, StoreLabel;
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../l10n/app_localizations.dart';
-import 'core/core_text.dart';
-import 'data/api_exception.dart';
 import 'l10n_places.dart';
 
 /// A message from `store_desk_core` in the UI language. The core keeps the
@@ -68,6 +66,8 @@ String coreText(AppLocalizations l, CoreText t) {
     CoreCode.discountSubscriptionUnsupported =>
       l.coreDiscountSubscriptionUnsupported,
     CoreCode.discountLegacyUnsupported => l.coreDiscountLegacyUnsupported,
+    CoreCode.discountAppleNotApproved => l.appleIapNotApproved,
+    CoreCode.discountAlreadyRunning => l.discountAlreadyRunning,
     CoreCode.discountNoCountries => l.coreDiscountNoCountries,
     CoreCode.missingGooglePackage => l.coreMissingGooglePackage,
     CoreCode.noGooglePurchaseOption => l.coreNoGooglePurchaseOption,

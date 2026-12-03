@@ -104,3 +104,96 @@ ListingDraft draftAfterApply(ListingDraft d, ListingApplyResult r) {
   }
   return next;
 }
+
+Map<String, dynamic> _attrs(ListingStep s) {
+  final d = s.request.body['data'];
+  final a = d is Map ? d['attributes'] : null;
+  return a is Map ? a.cast<String, dynamic>() : const {};
+}
+
+/// Mensaje de la tienda que explica por qué un paso de Google no se aplicó
+/// (un fallo descarta toda la edición, así que vale para todos sus pasos).
+String _storeMessage(ListingApplyResult r, Store store) {
+  for (final res in r.perStep) {
+    if (res.step.store == store &&
+        res.outcome == ListingStepOutcome.failed &&
+        res.error != null) {
+      return '${res.error}';
+    }
+  }
+  return '';
+}
+
+/// Una entrada de historial `texts` por tienda con cambios aplicados o fallidos
+/// (nada si no hubo ninguno). Cada cambio guarda antes y después completos.
+/// `ok` es true/false; si el commit de Google no se sabe cómo acabó, `ok` es
+/// null y `outcome` es `unknown` (ni aplicado ni fallido). Las entradas viejas
+/// sin `outcome` se leen como siempre.
+List<HistoryEntry> listingHistoryEntries(
+  LinkedApp app,
+  ListingApplyResult r,
+  DateTime now, {
+  required String productName,
+  required String Function(String) describeAppleSkip,
+}) {
+  final out = <HistoryEntry>[];
+  for (final store in Store.values) {
+    final details = <Map<String, dynamic>>[];
+    for (final res in r.perStep) {
+      if (res.step.store != store) continue;
+      if (res.outcome == ListingStepOutcome.conflict) continue;
+      final ok = res.outcome == ListingStepOutcome.ok;
+      final unknown =
+          store == Store.google && !ok && res.reason == 'commitOutcomeUnknown';
+      // App Store: cada paso con su propio resultado. Google: un fallo
+      // descarta toda la edición, así que todos comparten el de la tienda.
+      final String message;
+      if (ok) {
+        message = '';
+      } else if (res.error != null) {
+        message = '${res.error}';
+      } else if (store == Store.google && _storeMessage(r, store).isNotEmpty) {
+        message = _storeMessage(r, store);
+      } else if (store == Store.apple) {
+        final reason = res.reason ?? '';
+        message = reason.isEmpty ? '' : describeAppleSkip(reason);
+      } else {
+        message = res.reason ?? '';
+      }
+      Map<String, dynamic> detail(
+              String locale, String field, String before, String after) =>
+          {
+            'store': store.name,
+            'locale': locale,
+            'field': field,
+            'before': before,
+            'after': after,
+            'ok': unknown ? null : ok,
+            if (unknown) 'outcome': 'unknown',
+            'message': message,
+          };
+      if (res.step.kind == ListingStepKind.createVersion) {
+        details.add(
+            detail('', 'version', '', '${_attrs(res.step)['versionString']}'));
+      }
+      for (final c in res.step.changes) {
+        details.add(
+            detail(c.key.locale, c.key.field.name, c.before ?? '', c.after));
+      }
+    }
+    if (details.isEmpty) continue;
+    final changed = details.where((d) => d['ok'] == true).length;
+    out.add(HistoryEntry(
+      date: now,
+      appId: app.id,
+      productKey: 'texts',
+      productName: productName,
+      store: store,
+      changed: changed,
+      failed: details.where((d) => d['ok'] == false).length,
+      details: details,
+      kind: 'texts',
+    ));
+  }
+  return out;
+}

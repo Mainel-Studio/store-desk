@@ -1,7 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk_core/src/data/api_exception.dart';
-import 'package:store_desk_core/src/data/apple/asc_client.dart';
-import 'package:store_desk_core/src/domain/listing_service.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 // T009 (CA-5, CA-7, CA-9, CA-10, CA-11, CA-15, CA-17): ejecutar el plan con

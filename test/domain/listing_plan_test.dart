@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk_core/src/domain/listing_service.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 // T008 (CA-3, CA-5, CA-8, CA-9, CA-15, CA-16, CA-18): del borrador al plan

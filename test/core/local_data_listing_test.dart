@@ -32,6 +32,28 @@ LocalData roundTrip(LocalData d) => LocalData.fromJson(
     jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>);
 
 void main() {
+  test('prependHistory conserva las 500 entradas más recientes', () {
+    HistoryEntry entry(int id) => HistoryEntry(
+          date: DateTime.utc(2026, 12, 1),
+          appId: '$id',
+          productKey: 'texts',
+          productName: 'Textos',
+          store: Store.apple,
+          changed: 1,
+          failed: 0,
+          details: const [],
+        );
+    final previous = List.generate(500, entry);
+    final data =
+        LocalData(history: previous, listingDrafts: {'a1': mixedDraft()});
+    final updated = data.prependHistory(entry(500));
+
+    expect(updated.history.map((e) => e.appId),
+        ['500', ...previous.take(499).map((e) => e.appId)]);
+    expect(data.history, previous);
+    expect(updated.listingDrafts, same(data.listingDrafts));
+  });
+
   test('ida y vuelta JSON con borradores, caché e historial con kind', () {
     final d = LocalData(
       apps: const [LinkedApp(id: 'a1', name: 'A')],

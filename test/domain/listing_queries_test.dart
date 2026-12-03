@@ -3,14 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/data/api_exception.dart';
-import 'package:store_desk/src/data/apple/asc_client.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/listing_queries.dart';
 import 'package:store_desk/src/providers.dart';
-import 'package:store_desk_core/src/core/listing_text.dart';
-import 'package:store_desk_core/src/core/models.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 class _Asc extends AscClient {
   _Asc({this.error, this.gate})

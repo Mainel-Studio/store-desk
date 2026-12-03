@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
-import 'package:store_desk/src/core/pricing_engine.dart' show formatMoney;
-import 'package:store_desk_core/store_desk_core.dart' show ProductKind;
+import 'package:store_desk_core/store_desk_core.dart'
+    show ProductKind, formatMoney;
 
 import '../l10n/app_localizations.dart';
 

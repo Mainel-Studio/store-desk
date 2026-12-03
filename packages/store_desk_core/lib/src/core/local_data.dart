@@ -125,6 +125,43 @@ class LocalData {
         googleReportsBucket: googleReportsBucket,
       );
 
+  LocalData upsertApp(LinkedApp app) {
+    final next = [...apps];
+    final index = next.indexWhere((existing) => existing.id == app.id);
+    if (index < 0) {
+      next.add(app);
+    } else {
+      next[index] = app;
+    }
+    return copyWith(apps: next);
+  }
+
+  LocalData withAppleDiscount(AppleDiscountRecord record) =>
+      copyWith(appleDiscounts: [...appleDiscounts, record]);
+
+  LocalData withoutAppleDiscount(AppleDiscountRecord record) => copyWith(
+        appleDiscounts: appleDiscounts
+            .where((existing) =>
+                existing.iapId != record.iapId ||
+                existing.startDate != record.startDate ||
+                existing.endDate != record.endDate ||
+                existing.createdAt != record.createdAt)
+            .toList(),
+      );
+
+  LocalData prependHistory(HistoryEntry entry) =>
+      copyWith(history: [entry, ...history].take(500).toList());
+
+  LocalData withListingDraft(String appId, ListingDraft draft) {
+    final drafts = {...listingDrafts};
+    if (draft.isEmpty) {
+      drafts.remove(appId);
+    } else {
+      drafts[appId] = draft;
+    }
+    return copyWith(listingDrafts: drafts);
+  }
+
   /// Fija los accesos a informes tal cual: null los borra.
   LocalData withReportAccess(
           {String? appleVendorNumber, String? googleReportsBucket}) =>

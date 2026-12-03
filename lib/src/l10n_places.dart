@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
-
-import 'core/countries.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 /// Country name in the UI language. The catalogue in `store_desk_core` keeps
 /// the Spanish names (the CLI and MCP use them); English comes from here.

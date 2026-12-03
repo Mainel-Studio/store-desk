@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
-import '../../domain/models.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../../design_system/desk_layout.dart';

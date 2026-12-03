@@ -5,8 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:store_desk_core/store_desk_core.dart';
-import 'package:store_desk_core/src/data/apple/asc_client.dart';
-import 'package:store_desk_core/src/data/google/play_client.dart';
 
 import '../core/overview_test.dart' show appleRow, tsv, utf16, zipOf;
 import '../support/fake_store.dart';

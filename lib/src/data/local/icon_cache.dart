@@ -3,8 +3,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-
-import '../../domain/models.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 /// Copia local de los iconos de las tiendas, para verlos sin red.
 /// Un fallo al leer o escribir se trata como "no hay copia": el icono es

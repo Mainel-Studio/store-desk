@@ -1,16 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
-import '../../core/core_text.dart';
-import '../../core/discount_engine.dart';
-import '../../data/api_exception.dart';
-import '../../data/google/play_client.dart';
-import '../../domain/discount_apply.dart';
-import '../../domain/discount_service.dart';
-import '../../domain/models.dart';
-import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../../design_system/desk_layout.dart';
@@ -108,15 +101,8 @@ String productLabel(StoreProduct p) => p.name.isEmpty ? p.productId : p.name;
 /// Motivo por el que la tienda del producto no admite un descuento nuevo, o null.
 String? storeBlockReason(
     AppLocalizations l, StoreProduct p, List<Discount> existing) {
-  final u = unsupportedText(p);
-  if (u != null) return coreText(l, u);
-  if (p.store == Store.apple && p.state != 'APPROVED') {
-    return l.appleIapNotApproved;
-  }
-  if (hasBlockingDiscount(existing)) {
-    return l.discountAlreadyRunning;
-  }
-  return null;
+  final reason = discountBlockReason(p, existing);
+  return reason == null ? null : coreText(l, reason);
 }
 
 String draftErrorText(AppLocalizations l, DraftError e) => switch (e) {
@@ -168,15 +154,13 @@ Future<DiscountOutcome> sendDiscountCreate(
     } catch (e) {
       throw ApiException(0, l.googleOffersCheckFailed(errorText(l, e)));
     }
-    final existing = readDiscounts(
+    if (googleDiscountOffersChanged(
       product: target.product,
       data: target.data!,
-      records: const [],
       offers: offers,
-      nowUtc: now().toUtc(),
-    );
-    if (offers.any((offer) => offer.offerId == plan.googleOfferId) ||
-        hasBlockingDiscount(existing)) {
+      plannedOfferId: plan.googleOfferId,
+      now: now(),
+    )) {
       throw ApiException(0, l.googleOffersChanged);
     }
   }
@@ -413,38 +397,32 @@ class DiscountTarget {
 Future<DiscountTarget> loadDiscountTarget(
     AppLocalizations l, WidgetRef ref, LinkedApp app, StoreProduct p) async {
   try {
-    final ProductPricingData data;
-    var offers = const <GoogleOffer>[];
-    if (p.store == Store.apple) {
-      final asc = ref.read(ascClientProvider);
-      if (asc == null) {
-        return DiscountTarget(product: p, unavailable: l.missingAppleKey);
-      }
-      data = await asc.loadPricing(p);
-    } else {
-      final play = ref.read(playClientProvider);
-      final pkg = app.googlePackage;
-      if (play == null || pkg == null || pkg.isEmpty) {
-        return DiscountTarget(
-            product: p, unavailable: l.missingGoogleServiceAccount);
-      }
-      data = await play.loadPricing(pkg, p);
-      offers = await play.listOffers(pkg, p);
-    }
-    final records =
-        ref.read(localDataProvider).valueOrNull?.appleDiscounts ?? const [];
-    final existing = readDiscounts(
-        product: p,
-        data: data,
-        records: records,
-        offers: offers,
-        nowUtc: ref.read(discountClockProvider)().toUtc());
+    final prepared = await prepareDiscountTarget(
+      reader: PricingReader(
+        asc: p.store == Store.apple ? ref.read(ascClientProvider) : null,
+        play: p.store == Store.google ? ref.read(playClientProvider) : null,
+      ),
+      app: app,
+      product: p,
+      records: () =>
+          ref.read(localDataProvider).valueOrNull?.appleDiscounts ?? const [],
+      now: () => ref.read(discountClockProvider)(),
+    );
+    final reason = prepared.blockReason;
     return DiscountTarget(
-        product: p,
-        data: data,
-        offers: offers,
-        existing: existing,
-        unavailable: storeBlockReason(l, p, existing));
+      product: p,
+      data: prepared.data,
+      offers: prepared.offers,
+      existing: prepared.existing,
+      unavailable: reason == null ? null : coreText(l, reason),
+    );
+  } on MissingCredentials {
+    return DiscountTarget(
+      product: p,
+      unavailable: p.store == Store.apple
+          ? l.missingAppleKey
+          : l.missingGoogleServiceAccount,
+    );
   } catch (e) {
     return DiscountTarget(
         product: p,
@@ -552,13 +530,7 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
       return; // la lista de productos ya muestra su propio error
     }
     if (!mounted) return;
-    final options = [
-      for (final x in all)
-        if (x.store != _p.store &&
-            x.kind == ProductKind.iap &&
-            x.productId == _p.productId)
-          x
-    ];
+    final options = matchingDiscountProducts(_p, all);
     if (options.isEmpty) return;
     _otherOptions = options;
     await _loadOther(options.first);

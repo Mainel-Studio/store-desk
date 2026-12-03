@@ -6,8 +6,6 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
-import '../../domain/listing_queries.dart';
-import '../../domain/listing_service.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'listing_flow.dart';
@@ -45,13 +43,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     try {
       await ref.read(localDataProvider.notifier).mutateOrRevert((d) {
         final next = change(d.listingDrafts[app.id] ?? ListingDraft());
-        final drafts = {...d.listingDrafts};
-        if (next.isEmpty) {
-          drafts.remove(app.id);
-        } else {
-          drafts[app.id] = next;
-        }
-        return d.copyWith(listingDrafts: drafts);
+        return d.withListingDraft(app.id, next);
       });
     } catch (e) {
       if (!mounted) return;
@@ -258,13 +250,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
       await store.mutateOrRevert((d) {
         final next =
             draftAfterApply(d.listingDrafts[appRef.id] ?? ListingDraft(), res);
-        final drafts = {...d.listingDrafts};
-        if (next.isEmpty) {
-          drafts.remove(appRef.id);
-        } else {
-          drafts[appRef.id] = next;
-        }
-        return d.copyWith(listingDrafts: drafts);
+        return d.withListingDraft(appRef.id, next);
       });
     } catch (err) {
       warnings.add(l.listingSaveError(errorText(l, err)));

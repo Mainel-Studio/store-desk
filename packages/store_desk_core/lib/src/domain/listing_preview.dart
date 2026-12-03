@@ -80,3 +80,11 @@ ListingPreview previewListingPlan(
   ]..sort((a, b) => a.key.toKeyString().compareTo(b.key.toKeyString()));
   return ListingPreview(plan: plan, draft: pruned, missing: missing);
 }
+
+/// Versión propuesta: la publicada con el último componente +1
+/// (1.4.2 -> 1.4.3). Sin un número al final no se inventa nada.
+String nextVersionString(String published) {
+  final m = RegExp(r'^(.*?)(\d+)$').firstMatch(published.trim());
+  if (m == null) return '';
+  return '${m[1]}${BigInt.parse(m[2]!) + BigInt.one}';
+}

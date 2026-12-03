@@ -5,9 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:store_desk_core/store_desk_core.dart';
-import 'package:store_desk_core/src/data/api_exception.dart';
-import 'package:store_desk_core/src/data/apple/asc_client.dart';
-import 'package:store_desk_core/src/data/google/play_client.dart';
 
 import '../support/fake_store.dart';
 

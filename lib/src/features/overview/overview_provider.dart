@@ -1,13 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:store_desk_core/store_desk_core.dart'
-    show AppOverview, LocalData, isStale;
+import 'package:store_desk_core/store_desk_core.dart';
 
-import '../../data/apple/asc_client.dart';
-import '../../data/google/play_client.dart';
-import '../../domain/models.dart';
-import '../../domain/overview_service.dart';
 import '../../providers.dart';
 
 /// Firma de [refreshOverview]; se sustituye en las pruebas.

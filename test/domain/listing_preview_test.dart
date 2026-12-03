@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 // reconcile no sale del barril público: se usa para reproducir a mano lo que
 // hacía la pantalla antes de compartir la función.
-import 'package:store_desk_core/src/domain/listing_service.dart'
-    show reconcile, ListingPlan, ListingSkip;
 
 // T013-01: la simulación de la app y la de CLI/MCP salen de una sola función.
 

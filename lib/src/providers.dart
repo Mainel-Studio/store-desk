@@ -1,17 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:store_desk_core/store_desk_core.dart'
-    show PricingReader, QueryIssue;
+import 'package:store_desk_core/store_desk_core.dart';
 
-import 'core/keychain.dart';
 import 'credential_writer.dart';
-import 'data/apple/asc_client.dart';
-import 'data/google/play_client.dart';
 import 'data/local/local_store.dart';
-import 'domain/listing_queries.dart';
-import 'domain/listing_service.dart' show ListingSender;
-import 'domain/models.dart';
 
 // ------------------------------------------------------------ Datos locales
 
@@ -55,16 +48,7 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
     }
   }
 
-  Future<void> upsertApp(LinkedApp app) => mutate((d) {
-        final list = [...d.apps];
-        final i = list.indexWhere((a) => a.id == app.id);
-        if (i >= 0) {
-          list[i] = app;
-        } else {
-          list.add(app);
-        }
-        return d.copyWith(apps: list);
-      });
+  Future<void> upsertApp(LinkedApp app) => mutate((d) => d.upsertApp(app));
 
   Future<void> deleteApp(String id) => mutate((d) => d.deleteApp(id));
 
@@ -76,20 +60,12 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
   /// éxito su plan de creación; se olvida tras una retirada correcta, o a mano
   /// por la persona cuando quedó obsoleto.
   Future<void> addAppleDiscount(AppleDiscountRecord r) =>
-      mutate((d) => d.copyWith(appleDiscounts: [...d.appleDiscounts, r]));
+      mutate((d) => d.withAppleDiscount(r));
 
-  Future<void> forgetAppleDiscount(AppleDiscountRecord r) {
-    bool same(AppleDiscountRecord x) =>
-        x.iapId == r.iapId &&
-        x.startDate == r.startDate &&
-        x.endDate == r.endDate &&
-        x.createdAt == r.createdAt;
-    return mutate((d) => d.copyWith(
-        appleDiscounts: d.appleDiscounts.where((x) => !same(x)).toList()));
-  }
+  Future<void> forgetAppleDiscount(AppleDiscountRecord r) =>
+      mutate((d) => d.withoutAppleDiscount(r));
 
-  Future<void> addHistory(HistoryEntry e) =>
-      mutate((d) => d.copyWith(history: [e, ...d.history].take(500).toList()));
+  Future<void> addHistory(HistoryEntry e) => mutate((d) => d.prependHistory(e));
 }
 
 final localDataProvider =

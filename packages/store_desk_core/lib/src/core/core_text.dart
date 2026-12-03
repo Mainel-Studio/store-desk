@@ -58,6 +58,8 @@ enum CoreCode {
   discountAppUnsupported,
   discountSubscriptionUnsupported,
   discountLegacyUnsupported,
+  discountAppleNotApproved,
+  discountAlreadyRunning,
   discountNoCountries,
   missingGooglePackage,
   noGooglePurchaseOption,
@@ -217,6 +219,10 @@ String _spanish(CoreText t) {
       'Las suscripciones no admiten descuentos en esta versión.',
     CoreCode.discountLegacyUnsupported =>
       'Producto de la API antigua de Google: sin soporte de descuentos.',
+    CoreCode.discountAppleNotApproved =>
+      'El IAP de Apple no está aprobado: los cambios de precio con fecha lo exigen.',
+    CoreCode.discountAlreadyRunning =>
+      'Ya hay un descuento programado o activo: retíralo o espera a que termine.',
     CoreCode.discountNoCountries =>
       'No hay países a los que aplicar el descuento.',
     CoreCode.missingGooglePackage => 'Falta el paquete de Google Play.',

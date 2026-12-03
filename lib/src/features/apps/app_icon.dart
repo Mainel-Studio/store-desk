@@ -4,11 +4,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/icon_cache.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
-import '../../domain/models.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 

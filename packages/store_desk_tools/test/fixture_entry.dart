@@ -2,10 +2,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:store_desk_core/src/data/api_exception.dart';
-import 'package:store_desk_core/store_desk_core.dart';
 import 'package:store_desk_tools/src/cli.dart';
 import 'package:store_desk_tools/src/mcp.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import 'texts_fixture.dart';
 

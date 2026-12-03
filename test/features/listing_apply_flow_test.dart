@@ -3,18 +3,13 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:store_desk/src/data/api_exception.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
-import 'package:store_desk/src/domain/listing_queries.dart';
-import 'package:store_desk/src/domain/listing_service.dart';
 import 'package:store_desk/src/features/history/history_page.dart';
 import 'package:store_desk/src/features/listing/listing_flow.dart';
 import 'package:store_desk/src/features/listing/listing_page.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
-import 'package:store_desk_core/src/data/apple/asc_client.dart';
-import 'package:store_desk_core/src/data/google/play_client.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 // T012: añadir idioma, preparar versión, Simular, Aplicar, conflictos y

@@ -1,11 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
-import '../../data/google/play_client.dart';
-import '../../data/local/local_store.dart';
-import '../../domain/discount_service.dart';
-import '../../domain/models.dart';
-import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import 'discount_dialog.dart';
 import '../../l10n.dart';

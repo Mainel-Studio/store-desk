@@ -5,25 +5,12 @@ import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:store_desk_core/store_desk_core.dart'
-    show
-        PricingReader,
-        missingCredentials,
-        preparePricePreview,
-        QueryIssue,
-        resolveBaseUsd,
-        storeIssue;
+import 'package:store_desk_core/store_desk_core.dart';
 
-import '../../core/pricing_engine.dart';
-import '../../data/local/local_store.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
-import '../../domain/models.dart';
-import '../../domain/price_table.dart';
-import '../../domain/pricing_service.dart';
 import '../../providers.dart';
 import 'discount_panel.dart';
-import '../../core/rate_tables.dart';
 import '../../l10n.dart';
 import '../settings/rate_tables_page.dart';
 
