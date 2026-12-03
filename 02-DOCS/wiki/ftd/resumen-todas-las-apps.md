@@ -54,9 +54,15 @@ lejana: la lista «Todas las apps» de Play Console. Pedido por Manel el 2026-12
   de una app, se deja.
 - Tras el arreglo: `flutter analyze` → «No issues found!»; `flutter test` → «+1151: All tests
   passed!»; formato → 0.
+- verify (por tarea, antes del commit): `flutter/scripts/verify.sh` → «all checks passed» (format
+  0 cambios, `dart analyze --fatal-infos` sin issues, `flutter test --coverage` +1151). Primera
+  pasada falló solo en `packages/store_desk_tools` por faltar `pub get` en el worktree nuevo (no
+  por este cambio); tras `dart pub get` en verde. Build: `flutter build macos --debug` → «Built
+  Store Desk.app». Seguridad: NO-APLICA (sin credenciales, red ni capa de datos tocadas).
+  Trazabilidad: cada comportamiento nuevo tiene su línea en el Checklist y su test.
 - `apps_flow_test`: dos pruebas actualizadas («lista → ficha → Precios» y «el selector… vuelve a
   todas»), que daban por hecho que sin app se abría la lista; ahora pasan por Apps.
 
 ## Next
-Checklist completo, sin commit todavía. Pendiente de Manel: probarlo en la app real y decidir el
-commit y la fusión de `resumen-todas-apps` en `main`.
+Commit hecho en `resumen-todas-apps`. Pendiente de Manel: probarlo en la app real y decidir la
+fusión en `main`.
