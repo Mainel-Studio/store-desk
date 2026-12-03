@@ -360,6 +360,10 @@ class PlayClient {
   /// Bytes del informe [object], tal como están en el bucket (sin decodificar).
   Future<List<int>> downloadReport(String bucket, String object) async {
     _checkBucket(bucket);
+    // Vacío, «.» y «..» no son informes: apuntarían a otra ruta del bucket.
+    if (object.isEmpty || object == '.' || object == '..') {
+      throw ApiException(0, 'El nombre del informe no es válido.');
+    }
     final uri = Uri.parse(
         'https://$_storageHost/storage/v1/b/$bucket/o/${Uri.encodeComponent(object)}?alt=media');
     return (await _storageGet(uri)).bodyBytes;

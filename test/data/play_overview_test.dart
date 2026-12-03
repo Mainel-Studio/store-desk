@@ -337,4 +337,46 @@ void main() {
       });
     }
   });
+
+  // Ronda 2 de T004: hallazgos F1, F2, F3, C2 y S1 del panel.
+  group('bordes de ronda 2', () {
+    for (final body in <Object>[
+      {},
+      {'id': ''},
+      {'id': 7}
+    ]) {
+      test('edición sin id válido ($body): error y ninguna petición más',
+          () async {
+        final f = _Fake((r) => _json(body));
+        await expectLater(client(f).productionReleaseStatuses('com.x'),
+            throwsA(isA<ApiException>().having((e) => e.status, 'status', 0)));
+        expect(f.sequence, ['POST $_edits']);
+      });
+    }
+
+    test('nextPageToken vacío termina el listado sin error', () async {
+      final f = _Fake((r) => _json({
+            'items': [
+              {'name': 'stats/a.csv'}
+            ],
+            'nextPageToken': ''
+          }));
+      expect(await client(f).listReports(_bucket, 'stats/'), ['stats/a.csv']);
+      expect(f.api, hasLength(1));
+    });
+
+    test('listado 200 con cuerpo vacío es una lista vacía', () async {
+      final f = _Fake((r) => http.Response('', 200));
+      expect(await client(f).listReports(_bucket, 'stats/'), isEmpty);
+    });
+
+    for (final name in ['', '.', '..']) {
+      test('nombre de objeto "$name" se rechaza sin enviar nada', () async {
+        final f = _Fake((r) => http.Response.bytes(const [1], 200));
+        await expectLater(client(f).downloadReport(_bucket, name),
+            throwsA(isA<ApiException>().having((e) => e.status, 'status', 0)));
+        expect(f.requests, isEmpty);
+      });
+    }
+  });
 }
