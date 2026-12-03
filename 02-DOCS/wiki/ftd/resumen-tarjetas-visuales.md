@@ -29,11 +29,26 @@ se vean más llamativas y eligió el estilo «cifras protagonistas».
 - [x] Cifras largas en tarjetas estrechas: enteras en una línea (se encogen) — test «cifras largas…»
       comprueba que el texto tiene todo su ancho natural; quitando el `FittedBox` falla («no cabe
       entero»). Una primera versión del test medía el alto y no detectaba el fallo: corregida.
-- [ ] `flutter analyze`, `flutter test`, `rsc risk`; revisor si tier ≥ 1.
+- [x] Hallazgos del revisor corregidos: la línea de puntuación se encoge entera en una tarjeta
+      estrecha (test «tarjeta de 200 px…», falla sin el arreglo); lado a lado, puntuación y fecha
+      van al pie y quedan a la misma altura (test «lado a lado…», falla sin el arreglo); «antiguo»
+      es una etiqueta pequeña y las estrellas antiguas más claras; la tarjeta no enlazada lo explica
+      al pie; el guion se lee «No disponible» (test «no enlazada…»).
+- [x] `flutter analyze`, `flutter test`, `rsc risk` tier 1; un revisor (código + diseño).
 
 ## Evidencia
 - 2026-12-03: `flutter analyze lib test` → «No issues found!»; `flutter test` → «+1153: All tests
   passed!»; `rsc risk` → tier 1.
+- Revisor (flutter-reviewer, contexto limpio). Código: sin altos; un medio (la puntuación podía
+  salirse en tarjetas de menos de ~190 px) corregido; bajos: guion sin lectura (corregido), título
+  leído dos veces y mensaje de error repetido (ya eran así antes; se dejan). Diseño: «fix» con tres
+  puntos (alineación, estado antiguo, tarjeta no enlazada vacía); los tres atendidos.
+- Límite conocido: si la puntuación de una tienda trae un mensaje de error debajo, su fila baja
+  unos 16 px respecto a la otra tarjeta. Igualarlo exige una rejilla compartida entre tarjetas.
+- Una ventana de 560 px desborda la cabecera de página (`DeskPageHeader`), que ya pasaba antes;
+  no es de este cambio.
+- Tras los arreglos: formato 0, `flutter analyze` sin issues, `flutter test` → «+1156: All tests
+  passed!», goldens regenerados y revisados en claro y oscuro. Sin segunda ronda de revisor.
 
 ## Next
-Esperar al revisor (código + veredicto de diseño) y corregir lo que encuentre.
+Listo para que Manel lo pruebe desde `.worktrees/resumen-tarjetas`; luego commit y fusión.
