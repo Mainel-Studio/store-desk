@@ -18,7 +18,7 @@ if [ -n "${CI_BUILD_NUMBER:-}" ]; then
   set -- "--build-number=$CI_BUILD_NUMBER"
 fi
 
-flutter build macos --config-only --release --no-codesign --no-pub "$@"
+flutter build macos --config-only --release --no-pub "$@"
 test -s macos/Flutter/Generated.xcconfig
 
 echo 'Flutter macOS configuration is ready for Xcode Cloud.'
