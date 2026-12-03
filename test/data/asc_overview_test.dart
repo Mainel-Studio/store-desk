@@ -201,4 +201,70 @@ void main() {
           throwsA(isA<ApiException>().having((e) => e.status, 's', 503)));
     });
   });
+
+  // Ronda 2 de T003: hallazgos F1, F2 y F7 del panel.
+  group('salesSummary, bordes', () {
+    test('429 reintenta con la espera inyectada y luego lee', () async {
+      final waits = <Duration>[];
+      var calls = 0;
+      final c = AscClient(AppleCredentials('issuer-1', 'KEY123', keys.ecPem),
+          retryDelay: (d) async => waits.add(d),
+          httpClient: MockClient((r) async {
+            calls++;
+            if (calls < 3) return http.Response('', 429);
+            return http.Response.bytes(
+                GZipCodec().encode(utf8.encode('Provider\tUnits\n')), 200);
+          }));
+      expect(await c.salesSummary('85', DateTime(2026, 3, 5)),
+          'Provider\tUnits\n');
+      expect(calls, 3);
+      expect(waits, [const Duration(seconds: 5), const Duration(seconds: 10)]);
+    });
+
+    test('429 persistente acaba en ApiException 429', () async {
+      final c = AscClient(AppleCredentials('issuer-1', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {},
+          httpClient: MockClient((r) async => http.Response('', 429)));
+      await expectLater(c.salesSummary('85', DateTime(2026, 3, 5)),
+          throwsA(isA<ApiException>().having((e) => e.status, 'status', 429)));
+    });
+
+    test('200 con gzip roto es ApiException, no FormatException', () async {
+      // Cabecera gzip válida seguida de un bloque deflate imposible.
+      final c = client((r) async => http.Response.bytes(
+          [0x1f, 0x8b, 0x08, 0, 0, 0, 0, 0, 0, 0x03, 0xff, 0xff, 0xff, 0xff],
+          200));
+      await expectLater(c.salesSummary('85', DateTime(2026, 3, 5)),
+          throwsA(isA<ApiException>()));
+    });
+
+    test('200 con gzip sin datos cuenta como sin informe', () async {
+      final c = client(
+          (r) async => http.Response.bytes(GZipCodec().encode(const []), 200));
+      expect(await c.salesSummary('85', DateTime(2026, 3, 5)), isNull);
+    });
+
+    test('200 vacío cuenta como sin informe', () async {
+      final c = client((r) async => http.Response.bytes(const [], 200));
+      expect(await c.salesSummary('85', DateTime(2026, 3, 5)), isNull);
+    });
+
+    test('200 sin gzip se lee como texto', () async {
+      final c =
+          client((r) async => http.Response.bytes(utf8.encode('a\tb\n'), 200));
+      expect(await c.salesSummary('85', DateTime(2026, 3, 5)), 'a\tb\n');
+    });
+  });
+
+  group('lookupRating, cuerpos rotos', () {
+    test('200 con HTML es ApiException', () async {
+      final c = client((r) async => http.Response('<html></html>', 200));
+      await expectLater(c.lookupRating('42'), throwsA(isA<ApiException>()));
+    });
+
+    test('200 con JSON que no es un objeto es ApiException', () async {
+      final c = client((r) async => http.Response('[1,2]', 200));
+      await expectLater(c.lookupRating('42'), throwsA(isA<ApiException>()));
+    });
+  });
 }

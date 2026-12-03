@@ -17,11 +17,16 @@ import '../api_exception.dart';
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
 class AscClient {
-  AscClient(this.creds, {http.Client? httpClient})
-      : _http = httpClient ?? http.Client();
+  AscClient(this.creds,
+      {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
+      : _http = httpClient ?? http.Client(),
+        _retryDelay = retryDelay ?? Future<void>.delayed;
 
   final AppleCredentials creds;
   final http.Client _http;
+
+  /// Espera entre reintentos por 429 de los informes; sustituible en tests.
+  final Future<void> Function(Duration) _retryDelay;
   static const _host = 'https://api.appstoreconnect.apple.com';
 
   String? _token;
@@ -394,7 +399,7 @@ class AscClient {
         'Accept': 'application/a-gzip',
       });
       if (r.statusCode == 429 && attempt < 3) {
-        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
+        await _retryDelay(Duration(seconds: 5 * (attempt + 1)));
         continue;
       }
       if (r.statusCode == 404) return null;
@@ -402,8 +407,18 @@ class AscClient {
         throw ApiException.fromApple(r.statusCode, r.body);
       }
       final b = r.bodyBytes;
+      if (b.isEmpty) return null;
       final gz = b.length > 2 && b[0] == 0x1f && b[1] == 0x8b;
-      return utf8.decode(gz ? GZipCodec().decode(b) : b);
+      final String text;
+      try {
+        text = utf8.decode(gz ? GZipCodec().decode(b) : b);
+      } on Object {
+        // Un cuerpo ilegible es un fallo de la tienda, no un error suelto.
+        throw ApiException(r.statusCode,
+            'App Store Connect devolvió un informe de ventas ilegible.');
+      }
+      // Sin filas no es un informe con 0 ventas: es que no hay informe.
+      return text.isEmpty ? null : text;
     }
   }
 
@@ -416,9 +431,21 @@ class AscClient {
     if (r.statusCode != 200) {
       throw ApiException(r.statusCode, 'iTunes lookup: HTTP ${r.statusCode}');
     }
-    final results = (jsonDecode(r.body) as Map)['results'];
+    Object? body;
+    try {
+      body = jsonDecode(r.body);
+    } on FormatException {
+      body = null;
+    }
+    if (body is! Map) {
+      throw ApiException(r.statusCode, 'iTunes lookup: respuesta ilegible.');
+    }
+    final results = body['results'];
     if (results is! List || results.isEmpty) return null;
-    final first = results.first as Map;
+    final first = results.first;
+    if (first is! Map) {
+      throw ApiException(r.statusCode, 'iTunes lookup: respuesta ilegible.');
+    }
     final avg = first['averageUserRating'];
     if (avg is! num) return null;
     final count = first['userRatingCount'];
