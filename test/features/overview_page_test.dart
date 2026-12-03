@@ -354,6 +354,29 @@ void main() {
     expect(find.text('Cargando el resumen…'), findsOneWidget);
   });
 
+  testWidgets('elegir la misma app desde Precios también abre su Resumen',
+      (tester) async {
+    await _open(
+        tester,
+        LocalData(
+            apps: const [_app], lastAppId: 'a', overviews: {'a': _shot()}));
+    // Dos veces: la primera fija la app elegida en la sesión (venía de
+    // lastAppId); la segunda ya no cambia la app y solo la elección la lleva
+    // al Resumen.
+    for (var round = 0; round < 2; round++) {
+      await tester.tap(find.descendant(
+          of: find.byType(SideNav), matching: find.text('Precios')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SideNav>(find.byType(SideNav)).selectedIndex, 1);
+      await tester.tap(find.byTooltip('Cambiar de app'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_app.name).last);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SideNav>(find.byType(SideNav)).selectedIndex, 0,
+          reason: 'vuelta $round');
+    }
+  });
+
   testWidgets('F5 y F6: valor antiguo con su aviso; error sin valor previo',
       (tester) async {
     await _open(

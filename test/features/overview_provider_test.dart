@@ -150,6 +150,37 @@ void main() {
     expect(refresher.calls, ['a']);
   });
 
+  // Ronda 2 de T007: un refresco forzado durante otro no se pierde.
+  test('forzar durante un refresco lo repite al acabar', () async {
+    c = container(const LocalData(apps: apps));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    expect(refresher.calls, ['a']);
+    await c.read(overviewProvider('a').notifier).refresh(force: true);
+    expect(refresher.calls, ['a']);
+    refresher.complete('a', 1);
+    await settle();
+    await settle();
+    expect(refresher.calls, ['a', 'a']);
+    refresher.complete('a', 2);
+    await settle();
+    await settle();
+    expect(refresher.calls, ['a', 'a']);
+    expect(_downloads(c.read(overviewProvider('a')).value), 2);
+    expect(c.read(overviewRefreshingProvider('a')), isFalse);
+  });
+
+  test('sin forzar durante un refresco no se repite', () async {
+    c = container(const LocalData(apps: apps));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    await c.read(overviewProvider('a').notifier).refresh();
+    refresher.complete('a', 1);
+    await settle();
+    await settle();
+    expect(refresher.calls, ['a']);
+  });
+
   test('la foto nueva se guarda en los datos locales', () async {
     c = container(const LocalData(apps: apps));
     await c.read(overviewProvider('a').future);

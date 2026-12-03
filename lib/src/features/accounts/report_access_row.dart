@@ -58,13 +58,9 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
           '');
   String Function(AppLocalizations)? _status;
   bool _busy = false;
-  bool _edited = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _field.addListener(() => _edited = true);
-  }
+  /// Si la persona ya escribió algo (no basta con tocar el campo).
+  bool _edited = false;
 
   @override
   void dispose() {
@@ -130,7 +126,6 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       final saved = next.valueOrNull == null ? null : widget.read(next.value!);
       if (!_edited && saved != null && _field.text.isEmpty) {
         _field.text = saved;
-        _edited = false;
       }
     });
     return DeskRow(
@@ -145,6 +140,7 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
             controller: _field,
             style: DeskType.technical,
             decoration: InputDecoration(hintText: widget.title),
+            onChanged: (_) => _edited = true,
             onSubmitted: (_) => _busy ? null : _saveAndCheck(),
           ),
         ),

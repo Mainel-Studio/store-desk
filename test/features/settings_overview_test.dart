@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,8 +25,13 @@ class _MemoryStore extends LocalStore {
   LocalData data;
   bool failSaves = false;
   int saves = 0;
+  Completer<void>? gate;
   @override
-  Future<LocalData> load() async => data;
+  Future<LocalData> load() async {
+    await gate?.future;
+    return data;
+  }
+
   @override
   Future<void> save(LocalData d) async {
     saves++;
@@ -255,5 +261,49 @@ void main() {
     final container =
         ProviderScope.containerOf(tester.element(find.byKey(vendor)));
     expect(container.read(localDataProvider).value!.appleVendorNumber, isNull);
+  });
+
+  // Ronda 2 de T008: los datos que llegan tarde rellenan el campo vacío.
+  Future<void> reloadLate(WidgetTester tester, LocalData later,
+      Future<void> Function() meanwhile) async {
+    store.data = later;
+    store.gate = Completer<void>();
+    ProviderScope.containerOf(tester.element(find.byKey(vendor)))
+        .invalidate(localDataProvider);
+    await tester.pump();
+    await meanwhile();
+    store.gate!.complete();
+    await settle(tester);
+  }
+
+  testWidgets('los datos que llegan tarde rellenan el campo', (tester) async {
+    await open(tester);
+    expect(find.text('85'), findsNothing);
+    await reloadLate(
+        tester, const LocalData(appleVendorNumber: '85'), () async {});
+    expect(find.text('85'), findsOneWidget);
+  });
+
+  testWidgets('tocar el campo sin escribir no impide rellenarlo',
+      (tester) async {
+    await open(tester);
+    await reloadLate(tester, const LocalData(appleVendorNumber: '85'),
+        () async {
+      await tester.tap(find.byKey(vendor));
+      await tester.pump();
+    });
+    expect(find.text('85'), findsOneWidget);
+  });
+
+  testWidgets('lo ya escrito no se pisa con los datos que llegan tarde',
+      (tester) async {
+    await open(tester);
+    await reloadLate(tester, const LocalData(appleVendorNumber: '85'),
+        () async {
+      await tester.enterText(find.byKey(vendor), '12');
+      await tester.pump();
+    });
+    expect(find.text('12'), findsOneWidget);
+    expect(find.text('85'), findsNothing);
   });
 }

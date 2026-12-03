@@ -46,9 +46,14 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
   /// queda cerrada, así un refresco de una vida pasada no escribe nada.
   _Life _life = _Life();
 
+  /// Un refresco forzado llegó mientras otro corría (p. ej. tras guardar un
+  /// número de vendedor): se repite al acabar, con los datos nuevos.
+  bool _forceAgain = false;
+
   @override
   Future<AppOverview?> build(String appId) async {
     final life = _life = _Life();
+    _forceAgain = false;
     Timer? timer;
     ref.onDispose(() {
       life.closed = true;
@@ -71,7 +76,10 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
     bool gone() => life.closed;
     if (gone()) return;
     final busy = ref.read(overviewRefreshingProvider(arg).notifier);
-    if (busy.state) return;
+    if (busy.state) {
+      if (force) _forceAgain = true;
+      return;
+    }
     final now = ref.read(overviewClockProvider)();
     final current = state.valueOrNull;
     if (!force && current != null && !isStale(current.refreshedAt, now)) {
@@ -110,7 +118,13 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
       // La foto que había sigue a la vista; la página enseña el fallo.
       if (!gone()) error.state = e;
     } finally {
-      if (!gone()) busy.state = false;
+      if (!gone()) {
+        busy.state = false;
+        if (_forceAgain) {
+          _forceAgain = false;
+          unawaited(refresh(force: true));
+        }
+      }
     }
   }
 }

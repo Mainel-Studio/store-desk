@@ -132,6 +132,27 @@ void main() {
     expect(normalizeReportsBucket('gs://'), isNull);
   });
 
+  // Ronda 2 de T008: marcas de dirección y guion suave pegados de la web.
+  test('se quitan los caracteres invisibles al pegar', () {
+    for (final c in [
+      '\u00AD',
+      '\u200B',
+      '\u200E',
+      '\u200F',
+      '\u202A',
+      '\u202E',
+      '\u2060',
+      '\u2066',
+      '\u2069',
+      '\uFEFF',
+    ]) {
+      expect(normalizeReportsBucket('${c}pubsite_prod_rev_1$c'),
+          'pubsite_prod_rev_1',
+          reason: 'U+${c.codeUnitAt(0).toRadixString(16)}');
+      expect(normalizeVendorNumber('8${c}5'), '85');
+    }
+  });
+
   test('validación local de vendedor y bucket', () {
     expect(isValidVendorNumber('85012345'), isTrue);
     expect(isValidVendorNumber('85A'), isFalse);
