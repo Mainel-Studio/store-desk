@@ -38,12 +38,14 @@ class _AppleFake {
     this.rating = const {'averageUserRating': 4.5, 'userRatingCount': 120},
     this.salesStatus,
     this.versionsStatus,
+    this.skuStatus,
   });
   final List<String> states;
   final String? Function(String day)? salesFor;
   final Map<String, Object>? rating;
   final int? salesStatus;
   final int? versionsStatus;
+  final int? skuStatus;
   final requests = <http.Request>[];
 
   http.Client get client => MockClient((r) async {
@@ -55,6 +57,13 @@ class _AppleFake {
         }
         final p = r.url.path;
         if (p == '/v1/apps/111') {
+          if (skuStatus != null) {
+            return _json({
+              'errors': [
+                {'status': '$skuStatus', 'detail': 'boom'}
+              ]
+            }, skuStatus!);
+          }
           return _json({
             'data': {
               'id': '111',
@@ -104,10 +113,12 @@ class _GoogleFake {
     this.tracks = const ['completed'],
     this.objects = const {},
     this.storageStatus,
+    this.failInstalls = false,
   });
   final List<String> tracks;
   final Map<String, List<int>> objects;
   final int? storageStatus;
+  final bool failInstalls;
   final requests = <http.Request>[];
 
   http.Client get client => MockClient((r) async {
@@ -134,6 +145,11 @@ class _GoogleFake {
           }
           if (p == '/storage/v1/b/$_bucket/o') {
             final prefix = r.url.queryParameters['prefix'] ?? '';
+            if (failInstalls && prefix.startsWith('stats/installs/')) {
+              return _json({
+                'error': {'code': 500, 'message': 'boom'}
+              }, 500);
+            }
             return _json({
               'items': [
                 for (final n in objects.keys)
@@ -471,5 +487,146 @@ void main() {
     expect(g.requests.where((r) => r.url.path.contains(':commit')), isEmpty);
     expect(g.requests.where((r) => r.url.host == _storage && r.method != 'GET'),
         isEmpty);
+  });
+
+  // Ronda 2 de T005.
+  group('ronda 2', () {
+    test('F1 si falla el SKU, las descargas siguen y los ingresos fallan',
+        () async {
+      final a = _AppleFake(salesFor: appleSales, skuStatus: 500);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(
+          o.apple.downloads, isA<Value<int>>().having((v) => v.value, 'v', 8));
+      expect(o.apple.revenue,
+          isA<Failed<Revenue>>().having((f) => f.status, 's', 500));
+      expect(o.apple.dataUntil, DateTime.utc(2026, 12, 2));
+    });
+
+    test('F2 Google sin informe de instalaciones: ingresos con su fecha',
+        () async {
+      final objs = googleObjects()
+        ..removeWhere((k, _) => k.startsWith('stats/installs/'));
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: play(_GoogleFake(objects: objs)),
+          now: _now);
+      // Sin instalaciones: 0 y la ventana acaba ayer (2 dic).
+      expect(
+          o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 0));
+      expect(o.google.revenue, isA<Value<Revenue>>());
+      expect(o.google.dataUntil, isNull);
+    });
+
+    test(
+        'F2 instalaciones con 500 e ingresos bien: la fecha es la de la '
+        'ventana de ingresos', () async {
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: play(_GoogleFake(objects: googleObjects(), failInstalls: true)),
+          now: _now);
+      expect(o.google.downloads, isA<Failed<int>>());
+      // Ventana 3 nov..2 dic: solo entra el cobro de 2 US$ del 1 dic y los
+      // 9 EUR del 20 nov.
+      expect((o.google.revenue as Value<Revenue>).value.usd,
+          closeTo(9 / 0.9 + 2, 1e-9));
+      expect(o.google.dataUntil, DateTime.utc(2026, 12, 2));
+    });
+
+    test(
+        'F4a ventas de Apple con 500: descargas e ingresos fallan, la '
+        'puntuación sigue', () async {
+      final a = _AppleFake(salesStatus: 500);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.downloads,
+          isA<Failed<int>>().having((f) => f.status, 's', 500));
+      expect(o.apple.revenue, isA<Failed<Revenue>>());
+      expect(o.apple.rating, isA<Value<Rating>>());
+    });
+
+    test('F4b Apple busca el último informe varios días atrás', () async {
+      // Informes hasta el 29 nov: ventana 31 oct..29 nov.
+      String? sales(String day) {
+        final d = DateTime.parse(day);
+        if (d.isAfter(DateTime(2026, 11, 29))) return null;
+        if (day == '2026-11-29' || day == '2026-10-31') {
+          return tsv([appleRow('111', '1', '3', '0', 'USD', _us(d))]);
+        }
+        if (day == '2026-10-30') {
+          return tsv([appleRow('111', '1', '100', '0', 'USD', _us(d))]);
+        }
+        return tsv([]);
+      }
+
+      final a = _AppleFake(salesFor: sales);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.dataUntil, DateTime.utc(2026, 11, 29));
+      expect(
+          o.apple.downloads, isA<Value<int>>().having((v) => v.value, 'v', 6));
+      final asked = a.requests
+          .where((r) => r.url.path == '/v1/salesReports')
+          .map((r) => r.url.queryParameters['filter[reportDate]'])
+          .toList();
+      expect(asked.take(4),
+          ['2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29']);
+      expect(asked.toSet().length, 33);
+    });
+
+    test('F4c Google: ingresos y puntuación fallidos guardan el valor previo',
+        () async {
+      final previous = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: play(_GoogleFake(objects: googleObjects())),
+          now: _now.subtract(const Duration(hours: 2)));
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: play(_GoogleFake(storageStatus: 503)),
+          now: _now,
+          previous: previous);
+      expect((o.google.revenue as Failed<Revenue>).stale!.usd,
+          closeTo(9 / 0.9 + 2, 1e-9));
+      expect((o.google.rating as Failed<Rating>).stale!.average, 4.2);
+    });
+
+    test('F4d Google el 1 de enero: lee diciembre y noviembre', () async {
+      final g = _GoogleFake(objects: {
+        'stats/installs/installs_${_pkg}_202612_overview.csv':
+            utf16(_installs({'2026-12-30': 2, '2026-12-01': 1}), le: true),
+        'stats/installs/installs_${_pkg}_202611_overview.csv':
+            utf16(_installs({'2026-11-30': 50}), le: true),
+        'stats/ratings/ratings_${_pkg}_202611_overview.csv':
+            utf16(_ratings({'2026-11-30': '3.9'}), le: true),
+      });
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: play(g),
+          now: DateTime(2027, 1, 1, 9));
+      expect(o.google.dataUntil, DateTime.utc(2026, 12, 30));
+      // Ventana 1 dic..30 dic: el 30 nov queda fuera.
+      expect(
+          o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 3));
+      expect(o.google.rating,
+          isA<Value<Rating>>().having((v) => v.value.average, 'a', 3.9));
+      final prefixes = g.requests
+          .where((r) => r.url.queryParameters.containsKey('prefix'))
+          .map((r) => r.url.queryParameters['prefix'])
+          .toList();
+      expect(prefixes, contains('stats/installs/installs_${_pkg}_202612_'));
+      expect(prefixes, contains('stats/installs/installs_${_pkg}_202611_'));
+      expect(
+          prefixes, isNot(contains('stats/installs/installs_${_pkg}_202701_')));
+    });
   });
 }

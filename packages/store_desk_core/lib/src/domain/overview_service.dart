@@ -109,10 +109,16 @@ Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
     revenue = const Unavailable(UnavailableReason.missingVendor);
   } else {
     try {
-      final sales = await _appleSales(asc, appId, vendor, table, now);
-      downloads = Value(sales.downloads);
-      revenue = Value(sales.revenue);
+      final sales = await _appleSales(asc, vendor, now);
       dataUntil = sales.lastDay;
+      downloads = Value(appleDownloads(sales.rows, appId, sales.window));
+      // El SKU solo hace falta para los ingresos: si falla, las descargas
+      // siguen en pie.
+      revenue = await _metric<Revenue>(() async {
+        final sku = await asc.appSku(appId);
+        return Value(
+            sumUsd(appleRevenue(sales.rows, appId, sku, sales.window), table));
+      });
     } catch (e) {
       downloads = _failure<int>(e);
       revenue = _failure<Revenue>(e);
@@ -129,12 +135,10 @@ Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
   );
 }
 
-Future<({int downloads, Revenue revenue, DateTime? lastDay})> _appleSales(
-    AscClient asc,
-    String appId,
-    String vendor,
-    RateTableVersion table,
-    DateTime now) async {
+/// Filas de ventas de los 30 días que acaban en el último día con informe de
+/// la cuenta. Sin informe en [kAppleReportLookback] días: sin filas ni fecha.
+Future<({List<AppleSalesRow> rows, List<DateTime> window, DateTime? lastDay})>
+    _appleSales(AscClient asc, String vendor, DateTime now) async {
   // El último día con informe de la cuenta, de ayer hacia atrás.
   DateTime? lastDay;
   String? lastReport;
@@ -151,9 +155,9 @@ Future<({int downloads, Revenue revenue, DateTime? lastDay})> _appleSales(
   }
   if (lastDay == null) {
     return (
-      downloads: 0,
-      revenue: const Revenue(usd: 0, unconverted: {}),
-      lastDay: null,
+      rows: const <AppleSalesRow>[],
+      window: const <DateTime>[],
+      lastDay: null
     );
   }
   final window = window30(lastDay);
@@ -166,12 +170,7 @@ Future<({int downloads, Revenue revenue, DateTime? lastDay})> _appleSales(
     reports.addAll(got.whereType<String>());
   }
   final rows = [for (final r in reports) ...parseAppleSummary(r)];
-  final sku = await asc.appSku(appId);
-  return (
-    downloads: appleDownloads(rows, appId, window),
-    revenue: sumUsd(appleRevenue(rows, appId, sku, window), table),
-    lastDay: lastDay,
-  );
+  return (rows: rows, window: window, lastDay: lastDay);
 }
 
 // -------------------------------------------------------------- Google Play
@@ -220,25 +219,34 @@ Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
     );
   }
 
-  // Instalaciones: el mes de ayer y los dos anteriores (los informes llegan
-  // con días de retraso y la ventana puede abarcar dos meses).
+  // Instalaciones: el mes de ayer y el anterior dan el último día con datos
+  // (los informes llegan con días de retraso); luego se leen los meses de la
+  // ventana que falten.
+  final yesterday = _yesterday(now);
   Metric<int> downloads;
   DateTime? lastDay;
   try {
-    final y = _yesterday(now);
     final rows = <Map<String, String>>[];
-    for (var back = 0; back < 3; back++) {
-      final month = _yyyymm(DateTime.utc(y.year, y.month - back));
+    final read = <String>{};
+    Future<void> readMonth(String month) async {
+      if (!read.add(month)) return;
       final name = await _findReport(play, bucket, 'installs', pkg, month);
-      if (name == null) continue;
+      if (name == null) return;
       rows.addAll(decodeUtf16Csv(await play.downloadReport(bucket, name)));
     }
+
+    await readMonth(_yyyymm(yesterday));
+    await readMonth(_yyyymm(DateTime.utc(yesterday.year, yesterday.month - 1)));
     lastDay = googleInstalls(rows, const []).lastDay;
-    downloads = Value(googleInstalls(rows, window30(lastDay ?? y)).installs);
+    final window = window30(lastDay ?? yesterday);
+    for (final month in _months(window)) {
+      await readMonth(month);
+    }
+    downloads = Value(googleInstalls(rows, window).installs);
   } catch (e) {
     downloads = _failure<int>(e);
   }
-  final window = window30(lastDay ?? _yesterday(now));
+  final window = window30(lastDay ?? yesterday);
 
   final revenue = await _metric<Revenue>(() async {
     final amounts = <String, double>{};
@@ -258,9 +266,9 @@ Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
   });
 
   final rating = await _metric<Rating>(() async {
-    final y = _yesterday(now);
     for (var back = 0; back < 2; back++) {
-      final month = _yyyymm(DateTime.utc(y.year, y.month - back));
+      final month =
+          _yyyymm(DateTime.utc(yesterday.year, yesterday.month - back));
       final name = await _findReport(play, bucket, 'ratings', pkg, month);
       if (name == null) continue;
       final r =
@@ -277,6 +285,9 @@ Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
     downloads: downloads,
     revenue: revenue,
     rating: rating,
-    dataUntil: downloads is Value ? lastDay : null,
+    // La fecha de la cifra que se ve: la del informe de instalaciones; si
+    // solo hay ingresos, el último día de su ventana.
+    dataUntil:
+        downloads is Value ? lastDay : (revenue is Value ? window.last : null),
   );
 }
