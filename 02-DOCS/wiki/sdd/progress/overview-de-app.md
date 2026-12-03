@@ -51,6 +51,24 @@ slug: overview-de-app
 - review: 2 reportados → 2 nits (pruebas combinadas de unir y separar con borrador y caché) arreglados
 - controls: tests ✅ (1040 en total) build ✅ security n/a traceability ✅ (CA-3)
 
+## T005 — 2026-12-03
+- status: complete
+- red: las pruebas de `test/domain/overview_service_test.dart` fallaban sin `refreshOverview`
+- green: 20/20 tras la ronda 1 y el refactor
+- files: packages/store_desk_core/lib/src/domain/overview_service.dart, lib/src/domain/overview_service.dart, packages/store_desk_core/lib/store_desk_core.dart, test/domain/overview_service_test.dart
+- risk: tier 1 — 1 revisor
+- review: ronda 1 → F1-F4 + nits arreglados (915b46a): un fallo del SKU solo afecta a ingresos; la fecha de datos de Google sigue a ingresos si faltan instalaciones; los meses de instalaciones siguen la ventana; sin informes no se pide el SKU (6941a6e)
+- controls: tests ✅ build ✅ security ✅ (solo lectura, hosts fijos) traceability ✅ (CA-2, CA-5..CA-11)
+
+## T006 — 2026-12-03
+- status: complete
+- red: `test/features/overview_provider_test.dart` fallaba sin el proveedor
+- green: 14/14
+- files: lib/src/features/overview/overview_provider.dart, test/features/overview_provider_test.dart
+- risk: tier 1 — 1 revisor
+- review: ronda 1 → F1-F5 + nits arreglados (ccf929c, 6941a6e): error del refresco visible; temporizador cancelado al desechar; una app borrada no se guarda ni se muestra; refresco ligado a su build
+- controls: tests ✅ build ✅ security n/a traceability ✅ (CA-2, CA-15)
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
