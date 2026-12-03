@@ -30,6 +30,17 @@ class _NoCredentials extends CredentialsNotifier {
   Future<Credentials> build() async => const Credentials();
 }
 
+/// Llavero lento: las claves llegan cuando la prueba lo dice.
+final _slowKeychain = Completer<void>();
+
+class _SlowCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async {
+    await _slowKeychain.future;
+    return const Credentials();
+  }
+}
+
 final _now = DateTime.utc(2026, 12, 3, 10);
 
 StoreOverview _store(Store s, int downloads) => StoreOverview(
@@ -54,6 +65,7 @@ int _downloads(AppOverview? o) => (o!.apple.downloads as Value<int>).value;
 /// Refresco falso: cada llamada espera a su Completer.
 class _Refresher {
   final calls = <String>[];
+  final previousSeen = <AppOverview?>[];
   final pending = <String, Completer<AppOverview>>{};
 
   Future<AppOverview> call({
@@ -65,6 +77,7 @@ class _Refresher {
     AppOverview? previous,
   }) {
     calls.add(app.id);
+    previousSeen.add(previous);
     return (pending[app.id] = Completer<AppOverview>()).future;
   }
 
@@ -193,6 +206,42 @@ void main() {
     await settle();
     expect(_downloads(c.read(overviewProvider('a')).value), 6);
     expect(refresher.calls, isEmpty);
+  });
+
+  // Cierre F-V3: el refresco recibe la foto guardada para marcar como
+  // antiguo el último valor bueno (CA-10).
+  test('el refresco recibe la foto guardada como anterior', () async {
+    c = container(LocalData(apps: apps, overviews: {
+      'a': _shot('a', 7, _now.subtract(const Duration(hours: 3)))
+    }));
+    await c.read(overviewProvider('a').future);
+    await settle();
+    expect(refresher.calls, ['a']);
+    expect(_downloads(refresher.previousSeen.single), 7);
+  });
+
+  // Cierre F-V9: sin esperar al llavero, la tienda parecería no enlazada y
+  // esa foto pisaría la buena.
+  test('el refresco espera a las claves del llavero', () async {
+    final store = _MemoryStore(LocalData(apps: apps, overviews: {
+      'a': _shot('a', 7, _now.subtract(const Duration(hours: 3)))
+    }));
+    refresher = _Refresher();
+    final slow = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(store),
+      credentialsProvider.overrideWith(_SlowCredentials.new),
+      overviewRefresherProvider.overrideWithValue(refresher.call),
+      overviewClockProvider.overrideWithValue(() => _now),
+    ]);
+    addTearDown(slow.dispose);
+    await slow.read(overviewProvider('a').future);
+    await settle();
+    await settle();
+    expect(refresher.calls, isEmpty);
+    _slowKeychain.complete();
+    await settle();
+    await settle();
+    expect(refresher.calls, ['a']);
   });
 
   test('la foto nueva se guarda en los datos locales', () async {

@@ -160,6 +160,21 @@ void main() {
     expect(find.text('Publicada'), findsNWidgets(2));
   });
 
+  // Cierre F-G12: una foto leída del disco llega en UTC; la hora se ve en
+  // la hora local (10:25 en la zona de la prueba, no 09:25 UTC en Madrid).
+  testWidgets('CA-2: la hora de la foto se ve en hora local', (tester) async {
+    final local = _now.subtract(const Duration(minutes: 5));
+    final s = _shot();
+    await _open(
+        tester,
+        _data(AppOverview(
+            appId: s.appId,
+            apple: s.apple,
+            google: s.google,
+            refreshedAt: local.toUtc())));
+    expect(find.text('Actualizado: 3 dic 10:25'), findsOneWidget);
+  }, skip: DateTime(2026, 12, 3).timeZoneOffset == Duration.zero);
+
   testWidgets('sin foto: estado de carga hasta la primera respuesta',
       (tester) async {
     await _open(tester, _data(null));

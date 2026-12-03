@@ -642,4 +642,70 @@ void main() {
           prefixes, isNot(contains('stats/installs/installs_${_pkg}_202701_')));
     });
   });
+
+  // Revisión de cierre (lente de pruebas): comportamientos que ningún test
+  // fijaba.
+  group('cierre', () {
+    test('F-S1 READY_FOR_DISTRIBUTION cuenta como publicada', () async {
+      final a = _AppleFake(
+          states: const ['READY_FOR_DISTRIBUTION'], salesFor: appleSales);
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(o.apple.published,
+          isA<Value<bool>>().having((v) => v.value, 'v', true));
+      expect(o.apple.downloads, isA<Value<int>>());
+    });
+
+    test('F-S2 Google solo con lanzamiento en curso cuenta como publicada',
+        () async {
+      final g =
+          _GoogleFake(tracks: const ['inProgress'], objects: googleObjects());
+      final o = await refreshOverview(
+          app: both, data: data, asc: null, play: play(g), now: _now);
+      expect(o.google.published,
+          isA<Value<bool>>().having((v) => v.value, 'v', true));
+    });
+
+    test('F-S4 401 también es «sin permiso»', () async {
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: asc(_AppleFake(salesStatus: 401)),
+          play: null,
+          now: _now);
+      expect(
+          o.apple.downloads,
+          isA<Unavailable<int>>()
+              .having((u) => u.reason, 'r', UnavailableReason.noPermission));
+    });
+
+    test('F-S5 Apple con 0 valoraciones: «Sin valoraciones», no 0 estrellas',
+        () async {
+      final a = _AppleFake(
+          salesFor: appleSales,
+          rating: const {'averageUserRating': 4.0, 'userRatingCount': 0});
+      final o = await refreshOverview(
+          app: both, data: data, asc: asc(a), play: null, now: _now);
+      expect(
+          o.apple.rating,
+          isA<Unavailable<Rating>>()
+              .having((u) => u.reason, 'r', UnavailableReason.noRatings));
+    });
+
+    test('F-S13 con los dos ficheros de instalaciones se usa el overview',
+        () async {
+      final g = _GoogleFake(objects: {
+        'stats/installs/installs_${_pkg}_202612_country.csv': utf16(
+            'Date,Package Name,Country,Daily User Installs\n'
+            '2026-12-01,$_pkg,ES,300\n',
+            le: true),
+        'stats/installs/installs_${_pkg}_202612_overview.csv':
+            utf16(_installs({'2026-12-01': 4}), le: true),
+      });
+      final o = await refreshOverview(
+          app: both, data: data, asc: null, play: play(g), now: _now);
+      expect(
+          o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 4));
+    });
+  });
 }
