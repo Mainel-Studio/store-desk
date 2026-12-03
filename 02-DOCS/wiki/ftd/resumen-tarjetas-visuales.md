@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: resumen-tarjetas
-status: in-progress
+status: done
+merged: 2026-12-03
+merged_by: Manel Fernandez
 ---
 
 # Tarjetas del Resumen más llamativas
@@ -55,4 +57,4 @@ se vean más llamativas y eligió el estilo «cifras protagonistas».
   passed!», goldens regenerados y revisados en claro y oscuro. Sin segunda ronda de revisor.
 
 ## Next
-Commit en `resumen-tarjetas` y fusión en `main` pedidos por Manel el 2026-12-03.
+Fusionado en main el 2026-12-03 (14bcacd).
