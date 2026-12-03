@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/desk_layout.dart';
 import '../../domain/models.dart';
+import 'package:store_desk_core/store_desk_core.dart' show ListingField;
 import '../../providers.dart';
 import '../../l10n.dart';
+import '../listing/listing_flow.dart' show listingFieldLabel;
 
 class HistoryPage extends ConsumerWidget {
   const HistoryPage({super.key});
@@ -48,6 +50,10 @@ class HistoryPage extends ConsumerWidget {
                               context.l10n.historyChanged(h.changed),
                               if (h.failed > 0)
                                 context.l10n.historyFailed(h.failed),
+                              if (h.kind == 'texts' &&
+                                  h.details
+                                      .any((d) => d['outcome'] == 'unknown'))
+                                context.l10n.historyUnknownOutcome,
                               if (h.rateTableName != null &&
                                   h.rateTableVersion != null)
                                 h.rateTableVersion == 0
@@ -57,38 +63,43 @@ class HistoryPage extends ConsumerWidget {
                                         h.rateTableName!, h.rateTableVersion!),
                             ].join(' · ')),
                             children: [
-                              for (final d in h.details)
-                                ListTile(
-                                  dense: true,
-                                  contentPadding:
-                                      const EdgeInsetsDirectional.only(
-                                          start: DeskSpace.xl + DeskSpace.sm,
-                                          end: DeskSpace.md),
-                                  leading: Icon(
-                                      d['ok'] == true
-                                          ? Icons.check_circle
-                                          : Icons.error,
-                                      color: d['ok'] == true
-                                          ? status.success
-                                          : theme.colorScheme.error,
-                                      size: DeskSize.smallIcon),
-                                  title: Text(d['type'] == 'discount'
-                                      ? (d['action'] == 'remove'
-                                              ? context.l10n.discountRemoved
-                                              : context.l10n.discountCreated) +
-                                          (d['percent'] != null
-                                              ? ' −${d['percent']} %'
-                                              : '')
-                                      : countryName(context, '${d['iso2']}')),
-                                  subtitle: d['error'] != null
-                                      ? Text('${d['error']}')
-                                      : null,
-                                  trailing: Text(
-                                      style: DeskType.numeric,
-                                      d['type'] == 'discount'
-                                          ? '${d['start'] ?? '—'} → ${d['end'] ?? '—'}'
-                                          : '${d['from'] ?? '—'} → ${d['to'] ?? '—'} ${d['currency'] ?? ''}'),
-                                ),
+                              if (h.kind == 'texts')
+                                for (final d in h.details)
+                                  _TextsDetail(detail: d)
+                              else
+                                for (final d in h.details)
+                                  ListTile(
+                                    dense: true,
+                                    contentPadding:
+                                        const EdgeInsetsDirectional.only(
+                                            start: DeskSpace.xl + DeskSpace.sm,
+                                            end: DeskSpace.md),
+                                    leading: Icon(
+                                        d['ok'] == true
+                                            ? Icons.check_circle
+                                            : Icons.error,
+                                        color: d['ok'] == true
+                                            ? status.success
+                                            : theme.colorScheme.error,
+                                        size: DeskSize.smallIcon),
+                                    title: Text(d['type'] == 'discount'
+                                        ? (d['action'] == 'remove'
+                                                ? context.l10n.discountRemoved
+                                                : context
+                                                    .l10n.discountCreated) +
+                                            (d['percent'] != null
+                                                ? ' −${d['percent']} %'
+                                                : '')
+                                        : countryName(context, '${d['iso2']}')),
+                                    subtitle: d['error'] != null
+                                        ? Text('${d['error']}')
+                                        : null,
+                                    trailing: Text(
+                                        style: DeskType.numeric,
+                                        d['type'] == 'discount'
+                                            ? '${d['start'] ?? '—'} → ${d['end'] ?? '—'}'
+                                            : '${d['from'] ?? '—'} → ${d['to'] ?? '—'} ${d['currency'] ?? ''}'),
+                                  ),
                             ],
                           );
                         }),
@@ -98,5 +109,61 @@ class HistoryPage extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// Un cambio de textos del historial: idioma y campo, antes → después y, si
+/// falló, el mensaje de la tienda tal cual.
+class _TextsDetail extends StatelessWidget {
+  const _TextsDetail({required this.detail});
+  final Map<String, dynamic> detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final ok = detail['ok'] == true;
+    // Entradas nuevas: `ok` null + `outcome: unknown`. Las viejas no lo traen.
+    final unknown = detail['ok'] == null && detail['outcome'] == 'unknown';
+    final field = '${detail['field']}';
+    final label = field == 'version'
+        ? l.listingHistoryVersion('${detail['after']}')
+        : '${detail['locale']} · ${_fieldLabel(l, field)}';
+    final message = '${detail['message'] ?? ''}';
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsetsDirectional.only(
+          start: DeskSpace.xl + DeskSpace.sm, end: DeskSpace.md),
+      leading: Icon(
+          unknown
+              ? Icons.help_outline
+              : ok
+                  ? Icons.check_circle
+                  : Icons.error,
+          color: unknown
+              ? DeskStatus.of(context).warning
+              : ok
+                  ? DeskStatus.of(context).success
+                  : theme.colorScheme.error,
+          size: DeskSize.smallIcon),
+      title: Text(label),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (field != 'version')
+            Text('${detail['before']} → ${detail['after']}',
+                maxLines: 3, overflow: TextOverflow.ellipsis),
+          if (unknown) Text(l.listingHistoryUnknown),
+          if (message.isNotEmpty) Text(message),
+        ],
+      ),
+    );
+  }
+
+  static String _fieldLabel(AppLocalizations l, String name) {
+    for (final f in ListingField.values) {
+      if (f.name == name) return listingFieldLabel(l, f);
+    }
+    return name;
   }
 }

@@ -452,6 +452,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 con error} other{{count} con error}}'**
   String historyFailed(int count);
 
+  /// No description provided for @historyUnknownOutcome.
+  ///
+  /// In es, this message translates to:
+  /// **'resultado desconocido'**
+  String get historyUnknownOutcome;
+
   /// No description provided for @discountRemoved.
   ///
   /// In es, this message translates to:
@@ -2557,6 +2563,522 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descripción completa'**
   String get listingFieldGoogleFullDescription;
+
+  /// No description provided for @listingSimulate.
+  ///
+  /// In es, this message translates to:
+  /// **'Simular'**
+  String get listingSimulate;
+
+  /// No description provided for @listingApply.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get listingApply;
+
+  /// No description provided for @listingNoChangesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios: no hay nada que simular ni aplicar.'**
+  String get listingNoChangesHint;
+
+  /// No description provided for @listingAddLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir idioma'**
+  String get listingAddLocale;
+
+  /// No description provided for @listingPrepareVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión'**
+  String get listingPrepareVersion;
+
+  /// No description provided for @listingEditPendingVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar versión'**
+  String get listingEditPendingVersion;
+
+  /// No description provided for @listingRemovePendingVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar versión'**
+  String get listingRemovePendingVersion;
+
+  /// No description provided for @listingNewLocaleMark.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma nuevo'**
+  String get listingNewLocaleMark;
+
+  /// No description provided for @listingVersionPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} · se creará al aplicar · Editable'**
+  String listingVersionPending(String version);
+
+  /// No description provided for @listingAddLocaleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir idioma en {store}'**
+  String listingAddLocaleTitle(String store);
+
+  /// No description provided for @listingAddLocaleLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get listingAddLocaleLabel;
+
+  /// No description provided for @listingAddLocaleCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar los textos de'**
+  String get listingAddLocaleCopy;
+
+  /// No description provided for @listingAddLocaleCopyNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No copiar (vacío)'**
+  String get listingAddLocaleCopyNone;
+
+  /// No description provided for @listingAddLocaleNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No quedan idiomas que añadir.'**
+  String get listingAddLocaleNone;
+
+  /// No description provided for @listingAddLocaleAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir'**
+  String get listingAddLocaleAction;
+
+  /// No description provided for @listingPrepareTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión de App Store'**
+  String get listingPrepareTitle;
+
+  /// No description provided for @listingPrepareBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se crea al aplicar, junto con los cambios del borrador. Store Desk solo crea la versión: elegir el build y enviar a revisión sigue en App Store Connect.'**
+  String get listingPrepareBody;
+
+  /// No description provided for @listingPrepareField.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de versión'**
+  String get listingPrepareField;
+
+  /// No description provided for @listingPrepareAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar'**
+  String get listingPrepareAction;
+
+  /// No description provided for @listingSimulateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulación de textos'**
+  String get listingSimulateTitle;
+
+  /// No description provided for @listingNothingToApplyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada que aplicar'**
+  String get listingNothingToApplyTitle;
+
+  /// No description provided for @listingNothingToSend.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay cambios que enviar.'**
+  String get listingNothingToSend;
+
+  /// No description provided for @listingPlanSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Se enviará'**
+  String get listingPlanSend;
+
+  /// No description provided for @listingPlanSkipped.
+  ///
+  /// In es, this message translates to:
+  /// **'No se incluyen'**
+  String get listingPlanSkipped;
+
+  /// No description provided for @listingPlanConflicts.
+  ///
+  /// In es, this message translates to:
+  /// **'Conflictos: la tienda cambió después de que empezaras a editar'**
+  String get listingPlanConflicts;
+
+  /// No description provided for @listingConflictBase.
+  ///
+  /// In es, this message translates to:
+  /// **'Base: {value}'**
+  String listingConflictBase(String value);
+
+  /// No description provided for @listingConflictCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienda ahora: {value}'**
+  String listingConflictCurrent(String value);
+
+  /// No description provided for @listingConflictMine.
+  ///
+  /// In es, this message translates to:
+  /// **'Mío: {value}'**
+  String listingConflictMine(String value);
+
+  /// No description provided for @listingNoValue.
+  ///
+  /// In es, this message translates to:
+  /// **'—'**
+  String get listingNoValue;
+
+  /// No description provided for @listingStepCreateVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear versión {version} ({platform})'**
+  String listingStepCreateVersion(String version, String platform);
+
+  /// No description provided for @listingStepCreateInfoLoc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de idioma en la información de la app'**
+  String get listingStepCreateInfoLoc;
+
+  /// No description provided for @listingStepCreateVersionLoc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de idioma en la versión'**
+  String get listingStepCreateVersionLoc;
+
+  /// No description provided for @listingStepPatchInfoLoc.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios en la información de la app'**
+  String get listingStepPatchInfoLoc;
+
+  /// No description provided for @listingStepPatchVersionLoc.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios en la versión'**
+  String get listingStepPatchVersionLoc;
+
+  /// No description provided for @listingStepInsertEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir una edición de Google Play'**
+  String get listingStepInsertEdit;
+
+  /// No description provided for @listingStepPutListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de idioma en la ficha'**
+  String get listingStepPutListing;
+
+  /// No description provided for @listingStepPatchListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios en la ficha'**
+  String get listingStepPatchListing;
+
+  /// No description provided for @listingStepValidate.
+  ///
+  /// In es, this message translates to:
+  /// **'Validar la edición'**
+  String get listingStepValidate;
+
+  /// No description provided for @listingStepCommit.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar la edición (ERROR_IF_IN_REVIEW)'**
+  String get listingStepCommit;
+
+  /// No description provided for @listingConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar los cambios de {app}'**
+  String listingConfirmTitle(String app);
+
+  /// No description provided for @listingConfirmStores.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiendas: {value}'**
+  String listingConfirmStores(String value);
+
+  /// No description provided for @listingConfirmLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas: {value}'**
+  String listingConfirmLocales(String value);
+
+  /// No description provided for @listingConfirmFields.
+  ///
+  /// In es, this message translates to:
+  /// **'Campos: {value}'**
+  String listingConfirmFields(String value);
+
+  /// No description provided for @listingConfirmAddVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Se crea la versión {version} ({platform})'**
+  String listingConfirmAddVersion(String version, String platform);
+
+  /// No description provided for @listingConfirmAddLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Se da de alta el idioma {locale} en {store}'**
+  String listingConfirmAddLocale(String locale, String store);
+
+  /// No description provided for @listingConfirmGoogleWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play: el envío usa ERROR_IF_IN_REVIEW, así que si hay un envío en revisión Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).'**
+  String get listingConfirmGoogleWarning;
+
+  /// No description provided for @listingConfirmOnlyVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo se creará la versión: ningún texto de App Store se enviará (chocan con la tienda o no se pueden enviar). Esos textos siguen como borrador.'**
+  String get listingConfirmOnlyVersion;
+
+  /// No description provided for @listingConfirmNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda se vuelve a leer justo antes de enviar: si algo cambió, ese cambio no se envía.'**
+  String get listingConfirmNote;
+
+  /// No description provided for @listingReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo las tiendas…'**
+  String get listingReading;
+
+  /// No description provided for @listingApplying.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicando los cambios…'**
+  String get listingApplying;
+
+  /// No description provided for @listingStoreChangedAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda cambió otra vez después de la confirmación y la lista ya no es la que viste. No se ha enviado nada: vuelve a simular.'**
+  String get listingStoreChangedAgain;
+
+  /// No description provided for @listingResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado de Aplicar'**
+  String get listingResultTitle;
+
+  /// No description provided for @listingStatusApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicado'**
+  String get listingStatusApplied;
+
+  /// No description provided for @listingStatusFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallo: {error}'**
+  String listingStatusFailed(String error);
+
+  /// No description provided for @listingStatusConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Conflicto: la tienda cambió este texto'**
+  String get listingStatusConflict;
+
+  /// No description provided for @listingStatusSkipped.
+  ///
+  /// In es, this message translates to:
+  /// **'No enviado: {reason}'**
+  String listingStatusSkipped(String reason);
+
+  /// No description provided for @listingResultVersionRow.
+  ///
+  /// In es, this message translates to:
+  /// **'{store} · Versión {version}: {status}'**
+  String listingResultVersionRow(String store, String version, String status);
+
+  /// No description provided for @listingResultRereadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo releer App Store tras crear la versión: {error}. Lo que dependía de esa lectura no se envió.'**
+  String listingResultRereadError(String error);
+
+  /// No description provided for @listingResultCleanupError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo borrar la edición de Google Play: {error}. Una edición sin confirmar caduca sola.'**
+  String listingResultCleanupError(String error);
+
+  /// No description provided for @listingResultCommitUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play no confirmó el envío: no se sabe si los textos cambiaron. No se ha borrado la edición. Compruébalo en Play Console antes de repetir.'**
+  String get listingResultCommitUnknown;
+
+  /// No description provided for @listingResultDraftNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo aplicado ya no es borrador; lo demás sigue como borrador.'**
+  String get listingResultDraftNote;
+
+  /// No description provided for @listingHistoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'{app} · Textos'**
+  String listingHistoryName(String app);
+
+  /// No description provided for @listingHistoryUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado desconocido'**
+  String get listingHistoryUnknown;
+
+  /// No description provided for @listingHistoryVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String listingHistoryVersion(String version);
+
+  /// No description provided for @listingReasonNoAppleApp.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no está vinculada a App Store.'**
+  String get listingReasonNoAppleApp;
+
+  /// No description provided for @listingReasonNoAppleReading.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer App Store.'**
+  String get listingReasonNoAppleReading;
+
+  /// No description provided for @listingReasonNoGoogleApp.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no está vinculada a Google Play.'**
+  String get listingReasonNoGoogleApp;
+
+  /// No description provided for @listingReasonNoGoogleReading.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer Google Play.'**
+  String get listingReasonNoGoogleReading;
+
+  /// No description provided for @listingReasonUnknownLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'El idioma no existe en la tienda.'**
+  String get listingReasonUnknownLocale;
+
+  /// No description provided for @listingReasonNoLocalizationId.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda no devolvió el identificador de este idioma.'**
+  String get listingReasonNoLocalizationId;
+
+  /// No description provided for @listingReasonPlatformMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Es de otra plataforma ({platform}).'**
+  String listingReasonPlatformMismatch(String platform);
+
+  /// No description provided for @listingReasonLockedInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'En solo lectura: no hay información de la app editable.'**
+  String get listingReasonLockedInfo;
+
+  /// No description provided for @listingReasonLockedVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'En solo lectura: no hay una versión editable.'**
+  String get listingReasonLockedVersion;
+
+  /// No description provided for @listingReasonLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'En solo lectura.'**
+  String get listingReasonLocked;
+
+  /// No description provided for @listingReasonNewLocaleIncomplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma nuevo incompleto: falta {fields}.'**
+  String listingReasonNewLocaleIncomplete(String fields);
+
+  /// No description provided for @listingReasonNewLocaleNoTarget.
+  ///
+  /// In es, this message translates to:
+  /// **'El idioma nuevo en App Store necesita una versión editable o una versión preparada.'**
+  String get listingReasonNewLocaleNoTarget;
+
+  /// No description provided for @listingReasonUnresolvedPlaceholder.
+  ///
+  /// In es, this message translates to:
+  /// **'Depende de un dato que solo existe tras un paso anterior, y ese dato no está.'**
+  String get listingReasonUnresolvedPlaceholder;
+
+  /// No description provided for @listingReasonCreateVersionFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'La versión no se pudo crear.'**
+  String get listingReasonCreateVersionFailed;
+
+  /// No description provided for @listingReasonRereadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo releer App Store tras crear la versión: {error}'**
+  String listingReasonRereadFailed(String error);
+
+  /// No description provided for @listingReasonNoEditableInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store no devolvió una información de app editable para la versión nueva.'**
+  String get listingReasonNoEditableInfo;
+
+  /// No description provided for @listingReasonTargetChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'El destino en la tienda cambió: ya no es el editable.'**
+  String get listingReasonTargetChanged;
+
+  /// No description provided for @listingReasonStoreChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda cambió este texto desde la última lectura.'**
+  String get listingReasonStoreChanged;
+
+  /// No description provided for @listingReasonLocaleInfoNotCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'El idioma no se creó en la información de la app, así que no se crea en la versión.'**
+  String get listingReasonLocaleInfoNotCreated;
+
+  /// No description provided for @listingReasonGoogleEditFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro paso de Google Play falló: la edición se descarta y no se aplica nada.'**
+  String get listingReasonGoogleEditFailed;
+
+  /// No description provided for @listingReasonEditDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play rechazó el conjunto: la edición se descartó y nada se aplicó.'**
+  String get listingReasonEditDiscarded;
+
+  /// No description provided for @listingReasonCommitOutcomeUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'resultado desconocido: Google Play no confirmó el envío.'**
+  String get listingReasonCommitOutcomeUnknown;
 }
 
 class _AppLocalizationsDelegate

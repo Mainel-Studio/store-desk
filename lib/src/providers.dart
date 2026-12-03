@@ -10,6 +10,7 @@ import 'data/apple/asc_client.dart';
 import 'data/google/play_client.dart';
 import 'data/local/local_store.dart';
 import 'domain/listing_queries.dart';
+import 'domain/listing_service.dart' show ListingSender;
 import 'domain/models.dart';
 
 // ------------------------------------------------------------ Datos locales
@@ -262,6 +263,25 @@ final googleListingProvider = FutureProvider.autoDispose
     }
   }
   return r;
+});
+
+/// Con qué envía «Textos» sus cambios. Los tests lo sustituyen: nunca llega
+/// a una tienda. Cada envío va a su propia tienda (`send` rechaza otras URLs).
+typedef ListingSenders = ({ListingSender apple, ListingSender google});
+
+final listingSendersProvider = Provider<ListingSenders>((ref) {
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  return (
+    apple: (w) async {
+      if (asc == null) throw StateError('App Store sin cuenta conectada.');
+      return asc.send(w);
+    },
+    google: (w) async {
+      if (play == null) throw StateError('Google Play sin cuenta conectada.');
+      return play.send(w);
+    },
+  );
 });
 
 class ProductsResult {

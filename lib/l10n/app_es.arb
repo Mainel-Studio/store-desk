@@ -135,6 +135,7 @@
       }
     }
   },
+  "historyUnknownOutcome": "resultado desconocido",
   "discountRemoved": "Descuento retirado",
   "discountCreated": "Descuento creado",
   "importStoreNotConnected": "{store}: no conectada.",
@@ -1425,5 +1426,260 @@
   "listingFieldAppleWhatsNew": "Novedades",
   "listingFieldGoogleTitle": "Título",
   "listingFieldGoogleShortDescription": "Descripción corta",
-  "listingFieldGoogleFullDescription": "Descripción completa"
+  "listingFieldGoogleFullDescription": "Descripción completa",
+  "listingSimulate": "Simular",
+  "listingApply": "Aplicar",
+  "listingNoChangesHint": "Sin cambios: no hay nada que simular ni aplicar.",
+  "listingAddLocale": "Añadir idioma",
+  "listingPrepareVersion": "Preparar versión",
+  "listingEditPendingVersion": "Editar versión",
+  "listingRemovePendingVersion": "Quitar versión",
+  "listingNewLocaleMark": "Idioma nuevo",
+  "listingVersionPending": "Versión {version} · se creará al aplicar · Editable",
+  "@listingVersionPending": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "listingAddLocaleTitle": "Añadir idioma en {store}",
+  "@listingAddLocaleTitle": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "listingAddLocaleLabel": "Idioma",
+  "listingAddLocaleCopy": "Copiar los textos de",
+  "listingAddLocaleCopyNone": "No copiar (vacío)",
+  "listingAddLocaleNone": "No quedan idiomas que añadir.",
+  "listingAddLocaleAction": "Añadir",
+  "listingPrepareTitle": "Preparar versión de App Store",
+  "listingPrepareBody": "Se crea al aplicar, junto con los cambios del borrador. Store Desk solo crea la versión: elegir el build y enviar a revisión sigue en App Store Connect.",
+  "listingPrepareField": "Número de versión",
+  "listingPrepareAction": "Preparar",
+  "listingSimulateTitle": "Simulación de textos",
+  "listingNothingToApplyTitle": "Nada que aplicar",
+  "listingNothingToSend": "No hay cambios que enviar.",
+  "listingPlanSend": "Se enviará",
+  "listingPlanSkipped": "No se incluyen",
+  "listingPlanConflicts": "Conflictos: la tienda cambió después de que empezaras a editar",
+  "listingConflictBase": "Base: {value}",
+  "@listingConflictBase": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConflictCurrent": "Tienda ahora: {value}",
+  "@listingConflictCurrent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConflictMine": "Mío: {value}",
+  "@listingConflictMine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "listingNoValue": "—",
+  "listingStepCreateVersion": "Crear versión {version} ({platform})",
+  "@listingStepCreateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "listingStepCreateInfoLoc": "Alta de idioma en la información de la app",
+  "listingStepCreateVersionLoc": "Alta de idioma en la versión",
+  "listingStepPatchInfoLoc": "Cambios en la información de la app",
+  "listingStepPatchVersionLoc": "Cambios en la versión",
+  "listingStepInsertEdit": "Abrir una edición de Google Play",
+  "listingStepPutListing": "Alta de idioma en la ficha",
+  "listingStepPatchListing": "Cambios en la ficha",
+  "listingStepValidate": "Validar la edición",
+  "listingStepCommit": "Confirmar la edición (ERROR_IF_IN_REVIEW)",
+  "listingConfirmTitle": "Aplicar los cambios de {app}",
+  "@listingConfirmTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConfirmStores": "Tiendas: {value}",
+  "@listingConfirmStores": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConfirmLocales": "Idiomas: {value}",
+  "@listingConfirmLocales": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConfirmFields": "Campos: {value}",
+  "@listingConfirmFields": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConfirmAddVersion": "Se crea la versión {version} ({platform})",
+  "@listingConfirmAddVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConfirmAddLocale": "Se da de alta el idioma {locale} en {store}",
+  "@listingConfirmAddLocale": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "listingConfirmGoogleWarning": "Google Play: el envío usa ERROR_IF_IN_REVIEW, así que si hay un envío en revisión Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).",
+  "listingConfirmOnlyVersion": "Solo se creará la versión: ningún texto de App Store se enviará (chocan con la tienda o no se pueden enviar). Esos textos siguen como borrador.",
+  "listingConfirmNote": "La tienda se vuelve a leer justo antes de enviar: si algo cambió, ese cambio no se envía.",
+  "listingReading": "Leyendo las tiendas…",
+  "listingApplying": "Aplicando los cambios…",
+  "listingStoreChangedAgain": "La tienda cambió otra vez después de la confirmación y la lista ya no es la que viste. No se ha enviado nada: vuelve a simular.",
+  "listingResultTitle": "Resultado de Aplicar",
+  "listingStatusApplied": "Aplicado",
+  "listingStatusFailed": "Fallo: {error}",
+  "@listingStatusFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingStatusConflict": "Conflicto: la tienda cambió este texto",
+  "listingStatusSkipped": "No enviado: {reason}",
+  "@listingStatusSkipped": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "listingResultVersionRow": "{store} · Versión {version}: {status}",
+  "@listingResultVersionRow": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "listingResultRereadError": "No se pudo releer App Store tras crear la versión: {error}. Lo que dependía de esa lectura no se envió.",
+  "@listingResultRereadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingResultCleanupError": "No se pudo borrar la edición de Google Play: {error}. Una edición sin confirmar caduca sola.",
+  "@listingResultCleanupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingResultCommitUnknown": "Google Play no confirmó el envío: no se sabe si los textos cambiaron. No se ha borrado la edición. Compruébalo en Play Console antes de repetir.",
+  "listingResultDraftNote": "Lo aplicado ya no es borrador; lo demás sigue como borrador.",
+  "listingHistoryName": "{app} · Textos",
+  "@listingHistoryName": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "listingHistoryUnknown": "Resultado desconocido",
+  "listingHistoryVersion": "Versión {version}",
+  "@listingHistoryVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "listingReasonNoAppleApp": "La app no está vinculada a App Store.",
+  "listingReasonNoAppleReading": "No se pudo leer App Store.",
+  "listingReasonNoGoogleApp": "La app no está vinculada a Google Play.",
+  "listingReasonNoGoogleReading": "No se pudo leer Google Play.",
+  "listingReasonUnknownLocale": "El idioma no existe en la tienda.",
+  "listingReasonNoLocalizationId": "La tienda no devolvió el identificador de este idioma.",
+  "listingReasonPlatformMismatch": "Es de otra plataforma ({platform}).",
+  "@listingReasonPlatformMismatch": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "listingReasonLockedInfo": "En solo lectura: no hay información de la app editable.",
+  "listingReasonLockedVersion": "En solo lectura: no hay una versión editable.",
+  "listingReasonLocked": "En solo lectura.",
+  "listingReasonNewLocaleIncomplete": "Idioma nuevo incompleto: falta {fields}.",
+  "@listingReasonNewLocaleIncomplete": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "listingReasonNewLocaleNoTarget": "El idioma nuevo en App Store necesita una versión editable o una versión preparada.",
+  "listingReasonUnresolvedPlaceholder": "Depende de un dato que solo existe tras un paso anterior, y ese dato no está.",
+  "listingReasonCreateVersionFailed": "La versión no se pudo crear.",
+  "listingReasonRereadFailed": "No se pudo releer App Store tras crear la versión: {error}",
+  "@listingReasonRereadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingReasonNoEditableInfo": "App Store no devolvió una información de app editable para la versión nueva.",
+  "listingReasonTargetChanged": "El destino en la tienda cambió: ya no es el editable.",
+  "listingReasonStoreChanged": "La tienda cambió este texto desde la última lectura.",
+  "listingReasonLocaleInfoNotCreated": "El idioma no se creó en la información de la app, así que no se crea en la versión.",
+  "listingReasonGoogleEditFailed": "Otro paso de Google Play falló: la edición se descarta y no se aplica nada.",
+  "listingReasonEditDiscarded": "Google Play rechazó el conjunto: la edición se descartó y nada se aplicó.",
+  "listingReasonCommitOutcomeUnknown": "resultado desconocido: Google Play no confirmó el envío."
 }

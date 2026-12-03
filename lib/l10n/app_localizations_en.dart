@@ -231,6 +231,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get historyUnknownOutcome => 'unknown outcome';
+
+  @override
   String get discountRemoved => 'Discount removed';
 
   @override
@@ -1716,4 +1719,331 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingFieldGoogleFullDescription => 'Full description';
+
+  @override
+  String get listingSimulate => 'Simulate';
+
+  @override
+  String get listingApply => 'Apply';
+
+  @override
+  String get listingNoChangesHint =>
+      'No changes: there is nothing to simulate or apply.';
+
+  @override
+  String get listingAddLocale => 'Add language';
+
+  @override
+  String get listingPrepareVersion => 'Prepare version';
+
+  @override
+  String get listingEditPendingVersion => 'Edit version';
+
+  @override
+  String get listingRemovePendingVersion => 'Remove version';
+
+  @override
+  String get listingNewLocaleMark => 'New language';
+
+  @override
+  String listingVersionPending(String version) {
+    return 'Version $version · will be created on apply · Editable';
+  }
+
+  @override
+  String listingAddLocaleTitle(String store) {
+    return 'Add a language to $store';
+  }
+
+  @override
+  String get listingAddLocaleLabel => 'Language';
+
+  @override
+  String get listingAddLocaleCopy => 'Copy the texts from';
+
+  @override
+  String get listingAddLocaleCopyNone => 'Do not copy (empty)';
+
+  @override
+  String get listingAddLocaleNone => 'There are no languages left to add.';
+
+  @override
+  String get listingAddLocaleAction => 'Add';
+
+  @override
+  String get listingPrepareTitle => 'Prepare an App Store version';
+
+  @override
+  String get listingPrepareBody =>
+      'It is created on apply, together with the draft changes. Store Desk only creates the version: choosing the build and submitting for review stays in App Store Connect.';
+
+  @override
+  String get listingPrepareField => 'Version number';
+
+  @override
+  String get listingPrepareAction => 'Prepare';
+
+  @override
+  String get listingSimulateTitle => 'Texts simulation';
+
+  @override
+  String get listingNothingToApplyTitle => 'Nothing to apply';
+
+  @override
+  String get listingNothingToSend => 'There are no changes to send.';
+
+  @override
+  String get listingPlanSend => 'Will be sent';
+
+  @override
+  String get listingPlanSkipped => 'Not included';
+
+  @override
+  String get listingPlanConflicts =>
+      'Conflicts: the store changed after you started editing';
+
+  @override
+  String listingConflictBase(String value) {
+    return 'Base: $value';
+  }
+
+  @override
+  String listingConflictCurrent(String value) {
+    return 'Store now: $value';
+  }
+
+  @override
+  String listingConflictMine(String value) {
+    return 'Mine: $value';
+  }
+
+  @override
+  String get listingNoValue => '—';
+
+  @override
+  String listingStepCreateVersion(String version, String platform) {
+    return 'Create version $version ($platform)';
+  }
+
+  @override
+  String get listingStepCreateInfoLoc =>
+      'Add a language to the app information';
+
+  @override
+  String get listingStepCreateVersionLoc => 'Add a language to the version';
+
+  @override
+  String get listingStepPatchInfoLoc => 'Changes to the app information';
+
+  @override
+  String get listingStepPatchVersionLoc => 'Changes to the version';
+
+  @override
+  String get listingStepInsertEdit => 'Open a Google Play edit';
+
+  @override
+  String get listingStepPutListing => 'Add a language to the listing';
+
+  @override
+  String get listingStepPatchListing => 'Changes to the listing';
+
+  @override
+  String get listingStepValidate => 'Validate the edit';
+
+  @override
+  String get listingStepCommit => 'Commit the edit (ERROR_IF_IN_REVIEW)';
+
+  @override
+  String listingConfirmTitle(String app) {
+    return 'Apply the changes to $app';
+  }
+
+  @override
+  String listingConfirmStores(String value) {
+    return 'Stores: $value';
+  }
+
+  @override
+  String listingConfirmLocales(String value) {
+    return 'Languages: $value';
+  }
+
+  @override
+  String listingConfirmFields(String value) {
+    return 'Fields: $value';
+  }
+
+  @override
+  String listingConfirmAddVersion(String version, String platform) {
+    return 'Version $version ($platform) will be created';
+  }
+
+  @override
+  String listingConfirmAddLocale(String locale, String store) {
+    return 'Language $locale will be added to $store';
+  }
+
+  @override
+  String get listingConfirmGoogleWarning =>
+      'Google Play: the commit uses ERROR_IF_IN_REVIEW, so if a submission is in review Google rejects it and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).';
+
+  @override
+  String get listingConfirmOnlyVersion =>
+      'Only the version will be created: no App Store text will be sent (they clash with the store or cannot be sent). Those texts stay as a draft.';
+
+  @override
+  String get listingConfirmNote =>
+      'The store is read again right before sending: if something changed, that change is not sent.';
+
+  @override
+  String get listingReading => 'Reading the stores…';
+
+  @override
+  String get listingApplying => 'Applying the changes…';
+
+  @override
+  String get listingStoreChangedAgain =>
+      'The store changed again after the confirmation and the list is no longer the one you saw. Nothing was sent: simulate again.';
+
+  @override
+  String get listingResultTitle => 'Apply result';
+
+  @override
+  String get listingStatusApplied => 'Applied';
+
+  @override
+  String listingStatusFailed(String error) {
+    return 'Failed: $error';
+  }
+
+  @override
+  String get listingStatusConflict => 'Conflict: the store changed this text';
+
+  @override
+  String listingStatusSkipped(String reason) {
+    return 'Not sent: $reason';
+  }
+
+  @override
+  String listingResultVersionRow(String store, String version, String status) {
+    return '$store · Version $version: $status';
+  }
+
+  @override
+  String listingResultRereadError(String error) {
+    return 'App Store could not be read again after creating the version: $error. Whatever depended on that read was not sent.';
+  }
+
+  @override
+  String listingResultCleanupError(String error) {
+    return 'The Google Play edit could not be deleted: $error. An uncommitted edit expires on its own.';
+  }
+
+  @override
+  String get listingResultCommitUnknown =>
+      'Google Play did not confirm the commit: it is not known whether the texts changed. The edit was not deleted. Check Play Console before repeating.';
+
+  @override
+  String get listingResultDraftNote =>
+      'What was applied is no longer a draft; the rest stays as a draft.';
+
+  @override
+  String listingHistoryName(String app) {
+    return '$app · Texts';
+  }
+
+  @override
+  String get listingHistoryUnknown => 'Unknown outcome';
+
+  @override
+  String listingHistoryVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get listingReasonNoAppleApp => 'The app is not linked to App Store.';
+
+  @override
+  String get listingReasonNoAppleReading => 'App Store could not be read.';
+
+  @override
+  String get listingReasonNoGoogleApp =>
+      'The app is not linked to Google Play.';
+
+  @override
+  String get listingReasonNoGoogleReading => 'Google Play could not be read.';
+
+  @override
+  String get listingReasonUnknownLocale =>
+      'The language does not exist in the store.';
+
+  @override
+  String get listingReasonNoLocalizationId =>
+      'The store did not return this language\'s identifier.';
+
+  @override
+  String listingReasonPlatformMismatch(String platform) {
+    return 'It belongs to another platform ($platform).';
+  }
+
+  @override
+  String get listingReasonLockedInfo =>
+      'Read only: there is no editable app information.';
+
+  @override
+  String get listingReasonLockedVersion =>
+      'Read only: there is no editable version.';
+
+  @override
+  String get listingReasonLocked => 'Read only.';
+
+  @override
+  String listingReasonNewLocaleIncomplete(String fields) {
+    return 'Incomplete new language: $fields missing.';
+  }
+
+  @override
+  String get listingReasonNewLocaleNoTarget =>
+      'A new App Store language needs an editable version or a prepared version.';
+
+  @override
+  String get listingReasonUnresolvedPlaceholder =>
+      'It depends on a value that only exists after an earlier step, and that value is missing.';
+
+  @override
+  String get listingReasonCreateVersionFailed =>
+      'The version could not be created.';
+
+  @override
+  String listingReasonRereadFailed(String error) {
+    return 'App Store could not be read again after creating the version: $error';
+  }
+
+  @override
+  String get listingReasonNoEditableInfo =>
+      'App Store did not return editable app information for the new version.';
+
+  @override
+  String get listingReasonTargetChanged =>
+      'The target in the store changed: it is no longer the editable one.';
+
+  @override
+  String get listingReasonStoreChanged =>
+      'The store changed this text since the last read.';
+
+  @override
+  String get listingReasonLocaleInfoNotCreated =>
+      'The language was not created in the app information, so it is not created in the version.';
+
+  @override
+  String get listingReasonGoogleEditFailed =>
+      'Another Google Play step failed: the edit is discarded and nothing is applied.';
+
+  @override
+  String get listingReasonEditDiscarded =>
+      'Google Play rejected the set: the edit was discarded and nothing was applied.';
+
+  @override
+  String get listingReasonCommitOutcomeUnknown =>
+      'unknown outcome: Google Play did not confirm the commit.';
 }

@@ -31,6 +31,7 @@ slug: textos-de-ficha
 | 12 | review-after | T009: si falla la relectura de App Store tras crear la versión, los pasos sin marcador se siguen enviando sin comprobar de nuevo el destino; los que llevan marcador se omiten y el resultado dice `rereadFailed` (SEC-T009-Q1, L77). | Si prefieres que una relectura fallida pare todo lo de App Store. |
 | 13 | review-after | T009: si el commit de Google falla sin estado HTTP o con 5xx, el resultado es «desconocido»: no se borra la edición y se marca `commitOutcomeUnknown`; un 4xx borra la edición (`decisions.md`). | Si quieres tratar algún 5xx como rechazo seguro. |
 | 14 | review-after | T010: guardar la caché de Google solo atrapa `Exception`; el `StateError` con el que `LocalDataFile.save` rehúsa guardar se trataría como error de programa. Hoy no se puede dar (los datos locales no se recargan tras arrancar) (L102). | Si al añadir una recarga ese rechazo debe ser un `Exception`. |
+| 15 | review-after | T012: los códigos de idioma de App Store para «Añadir idioma» (ar-SA, de-DE, zh-Hans…) no se pudieron comprobar en una fuente oficial: la página de Apple solo da nombres y la del API daba 404 (2026-12-03). Faltan, por nombre: bengalí, guyaratí, canarés, malayalam, maratí, oriya, panyabí, tamil, telugu, urdu y esloveno. Si un código está mal, App Store rechaza ese idioma con su mensaje. La lista de Google sí se comprobó contra la ayuda de Play Console. | Si quieres que se añadan los idiomas que faltan y con qué códigos. |
 
 ## Implementación
 
@@ -138,4 +139,13 @@ slug: textos-de-ficha
 - ronda 2: sin bloqueos; 3 notas aparcadas para T012 (L117–L119)
 - controls: tests ✅ (847) analyze ✅ format ✅ security n/a ✅ traceability ✅ (CA-1, CA-2, CA-4, CA-6, CA-18)
 - para T012: (e) antes de planificar, quitar del borrador las entradas cuyo valor ya coincide con la tienda (si no, salen como cambio o conflicto falso, y «Descartar idioma» se ofrece sin marca visible); (f) fijar con un test que la etiqueta «Editable» de la cabecera sigue a la versión y no a la información de app; (g) con «Preparar versión» pendiente, la cabecera debe reflejarlo
+
+## T012 — 2026-12-03
+- status: complete
+- red: `listingSendersProvider` y stubs de `nextVersionString` / `pruneUnchanged` / `listingReasonText` → 33 de 37 tests fallaron por aserción (4 guardas pasaban en vacío). Rojos de los arreglos por aserción; los tests que solo fijan, con mutantes
+- files: lib/src/features/listing/listing_flow.dart (nuevo), listing_page.dart, lib/src/features/history/history_page.dart (entradas `texts`), lib/src/providers.dart (`listingSendersProvider`), packages/store_desk_core/lib/src/core/listing_locales.dart (nuevo), lib/l10n/*, test/features/listing_apply_flow_test.dart (64 tests), decisions.md (fila T012)
+- risk: tier 1 — un revisor (Opus) por ronda; listas de idiomas comprobadas aparte contra la documentación oficial
+- ronda 1: 8 hallazgos (L120–L127). `planCovers` aceptaba un paso con otro destino en el cuerpo (CA-5) → el cuerpo debe ser igual salvo atributos recortados; el historial daba a un paso de App Store el error de otro; aviso «solo se creará la versión» sin textos; resultado desconocido de Google como fallo en el historial → «Resultado desconocido»; fila de decisions.md contradictoria; 3 huecos de tests. Lista de Google corregida (Play Console Help, 2026-12-03); la de App Store sin códigos oficiales → cola #15
+- ronda 2: sin hallazgos que arreglar; 2 notas cerradas (L128 guardas de `planCovers` fijadas una a una con mutantes; L129 resumen del historial con «resultado desconocido»)
+- controls: tests ✅ (913) analyze ✅ format ✅ security n/a (sin red en tests) ✅ traceability ✅ (CA-5, CA-7, CA-8, CA-9, CA-10, CA-11, CA-15, CA-16; notas (e)–(g) de T011)
 
