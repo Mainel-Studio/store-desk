@@ -23,6 +23,27 @@ AppOverview overview(String id) => AppOverview(
       refreshedAt: DateTime.utc(2026, 12, 3, 9, 15),
     );
 
+ListingDraft draft() => ListingDraft(edits: {
+      DraftKey(
+              store: Store.apple,
+              platform: 'IOS',
+              locale: 'en-US',
+              field: ListingField.appleName):
+          const DraftValue(base: 'A', value: 'AA'),
+      DraftKey(
+              store: Store.google,
+              locale: 'en-US',
+              field: ListingField.googleTitle):
+          const DraftValue(base: 'G', value: 'GG'),
+    });
+
+CachedGoogleListing cache() => CachedGoogleListing(
+      snapshot: GoogleListingSnapshot(defaultLanguage: 'en-US', locales: {
+        'en-US': {ListingField.googleTitle: 'G'},
+      }),
+      readAt: DateTime.utc(2026, 12, 1, 10, 30),
+    );
+
 LocalData roundTrip(LocalData d, {void Function(String)? onSkip}) =>
     LocalData.fromJson(
         jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>,
@@ -153,5 +174,31 @@ void main() {
     expect(fresh.apple.linked, isFalse);
     expect(fresh.apple.revenue, isA<Unavailable<Revenue>>());
     expect(fresh.refreshedAt, orig.refreshedAt);
+  });
+
+  test('mergeListingData con borrador en la que se va: la foto también se va',
+      () {
+    final data = LocalData(
+      overviews: {'a1': overview('a1'), 'a2': overview('a2')},
+      listingDrafts: {'a2': draft()},
+      googleListingCache: {'a2': cache()},
+    );
+    final merged = data.mergeListingData('a1', 'a2');
+    expect(merged.overviews.keys, ['a1']);
+    expect(merged.listingDrafts.keys, ['a1']);
+    expect(merged.googleListingCache.keys, ['a1']);
+  });
+
+  test('splitListingData reparte foto, borrador y caché a la vez', () {
+    final data = LocalData(
+      overviews: {'a1': overview('a1')},
+      listingDrafts: {'a1': draft()},
+      googleListingCache: {'a1': cache()},
+    );
+    final split = data.splitListingData('a1', 'n1');
+    expect(split.overviews.keys, unorderedEquals(['a1', 'n1']));
+    expect(split.overviews['n1']!.apple.linked, isFalse);
+    expect(split.listingDrafts.keys, unorderedEquals(['a1', 'n1']));
+    expect(split.googleListingCache.keys, ['n1']);
   });
 }
