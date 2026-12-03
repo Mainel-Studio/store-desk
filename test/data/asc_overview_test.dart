@@ -221,12 +221,35 @@ void main() {
       expect(waits, [const Duration(seconds: 5), const Duration(seconds: 10)]);
     });
 
-    test('429 persistente acaba en ApiException 429', () async {
+    test('429 persistente: 3 reintentos (5, 10, 15 s) y ApiException 429',
+        () async {
+      final waits = <Duration>[];
+      var calls = 0;
       final c = AscClient(AppleCredentials('issuer-1', 'KEY123', keys.ecPem),
-          retryDelay: (_) async {},
-          httpClient: MockClient((r) async => http.Response('', 429)));
+          retryDelay: (d) async => waits.add(d),
+          httpClient: MockClient((r) async {
+            calls++;
+            return http.Response('', 429);
+          }));
       await expectLater(c.salesSummary('85', DateTime(2026, 3, 5)),
           throwsA(isA<ApiException>().having((e) => e.status, 'status', 429)));
+      expect(calls, 4);
+      expect(waits, [
+        const Duration(seconds: 5),
+        const Duration(seconds: 10),
+        const Duration(seconds: 15),
+      ]);
+    });
+
+    test('tres 429 y luego 200 devuelve el informe', () async {
+      var calls = 0;
+      final c = AscClient(AppleCredentials('issuer-1', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {}, httpClient: MockClient((r) async {
+        calls++;
+        if (calls <= 3) return http.Response('', 429);
+        return http.Response.bytes(utf8.encode('a\tb\n'), 200);
+      }));
+      expect(await c.salesSummary('85', DateTime(2026, 3, 5)), 'a\tb\n');
     });
 
     test('200 con gzip roto es ApiException, no FormatException', () async {
@@ -264,6 +287,11 @@ void main() {
 
     test('200 con JSON que no es un objeto es ApiException', () async {
       final c = client((r) async => http.Response('[1,2]', 200));
+      await expectLater(c.lookupRating('42'), throwsA(isA<ApiException>()));
+    });
+
+    test('200 con un resultado que no es un objeto es ApiException', () async {
+      final c = client((r) async => http.Response('{"results":[1]}', 200));
       await expectLater(c.lookupRating('42'), throwsA(isA<ApiException>()));
     });
   });
