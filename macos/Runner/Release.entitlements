@@ -4,8 +4,10 @@
 <dict>
 	<!-- Acceso al Llavero de inicio de sesión y a las APIs de las tiendas. -->
 	<key>com.apple.security.app-sandbox</key>
-	<false/>
+	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
+	 <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
 </dict>
 </plist>
