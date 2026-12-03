@@ -109,6 +109,14 @@ slug: overview-de-app
 - Copia previa de los datos locales: `store_desk.json.bak-antes-resumen-2026-12-03`.
 - Q11 sigue abierta hasta que Manel la apruebe.
 
+## Arreglo tras la prueba manual — 2026-12-03
+- síntoma: Manel vio error de conectividad con Apple (Resumen y «Guardar y comprobar» del vendedor)
+- causa (lectura real, solo lectura): `GET /v1/salesReports` del informe de ayer, aún no publicado, devuelve 500 y no 404; los días anteriores, 200. No era un permiso
+- arreglo d34d5a8: `_latestAppleReport` busca hacia atrás y salta los 5xx; el resto de errores llega en el acto; un 5xx dentro de la ventana sigue siendo error
+- red: 2 tests reproducían el fallo; green tras el arreglo; 3 mutantes muertos; 1140 tests
+- prueba manual repetida: «Sí, funciona» (Manel)
+- risk: tier 1 — 1 revisor
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
