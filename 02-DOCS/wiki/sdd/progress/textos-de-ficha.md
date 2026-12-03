@@ -140,3 +140,12 @@ slug: textos-de-ficha
 - controls: tests ✅ (847) analyze ✅ format ✅ security n/a ✅ traceability ✅ (CA-1, CA-2, CA-4, CA-6, CA-18)
 - para T012: (e) antes de planificar, quitar del borrador las entradas cuyo valor ya coincide con la tienda (si no, salen como cambio o conflicto falso, y «Descartar idioma» se ofrece sin marca visible); (f) fijar con un test que la etiqueta «Editable» de la cabecera sigue a la versión y no a la información de app; (g) con «Preparar versión» pendiente, la cabecera debe reflejarlo
 
+## T012 — 2026-12-03
+- status: complete
+- red: `listingSendersProvider` y stubs de `nextVersionString` / `pruneUnchanged` / `listingReasonText` → 33 de 37 tests fallaron por aserción (4 guardas pasaban en vacío). Rojos de los arreglos por aserción; los tests que solo fijan, con mutantes
+- files: lib/src/features/listing/listing_flow.dart (nuevo), listing_page.dart, lib/src/features/history/history_page.dart (entradas `texts`), lib/src/providers.dart (`listingSendersProvider`), packages/store_desk_core/lib/src/core/listing_locales.dart (nuevo), lib/l10n/*, test/features/listing_apply_flow_test.dart (64 tests), decisions.md (fila T012)
+- risk: tier 1 — un revisor (Opus) por ronda; listas de idiomas comprobadas aparte contra la documentación oficial
+- ronda 1: 8 hallazgos (L120–L127). `planCovers` aceptaba un paso con otro destino en el cuerpo (CA-5) → el cuerpo debe ser igual salvo atributos recortados; el historial daba a un paso de App Store el error de otro; aviso «solo se creará la versión» sin textos; resultado desconocido de Google como fallo en el historial → «Resultado desconocido»; fila de decisions.md contradictoria; 3 huecos de tests. Lista de Google corregida (Play Console Help, 2026-12-03); la de App Store sin códigos oficiales → cola #15
+- ronda 2: sin hallazgos que arreglar; 2 notas cerradas (L128 guardas de `planCovers` fijadas una a una con mutantes; L129 resumen del historial con «resultado desconocido»)
+- controls: tests ✅ (913) analyze ✅ format ✅ security n/a (sin red en tests) ✅ traceability ✅ (CA-5, CA-7, CA-8, CA-9, CA-10, CA-11, CA-15, CA-16; notas (e)–(g) de T011)
+
