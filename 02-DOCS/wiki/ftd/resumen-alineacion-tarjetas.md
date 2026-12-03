@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: resumen-alineacion
-status: in-progress
+status: done
+merged: 2026-12-03
+merged_by: Manel Fernandez
 ---
 
 # Resumen: puntuación y fecha alineadas entre tarjetas
@@ -36,4 +38,4 @@ de la otra cuando una traía un error bajo la puntuación (límite anotado en
   `flutter test --coverage` → «+1157: All tests passed!»; `rsc risk` → tier 1.
 
 ## Next
-Pendiente de Manel: commit y fusión en `main`.
+Fusionado en main el 2026-12-03 (3c50c17).
