@@ -168,7 +168,7 @@ void main() {
     expect(base.googleListingCache['a1'], same(old));
   });
 
-  group('listingSnapshotsProvider', () {
+  group('listing providers', () {
     ProviderContainer container(_Store store, {_Play? play, _Asc? asc}) {
       final c = ProviderContainer(overrides: [
         localStoreProvider.overrideWithValue(store),
@@ -182,8 +182,8 @@ void main() {
     test('successful Google read writes the cache', () async {
       final store = _Store(LocalData(apps: [_app()]));
       final c = container(store);
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
-      final r = await c.read(listingSnapshotsProvider('a1').future);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      final r = await c.read(googleListingProvider('a1').future);
       expect(r.google, isNotNull);
       expect(store.data.googleListingCache['a1']?.readAt, r.googleReadAt);
     });
@@ -195,8 +195,8 @@ void main() {
       final store =
           _Store(LocalData(apps: [_app()], googleListingCache: {'a1': cached}));
       final c = container(store, play: _Play(error: ApiException(500, 'x')));
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
-      final r = await c.read(listingSnapshotsProvider('a1').future);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      final r = await c.read(googleListingProvider('a1').future);
       expect(r.googleError, isA<ApiException>());
       expect(store.data.googleListingCache['a1'], same(cached));
     });
@@ -205,9 +205,10 @@ void main() {
       final boom = FileSystemException('disk full');
       final store = _Store(LocalData(apps: [_app()]), saveError: boom);
       final c = container(store);
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
-      final r = await c.read(listingSnapshotsProvider('a1').future);
-      expect(r.apple, isNotNull);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      final r = await c.read(googleListingProvider('a1').future);
+      // Lo que antes se afirmaba sobre `apple` aquí lo cubre su propio
+      // proveedor (abajo): Apple ya no pasa por la caché de Google.
       expect(r.google, isNotNull);
       expect(r.googleReadAt, isNotNull);
       expect(identical(r.cacheError, boom), isTrue);
@@ -217,8 +218,8 @@ void main() {
       final store = _Store(LocalData(apps: [_app()]),
           saveError: FileSystemException('disk full'));
       final c = container(store);
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
-      final r = await c.read(listingSnapshotsProvider('a1').future);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      final r = await c.read(googleListingProvider('a1').future);
       expect(r.cacheError, isA<FileSystemException>());
       final mem = c.read(localDataProvider).valueOrNull;
       expect(mem, isNotNull);
@@ -229,16 +230,16 @@ void main() {
       final store =
           _Store(LocalData(apps: [_app()]), saveError: StateError('bug'));
       final c = container(store);
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
+      c.listen(googleListingProvider('a1'), (_, __) {});
       await expectLater(
-          c.read(listingSnapshotsProvider('a1').future), throwsStateError);
+          c.read(googleListingProvider('a1').future), throwsStateError);
     });
 
     test('successful save leaves cacheError empty', () async {
       final store = _Store(LocalData(apps: [_app()]));
       final c = container(store);
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
-      final r = await c.read(listingSnapshotsProvider('a1').future);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      final r = await c.read(googleListingProvider('a1').future);
       expect(r.cacheError, isNull);
     });
 
@@ -250,11 +251,23 @@ void main() {
       final asc = _Asc();
       final play = _Play();
       final c = container(store, play: play, asc: asc);
-      c.listen(listingSnapshotsProvider('a1'), (_, __) {});
-      await c.read(listingSnapshotsProvider('a1').future);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      c.listen(appleListingProvider(('a1', null)), (_, __) {});
+      await c.read(googleListingProvider('a1').future);
+      await c.read(appleListingProvider(('a1', null)).future);
       expect(asc.lastId, '111');
       expect(play.lastPkg, 'com.second');
       expect(store.data.googleListingCache.keys, ['a1']);
+    });
+
+    test('the key platform reaches the Apple read', () async {
+      final store = _Store(LocalData(apps: [_app()]));
+      final asc = _Asc();
+      final c = container(store, asc: asc);
+      c.listen(appleListingProvider(('a1', 'MAC_OS')), (_, __) {});
+      final r = await c.read(appleListingProvider(('a1', 'MAC_OS')).future);
+      expect(asc.lastPlatform, 'MAC_OS');
+      expect(r.apple?.platform, 'MAC_OS');
     });
 
     test('unknown appId gives empty snapshots and no store call', () async {
@@ -262,8 +275,12 @@ void main() {
       final asc = _Asc();
       final play = _Play();
       final c = container(store, play: play, asc: asc);
-      c.listen(listingSnapshotsProvider('nope'), (_, __) {});
-      final r = await c.read(listingSnapshotsProvider('nope').future);
+      c.listen(googleListingProvider('nope'), (_, __) {});
+      c.listen(appleListingProvider(('nope', null)), (_, __) {});
+      final r = await c.read(googleListingProvider('nope').future);
+      final ra = await c.read(appleListingProvider(('nope', null)).future);
+      expect(ra.apple, isNull);
+      expect(ra.appleError, isNull);
       expect(r.apple, isNull);
       expect(r.google, isNull);
       expect(r.appleError, isNull);
@@ -273,5 +290,49 @@ void main() {
       expect(play.lastPkg, isNull);
       expect(store.data.googleListingCache, isEmpty);
     });
+
+    test('Google read does not touch Apple and vice versa', () async {
+      final store = _Store(LocalData(apps: [_app()]));
+      final asc = _Asc();
+      final play = _Play();
+      final c = container(store, play: play, asc: asc);
+      c.listen(appleListingProvider(('a1', 'MAC_OS')), (_, __) {});
+      final r = await c.read(appleListingProvider(('a1', 'MAC_OS')).future);
+      expect(r.apple?.platform, 'MAC_OS');
+      expect(r.google, isNull);
+      expect(play.lastPkg, isNull);
+      expect(store.data.googleListingCache, isEmpty);
+    });
+
+    test('Apple read failure is reported on the Apple provider', () async {
+      final store = _Store(LocalData(apps: [_app()]));
+      final c = container(store, asc: _Asc(error: ApiException(403, 'no')));
+      c.listen(appleListingProvider(('a1', null)), (_, __) {});
+      final r = await c.read(appleListingProvider(('a1', null)).future);
+      expect(r.apple, isNull);
+      expect(r.appleError, isA<ApiException>());
+    });
+
+    test('Google is keyed by appId alone: no re-read per Apple platform',
+        () async {
+      final store = _Store(LocalData(apps: [_app()]));
+      final play = _CountingPlay();
+      final c = container(store, play: play);
+      c.listen(googleListingProvider('a1'), (_, __) {});
+      c.listen(appleListingProvider(('a1', null)), (_, __) {});
+      await c.read(googleListingProvider('a1').future);
+      c.listen(appleListingProvider(('a1', 'MAC_OS')), (_, __) {});
+      await c.read(appleListingProvider(('a1', 'MAC_OS')).future);
+      expect(play.reads, 1);
+    });
   });
+}
+
+class _CountingPlay extends _Play {
+  int reads = 0;
+  @override
+  Future<GoogleListingSnapshot> readListings(String packageName) {
+    reads++;
+    return super.readListings(packageName);
+  }
 }

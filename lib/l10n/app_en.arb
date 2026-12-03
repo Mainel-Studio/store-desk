@@ -15,6 +15,7 @@
   "navApps": "Apps",
   "navHistory": "History",
   "navPricing": "Pricing",
+  "navTexts": "Texts",
   "allApps": "All apps",
   "appCount": "{count, plural, =1{1 app} other{{count} apps}}",
   "switchApp": "Switch app",
@@ -370,5 +371,136 @@
   "saveAnyway": "Save anyway",
   "localDataUnreadable": "The local data file could not be read ({detail}). Store Desk starts empty; the file as it was is copied to {backup}.",
   "localDataSkipped": "{count, plural, =1{Skipped 1 damaged entry} other{Skipped {count} damaged entries}} in the local data ({entries}). The rest loaded; the file as it was is copied to {backup}.",
-  "localDataLoadError": "The local data could not be read: {error}. Nothing will be saved until the file can be read."
+  "localDataLoadError": "The local data could not be read: {error}. Nothing will be saved until the file can be read.",
+  "listingReload": "Reload",
+  "listingDraftMark": "Draft",
+  "listingDiscardField": "Discard this change",
+  "listingDiscardLocale": "Discard language",
+  "listingDiscardApp": "Discard draft",
+  "listingDiscardAction": "Discard",
+  "listingDiscardLocaleTitle": "Discard the changes for {locale}?",
+  "@listingDiscardLocaleTitle": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDiscardLocaleBody": "This language's changes in {store} go back to the store's text.",
+  "@listingDiscardLocaleBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDiscardAppTitle": "Discard the whole draft of {app}?",
+  "@listingDiscardAppTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDiscardAppBody": "All unapplied changes in both stores go back to the store's text.",
+  "listingNotConnected": "Account not connected",
+  "listingNotLinked": "The app is not linked to this store",
+  "listingStoreError": "Could not read the {store} listing: {error}",
+  "@listingStoreError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingCacheError": "Could not save the last Google Play read: {error}. The texts shown are valid.",
+  "@listingCacheError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingGoogleReadAt": "Read on {date}",
+  "@listingGoogleReadAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "listingGoogleNote": "Reading Google Play opens and closes an edit; it can interrupt another open edit from the same account.",
+  "listingNoLocales": "The store returned no languages.",
+  "listingReadOnly": "Read-only",
+  "listingReadOnlyInfo": "Name and subtitle are read-only: the app has no editable app information. They unlock when you prepare a new version.",
+  "listingReadOnlyVersion": "Description, keywords and what's new are read-only: there is no editable version. They unlock when you prepare a new version.",
+  "listingVersionShown": "Version {version} · {state} · {editability}",
+  "@listingVersionShown": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      },
+      "editability": {
+        "type": "String"
+      }
+    }
+  },
+  "listingEditable": "Editable",
+  "listingPlatform": "Platform",
+  "listingOverLimit": "Over the limit ({detail})",
+  "@listingOverLimit": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "listingMissingRequired": "Required field missing: {field}",
+  "@listingMissingRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDuplicateKeyword": "Repeated word: {word}",
+  "@listingDuplicateKeyword": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "listingKeywordInTitle": "The word «{word}» is already in the name or subtitle",
+  "@listingKeywordInTitle": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "listingSpaceAfterComma": "There is a space next to a comma: the store counts it as a character",
+  "listingSaveError": "Could not save the draft: {error}",
+  "@listingSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingFieldAppleName": "Name",
+  "listingFieldAppleSubtitle": "Subtitle",
+  "listingFieldAppleDescription": "Description",
+  "listingFieldAppleKeywords": "Keywords",
+  "listingFieldApplePromotionalText": "Promotional text",
+  "listingFieldAppleWhatsNew": "What's new",
+  "listingFieldGoogleTitle": "Title",
+  "listingFieldGoogleShortDescription": "Short description",
+  "listingFieldGoogleFullDescription": "Full description"
 }

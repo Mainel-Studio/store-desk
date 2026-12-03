@@ -22,6 +22,7 @@
   "navApps": "Apps",
   "navHistory": "Historial",
   "navPricing": "Precios",
+  "navTexts": "Textos",
   "allApps": "Todas las apps",
   "appCount": "{count, plural, =1{1 app} other{{count} apps}}",
   "@appCount": {
@@ -1293,5 +1294,136 @@
         "type": "String"
       }
     }
-  }
+  },
+  "listingReload": "Recargar",
+  "listingDraftMark": "Borrador",
+  "listingDiscardField": "Descartar este cambio",
+  "listingDiscardLocale": "Descartar idioma",
+  "listingDiscardApp": "Descartar borrador",
+  "listingDiscardAction": "Descartar",
+  "listingDiscardLocaleTitle": "¿Descartar los cambios de {locale}?",
+  "@listingDiscardLocaleTitle": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDiscardLocaleBody": "Los cambios de este idioma en {store} volverán al texto de la tienda.",
+  "@listingDiscardLocaleBody": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDiscardAppTitle": "¿Descartar todo el borrador de {app}?",
+  "@listingDiscardAppTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDiscardAppBody": "Todos los cambios sin aplicar de las dos tiendas volverán al texto de la tienda.",
+  "listingNotConnected": "Cuenta sin conectar",
+  "listingNotLinked": "La app no está vinculada a esta tienda",
+  "listingStoreError": "No se pudo leer la ficha de {store}: {error}",
+  "@listingStoreError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingCacheError": "No se pudo guardar la última lectura de Google Play: {error}. Los textos mostrados son válidos.",
+  "@listingCacheError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingGoogleReadAt": "Leído el {date}",
+  "@listingGoogleReadAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "listingGoogleNote": "Leer Google Play abre y cierra una edición; puede interrumpir otra edición abierta con la misma cuenta.",
+  "listingNoLocales": "La tienda no devuelve ningún idioma.",
+  "listingReadOnly": "Solo lectura",
+  "listingReadOnlyInfo": "Nombre y subtítulo en solo lectura: la app no tiene información de la app editable. Se desbloquean al preparar una versión nueva.",
+  "listingReadOnlyVersion": "Descripción, palabras clave y novedades en solo lectura: no hay una versión editable. Se desbloquean al preparar una versión nueva.",
+  "listingVersionShown": "Versión {version} · {state} · {editability}",
+  "@listingVersionShown": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      },
+      "editability": {
+        "type": "String"
+      }
+    }
+  },
+  "listingEditable": "Editable",
+  "listingPlatform": "Plataforma",
+  "listingOverLimit": "Supera el límite ({detail})",
+  "@listingOverLimit": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "listingMissingRequired": "Falta un campo obligatorio: {field}",
+  "@listingMissingRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "listingDuplicateKeyword": "Palabra repetida: {word}",
+  "@listingDuplicateKeyword": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "listingKeywordInTitle": "La palabra «{word}» ya está en el nombre o el subtítulo",
+  "@listingKeywordInTitle": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "listingSpaceAfterComma": "Hay un espacio junto a una coma: la tienda lo cuenta como carácter",
+  "listingSaveError": "No se pudo guardar el borrador: {error}",
+  "@listingSaveError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingFieldAppleName": "Nombre",
+  "listingFieldAppleSubtitle": "Subtítulo",
+  "listingFieldAppleDescription": "Descripción",
+  "listingFieldAppleKeywords": "Palabras clave",
+  "listingFieldApplePromotionalText": "Texto promocional",
+  "listingFieldAppleWhatsNew": "Novedades",
+  "listingFieldGoogleTitle": "Título",
+  "listingFieldGoogleShortDescription": "Descripción corta",
+  "listingFieldGoogleFullDescription": "Descripción completa"
 }

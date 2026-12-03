@@ -208,23 +208,43 @@ final selectedAppProvider = Provider<LinkedApp?>((ref) {
   return null;
 });
 
-/// Fichas de una app en sus tiendas. Una lectura correcta de Google se guarda
-/// en la caché local; un fallo la deja como está. Si la caché no se guarda, se
-/// devuelve igual y el error va en `cacheError`.
-final listingSnapshotsProvider = FutureProvider.autoDispose
-    .family<ListingSnapshots, String>((ref, appId) async {
+/// Ficha de una app en cada tienda, en dos lecturas que no dependen una de
+/// otra: cambiar la plataforma de App Store no relee Google Play, y cada
+/// lectura de Google abre y cierra una edición (plan §7, riesgo 1).
+///
+/// Apple lleva la plataforma en la clave: null deja que el cliente elija la de
+/// la app; con varias, la pantalla pide la que se ve. Solo rellena `apple` y
+/// `appleError`.
+typedef ListingKey = (String appId, String? platform);
+
+Future<LinkedApp?> _listingApp(Ref ref, String appId) async {
   // read, no watch: guardar la caché cambia localData y recargaría en bucle.
   final local = await ref.read(localDataProvider.future);
   LinkedApp? app;
   for (final a in local.apps) {
     if (a.id == appId) app = a;
   }
+  return app;
+}
+
+final appleListingProvider = FutureProvider.autoDispose
+    .family<ListingSnapshots, ListingKey>((ref, key) async {
+  final (appId, platform) = key;
+  final app = await _listingApp(ref, appId);
   if (app == null) return const ListingSnapshots();
-  final r = await loadListingSnapshots(
-    app,
-    asc: ref.watch(ascClientProvider),
-    play: ref.watch(playClientProvider),
-  );
+  return loadListingSnapshots(app,
+      asc: ref.watch(ascClientProvider), applePlatform: platform);
+});
+
+/// Ficha de Google Play de una app. Una lectura correcta se guarda en la caché
+/// local; un fallo la deja como está. Si la caché no se guarda, se devuelve
+/// igual y el error va en `cacheError`. Solo rellena los campos de Google.
+final googleListingProvider = FutureProvider.autoDispose
+    .family<ListingSnapshots, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  if (app == null) return const ListingSnapshots();
+  final r =
+      await loadListingSnapshots(app, play: ref.watch(playClientProvider));
   final google = r.google;
   final readAt = r.googleReadAt;
   if (google != null && readAt != null) {
@@ -234,8 +254,6 @@ final listingSnapshotsProvider = FutureProvider.autoDispose
     } on Exception catch (e) {
       // Las lecturas valen aunque no se pueda guardar la caché (CA-1).
       return ListingSnapshots(
-        apple: r.apple,
-        appleError: r.appleError,
         google: r.google,
         googleError: r.googleError,
         googleReadAt: r.googleReadAt,

@@ -318,9 +318,14 @@ class ListingDraft {
       );
 
   /// Guarda la edición; si vuelve al valor de la tienda, quita la entrada.
-  ListingDraft withEdit(DraftKey key, String base, String value) {
+  ///
+  /// [current] es el valor que tiene la tienda ahora, si ya no es [base]
+  /// (se recargó y cambió): la entrada solo se quita al igualarlo, y volver a
+  /// la base sigue siendo un cambio que se conserva con su base original.
+  ListingDraft withEdit(DraftKey key, String base, String value,
+      {String? current}) {
     final next = Map<DraftKey, DraftValue>.of(edits);
-    if (value == base) {
+    if (value == (current ?? base)) {
       next.remove(key);
     } else {
       next[key] = DraftValue(base: base, value: value);

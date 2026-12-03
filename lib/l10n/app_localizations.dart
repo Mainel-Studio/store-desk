@@ -188,6 +188,12 @@ abstract class AppLocalizations {
   /// **'Precios'**
   String get navPricing;
 
+  /// No description provided for @navTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos'**
+  String get navTexts;
+
   /// No description provided for @allApps.
   ///
   /// In es, this message translates to:
@@ -2323,6 +2329,234 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudieron leer los datos locales: {error}. No se guardará nada hasta que se pueda leer el archivo.'**
   String localDataLoadError(String error);
+
+  /// No description provided for @listingReload.
+  ///
+  /// In es, this message translates to:
+  /// **'Recargar'**
+  String get listingReload;
+
+  /// No description provided for @listingDraftMark.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get listingDraftMark;
+
+  /// No description provided for @listingDiscardField.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar este cambio'**
+  String get listingDiscardField;
+
+  /// No description provided for @listingDiscardLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar idioma'**
+  String get listingDiscardLocale;
+
+  /// No description provided for @listingDiscardApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar borrador'**
+  String get listingDiscardApp;
+
+  /// No description provided for @listingDiscardAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get listingDiscardAction;
+
+  /// No description provided for @listingDiscardLocaleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios de {locale}?'**
+  String listingDiscardLocaleTitle(String locale);
+
+  /// No description provided for @listingDiscardLocaleBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los cambios de este idioma en {store} volverán al texto de la tienda.'**
+  String listingDiscardLocaleBody(String store);
+
+  /// No description provided for @listingDiscardAppTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar todo el borrador de {app}?'**
+  String listingDiscardAppTitle(String app);
+
+  /// No description provided for @listingDiscardAppBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los cambios sin aplicar de las dos tiendas volverán al texto de la tienda.'**
+  String get listingDiscardAppBody;
+
+  /// No description provided for @listingNotConnected.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta sin conectar'**
+  String get listingNotConnected;
+
+  /// No description provided for @listingNotLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no está vinculada a esta tienda'**
+  String get listingNotLinked;
+
+  /// No description provided for @listingStoreError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la ficha de {store}: {error}'**
+  String listingStoreError(String store, String error);
+
+  /// No description provided for @listingCacheError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la última lectura de Google Play: {error}. Los textos mostrados son válidos.'**
+  String listingCacheError(String error);
+
+  /// No description provided for @listingGoogleReadAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Leído el {date}'**
+  String listingGoogleReadAt(String date);
+
+  /// No description provided for @listingGoogleNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer Google Play abre y cierra una edición; puede interrumpir otra edición abierta con la misma cuenta.'**
+  String get listingGoogleNote;
+
+  /// No description provided for @listingNoLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda no devuelve ningún idioma.'**
+  String get listingNoLocales;
+
+  /// No description provided for @listingReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lectura'**
+  String get listingReadOnly;
+
+  /// No description provided for @listingReadOnlyInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y subtítulo en solo lectura: la app no tiene información de la app editable. Se desbloquean al preparar una versión nueva.'**
+  String get listingReadOnlyInfo;
+
+  /// No description provided for @listingReadOnlyVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción, palabras clave y novedades en solo lectura: no hay una versión editable. Se desbloquean al preparar una versión nueva.'**
+  String get listingReadOnlyVersion;
+
+  /// No description provided for @listingVersionShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} · {state} · {editability}'**
+  String listingVersionShown(String version, String state, String editability);
+
+  /// No description provided for @listingEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'Editable'**
+  String get listingEditable;
+
+  /// No description provided for @listingPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataforma'**
+  String get listingPlatform;
+
+  /// No description provided for @listingOverLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Supera el límite ({detail})'**
+  String listingOverLimit(String detail);
+
+  /// No description provided for @listingMissingRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta un campo obligatorio: {field}'**
+  String listingMissingRequired(String field);
+
+  /// No description provided for @listingDuplicateKeyword.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabra repetida: {word}'**
+  String listingDuplicateKeyword(String word);
+
+  /// No description provided for @listingKeywordInTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La palabra «{word}» ya está en el nombre o el subtítulo'**
+  String listingKeywordInTitle(String word);
+
+  /// No description provided for @listingSpaceAfterComma.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un espacio junto a una coma: la tienda lo cuenta como carácter'**
+  String get listingSpaceAfterComma;
+
+  /// No description provided for @listingSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el borrador: {error}'**
+  String listingSaveError(String error);
+
+  /// No description provided for @listingFieldAppleName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get listingFieldAppleName;
+
+  /// No description provided for @listingFieldAppleSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtítulo'**
+  String get listingFieldAppleSubtitle;
+
+  /// No description provided for @listingFieldAppleDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get listingFieldAppleDescription;
+
+  /// No description provided for @listingFieldAppleKeywords.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabras clave'**
+  String get listingFieldAppleKeywords;
+
+  /// No description provided for @listingFieldApplePromotionalText.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto promocional'**
+  String get listingFieldApplePromotionalText;
+
+  /// No description provided for @listingFieldAppleWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get listingFieldAppleWhatsNew;
+
+  /// No description provided for @listingFieldGoogleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get listingFieldGoogleTitle;
+
+  /// No description provided for @listingFieldGoogleShortDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción corta'**
+  String get listingFieldGoogleShortDescription;
+
+  /// No description provided for @listingFieldGoogleFullDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción completa'**
+  String get listingFieldGoogleFullDescription;
 }
 
 class _AppLocalizationsDelegate

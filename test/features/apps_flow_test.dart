@@ -110,7 +110,7 @@ void main() {
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
     final rail = find.byType(NavigationRail);
-    expect(tester.widget<NavigationRail>(rail).destinations, hasLength(2));
+    expect(tester.widget<NavigationRail>(rail).destinations, hasLength(3));
     final status = tester.getBottomLeft(find.text('Google Play').last);
     final settings = tester.getTopLeft(find.text('Ajustes'));
     expect(settings.dy, greaterThan(status.dy));

@@ -59,6 +59,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navPricing => 'Precios';
 
   @override
+  String get navTexts => 'Textos';
+
+  @override
   String get allApps => 'Todas las apps';
 
   @override
@@ -1574,4 +1577,147 @@ class AppLocalizationsEs extends AppLocalizations {
   String localDataLoadError(String error) {
     return 'No se pudieron leer los datos locales: $error. No se guardará nada hasta que se pueda leer el archivo.';
   }
+
+  @override
+  String get listingReload => 'Recargar';
+
+  @override
+  String get listingDraftMark => 'Borrador';
+
+  @override
+  String get listingDiscardField => 'Descartar este cambio';
+
+  @override
+  String get listingDiscardLocale => 'Descartar idioma';
+
+  @override
+  String get listingDiscardApp => 'Descartar borrador';
+
+  @override
+  String get listingDiscardAction => 'Descartar';
+
+  @override
+  String listingDiscardLocaleTitle(String locale) {
+    return '¿Descartar los cambios de $locale?';
+  }
+
+  @override
+  String listingDiscardLocaleBody(String store) {
+    return 'Los cambios de este idioma en $store volverán al texto de la tienda.';
+  }
+
+  @override
+  String listingDiscardAppTitle(String app) {
+    return '¿Descartar todo el borrador de $app?';
+  }
+
+  @override
+  String get listingDiscardAppBody =>
+      'Todos los cambios sin aplicar de las dos tiendas volverán al texto de la tienda.';
+
+  @override
+  String get listingNotConnected => 'Cuenta sin conectar';
+
+  @override
+  String get listingNotLinked => 'La app no está vinculada a esta tienda';
+
+  @override
+  String listingStoreError(String store, String error) {
+    return 'No se pudo leer la ficha de $store: $error';
+  }
+
+  @override
+  String listingCacheError(String error) {
+    return 'No se pudo guardar la última lectura de Google Play: $error. Los textos mostrados son válidos.';
+  }
+
+  @override
+  String listingGoogleReadAt(String date) {
+    return 'Leído el $date';
+  }
+
+  @override
+  String get listingGoogleNote =>
+      'Leer Google Play abre y cierra una edición; puede interrumpir otra edición abierta con la misma cuenta.';
+
+  @override
+  String get listingNoLocales => 'La tienda no devuelve ningún idioma.';
+
+  @override
+  String get listingReadOnly => 'Solo lectura';
+
+  @override
+  String get listingReadOnlyInfo =>
+      'Nombre y subtítulo en solo lectura: la app no tiene información de la app editable. Se desbloquean al preparar una versión nueva.';
+
+  @override
+  String get listingReadOnlyVersion =>
+      'Descripción, palabras clave y novedades en solo lectura: no hay una versión editable. Se desbloquean al preparar una versión nueva.';
+
+  @override
+  String listingVersionShown(String version, String state, String editability) {
+    return 'Versión $version · $state · $editability';
+  }
+
+  @override
+  String get listingEditable => 'Editable';
+
+  @override
+  String get listingPlatform => 'Plataforma';
+
+  @override
+  String listingOverLimit(String detail) {
+    return 'Supera el límite ($detail)';
+  }
+
+  @override
+  String listingMissingRequired(String field) {
+    return 'Falta un campo obligatorio: $field';
+  }
+
+  @override
+  String listingDuplicateKeyword(String word) {
+    return 'Palabra repetida: $word';
+  }
+
+  @override
+  String listingKeywordInTitle(String word) {
+    return 'La palabra «$word» ya está en el nombre o el subtítulo';
+  }
+
+  @override
+  String get listingSpaceAfterComma =>
+      'Hay un espacio junto a una coma: la tienda lo cuenta como carácter';
+
+  @override
+  String listingSaveError(String error) {
+    return 'No se pudo guardar el borrador: $error';
+  }
+
+  @override
+  String get listingFieldAppleName => 'Nombre';
+
+  @override
+  String get listingFieldAppleSubtitle => 'Subtítulo';
+
+  @override
+  String get listingFieldAppleDescription => 'Descripción';
+
+  @override
+  String get listingFieldAppleKeywords => 'Palabras clave';
+
+  @override
+  String get listingFieldApplePromotionalText => 'Texto promocional';
+
+  @override
+  String get listingFieldAppleWhatsNew => 'Novedades';
+
+  @override
+  String get listingFieldGoogleTitle => 'Título';
+
+  @override
+  String get listingFieldGoogleShortDescription => 'Descripción corta';
+
+  @override
+  String get listingFieldGoogleFullDescription => 'Descripción completa';
 }

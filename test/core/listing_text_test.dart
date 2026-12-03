@@ -290,6 +290,15 @@ void main() {
       expect(back.isEmpty, isTrue);
     });
 
+    test('con `current`, solo se quita si el valor iguala al valor actual', () {
+      // Base 'A'; la tienda cambió a 'C'. Volver a 'A' sigue siendo un cambio.
+      final kept = ListingDraft().withEdit(k, 'A', 'A', current: 'C');
+      expect(kept.edits[k], const DraftValue(base: 'A', value: 'A'));
+      // Escribir lo que ya hay en la tienda no cambia nada: se quita.
+      final dropped = ListingDraft().withEdit(k, 'A', 'C', current: 'C');
+      expect(dropped.edits, isEmpty);
+    });
+
     test('es inmutable', () {
       final d = ListingDraft().withEdit(k, 'A', 'B');
       expect(() => d.edits.clear(), throwsUnsupportedError);
