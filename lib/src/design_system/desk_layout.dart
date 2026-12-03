@@ -126,31 +126,58 @@ class DeskPageHeader extends StatelessWidget {
   final String? subtitle;
   final List<Widget> actions;
 
+  /// Below this width the actions go on their own line under the title.
+  static const stackBelow = 520.0;
+
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-            DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.md),
-        child: Row(children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DeskPageTitle(title),
-                if (subtitle != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: DeskSpace.xxs),
-                    child: Text(subtitle!,
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ),
-              ],
-            ),
+  Widget build(BuildContext context) {
+    final heading = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DeskPageTitle(title),
+        if (subtitle != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DeskSpace.xxs),
+            child:
+                Text(subtitle!, style: Theme.of(context).textTheme.bodySmall),
           ),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.md),
+      child: LayoutBuilder(builder: (context, c) {
+        if (actions.isEmpty) {
+          return Align(
+              alignment: AlignmentDirectional.centerStart, child: heading);
+        }
+        if (c.maxWidth < stackBelow) {
+          // Narrow window: title first, then the actions, wrapping if needed.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              heading,
+              const SizedBox(height: DeskSpace.sm),
+              Wrap(
+                spacing: DeskSpace.xs,
+                runSpacing: DeskSpace.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: actions,
+              ),
+            ],
+          );
+        }
+        return Row(children: [
+          Expanded(child: heading),
           for (final action in actions) ...[
             const SizedBox(width: DeskSpace.xs),
             action,
           ],
-        ]),
-      );
+        ]);
+      }),
+    );
+  }
 }
 
 /// An inset group of rows, like a System Settings form: a rounded secondary
