@@ -19,6 +19,29 @@ slug: overview-de-app
 - 2026-12-03 — `plan` + `tasks`: 9 tareas + cierre; T003 y T004 tier 2.
 - 2026-12-03 — `analyze`: GATE PASS (6 MEDIUM, 2 LOW, resueltos en plan/tasks).
 
+## T003 — 2026-12-03
+- status: complete (pendiente de aprobación humana, tier 2)
+- files: packages/store_desk_core/lib/src/data/apple/asc_client.dart, test/data/asc_overview_test.dart
+- risk: tier 2 (store-writes path, solo lecturas) — 3 refutadores
+- review: ronda 1 → errores tipados de cuerpos ilegibles y 429 probado (f89bc72); ronda 2 → seguridad y corrección limpias, tests: 2 hallazgos (número de reintentos sin fijar, resultado que no es objeto) arreglados en 9064215
+- controls: tests ✅ build ✅ security ✅ (sin escrituras, sin credenciales en logs) traceability ✅ (CA-5, CA-6, CA-8, CA-9)
+- decision: Q11 (blocking) — aprobación humana tier 2
+
+## T004 — 2026-12-03
+- status: complete (pendiente de aprobación humana, tier 2)
+- files: packages/store_desk_core/lib/src/data/google/play_client.dart, test/data/play_overview_test.dart
+- risk: tier 2 — 3 refutadores
+- review: ronda 1 → nombres vacíos/punto rechazados, bordes de edición y paginado cubiertos (b688558); ronda 2 → los tres limpios
+- controls: tests ✅ build ✅ security ✅ (bucket con patrón, host fijo, edición siempre borrada, nunca commit) traceability ✅ (CA-5, CA-7, CA-11)
+- decision: Q11 (blocking) — aprobación humana tier 2
+
+## T001 — 2026-12-03
+- status: complete
+- files: packages/store_desk_core/lib/src/core/overview.dart, test/core/overview_test.dart
+- risk: tier 1 — 1 revisor
+- review: ronda 1 → 5 hallazgos arreglados (3ba7310); ronda 2 → 2 should-fix + 1 nit arreglados (07f557c): fecha de datos cuando ninguna cifra trae dato nuevo; prueba de zona horaria saltada y anunciada con TZ=UTC
+- controls: tests ✅ (TZ=Europe/Madrid y TZ=UTC) build ✅ security n/a traceability ✅ (CA-8, CA-9, CA-10, CA-15)
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
@@ -31,3 +54,4 @@ slug: overview-de-app
 - [review-after] Q8 — App Store con varias plataformas: publicada si alguna lo está, cifras sumadas, spec › Points to clarify, clarify
 - [review-after] Q9 — boceto de la tarjeta escrito por el agente como referencia, spec › What result they get, specify
 - [review-after] Q10 — puntuación de App Store por iTunes Lookup (pública de Apple, ya usada para iconos), plan §0, analyze
+- [blocking] Q11 — T003 y T004 (tier 2, lecturas de App Store Connect y Google Play): aprobación humana antes de fusionar. Recomendación: aprobar; panel de 3 limpio en ronda 2. Evidencia: commits 93f4314..9064215, este registro.
