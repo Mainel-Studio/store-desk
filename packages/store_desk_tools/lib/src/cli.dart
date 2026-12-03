@@ -11,6 +11,10 @@ Uso: store-desk <comando> [opciones]
   products list --app ID        Consulta los productos de una app vinculada.
   prices preview --app ID --product CLAVE
                                 Simula precios regionales sin enviarlos.
+  texts list --app ID [--platform P]
+                                Lista los textos de la ficha y su borrador.
+  texts preview --app ID [--platform P]
+                                Simula el borrador de textos sin enviarlo.
   --json                        Emite un resultado JSON.
   --help                        Muestra la ayuda.
 ''';
@@ -32,10 +36,19 @@ final _previewOptions = ArgParser()
   ..addOption('google-extended-limit', allowed: ['true', 'false'])
   ..addOption('territories', valueHelp: 'ISO2,ISO2');
 
+final _textsOptions = ArgParser()
+  ..addOption('app', valueHelp: 'ID')
+  ..addOption('platform', valueHelp: 'IOS|MAC_OS|…');
+
+final _texts = ArgParser()
+  ..addCommand('list', _textsOptions)
+  ..addCommand('preview', _textsOptions);
+
 final _parser = _options
   ..addCommand('apps').addCommand('list')
   ..addCommand('products').addCommand('list', _productOptions)
-  ..addCommand('prices').addCommand('preview', _previewOptions);
+  ..addCommand('prices').addCommand('preview', _previewOptions)
+  ..addCommand('texts', _texts);
 
 String _required(ArgResults args, String name) {
   final value = args[name] as String?;
@@ -106,6 +119,11 @@ Future<int> runCli(
       'apps' => await queries.listApps(),
       'products' => await queries.listProducts(_required(command, 'app')),
       'prices' => await queries.preview(_previewInput(command)),
+      'texts' when command.name == 'list' => await queries.listTexts(
+          _required(command, 'app'),
+          platform: command['platform'] as String?),
+      'texts' => await queries.previewTexts(_required(command, 'app'),
+          platform: command['platform'] as String?),
       _ => throw const FormatException('Comando inválido. Consulta --help.'),
     };
     _writeResult(result, asJson, output, errors);

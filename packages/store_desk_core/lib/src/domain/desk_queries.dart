@@ -1,5 +1,6 @@
 import '../core/core_text.dart';
 import '../core/keychain.dart';
+import '../core/listing_text.dart';
 import '../core/local_data.dart';
 import '../core/models.dart';
 import '../core/pricing_engine.dart';
@@ -7,6 +8,7 @@ import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import '../data/local/catalog_reader.dart';
+import 'listing_service.dart';
 import 'price_table.dart';
 import 'pricing_service.dart';
 
@@ -67,6 +69,12 @@ class StoreProducts {
   const StoreProducts(this.products, this.issues, {required this.hasResult});
 }
 
+/// Falta la credencial de la tienda para leer.
+class MissingCredentials implements Exception {
+  final Store store;
+  const MissingCredentials(this.store);
+}
+
 class PricingReader {
   final AscClient? asc;
   final PlayClient? play;
@@ -108,6 +116,14 @@ class PricingReader {
       }
     }
     return StoreProducts(products, issues, hasResult: hasResult);
+  }
+
+  /// Lectura en vivo de la ficha de App Store (solo lectura).
+  Future<AppleListingSnapshot> readAppleListing(LinkedApp app,
+      {String? platform}) {
+    final client = asc;
+    if (client == null) throw const MissingCredentials(Store.apple);
+    return client.readListing(app.appleAppId!, platform: platform);
   }
 
   Future<ProductPricingData> loadPricing(LinkedApp app, StoreProduct product,
@@ -310,6 +326,123 @@ class DeskQueries {
         }
       });
 
+  /// Textos de la ficha. App Store se lee en vivo (solo lectura); Google sale
+  /// de la última lectura de la app de escritorio y nunca se consulta.
+  Future<QueryResult> listTexts(String appId, {String? platform}) =>
+      _withTexts(appId, platform, (app, apple, cache, draft) {
+        final applePlatform = apple?.platform;
+        return QueryResult('ok', data: {
+          'appId': app.id,
+          if (apple != null)
+            'apple': {
+              'platform': applePlatform,
+              'platforms': apple.platforms,
+              'locales': _textsLocales(
+                Store.apple,
+                {for (final e in apple.locales.entries) e.key: e.value.values},
+                draft,
+                (key) =>
+                    key.platform == null ||
+                    key.platform == applePlatform ||
+                    key.platform == draft.pendingVersion?.platform,
+              ),
+            },
+          if (_hasGoogle(app))
+            'google': {
+              ..._googleRead(cache),
+              'locales': _textsLocales(
+                Store.google,
+                cache?.snapshot.locales ?? const {},
+                draft,
+                (_) => true,
+              ),
+            },
+        });
+      });
+
+  /// Simula el borrador de textos con el mismo plan que la app. No envía ni
+  /// guarda nada.
+  Future<QueryResult> previewTexts(String appId, {String? platform}) =>
+      _withTexts(appId, platform, (app, apple, cache, draft) {
+        final ListingPlan plan;
+        try {
+          plan = planListingChanges(app,
+              apple: apple, google: cache?.snapshot, draft: draft);
+        } catch (_) {
+          return const QueryResult('error', issues: [
+            QueryIssue('listing_plan_unavailable',
+                'No se pudo preparar el plan de textos.'),
+          ]);
+        }
+        return QueryResult('ok', data: {
+          'appId': app.id,
+          if (_hasGoogle(app)) 'google': _googleRead(cache),
+          'steps': [
+            for (final step in plan.steps)
+              {
+                'store': step.store.name,
+                'kind': step.kind.name,
+                'method': step.request.method,
+                'url': step.request.url,
+                'body': step.request.body,
+                'changes': [
+                  for (final change in step.changes)
+                    {
+                      'key': change.key.toKeyString(),
+                      'before': change.before,
+                      'after': change.after,
+                    },
+                ],
+              },
+          ],
+          'skipped': [
+            for (final skip in plan.skipped)
+              {'key': skip.key.toKeyString(), 'reason': skip.reason},
+          ],
+          'conflicts': [
+            for (final conflict in plan.conflicts)
+              {
+                'key': conflict.key.toKeyString(),
+                'base': conflict.base,
+                'current': conflict.current,
+                'mine': conflict.mine,
+              },
+          ],
+        });
+      });
+
+  Future<QueryResult> _withTexts(
+    String appId,
+    String? platform,
+    QueryResult Function(LinkedApp, AppleListingSnapshot?, CachedGoogleListing?,
+            ListingDraft)
+        build,
+  ) =>
+      _withCatalog((local) async {
+        final app = _findApp(local, appId);
+        if (app == null) return _invalid('La app no está vinculada.');
+        if (platform != null && app.appleAppId == null) {
+          return _invalid('La plataforma solo aplica a App Store.');
+        }
+        AppleListingSnapshot? apple;
+        if (app.appleAppId != null) {
+          final reader = await _openPricing({Store.apple});
+          try {
+            apple = await reader.readAppleListing(app, platform: platform);
+          } on MissingCredentials catch (error) {
+            return QueryResult('error',
+                issues: [missingCredentials(error.store)]);
+          } catch (error) {
+            return QueryResult('error',
+                issues: [storeIssue(Store.apple, error)]);
+          } finally {
+            reader.close();
+          }
+        }
+        return build(app, apple, local.googleListingCache[app.id],
+            local.listingDrafts[app.id] ?? ListingDraft());
+      });
+
   Future<QueryResult> _withCatalog(
       Future<QueryResult> Function(LocalData) operation) async {
     final LocalData local;
@@ -361,6 +494,62 @@ PricingSettings _settings(PricingSettings saved, Map<String, Object?>? input) {
     throw const FormatException('La configuración de precios no es válida.');
   }
   return PricingSettings.fromJson(values).withRateTable(saved.rateTableId);
+}
+
+bool _hasGoogle(LinkedApp app) => app.googlePackage?.isNotEmpty ?? false;
+
+Map<String, Object?> _googleRead(CachedGoogleListing? cache) => {
+      'read': cache != null,
+      'readAt': cache?.readAt.toUtc().toIso8601String(),
+    };
+
+/// Valor actual y valor del borrador por idioma y campo. Solo salen los
+/// campos que tienen alguno de los dos.
+Map<String, Object?> _textsLocales(
+  Store store,
+  Map<String, Map<ListingField, String>> current,
+  ListingDraft draft,
+  bool Function(DraftKey) inScope,
+) {
+  final edits = {
+    for (final e in draft.edits.entries)
+      if (e.key.store == store && inScope(e.key)) e.key: e.value,
+  };
+  final locales = {
+    ...current.keys,
+    for (final key in edits.keys) key.locale,
+    for (final key in draft.newLocales.keys)
+      if (key.$1 == store) key.$2,
+  }.toList()
+    ..sort();
+  return {
+    for (final locale in locales)
+      locale: {
+        for (final field in ListingField.forStore(store))
+          if (current[locale]?[field] case final value?)
+            field.name: {
+              'current': value,
+              ..._draftOf(edits, store, locale, field),
+            }
+          else if (_draftOf(edits, store, locale, field) case final draftOnly
+              when draftOnly.isNotEmpty)
+            field.name: draftOnly,
+      },
+  };
+}
+
+Map<String, Object?> _draftOf(
+  Map<DraftKey, DraftValue> edits,
+  Store store,
+  String locale,
+  ListingField field,
+) {
+  for (final e in edits.entries) {
+    if (e.key.locale == locale && e.key.field == field) {
+      return {'draft': e.value.value};
+    }
+  }
+  return const {};
 }
 
 Map<String, Object?> _productJson(StoreProduct product) => {

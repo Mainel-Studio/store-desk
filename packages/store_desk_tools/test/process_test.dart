@@ -6,12 +6,14 @@ import 'dart:io';
 import 'package:store_desk_core/store_desk_core.dart';
 import 'package:test/test.dart';
 
+import 'texts_fixture.dart';
+
 final _package = Directory.current.absolute;
 late Directory _sandbox;
 late File _catalog;
 late String _originalCatalog;
 
-final _fixtures = const LocalData(
+final _fixtures = LocalData(
   apps: [
     LinkedApp(
       id: 'demo',
@@ -26,7 +28,10 @@ final _fixtures = const LocalData(
       appleAppId: 'pricing',
       googlePackage: 'com.ejemplo.juego',
     ),
+    ...textsLocal.apps,
   ],
+  listingDrafts: textsLocal.listingDrafts,
+  googleListingCache: textsLocal.googleListingCache,
 );
 
 Map<String, String> get _environment => {
@@ -203,7 +208,13 @@ void main() {
     final listing = await client.request('tools/list');
     expect(
       (listing['result']['tools'] as List).map((tool) => tool['name']),
-      ['list_apps', 'list_products', 'preview_prices'],
+      [
+        'list_apps',
+        'list_products',
+        'preview_prices',
+        'list_texts',
+        'preview_texts',
+      ],
     );
     await client.close();
   });
@@ -328,6 +339,211 @@ void main() {
       await client.close();
     });
   }
+
+  group('textos de la ficha', () {
+    File opened() => File('${_sandbox.path}/opened.log');
+    String openedLog() =>
+        opened().existsSync() ? opened().readAsStringSync() : '';
+
+    Map<String, Object?> expectedPreview(LinkedApp app, {bool cache = true}) {
+      final plan = planListingChanges(
+        app,
+        apple: app.appleAppId == null ? null : textsApple,
+        google: cache && app.googlePackage != null ? textsGoogle : null,
+        draft: _fixtures.listingDrafts[app.id] ?? ListingDraft(),
+      );
+      return {
+        'steps': [
+          for (final s in plan.steps)
+            {
+              'store': s.store.name,
+              'kind': s.kind.name,
+              'method': s.request.method,
+              'url': s.request.url,
+              'body': s.request.body,
+              'changes': [
+                for (final c in s.changes)
+                  {
+                    'key': c.key.toKeyString(),
+                    'before': c.before,
+                    'after': c.after,
+                  },
+              ],
+            },
+        ],
+        'skipped': [
+          for (final k in plan.skipped)
+            {'key': k.key.toKeyString(), 'reason': k.reason},
+        ],
+        'conflicts': <Object?>[],
+      };
+    }
+
+    void expectNoGoogleClient() {
+      expect(openedLog(), isNot(contains('google')));
+    }
+
+    test('preview devuelve el plan de planListingChanges y no envía nada',
+        () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      final cli = await _cli(['texts', 'preview', '--app', 'texts', '--json']);
+      expect(cli.exitCode, 0);
+      final data = _json(cli.stdout as String)['data'] as Map<String, dynamic>;
+      final expected = expectedPreview(textsApp);
+      expect((expected['steps'] as List), isNotEmpty);
+      expect((expected['skipped'] as List), isNotEmpty);
+      expect(data['steps'], expected['steps']);
+      expect(data['skipped'], expected['skipped']);
+      expect(data['conflicts'], expected['conflicts']);
+      expect(data['google'], {
+        'read': true,
+        'readAt': textsGoogleReadAt.toIso8601String(),
+      });
+      final mcp = await client.tool('preview_texts', {'appId': 'texts'});
+      expect(mcp['structuredContent'], _json(cli.stdout as String));
+      expect(mcp['isError'], false);
+      expect(await _catalog.readAsString(), _originalCatalog);
+      expectNoGoogleClient();
+      await client.close();
+    });
+
+    test('sin lectura de Google lo dice y simula con lo que hay', () async {
+      final cli =
+          await _cli(['texts', 'preview', '--app', 'nocache', '--json']);
+      expect(cli.exitCode, 0);
+      final data = _json(cli.stdout as String)['data'] as Map<String, dynamic>;
+      expect(data['google'], {'read': false, 'readAt': null});
+      final expected = expectedPreview(textsNoCacheApp, cache: false);
+      expect(data['steps'], expected['steps']);
+      expect(data['skipped'], expected['skipped']);
+      expect(await _catalog.readAsString(), _originalCatalog);
+      expectNoGoogleClient();
+    });
+
+    test('sin borrador el plan queda vacío', () async {
+      final cli =
+          await _cli(['texts', 'preview', '--app', 'textsclean', '--json']);
+      expect(cli.exitCode, 0);
+      final data = _json(cli.stdout as String)['data'] as Map<String, dynamic>;
+      expect(data['steps'], isEmpty);
+      expect(data['skipped'], isEmpty);
+      expect(data, isNot(contains('google')));
+    });
+
+    test('list muestra valor actual y borrador, y la fecha de Google',
+        () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      final cli = await _cli(['texts', 'list', '--app', 'texts', '--json']);
+      expect(cli.exitCode, 0);
+      final data = _json(cli.stdout as String)['data'] as Map<String, dynamic>;
+      expect(data['appId'], 'texts');
+      final apple = data['apple'] as Map<String, dynamic>;
+      expect(apple['platform'], 'IOS');
+      expect(apple['locales']['en-US']['appleName'],
+          {'current': 'Demo', 'draft': 'Demo Pro'});
+      expect(apple['locales']['en-US']['appleSubtitle'], {'current': 'Sub'});
+      final google = data['google'] as Map<String, dynamic>;
+      expect(google['read'], true);
+      expect(google['readAt'], textsGoogleReadAt.toIso8601String());
+      expect(google['locales']['en-US']['googleTitle'],
+          {'current': 'Demo', 'draft': 'Demo Play'});
+      expect(google['locales']['en-US']['googleFullDescription'],
+          {'current': 'Larga'});
+      final mcp = await client.tool('list_texts', {'appId': 'texts'});
+      expect(mcp['structuredContent'], _json(cli.stdout as String));
+      expect(await _catalog.readAsString(), _originalCatalog);
+      expectNoGoogleClient();
+      await client.close();
+    });
+
+    test(
+        'list sin lectura de Google marca «sin lectura» y conserva el borrador',
+        () async {
+      final cli = await _cli(['texts', 'list', '--app', 'nocache', '--json']);
+      expect(cli.exitCode, 0);
+      final google = _json(cli.stdout as String)['data']['google'];
+      expect(google['read'], false);
+      expect(google['readAt'], isNull);
+      expect(google['locales']['en-US']['googleTitle'], {'draft': 'Demo Play'});
+      expectNoGoogleClient();
+    });
+
+    test('una app solo de Google no abre ningún cliente ni lee App Store',
+        () async {
+      final cli =
+          await _cli(['texts', 'list', '--app', 'googleonly', '--json']);
+      expect(cli.exitCode, 0);
+      final data = _json(cli.stdout as String)['data'] as Map<String, dynamic>;
+      expect(data, isNot(contains('apple')));
+      expect(data['google']['read'], true);
+      expect(openedLog(), isNot(contains('readAppleListing')));
+      expectNoGoogleClient();
+    });
+
+    test('el error de lectura de App Store se informa tal cual', () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      for (final command in ['list', 'preview']) {
+        final cli =
+            await _cli(['texts', command, '--app', 'textsfail', '--json']);
+        expect(cli.exitCode, 1);
+        final result = _json(cli.stdout as String);
+        expect(result['status'], 'error');
+        expect(result['data'], isNull);
+        final issue = result['issues'].single as Map<String, dynamic>;
+        expect(issue['code'], 'store_unavailable');
+        expect(issue['store'], 'apple');
+        expect(issue['message'], contains('403'));
+        expect(cli.stdout, isNot(contains('sentinel-sensitive-secret')));
+        final mcp =
+            await client.tool('${command}_texts', {'appId': 'textsfail'});
+        expect(mcp['isError'], true);
+        expect(mcp['structuredContent'], result);
+      }
+      expectNoGoogleClient();
+      await client.close();
+    });
+
+    test('la plataforma se pasa a la lectura de App Store', () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      await _cli(['texts', 'list', '--app', 'texts', '--platform', 'IOS']);
+      await client.tool('preview_texts', {'appId': 'texts', 'platform': 'IOS'});
+      final lines = openedLog()
+          .split('\n')
+          .where((l) => l.startsWith('readAppleListing'));
+      expect(lines, [
+        'readAppleListing texts platform=IOS',
+        'readAppleListing texts platform=IOS'
+      ]);
+      await client.close();
+    });
+
+    test('entrada inválida: app desconocida, sin --app, MCP con extras',
+        () async {
+      final unknown = await _cli(['texts', 'list', '--app', 'nope', '--json']);
+      expect(unknown.exitCode, 2);
+      expect(_json(unknown.stdout as String)['issues'].first['code'],
+          'invalid_input');
+      final missing = await _cli(['texts', 'preview', '--json']);
+      expect(missing.exitCode, 2);
+      final sub = await _cli(['texts', '--json']);
+      expect(sub.exitCode, 2);
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      final extra =
+          await client.tool('list_texts', {'appId': 'texts', 'write': true});
+      expect(extra['isError'], true);
+      expect(
+          extra['structuredContent']['issues'].first['code'], 'invalid_input');
+      final none = await client.tool('preview_texts', {'appId': 'nope'});
+      expect(none['isError'], true);
+      expect(openedLog(), isNot(contains('readAppleListing')));
+      await client.close();
+    });
+  });
 
   test('MCP antiguo recibe contenido textual JSON', () async {
     final client = await _mcp();

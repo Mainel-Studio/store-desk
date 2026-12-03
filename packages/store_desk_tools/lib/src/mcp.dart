@@ -35,6 +35,16 @@ const _resultSchema = {
   'required': ['status'],
 };
 
+const _textsSchema = {
+  'type': 'object',
+  'properties': {
+    'appId': _string,
+    'platform': _string,
+  },
+  'required': ['appId'],
+  'additionalProperties': false,
+};
+
 const _tools = [
   {
     'name': 'list_apps',
@@ -70,6 +80,19 @@ const _tools = [
       'required': ['appId', 'productKey'],
       'additionalProperties': false,
     },
+  },
+  {
+    'name': 'list_texts',
+    'description': 'Lista los textos de la ficha y su borrador. Los de Google '
+        'Play salen de la última lectura de la app de escritorio, con su fecha.',
+    'inputSchema': _textsSchema,
+  },
+  {
+    'name': 'preview_texts',
+    'description': 'Simula el borrador de textos de una app sin enviar nada. '
+        'Los de Google Play salen de la última lectura de la app de '
+        'escritorio, con su fecha.',
+    'inputSchema': _textsSchema,
   },
 ];
 
@@ -248,6 +271,9 @@ class _McpSession {
         'list_products' => await queries.listProducts(
             _required(_object(arguments, {'appId'}), 'appId'),
           ),
+        'list_texts' ||
+        'preview_texts' =>
+          await _texts(params['name'] as String, arguments),
         _ => await queries.preview(_previewInput(arguments)),
       };
       return _success(id, _toolResult(result));
@@ -266,6 +292,19 @@ class _McpSession {
         ])),
       );
     }
+  }
+
+  Future<QueryResult> _texts(String tool, Object? arguments) {
+    final args = _object(arguments, {'appId', 'platform'});
+    final appId = _required(args, 'appId');
+    final platform = args['platform'];
+    if (args.containsKey('platform') &&
+        (platform is! String || platform.trim().isEmpty)) {
+      throw const FormatException('platform no es válida.');
+    }
+    return tool == 'list_texts'
+        ? queries.listTexts(appId, platform: platform as String?)
+        : queries.previewTexts(appId, platform: platform as String?);
   }
 
   Future<QueryResult> _listApps(Object? arguments) {

@@ -2,9 +2,16 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:store_desk_core/src/data/api_exception.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 import 'package:store_desk_tools/src/cli.dart';
 import 'package:store_desk_tools/src/mcp.dart';
+
+import 'texts_fixture.dart';
+
+/// Deja constancia de qué se abre y se lee, para probar que Google no.
+void _log(String line) => File('${Platform.environment['HOME']}/opened.log')
+    .writeAsStringSync('$line\n', mode: FileMode.append);
 
 const _product = StoreProduct(
   store: Store.apple,
@@ -71,6 +78,16 @@ class _FixturePricing extends PricingReader {
       };
 
   @override
+  Future<AppleListingSnapshot> readAppleListing(LinkedApp app,
+      {String? platform}) async {
+    _log('readAppleListing ${app.id} platform=${platform ?? '-'}');
+    if (app.id == 'textsfail') {
+      throw ApiException(403, 'sentinel-sensitive-secret');
+    }
+    return textsApple;
+  }
+
+  @override
   Future<ProductPricingData> loadPricing(LinkedApp app, StoreProduct product,
       {ProgressCallback? onProgress}) async {
     if (app.appleAppId == 'failure') {
@@ -111,8 +128,10 @@ class _FixturePricing extends PricingReader {
 
 Future<void> main(List<String> args) async {
   final file = File(Platform.environment['STORE_DESK_TEST_CATALOG']!);
-  final queries =
-      DeskQueries(CatalogReader(file).read, (_) async => _FixturePricing());
+  final queries = DeskQueries(CatalogReader(file).read, (stores) async {
+    _log('open ${(stores.map((s) => s.name).toList()..sort()).join(',')}');
+    return _FixturePricing();
+  });
   if (args.first == 'mcp') {
     await runMcp(stdin, stdout, queries);
   } else {
