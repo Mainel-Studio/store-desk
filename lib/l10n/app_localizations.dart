@@ -3319,6 +3319,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Guardado, pero la tienda respondió: {error}'**
   String reportsCheckFailed(String error);
+
+  /// No description provided for @reportsVendorInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'No se guarda: el número de vendedor son solo cifras.'**
+  String get reportsVendorInvalid;
+
+  /// No description provided for @reportsBucketInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'No se guarda: el ID del bucket empieza por pubsite_prod_ y solo lleva letras, cifras y _.'**
+  String get reportsBucketInvalid;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,8 @@ class ReportAccessRow extends ConsumerStatefulWidget {
     required this.read,
     required this.write,
     required this.normalize,
+    required this.isValid,
+    required this.invalidMessage,
     required this.check,
   });
 
@@ -35,6 +37,13 @@ class ReportAccessRow extends ConsumerStatefulWidget {
   /// Limpia lo escrito; null si queda vacío.
   final String? Function(String) normalize;
 
+  /// Si el valor limpio tiene la forma esperada. Uno que no la tiene no se
+  /// guarda ni se envía.
+  final bool Function(String) isValid;
+
+  /// Qué decir cuando el valor no tiene la forma esperada.
+  final String Function(AppLocalizations) invalidMessage;
+
   /// Comprueba el acceso; null si la cuenta no está conectada.
   final Future<ReportAccess> Function(String value)? Function(WidgetRef) check;
 
@@ -49,6 +58,13 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
           '');
   String Function(AppLocalizations)? _status;
   bool _busy = false;
+  bool _edited = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _field.addListener(() => _edited = true);
+  }
 
   @override
   void dispose() {
@@ -57,7 +73,12 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   }
 
   Future<void> _saveAndCheck() async {
+    if (_busy) return;
     final value = widget.normalize(_field.text);
+    if (value != null && !widget.isValid(value)) {
+      setState(() => _status = widget.invalidMessage);
+      return;
+    }
     _field.text = value ?? '';
     setState(() {
       _busy = true;
@@ -74,6 +95,7 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
         }
         return;
       }
+      if (!mounted) return;
       if (value == null) {
         setState(() => _status = (l) => l.reportsCleared);
         return;
@@ -102,6 +124,15 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // Si Cuentas se abrió antes de cargar los datos, el campo toma el valor
+    // guardado al llegar (sin pisar lo que ya se haya escrito).
+    ref.listen(localDataProvider, (_, next) {
+      final saved = next.valueOrNull == null ? null : widget.read(next.value!);
+      if (!_edited && saved != null && _field.text.isEmpty) {
+        _field.text = saved;
+        _edited = false;
+      }
+    });
     return DeskRow(
       title: widget.title,
       subtitle:

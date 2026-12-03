@@ -7,7 +7,10 @@ import 'package:store_desk_core/store_desk_core.dart'
     show
         checkAppleSalesAccess,
         checkGoogleReportsAccess,
-        normalizeReportsBucket;
+        isValidReportsBucket,
+        isValidVendorNumber,
+        normalizeReportsBucket,
+        normalizeVendorNumber;
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
@@ -185,7 +188,9 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
               write: (d, v) => d.withReportAccess(
                   appleVendorNumber: v,
                   googleReportsBucket: d.googleReportsBucket),
-              normalize: (raw) => raw.trim().isEmpty ? null : raw.trim(),
+              normalize: normalizeVendorNumber,
+              isValid: isValidVendorNumber,
+              invalidMessage: (l) => l.reportsVendorInvalid,
               check: (ref) {
                 final asc = ref.read(ascClientProvider);
                 if (asc == null) return null;
@@ -278,6 +283,8 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
                   appleVendorNumber: d.appleVendorNumber,
                   googleReportsBucket: v),
               normalize: normalizeReportsBucket,
+              isValid: isValidReportsBucket,
+              invalidMessage: (l) => l.reportsBucketInvalid,
               check: (ref) {
                 final play = ref.read(playClientProvider);
                 if (play == null) return null;

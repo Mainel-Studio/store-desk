@@ -305,12 +305,32 @@ enum ReportAccess { ok, noRecentReports, noPermission }
 /// Deja solo el nombre del bucket: admite lo que copia Play Console
 /// (`gs://pubsite_prod_…/stats/…`). Vacío → null.
 String? normalizeReportsBucket(String raw) {
-  var s = raw.trim();
-  if (s.startsWith('gs://')) s = s.substring(5);
+  var s = _clean(raw);
+  if (s.toLowerCase().startsWith('gs://')) s = s.substring(5);
   final slash = s.indexOf('/');
   if (slash >= 0) s = s.substring(0, slash);
   return s.isEmpty ? null : s;
 }
+
+/// Quita espacios y caracteres invisibles que se cuelan al pegar.
+String _clean(String raw) =>
+    raw.replaceAll(RegExp('[\u200B-\u200D\u2060\uFEFF]'), '').trim();
+
+/// Número de vendedor limpio; vacío → null.
+String? normalizeVendorNumber(String raw) {
+  final s = _clean(raw);
+  return s.isEmpty ? null : s;
+}
+
+final _bucketPattern = RegExp(r'^pubsite_prod_[A-Za-z0-9_]+$');
+final _vendorPattern = RegExp(r'^[0-9]+$');
+
+/// Si [bucket] tiene la forma de un bucket de Play Console.
+bool isValidReportsBucket(String bucket) => _bucketPattern.hasMatch(bucket);
+
+/// Si [vendor] tiene la forma de un número de vendedor de Apple (solo
+/// dígitos).
+bool isValidVendorNumber(String vendor) => _vendorPattern.hasMatch(vendor);
 
 /// Apple: correcto si algún resumen de ventas de los 7 días anteriores
 /// existe; si ninguno, aviso (el número podría estar mal); 401/403, sin

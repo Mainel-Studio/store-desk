@@ -2190,4 +2190,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportsCheckFailed(String error) {
     return 'Saved, but the store answered: $error';
   }
+
+  @override
+  String get reportsVendorInvalid =>
+      'Not saved: the vendor number is digits only.';
+
+  @override
+  String get reportsBucketInvalid =>
+      'Not saved: the bucket ID starts with pubsite_prod_ and has only letters, digits and _.';
 }

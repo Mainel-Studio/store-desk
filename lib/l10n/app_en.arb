@@ -805,5 +805,7 @@
   "reportsSavedNoAccount": "Saved. Connect the account to check it.",
   "reportsCleared": "Removed.",
   "reportsSaveFailed": "Could not save: {error}",
-  "reportsCheckFailed": "Saved, but the store answered: {error}"
+  "reportsCheckFailed": "Saved, but the store answered: {error}",
+  "reportsVendorInvalid": "Not saved: the vendor number is digits only.",
+  "reportsBucketInvalid": "Not saved: the bucket ID starts with pubsite_prod_ and has only letters, digits and _."
 }

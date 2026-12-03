@@ -22,10 +22,16 @@ import '../support/fake_store.dart';
 class _MemoryStore extends LocalStore {
   _MemoryStore(this.data);
   LocalData data;
+  bool failSaves = false;
+  int saves = 0;
   @override
   Future<LocalData> load() async => data;
   @override
-  Future<void> save(LocalData d) async => data = d;
+  Future<void> save(LocalData d) async {
+    saves++;
+    if (failSaves) throw const FileSystemException('disco lleno');
+    data = d;
+  }
 }
 
 class _NoCredentials extends CredentialsNotifier {
@@ -85,31 +91,54 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Tab hasta el campo [key], escribe, Tab al botón y Enter.
-  Future<void> typeAndCheck(WidgetTester tester, Key key, String text) async {
-    final field = find.byKey(key);
-    for (var i = 0; i < 40; i++) {
-      final focus = FocusManager.instance.primaryFocus?.context;
-      if (focus != null &&
-          find
-              .descendant(of: field, matching: find.byWidget(focus.widget))
-              .evaluate()
-              .isNotEmpty) {
-        break;
-      }
+  bool focusIn(Finder f) {
+    final focus = FocusManager.instance.primaryFocus?.context;
+    return focus != null &&
+        find
+            .descendant(of: f, matching: find.byWidget(focus.widget))
+            .evaluate()
+            .isNotEmpty;
+  }
+
+  /// Llega a [field] solo con Tab (falla si no se puede).
+  Future<void> tabTo(WidgetTester tester, Finder field) async {
+    for (var i = 0; i < 60 && !focusIn(field); i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
     }
-    await tester.enterText(field, text);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.pump();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    expect(focusIn(field), isTrue, reason: 'no se alcanza con Tab');
+  }
+
+  Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 20)));
       await tester.pump();
     }
+  }
+
+  /// Tab hasta el campo [key], escribe, Tab al botón y Enter (o Enter en
+  /// el propio campo).
+  Future<void> typeAndCheck(WidgetTester tester, Key key, String text,
+      {bool enterInField = false}) async {
+    final field = find.byKey(key);
+    await tabTo(tester, field);
+    tester.testTextInput.enterText(text);
+    await tester.pump();
+    if (enterInField) {
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+    } else {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final row = find.ancestor(of: field, matching: find.byType(Row)).first;
+      expect(
+          focusIn(
+              find.descendant(of: row, matching: find.byType(OutlinedButton))),
+          isTrue,
+          reason: 'Tab desde el campo no lleva al botón');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    }
+    await settle(tester);
   }
 
   const vendor = ValueKey('vendor-number');
@@ -142,7 +171,7 @@ void main() {
                 {'status': '400', 'detail': 'Invalid vendor number'}
               ]
             }, 400));
-    await typeAndCheck(tester, vendor, 'x');
+    await typeAndCheck(tester, vendor, '123');
     expect(find.textContaining('Invalid vendor number'), findsOneWidget);
   });
 
@@ -177,5 +206,54 @@ void main() {
     expect(store.data.appleVendorNumber, isNull);
     expect(store.data.googleReportsBucket, 'b');
     expect(find.textContaining('Borrado.'), findsOneWidget);
+  });
+
+  // Ronda 2 de T008.
+  testWidgets('Enter dentro del campo también guarda y comprueba',
+      (tester) async {
+    await open(tester,
+        apple: (_) => http.Response.bytes(
+            GZipCodec().encode(utf8.encode('Provider\tUnits\n')), 200));
+    await typeAndCheck(tester, vendor, '85', enterInField: true);
+    expect(store.data.appleVendorNumber, '85');
+    expect(requests, hasLength(1));
+  });
+
+  testWidgets('un bucket mal escrito no se guarda ni se envía', (tester) async {
+    await open(tester, google: (_) => _json({'items': []}));
+    await typeAndCheck(tester, bucket,
+        'https://console.cloud.google.com/storage/browser/pubsite_prod_1');
+    expect(store.data.googleReportsBucket, isNull);
+    expect(store.saves, 0);
+    expect(requests, isEmpty);
+    expect(
+        find.textContaining('No se guarda: el ID del bucket'), findsOneWidget);
+  });
+
+  testWidgets('un vendedor con letras no se guarda', (tester) async {
+    await open(tester, apple: (_) => http.Response('', 404));
+    await typeAndCheck(tester, vendor, '85A');
+    expect(store.data.appleVendorNumber, isNull);
+    expect(requests, isEmpty);
+    expect(find.textContaining('solo cifras'), findsOneWidget);
+  });
+
+  testWidgets('GS:// en mayúsculas y un espacio invisible se limpian',
+      (tester) async {
+    await open(tester);
+    await typeAndCheck(tester, bucket, 'GS://pubsite_prod_rev_9​');
+    expect(store.data.googleReportsBucket, 'pubsite_prod_rev_9');
+  });
+
+  testWidgets('si no se puede guardar, se dice y no se comprueba',
+      (tester) async {
+    await open(tester, apple: (_) => http.Response('', 404));
+    store.failSaves = true;
+    await typeAndCheck(tester, vendor, '85');
+    expect(find.textContaining('No se pudo guardar'), findsOneWidget);
+    expect(requests, isEmpty);
+    final container =
+        ProviderScope.containerOf(tester.element(find.byKey(vendor)));
+    expect(container.read(localDataProvider).value!.appleVendorNumber, isNull);
   });
 }

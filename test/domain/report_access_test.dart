@@ -131,4 +131,14 @@ void main() {
     expect(normalizeReportsBucket('   '), isNull);
     expect(normalizeReportsBucket('gs://'), isNull);
   });
+
+  test('validación local de vendedor y bucket', () {
+    expect(isValidVendorNumber('85012345'), isTrue);
+    expect(isValidVendorNumber('85A'), isFalse);
+    expect(isValidReportsBucket('pubsite_prod_rev_01234'), isTrue);
+    expect(isValidReportsBucket('https:'), isFalse);
+    expect(isValidReportsBucket('pubsite_prod_'), isFalse);
+    expect(normalizeVendorNumber(' 85​ '), '85');
+    expect(normalizeReportsBucket('GS://pubsite_prod_1/x'), 'pubsite_prod_1');
+  });
 }

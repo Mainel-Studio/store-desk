@@ -2193,4 +2193,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String reportsCheckFailed(String error) {
     return 'Guardado, pero la tienda respondió: $error';
   }
+
+  @override
+  String get reportsVendorInvalid =>
+      'No se guarda: el número de vendedor son solo cifras.';
+
+  @override
+  String get reportsBucketInvalid =>
+      'No se guarda: el ID del bucket empieza por pubsite_prod_ y solo lleva letras, cifras y _.';
 }

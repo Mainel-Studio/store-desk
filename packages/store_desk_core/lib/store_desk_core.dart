@@ -14,7 +14,10 @@ export 'src/domain/overview_service.dart'
         ReportAccess,
         checkAppleSalesAccess,
         checkGoogleReportsAccess,
+        isValidReportsBucket,
+        isValidVendorNumber,
         normalizeReportsBucket,
+        normalizeVendorNumber,
         refreshOverview;
 export 'src/domain/listing_preview.dart'
     show ListingPreview, previewListingPlan, pruneUnchanged;
