@@ -42,6 +42,15 @@ slug: overview-de-app
 - review: ronda 1 → 5 hallazgos arreglados (3ba7310); ronda 2 → 2 should-fix + 1 nit arreglados (07f557c): fecha de datos cuando ninguna cifra trae dato nuevo; prueba de zona horaria saltada y anunciada con TZ=UTC
 - controls: tests ✅ (TZ=Europe/Madrid y TZ=UTC) build ✅ security n/a traceability ✅ (CA-8, CA-9, CA-10, CA-15)
 
+## T002 — 2026-12-03
+- status: complete
+- red: 9 de 10 pruebas de `test/core/local_data_overview_test.dart` fallaban con los campos sin comportamiento
+- green: 13/13 tras implementar y cerrar los dos nits de la revisión
+- files: packages/store_desk_core/lib/src/core/local_data.dart, packages/store_desk_core/lib/src/core/overview.dart (`StoreOverview.notLinked`), test/core/local_data_overview_test.dart
+- risk: tier 1 — 1 revisor
+- review: 2 reportados → 2 nits (pruebas combinadas de unir y separar con borrador y caché) arreglados
+- controls: tests ✅ (1040 en total) build ✅ security n/a traceability ✅ (CA-3)
+
 ## Decision queue
 
 - [review-after] Q1 — ingresos = ventas brutas estimadas, no lo que cobra Mainel, spec › Points to clarify, clarify
