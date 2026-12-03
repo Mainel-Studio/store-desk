@@ -121,77 +121,6 @@ ListingComputed computeListingPlan(
   );
 }
 
-/// True si [next] solo envía lo que [confirmed] ya enseñó (CA-5: nunca algo
-/// de fuera de la lista). Un paso nuevo está cubierto si algún paso confirmado
-/// tiene el mismo tipo, método y URL, sus cambios son un subconjunto de los
-/// confirmados y su cuerpo es el confirmado salvo atributos que faltan
-/// (`reconcile` los quita): ids, relaciones, tipos y el valor de cada atributo
-/// que queda tienen que ser idénticos. Un plan menor se cubre; uno con algo
-/// distinto, no.
-bool planCovers(ListingPlan confirmed, ListingPlan next) {
-  for (final s in next.steps) {
-    final ok = confirmed.steps.any((c) {
-      if (c.store != s.store ||
-          c.kind != s.kind ||
-          c.request.method != s.request.method ||
-          c.request.url != s.request.url) {
-        return false;
-      }
-      if (s.changes.isEmpty) {
-        // Sin cambios (crear versión, validar, commit): idéntico.
-        return c.changes.isEmpty && _deepEq(c.request.body, s.request.body);
-      }
-      if (!s.changes.every(c.changes.contains)) return false;
-      return _bodyCovers(c.request.body, s.request.body);
-    });
-    if (!ok) return false;
-  }
-  return true;
-}
-
-bool _deepEq(Object? a, Object? b) {
-  if (a is Map && b is Map) {
-    return a.length == b.length &&
-        a.keys.every((k) => b.containsKey(k) && _deepEq(a[k], b[k]));
-  }
-  if (a is List && b is List) {
-    return a.length == b.length &&
-        [for (var i = 0; i < a.length; i++) _deepEq(a[i], b[i])]
-            .every((x) => x);
-  }
-  return a == b;
-}
-
-/// Atributos que `reconcile` no recorta: sin ellos la petición no es la misma.
-const _fixedAttrs = {'locale', 'language'};
-
-/// [fresh] es [confirmed] con atributos de menos.
-bool _attrsCover(Map confirmed, Map fresh) =>
-    fresh.keys.every(
-        (k) => confirmed.containsKey(k) && _deepEq(confirmed[k], fresh[k])) &&
-    _fixedAttrs.every((k) => confirmed.containsKey(k) == fresh.containsKey(k));
-
-bool _bodyCovers(Map confirmed, Map fresh) {
-  final cd = confirmed['data'];
-  final fd = fresh['data'];
-  if (cd is Map || fd is Map) {
-    // JSON:API (App Store): `data.attributes` puede perder campos.
-    if (cd is! Map || fd is! Map) return false;
-    final others = (Map.of(confirmed)..remove('data'));
-    final freshOthers = (Map.of(fresh)..remove('data'));
-    if (!_deepEq(others, freshOthers)) return false;
-    final rest = Map.of(cd)..remove('attributes');
-    final freshRest = Map.of(fd)..remove('attributes');
-    if (!_deepEq(rest, freshRest)) return false;
-    final ca = cd['attributes'];
-    final fa = fd['attributes'];
-    if (ca is Map && fa is Map) return _attrsCover(ca, fa);
-    return _deepEq(ca, fa);
-  }
-  // Plano (Google): los textos van en la raíz junto al idioma.
-  return _attrsCover(confirmed, fresh);
-}
-
 String _platformName(String p) => switch (p) {
       'IOS' => 'iOS',
       'MAC_OS' => 'macOS',
@@ -453,38 +382,6 @@ class _Warning extends StatelessWidget {
 }
 
 // ------------------------------------------------------- Después de aplicar
-
-/// El borrador sin lo que ya se aplicó. Lo que falló, chocó o no se envió
-/// sigue como borrador.
-ListingDraft draftAfterApply(ListingDraft d, ListingApplyResult r) {
-  var next = d;
-  final created = <(Store, String)>{};
-  for (final res in r.perStep) {
-    if (res.outcome != ListingStepOutcome.ok) continue;
-    final s = res.step;
-    if (s.kind == ListingStepKind.createVersion) {
-      next = next.withPendingVersion(null);
-    }
-    for (final c in s.changes) {
-      next = next.discardField(c.key);
-      if (s.kind == ListingStepKind.createInfoLoc ||
-          s.kind == ListingStepKind.createVersionLoc ||
-          s.kind == ListingStepKind.putListing) {
-        created.add((s.store, c.key.locale));
-      }
-    }
-  }
-  // Un idioma nuevo deja de serlo cuando ya no le queda nada por aplicar.
-  for (final (store, locale) in created) {
-    final pending =
-        next.edits.keys.any((k) => k.store == store && k.locale == locale);
-    if (!pending) {
-      next = next.copyWith(
-          newLocales: Map.of(next.newLocales)..remove((store, locale)));
-    }
-  }
-  return next;
-}
 
 /// Mensaje de la tienda que explica por qué un paso de Google no se aplicó
 /// (un fallo descarta toda la edición, así que vale para todos sus pasos).
