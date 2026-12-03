@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
+set -e
 
 cd "${CI_PRIMARY_REPOSITORY_PATH:?Xcode Cloud repository path is required}"
 
