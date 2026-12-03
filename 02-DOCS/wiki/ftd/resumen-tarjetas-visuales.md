@@ -47,6 +47,7 @@ se vean más llamativas y eligió el estilo «cifras protagonistas».
   puntos (alineación, estado antiguo, tarjeta no enlazada vacía); los tres atendidos.
 - Límite conocido: si la puntuación de una tienda trae un mensaje de error debajo, su fila baja
   unos 16 px respecto a la otra tarjeta. Igualarlo exige una rejilla compartida entre tarjetas.
+  Resuelto después en `resumen-alineacion-tarjetas` (fusionado el 2026-12-03, a842a60).
 - Una ventana de 560 px desborda la cabecera de página (`DeskPageHeader`), que ya pasaba antes;
   no es de este cambio.
 - verify antes del commit: `dart format` 0 cambios, `dart analyze --fatal-infos` sin issues,
