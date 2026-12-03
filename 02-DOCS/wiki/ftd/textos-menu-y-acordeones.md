@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: main
-status: in-progress
+status: done
 ---
 
 # «Textos»: menú de tienda e idiomas en acordeón
@@ -15,7 +15,7 @@ Scope:
 
 - `lib/src/features/listing/listing_page.dart`:
   - Menú lateral con App Store y Google Play; se ve una sola tienda a la vez. Por defecto, App Store si la app la tiene vinculada; si no, Google Play.
-  - Cada entrada del menú indica si esa tienda tiene borrador o avisos, para que nada quede escondido.
+  - Cada entrada del menú indica si esa tienda tiene borrador, avisos o un error de lectura, para que nada quede escondido. Marca lo mismo que los paneles: la plataforma de App Store que se ve y solo lo que difiere de la tienda.
   - Cada idioma es un panel plegable. Cabecera: código del idioma, nombre de la app (el del borrador si lo hay; si no, el de la tienda; «—» si está vacío), marcas «Idioma nuevo», «Borrador» y número de avisos, y «Descartar idioma».
   - Abierto, la cabecera solo deja el idioma, «Idioma nuevo» y «Descartar idioma»: el nombre, las marcas y los avisos ya se ven en los campos.
   - Los paneles empiezan cerrados; un idioma recién añadido se abre. Lo abierto se recuerda al cambiar de tienda.
@@ -32,8 +32,16 @@ Fuera de alcance: lógica de borrador, plan, Aplicar, CLI y MCP.
 
 ## Checklist
 
-- [ ] Rojo: tests de widget del menú (una tienda visible; cambiar de tienda) y del acordeón (cerrado enseña idioma y nombre; al abrir, los campos; idioma nuevo abierto; marca de borrador y avisos en la cabecera; lo abierto se recuerda al cambiar de tienda).
-- [ ] Verde, y los tests existentes adaptados solo en la navegación (`_reveal`: elegir tienda y abrir idioma), sin tocar aserciones.
-- [ ] `rsc risk` y la revisión que toque.
-- [ ] Gate: format, analyze, `flutter test`.
-- [ ] Spec CA-1 actualizada.
+- [x] Rojo: 6 tests de widget en `test/features/listing_page_test.dart` (grupo «menú de tienda y acordeón por idioma») fallaron por aserción antes del código (p. ej. `Found 0 widgets with text "Con borrador"`).
+- [x] Verde: los 6 y los existentes. A los existentes solo se les añadió `_reveal` (elegir tienda y abrir idioma); la única aserción cambiada es la de CA-1, por la nueva redacción.
+- [x] `rsc risk` → tier 1; un revisor (Opus) con mutantes en copia aislada. Sin bloqueantes. Arreglado:
+  - C1: el aviso del menú no tenía test → test «el menú marca la tienda con avisos, y solo esa».
+  - C2/C3: idioma nuevo y versión pendiente en el menú, avisos ocultos con el panel abierto, «—» sin nombre → tests nuevos.
+  - C4/C5: el menú marcaba borradores iguales a la tienda o de otra plataforma que ningún panel enseña → ahora cuenta lo mismo que los paneles (rojo antes del arreglo).
+  - C6: un error de lectura de la tienda que no se ve quedaba escondido → icono «No se pudo leer» en el menú (rojo antes del arreglo).
+  - Intencional: C7, si eliges una tienda que deja de estar vinculada, la página se queda en ella con «no vinculada».
+  - Los 6 mutantes que sobrevivían en la revisión ahora fallan.
+- [x] Gate: `dart format --set-exit-if-changed lib test packages` (0 cambios), `flutter analyze` (No issues found), `flutter test` (928 pasan). Sin cambios en `packages/`.
+- [x] Spec CA-1 actualizada.
+
+Next: ver la página con datos reales (captura de «Textos», cola #6 de `textos-de-ficha`).
