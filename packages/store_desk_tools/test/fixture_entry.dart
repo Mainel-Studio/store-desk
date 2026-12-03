@@ -84,7 +84,14 @@ class _FixturePricing extends PricingReader {
     if (app.id == 'textsfail') {
       throw ApiException(403, 'sentinel-sensitive-secret');
     }
-    return textsApple;
+    if (app.id == 'textsargerr') {
+      if (platform == null) {
+        throw ArgumentError.value(
+            null, 'platform', 'sentinel-sensitive-secret');
+      }
+      throw RangeError('sentinel-sensitive-secret');
+    }
+    return textsAppleFor(app.id, platform: platform);
   }
 
   @override

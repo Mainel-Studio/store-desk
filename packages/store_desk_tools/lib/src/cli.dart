@@ -103,7 +103,11 @@ Future<int> runCli(
   try {
     if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
       output.write(_usage);
-      if (args.contains('preview')) output.writeln(_previewOptions.usage);
+      if (args.isNotEmpty && args.first == 'texts') {
+        output.writeln(_textsOptions.usage);
+      } else if (args.contains('preview')) {
+        output.writeln(_previewOptions.usage);
+      }
       return 0;
     }
     final parsed = _parser.parse(args.where((arg) => arg != '--json'));

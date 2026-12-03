@@ -345,16 +345,18 @@ void main() {
     String openedLog() =>
         opened().existsSync() ? opened().readAsStringSync() : '';
 
+    /// El JSON que sale de la función compartida con la app de escritorio
+    /// (`previewListingPlan`), con las lecturas que sirve el entorno.
     Map<String, Object?> expectedPreview(LinkedApp app, {bool cache = true}) {
-      final plan = planListingChanges(
+      final preview = previewListingPlan(
         app,
-        apple: app.appleAppId == null ? null : textsApple,
-        google: cache && app.googlePackage != null ? textsGoogle : null,
+        apple: app.appleAppId == null ? null : textsAppleFor(app.id),
+        google: cache ? _fixtures.googleListingCache[app.id]?.snapshot : null,
         draft: _fixtures.listingDrafts[app.id] ?? ListingDraft(),
       );
       return {
         'steps': [
-          for (final s in plan.steps)
+          for (final s in preview.plan.steps)
             {
               'store': s.store.name,
               'kind': s.kind.name,
@@ -372,10 +374,18 @@ void main() {
             },
         ],
         'skipped': [
-          for (final k in plan.skipped)
+          for (final k in preview.skipped)
             {'key': k.key.toKeyString(), 'reason': k.reason},
         ],
-        'conflicts': <Object?>[],
+        'conflicts': [
+          for (final c in preview.plan.conflicts)
+            {
+              'key': c.key.toKeyString(),
+              'base': c.base,
+              'current': c.current,
+              'mine': c.mine,
+            },
+        ],
       };
     }
 
@@ -383,7 +393,7 @@ void main() {
       expect(openedLog(), isNot(contains('google')));
     }
 
-    test('preview devuelve el plan de planListingChanges y no envía nada',
+    test('preview devuelve el de la función compartida y no envía nada',
         () async {
       final client = await _mcp();
       await client.initialize('2025-11-25');
@@ -407,6 +417,46 @@ void main() {
       expectNoGoogleClient();
       await client.close();
     });
+
+    // CA-12: la simulación de CLI y MCP es la de la app, no el plan en bruto.
+    for (final c in [
+      ('conflict', textsConflictApp, 'Apple cambió el nombre en la consola'),
+      ('already', textsAlreadyApp, 'la caché de Google ya iguala al borrador'),
+      ('missing', textsMissingApp, 'un obligatorio vacío sin tocar'),
+    ]) {
+      test('preview de ${c.$3} es la simulación compartida', () async {
+        final expected = expectedPreview(c.$2);
+        final cli = await _cli(['texts', 'preview', '--app', c.$1, '--json']);
+        expect(cli.exitCode, 0);
+        final data =
+            _json(cli.stdout as String)['data'] as Map<String, dynamic>;
+        expect(data['steps'], expected['steps']);
+        expect(data['skipped'], expected['skipped']);
+        expect(data['conflicts'], expected['conflicts']);
+        final client = await _mcp();
+        await client.initialize('2025-11-25');
+        final mcp = await client.tool('preview_texts', {'appId': c.$1});
+        expect(mcp['structuredContent'], _json(cli.stdout as String));
+        await client.close();
+        switch (c.$1) {
+          case 'conflict':
+            expect(data['steps'], isEmpty);
+            expect(data['conflicts'], hasLength(1));
+            expect(data['conflicts'][0]['current'], 'Renombrada en consola');
+          case 'already':
+            expect(data['steps'], isEmpty);
+            expect(data['skipped'], isEmpty);
+            expect(data['conflicts'], isEmpty);
+          case 'missing':
+            expect(data['steps'], isEmpty);
+            expect(
+              (data['skipped'] as List).map((s) => s['reason']),
+              everyElement(startsWith('missingRequired')),
+            );
+            expect(data['skipped'], isNotEmpty);
+        }
+      });
+    }
 
     test('sin lectura de Google lo dice y simula con lo que hay', () async {
       final cli =
@@ -506,6 +556,34 @@ void main() {
       await client.close();
     });
 
+    test('un ArgumentError o RangeError de la lectura es fallo de tienda',
+        () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      for (final command in ['list', 'preview']) {
+        for (final extra in [
+          <String>[],
+          ['--platform', 'IOS'],
+        ]) {
+          final cli = await _cli(
+              ['texts', command, '--app', 'textsargerr', ...extra, '--json']);
+          expect(cli.exitCode, 1, reason: '$command $extra');
+          final result = _json(cli.stdout as String);
+          final issue = result['issues'].single as Map<String, dynamic>;
+          expect(issue['code'], 'store_unavailable');
+          expect(issue['store'], 'apple');
+          expect(cli.stdout, isNot(contains('sentinel-sensitive-secret')));
+          final mcp = await client.tool('${command}_texts', {
+            'appId': 'textsargerr',
+            if (extra.isNotEmpty) 'platform': 'IOS',
+          });
+          expect(mcp['isError'], true);
+          expect(mcp['structuredContent'], result);
+        }
+      }
+      await client.close();
+    });
+
     test('la plataforma se pasa a la lectura de App Store', () async {
       final client = await _mcp();
       await client.initialize('2025-11-25');
@@ -519,6 +597,95 @@ void main() {
         'readAppleListing texts platform=IOS'
       ]);
       await client.close();
+    });
+
+    test('una plataforma que la app no tiene o vacía es entrada inválida',
+        () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      for (final command in ['list', 'preview']) {
+        for (final platform in ['TV_OS', '', '  ']) {
+          final cli = await _cli([
+            'texts',
+            command,
+            '--app',
+            'twoplat',
+            '--platform',
+            platform,
+            '--json'
+          ]);
+          expect(cli.exitCode, 2, reason: '$command "$platform"');
+          final result = _json(cli.stdout as String);
+          expect(result['issues'].first['code'], 'invalid_input');
+          final mcp = await client.tool(
+              '${command}_texts', {'appId': 'twoplat', 'platform': platform});
+          expect(mcp['isError'], true);
+          expect(mcp['structuredContent'], result);
+        }
+      }
+      await client.close();
+    });
+
+    test('list enseña el borrador de la plataforma del plan, no el primero',
+        () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      Future<Map<String, dynamic>> apple(List<String> extra) async {
+        final cli = await _cli(
+            ['texts', 'list', '--app', 'twoplat', ...extra, '--json']);
+        expect(cli.exitCode, 0);
+        return _json(cli.stdout as String)['data']['apple']
+            as Map<String, dynamic>;
+      }
+
+      var read = await apple([]);
+      expect(read['platform'], 'IOS');
+      expect(read['readPlatform'], 'IOS');
+      expect(read['locales']['en-US']['appleName'],
+          {'current': 'Demo', 'draft': 'Nombre iOS'});
+      read = await apple(['--platform', 'MAC_OS']);
+      expect(read['platform'], 'MAC_OS');
+      expect(read['locales']['en-US']['appleName'],
+          {'current': 'Demo', 'draft': 'Nombre Mac'});
+      // Con versión pendiente de MAC_OS el plan actúa sobre MAC_OS aunque la
+      // lectura sea IOS; el borrador sin plataforma también se enseña.
+      final pending =
+          await _cli(['texts', 'list', '--app', 'pending', '--json']);
+      expect(pending.exitCode, 0);
+      final pendingApple = _json(pending.stdout as String)['data']['apple'];
+      expect(pendingApple['platform'], 'MAC_OS');
+      expect(pendingApple['readPlatform'], 'IOS');
+      final texts = _json(pending.stdout as String)['data']['apple']['locales']
+          ['en-US'] as Map<String, dynamic>;
+      expect(texts['appleName'], {'current': 'Demo', 'draft': 'Nombre Mac'});
+      expect(texts['appleSubtitle'], {'current': 'Sub', 'draft': 'Sub nuevo'});
+      final mcp = await client
+          .tool('list_texts', {'appId': 'twoplat', 'platform': 'MAC_OS'});
+      expect(
+          mcp['structuredContent']['data']['apple']['locales']['en-US']
+              ['appleName'],
+          {'current': 'Demo', 'draft': 'Nombre Mac'});
+      await client.close();
+    });
+
+    test('--help de texts preview enseña las opciones de textos', () async {
+      for (final command in ['list', 'preview']) {
+        final cli = await _cli(['texts', command, '--help']);
+        expect(cli.exitCode, 0);
+        final out = cli.stdout as String;
+        expect(out, contains('--platform'));
+        expect(out, contains('IOS|MAC_OS'));
+        expect(out, isNot(contains('--territories')));
+        expect(out, isNot(contains('--base-usd')));
+      }
+      for (final args in [
+        ['prices', 'preview', '--help'],
+        ['prices', 'preview', '--app', 'texts', '--help'],
+      ]) {
+        final prices = await _cli(args);
+        expect(prices.stdout as String, contains('--territories'),
+            reason: '$args');
+      }
     });
 
     test('entrada inválida: app desconocida, sin --app, MCP con extras',

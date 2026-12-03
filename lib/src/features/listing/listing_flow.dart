@@ -6,6 +6,9 @@ import '../../design_system/store_theme.dart';
 import '../../domain/listing_service.dart';
 import '../../l10n.dart';
 
+// La poda vive en el núcleo; se reexporta para quien ya la importaba de aquí.
+export 'package:store_desk_core/store_desk_core.dart' show pruneUnchanged;
+
 // ----------------------------------------------------------------- Puros
 
 /// Versión propuesta: la publicada con el último componente +1
@@ -14,37 +17,6 @@ String nextVersionString(String published) {
   final m = RegExp(r'^(.*?)(\d+)$').firstMatch(published.trim());
   if (m == null) return '';
   return '${m[1]}${BigInt.parse(m[2]!) + BigInt.one}';
-}
-
-/// Quita del borrador las entradas cuyo valor ya coincide con el de la tienda
-/// (la consola lo cambió a lo mismo): no son cambio ni conflicto. Las de otra
-/// plataforma, las de idiomas que la lectura no tiene y las de una tienda sin
-/// lectura se conservan.
-ListingDraft pruneUnchanged(
-  ListingDraft d, {
-  AppleListingSnapshot? apple,
-  GoogleListingSnapshot? google,
-}) {
-  String? current(DraftKey k) {
-    switch (k.store) {
-      case Store.apple:
-        if (apple == null) return null;
-        if (k.platform != null &&
-            apple.platform != null &&
-            k.platform != apple.platform) {
-          return null;
-        }
-        final loc = apple.locales[k.locale];
-        return loc == null ? null : (loc.values[k.field] ?? '');
-      case Store.google:
-        final loc = google?.locales[k.locale];
-        return loc == null ? null : (loc[k.field] ?? '');
-    }
-  }
-
-  final edits = Map.of(d.edits)
-    ..removeWhere((k, v) => current(k) != null && v.value == current(k));
-  return edits.length == d.edits.length ? d : d.copyWith(edits: edits);
 }
 
 String listingFieldLabel(AppLocalizations l, ListingField f) => switch (f) {
@@ -138,26 +110,12 @@ ListingComputed computeListingPlan(
   Object? appleError,
   Object? googleError,
 }) {
-  final pruned = pruneUnchanged(draft, apple: apple, google: google);
-  final plan = reconcile(
-    planListingChanges(app, apple: apple, google: google, draft: pruned),
-    apple: apple,
-    google: google,
-  );
-  final known = {for (final s in plan.skipped) s.key};
-  final missing = <ListingSkip>[
-    for (final e
-        in validateListing(apple: apple, google: google, draft: pruned).entries)
-      for (final i in e.value)
-        if (i.kind == ListingIssueKind.missingRequired &&
-            !pruned.edits.containsKey(e.key) &&
-            !known.contains(e.key))
-          ListingSkip(key: e.key, reason: 'missingRequired: ${i.detail}'),
-  ]..sort((a, b) => a.key.toKeyString().compareTo(b.key.toKeyString()));
+  final preview =
+      previewListingPlan(app, apple: apple, google: google, draft: draft);
   return ListingComputed(
-    plan: plan,
-    draft: pruned,
-    missing: missing,
+    plan: preview.plan,
+    draft: preview.draft,
+    missing: preview.missing,
     appleError: appleError,
     googleError: googleError,
   );

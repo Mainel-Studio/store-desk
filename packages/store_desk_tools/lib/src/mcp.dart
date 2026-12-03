@@ -298,8 +298,8 @@ class _McpSession {
     final args = _object(arguments, {'appId', 'platform'});
     final appId = _required(args, 'appId');
     final platform = args['platform'];
-    if (args.containsKey('platform') &&
-        (platform is! String || platform.trim().isEmpty)) {
+    // Una plataforma vacía la rechaza el núcleo, igual que en la CLI.
+    if (args.containsKey('platform') && platform is! String) {
       throw const FormatException('platform no es válida.');
     }
     return tool == 'list_texts'

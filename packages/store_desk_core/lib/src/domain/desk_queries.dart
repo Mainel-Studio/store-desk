@@ -8,7 +8,7 @@ import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import '../data/local/catalog_reader.dart';
-import 'listing_service.dart';
+import 'listing_preview.dart';
 import 'price_table.dart';
 import 'pricing_service.dart';
 
@@ -330,21 +330,22 @@ class DeskQueries {
   /// de la última lectura de la app de escritorio y nunca se consulta.
   Future<QueryResult> listTexts(String appId, {String? platform}) =>
       _withTexts(appId, platform, (app, apple, cache, draft) {
-        final applePlatform = apple?.platform;
+        // El plan actúa sobre la plataforma de la versión pendiente si la hay
+        // y, si no, sobre la que se leyó.
+        final applePlatform = draft.pendingVersion?.platform ?? apple?.platform;
         return QueryResult('ok', data: {
           'appId': app.id,
           if (apple != null)
             'apple': {
               'platform': applePlatform,
+              'readPlatform': apple.platform,
               'platforms': apple.platforms,
               'locales': _textsLocales(
                 Store.apple,
                 {for (final e in apple.locales.entries) e.key: e.value.values},
                 draft,
-                (key) =>
-                    key.platform == null ||
-                    key.platform == applePlatform ||
-                    key.platform == draft.pendingVersion?.platform,
+                (key) => key.platform == null || key.platform == applePlatform,
+                applePlatform,
               ),
             },
           if (_hasGoogle(app))
@@ -355,6 +356,7 @@ class DeskQueries {
                 cache?.snapshot.locales ?? const {},
                 draft,
                 (_) => true,
+                null,
               ),
             },
         });
@@ -364,9 +366,12 @@ class DeskQueries {
   /// guarda nada.
   Future<QueryResult> previewTexts(String appId, {String? platform}) =>
       _withTexts(appId, platform, (app, apple, cache, draft) {
-        final ListingPlan plan;
+        // La misma simulación que la app (CA-12): poda, plan, reconcile y
+        // obligatorios sin escribir, con la lectura en vivo de Apple y la
+        // última de Google guardada.
+        final ListingPreview preview;
         try {
-          plan = planListingChanges(app,
+          preview = previewListingPlan(app,
               apple: apple, google: cache?.snapshot, draft: draft);
         } catch (_) {
           return const QueryResult('error', issues: [
@@ -374,6 +379,7 @@ class DeskQueries {
                 'No se pudo preparar el plan de textos.'),
           ]);
         }
+        final plan = preview.plan;
         return QueryResult('ok', data: {
           'appId': app.id,
           if (_hasGoogle(app)) 'google': _googleRead(cache),
@@ -396,7 +402,7 @@ class DeskQueries {
               },
           ],
           'skipped': [
-            for (final skip in plan.skipped)
+            for (final skip in preview.skipped)
               {'key': skip.key.toKeyString(), 'reason': skip.reason},
           ],
           'conflicts': [
@@ -424,6 +430,9 @@ class DeskQueries {
         if (platform != null && app.appleAppId == null) {
           return _invalid('La plataforma solo aplica a App Store.');
         }
+        if (platform != null && platform.trim().isEmpty) {
+          return _invalid('La plataforma no es válida.');
+        }
         AppleListingSnapshot? apple;
         if (app.appleAppId != null) {
           final reader = await _openPricing({Store.apple});
@@ -433,6 +442,14 @@ class DeskQueries {
             return QueryResult('error',
                 issues: [missingCredentials(error.store)]);
           } catch (error) {
+            // La app no tiene esa plataforma: es la entrada, no la tienda.
+            // Cualquier otro error, también otro ArgumentError (p. ej. una
+            // clave mal formada), es un fallo de la lectura.
+            if (platform != null &&
+                error is ArgumentError &&
+                error.name == 'platform') {
+              return _invalid('La app no tiene esa plataforma.');
+            }
             return QueryResult('error',
                 issues: [storeIssue(Store.apple, error)]);
           } finally {
@@ -510,6 +527,7 @@ Map<String, Object?> _textsLocales(
   Map<String, Map<ListingField, String>> current,
   ListingDraft draft,
   bool Function(DraftKey) inScope,
+  String? platform,
 ) {
   final edits = {
     for (final e in draft.edits.entries)
@@ -529,27 +547,32 @@ Map<String, Object?> _textsLocales(
           if (current[locale]?[field] case final value?)
             field.name: {
               'current': value,
-              ..._draftOf(edits, store, locale, field),
+              ..._draftOf(edits, locale, field, platform),
             }
-          else if (_draftOf(edits, store, locale, field) case final draftOnly
+          else if (_draftOf(edits, locale, field, platform) case final draftOnly
               when draftOnly.isNotEmpty)
             field.name: draftOnly,
       },
   };
 }
 
+/// El borrador de ese idioma y campo para [platform]; el de una entrada sin
+/// plataforma solo si no hay una específica. Nunca depende del orden del mapa.
 Map<String, Object?> _draftOf(
   Map<DraftKey, DraftValue> edits,
-  Store store,
   String locale,
   ListingField field,
+  String? platform,
 ) {
+  DraftValue? generic;
   for (final e in edits.entries) {
-    if (e.key.locale == locale && e.key.field == field) {
+    if (e.key.locale != locale || e.key.field != field) continue;
+    if (e.key.platform == platform && platform != null) {
       return {'draft': e.value.value};
     }
+    if (e.key.platform == null || platform == null) generic ??= e.value;
   }
-  return const {};
+  return generic == null ? const {} : {'draft': generic.value};
 }
 
 Map<String, Object?> _productJson(StoreProduct product) => {
