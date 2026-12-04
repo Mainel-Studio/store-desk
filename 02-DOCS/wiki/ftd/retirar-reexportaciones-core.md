@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
-branch: main
-status: in-progress
+branch: retirar-reexportaciones-core
+status: done
 ---
 # Retirar las reexportaciones transitorias de store_desk_core
 
@@ -40,10 +40,10 @@ El inventario cubre las directivas Dart `import` y `export` de `lib/`, `test/` y
 ## Checklist
 
 - [x] Migrar los consumidores, consolidar imports duplicados y comprobar que ninguna directiva referencia las 19 rutas antiguas.
-- [ ] Revisar si hay consumidores externos conocidos antes de retirar las rutas.
+- [x] Revisar si hay consumidores externos conocidos antes de retirar las rutas.
 - [x] Con las reexportaciones aún presentes, ejecutar `flutter analyze --no-pub` y pasar las pruebas focalizadas de credenciales, clientes y pantallas. Usar tiendas simuladas.
-- [ ] Eliminar las reexportaciones y repetir el análisis. Ejecutar la suite completa con `flutter test --no-pub` desde la raíz. En `packages/store_desk_tools`, ejecutar `dart analyze` y `dart test` para comprobar la CLI y MCP.
-- [ ] Verificar que el diff se limita a imports, reexportaciones y documentación. Clasificar las rutas retiradas con `rsc risk`, que indica la revisión requerida, antes de aplicar el cambio. Las rutas protegidas de clientes, llavero y servicios de escritura requieren el circuito de revisión que corresponda.
+- [x] Eliminar las reexportaciones y repetir el análisis. Ejecutar la suite completa con `flutter test --no-pub` desde la raíz. En `packages/store_desk_tools`, ejecutar `dart analyze` y `dart test` para comprobar la CLI y MCP.
+- [x] Verificar que el diff se limita a imports, reexportaciones y documentación. Clasificar las rutas retiradas con `rsc risk`, que indica la revisión requerida, antes de aplicar el cambio. Las rutas protegidas de clientes, llavero y servicios de escritura requieren el circuito de revisión que corresponda.
 
 Pruebas focalizadas antes de eliminar los archivos:
 
@@ -60,6 +60,8 @@ Inventario del 4 de diciembre de 2026. La migración anterior cerró con 1161 pr
 
 RSC clasificó las rutas de credenciales como tier 2. Esta ficha sirve de entrada para la revisión ASDD antes de integrar o retirar las rutas protegidas. Compilación nativa y escaneo de seguridad sin ejecutar en esta etapa.
 
+Después de la retirada, pasaron 1161 pruebas de Flutter y 27 de CLI y MCP. Ambos análisis estáticos y `git diff --check` salieron limpios. Las 19 rutas ya no existen en el checkout aislado y siguen con cero referencias en el repositorio. El [panel ASDD y la comprobación externa](../sdd/reviews/retirar-reexportaciones-core.md) quedaron registrados.
+
 ## Next
 
-Revisar la retirada de las rutas protegidas y comprobar si hay consumidores externos antes de eliminar las reexportaciones.
+Retirada local verificada. La integración de tier 2 queda pendiente de aprobación humana.
