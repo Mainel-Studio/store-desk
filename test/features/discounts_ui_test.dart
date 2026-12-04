@@ -5,17 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
-import 'package:store_desk/src/core/core_text.dart';
-import 'package:store_desk/src/data/api_exception.dart';
-import 'package:store_desk/src/data/apple/asc_client.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/features/pricing/discount_dialog.dart';
 import 'package:store_desk/src/features/pricing/discount_panel.dart';
 import 'package:store_desk/src/features/pricing/pricing_page.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../support/fake_store.dart';
 

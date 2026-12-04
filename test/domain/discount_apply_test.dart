@@ -2,14 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/core_text.dart';
-import 'package:store_desk/src/data/api_exception.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/discount_apply.dart';
-import 'package:store_desk/src/domain/discount_service.dart';
-import 'package:store_desk/src/domain/models.dart';
-import 'package:store_desk/src/domain/pricing_service.dart';
 import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 class _MemoryStore extends LocalStore {
   _MemoryStore(this.data);

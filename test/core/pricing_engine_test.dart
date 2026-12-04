@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/pricing_engine.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 // Los valores esperados se calcularon a mano a partir de las reglas, no
 // copiando la salida del código.

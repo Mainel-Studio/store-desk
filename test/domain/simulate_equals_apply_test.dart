@@ -1,12 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/pricing_engine.dart';
-import 'package:store_desk/src/data/apple/asc_client.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
-import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
-import 'package:store_desk/src/domain/pricing_service.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../support/fake_store.dart';
 

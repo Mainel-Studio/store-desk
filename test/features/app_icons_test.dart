@@ -7,14 +7,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
-import 'package:store_desk/src/data/apple/asc_client.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/icon_cache.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/app_catalog.dart';
-import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/features/apps/app_icon.dart';
 import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 /// PNG de un solo color.
 Future<Uint8List> _png(Color color, int size) async {

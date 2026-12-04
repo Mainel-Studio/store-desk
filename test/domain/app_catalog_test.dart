@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/pricing_engine.dart';
-import 'package:store_desk/src/domain/app_catalog.dart';
-import 'package:store_desk/src/domain/models.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 const _pulseA = AppleApp('111', 'Orbit Notes', 'com.example.orbit');
 const _pulseG = GoogleApp('com.example.orbit', 'Orbit Notes');

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 void main() {
   group('PlayClient.money', () {

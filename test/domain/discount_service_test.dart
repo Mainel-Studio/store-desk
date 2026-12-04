@@ -2,11 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/countries.dart';
-import 'package:store_desk/src/core/discount_engine.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
-import 'package:store_desk/src/domain/discount_service.dart';
-import 'package:store_desk/src/domain/models.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 // T009 (CA-2, CA-2b, CA-3, CA-4, CA-5, CA-8): leer, validar y planificar
 // descuentos de las dos tiendas, sin enviar nada.

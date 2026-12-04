@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
-
-import 'core/core_text.dart';
-import 'core/keychain.dart';
+import 'package:store_desk_core/store_desk_core.dart'
+    show CoreCode, CoreText, Keychain, KeychainException;
 
 /// Writes credentials to the login keychain through the native channel in
 /// `macos/Runner/MainFlutterWindow.swift`. Reading and deleting stay in

@@ -6,14 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Route;
 import 'package:store_desk/src/app.dart';
-import 'package:store_desk/src/data/google/play_client.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/features/pricing/pricing_page.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
-import 'package:store_desk_core/store_desk_core.dart'
-    show DeskQueries, PreviewInput, PricingReader;
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../support/fake_store.dart';
 

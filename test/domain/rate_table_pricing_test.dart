@@ -1,10 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/pricing_engine.dart';
-import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
-import 'package:store_desk/src/domain/price_table.dart';
-import 'package:store_desk/src/domain/pricing_service.dart';
-import 'package:store_desk_core/store_desk_core.dart' show preparePricePreview;
+import 'package:store_desk_core/store_desk_core.dart';
 
 // T2: el cálculo usa la tabla de la app (spec tablas-ppa-fx).
 const _google = StoreProduct(

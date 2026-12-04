@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/discount_engine.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 DiscountDraft draft({
   int percent = 30,

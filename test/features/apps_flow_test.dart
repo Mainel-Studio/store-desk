@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
-import 'package:store_desk/src/data/api_exception.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../support/open_section.dart';
 

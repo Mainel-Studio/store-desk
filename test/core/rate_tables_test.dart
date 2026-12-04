@@ -1,9 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/countries.dart';
-import 'package:store_desk/src/core/pricing_engine.dart';
-import 'package:store_desk/src/core/rate_tables.dart';
-import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 final _day1 = DateTime(2026, 12, 1);
 final _day2 = DateTime(2026, 12, 2);

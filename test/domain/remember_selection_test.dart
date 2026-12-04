@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
-import 'package:store_desk/src/domain/models.dart';
 import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 class _MemoryStore extends LocalStore {
   _MemoryStore(this.data);

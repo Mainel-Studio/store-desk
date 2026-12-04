@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/pricing_engine.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 // Bordes que la primera versión de la suite no fijaba (revisión de mutantes).
 // Valores calculados a mano desde las reglas.

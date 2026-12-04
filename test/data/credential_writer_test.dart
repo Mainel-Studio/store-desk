@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:store_desk/src/core/keychain.dart';
 import 'package:store_desk/src/credential_writer.dart';
 import 'package:store_desk/src/l10n.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 /// The account names the native side accepts, read from the Swift source.
 List<String> _swiftAccounts() {
