@@ -13,7 +13,7 @@ Completar la transición iniciada en [Preparación de descuentos y reglas compar
 
 Migrar las referencias de la tabla y retirar los 19 archivos de una línea. El cambio se limita a imports y reexportaciones. Para el adaptador de credenciales, conservar el canal nativo, las claves de cuenta y el comportamiento de los errores.
 
-El inventario cubre las directivas Dart `import` y `export` de `lib/`, `test/` y `packages/`, incluidos imports relativos. Solo queda un consumidor de producción, `lib/src/credential_writer.dart`, y quedan 42 archivos de pruebas. CLI y MCP ya usan la entrada pública. Las tres reexportaciones sin consumidores detectados son `listing_queries.dart`, `listing_service.dart` y `overview_service.dart`.
+El inventario cubre las directivas Dart `import` y `export` de `lib/`, `test/` y `packages/`, incluidos imports relativos. Al iniciar la tarea quedaba un consumidor de producción, `lib/src/credential_writer.dart`, y quedaban 42 archivos de pruebas. CLI y MCP ya usan la entrada pública. Las tres reexportaciones sin consumidores detectados son `listing_queries.dart`, `listing_service.dart` y `overview_service.dart`.
 
 | Reexportación en la app | Consumidores |
 | --- | --- |
@@ -39,8 +39,9 @@ El inventario cubre las directivas Dart `import` y `export` de `lib/`, `test/` y
 
 ## Checklist
 
-- [ ] Migrar los consumidores, consolidar imports duplicados y comprobar que ninguna directiva referencia las 19 rutas antiguas. Revisar si hay consumidores externos conocidos antes de retirar las rutas.
-- [ ] Con las reexportaciones aún presentes, ejecutar `flutter analyze --no-pub` y pasar las pruebas focalizadas de credenciales, clientes y pantallas. Usar tiendas simuladas.
+- [x] Migrar los consumidores, consolidar imports duplicados y comprobar que ninguna directiva referencia las 19 rutas antiguas.
+- [ ] Revisar si hay consumidores externos conocidos antes de retirar las rutas.
+- [x] Con las reexportaciones aún presentes, ejecutar `flutter analyze --no-pub` y pasar las pruebas focalizadas de credenciales, clientes y pantallas. Usar tiendas simuladas.
 - [ ] Eliminar las reexportaciones y repetir el análisis. Ejecutar la suite completa con `flutter test --no-pub` desde la raíz. En `packages/store_desk_tools`, ejecutar `dart analyze` y `dart test` para comprobar la CLI y MCP.
 - [ ] Verificar que el diff se limita a imports, reexportaciones y documentación. Clasificar las rutas retiradas con `rsc risk`, que indica la revisión requerida, antes de aplicar el cambio. Las rutas protegidas de clientes, llavero y servicios de escritura requieren el circuito de revisión que corresponda.
 
@@ -55,8 +56,10 @@ Pruebas focalizadas antes de eliminar los archivos:
 
 ## Evidence
 
-Inventario del 4 de diciembre de 2026. La migración anterior cerró con 1161 pruebas de Flutter y 27 de CLI y MCP. Esos resultados son la referencia previa. Las verificaciones de esta tarea se ejecutarán sobre su propio diff.
+Inventario del 4 de diciembre de 2026. La migración anterior cerró con 1161 pruebas de Flutter y 27 de CLI y MCP. Esos resultados son la referencia previa. Etapa de migración verificada el 4 de diciembre de 2026. Los 43 archivos Dart cambian solo imports. El rastreo encontró cero consumidores de las 19 reexportaciones, que siguen presentes. `flutter analyze --no-pub` terminó sin incidencias y pasaron 1046 pruebas focalizadas, incluidas las de credenciales, clientes, planes y pantallas. La revisión independiente no encontró hallazgos.
+
+RSC clasificó las rutas de credenciales como tier 2. Esta ficha sirve de entrada para la revisión ASDD antes de integrar o retirar las rutas protegidas. Compilación nativa y escaneo de seguridad sin ejecutar en esta etapa.
 
 ## Next
 
-Migrar los imports de los consumidores inventariados a la entrada pública.
+Revisar la retirada de las rutas protegidas y comprobar si hay consumidores externos antes de eliminar las reexportaciones.
