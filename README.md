@@ -1,6 +1,6 @@
 # Store Desk
 
-Store Desk is a local macOS tool for indie app developers who manage in-app purchases and subscriptions on the App Store and Google Play. It can suggest regional prices based on purchasing power, show the changes before you apply them, and help manage temporary discounts.
+Store Desk is a local desktop tool for indie app developers who manage in-app purchases and subscriptions on the App Store and Google Play. It can suggest regional prices based on purchasing power, show the changes before you apply them, and help manage temporary discounts.
 
 | Interface | What you can do |
 | --- | --- |
@@ -10,7 +10,8 @@ Store Desk is a local macOS tool for indie app developers who manage in-app purc
 
 ## Requirements
 
-- **Desktop app:** macOS 12 or later, Xcode, and Flutter 3.47 or later with Dart 3.13 or later.
+- **Desktop app on macOS:** macOS 12 or later, Xcode, and Flutter 3.47 or later with Dart 3.13 or later.
+- **Desktop app on Windows:** See the [Windows x64 build and MSIX guide](docs/windows-release.md).
 - **CLI and MCP:** macOS and Dart 3.4 or later in the Dart 3.x series. Use the desktop app to link apps and configure credentials.
 - **Live store data:** access to App Store Connect, Google Play Console, or both. See the [account setup guide](docs/account-setup.md).
 
@@ -83,7 +84,7 @@ A preview lists the planned requests without sending them. The desktop app asks 
 
 ## Local data
 
-The desktop app, CLI, and MCP share a catalog and the credentials in the macOS login Keychain for the same user. CLI and MCP work with the desktop app closed. Store Desk connects directly to the relevant store when it authenticates or needs live product and price data. See the [account setup guide](docs/account-setup.md) for storage paths and Keychain access.
+On macOS, the desktop app, CLI, and MCP share a catalog and the credentials in the macOS login Keychain for the same user. CLI and MCP work with the desktop app closed. Store Desk connects directly to the relevant store when it authenticates or needs live product and price data. See the [account setup guide](docs/account-setup.md) for storage paths and Keychain access.
 
 ## Contributing and license
 

@@ -382,6 +382,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.';
 
   @override
+  String get windowsCredentialsReadError =>
+      'No se pudieron leer las credenciales guardadas.';
+
+  @override
+  String get windowsCredentialsStorage =>
+      'Windows cifra estas claves para tu cuenta de usuario.';
+
+  @override
   String get p8Key => 'Clave .p8';
 
   @override

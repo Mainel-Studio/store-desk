@@ -374,6 +374,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keys are stored in the macOS keychain, never in app files.';
 
   @override
+  String get windowsCredentialsReadError =>
+      'Could not read stored credentials.';
+
+  @override
+  String get windowsCredentialsStorage =>
+      'Windows encrypts these keys for your user account.';
+
+  @override
   String get p8Key => '.p8 key';
 
   @override

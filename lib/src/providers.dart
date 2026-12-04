@@ -90,10 +90,10 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
 
   @override
   Future<Credentials> build() async {
-    final issuer = await Keychain.read(_aIssuer);
-    final keyId = await Keychain.read(_aKeyId);
-    final pem = await Keychain.read(_aPem);
-    final gJson = await Keychain.read(_gJson);
+    final issuer = await CredentialWriter.read(_aIssuer);
+    final keyId = await CredentialWriter.read(_aKeyId);
+    final pem = await CredentialWriter.read(_aPem);
+    final gJson = await CredentialWriter.read(_gJson);
     GoogleCredentials? g;
     if (gJson != null) {
       try {
@@ -125,14 +125,14 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
   }
 
   Future<void> clearApple() async {
-    await Keychain.delete(_aIssuer);
-    await Keychain.delete(_aKeyId);
-    await Keychain.delete(_aPem);
+    await CredentialWriter.delete(_aIssuer);
+    await CredentialWriter.delete(_aKeyId);
+    await CredentialWriter.delete(_aPem);
     ref.invalidateSelf();
   }
 
   Future<void> clearGoogle() async {
-    await Keychain.delete(_gJson);
+    await CredentialWriter.delete(_gJson);
     ref.invalidateSelf();
   }
 }

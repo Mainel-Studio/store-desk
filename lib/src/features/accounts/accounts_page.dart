@@ -18,10 +18,13 @@ class AccountsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final creds = ref.watch(credentialsProvider);
+    final l = context.l10n;
     return creds.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
-          child: Text(context.l10n.keychainError(errorText(context.l10n, e)))),
+          child: Text(Platform.isWindows
+              ? l.windowsCredentialsReadError
+              : l.keychainError(errorText(l, e)))),
       data: (c) => ListView(
         padding: const EdgeInsets.fromLTRB(
             DeskSpace.xl, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
@@ -43,7 +46,10 @@ class AccountsPage extends ConsumerWidget {
                         color: Theme.of(context).colorScheme.onSurfaceVariant),
                     const SizedBox(width: DeskSpace.xs),
                     Expanded(
-                      child: Text(context.l10n.keysInKeychain,
+                      child: Text(
+                          Platform.isWindows
+                              ? l.windowsCredentialsStorage
+                              : l.keysInKeychain,
                           style: Theme.of(context).textTheme.bodySmall),
                     ),
                   ]),

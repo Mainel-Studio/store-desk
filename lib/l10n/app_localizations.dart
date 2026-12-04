@@ -674,6 +674,18 @@ abstract class AppLocalizations {
   /// **'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.'**
   String get keysInKeychain;
 
+  /// No description provided for @windowsCredentialsReadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las credenciales guardadas.'**
+  String get windowsCredentialsReadError;
+
+  /// No description provided for @windowsCredentialsStorage.
+  ///
+  /// In es, this message translates to:
+  /// **'Windows cifra estas claves para tu cuenta de usuario.'**
+  String get windowsCredentialsStorage;
+
   /// No description provided for @p8Key.
   ///
   /// In es, this message translates to:

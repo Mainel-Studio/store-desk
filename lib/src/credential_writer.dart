@@ -1,11 +1,16 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage_windows/flutter_secure_storage_windows.dart';
 import 'package:store_desk_core/store_desk_core.dart'
     show CoreCode, CoreText, Keychain, KeychainException;
 
-/// Writes credentials to the login keychain through the native channel in
-/// `macos/Runner/MainFlutterWindow.swift`. Reading and deleting stay in
-/// [Keychain], which the CLI and MCP share.
+/// Desktop credential storage. macOS shares the login keychain with the CLI
+/// and MCP. Windows uses a DPAPI-encrypted store scoped to the Windows user.
 class CredentialWriter {
+  static final _windows = FlutterSecureStorageWindows();
+  static const _windowsOptions = {'useBackwardCompatibility': 'false'};
+
   static const channel = MethodChannel('store_desk/keychain');
 
   static const appleIssuer = 'apple.issuer';
@@ -21,9 +26,22 @@ class CredentialWriter {
     googleServiceAccount,
   ];
 
-  /// Saves [value] under [account]. A native failure becomes a
-  /// [KeychainException] whose message follows the app language.
+  static Future<String?> read(String account) => Platform.isWindows
+      ? _windows.read(key: account, options: _windowsOptions)
+      : Keychain.read(account);
+
+  static Future<void> delete(String account) => Platform.isWindows
+      ? _windows.delete(key: account, options: _windowsOptions)
+      : Keychain.delete(account);
+
+  /// Saves [value] under [account]. macOS channel failures become localized
+  /// [KeychainException]s.
   static Future<void> write(String account, String value) async {
+    if (Platform.isWindows) {
+      await _windows.write(
+          key: account, value: value, options: _windowsOptions);
+      return;
+    }
     try {
       await channel
           .invokeMethod<void>('write', {'account': account, 'value': value});

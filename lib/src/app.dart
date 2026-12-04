@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,7 +195,9 @@ class _ShellState extends ConsumerState<_Shell> {
                   icon: Icons.settings_outlined,
                   selectedIcon: Icons.settings,
                   label: strings.settings,
-                  tooltip: strings.settingsShortcut,
+                  tooltip: Platform.isWindows
+                      ? strings.settings
+                      : strings.settingsShortcut,
                   badge: noKeys,
                   onTap: () => setState(() => _page = _Page.settings),
                 ),

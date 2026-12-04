@@ -1,0 +1,73 @@
+name: Store Desk Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_msix:
+        description: Generar también el paquete MSIX para Microsoft Store
+        type: boolean
+        default: false
+      package_version:
+        description: Versión de paquete MSIX (Major.Minor.Build.0)
+        type: string
+        default: '1.0.0.0'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      FLUTTER_VERSION: 3.50.0
+      FLUTTER_REVISION: ab2912035e160d9cad6306df307576da6128ebdb
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP 'flutter'
+          git clone --depth 1 --branch $env:FLUTTER_VERSION https://github.com/flutter/flutter.git $sdk
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $revision = git -C $sdk rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $revision -ne $env:FLUTTER_REVISION) {
+            throw 'Flutter SDK revision did not match the pinned revision.'
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $sdk 'bin')
+
+      - name: Build Windows x64 Release
+        run: |
+          flutter pub get --enforce-lockfile
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter build windows --release --no-pub
+
+      - name: Upload Windows Release
+        uses: actions/upload-artifact@v4
+        with:
+          name: StoreDesk-Windows-x64
+          path: build/windows/x64/runner/Release/
+          if-no-files-found: error
+
+      - name: Package MSIX
+        if: inputs.package_msix
+        env:
+          MSIX_PACKAGE_NAME: ${{ secrets.MSIX_PACKAGE_NAME }}
+          MSIX_PUBLISHER: ${{ secrets.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ secrets.MSIX_PUBLISHER_DISPLAY_NAME }}
+          MSIX_PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: ./windows/packaging/build-msix.ps1 -PackageVersion $env:MSIX_PACKAGE_VERSION
+
+      - name: Upload MSIX
+        if: inputs.package_msix
+        uses: actions/upload-artifact@v4
+        with:
+          name: StoreDesk-MSIX-x64
+          path: build/windows/x64/msix/StoreDesk-x64.msix
+          if-no-files-found: error
