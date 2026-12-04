@@ -47,3 +47,4 @@
 | Plan, análisis y progreso — Overview de la app | `02-DOCS/wiki/sdd/plans/overview-de-app.md`, `02-DOCS/wiki/sdd/analysis/overview-de-app.md`, `02-DOCS/wiki/sdd/progress/overview-de-app.md` |
 | Revisión final — Overview de la app | `02-DOCS/wiki/sdd/reviews/overview-de-app.md` |
 | Worklog — Overview de la app | `02-DOCS/raw/worklog/2026-12-03-overview-de-app.md` |
+| Modo demo en Store Desk | [Especificación](sdd/specs/modo-demo.md), [plan](sdd/plans/modo-demo.md), [verificación](sdd/verifications/modo-demo-2026-12-04.md) |

@@ -41,6 +41,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final demo = ref.watch(demoModeProvider);
     final creds = ref.watch(credentialsProvider).valueOrNull;
     final noKeys = creds != null && creds.apple == null && creds.google == null;
     final l = context.l10n;
@@ -109,10 +110,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               children: [
                 DeskPageHeader(title: title),
                 Expanded(
-                  child: IndexedStack(index: _tab.index, children: const [
-                    AccountsPage(),
-                    _GeneralSettings(),
-                    RateTablesSettings(),
+                  child: IndexedStack(index: _tab.index, children: [
+                    if (demo)
+                      DeskEmptyState(message: l.demoAccountsUnavailable)
+                    else
+                      const AccountsPage(),
+                    const _GeneralSettings(),
+                    const RateTablesSettings(),
                   ]),
                 ),
               ],
@@ -165,15 +169,39 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
 
   @override
   Widget build(BuildContext context) {
-    final local = ref.watch(localDataProvider).valueOrNull;
-    if (local == null) return const Center(child: CircularProgressIndicator());
+    final strings = context.l10n;
+    final demo = ref.watch(demoControlsProvider);
+    final demoControl = demo == null
+        ? null
+        : DeskGroup(children: [
+            DeskRow(
+              title: strings.demoMode,
+              subtitle: strings.demoModeHelp,
+              trailing: DeskSwitch(
+                key: const ValueKey('demo-mode-switch'),
+                value: demo.active,
+                onChanged: demo.change,
+              ),
+            ),
+          ]);
+    final localState = ref.watch(localDataProvider);
+    final local = localState.valueOrNull;
+    if (local == null) {
+      return Padding(
+        padding: const EdgeInsets.all(DeskSpace.xl),
+        child: Column(children: [
+          if (demoControl != null) demoControl,
+          if (localState.isLoading)
+            const Expanded(child: Center(child: CircularProgressIndicator())),
+        ]),
+      );
+    }
     if (!_filled) {
       _rv.text = local.googleRegionsVersion;
       _filled = true;
     }
     final notifier = ref.read(localDataProvider.notifier);
     _notifier = notifier;
-    final strings = context.l10n;
     // Not lazy: the form is short and every row stays reachable.
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -222,6 +250,10 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                       ),
                     ),
                   ]),
+                  if (demoControl != null) ...[
+                    const SizedBox(height: DeskSpace.xl),
+                    demoControl,
+                  ],
                   const SizedBox(height: DeskSpace.xl),
                   DeskGroup(children: [
                     DeskRow(

@@ -76,10 +76,13 @@ class _ShellState extends ConsumerState<_Shell> {
   HomeOption _home = HomeOption.overview;
   bool _expanded = true;
 
+  static _ShellState? _menuOwner;
+
   @override
   void initState() {
     super.initState();
     // Store Desk › Settings… (⌘,) opens Ajustes.
+    _menuOwner = this;
     menuChannel.setMethodCallHandler((call) async {
       if (call.method == 'openSettings' && mounted) {
         setState(() => _page = _Page.settings);
@@ -97,7 +100,10 @@ class _ShellState extends ConsumerState<_Shell> {
 
   @override
   void dispose() {
-    menuChannel.setMethodCallHandler(null);
+    if (identical(_menuOwner, this)) {
+      _menuOwner = null;
+      menuChannel.setMethodCallHandler(null);
+    }
     super.dispose();
   }
 
@@ -220,6 +226,21 @@ class _ShellState extends ConsumerState<_Shell> {
             child: Material(
               color: Theme.of(context).scaffoldBackgroundColor,
               child: Column(children: [
+                if (ref.watch(demoModeProvider))
+                  Material(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: DeskSpace.md, vertical: DeskSpace.xxs),
+                      child: Center(
+                        child: Text(strings.demoMode,
+                            style: TextStyle(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSecondaryContainer)),
+                      ),
+                    ),
+                  ),
                 const LocalDataNotice(),
                 Expanded(
                   child: IndexedStack(index: _page.index, children: [

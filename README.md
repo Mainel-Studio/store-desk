@@ -26,6 +26,12 @@ flutter run -d macos
 
 The interface currently uses Spanish labels. Connect a store under **Cuentas** (Accounts), link an app in the catalog, and select a product. Use **Simular** (Preview) to review the proposed changes and **Aplicar** (Apply) to confirm them. **Historial** (History) shows the results of applied changes.
 
+## Use demo mode
+
+In the desktop app, open **Settings → General** and turn on **Demo mode**. The Overview shows two sample apps with synthetic publication status, downloads, revenue, and ratings. Open an app to simulate regional prices or edit sample listing drafts, and open **History** to see example operations.
+
+Demo mode uses in-memory data and simulated connections. Store publishing is disabled. Turn demo mode off in **Settings → General** to return to your usual workspace. Each activation starts with fresh sample data, and restarting the app opens your usual workspace. The standard desktop build includes demo mode.
+
 ## Build the CLI and MCP server
 
 From the repository root:

@@ -160,9 +160,10 @@ class _AppDetailState extends ConsumerState<AppDetail> {
                 if (icons != null && icons.differ)
                   PopupMenuItem(
                       value: 'icon', child: Text(context.l10n.chooseIcon)),
-                PopupMenuItem(
-                    value: 'refreshIcon',
-                    child: Text(context.l10n.refreshIcon)),
+                if (!ref.read(demoModeProvider))
+                  PopupMenuItem(
+                      value: 'refreshIcon',
+                      child: Text(context.l10n.refreshIcon)),
                 if (!both)
                   PopupMenuItem(
                       value: 'merge',

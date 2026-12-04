@@ -355,6 +355,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final demo = ref.watch(demoModeProvider);
     final apple = ref.watch(appleListingProvider(_key));
     final google = ref.watch(googleListingProvider(app.id));
     final draft = ref.watch(localDataProvider
@@ -390,7 +391,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             const SizedBox(width: DeskSpace.xs),
             FilledButton(
               key: const ValueKey('listing-apply'),
-              onPressed: draft.isEmpty ? null : _apply,
+              onPressed: demo || draft.isEmpty ? null : _apply,
               child: Text(l.listingApply),
             ),
           ]),

@@ -2239,4 +2239,15 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get overviewNotLinkedHint =>
       'Esta app no está enlazada a esta tienda.';
+
+  @override
+  String get demoMode => 'Modo demo';
+
+  @override
+  String get demoModeHelp =>
+      'Explora datos de ejemplo con la publicación en tiendas desactivada.';
+
+  @override
+  String get demoAccountsUnavailable =>
+      'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.';
 }

@@ -3373,6 +3373,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta app no está enlazada a esta tienda.'**
   String get overviewNotLinkedHint;
+
+  /// No description provided for @demoMode.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo demo'**
+  String get demoMode;
+
+  /// No description provided for @demoModeHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora datos de ejemplo con la publicación en tiendas desactivada.'**
+  String get demoModeHelp;
+
+  /// No description provided for @demoAccountsUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.'**
+  String get demoAccountsUnavailable;
 }
 
 class _AppLocalizationsDelegate

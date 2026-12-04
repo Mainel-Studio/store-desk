@@ -6,6 +6,21 @@ import 'package:store_desk_core/store_desk_core.dart';
 import 'credential_writer.dart';
 import 'data/local/local_store.dart';
 
+/// Available in the desktop workspace, including the isolated demo session.
+final demoControlsProvider =
+    Provider<({bool active, void Function(bool) change})?>((ref) => null);
+
+final demoModeProvider =
+    Provider<bool>((ref) => ref.watch(demoControlsProvider)?.active ?? false);
+
+final pricingReaderProvider =
+    Provider.autoDispose.family<PricingReader, Store>((ref, store) {
+  return PricingReader(
+    asc: store == Store.apple ? ref.watch(ascClientProvider) : null,
+    play: store == Store.google ? ref.watch(playClientProvider) : null,
+  );
+});
+
 // ------------------------------------------------------------ Datos locales
 
 final localStoreProvider = Provider<LocalStore>((ref) => LocalStore());

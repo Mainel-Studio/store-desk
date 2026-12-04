@@ -386,10 +386,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       _error = null;
       _progress = null;
     });
-    final reader = PricingReader(
-      asc: p.store == Store.apple ? ref.read(ascClientProvider) : null,
-      play: p.store == Store.google ? ref.read(playClientProvider) : null,
-    );
+    final reader = ref.read(pricingReaderProvider(p.store));
     if (!reader.canRead(p.store)) {
       setState(() {
         _error = missingCredentials(p.store).text;
@@ -477,6 +474,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     final local = ref.watch(localDataProvider).valueOrNull;
     if (local == null || _data == null) return const SizedBox.shrink();
 
+    final demo = ref.watch(demoModeProvider);
     final rows = computeRows(
         product: p,
         data: _data!,
@@ -666,8 +664,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         padding: const EdgeInsets.fromLTRB(28, 6, 24, 0),
         child: Text(_noteFor(l, local), style: theme.textTheme.bodySmall),
       ),
-      DiscountPanel(
-          app: widget.app, product: p, data: _data!, onChanged: _load),
+      if (!demo)
+        DiscountPanel(
+            app: widget.app, product: p, data: _data!, onChanged: _load),
       Padding(
         padding: const EdgeInsets.fromLTRB(
             DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, 0),
@@ -686,8 +685,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 label: Text(l.simulateChanges(selected.length)),
               ),
               FilledButton.icon(
-                onPressed:
-                    selected.isEmpty ? null : () => _apply(selected, local),
+                onPressed: demo || selected.isEmpty
+                    ? null
+                    : () => _apply(selected, local),
                 icon: const Icon(Icons.cloud_upload_outlined),
                 label: Text(l.applyChanges(selected.length)),
               ),
@@ -825,10 +825,13 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     var fallbackTerritories = const <String>[];
     final l = context.l10n;
     try {
-      checkStoreClient(p,
-          hasAsc: p.store == Store.apple && ref.read(ascClientProvider) != null,
-          hasPlay:
-              p.store == Store.google && ref.read(playClientProvider) != null);
+      if (!ref.read(demoModeProvider)) {
+        checkStoreClient(p,
+            hasAsc:
+                p.store == Store.apple && ref.read(ascClientProvider) != null,
+            hasPlay: p.store == Store.google &&
+                ref.read(playClientProvider) != null);
+      }
       final preview = preparePricePreview(
         product: p,
         data: _data!,

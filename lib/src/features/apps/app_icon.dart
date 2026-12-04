@@ -81,6 +81,7 @@ final appIconsProvider =
 
 /// Borra la copia local y vuelve a pedir los iconos a las tiendas.
 Future<void> refreshAppIcons(WidgetRef ref, String appId) async {
+  if (ref.read(demoModeProvider)) return;
   await ref.read(iconCacheProvider).clear(appId);
   ref.invalidate(appIconsProvider(appId));
 }
