@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: main
-status: planned
+status: in-progress
 ---
 # Retirar las reexportaciones transitorias de store_desk_core
 
