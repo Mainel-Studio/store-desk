@@ -24,6 +24,7 @@
 | Los datos locales sobreviven a un archivo dañado (FTD) | `02-DOCS/wiki/ftd/local-data-survives-damage.md` |
 | «Textos»: menú de tienda e idiomas en acordeón (FTD) | `02-DOCS/wiki/ftd/textos-menu-y-acordeones.md` |
 | Retirada de reexportaciones del core | [Inventario y pruebas](ftd/retirar-reexportaciones-core.md), [revisión ASDD](sdd/reviews/retirar-reexportaciones-core.md) |
+| Especificación de la retirada del core | [Especificación aprobada](sdd/specs/retirar-reexportaciones-core.md) |
 | Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |
 | Revisión final — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/reviews/descuentos-temporales.md` |
 | Spec — Store Desk centrado en las apps (aprobada en autopiloto) | `02-DOCS/wiki/sdd/specs/apps-como-centro.md` |
@@ -46,3 +47,5 @@
 | Plan, análisis y progreso — Overview de la app | `02-DOCS/wiki/sdd/plans/overview-de-app.md`, `02-DOCS/wiki/sdd/analysis/overview-de-app.md`, `02-DOCS/wiki/sdd/progress/overview-de-app.md` |
 | Revisión final — Overview de la app | `02-DOCS/wiki/sdd/reviews/overview-de-app.md` |
 | Worklog — Overview de la app | `02-DOCS/raw/worklog/2026-12-03-overview-de-app.md` |
+| Modo demo en Store Desk | [Especificación](sdd/specs/modo-demo.md), [plan](sdd/plans/modo-demo.md), [verificación](sdd/verifications/modo-demo-2026-12-04.md) |
+| Interfaz móvil de Store Desk | [Especificación propuesta](sdd/specs/interfaz-movil.md) |
