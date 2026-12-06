@@ -1,6 +1,6 @@
 ---
 title: Interfaz móvil de Store Desk
-status: draft
+status: approved
 date: 2026-12-06
 branch: main
 ---
@@ -33,3 +33,5 @@ Publicar en App Store, rediseñar la marca, modificar las reglas comerciales o e
 
 ## Decisiones para la revisión
 Se propone conservar toda la funcionalidad existente en móvil, adaptando primero navegación y flujos principales. Una alternativa sería limitar inicialmente el móvil a consulta y simulación, lo que reduce alcance pero impediría editar desde el teléfono. La propuesta no autoriza publicar ni confirmar cambios reales en tiendas.
+
+La persona usuaria aprobó esta especificación el 6 de diciembre de 2026.
