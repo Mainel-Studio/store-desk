@@ -21,4 +21,4 @@ Almacenamiento seguro en iOS y sus pruebas. Mantener los mecanismos existentes d
 - La compilación para simulador pasa. La comprobación de riesgo del árbol completo indica tier 2, por lo que se ha promovido a ASDD.
 
 ## Next
-Revisar y aprobar la especificación de credenciales iOS antes de continuar.
+Completar la prueba integrada y la revisión humana de los cambios de credenciales; ver el plan ASDD.

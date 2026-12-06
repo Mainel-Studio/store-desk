@@ -1,7 +1,7 @@
 ---
 title: Credenciales en iOS
 branch: main
-status: draft
+status: approved
 ---
 # Credenciales en iOS
 
@@ -24,4 +24,4 @@ La prueba nativa ejecuta lectura inexistente, alta, lectura, reemplazo y borrado
 Adaptación de la interfaz móvil, distribución, sincronización de credenciales entre dispositivos y cambios a las tiendas.
 
 ## Estado
-Propuesta pendiente de aprobación. Existe una implementación preliminar y las pruebas anteriores han pasado; todavía requiere revisión de seguridad y cierre.
+Especificación aprobada por la persona usuaria el 6 de diciembre de 2026. La implementación preliminar requiere revisión de seguridad y cierre.
