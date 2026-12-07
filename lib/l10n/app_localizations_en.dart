@@ -386,6 +386,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Windows encrypts these keys for your user account.';
 
   @override
+  String get credentialFileReadError =>
+      'Could not open or read the credential file.';
+
+  @override
+  String get chooseP8FileError => 'Choose a .p8 file.';
+
+  @override
+  String get invalidGoogleCredentialFile =>
+      'Choose a valid Google Play service account JSON file.';
+
+  @override
   String get p8Key => '.p8 key';
 
   @override

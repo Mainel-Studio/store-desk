@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -10,6 +11,12 @@ import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import 'report_access_row.dart';
+
+/// Opens the platform file picker for a single credentials file.
+final credentialFilePickerProvider =
+    Provider<Future<XFile?> Function(XTypeGroup)>((ref) {
+  return (group) => openFile(acceptedTypeGroups: [group]);
+});
 
 /// Cuentas de las tiendas. Se muestra como pestaña de Ajustes.
 class AccountsPage extends ConsumerWidget {
@@ -83,6 +90,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
   String? _pemName;
   String Function(AppLocalizations)? _status;
   bool _busy = false;
+  bool _picking = false;
 
   @override
   void dispose() {
@@ -92,17 +100,37 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
   }
 
   Future<void> _pick() async {
-    final f = await openFile(acceptedTypeGroups: [
-      XTypeGroup(label: context.l10n.p8Key, extensions: const ['p8']),
-    ]);
-    if (f == null) return;
-    final text = await File(f.path).readAsString();
-    setState(() {
-      _pem = text;
-      _pemName = f.name;
-      final m = RegExp(r'AuthKey_([A-Z0-9]+)\.p8').firstMatch(f.name);
-      if (m != null && _keyId.text.isEmpty) _keyId.text = m.group(1)!;
-    });
+    if (_busy || _picking) return;
+    setState(() => _picking = true);
+    try {
+      final f = await ref.read(credentialFilePickerProvider)(XTypeGroup(
+        label: context.l10n.p8Key,
+        extensions: const ['p8'],
+        // File providers can classify .p8 differently, so check the extension
+        // after selection instead of requiring an iOS-specific .p8 type.
+        uniformTypeIdentifiers: defaultTargetPlatform == TargetPlatform.iOS
+            ? const ['public.data']
+            : null,
+      ));
+      if (!mounted || f == null) return;
+      if (!f.name.toLowerCase().endsWith('.p8')) {
+        setState(() => _status = (l) => l.chooseP8FileError);
+        return;
+      }
+      final text = await f.readAsString();
+      if (!mounted) return;
+      setState(() {
+        _pem = text;
+        _pemName = f.name;
+        _status = null;
+        final m = RegExp(r'AuthKey_([A-Z0-9]+)\.p8').firstMatch(f.name);
+        if (m != null && _keyId.text.isEmpty) _keyId.text = m.group(1)!;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _status = (l) => l.credentialFileReadError);
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
   }
 
   Future<void> _save() async {
@@ -176,7 +204,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
               title: l.p8Key,
               subtitle: _pemName,
               trailing: OutlinedButton(
-                onPressed: _pick,
+                onPressed: _busy || _picking ? null : _pick,
                 child: Text(
                     connected && _pemName == null ? l.changeP8 : l.chooseP8),
               ),
@@ -207,7 +235,8 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
                   () => ref.read(credentialsProvider.notifier).clearApple())
               : null,
           primary: FilledButton(
-              onPressed: _busy ? null : _save, child: Text(l.testAndSave)),
+              onPressed: _busy || _picking ? null : _save,
+              child: Text(l.testAndSave)),
         ),
         if (_status != null)
           Padding(
@@ -232,22 +261,49 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
   bool _busy = false;
 
   Future<void> _pickAndSave() async {
-    final f = await openFile(acceptedTypeGroups: const [
-      XTypeGroup(label: 'JSON', extensions: ['json']),
-    ]);
-    if (f == null) return;
-    setState(() {
-      _busy = true;
-      _status = (l) => l.testing;
-    });
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
-      final json = await File(f.path).readAsString();
-      final creds = PlayClient.parseServiceAccount(json);
+      final String json;
+      try {
+        final f = await ref.read(credentialFilePickerProvider)(XTypeGroup(
+          label: 'JSON',
+          extensions: const ['json'],
+          uniformTypeIdentifiers: defaultTargetPlatform == TargetPlatform.iOS
+              ? const ['public.json']
+              : null,
+        ));
+        if (!mounted || f == null) return;
+        if (!f.name.toLowerCase().endsWith('.json')) {
+          setState(() => _status = (l) => l.invalidGoogleCredentialFile);
+          return;
+        }
+        json = await f.readAsString();
+      } catch (_) {
+        if (mounted) setState(() => _status = (l) => l.credentialFileReadError);
+        return;
+      }
+      if (!mounted) return;
+      final GoogleCredentials creds;
+      try {
+        creds = PlayClient.parseServiceAccount(json);
+      } catch (_) {
+        // JSON parse exceptions can quote the file contents.
+        setState(() => _status = (l) => l.invalidGoogleCredentialFile);
+        return;
+      }
+      setState(() => _status = (l) => l.testing);
       final client = PlayClient(creds);
-      await client.authenticate();
-      client.close();
+      try {
+        await client.authenticate();
+      } finally {
+        client.close();
+      }
+      if (!mounted) return;
       await ref.read(credentialsProvider.notifier).saveGoogle(json);
-      setState(() => _status = (l) => l.connectedAs(creds.clientEmail));
+      if (mounted) {
+        setState(() => _status = (l) => l.connectedAs(creds.clientEmail));
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _status = (l) => l.notWorking(errorText(l, e)));

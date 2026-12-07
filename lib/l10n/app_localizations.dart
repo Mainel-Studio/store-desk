@@ -692,6 +692,24 @@ abstract class AppLocalizations {
   /// **'Windows cifra estas claves para tu cuenta de usuario.'**
   String get windowsCredentialsStorage;
 
+  /// No description provided for @credentialFileReadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir o leer el archivo de credenciales.'**
+  String get credentialFileReadError;
+
+  /// No description provided for @chooseP8FileError.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un archivo .p8.'**
+  String get chooseP8FileError;
+
+  /// No description provided for @invalidGoogleCredentialFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un archivo JSON válido de una cuenta de servicio de Google Play.'**
+  String get invalidGoogleCredentialFile;
+
   /// No description provided for @p8Key.
   ///
   /// In es, this message translates to:
