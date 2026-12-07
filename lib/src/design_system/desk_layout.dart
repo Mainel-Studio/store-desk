@@ -259,35 +259,59 @@ class DeskRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final label = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(title, style: titleStyle ?? const TextStyle(fontSize: 13)),
+        if (subtitle != null)
+          Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(subtitle!, style: theme.textTheme.bodySmall)),
+      ],
+    );
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: DeskSize.largeButton),
       child: Padding(
         padding: const EdgeInsets.symmetric(
             horizontal: DeskSpace.md, vertical: DeskSpace.xs + 2),
-        child: Row(children: [
-          if (leading != null) ...[
-            leading!,
-            const SizedBox(width: DeskSpace.sm),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title, style: titleStyle ?? const TextStyle(fontSize: 13)),
-                if (subtitle != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(subtitle!, style: theme.textTheme.bodySmall),
-                  ),
-              ],
-            ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: DeskSpace.md),
-            trailing!,
-          ],
-        ]),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final platform = theme.platform;
+          final phone = platform == TargetPlatform.iOS ||
+              platform == TargetPlatform.android;
+          if (phone &&
+              constraints.maxWidth < 400 &&
+              trailing != null &&
+              onTap == null) {
+            return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    if (leading != null) ...[
+                      leading!,
+                      const SizedBox(width: DeskSpace.sm)
+                    ],
+                    Expanded(child: label),
+                  ]),
+                  const SizedBox(height: DeskSpace.xs),
+                  ConstrainedBox(
+                      constraints:
+                          BoxConstraints(maxWidth: constraints.maxWidth),
+                      child: trailing!),
+                ]);
+          }
+          return Row(children: [
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: DeskSpace.sm)
+            ],
+            Expanded(child: label),
+            if (trailing != null) ...[
+              const SizedBox(width: DeskSpace.md),
+              trailing!
+            ],
+          ]);
+        }),
       ),
     );
     return MergeSemantics(

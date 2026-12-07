@@ -92,7 +92,9 @@ class Credentials {
   final AppleCredentials? apple;
   final GoogleCredentials? google;
   final String? googleJson;
-  const Credentials({this.apple, this.google, this.googleJson});
+  final bool hasAppleStored;
+  const Credentials(
+      {this.apple, this.google, this.googleJson, this.hasAppleStored = false});
 }
 
 class CredentialsNotifier extends AsyncNotifier<Credentials> {
@@ -121,6 +123,7 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
           : null,
       google: g,
       googleJson: gJson,
+      hasAppleStored: issuer != null || keyId != null || pem != null,
     );
   }
 
@@ -140,10 +143,21 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
   }
 
   Future<void> clearApple() async {
-    await CredentialWriter.delete(_aIssuer);
-    await CredentialWriter.delete(_aKeyId);
-    await CredentialWriter.delete(_aPem);
-    ref.invalidateSelf();
+    Object? failure;
+    StackTrace? failureTrace;
+    try {
+      for (final account in [_aIssuer, _aKeyId, _aPem]) {
+        try {
+          await CredentialWriter.delete(account);
+        } catch (error, trace) {
+          failure ??= error;
+          failureTrace ??= trace;
+        }
+      }
+    } finally {
+      ref.invalidateSelf();
+    }
+    if (failure != null) Error.throwWithStackTrace(failure, failureTrace!);
   }
 
   Future<void> clearGoogle() async {

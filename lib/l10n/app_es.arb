@@ -248,6 +248,7 @@
     }
   },
   "keysInKeychain": "Las claves se guardan en el llavero de macOS, nunca en archivos de la app.",
+  "keysInIosKeychain": "Las claves se guardan en el llavero de este dispositivo, nunca en archivos de la app.",
   "windowsCredentialsReadError": "No se pudieron leer las credenciales guardadas.",
   "windowsCredentialsStorage": "Windows cifra estas claves para tu cuenta de usuario.",
   "p8Key": "Clave .p8",

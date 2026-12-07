@@ -43,6 +43,21 @@ class _NoCredentials extends CredentialsNotifier {
   Future<Credentials> build() async => const Credentials();
 }
 
+class _FailingDelete extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async =>
+      Credentials(apple: AppleCredentials('issuer', 'key', 'test private key'));
+
+  @override
+  Future<void> clearApple() async =>
+      throw PlatformException(code: 'keychain_delete_failed');
+}
+
+class _PartialAppleCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials(hasAppleStored: true);
+}
+
 http.Response _json(Object o, [int status = 200]) =>
     http.Response(jsonEncode(o), status,
         headers: {'content-type': 'application/json; charset=utf-8'});
@@ -59,6 +74,7 @@ void main() {
     http.Response Function(http.Request)? apple,
     http.Response Function(http.Request)? google,
     LocalData data = const LocalData(),
+    CredentialsNotifier Function()? credentials,
   }) async {
     tester.view.physicalSize = const Size(1280, 1000);
     tester.view.devicePixelRatio = 1;
@@ -68,7 +84,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         localStoreProvider.overrideWithValue(store),
-        credentialsProvider.overrideWith(_NoCredentials.new),
+        credentialsProvider.overrideWith(credentials ?? _NoCredentials.new),
         if (apple != null)
           ascClientProvider.overrideWithValue(AscClient(
               AppleCredentials('issuer-1', 'KEY123', keys.ecPem),
@@ -94,6 +110,19 @@ void main() {
     await tester.tap(find.byTooltip('Abrir cuentas de las tiendas'));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('credential deletion errors are shown', (tester) async {
+    await open(tester, credentials: _FailingDelete.new);
+    await tester.tap(find.text('Quitar').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('keychain_delete_failed'), findsOneWidget);
+  });
+
+  testWidgets('partially stored Apple credentials can be removed',
+      (tester) async {
+    await open(tester, credentials: _PartialAppleCredentials.new);
+    expect(find.text('Quitar'), findsOneWidget);
+  });
 
   bool focusIn(Finder f) {
     final focus = FocusManager.instance.primaryFocus?.context;

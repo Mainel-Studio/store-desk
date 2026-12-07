@@ -674,6 +674,12 @@ abstract class AppLocalizations {
   /// **'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.'**
   String get keysInKeychain;
 
+  /// No description provided for @keysInIosKeychain.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves se guardan en el llavero de este dispositivo, nunca en archivos de la app.'**
+  String get keysInIosKeychain;
+
   /// No description provided for @windowsCredentialsReadError.
   ///
   /// In es, this message translates to:

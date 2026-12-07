@@ -132,7 +132,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       title: widget.title,
       subtitle:
           _status == null ? widget.help : '${widget.help}\n${_status!(l)}',
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+      trailing:
+          Wrap(spacing: DeskSpace.xs, runSpacing: DeskSpace.xs, children: [
         SizedBox(
           width: 220,
           child: TextField(
@@ -144,7 +145,6 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
             onSubmitted: (_) => _busy ? null : _saveAndCheck(),
           ),
         ),
-        const SizedBox(width: DeskSpace.xs),
         OutlinedButton(
           onPressed: _busy ? null : _saveAndCheck,
           child: Text(l.reportsCheck),

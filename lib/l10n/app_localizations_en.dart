@@ -374,6 +374,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keys are stored in the macOS keychain, never in app files.';
 
   @override
+  String get keysInIosKeychain =>
+      'Keys are stored in this device\'s keychain, never in app files.';
+
+  @override
   String get windowsCredentialsReadError =>
       'Could not read stored credentials.';
 

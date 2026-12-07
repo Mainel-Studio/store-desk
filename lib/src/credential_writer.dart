@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage_windows/flutter_secure_storage_windows.dart';
 import 'package:store_desk_core/store_desk_core.dart'
@@ -28,11 +29,23 @@ class CredentialWriter {
 
   static Future<String?> read(String account) => Platform.isWindows
       ? _windows.read(key: account, options: _windowsOptions)
-      : Keychain.read(account);
+      : Platform.isIOS
+          ? readNative(account)
+          : Keychain.read(account);
 
   static Future<void> delete(String account) => Platform.isWindows
       ? _windows.delete(key: account, options: _windowsOptions)
-      : Keychain.delete(account);
+      : Platform.isIOS
+          ? deleteNative(account)
+          : Keychain.delete(account);
+
+  @visibleForTesting
+  static Future<String?> readNative(String account) =>
+      channel.invokeMethod<String>('read', {'account': account});
+
+  @visibleForTesting
+  static Future<void> deleteNative(String account) =>
+      channel.invokeMethod<void>('delete', {'account': account});
 
   /// Saves [value] under [account]. macOS channel failures become localized
   /// [KeychainException]s.

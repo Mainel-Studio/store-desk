@@ -15,12 +15,21 @@ import '../../l10n.dart';
 import '../settings/rate_tables_page.dart';
 
 /// Precios de una app: sus productos a la izquierda y la tabla a la derecha.
-class PricingPage extends ConsumerWidget {
+class PricingPage extends ConsumerStatefulWidget {
   const PricingPage({super.key, required this.app});
   final LinkedApp app;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PricingPage> createState() => _PricingPageState();
+}
+
+class _PricingPageState extends ConsumerState<PricingPage> {
+  bool _showProducts = true;
+  String? _editorIdentity;
+  GlobalKey _editorKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
     final products = ref.watch(productsProvider);
     final selKey = ref.watch(currentProductKeyProvider);
     StoreProduct? product;
@@ -28,25 +37,61 @@ class PricingPage extends ConsumerWidget {
       // Una app gratuita o sin precio no se edita (aunque venga recordada).
       if (p.key == selKey && p.editable) product = p;
     }
-    return LayoutBuilder(
-        builder: (context, constraints) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  width: constraints.maxWidth < 820 ? 176 : DeskSize.sidebar,
-                  child: const _Sidebar(),
-                ),
-                const VerticalDivider(width: 1),
+    final identity = product == null ? null : '${widget.app.id}|${product.key}';
+    if (identity != _editorIdentity) {
+      _editorIdentity = identity;
+      _editorKey = GlobalKey();
+    }
+    return LayoutBuilder(builder: (context, constraints) {
+      final platform = Theme.of(context).platform;
+      final mobile = (platform == TargetPlatform.iOS ||
+              platform == TargetPlatform.android) &&
+          MediaQuery.sizeOf(context).width < 700;
+      if (mobile) {
+        return IndexedStack(
+            index: _showProducts || product == null ? 0 : 1,
+            children: [
+              _Sidebar(
+                  key: const ValueKey('mobile-product-list'),
+                  onProductSelected: () =>
+                      setState(() => _showProducts = false)),
+              Column(children: [
+                Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: IconButton(
+                      key: const ValueKey('mobile-product-back'),
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => setState(() => _showProducts = true),
+                    )),
                 Expanded(
-                  child: product == null
-                      ? const _Empty()
-                      : ProductPricing(
-                          key: ValueKey('${app.id}|${product.key}'),
-                          app: app,
-                          product: product),
-                ),
-              ],
-            ));
+                    child: product == null
+                        ? const _Empty()
+                        : ProductPricing(
+                            key: _editorKey,
+                            app: widget.app,
+                            product: product)),
+              ]),
+            ]);
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: constraints.maxWidth < 820 ? 176 : DeskSize.sidebar,
+            child: const _Sidebar(),
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: product == null
+                ? const _Empty()
+                : ProductPricing(
+                    key: _editorKey, app: widget.app, product: product),
+          ),
+        ],
+      );
+    });
   }
 }
 
@@ -64,7 +109,8 @@ class _Empty extends StatelessWidget {
 // ------------------------------------------------------------------ Lateral
 
 class _Sidebar extends ConsumerWidget {
-  const _Sidebar();
+  const _Sidebar({super.key, this.onProductSelected});
+  final VoidCallback? onProductSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -95,7 +141,10 @@ class _Sidebar extends ConsumerWidget {
             error: (e, _) => Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(errorText(context.l10n, e))),
-            data: (r) => _ProductList(result: r, selectedKey: selKey),
+            data: (r) => _ProductList(
+                result: r,
+                selectedKey: selKey,
+                onProductSelected: onProductSelected),
           ),
         ),
       ],
@@ -107,9 +156,13 @@ class _Sidebar extends ConsumerWidget {
 /// despliega al pulsarla; solo hay uno abierto a la vez. Al entrar, se abre el
 /// del producto elegido, si lo hay.
 class _ProductList extends ConsumerStatefulWidget {
-  const _ProductList({required this.result, required this.selectedKey});
+  const _ProductList(
+      {required this.result,
+      required this.selectedKey,
+      this.onProductSelected});
   final ProductsResult result;
   final String? selectedKey;
+  final VoidCallback? onProductSelected;
 
   @override
   ConsumerState<_ProductList> createState() => _ProductListState();
@@ -207,8 +260,11 @@ class _ProductListState extends ConsumerState<_ProductList> {
                         .join(' · '),
                     overflow: TextOverflow.ellipsis),
                 onTap: p.editable
-                    ? () => selectAppAndProduct(
-                        ref, ref.read(selectedAppProvider)?.id, p.key)
+                    ? () {
+                        selectAppAndProduct(
+                            ref, ref.read(selectedAppProvider)?.id, p.key);
+                        widget.onProductSelected?.call();
+                      }
                     : null,
               )));
         }

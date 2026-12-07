@@ -51,6 +51,33 @@ void main() {
     expect(calls.single.arguments, {'account': 'apple.p8', 'value': 'PEM'});
   });
 
+  test('iOS reads and deletes credentials through the native channel',
+      () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
+      calls.add(call);
+      return call.method == 'read' ? 'secret\nline' : null;
+    });
+    expect(await CredentialWriter.readNative(CredentialWriter.applePem),
+        'secret\nline');
+    await CredentialWriter.deleteNative(CredentialWriter.applePem);
+    expect(calls.map((call) => call.method), ['read', 'delete']);
+    expect(calls.map((call) => call.arguments), [
+      {'account': 'apple.p8'},
+      {'account': 'apple.p8'},
+    ]);
+  });
+
+  test('iOS read and delete failures are not silently treated as success',
+      () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
+      throw PlatformException(code: 'keychain_${call.method}_failed');
+    });
+    await expectLater(CredentialWriter.readNative(CredentialWriter.applePem),
+        throwsA(isA<PlatformException>()));
+    await expectLater(CredentialWriter.deleteNative(CredentialWriter.applePem),
+        throwsA(isA<PlatformException>()));
+  });
+
   test('a native failure becomes a translated keychain error', () async {
     messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
       throw PlatformException(

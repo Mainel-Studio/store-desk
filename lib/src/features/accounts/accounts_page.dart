@@ -36,7 +36,9 @@ class AccountsPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _AppleCard(current: c.apple),
+                  _AppleCard(
+                      current: c.apple,
+                      hasStored: c.hasAppleStored || c.apple != null),
                   const SizedBox(height: DeskSpace.xl),
                   _GoogleCard(current: c.google),
                   const SizedBox(height: DeskSpace.md),
@@ -49,7 +51,9 @@ class AccountsPage extends ConsumerWidget {
                       child: Text(
                           Platform.isWindows
                               ? l.windowsCredentialsStorage
-                              : l.keysInKeychain,
+                              : Platform.isIOS
+                                  ? l.keysInIosKeychain
+                                  : l.keysInKeychain,
                           style: Theme.of(context).textTheme.bodySmall),
                     ),
                   ]),
@@ -64,8 +68,9 @@ class AccountsPage extends ConsumerWidget {
 }
 
 class _AppleCard extends ConsumerStatefulWidget {
-  const _AppleCard({this.current});
+  const _AppleCard({this.current, required this.hasStored});
   final AppleCredentials? current;
+  final bool hasStored;
   @override
   ConsumerState<_AppleCard> createState() => _AppleCardState();
 }
@@ -197,8 +202,9 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
         ),
         const SizedBox(height: DeskSpace.sm),
         _CardActions(
-          onRemove: connected
-              ? () => ref.read(credentialsProvider.notifier).clearApple()
+          onRemove: widget.hasStored
+              ? () => _removeCredentials(context,
+                  () => ref.read(credentialsProvider.notifier).clearApple())
               : null,
           primary: FilledButton(
               onPressed: _busy ? null : _save, child: Text(l.testAndSave)),
@@ -292,7 +298,8 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
         const SizedBox(height: DeskSpace.sm),
         _CardActions(
           onRemove: current != null
-              ? () => ref.read(credentialsProvider.notifier).clearGoogle()
+              ? () => _removeCredentials(context,
+                  () => ref.read(credentialsProvider.notifier).clearGoogle())
               : null,
           primary: FilledButton.icon(
             onPressed: _busy ? null : _pickAndSave,
@@ -308,6 +315,18 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
           ),
       ],
     );
+  }
+}
+
+Future<void> _removeCredentials(
+    BuildContext context, Future<void> Function() remove) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = context.l10n;
+  try {
+    await remove();
+  } catch (error) {
+    messenger.showSnackBar(
+        SnackBar(content: Text(l.keychainError(errorText(l, error)))));
   }
 }
 

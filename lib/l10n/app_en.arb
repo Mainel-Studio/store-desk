@@ -96,6 +96,7 @@
   "save": "Save",
   "keychainError": "Could not read the keychain: {error}",
   "keysInKeychain": "Keys are stored in the macOS keychain, never in app files.",
+  "keysInIosKeychain": "Keys are stored in this device's keychain, never in app files.",
   "windowsCredentialsReadError": "Could not read stored credentials.",
   "windowsCredentialsStorage": "Windows encrypts these keys for your user account.",
   "p8Key": ".p8 key",

@@ -1,0 +1,35 @@
+version: 1
+project:
+  root: .
+  stacks: [flutter]
+  package_managers: [pub]
+  monorepo: true
+  signals: [pubspec.yaml, pubspec.lock, packages]
+sdd:
+  artifact_store: 02-DOCS/wiki/sdd
+  execution_mode: interactive
+  registry_path: .rsc/skill-registry.json
+  review_budget:
+    line_budget: 400
+    file_budget: 12
+  delivery_strategy:
+    default: ask-on-risk
+testing:
+  strict_tdd: true
+  runners: [flutter_test]
+  commands:
+    apply: ["flutter test --no-pub"]
+    verify: ["flutter analyze --no-pub", "flutter test --no-pub"]
+phase_rules:
+  proposal: optional-on-ambiguity
+  specify: requires intent or proposal
+  plan: requires spec
+  tasks: requires plan and spec
+  analyze: requires spec plan tasks
+  implement: requires analyze pass, strict_tdd when testing.strict_tdd is true
+  verify: requires spec tasks evidence
+  archive: requires verify record and review/ship outcome
+models:
+  enabled: false
+  provider: openai
+  overrides: {}
