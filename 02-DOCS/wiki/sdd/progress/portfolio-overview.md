@@ -1,0 +1,10 @@
+# Portfolio Overview: verificación y entrega
+
+- Alcance: selector global de 7/30/90 días, 1 año y Todo. Total y tarjetas consumen la misma ventana y la misma fuente. No se cambian valoraciones, reseñas ni fichas individuales.
+- Evidencia: pruebas de selector, fallback sin metadatos por app, cobertura de Google, informes de Apple sin solapamientos, datos de prueba y referencias visuales en claro y oscuro.
+- El selector no afirma que los informes incluyan todo el historial de lanzamiento. Los intervalos faltantes se muestran como parciales; no se convierten en cero.
+- API de Apple Sales and Trends: https://developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports . Retención: https://developer.apple.com/help/app-store-connect/reference/reporting/sales-and-trends-reports-availability/ .
+- Informes detallados de Google: https://support.google.com/googleplay/android-developer/answer/6135870 .
+- Revisión de corrección: se atendieron las observaciones sobre cobertura real de Google y sobre la visibilidad de las contribuciones históricas aunque la app ya no esté publicada o aún no tenga una ficha local.
+- Riesgo RSC 2 por regla de ruta del cliente de Apple. La nueva consulta es GET, sin escrituras en tiendas. Pendiente completar la revisión independiente del cambio final antes de subirlo.
+- No se consultaron informes con credenciales reales, ni se publicaron cambios. Reversión: revertir solo el commit de Portfolio Overview.
