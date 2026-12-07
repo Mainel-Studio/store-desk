@@ -7,12 +7,12 @@ timestamp: 2026-12-06T00:00:00Z
 topic: sdd
 slug: interfaz-movil
 branch: main
-status: draft
+status: approved
 ---
 
 # Plan — Interfaz móvil de Store Desk
 
-> [Especificación aprobada](../specs/interfaz-movil.md) · [Constitución](../constitution.md) · Estado: propuesto
+> [Especificación aprobada](../specs/interfaz-movil.md) · [Constitución](../constitution.md) · Estado: aprobado por la persona usuaria el 6 de diciembre de 2026.
 
 ## 0. Restricciones globales
 
@@ -77,3 +77,13 @@ Cada etapa conserva el estado y los controles de seguridad previos y se verifica
 - **Contenido inaccesible con teclado o texto grande:** revisar desplazamiento, áreas seguras y acciones en pantalla estrecha.
 - **Cobertura de dispositivos:** existen un iPhone Air iniciado, un iPhone Duo y un iPad A16 apagados; se usarán sin crear dispositivos. Las verificaciones no ejecutadas quedarán registradas.
 - **Credenciales:** la prueba integrada y revisión humana anteriores siguen pendientes; esta tarea no las declara completadas.
+
+## 8. Tareas verificables
+
+| ID | Tarea | Requisito | Riesgo | Dependencia | Comprobación |
+| --- | --- | --- | --- | --- | --- |
+| T001 | Adaptar navegación global y selector | Contexto y navegación móvil | 1 | — | Prueba en ancho de teléfono abre menú, cambia sección y conserva app; escritorio mantiene barra. |
+| T002 | Adaptar precios y selección de producto | Flujo de producto y simulación | 1 | T001 | Pruebas de lista/detalle, retorno y simulación sin escritura. |
+| T003 | Adaptar textos e historial | Edición y continuidad de borrador | 1 | T001 | Pruebas de navegación de tienda, borrador y acciones en teléfono. |
+| T004 | Adaptar ajustes, cuentas y diálogos | Formularios, errores y teclado | 1 | T001 | Pruebas de controles y disposición estrecha sin pérdidas. |
+| T005 | Verificar recorridos y regresiones | Temas, tamaños, idiomas y seguridad | 1 | T001–T004 | Análisis y pruebas verdes; recorrido en dispositivos existentes y evidencia de límites. |
