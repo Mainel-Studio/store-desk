@@ -823,6 +823,7 @@
   "demoModeHelp": "Explore sample data with store publishing disabled.",
   "demoAccountsUnavailable": "Demo connections are simulated. Turn off demo mode in General to manage accounts.",
   "portfolioTotals": "Totals across apps",
+  "portfolioPeriod": "Date range",
   "portfolioWeek": "7 days",
   "portfolioMonth": "30 days",
   "portfolioQuarter": "90 days",

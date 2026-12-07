@@ -2270,6 +2270,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get portfolioTotals => 'Totales de todas las apps';
 
   @override
+  String get portfolioPeriod => 'Periodo';
+
+  @override
   String get portfolioWeek => '7 días';
 
   @override

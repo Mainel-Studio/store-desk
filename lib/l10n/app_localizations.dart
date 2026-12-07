@@ -3422,6 +3422,12 @@ abstract class AppLocalizations {
   /// **'Totales de todas las apps'**
   String get portfolioTotals;
 
+  /// No description provided for @portfolioPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get portfolioPeriod;
+
   /// No description provided for @portfolioWeek.
   ///
   /// In es, this message translates to:

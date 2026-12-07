@@ -104,6 +104,16 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
               ),
           ],
         ),
+        if (portfolio != null)
+          _PortfolioFilter(
+            period: _period,
+            window: _period == PortfolioPeriod.all
+                ? _visiblePortfolio(portfolio)?.availableWindow
+                : _visiblePortfolio(portfolio)?.window ??
+                    portfolioWindow(
+                        _period, ref.watch(overviewClockProvider)()),
+            onChanged: (period) => setState(() => _period = period),
+          ),
         Expanded(
           child: apps.isEmpty
               ? AppsEmptyState(
@@ -116,11 +126,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                       const SizedBox(height: DeskSpace.xl),
                   itemBuilder: (_, i) {
                     if (i == 0) {
-                      return _PortfolioHeader(
-                          period: _period,
-                          result: portfolio!,
-                          onChanged: (period) =>
-                              setState(() => _period = period));
+                      return _PortfolioHeader(result: portfolio!);
                     }
                     final app = apps[i - 1];
                     return _AppEntry(
@@ -240,12 +246,67 @@ class _AppEntry extends ConsumerWidget {
   }
 }
 
-class _PortfolioHeader extends StatelessWidget {
-  const _PortfolioHeader(
-      {required this.period, required this.result, required this.onChanged});
+class _PortfolioFilter extends StatelessWidget {
+  const _PortfolioFilter({
+    required this.period,
+    required this.window,
+    required this.onChanged,
+  });
+
   final PortfolioPeriod period;
-  final AsyncValue<PortfolioOverview> result;
+  final PortfolioWindow? window;
   final ValueChanged<PortfolioPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final formats = DateFormat.yMMMd(l.localeName);
+    final range = window;
+    String label(PortfolioPeriod p) => switch (p) {
+          PortfolioPeriod.week => l.portfolioWeek,
+          PortfolioPeriod.month => l.portfolioMonth,
+          PortfolioPeriod.quarter => l.portfolioQuarter,
+          PortfolioPeriod.year => l.portfolioYear,
+          PortfolioPeriod.all => l.portfolioAll,
+        };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.md),
+      child: Wrap(
+        spacing: DeskSpace.sm,
+        runSpacing: DeskSpace.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l.portfolioPeriod, style: DeskType.semibold(13)),
+          Semantics(
+            label: l.portfolioPeriod,
+            child: DeskSelect<PortfolioPeriod>(
+              key: const ValueKey('portfolio-period'),
+              value: period,
+              options: {for (final p in PortfolioPeriod.values) p: label(p)},
+              onChanged: onChanged,
+            ),
+          ),
+          if (range != null)
+            Text(
+              period == PortfolioPeriod.all
+                  ? '${l.portfolioHistory}: ${formats.format(range.from)} – ${formats.format(range.through)}'
+                  : '${formats.format(range.from)} – ${formats.format(range.through)}',
+              key: const ValueKey('portfolio-effective-range'),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PortfolioHeader extends StatelessWidget {
+  const _PortfolioHeader({required this.result});
+  final AsyncValue<PortfolioOverview> result;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -254,14 +315,6 @@ class _PortfolioHeader extends StatelessWidget {
     final total = portfolio?.total;
     final downloads = total?.downloads;
     final revenue = total?.revenue;
-    final formats = DateFormat.yMMMd(l.localeName);
-    String label(PortfolioPeriod p) => switch (p) {
-          PortfolioPeriod.week => l.portfolioWeek,
-          PortfolioPeriod.month => l.portfolioMonth,
-          PortfolioPeriod.quarter => l.portfolioQuarter,
-          PortfolioPeriod.year => l.portfolioYear,
-          PortfolioPeriod.all => l.portfolioAll,
-        };
     return DecoratedBox(
       decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
@@ -281,13 +334,6 @@ class _PortfolioHeader extends StatelessWidget {
                   child: Text(l.portfolioTotals, style: DeskType.semibold(15)),
                 ),
               ),
-              const SizedBox(width: DeskSpace.sm),
-              DeskSelect<PortfolioPeriod>(
-                key: const ValueKey('portfolio-period'),
-                value: period,
-                options: {for (final p in PortfolioPeriod.values) p: label(p)},
-                onChanged: onChanged,
-              ),
             ]),
             if (result.isLoading) ...[
               const SizedBox(height: DeskSpace.sm),
@@ -300,14 +346,6 @@ class _PortfolioHeader extends StatelessWidget {
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
             if (portfolio != null) ...[
-              const SizedBox(height: DeskSpace.sm),
-              Text(
-                period == PortfolioPeriod.all
-                    ? l.portfolioHistory
-                    : '${formats.format(portfolio.window.from)} – ${formats.format(portfolio.window.through)}',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
               const SizedBox(height: DeskSpace.lg),
               OverviewMetricPair(
                 customPeriod: true,

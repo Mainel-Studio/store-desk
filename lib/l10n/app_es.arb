@@ -1793,6 +1793,7 @@
   "demoModeHelp": "Explora datos de ejemplo con la publicación en tiendas desactivada.",
   "demoAccountsUnavailable": "Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.",
   "portfolioTotals": "Totales de todas las apps",
+  "portfolioPeriod": "Periodo",
   "portfolioWeek": "7 días",
   "portfolioMonth": "30 días",
   "portfolioQuarter": "90 días",

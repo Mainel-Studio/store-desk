@@ -2,6 +2,7 @@ import '../core/local_data.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/rate_tables.dart';
+import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 
@@ -10,12 +11,17 @@ enum PortfolioPeriod { week, month, quarter, year, all }
 typedef PortfolioWindow = ({DateTime from, DateTime through});
 
 PortfolioWindow portfolioWindow(PortfolioPeriod period, DateTime now) {
-  final through = DateTime.utc(now.year, now.month, now.day - 1);
+  // Report rows are labelled by calendar date. Use UTC day values to
+  // represent local date labels without DST shifts or timezone conversion.
+  final through = DateTime.utc(now.year, now.month, now.day);
+  final previousYear = DateTime.utc(through.year - 1, through.month + 1, 0);
   final from = switch (period) {
-    PortfolioPeriod.week => through.subtract(const Duration(days: 6)),
-    PortfolioPeriod.month => through.subtract(const Duration(days: 29)),
-    PortfolioPeriod.quarter => through.subtract(const Duration(days: 89)),
-    PortfolioPeriod.year => through.subtract(const Duration(days: 364)),
+    PortfolioPeriod.week => through.subtract(const Duration(days: 7)),
+    PortfolioPeriod.month => through.subtract(const Duration(days: 30)),
+    PortfolioPeriod.quarter => through.subtract(const Duration(days: 90)),
+    PortfolioPeriod.year => DateTime.utc(through.year - 1, through.month,
+        through.day <= previousYear.day ? through.day : previousYear.day),
+    // Internal search floor, never displayed as historical coverage.
     PortfolioPeriod.all => DateTime.utc(2008),
   };
   return (from: from, through: through);
@@ -39,7 +45,9 @@ typedef ApplePortfolioSlice = ({
 List<ApplePortfolioSlice> applePortfolioSlices(PortfolioWindow window,
     {required bool history}) {
   final through = window.through;
-  final floor = DateTime.utc(through.year - 10);
+  // Probe the oldest boundary archive as well: the exact ten-year expiry
+  // is on Apple's publication clock, not the device's local midnight.
+  final floor = DateTime.utc(through.year - 11);
   var day = history && window.from.isBefore(floor) ? floor : window.from;
   final out = <ApplePortfolioSlice>[];
   while (!day.isAfter(through)) {
@@ -99,8 +107,11 @@ class PortfolioMetrics {
 }
 
 class PortfolioOverview {
-  PortfolioOverview(this.window, this.apps);
+  PortfolioOverview(this.window, this.apps, {this.availableWindow});
   final PortfolioWindow window;
+
+  /// Outer bounds of readable reports. A gap inside is still partial.
+  final PortfolioWindow? availableWindow;
   final Map<String, Map<Store, PortfolioMetrics>> apps;
   late final total =
       PortfolioMetrics.combine(apps.values.expand((a) => a.values));
@@ -142,13 +153,36 @@ Future<PortfolioOverview> readPortfolioOverview({
   for (final (store, ids) in [(Store.apple, apple), (Store.google, google)]) {
     for (final entry in ids.entries) {
       apps[entry.value]![store] = results
-              .map((result) => result[(store, entry.key)])
+              .map((result) => result.metrics[(store, entry.key)])
               .whereType<PortfolioMetrics>()
               .firstOrNull ??
           const PortfolioMetrics();
     }
   }
-  return PortfolioOverview(window, apps);
+  return PortfolioOverview(window, apps,
+      availableWindow: _bounds([
+        for (final result in results)
+          if (result.coverage case final coverage?) ...[
+            coverage.from,
+            coverage.through,
+          ],
+      ]));
+}
+
+typedef _StoreResults = ({
+  Map<(Store, String), PortfolioMetrics> metrics,
+  PortfolioWindow? coverage,
+});
+
+PortfolioWindow? _bounds(Iterable<DateTime> days) {
+  DateTime? from, through;
+  for (final day in days) {
+    if (from == null || day.isBefore(from)) from = day;
+    if (through == null || day.isAfter(through)) through = day;
+  }
+  return from == null || through == null
+      ? null
+      : (from: from, through: through);
 }
 
 Future<T?> _available<T>(Future<T?> Function() load) async {
@@ -160,7 +194,7 @@ Future<T?> _available<T>(Future<T?> Function() load) async {
   }
 }
 
-Future<Map<(Store, String), PortfolioMetrics>> _readApple(
+Future<_StoreResults> _readApple(
     AscClient client,
     String vendor,
     Iterable<String> ids,
@@ -172,34 +206,66 @@ Future<Map<(Store, String), PortfolioMetrics>> _readApple(
       applePortfolioSlices(window, history: period == PortfolioPeriod.all);
   final items = <AppleSalesRow>[];
   final days = <DateTime>[];
+  final loaded = <(ApplePortfolioSlice, List<AppleSalesRow>)>[];
+  final fallbacks = <ApplePortfolioSlice>[];
+  final dailyRetentionFloor =
+      window.through.subtract(const Duration(days: 365));
   var incomplete = period == PortfolioPeriod.all;
-  for (var i = 0; i < reports.length && !obsolete(); i += 4) {
-    await Future.wait(reports.skip(i).take(4).map((slice) async {
-      final rows = await _available(() async {
-        final report = await client.portfolioSalesSummary(
-            vendor, slice.from, slice.frequency);
-        if (report == null) return null;
-        final rows = parseAppleSummary(report);
-        // A report for the wrong period must never be attributed to this one.
-        return rows.isNotEmpty &&
-                rows.every((r) =>
-                    !r.date.isBefore(slice.from) &&
-                    !r.date.isAfter(slice.through))
-            ? rows
-            : null;
-      });
-      if (rows == null) {
-        incomplete = true;
-      } else {
-        items.addAll(rows);
-        days.addAll(_dates(slice.from, slice.through));
-      }
-    }));
+
+  Future<void> readSlices(List<ApplePortfolioSlice> slices,
+      {required bool canFallback}) async {
+    for (var i = 0; i < slices.length && !obsolete(); i += 4) {
+      await Future.wait(slices.skip(i).take(4).map((slice) async {
+        var mayRetry = true;
+        final rows = await _available(() async {
+          String? report;
+          try {
+            report = await client.portfolioSalesSummary(
+                vendor, slice.from, slice.frequency);
+          } on ApiException catch (e) {
+            // Do not fan out permission, authentication or rate-limit errors.
+            mayRetry = e.status != 401 && e.status != 403 && e.status != 429;
+            rethrow;
+          }
+          if (report == null) return null;
+          final rows = parseAppleSummary(report);
+          return rows.isNotEmpty &&
+                  rows.every((r) =>
+                      !r.date.isBefore(slice.from) &&
+                      !r.date.isAfter(slice.through))
+              ? rows
+              : null;
+        });
+        if (rows != null) {
+          items.addAll(rows);
+          loaded.add((slice, rows));
+          days.addAll(_dates(slice.from, slice.through));
+        } else if (canFallback &&
+            mayRetry &&
+            slice.frequency != 'DAILY' &&
+            !slice.through.isBefore(dailyRetentionFloor)) {
+          final start = slice.from.isBefore(dailyRetentionFloor)
+              ? dailyRetentionFloor
+              : slice.from;
+          if (start != slice.from) incomplete = true;
+          fallbacks.addAll(_dates(start, slice.through)
+              .map((day) => (from: day, through: day, frequency: 'DAILY')));
+        } else {
+          incomplete = true;
+        }
+      }));
+    }
   }
+
+  await readSlices(reports, canFallback: true);
+  await readSlices(fallbacks, canFallback: false);
   final out = <(Store, String), PortfolioMetrics>{};
+  final linkedIds = ids.toSet();
+  final linkedSkus = <String>{};
   for (final id in ids) {
     if (obsolete()) break;
     final sku = days.isEmpty ? null : await _available(() => client.appSku(id));
+    if (sku != null && sku.isNotEmpty) linkedSkus.add(sku);
     out[(Store.apple, id)] = PortfolioMetrics(
       downloads: days.isEmpty ? null : appleDownloads(items, id, days),
       revenue: days.isEmpty
@@ -209,7 +275,14 @@ Future<Map<(Store, String), PortfolioMetrics>> _readApple(
       revenuePartial: incomplete || sku == null || sku.isEmpty,
     );
   }
-  return out;
+  // Do not infer an app portfolio's history from unrelated apps' transactions.
+  final coverage = _bounds([
+    for (final (slice, rows) in loaded)
+      if (rows.any((r) =>
+          linkedIds.contains(r.appleId) ||
+          linkedSkus.contains(r.parentId))) ...[slice.from, slice.through],
+  ]);
+  return (metrics: out, coverage: coverage);
 }
 
 String _month(DateTime d) =>
@@ -220,14 +293,16 @@ String _isoDay(DateTime date) => date.toIso8601String().substring(0, 10);
 DateTime? _validDay(String? raw) {
   if (raw == null || raw.length != 10) return null;
   final date = DateTime.tryParse(raw);
-  return date != null && _isoDay(date) == raw ? date : null;
+  return date != null && _isoDay(date) == raw
+      ? DateTime.utc(date.year, date.month, date.day)
+      : null;
 }
 
 bool _inWindow(String month, PortfolioWindow window) =>
     month.compareTo(_month(window.from)) >= 0 &&
     month.compareTo(_month(window.through)) <= 0;
 
-Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
+Future<_StoreResults> _readGoogle(
     PlayClient client,
     String bucket,
     Iterable<String> ids,
@@ -239,6 +314,8 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
   final monthKeys = dates.map(_month).toSet();
   final dateKeys = dates.map(_isoDay).toSet();
   final newestMonth = _month(window.through);
+  final historyDays = <DateTime>{};
+  final linkedIds = ids.toSet();
   // For a finite range, do not even list object names outside the window.
   Future<List<String>> namesFor(String prefix) async {
     final names = <String>{};
@@ -293,6 +370,12 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
       recentSalesIncomplete = last.compareTo(_isoDay(window.through)) < 0;
     }
     salesCount++;
+    // Use observed transaction dates for recent material, not the filename's
+    // theoretical month end. Installations supply exact dates independently.
+    historyDays.addAll(rows
+        .where((r) => linkedIds.contains(r['Package ID']))
+        .map((r) => _validDay(r['Order Charged Date'])!)
+        .where((d) => !d.isBefore(window.from) && !d.isAfter(window.through)));
     for (final id in ids) {
       googleRevenue(rows, id, dates).forEach((currency, amount) {
         soldByPackage[id]!
@@ -344,6 +427,9 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
         rows.add(row);
       }
     }
+    historyDays.addAll(coveredDays
+        .map(DateTime.parse)
+        .map((d) => DateTime.utc(d.year, d.month, d.day)));
     final installs = googleInstalls(rows, dates);
     out[(Store.google, id)] = PortfolioMetrics(
       downloads: coveredDays.isEmpty ? null : installs.installs,
@@ -352,5 +438,5 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
       revenuePartial: salesCount < monthKeys.length || recentSalesIncomplete,
     );
   }
-  return out;
+  return (metrics: out, coverage: _bounds(historyDays));
 }

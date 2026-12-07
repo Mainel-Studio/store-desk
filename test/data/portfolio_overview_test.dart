@@ -8,7 +8,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../support/fake_store.dart';
 
 void main() {
-  test('finite windows end yesterday and have inclusive dates', () {
+  test('finite windows end today with the requested day offset', () {
     final now = DateTime(2026, 12, 7, 19);
     for (final (period, days) in [
       (PortfolioPeriod.week, 7),
@@ -17,9 +17,29 @@ void main() {
       (PortfolioPeriod.year, 365),
     ]) {
       final window = portfolioWindow(period, now);
-      expect(window.through, DateTime.utc(2026, 12, 6));
-      expect(window.through.difference(window.from).inDays + 1, days);
+      expect(window.through, DateTime.utc(2026, 12, 7));
+      expect(window.through.difference(window.from).inDays, days);
     }
+  });
+
+  test('calendar year clamps leap day and dates are local calendar labels', () {
+    final w = portfolioWindow(PortfolioPeriod.year, DateTime(2024, 2, 29, 23));
+    expect(w.from, DateTime.utc(2023, 2, 28));
+    expect(w.through, DateTime.utc(2024, 2, 29));
+  });
+
+  test('an account with no readable reports has no historical bounds',
+      () async {
+    final result = await readPortfolioOverview(
+      data: LocalData(
+          apps: const [LinkedApp(id: 'a', name: 'A', appleAppId: '1')]),
+      asc: null,
+      play: null,
+      now: DateTime(2026, 12, 7),
+      period: PortfolioPeriod.all,
+    );
+    expect(result.availableWindow, isNull);
+    expect(result.total.downloads, isNull);
   });
 
   test('slices cover the exact requested dates without gaps or overlap', () {
@@ -28,7 +48,7 @@ void main() {
       final w = portfolioWindow(p, now);
       final slices = applePortfolioSlices(w, history: p == PortfolioPeriod.all);
       expect(slices.first.from,
-          p == PortfolioPeriod.all ? DateTime.utc(2016) : w.from);
+          p == PortfolioPeriod.all ? DateTime.utc(2015) : w.from);
       expect(slices.last.through, w.through);
       for (var i = 1; i < slices.length; i++) {
         expect(slices[i].from.difference(slices[i - 1].through).inDays, 1);
@@ -76,6 +96,7 @@ void main() {
       final key = '$frequency:$date';
       expect(hit.add(key), true);
       final (count, start) = switch (key) {
+        'YEARLY:2024-01-01' => (70, '01/01/2024'),
         'YEARLY:2025-01-01' => (30, '01/01/2025'),
         'MONTHLY:2026-01-01' => (4, '01/01/2026'),
         'DAILY:2026-02-06' => (2, '02/06/2026'),
@@ -83,7 +104,9 @@ void main() {
       };
       return count == 0
           ? http.Response('{}', 404)
-          : http.Response('${rows}1\t\t1\t$count\t1\tUSD\t$start\n', 200);
+          : http.Response(
+              '$rows${key == 'YEARLY:2024-01-01' ? '999' : '1'}\t\t1\t$count\t1\tUSD\t$start\n',
+              200);
     }));
     addTearDown(asc.close);
     final result = await readPortfolioOverview(
@@ -96,12 +119,83 @@ void main() {
       now: DateTime(2026, 2, 7),
     );
     expect(result.total.downloads, 36);
+    expect(result.availableWindow,
+        (from: DateTime.utc(2025), through: DateTime.utc(2026, 2, 6)));
     expect(result.total.revenue?.usd, 36);
     expect(
         hit,
         containsAll(
             ['YEARLY:2025-01-01', 'MONTHLY:2026-01-01', 'DAILY:2026-02-06']));
     expect(hit, isNot(contains('DAILY:2026-01-01')));
+  });
+
+  test('January and February use aggregate reports on their release dates', () {
+    final jan = portfolioWindow(PortfolioPeriod.all, DateTime(2026, 1, 6));
+    final janSlices = applePortfolioSlices(jan, history: true);
+    expect(
+        janSlices.any(
+            (s) => s.from == DateTime.utc(2025) && s.frequency == 'YEARLY'),
+        true);
+    final feb = portfolioWindow(PortfolioPeriod.quarter, DateTime(2026, 2, 5));
+    final febSlices = applePortfolioSlices(feb, history: false);
+    expect(
+        febSlices.any(
+            (s) => s.from == DateTime.utc(2026) && s.frequency == 'MONTHLY'),
+        true);
+  });
+
+  test('a missing aggregate Apple report falls back to recent daily files',
+      () async {
+    final keys = await TestKeys.generate();
+    final hits = <String>[];
+    const header =
+        'Apple Identifier\tParent Identifier\tProduct Type Identifier\t'
+        'Units\tCustomer Price\tCustomer Currency\tBegin Date\n';
+    final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+        httpClient: MockClient((r) async {
+      if (r.url.path == '/v1/apps/1') {
+        return http.Response('{"data":{"attributes":{"sku":"one"}}}', 200);
+      }
+      final date = r.url.queryParameters['filter[reportDate]'];
+      final frequency = r.url.queryParameters['filter[frequency]'];
+      final key = '$frequency:$date';
+      hits.add(key);
+      if (key == 'MONTHLY:2026-11-01') {
+        return http.Response(
+            '{"errors":[{"detail":"Invalid combination of date type and date."}]}',
+            400);
+      }
+      if (key == 'DAILY:2026-11-30') {
+        return http.Response('${header}1\t\t1\t5\t1\tUSD\t11/30/2026\n', 200);
+      }
+      if (key == 'DAILY:2026-12-07') {
+        return http.Response('${header}1\t\t1\t2\t1\tUSD\t12/07/2026\n', 200);
+      }
+      return http.Response('{}', 404);
+    }));
+    addTearDown(asc.close);
+    final result = await readPortfolioOverview(
+      data: LocalData(appleVendorNumber: '123', apps: const [
+        LinkedApp(id: 'a', name: 'A', appleAppId: '1'),
+      ]),
+      asc: asc,
+      play: null,
+      period: PortfolioPeriod.quarter,
+      now: DateTime(2026, 12, 7),
+    );
+    expect(
+        hits,
+        containsAll([
+          'MONTHLY:2026-11-01',
+          'MONTHLY:2026-11',
+          'DAILY:2026-11-30',
+          'DAILY:2026-12-07'
+        ]));
+    expect(hits, hasLength(hits.toSet().length));
+    expect(result.total.downloads, 7);
+    expect(result.total.downloadsPartial, true);
+    expect(result.availableWindow,
+        (from: DateTime.utc(2026, 11, 30), through: DateTime.utc(2026, 12, 7)));
   });
 
   test('one Apple report serves all apps, bad dates do not enter totals',
@@ -148,8 +242,9 @@ void main() {
         play: null,
         period: PortfolioPeriod.week,
         now: DateTime(2026, 12, 7));
-    expect(requests, hasLength(7));
-    expect(requests.toSet(), hasLength(7));
+    expect(requests, hasLength(8));
+    expect(requests.toSet(), hasLength(8));
+    expect(requests, contains('2026-12-07'));
     expect(result.total.downloads, 10);
     expect(result.total.revenue?.usd, 16);
     expect(result.total.downloadsPartial, true);

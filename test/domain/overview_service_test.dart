@@ -339,6 +339,35 @@ void main() {
     expect(result.total.downloads, 12);
   });
 
+  test('Todo Google dates exclude the account history of unlinked apps',
+      () async {
+    final g = _GoogleFake(objects: {
+      'sales/salesreport_202401.zip': zipOf({
+        'report.csv':
+            utf8.encode(_sales([('2024-01-01', '50', 'USD', 'other')])),
+      }, stored: {}),
+      'sales/salesreport_202610.zip': zipOf({
+        'report.csv': utf8.encode(_sales([('2026-10-05', '3', 'USD', _pkg)])),
+      }, stored: {}),
+      'sales/salesreport_202612.zip': zipOf({
+        'report.csv':
+            utf8.encode(_sales([('2026-12-02', '80', 'USD', 'other')])),
+      }, stored: {}),
+      'stats/installs/installs_${_pkg}_202611_overview.csv':
+          utf16(_installs({'2026-11-30': 7}), le: true),
+    });
+    final result = await readPortfolioOverview(
+      data: data.copyWith(apps: [both]),
+      asc: null,
+      play: play(g),
+      period: PortfolioPeriod.all,
+      now: _now,
+    );
+    expect(result.availableWindow,
+        (from: DateTime.utc(2026, 10, 5), through: DateTime.utc(2026, 11, 30)));
+    expect(result.total.revenue?.usd, 3);
+  });
+
   test('portfolio Google does not turn reports outside the window into zero',
       () async {
     final g = _GoogleFake(objects: {

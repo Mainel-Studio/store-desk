@@ -52,3 +52,14 @@ Desarrollador que abre Overview sin seleccionar una app, en macOS, Windows o iOS
 
 ## Points to clarify
 Sin decisión de producto pendiente. La cobertura de fuentes y la validación con datos reales quedan como comprobaciones de entrega.
+
+
+## Revisión aprobada: fechas comunes
+El filtro global está encima de los totales. Para 7/30/90 días, el rango
+visible comienza hoy menos la cantidad elegida y termina hoy, según el
+calendario local. Para 1 año, comienza en la fecha equivalente del año anterior
+(el último día del mes si no existe esa fecha). Ambos extremos se consultan.
+La falta de informes recientes no desplaza esa ventana ni se suma como cero.
+Todo muestra el mayor intervalo respaldado por informes legibles, sin una
+fecha de inicio ficticia visible. Los huecos conservan el aviso de datos parciales.
+Aprobado por Manel en Sentinel_38e344193aa88191b8f9827a247bb484.

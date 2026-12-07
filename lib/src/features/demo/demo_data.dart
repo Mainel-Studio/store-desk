@@ -41,7 +41,8 @@ List<Override> demoOverrides() => [
           );
         }
 
-        return PortfolioOverview(portfolioWindow(period, now), {
+        final window = portfolioWindow(period, now);
+        return PortfolioOverview(window, {
           for (final app in _apps)
             app.id: {
               for (final store in [
@@ -50,7 +51,10 @@ List<Override> demoOverrides() => [
               ])
                 if (store.linked) store.store: sample(store)
             },
-        });
+        }, availableWindow: (
+          from: window.through.subtract(const Duration(days: 539)),
+          through: window.through,
+        ));
       }),
       overviewRefresherProvider.overrideWith(
         (ref) => (

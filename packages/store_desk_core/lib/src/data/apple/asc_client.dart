@@ -385,19 +385,24 @@ class AscClient {
 
   Future<String?> portfolioSalesSummary(
       String vendorNumber, DateTime day, String frequency) async {
-    final date = '${day.year.toString().padLeft(4, '0')}-'
-        '${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}';
-    final uri =
-        _ascUri(Uri.https('api.appstoreconnect.apple.com', '/v1/salesReports', {
-      'filter[frequency]': frequency,
-      'filter[reportType]': 'SALES',
-      'filter[reportSubType]': 'SUMMARY',
-      'filter[version]': '1_0',
-      'filter[vendorNumber]': vendorNumber,
-      'filter[reportDate]': date,
-    }).toString());
+    final year = day.year.toString().padLeft(4, '0');
+    final month = day.month.toString().padLeft(2, '0');
+    var date = '$year-$month-${day.day.toString().padLeft(2, '0')}';
+    final alternateDate = switch (frequency) {
+      'MONTHLY' => '$year-$month',
+      'YEARLY' => year,
+      _ => null,
+    };
     for (var attempt = 0;; attempt++) {
+      final uri = _ascUri(
+          Uri.https('api.appstoreconnect.apple.com', '/v1/salesReports', {
+        'filter[frequency]': frequency,
+        'filter[reportType]': 'SALES',
+        'filter[reportSubType]': 'SUMMARY',
+        'filter[version]': '1_0',
+        'filter[vendorNumber]': vendorNumber,
+        'filter[reportDate]': date,
+      }).toString());
       final r = await _http.get(uri, headers: {
         'Authorization': 'Bearer ${_bearer()}',
         'Accept': 'application/a-gzip',
@@ -408,7 +413,18 @@ class AscClient {
       }
       if (r.statusCode == 404) return null;
       if (r.statusCode < 200 || r.statusCode >= 300) {
-        throw ApiException.fromApple(r.statusCode, r.body);
+        final error = ApiException.fromApple(r.statusCode, r.body);
+        // The live endpoint may require abbreviated dates for aggregate
+        // reports even though the general endpoint docs give YYYY-MM-DD.
+        if (r.statusCode == 400 &&
+            alternateDate != null &&
+            date != alternateDate &&
+            error.message.toLowerCase().contains('date')) {
+          date = alternateDate;
+          attempt = -1;
+          continue;
+        }
+        throw error;
       }
       final b = r.bodyBytes;
       if (b.isEmpty) return null;

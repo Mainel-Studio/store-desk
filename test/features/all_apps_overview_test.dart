@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/features/overview/overview_page.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -99,7 +100,10 @@ Future<void> _open(WidgetTester tester, LocalData data,
             Store.google: PortfolioMetrics(downloads: base + 1),
           },
           'b': {Store.apple: PortfolioMetrics(downloads: base + 7)},
-        });
+        }, availableWindow: (
+          from: DateTime.utc(2024, 5, 3),
+          through: DateTime.utc(2026, 11, 26)
+        ));
       }),
       overviewClockProvider.overrideWithValue(() => _now),
       productsProvider.overrideWith((ref) async => const ProductsResult([])),
@@ -165,6 +169,26 @@ void main() {
     expect(find.text('200,00 USD'), findsNothing);
     expect(find.text('30,00 USD'), findsNWidgets(2));
     expect(find.text('4,5'), findsNWidgets(3));
+  });
+
+  testWidgets('global filter precedes cards and displays actual history dates',
+      (tester) async {
+    await _open(tester,
+        LocalData(apps: const [_orbit], overviews: {'a': _shot('a', 123)}));
+    final selector = find.byKey(const ValueKey('portfolio-period'));
+    final range = find.byKey(const ValueKey('portfolio-effective-range'));
+    final metrics = find.byType(OverviewMetricPair).first;
+    expect(tester.getBottomLeft(selector).dy,
+        lessThan(tester.getTopLeft(metrics).dy));
+    expect(tester.widget<Text>(range).data, contains('3 dic 2026'));
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Todo').last);
+    await tester.pumpAndSettle();
+    final displayed = tester.widget<Text>(range).data!;
+    expect(displayed, contains('3 may 2024'));
+    expect(displayed, contains('26 nov 2026'));
+    expect(displayed, isNot(contains('2008')));
   });
 
   testWidgets('reloading or failing never shows stale financial figures',
