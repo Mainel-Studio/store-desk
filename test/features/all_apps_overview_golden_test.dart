@@ -89,7 +89,7 @@ void main() {
 
   for (final appearance in [Appearance.light, Appearance.dark]) {
     testWidgets('all apps overview in ${appearance.name}', (tester) async {
-      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.physicalSize = const Size(1440, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.runAsync(() async {
@@ -113,11 +113,27 @@ void main() {
           ))),
           credentialsProvider.overrideWith(_NoCredentials.new),
           overviewRefresherProvider.overrideWithValue(_neverRefreshes),
+          portfolioOverviewProvider.overrideWith((ref, period) async =>
+              PortfolioOverview(portfolioWindow(period, _now), {
+                app.id: {
+                  Store.apple: const PortfolioMetrics(
+                      downloads: 12840,
+                      revenue:
+                          Revenue(usd: 3456.78, unconverted: {'XTS': 120})),
+                  Store.google: const PortfolioMetrics(),
+                },
+                second.id: {
+                  Store.apple: const PortfolioMetrics(
+                      downloads: 312,
+                      revenue: Revenue(usd: 45.5, unconverted: {})),
+                },
+              })),
           overviewClockProvider.overrideWithValue(() => _now),
         ],
         child: const StoreDeskApp(),
       ));
       await tester.pumpAndSettle();
+      expect(find.text('13.152'), findsOneWidget);
       expect(find.text('12.840'), findsOneWidget);
       expect(find.text('4,2'), findsOneWidget);
       expect(find.text('antiguo'), findsOneWidget);

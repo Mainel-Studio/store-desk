@@ -2265,4 +2265,34 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get demoAccountsUnavailable =>
       'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.';
+
+  @override
+  String get portfolioTotals => 'Totales de todas las apps';
+
+  @override
+  String get portfolioWeek => '7 días';
+
+  @override
+  String get portfolioMonth => '30 días';
+
+  @override
+  String get portfolioQuarter => '90 días';
+
+  @override
+  String get portfolioYear => '1 año';
+
+  @override
+  String get portfolioAll => 'Todo';
+
+  @override
+  String get portfolioHistory => 'Historial disponible';
+
+  @override
+  String get portfolioDownloads => 'Primeras descargas';
+
+  @override
+  String get portfolioRevenue => 'Ingresos brutos estimados';
+
+  @override
+  String get portfolioPartial => 'Datos parciales';
 }

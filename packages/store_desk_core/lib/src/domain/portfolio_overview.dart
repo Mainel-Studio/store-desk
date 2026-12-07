@@ -1,0 +1,330 @@
+import '../core/local_data.dart';
+import '../core/models.dart';
+import '../core/overview.dart';
+import '../core/rate_tables.dart';
+import '../data/apple/asc_client.dart';
+import '../data/google/play_client.dart';
+
+enum PortfolioPeriod { week, month, quarter, year, all }
+
+typedef PortfolioWindow = ({DateTime from, DateTime through});
+
+PortfolioWindow portfolioWindow(PortfolioPeriod period, DateTime now) {
+  final through = DateTime.utc(now.year, now.month, now.day - 1);
+  final from = switch (period) {
+    PortfolioPeriod.week => through.subtract(const Duration(days: 6)),
+    PortfolioPeriod.month => through.subtract(const Duration(days: 29)),
+    PortfolioPeriod.quarter => through.subtract(const Duration(days: 89)),
+    PortfolioPeriod.year => through.subtract(const Duration(days: 364)),
+    PortfolioPeriod.all => DateTime.utc(2008),
+  };
+  return (from: from, through: through);
+}
+
+List<DateTime> _dates(DateTime from, DateTime through) => [
+      for (var day = from;
+          !day.isAfter(through);
+          day = day.add(const Duration(days: 1)))
+        day,
+    ];
+
+typedef ApplePortfolioSlice = ({
+  DateTime from,
+  DateTime through,
+  String frequency,
+});
+
+/// Disjoint slices: the newest days are daily until the monthly report is
+/// expected, while whole older years can use the longer-retained yearly file.
+List<ApplePortfolioSlice> applePortfolioSlices(PortfolioWindow window,
+    {required bool history}) {
+  final through = window.through;
+  final floor = DateTime.utc(through.year - 10);
+  var day = history && window.from.isBefore(floor) ? floor : window.from;
+  final out = <ApplePortfolioSlice>[];
+  while (!day.isAfter(through)) {
+    final nextMonth = DateTime.utc(day.year, day.month + 1);
+    final nextYear = DateTime.utc(day.year + 1);
+    final yearReady = !through.isBefore(nextYear.add(const Duration(days: 5)));
+    final monthReady =
+        !through.isBefore(nextMonth.add(const Duration(days: 4)));
+    final (next, frequency) = switch ((day.month, day.day)) {
+      (1, 1) when history && yearReady => (nextYear, 'YEARLY'),
+      (_, 1) when monthReady => (nextMonth, 'MONTHLY'),
+      _ => (day.add(const Duration(days: 1)), 'DAILY'),
+    };
+    out.add((
+      from: day,
+      through: next.subtract(const Duration(days: 1)),
+      frequency: frequency
+    ));
+    day = next;
+  }
+  return out;
+}
+
+class PortfolioMetrics {
+  const PortfolioMetrics(
+      {this.downloads,
+      this.revenue,
+      this.downloadsPartial = false,
+      this.revenuePartial = false});
+  final int? downloads;
+  final Revenue? revenue;
+  final bool downloadsPartial;
+  final bool revenuePartial;
+
+  static PortfolioMetrics combine(Iterable<PortfolioMetrics> slices) {
+    var downloadsPartial = false, revenuePartial = false;
+    int? downloads;
+    double? usd;
+    final extra = <String, double>{};
+    for (final m in slices) {
+      downloadsPartial |= m.downloadsPartial || m.downloads == null;
+      revenuePartial |= m.revenuePartial || m.revenue == null;
+      if (m.downloads case final count?) downloads = (downloads ?? 0) + count;
+      if (m.revenue case final value?) {
+        usd = (usd ?? 0) + value.usd;
+        value.unconverted.forEach((key, value) {
+          extra.update(key, (v) => v + value, ifAbsent: () => value);
+        });
+      }
+    }
+    return PortfolioMetrics(
+        downloads: downloads,
+        revenue: usd == null ? null : Revenue(usd: usd, unconverted: extra),
+        downloadsPartial: downloadsPartial,
+        revenuePartial: revenuePartial);
+  }
+}
+
+class PortfolioOverview {
+  PortfolioOverview(this.window, this.apps);
+  final PortfolioWindow window;
+  final Map<String, Map<Store, PortfolioMetrics>> apps;
+  late final total =
+      PortfolioMetrics.combine(apps.values.expand((a) => a.values));
+}
+
+Future<PortfolioOverview> readPortfolioOverview({
+  required LocalData data,
+  required AscClient? asc,
+  required PlayClient? play,
+  required PortfolioPeriod period,
+  required DateTime now,
+  bool Function()? isObsolete,
+}) async {
+  bool obsolete() => isObsolete?.call() ?? false;
+  final window = portfolioWindow(period, now);
+  final rates = data.ratesFor(null);
+  final table = RateTableVersion(
+      number: rates.version, date: now, plr: rates.plr, fx: rates.fx);
+  final apps = {for (final a in data.apps) a.id: <Store, PortfolioMetrics>{}};
+  final apple = <String, String>{};
+  final google = <String, String>{};
+  for (final app in data.apps) {
+    if (app.appleAppId case final id?) apple.putIfAbsent(id, () => app.id);
+    if (app.googlePackage case final id?) google.putIfAbsent(id, () => app.id);
+  }
+  final vendor = data.appleVendorNumber;
+  final bucket = data.googleReportsBucket;
+  if (obsolete()) return PortfolioOverview(window, {});
+  final results = await Future.wait([
+    if (apple.isNotEmpty && asc != null && vendor != null && vendor.isNotEmpty)
+      _readApple(asc, vendor, apple.keys, window, table, period, obsolete),
+    if (google.isNotEmpty &&
+        play != null &&
+        bucket != null &&
+        bucket.isNotEmpty)
+      _readGoogle(play, bucket, google.keys, window, table, obsolete),
+  ]);
+  for (final (store, ids) in [(Store.apple, apple), (Store.google, google)]) {
+    for (final entry in ids.entries) {
+      apps[entry.value]![store] = results
+              .map((result) => result[(store, entry.key)])
+              .whereType<PortfolioMetrics>()
+              .firstOrNull ??
+          const PortfolioMetrics();
+    }
+  }
+  return PortfolioOverview(window, apps);
+}
+
+Future<T?> _available<T>(Future<T?> Function() load) async {
+  try {
+    return await load();
+  } catch (_) {
+    // An unavailable report is not negative evidence of zero activity.
+    return null;
+  }
+}
+
+Future<Map<(Store, String), PortfolioMetrics>> _readApple(
+    AscClient client,
+    String vendor,
+    Iterable<String> ids,
+    PortfolioWindow window,
+    RateTableVersion table,
+    PortfolioPeriod period,
+    bool Function() obsolete) async {
+  final reports =
+      applePortfolioSlices(window, history: period == PortfolioPeriod.all);
+  final items = <AppleSalesRow>[];
+  final days = <DateTime>[];
+  var incomplete = period == PortfolioPeriod.all;
+  for (var i = 0; i < reports.length && !obsolete(); i += 4) {
+    await Future.wait(reports.skip(i).take(4).map((slice) async {
+      final rows = await _available(() async {
+        final report = await client.portfolioSalesSummary(
+            vendor, slice.from, slice.frequency);
+        if (report == null) return null;
+        final rows = parseAppleSummary(report);
+        // A report for the wrong period must never be attributed to this one.
+        return rows.isNotEmpty &&
+                rows.every((r) =>
+                    !r.date.isBefore(slice.from) &&
+                    !r.date.isAfter(slice.through))
+            ? rows
+            : null;
+      });
+      if (rows == null) {
+        incomplete = true;
+      } else {
+        items.addAll(rows);
+        days.addAll(_dates(slice.from, slice.through));
+      }
+    }));
+  }
+  final out = <(Store, String), PortfolioMetrics>{};
+  for (final id in ids) {
+    if (obsolete()) break;
+    final sku = days.isEmpty ? null : await _available(() => client.appSku(id));
+    out[(Store.apple, id)] = PortfolioMetrics(
+      downloads: days.isEmpty ? null : appleDownloads(items, id, days),
+      revenue: days.isEmpty
+          ? null
+          : sumUsd(appleRevenue(items, id, sku, days), table),
+      downloadsPartial: incomplete,
+      revenuePartial: incomplete || sku == null || sku.isEmpty,
+    );
+  }
+  return out;
+}
+
+String _month(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}';
+
+String _isoDay(DateTime date) => date.toIso8601String().substring(0, 10);
+
+DateTime? _validDay(String? raw) {
+  if (raw == null || raw.length != 10) return null;
+  final date = DateTime.tryParse(raw);
+  return date != null && _isoDay(date) == raw ? date : null;
+}
+
+bool _inWindow(String month, PortfolioWindow window) =>
+    month.compareTo(_month(window.from)) >= 0 &&
+    month.compareTo(_month(window.through)) <= 0;
+
+Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
+    PlayClient client,
+    String bucket,
+    Iterable<String> ids,
+    PortfolioWindow window,
+    RateTableVersion table,
+    bool Function() obsolete) async {
+  final dates = _dates(window.from, window.through);
+  final monthKeys = dates.map(_month).toSet();
+  final dateKeys = dates.map(_isoDay).toSet();
+  final newestMonth = _month(window.through);
+  final soldByPackage = {for (final id in ids) id: <String, double>{}};
+  final sales =
+      await _available(() => client.listReports(bucket, 'sales/salesreport_'));
+  final archives = <String, String>{};
+  final salesPattern = RegExp(r'^sales/salesreport_(\d{6})[^/]*\.zip$');
+  for (final file in [...?sales]..sort()) {
+    final month = salesPattern.firstMatch(file)?.group(1);
+    if (month != null && _inWindow(month, window)) {
+      archives.putIfAbsent(month, () => file);
+    }
+  }
+  var salesCount = 0;
+  var recentSalesIncomplete = false;
+  for (final MapEntry(key: month, value: file) in archives.entries) {
+    if (obsolete()) break;
+    final rows = await _available(() async {
+      final entries = unzipEntries(await client.downloadReport(bucket, file));
+      final csv = entries.entries.where((e) => e.key.endsWith('.csv')).toList();
+      if (csv.isEmpty) return null;
+      final rows = [for (final e in csv) ...decodeUtf16Csv(e.value)];
+      return rows.where((row) {
+        final day = _validDay(row['Order Charged Date']);
+        return day != null &&
+            _month(day) == month &&
+            row.containsKey('Package ID') &&
+            row.containsKey('Financial Status') &&
+            row.containsKey('Currency of Sale') &&
+            row.containsKey('Charged Amount');
+      }).toList();
+    });
+    if (rows == null || rows.isEmpty) continue;
+    if (month == newestMonth) {
+      // A current estimate's latest transaction is not proof that Google
+      // has finished publishing the rest of the selected interval.
+      final last = rows
+          .map((r) => r['Order Charged Date']!)
+          .reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+      if (last.compareTo(_isoDay(window.from)) < 0) continue;
+      recentSalesIncomplete = last.compareTo(_isoDay(window.through)) < 0;
+    }
+    salesCount++;
+    for (final id in ids) {
+      googleRevenue(rows, id, dates).forEach((currency, amount) {
+        soldByPackage[id]!
+            .update(currency, (v) => v + amount, ifAbsent: () => amount);
+      });
+    }
+  }
+  final out = <(Store, String), PortfolioMetrics>{};
+  for (final id in ids) {
+    if (obsolete()) break;
+    final prefix = 'stats/installs/installs_${id}_';
+    final names = await _available(() => client.listReports(bucket, prefix));
+    final files = <String, String>{};
+    for (final file in names ?? const <String>[]) {
+      if (!file.startsWith(prefix) || !file.endsWith('_overview.csv')) continue;
+      final month = file.substring(prefix.length).split('_').first;
+      if (RegExp(r'^\d{6}$').hasMatch(month) && _inWindow(month, window)) {
+        files[month] = file;
+      }
+    }
+    final rows = <Map<String, String>>[];
+    final coveredDays = <String>{};
+    for (final MapEntry(key: month, value: file) in files.entries) {
+      if (obsolete()) break;
+      final report = await _available(() async =>
+          decodeUtf16Csv(await client.downloadReport(bucket, file)));
+      if (report == null) continue;
+      for (final row in report) {
+        final day = row['Date'];
+        if (day == null ||
+            !dateKeys.contains(day) ||
+            _month(DateTime.parse(day)) != month ||
+            row['Package Name'] != id ||
+            int.tryParse(row['Daily User Installs']?.trim() ?? '') == null ||
+            !coveredDays.add(day)) {
+          continue;
+        }
+        rows.add(row);
+      }
+    }
+    final installs = googleInstalls(rows, dates);
+    out[(Store.google, id)] = PortfolioMetrics(
+      downloads: coveredDays.isEmpty ? null : installs.installs,
+      revenue: salesCount == 0 ? null : sumUsd(soldByPackage[id]!, table),
+      downloadsPartial: coveredDays.length < dates.length,
+      revenuePartial: salesCount < monthKeys.length || recentSalesIncomplete,
+    );
+  }
+  return out;
+}

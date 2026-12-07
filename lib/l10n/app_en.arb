@@ -821,5 +821,15 @@
   "overviewNotLinkedHint": "This app is not linked to this store.",
   "demoMode": "Demo mode",
   "demoModeHelp": "Explore sample data with store publishing disabled.",
-  "demoAccountsUnavailable": "Demo connections are simulated. Turn off demo mode in General to manage accounts."
+  "demoAccountsUnavailable": "Demo connections are simulated. Turn off demo mode in General to manage accounts.",
+  "portfolioTotals": "Totals across apps",
+  "portfolioWeek": "7 days",
+  "portfolioMonth": "30 days",
+  "portfolioQuarter": "90 days",
+  "portfolioYear": "1 year",
+  "portfolioAll": "All",
+  "portfolioHistory": "Available history",
+  "portfolioDownloads": "First-time downloads",
+  "portfolioRevenue": "Estimated gross revenue",
+  "portfolioPartial": "Partial data"
 }

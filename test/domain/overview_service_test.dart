@@ -267,6 +267,43 @@ void main() {
         }),
       };
 
+  test('portfolio Google filters the same range and excludes other packages',
+      () async {
+    final g = _GoogleFake(objects: googleObjects());
+    final portfolio = await readPortfolioOverview(
+        data: data.copyWith(apps: [both]),
+        asc: null,
+        play: play(g),
+        period: PortfolioPeriod.week,
+        now: _now);
+    final google = portfolio.apps['a1']![Store.google]!;
+    expect(google.downloads, 4);
+    expect(google.downloadsPartial, true);
+    expect(google.revenue?.usd, 2);
+    expect(portfolio.total.revenue?.usd, 2);
+    expect(portfolio.total.revenuePartial, true); // Apple not connected.
+  });
+
+  test('portfolio Google does not turn reports outside the window into zero',
+      () async {
+    final g = _GoogleFake(objects: {
+      'stats/installs/installs_${_pkg}_202612_overview.csv':
+          utf16(_installs({'2026-12-09': 0}), le: true),
+      'sales/salesreport_202612.zip': zipOf({
+        'salesreport_202612.csv': utf8.encode('Date,Other\n2026-12-01,0\n'),
+      }, stored: {}),
+    });
+    final portfolio = await readPortfolioOverview(
+      data: data.copyWith(apps: [both]),
+      asc: null,
+      play: play(g),
+      period: PortfolioPeriod.week,
+      now: _now,
+    );
+    expect(portfolio.apps['a1']![Store.google]!.downloads, isNull);
+    expect(portfolio.apps['a1']![Store.google]!.revenue, isNull);
+  });
+
   test('camino feliz: cifras de las dos tiendas en US\$ con la tabla',
       () async {
     final a = _AppleFake(salesFor: appleSales);

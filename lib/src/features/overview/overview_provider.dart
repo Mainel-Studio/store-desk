@@ -152,3 +152,29 @@ class _Life {
 final overviewProvider =
     AsyncNotifierProvider.family<OverviewNotifier, AppOverview?, String>(
         OverviewNotifier.new);
+
+final portfolioOverviewProvider = FutureProvider.autoDispose
+    .family<PortfolioOverview, PortfolioPeriod>((ref, period) async {
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  final now = ref.watch(overviewClockProvider)();
+  var closed = false;
+  Timer? expiry;
+  ref.onDispose(() {
+    closed = true;
+    expiry?.cancel();
+  });
+  final data = await ref.read(localDataProvider.future);
+  final result = await readPortfolioOverview(
+      data: data,
+      asc: asc,
+      play: play,
+      period: period,
+      now: now,
+      isObsolete: () => closed);
+  if (!closed) {
+    final lease = ref.keepAlive();
+    expiry = Timer(const Duration(minutes: 15), lease.close);
+  }
+  return result;
+});

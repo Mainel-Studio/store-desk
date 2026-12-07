@@ -3415,6 +3415,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.'**
   String get demoAccountsUnavailable;
+
+  /// No description provided for @portfolioTotals.
+  ///
+  /// In es, this message translates to:
+  /// **'Totales de todas las apps'**
+  String get portfolioTotals;
+
+  /// No description provided for @portfolioWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'7 días'**
+  String get portfolioWeek;
+
+  /// No description provided for @portfolioMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'30 días'**
+  String get portfolioMonth;
+
+  /// No description provided for @portfolioQuarter.
+  ///
+  /// In es, this message translates to:
+  /// **'90 días'**
+  String get portfolioQuarter;
+
+  /// No description provided for @portfolioYear.
+  ///
+  /// In es, this message translates to:
+  /// **'1 año'**
+  String get portfolioYear;
+
+  /// No description provided for @portfolioAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get portfolioAll;
+
+  /// No description provided for @portfolioHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial disponible'**
+  String get portfolioHistory;
+
+  /// No description provided for @portfolioDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Primeras descargas'**
+  String get portfolioDownloads;
+
+  /// No description provided for @portfolioRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos brutos estimados'**
+  String get portfolioRevenue;
+
+  /// No description provided for @portfolioPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos parciales'**
+  String get portfolioPartial;
 }
 
 class _AppLocalizationsDelegate

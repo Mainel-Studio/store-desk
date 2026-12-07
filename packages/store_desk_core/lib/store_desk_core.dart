@@ -29,3 +29,4 @@ export 'src/domain/listing_service.dart';
 export 'src/domain/overview_service.dart';
 export 'src/domain/price_table.dart';
 export 'src/domain/pricing_service.dart';
+export 'src/domain/portfolio_overview.dart';

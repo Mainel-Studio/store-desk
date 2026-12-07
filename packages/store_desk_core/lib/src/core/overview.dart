@@ -22,6 +22,7 @@ enum UnavailableReason {
   missingBucket,
   noPermission,
   noRatings,
+  noPeriodData,
 }
 
 /// Una cifra del Overview: un valor, un hueco en gris con su motivo, o un

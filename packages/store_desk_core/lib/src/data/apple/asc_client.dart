@@ -380,13 +380,17 @@ class AscClient {
   /// `null` si Apple dice 404 (aún no hay informe de ese día). Cualquier otro
   /// fallo, incluidos 401/403, es [ApiException]. El número de vendedor solo
   /// viaja a App Store Connect y no se registra.
-  Future<String?> salesSummary(String vendorNumber, DateTime day) async {
+  Future<String?> salesSummary(String vendorNumber, DateTime day) =>
+      portfolioSalesSummary(vendorNumber, day, 'DAILY');
+
+  Future<String?> portfolioSalesSummary(
+      String vendorNumber, DateTime day, String frequency) async {
     final date = '${day.year.toString().padLeft(4, '0')}-'
         '${day.month.toString().padLeft(2, '0')}-'
         '${day.day.toString().padLeft(2, '0')}';
     final uri =
         _ascUri(Uri.https('api.appstoreconnect.apple.com', '/v1/salesReports', {
-      'filter[frequency]': 'DAILY',
+      'filter[frequency]': frequency,
       'filter[reportType]': 'SALES',
       'filter[reportSubType]': 'SUMMARY',
       'filter[version]': '1_0',

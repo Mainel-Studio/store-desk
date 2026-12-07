@@ -122,7 +122,9 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
 /// Lado a lado, cada franja mide lo mismo en las dos tarjetas, así líneas,
 /// puntuación y fecha quedan a la misma altura aunque una lleve avisos.
 class OverviewCards extends StatelessWidget {
-  const OverviewCards({super.key, required this.overview});
+  const OverviewCards(
+      {super.key, required this.overview, this.portfolioMetrics});
+  final Map<Store, PortfolioMetrics>? portfolioMetrics;
   final AppOverview overview;
 
   static const _gap = DeskSpace.md;
@@ -137,7 +139,10 @@ class OverviewCards extends StatelessWidget {
           return Column(children: [
             for (final (i, card) in cards.indexed) ...[
               if (i > 0) const SizedBox(height: _gap),
-              _StoreCard(store: card.store, title: card.title),
+              _StoreCard(
+                  store: card.store,
+                  title: card.title,
+                  portfolio: portfolioMetrics),
             ],
           ]);
         }
@@ -165,7 +170,8 @@ class OverviewCards extends StatelessWidget {
                             child: _CardBand(
                                 band: band,
                                 store: card.store,
-                                title: card.title),
+                                title: card.title,
+                                portfolio: portfolioMetrics),
                           ),
                         ),
                       ],
@@ -181,7 +187,8 @@ enum _Band { figures, rating, foot }
 
 /// Una tarjeta entera, cuando va sola (ventana estrecha).
 class _StoreCard extends StatelessWidget {
-  const _StoreCard({required this.store, required this.title});
+  const _StoreCard({required this.store, required this.title, this.portfolio});
+  final Map<Store, PortfolioMetrics>? portfolio;
   final StoreOverview store;
   final String title;
 
@@ -192,7 +199,8 @@ class _StoreCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final band in _Band.values)
-              _CardBand(band: band, store: store, title: title),
+              _CardBand(
+                  band: band, store: store, title: title, portfolio: portfolio),
           ],
         ),
       );
@@ -202,7 +210,11 @@ class _StoreCard extends StatelessWidget {
 /// redondea arriba, la última abajo, y juntas se ven como una tarjeta.
 class _CardBand extends ConsumerWidget {
   const _CardBand(
-      {required this.band, required this.store, required this.title});
+      {required this.band,
+      required this.store,
+      required this.title,
+      this.portfolio});
+  final Map<Store, PortfolioMetrics>? portfolio;
   final _Band band;
   final StoreOverview store;
   final String title;
@@ -233,7 +245,9 @@ class _CardBand extends ConsumerWidget {
                 _RatingRow(metric: store.rating),
                 const SizedBox(height: DeskSpace.md),
               ],
-            _Band.foot => [_foot(context)],
+            _Band.foot => [
+                if (portfolio == null || !store.linked) _foot(context)
+              ],
           },
         ),
       ),
@@ -245,6 +259,15 @@ class _CardBand extends ConsumerWidget {
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final linked = store.linked;
+    final rangeMetric = portfolio?[store.store];
+    final downloads = rangeMetric?.downloads;
+    final revenue = rangeMetric?.revenue;
+    final range = portfolio != null;
+    final inactive = !store.linked ||
+        switch (store.published) {
+          Value(value: false) => true,
+          _ => false,
+        };
     return [
       Row(children: [
         ExcludeSemantics(
@@ -278,8 +301,15 @@ class _CardBand extends ConsumerWidget {
           children: [
             Expanded(
               child: _Kpi(
-                label: l.overviewDownloads,
-                metric: store.downloads,
+                label: range ? l.portfolioDownloads : l.overviewDownloads,
+                metric: !range || (inactive && downloads == null)
+                    ? store.downloads
+                    : downloads == null
+                        ? const Unavailable<int>(UnavailableReason.noPeriodData)
+                        : Value(downloads),
+                note: (_) => rangeMetric?.downloadsPartial == true
+                    ? l.portfolioPartial
+                    : null,
                 show: (v) =>
                     NumberFormat.decimalPattern(l.localeName).format(v),
               ),
@@ -288,14 +318,24 @@ class _CardBand extends ConsumerWidget {
                 width: DeskSpace.xl, thickness: 1, color: theme.dividerColor),
             Expanded(
               child: _Kpi(
-                label: l.overviewRevenue,
-                metric: store.revenue,
+                label: range ? l.portfolioRevenue : l.overviewRevenue,
+                metric: !range || (inactive && revenue == null)
+                    ? store.revenue
+                    : revenue == null
+                        ? const Unavailable<Revenue>(
+                            UnavailableReason.noPeriodData)
+                        : Value(revenue),
                 show: (r) => money(l, r.usd, 'USD', decimals: 2),
-                note: (r) => r.unconverted.isEmpty
-                    ? null
-                    : l.overviewUnconverted(r.unconverted.entries
-                        .map((e) => money(l, e.value, e.key, decimals: 2))
-                        .join(' · ')),
+                note: (r) {
+                  final lines = [
+                    if (rangeMetric?.revenuePartial == true) l.portfolioPartial,
+                    if (r.unconverted.isNotEmpty)
+                      l.overviewUnconverted(r.unconverted.entries
+                          .map((e) => money(l, e.value, e.key, decimals: 2))
+                          .join(' · ')),
+                  ];
+                  return lines.isEmpty ? null : lines.join(' · ');
+                },
               ),
             ),
           ],
@@ -570,6 +610,10 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
         UnavailableReason.noPermission => l.overviewNoPermission,
         _ => null,
       };
+      if (reason == UnavailableReason.noPeriodData) {
+        extra.add(Text(l.overviewNoData,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted)));
+      }
       if (why != null) {
         extra.add(Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,

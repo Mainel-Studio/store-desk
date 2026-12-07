@@ -19,6 +19,39 @@ List<Override> demoOverrides() => [
       googleAppsProvider.overrideWith((ref) async => [
             for (final app in _apps) GoogleApp(app.googlePackage!, app.name),
           ]),
+      portfolioOverviewProvider.overrideWith((ref, period) async {
+        final now = ref.read(overviewClockProvider)();
+        final factor = switch (period) {
+          PortfolioPeriod.week => 7 / 30,
+          PortfolioPeriod.month => 1.0,
+          PortfolioPeriod.quarter => 3.0,
+          PortfolioPeriod.year => 365 / 30,
+          PortfolioPeriod.all => 18.0,
+        };
+        PortfolioMetrics sample(StoreOverview store) {
+          final count = (store.downloads as Value<int>).value;
+          final revenue = (store.revenue as Value<Revenue>).value;
+          return PortfolioMetrics(
+            downloads: (count * factor).round(),
+            revenue: Revenue(
+              usd: revenue.usd * factor,
+              unconverted: revenue.unconverted.map(
+                  (currency, amount) => MapEntry(currency, amount * factor)),
+            ),
+          );
+        }
+
+        return PortfolioOverview(portfolioWindow(period, now), {
+          for (final app in _apps)
+            app.id: {
+              for (final store in [
+                _overview(app, now).apple,
+                _overview(app, now).google
+              ])
+                if (store.linked) store.store: sample(store)
+            },
+        });
+      }),
       overviewRefresherProvider.overrideWith(
         (ref) => (
                 {required app,

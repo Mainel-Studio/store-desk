@@ -1791,5 +1791,15 @@
   "@overviewNotLinkedHint": {"description": "Pie de la tarjeta de una tienda no enlazada en el Resumen."},
   "demoMode": "Modo demo",
   "demoModeHelp": "Explora datos de ejemplo con la publicación en tiendas desactivada.",
-  "demoAccountsUnavailable": "Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas."
+  "demoAccountsUnavailable": "Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.",
+  "portfolioTotals": "Totales de todas las apps",
+  "portfolioWeek": "7 días",
+  "portfolioMonth": "30 días",
+  "portfolioQuarter": "90 días",
+  "portfolioYear": "1 año",
+  "portfolioAll": "Todo",
+  "portfolioHistory": "Historial disponible",
+  "portfolioDownloads": "Primeras descargas",
+  "portfolioRevenue": "Ingresos brutos estimados",
+  "portfolioPartial": "Datos parciales"
 }
