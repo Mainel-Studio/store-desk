@@ -6,5 +6,5 @@
 - API de Apple Sales and Trends: https://developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports . Retención: https://developer.apple.com/help/app-store-connect/reference/reporting/sales-and-trends-reports-availability/ .
 - Informes detallados de Google: https://support.google.com/googleplay/android-developer/answer/6135870 .
 - Revisión de corrección: se atendieron las observaciones sobre cobertura real de Google y sobre la visibilidad de las contribuciones históricas aunque la app ya no esté publicada o aún no tenga una ficha local.
-- Riesgo RSC 2 por regla de ruta del cliente de Apple. La nueva consulta es GET, sin escrituras en tiendas. Pendiente completar la revisión independiente del cambio final antes de subirlo.
+- Riesgo RSC 2 por regla de ruta del cliente de Apple. La nueva consulta es GET, sin escrituras en tiendas. Las revisiones independientes y correcciones están en [la revisión final](../reviews/portfolio-overview.md).
 - No se consultaron informes con credenciales reales, ni se publicaron cambios. Reversión: revertir solo el commit de Portfolio Overview.

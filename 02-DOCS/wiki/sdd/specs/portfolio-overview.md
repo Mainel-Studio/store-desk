@@ -15,7 +15,7 @@ Las tarjetas obligan a sumar manualmente cifras que pueden corresponder a fechas
 Elegir 7 días, 30 días (por defecto), 90 días, 1 año o Todo en el Overview de todas las apps.
 
 ## What result they get
-El resumen de primeras descargas e ingresos brutos estimados de tiendas y las cifras por app usan la misma ventana. Ejemplo: dos apps con 3 y 7 descargas en el rango visible dan 10. Si una fuente falta, la contribución disponible se marca parcial; no se presenta ausencia como cero. Los ingresos se expresan en USD estimados y las monedas que no puedan convertirse se mantienen aparte. Todo significa el historial disponible, no desde lanzamiento garantizado.
+El resumen de descargas e instalaciones e ingresos brutos estimados de tiendas y las cifras por app usan la misma ventana. Ejemplo: dos apps con 3 y 7 descargas en el rango visible dan 10. Si una fuente falta, la contribución disponible se marca parcial; no se presenta ausencia como cero. Los ingresos se expresan en USD estimados y las monedas que no puedan convertirse se mantienen aparte. Todo significa el historial disponible, no desde lanzamiento garantizado.
 
 ## What it must respect
 Sin cambios en valoración, reseñas, Overview individual, precios, cuentas ni escrituras en tiendas. No se incluyen anuncios. Manel confirmó alcance y continuidad en feature/ios-target en el mensaje Sentinel_fe2925a1893881918346a652f2e8bba6 el 7 de diciembre.
@@ -38,7 +38,7 @@ Seguir sumando cifras a mano y comparar por error periodos distintos en cada tie
 Sumar las cifras ya visibles. Se descarta porque una tienda puede tener una fecha de cierre diferente.
 
 ## Goals
-- Comparar primeras descargas e ingresos brutos estimados sin salir de la pantalla.
+- Comparar descargas e instalaciones e ingresos brutos estimados sin salir de la pantalla.
 - Mostrar el mismo rango exacto en el total y en todas las apps.
 
 ## Users & context
