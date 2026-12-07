@@ -284,6 +284,61 @@ void main() {
     expect(portfolio.total.revenuePartial, true); // Apple not connected.
   });
 
+  test('portfolio uses month prefixes and parses quoted grouped sales',
+      () async {
+    final g = _GoogleFake(objects: {
+      'sales/salesreport_202612.zip': zipOf({
+        'salesreport_202612.csv': utf8.encode(
+            'Order Charged Date,Charged Amount,Currency of Sale,Package ID,Financial Status\n'
+            '2026-12-02,"1,234.50",USD,$_pkg,charged\n'),
+      }, stored: {}),
+    });
+    final result = await readPortfolioOverview(
+      data: data.copyWith(apps: [both]),
+      asc: null,
+      play: play(g),
+      period: PortfolioPeriod.week,
+      now: _now,
+    );
+    expect(result.total.revenue?.usd, 1234.50);
+    final prefixes = g.requests
+        .map((r) => r.url.queryParameters['prefix'])
+        .whereType<String>()
+        .toSet();
+    expect(prefixes, {
+      'sales/salesreport_202611',
+      'sales/salesreport_202612',
+      'stats/installs/installs_${_pkg}_202611',
+      'stats/installs/installs_${_pkg}_202612',
+    });
+  });
+
+  test('portfolio Google uses disjoint country rows only as a fallback',
+      () async {
+    final g = _GoogleFake(objects: {
+      'stats/installs/installs_${_pkg}_202612_country.csv': utf16(
+          'Date,Package Name,Country,Daily User Installs\n'
+          '2026-12-02,$_pkg,ES,2\n'
+          '2026-12-02,$_pkg,US,3\n'
+          '2026-12-02,$_pkg,US,3\n',
+          le: true),
+      'stats/installs/installs_${_pkg}_202611_overview.csv':
+          utf16(_installs({'2026-11-30': 7}), le: true),
+      'stats/installs/installs_${_pkg}_202611_country.csv': utf16(
+          'Date,Package Name,Country,Daily User Installs\n'
+          '2026-11-30,$_pkg,ES,7\n',
+          le: true),
+    });
+    final result = await readPortfolioOverview(
+      data: data.copyWith(apps: [both]),
+      asc: null,
+      play: play(g),
+      period: PortfolioPeriod.week,
+      now: _now,
+    );
+    expect(result.total.downloads, 12);
+  });
+
   test('portfolio Google does not turn reports outside the window into zero',
       () async {
     final g = _GoogleFake(objects: {

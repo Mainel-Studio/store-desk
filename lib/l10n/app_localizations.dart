@@ -3461,7 +3461,7 @@ abstract class AppLocalizations {
   /// No description provided for @portfolioDownloads.
   ///
   /// In es, this message translates to:
-  /// **'Primeras descargas'**
+  /// **'Descargas e instalaciones'**
   String get portfolioDownloads;
 
   /// No description provided for @portfolioRevenue.

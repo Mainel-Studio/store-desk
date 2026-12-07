@@ -75,7 +75,9 @@ class _Refresher {
 late _Refresher _refresher;
 late _MemoryStore _local;
 
-Future<void> _open(WidgetTester tester, LocalData data) async {
+Future<void> _open(WidgetTester tester, LocalData data,
+    {Future<PortfolioOverview> Function(PortfolioPeriod)?
+        loadPortfolio}) async {
   tester.view.physicalSize = const Size(1280, 1100);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -87,10 +89,13 @@ Future<void> _open(WidgetTester tester, LocalData data) async {
       credentialsProvider.overrideWith(_NoCredentials.new),
       overviewRefresherProvider.overrideWithValue(_refresher.call),
       portfolioOverviewProvider.overrideWith((ref, period) async {
+        if (loadPortfolio != null) return loadPortfolio(period);
         final base = period == PortfolioPeriod.week ? 3 : 20;
         return PortfolioOverview(portfolioWindow(period, _now), {
           'a': {
-            Store.apple: PortfolioMetrics(downloads: base),
+            Store.apple: PortfolioMetrics(
+                downloads: base,
+                revenue: Revenue(usd: base * 10.0, unconverted: {})),
             Store.google: PortfolioMetrics(downloads: base + 1),
           },
           'b': {Store.apple: PortfolioMetrics(downloads: base + 7)},
@@ -146,6 +151,7 @@ void main() {
             apps: const [_orbit, _tiles],
             overviews: {'a': _shot('a', 999), 'b': _shot('b', 888)}));
     expect(find.text('68'), findsOneWidget);
+    expect(find.text('200,00 USD'), findsNWidgets(2));
     expect(find.text('20'), findsOneWidget);
     expect(find.text('999'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('portfolio-period')));
@@ -156,7 +162,37 @@ void main() {
     expect(find.text('20'), findsNothing);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('17'), findsOneWidget);
+    expect(find.text('200,00 USD'), findsNothing);
+    expect(find.text('30,00 USD'), findsNWidgets(2));
     expect(find.text('4,5'), findsNWidgets(3));
+  });
+
+  testWidgets('reloading or failing never shows stale financial figures',
+      (tester) async {
+    final pending = Completer<PortfolioOverview>();
+    var count = 0;
+    await _open(
+      tester,
+      LocalData(apps: const [_orbit], overviews: {'a': _shot('a', 4)}),
+      loadPortfolio: (period) async {
+        if (++count > 1) return pending.future;
+        return PortfolioOverview(portfolioWindow(period, _now), {
+          'a': {
+            Store.apple: const PortfolioMetrics(
+                downloads: 1234, revenue: Revenue(usd: 240.5, unconverted: {}))
+          },
+        });
+      },
+    );
+    expect(find.text('240,50 USD'), findsNWidgets(2));
+    await tester.tap(find.text('Actualizar todas'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('240,50 USD'), findsNothing);
+    pending.completeError(StateError('Report unavailable'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('240,50 USD'), findsNothing);
   });
 
   testWidgets('aggregate figures are visible before app metadata loads',

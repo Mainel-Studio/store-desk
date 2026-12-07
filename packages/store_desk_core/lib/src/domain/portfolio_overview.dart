@@ -136,7 +136,8 @@ Future<PortfolioOverview> readPortfolioOverview({
         play != null &&
         bucket != null &&
         bucket.isNotEmpty)
-      _readGoogle(play, bucket, google.keys, window, table, obsolete),
+      _readGoogle(play, bucket, google.keys, window, table, obsolete,
+          history: period == PortfolioPeriod.all),
   ]);
   for (final (store, ids) in [(Store.apple, apple), (Store.google, google)]) {
     for (final entry in ids.entries) {
@@ -232,17 +233,29 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
     Iterable<String> ids,
     PortfolioWindow window,
     RateTableVersion table,
-    bool Function() obsolete) async {
+    bool Function() obsolete,
+    {required bool history}) async {
   final dates = _dates(window.from, window.through);
   final monthKeys = dates.map(_month).toSet();
   final dateKeys = dates.map(_isoDay).toSet();
   final newestMonth = _month(window.through);
+  // For a finite range, do not even list object names outside the window.
+  Future<List<String>> namesFor(String prefix) async {
+    final names = <String>{};
+    for (final key in history ? const [''] : monthKeys) {
+      if (obsolete()) break;
+      final page =
+          await _available(() => client.listReports(bucket, '$prefix$key'));
+      if (page != null) names.addAll(page);
+    }
+    return names.toList();
+  }
+
   final soldByPackage = {for (final id in ids) id: <String, double>{}};
-  final sales =
-      await _available(() => client.listReports(bucket, 'sales/salesreport_'));
+  final sales = await namesFor('sales/salesreport_');
   final archives = <String, String>{};
   final salesPattern = RegExp(r'^sales/salesreport_(\d{6})[^/]*\.zip$');
-  for (final file in [...?sales]..sort()) {
+  for (final file in [...sales]..sort()) {
     final month = salesPattern.firstMatch(file)?.group(1);
     if (month != null && _inWindow(month, window)) {
       archives.putIfAbsent(month, () => file);
@@ -253,7 +266,9 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
   for (final MapEntry(key: month, value: file) in archives.entries) {
     if (obsolete()) break;
     final rows = await _available(() async {
-      final entries = unzipEntries(await client.downloadReport(bucket, file));
+      final entries = unzipEntries(await client.downloadReport(bucket, file),
+          include: (name) => name.endsWith('.csv'),
+          maxDecodedBytes: 64 * 1024 * 1024);
       final csv = entries.entries.where((e) => e.key.endsWith('.csv')).toList();
       if (csv.isEmpty) return null;
       final rows = [for (final e in csv) ...decodeUtf16Csv(e.value)];
@@ -289,12 +304,18 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
   for (final id in ids) {
     if (obsolete()) break;
     final prefix = 'stats/installs/installs_${id}_';
-    final names = await _available(() => client.listReports(bucket, prefix));
+    final names = await namesFor(prefix);
     final files = <String, String>{};
-    for (final file in names ?? const <String>[]) {
-      if (!file.startsWith(prefix) || !file.endsWith('_overview.csv')) continue;
+    for (final file in names) {
+      final overview = file.endsWith('_overview.csv');
+      if (!file.startsWith(prefix) ||
+          (!overview && !file.endsWith('_country.csv'))) {
+        continue;
+      }
       final month = file.substring(prefix.length).split('_').first;
-      if (RegExp(r'^\d{6}$').hasMatch(month) && _inWindow(month, window)) {
+      if (RegExp(r'^\d{6}$').hasMatch(month) &&
+          _inWindow(month, window) &&
+          (overview || !files.containsKey(month))) {
         files[month] = file;
       }
     }
@@ -305,16 +326,21 @@ Future<Map<(Store, String), PortfolioMetrics>> _readGoogle(
       final report = await _available(() async =>
           decodeUtf16Csv(await client.downloadReport(bucket, file)));
       if (report == null) continue;
+      final byCountry = file.endsWith('_country.csv');
+      final seen = <(String, String)>{};
       for (final row in report) {
         final day = row['Date'];
+        final country = byCountry ? row['Country']?.trim() ?? '' : '';
         if (day == null ||
             !dateKeys.contains(day) ||
             _month(DateTime.parse(day)) != month ||
             row['Package Name'] != id ||
             int.tryParse(row['Daily User Installs']?.trim() ?? '') == null ||
-            !coveredDays.add(day)) {
+            (byCountry && country.isEmpty) ||
+            !seen.add((day, country))) {
           continue;
         }
+        coveredDays.add(day);
         rows.add(row);
       }
     }

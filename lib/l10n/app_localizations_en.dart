@@ -2284,7 +2284,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioHistory => 'Available history';
 
   @override
-  String get portfolioDownloads => 'First-time downloads';
+  String get portfolioDownloads => 'Downloads and installs';
 
   @override
   String get portfolioRevenue => 'Estimated gross revenue';

@@ -59,6 +59,51 @@ void main() {
     expect(unavailable.revenue, isNull);
   });
 
+  test('uses disjoint Apple yearly, monthly and daily dates for history',
+      () async {
+    final keys = await TestKeys.generate();
+    final hit = <String>{};
+    const rows =
+        'Apple Identifier\tParent Identifier\tProduct Type Identifier\t'
+        'Units\tCustomer Price\tCustomer Currency\tBegin Date\n';
+    final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+        httpClient: MockClient((r) async {
+      if (r.url.path == '/v1/apps/1') {
+        return http.Response('{"data":{"attributes":{"sku":"one"}}}', 200);
+      }
+      final date = r.url.queryParameters['filter[reportDate]'];
+      final frequency = r.url.queryParameters['filter[frequency]'];
+      final key = '$frequency:$date';
+      expect(hit.add(key), true);
+      final (count, start) = switch (key) {
+        'YEARLY:2025-01-01' => (30, '01/01/2025'),
+        'MONTHLY:2026-01-01' => (4, '01/01/2026'),
+        'DAILY:2026-02-06' => (2, '02/06/2026'),
+        _ => (0, ''),
+      };
+      return count == 0
+          ? http.Response('{}', 404)
+          : http.Response('${rows}1\t\t1\t$count\t1\tUSD\t$start\n', 200);
+    }));
+    addTearDown(asc.close);
+    final result = await readPortfolioOverview(
+      data: LocalData(appleVendorNumber: '123', apps: const [
+        LinkedApp(id: 'a', name: 'A', appleAppId: '1'),
+      ]),
+      asc: asc,
+      play: null,
+      period: PortfolioPeriod.all,
+      now: DateTime(2026, 2, 7),
+    );
+    expect(result.total.downloads, 36);
+    expect(result.total.revenue?.usd, 36);
+    expect(
+        hit,
+        containsAll(
+            ['YEARLY:2025-01-01', 'MONTHLY:2026-01-01', 'DAILY:2026-02-06']));
+    expect(hit, isNot(contains('DAILY:2026-01-01')));
+  });
+
   test('one Apple report serves all apps, bad dates do not enter totals',
       () async {
     final keys = await TestKeys.generate();
@@ -77,7 +122,7 @@ void main() {
         }
         if (date != '2026-12-06') return http.Response('{}', 404);
         return http.Response(
-            '${header}1\t\t1\t3\t2\tUSD\t12/06/2026\n'
+            '${header}1\t\t1\t3.00\t2\tUSD\t12/06/2026\n'
             '2\t\t1\t7\t0\tUSD\t12/06/2026\n'
             '3\tsku-2\tIA1\t2\t5\tUSD\t12/06/2026\n'
             '4\t\t1\t100\t2\tUSD\t12/06/2026\n',

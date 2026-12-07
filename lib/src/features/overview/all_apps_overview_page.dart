@@ -12,6 +12,12 @@ import '../apps/apps_page.dart' show AppsEmptyState;
 import 'overview_page.dart' show OverviewCards;
 import 'overview_provider.dart';
 
+// Do not show cached numbers from a different account during reload/errors.
+PortfolioOverview? _visiblePortfolio(AsyncValue<PortfolioOverview>? value) =>
+    value is AsyncData<PortfolioOverview> && !value.isLoading
+        ? value.value
+        : null;
+
 /// Resumen de todas las apps, cuando no hay ninguna elegida: una entrada por
 /// app con su icono, su nombre y las mismas tarjetas del Resumen de la app.
 ///
@@ -120,7 +126,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                     return _AppEntry(
                         key: ValueKey('overview-app-${app.id}'),
                         app: app,
-                        metrics: portfolio?.valueOrNull?.apps[app.id] ??
+                        metrics: _visiblePortfolio(portfolio)?.apps[app.id] ??
                             const <Store, PortfolioMetrics>{});
                   },
                 ),
@@ -244,7 +250,7 @@ class _PortfolioHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final portfolio = result.valueOrNull;
+    final portfolio = _visiblePortfolio(result);
     final total = portfolio?.total;
     final downloads = total?.downloads;
     final revenue = total?.revenue;

@@ -354,7 +354,7 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
       continue;
     }
     String at(int i) => i < cols.length ? cols[i].trim() : '';
-    final units = int.tryParse(at(iUnits));
+    final units = int.tryParse(at(iUnits).replaceFirst(RegExp(r'\.0+$'), ''));
     final date = _parseUsDate(at(iDate));
     if (units == null || date == null) continue;
     out.add(AppleSalesRow(
@@ -553,9 +553,12 @@ Map<String, double> googleRevenue(
   final keys = _windowKeys(window);
   final out = <String, double>{};
   for (final r in rows) {
-    if (r['Package ID'] != pkg || r['Financial Status'] != 'Charged') continue;
+    if (r['Package ID'] != pkg ||
+        r['Financial Status']?.trim().toLowerCase() != 'charged') {
+      continue;
+    }
     final date = _parseIsoDate(r['Order Charged Date']);
-    final amount = double.tryParse((r['Charged Amount'] ?? '').trim());
+    final amount = _googleMoney(r['Charged Amount']);
     final cur = (r['Currency of Sale'] ?? '').trim();
     if (date == null ||
         amount == null ||
@@ -568,9 +571,27 @@ Map<String, double> googleRevenue(
   return out;
 }
 
+// Estimated Sales CSV uses an English decimal point and may group thousands.
+final _googleMoneyPattern =
+    RegExp(r'^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$');
+
+double? _googleMoney(String? raw) {
+  final value = raw?.trim();
+  if (value == null || !_googleMoneyPattern.hasMatch(value)) return null;
+  final amount = double.tryParse(value.replaceAll(',', ''));
+  return amount != null && amount.isFinite ? amount : null;
+}
+
 /// Lee un ZIP por su directorio central. Soporta método 0 (sin comprimir) y 8
 /// (deflate); cualquier otro lanza [FormatException].
-Map<String, List<int>> unzipEntries(List<int> bytes) {
+Map<String, List<int>> unzipEntries(
+  List<int> bytes, {
+  bool Function(String name)? include,
+  int? maxDecodedBytes,
+}) {
+  if (maxDecodedBytes != null && bytes.length > maxDecodedBytes) {
+    throw const FormatException('report ZIP is too large');
+  }
   final data = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
   final bd = ByteData.sublistView(data);
   int u16(int o) => bd.getUint16(o, Endian.little);
@@ -589,12 +610,14 @@ Map<String, List<int>> unzipEntries(List<int> bytes) {
     final count = u16(eocd + 10);
     var p = u32(eocd + 16);
     final out = <String, List<int>>{};
+    var decodedBytes = 0;
     for (var n = 0; n < count; n++) {
       if (u32(p) != 0x02014b50) {
         throw const FormatException('bad central directory');
       }
       final method = u16(p + 10);
       final compSize = u32(p + 20);
+      final decodedSize = u32(p + 24);
       final nameLen = u16(p + 28);
       final extraLen = u16(p + 30);
       final commentLen = u16(p + 32);
@@ -603,7 +626,11 @@ Map<String, List<int>> unzipEntries(List<int> bytes) {
           allowMalformed: true);
       p += 46 + nameLen + extraLen + commentLen;
 
-      if (name.endsWith('/')) continue;
+      if (name.endsWith('/') || (include != null && !include(name))) continue;
+      if (maxDecodedBytes != null &&
+          decodedBytes + decodedSize > maxDecodedBytes) {
+        throw const FormatException('report ZIP exceeds decoded limit');
+      }
       if (u32(local) != 0x04034b50) {
         throw const FormatException('bad local header');
       }
@@ -613,9 +640,27 @@ Map<String, List<int>> unzipEntries(List<int> bytes) {
         case 0:
           out[name] = raw;
         case 8:
-          out[name] = ZLibDecoder(raw: true).convert(raw);
+          if (maxDecodedBytes == null) {
+            out[name] = ZLibDecoder(raw: true).convert(raw);
+          } else {
+            final sink = _ZipByteLimit(maxDecodedBytes - decodedBytes);
+            final decoder = ZLibDecoder(raw: true).startChunkedConversion(sink);
+            const chunkSize = 8192;
+            for (var offset = 0; offset < raw.length; offset += chunkSize) {
+              final end = offset + chunkSize < raw.length
+                  ? offset + chunkSize
+                  : raw.length;
+              decoder.add(raw.sublist(offset, end));
+            }
+            decoder.close();
+            out[name] = sink.bytes.takeBytes();
+          }
         default:
           throw FormatException('unsupported zip method $method in $name');
+      }
+      decodedBytes += out[name]!.length;
+      if (maxDecodedBytes != null && decodedBytes > maxDecodedBytes) {
+        throw const FormatException('report ZIP exceeds decoded limit');
       }
     }
     return out;
@@ -627,6 +672,22 @@ Map<String, List<int>> unzipEntries(List<int> bytes) {
 }
 
 // ---------------------------------------------------------------------------
+class _ZipByteLimit implements Sink<List<int>> {
+  _ZipByteLimit(this.limit);
+  final int limit;
+  final bytes = BytesBuilder();
+  @override
+  void add(List<int> data) {
+    if (bytes.length + data.length > limit) {
+      throw const FormatException('report ZIP exceeds decoded limit');
+    }
+    bytes.add(data);
+  }
+
+  @override
+  void close() {}
+}
+
 // Conversión y fusión
 // ---------------------------------------------------------------------------
 

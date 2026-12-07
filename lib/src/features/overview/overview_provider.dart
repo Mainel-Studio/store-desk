@@ -155,9 +155,15 @@ final overviewProvider =
 
 final portfolioOverviewProvider = FutureProvider.autoDispose
     .family<PortfolioOverview, PortfolioPeriod>((ref, period) async {
+  final now = ref.watch(overviewClockProvider)();
+  // The client providers can still carry the previous account while the
+  // keychain is refreshing. Do not issue requests under those credentials.
+  final credentials = ref.watch(credentialsProvider);
+  if (credentials.isLoading || credentials.hasError) {
+    return PortfolioOverview(portfolioWindow(period, now), {});
+  }
   final asc = ref.watch(ascClientProvider);
   final play = ref.watch(playClientProvider);
-  final now = ref.watch(overviewClockProvider)();
   var closed = false;
   Timer? expiry;
   ref.onDispose(() {

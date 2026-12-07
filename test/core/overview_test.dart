@@ -364,6 +364,20 @@ void main() {
       expect(() => unzipEntries(zip), throwsFormatException);
     });
 
+    test('portfolio decoder ignores other entries and limits decoded bytes',
+        () {
+      final csv = utf8.encode('col\nvalue\n');
+      final ignored = List<int>.filled(8192, 120);
+      final archive =
+          zipOf({'report.csv': csv, 'ignore.bin': ignored}, stored: {});
+      expect(
+          unzipEntries(archive,
+              include: (name) => name.endsWith('.csv'), maxDecodedBytes: 1024),
+          {'report.csv': csv});
+      expect(() => unzipEntries(archive, maxDecodedBytes: 1024),
+          throwsFormatException);
+    });
+
     test('not a zip throws FormatException', () {
       expect(() => unzipEntries(utf8.encode('nope')), throwsFormatException);
     });
