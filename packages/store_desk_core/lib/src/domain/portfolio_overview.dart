@@ -211,10 +211,11 @@ Future<_StoreResults> _readApple(
   final dailyRetentionFloor =
       window.through.subtract(const Duration(days: 365));
   var incomplete = period == PortfolioPeriod.all;
+  var blocked = false;
 
   Future<void> readSlices(List<ApplePortfolioSlice> slices,
       {required bool canFallback}) async {
-    for (var i = 0; i < slices.length && !obsolete(); i += 4) {
+    for (var i = 0; i < slices.length && !obsolete() && !blocked; i += 4) {
       await Future.wait(slices.skip(i).take(4).map((slice) async {
         var mayRetry = true;
         final rows = await _available(() async {
@@ -225,6 +226,7 @@ Future<_StoreResults> _readApple(
           } on ApiException catch (e) {
             // Do not fan out permission, authentication or rate-limit errors.
             mayRetry = e.status != 401 && e.status != 403 && e.status != 429;
+            if (!mayRetry) blocked = true;
             rethrow;
           }
           if (report == null) return null;
@@ -264,7 +266,9 @@ Future<_StoreResults> _readApple(
   final linkedSkus = <String>{};
   for (final id in ids) {
     if (obsolete()) break;
-    final sku = days.isEmpty ? null : await _available(() => client.appSku(id));
+    final sku = days.isEmpty || blocked
+        ? null
+        : await _available(() => client.appSku(id));
     if (sku != null && sku.isNotEmpty) linkedSkus.add(sku);
     out[(Store.apple, id)] = PortfolioMetrics(
       downloads: days.isEmpty ? null : appleDownloads(items, id, days),
@@ -338,6 +342,10 @@ Future<_StoreResults> _readGoogle(
       archives.putIfAbsent(month, () => file);
     }
   }
+  // A late charge may be present in the following month's ZIP. Do not
+  // count an identical identified transaction twice across archives.
+  final chargedIn =
+      <(String, String, String, String, String, String), String>{};
   var salesCount = 0;
   var recentSalesIncomplete = false;
   for (final MapEntry(key: month, value: file) in archives.entries) {
@@ -352,7 +360,6 @@ Future<_StoreResults> _readGoogle(
       return rows.where((row) {
         final day = _validDay(row['Order Charged Date']);
         return day != null &&
-            _month(day) == month &&
             row.containsKey('Package ID') &&
             row.containsKey('Financial Status') &&
             row.containsKey('Currency of Sale') &&
@@ -376,8 +383,28 @@ Future<_StoreResults> _readGoogle(
         .where((r) => linkedIds.contains(r['Package ID']))
         .map((r) => _validDay(r['Order Charged Date'])!)
         .where((d) => !d.isBefore(window.from) && !d.isAfter(window.through)));
+    final uniqueCharges = rows.where((row) {
+      final day = row['Order Charged Date']!;
+      final id = row['Package ID']!;
+      if (!dateKeys.contains(day) ||
+          !linkedIds.contains(id) ||
+          row['Financial Status']!.trim().toLowerCase() != 'charged') {
+        return false;
+      }
+      final order = row['Order Number']?.trim();
+      if (order == null || order.isEmpty) return true;
+      final key = (
+        order,
+        id,
+        row['SKU ID'] ?? '',
+        day,
+        row['Currency of Sale']!.trim(),
+        row['Charged Amount']!.trim()
+      );
+      return chargedIn.putIfAbsent(key, () => month) == month;
+    }).toList();
     for (final id in ids) {
-      googleRevenue(rows, id, dates).forEach((currency, amount) {
+      googleRevenue(uniqueCharges, id, dates).forEach((currency, amount) {
         soldByPackage[id]!
             .update(currency, (v) => v + amount, ifAbsent: () => amount);
       });
@@ -388,41 +415,47 @@ Future<_StoreResults> _readGoogle(
     if (obsolete()) break;
     final prefix = 'stats/installs/installs_${id}_';
     final names = await namesFor(prefix);
-    final files = <String, String>{};
+    final namesByMonth = <String, List<String>>{};
+    final filename =
+        RegExp('^${RegExp.escape(prefix)}(\\d{6})_([^/]+)\\.csv\$');
     for (final file in names) {
-      final overview = file.endsWith('_overview.csv');
-      if (!file.startsWith(prefix) ||
-          (!overview && !file.endsWith('_country.csv'))) {
-        continue;
-      }
-      final month = file.substring(prefix.length).split('_').first;
-      if (RegExp(r'^\d{6}$').hasMatch(month) &&
-          _inWindow(month, window) &&
-          (overview || !files.containsKey(month))) {
-        files[month] = file;
+      final month = filename.firstMatch(file)?.group(1);
+      if (month != null && _inWindow(month, window)) {
+        namesByMonth.putIfAbsent(month, () => []).add(file);
       }
     }
     final rows = <Map<String, String>>[];
     final coveredDays = <String>{};
-    for (final MapEntry(key: month, value: file) in files.entries) {
+    for (final MapEntry(key: month, value: candidates)
+        in namesByMonth.entries) {
       if (obsolete()) break;
+      final file = preferredGoogleOverviewReport(candidates)!;
+      final dimension = filename.firstMatch(file)!.group(2)!;
+      final dimensionColumn = switch (dimension) {
+        'country' => 'Country',
+        'device' => 'Device',
+        'app_version' => 'App Version Code',
+        'carrier' => 'Carrier',
+        'language' => 'Language',
+        'os_version' => 'Android OS Version',
+        _ => null,
+      };
       final report = await _available(() async =>
           decodeUtf16Csv(await client.downloadReport(bucket, file)));
       if (report == null) continue;
-      final byCountry = file.endsWith('_country.csv');
       final seen = <(String, String)>{};
       for (final row in report) {
         final day = row['Date'];
-        final country = byCountry ? row['Country']?.trim() ?? '' : '';
         if (day == null ||
             !dateKeys.contains(day) ||
             _month(DateTime.parse(day)) != month ||
             row['Package Name'] != id ||
-            int.tryParse(row['Daily User Installs']?.trim() ?? '') == null ||
-            (byCountry && country.isEmpty) ||
-            !seen.add((day, country))) {
+            int.tryParse(row['Daily User Installs']?.trim() ?? '') == null) {
           continue;
         }
+        final group =
+            dimension == 'overview' ? '' : row[dimensionColumn]?.trim();
+        if (group != null && !seen.add((day, group))) continue;
         coveredDays.add(day);
         rows.add(row);
       }

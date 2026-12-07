@@ -63,3 +63,12 @@ La falta de informes recientes no desplaza esa ventana ni se suma como cero.
 Todo muestra el mayor intervalo respaldado por informes legibles, sin una
 fecha de inicio ficticia visible. Los huecos conservan el aviso de datos parciales.
 Aprobado por Manel en Sentinel_38e344193aa88191b8f9827a247bb484.
+
+## Corrección aprobada: paridad de informes por fecha
+Con los mismos días y datos, la lectura del resumen no descarta instalaciones
+válidas por no disponer del CSV general o del desglose por país, ni cobros
+cuya fecha válida difiere del mes del ZIP. Se usa un solo informe de
+instalaciones por paquete/mes y un cobro identificable repetido en distintos
+ZIP no se suma dos veces. La ventana común, el selector y Todo se mantienen.
+Apple comparte peticiones simultáneas idénticas dentro del mismo cliente y
+deja de abrir nuevos lotes ante límites agotados o falta de permisos.

@@ -505,6 +505,14 @@ List<List<String>> _parseCsv(String text) {
   return records;
 }
 
+/// Prefer the account's unsegmented report; otherwise use one breakdown,
+/// never sum multiple breakdown files for the same app and month.
+String? preferredGoogleOverviewReport(Iterable<String> names) {
+  final csv = names.where((name) => name.endsWith('.csv'));
+  return csv.where((name) => name.endsWith('_overview.csv')).firstOrNull ??
+      csv.firstOrNull;
+}
+
 /// Instalaciones: Σ `Daily User Installs` de las filas cuya `Date` cae en la
 /// ventana, y el último día presente en el informe.
 ({int installs, DateTime? lastDay}) googleInstalls(

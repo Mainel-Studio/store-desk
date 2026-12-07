@@ -218,9 +218,7 @@ Future<String?> _findReport(PlayClient play, String bucket, String kind,
     String pkg, String month) async {
   final names =
       await play.listReports(bucket, 'stats/$kind/${kind}_${pkg}_${month}_');
-  if (names.isEmpty) return null;
-  return names.firstWhere((n) => n.endsWith('_overview.csv'),
-      orElse: () => names.first);
+  return preferredGoogleOverviewReport(names);
 }
 
 Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
