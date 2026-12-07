@@ -16,3 +16,14 @@ tienda: dos columnas, divisor, tipografía numérica y advertencia ámbar
 Sin cambios en los datos, las peticiones ni los cálculos. Referencias visuales
 con datos ficticios en claro, oscuro y ancho iOS de 390 puntos; las referencias
 del Overview individual se conservan sin cambios.
+
+## Filtro arriba y alcance temporal común
+El selector y sus fechas están en el encabezado global. Los periodos fijos
+cierran hoy e incluyen la fecha de inicio pedida; el año respeta el calendario.
+Todo muestra los límites exteriores de informes legibles que corresponden a
+las apps vinculadas, sin incluir periodos de otras apps. Si hay huecos, los
+totales siguen siendo parciales. Se reintentan los informes agregados de Apple
+con la representación de fecha alternativa indicada por su respuesta y se
+recuperan los días recientes cuando falta un agregado, sin volver a leer días
+de un agregado válido. No se hacen escrituras en las tiendas. La cobertura
+real queda pendiente de contrastar con las cuentas de producción del usuario.
