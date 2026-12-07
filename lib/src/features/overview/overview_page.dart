@@ -255,7 +255,6 @@ class _CardBand extends ConsumerWidget {
   }
 
   List<Widget> _figures(BuildContext context) {
-    final l = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final linked = store.linked;
@@ -294,52 +293,20 @@ class _CardBand extends ConsumerWidget {
                   ?.copyWith(color: theme.colorScheme.error)),
         ),
       const SizedBox(height: DeskSpace.lg),
-      // Las dos cifras del periodo, lado a lado: lo que más se mira.
-      IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _Kpi(
-                label: range ? l.portfolioDownloads : l.overviewDownloads,
-                metric: !range || (inactive && downloads == null)
-                    ? store.downloads
-                    : downloads == null
-                        ? const Unavailable<int>(UnavailableReason.noPeriodData)
-                        : Value(downloads),
-                note: (_) => rangeMetric?.downloadsPartial == true
-                    ? l.portfolioPartial
-                    : null,
-                show: (v) =>
-                    NumberFormat.decimalPattern(l.localeName).format(v),
-              ),
-            ),
-            VerticalDivider(
-                width: DeskSpace.xl, thickness: 1, color: theme.dividerColor),
-            Expanded(
-              child: _Kpi(
-                label: range ? l.portfolioRevenue : l.overviewRevenue,
-                metric: !range || (inactive && revenue == null)
-                    ? store.revenue
-                    : revenue == null
-                        ? const Unavailable<Revenue>(
-                            UnavailableReason.noPeriodData)
-                        : Value(revenue),
-                show: (r) => money(l, r.usd, 'USD', decimals: 2),
-                note: (r) {
-                  final lines = [
-                    if (rangeMetric?.revenuePartial == true) l.portfolioPartial,
-                    if (r.unconverted.isNotEmpty)
-                      l.overviewUnconverted(r.unconverted.entries
-                          .map((e) => money(l, e.value, e.key, decimals: 2))
-                          .join(' · ')),
-                  ];
-                  return lines.isEmpty ? null : lines.join(' · ');
-                },
-              ),
-            ),
-          ],
-        ),
+      OverviewMetricPair(
+        downloads: !range || (inactive && downloads == null)
+            ? store.downloads
+            : downloads == null
+                ? const Unavailable<int>(UnavailableReason.noPeriodData)
+                : Value(downloads),
+        revenue: !range || (inactive && revenue == null)
+            ? store.revenue
+            : revenue == null
+                ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)
+                : Value(revenue),
+        customPeriod: range,
+        downloadsPartial: rangeMetric?.downloadsPartial ?? false,
+        revenuePartial: rangeMetric?.revenuePartial ?? false,
       ),
       const SizedBox(height: DeskSpace.md),
     ];
@@ -384,6 +351,65 @@ class _Badge extends StatelessWidget {
           text: '${l.overviewNotPublished} (${l.overviewOld})', on: false),
       _ => DeskStatusLabel(text: l.overviewStatusUnknown, on: false),
     };
+  }
+}
+
+/// Shared download/revenue pair for both the portfolio and store cards.
+class OverviewMetricPair extends StatelessWidget {
+  const OverviewMetricPair({
+    super.key,
+    required this.downloads,
+    required this.revenue,
+    this.customPeriod = false,
+    this.downloadsPartial = false,
+    this.revenuePartial = false,
+  });
+
+  final Metric<int> downloads;
+  final Metric<Revenue> revenue;
+  final bool customPeriod;
+  final bool downloadsPartial;
+  final bool revenuePartial;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _Kpi(
+              label: customPeriod ? l.portfolioDownloads : l.overviewDownloads,
+              metric: downloads,
+              note: (_) => downloadsPartial ? l.portfolioPartial : null,
+              show: (v) => NumberFormat.decimalPattern(l.localeName).format(v),
+            ),
+          ),
+          VerticalDivider(
+              width: DeskSpace.xl,
+              thickness: 1,
+              color: Theme.of(context).dividerColor),
+          Expanded(
+            child: _Kpi(
+              label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
+              metric: revenue,
+              show: (r) => money(l, r.usd, 'USD', decimals: 2),
+              note: (r) {
+                final lines = [
+                  if (revenuePartial) l.portfolioPartial,
+                  if (r.unconverted.isNotEmpty)
+                    l.overviewUnconverted(r.unconverted.entries
+                        .map((e) => money(l, e.value, e.key, decimals: 2))
+                        .join(' · ')),
+                ];
+                return lines.isEmpty ? null : lines.join(' · ');
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

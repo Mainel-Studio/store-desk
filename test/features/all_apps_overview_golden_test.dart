@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Text, VerticalDivider;
 import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/features/overview/overview_page.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -87,9 +91,19 @@ void main() {
     ),
   );
 
-  for (final appearance in [Appearance.light, Appearance.dark]) {
-    testWidgets('all apps overview in ${appearance.name}', (tester) async {
-      tester.view.physicalSize = const Size(1440, 1000);
+  for (final (appearance, mobile) in [
+    (Appearance.light, false),
+    (Appearance.dark, false),
+    (Appearance.dark, true),
+  ]) {
+    testWidgets('all apps overview in ${appearance.name}, mobile: $mobile',
+        (tester) async {
+      if (mobile) {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      }
+      tester.view.physicalSize =
+          mobile ? const Size(390, 844) : const Size(1440, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.runAsync(() async {
@@ -118,6 +132,7 @@ void main() {
                 app.id: {
                   Store.apple: const PortfolioMetrics(
                       downloads: 12840,
+                      downloadsPartial: true,
                       revenue:
                           Revenue(usd: 3456.78, unconverted: {'XTS': 120})),
                   Store.google: const PortfolioMetrics(),
@@ -135,16 +150,32 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('13.152'), findsOneWidget);
       expect(find.text('12.840'), findsOneWidget);
-      expect(find.text('4,2'), findsOneWidget);
-      expect(find.text('antiguo'), findsOneWidget);
-      expect(find.text('312'), findsOneWidget);
+      if (!mobile) {
+        expect(find.text('4,2'), findsOneWidget);
+        expect(find.text('antiguo'), findsOneWidget);
+        expect(find.text('312'), findsOneWidget);
+      }
+      final summary = find.byType(OverviewMetricPair).first;
+      final metric =
+          find.descendant(of: summary, matching: find.text('13.152'));
+      final storeMetric = find.text('12.840');
+      final expectedNumberStyle = tester.widget<Text>(storeMetric).style;
+      expect(tester.widget<Text>(metric).style, expectedNumberStyle);
+      final warning = find
+          .descendant(of: summary, matching: find.text('Datos parciales'))
+          .first;
+      expect(tester.widget<Text>(warning).style?.color,
+          DeskStatus.of(tester.element(warning)).warning);
+      expect(
+          find.descendant(of: summary, matching: find.byType(VerticalDivider)),
+          findsOneWidget);
       expect(find.text('Actualizar todas'), findsOneWidget);
       expect(find.text('Actualizando…'), findsNothing);
       expect(tester.takeException(), isNull);
       await expectLater(
           find.byType(StoreDeskApp),
           matchesGoldenFile(
-              'goldens/all-apps-overview-${appearance.name}.png'));
+              'goldens/all-apps-overview-${appearance.name}${mobile ? '-ios' : ''}.png'));
     });
   }
 }

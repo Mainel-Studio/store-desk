@@ -9,7 +9,7 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import '../apps/app_icon.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
-import 'overview_page.dart' show OverviewCards;
+import 'overview_page.dart' show OverviewCards, OverviewMetricPair;
 import 'overview_provider.dart';
 
 // Do not show cached numbers from a different account during reload/errors.
@@ -269,75 +269,59 @@ class _PortfolioHeader extends StatelessWidget {
       child: Padding(
           padding: const EdgeInsets.all(DeskSpace.lg),
           child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: DeskSpace.md,
-                children: [
-                  Semantics(
-                      header: true,
-                      child: Text(l.portfolioTotals,
-                          style: theme.textTheme.titleMedium)),
-                  DropdownButton<PortfolioPeriod>(
-                      key: const ValueKey('portfolio-period'),
-                      value: period,
-                      onChanged: (p) {
-                        if (p != null) onChanged(p);
-                      },
-                      items: [
-                        for (final p in PortfolioPeriod.values)
-                          DropdownMenuItem(value: p, child: Text(label(p)))
-                      ]),
-                ]),
-            if (result.isLoading) const LinearProgressIndicator(),
-            if (result.hasError) Text(l.overviewNoData),
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const ExcludeSemantics(
+                child: Icon(Icons.bar_chart_outlined, size: DeskSize.icon),
+              ),
+              const SizedBox(width: DeskSpace.xs),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l.portfolioTotals, style: DeskType.semibold(15)),
+                ),
+              ),
+              const SizedBox(width: DeskSpace.sm),
+              DeskSelect<PortfolioPeriod>(
+                key: const ValueKey('portfolio-period'),
+                value: period,
+                options: {for (final p in PortfolioPeriod.values) p: label(p)},
+                onChanged: onChanged,
+              ),
+            ]),
+            if (result.isLoading) ...[
+              const SizedBox(height: DeskSpace.sm),
+              const LinearProgressIndicator(),
+            ],
+            if (result.hasError) ...[
+              const SizedBox(height: DeskSpace.sm),
+              Text(l.overviewNoData,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
             if (portfolio != null) ...[
+              const SizedBox(height: DeskSpace.sm),
               Text(
-                  period == PortfolioPeriod.all
-                      ? l.portfolioHistory
-                      : '${formats.format(portfolio.window.from)} – ${formats.format(portfolio.window.through)}',
-                  style: theme.textTheme.bodySmall),
-              const SizedBox(height: DeskSpace.xs),
-              Wrap(spacing: DeskSpace.xl, runSpacing: DeskSpace.xs, children: [
-                _Total(
-                    label: l.portfolioDownloads,
-                    value: downloads == null
-                        ? '—'
-                        : NumberFormat.decimalPattern(l.localeName)
-                            .format(downloads),
-                    partial: total!.downloadsPartial && downloads != null),
-                _Total(
-                    label: l.portfolioRevenue,
-                    value: revenue == null
-                        ? '—'
-                        : money(l, revenue.usd, 'USD', decimals: 2),
-                    partial: total.revenuePartial && revenue != null),
-              ]),
-              if (downloads == null || revenue == null) Text(l.overviewNoData),
-              if (revenue != null && revenue.unconverted.isNotEmpty)
-                Text(l.overviewUnconverted(revenue.unconverted.entries
-                    .map((e) => money(l, e.value, e.key, decimals: 2))
-                    .join(' · '))),
+                period == PortfolioPeriod.all
+                    ? l.portfolioHistory
+                    : '${formats.format(portfolio.window.from)} – ${formats.format(portfolio.window.through)}',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: DeskSpace.lg),
+              OverviewMetricPair(
+                customPeriod: true,
+                downloads: downloads == null
+                    ? const Unavailable<int>(UnavailableReason.noPeriodData)
+                    : Value(downloads),
+                revenue: revenue == null
+                    ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)
+                    : Value(revenue),
+                downloadsPartial: total!.downloadsPartial,
+                revenuePartial: total.revenuePartial,
+              ),
             ],
           ])),
     );
   }
-}
-
-class _Total extends StatelessWidget {
-  const _Total(
-      {required this.label, required this.value, required this.partial});
-  final String label;
-  final String value;
-  final bool partial;
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label),
-          Text(value, style: Theme.of(context).textTheme.titleLarge),
-          if (partial) Text(context.l10n.portfolioPartial),
-        ],
-      );
 }
