@@ -27,3 +27,14 @@ con la representación de fecha alternativa indicada por su respuesta y se
 recuperan los días recientes cuando falta un agregado, sin volver a leer días
 de un agregado válido. No se hacen escrituras en las tiendas. La cobertura
 real queda pendiente de contrastar con las cuentas de producción del usuario.
+
+## Corrección de métricas descartadas
+Aprobado en la misma rama, sin merge ni publicación. Con informes ficticios
+idénticos y transacciones dentro de ambos rangos, la rama inicial mostraba
+10 de 100 descargas y 2 de 11 USD. La causa fue el filtro de variantes de CSV
+y la igualdad entre el mes del nombre del ZIP y la fecha del cobro.
+La regresión cubre el desglose por dispositivo, cobros tardíos, exclusión de
+días fuera del rango y deduplicación identificable entre ZIP. Se comprueba
+además que las lecturas simultáneas de Apple no duplican el GET del mismo
+informe y que un límite agotado impide lanzar más lotes. No se validaron
+cuentas reales ni se hizo una compilación iOS.

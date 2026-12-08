@@ -505,6 +505,35 @@ List<List<String>> _parseCsv(String text) {
   return records;
 }
 
+/// Prefer the account's unsegmented report; otherwise use one breakdown,
+/// never sum multiple breakdown files for the same app and month.
+String? preferredGoogleOverviewReport(Iterable<String> names) {
+  final csv = names.where((name) => name.endsWith('.csv'));
+  return csv.where((name) => name.endsWith('_overview.csv')).firstOrNull ??
+      csv.firstOrNull;
+}
+
+/// Identity of one charge across Google sales archives.
+typedef GoogleChargeKey = (String, String, String, String, String, String);
+
+/// A late charge may be present in the following month's ZIP too: false
+/// when an identical identified charge was already counted from another
+/// [archive]. Rows without an order number always count.
+bool isFirstGoogleCharge(Map<String, String> row, String archive,
+    Map<GoogleChargeKey, String> seen) {
+  final order = row['Order Number']?.trim();
+  if (order == null || order.isEmpty) return true;
+  final key = (
+    order,
+    row['Package ID'] ?? '',
+    row['SKU ID'] ?? '',
+    row['Order Charged Date'] ?? '',
+    (row['Currency of Sale'] ?? '').trim(),
+    (row['Charged Amount'] ?? '').trim(),
+  );
+  return seen.putIfAbsent(key, () => archive) == archive;
+}
+
 /// Instalaciones: Σ `Daily User Installs` de las filas cuya `Date` cae en la
 /// ventana, y el último día presente en el informe.
 ({int installs, DateTime? lastDay}) googleInstalls(

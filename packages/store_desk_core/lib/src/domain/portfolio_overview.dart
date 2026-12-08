@@ -241,6 +241,7 @@ Future<_StoreResults> _readApple(
   final unpublishedFrom =
       window.through.subtract(const Duration(days: _appleUnpublishedDays));
   var incomplete = period == PortfolioPeriod.all;
+  var blocked = false;
 
   // [holes]: recent days re-read because a later day has data, so they
   // cannot be waiting to be published.
@@ -248,7 +249,7 @@ Future<_StoreResults> _readApple(
       {required bool canFallback,
       bool retry = false,
       bool holes = false}) async {
-    for (var i = 0; i < slices.length && !obsolete(); i += 4) {
+    for (var i = 0; i < slices.length && !obsolete() && !blocked; i += 4) {
       await Future.wait(slices.skip(i).take(4).map((slice) async {
         final daily = slice.frequency == 'DAILY';
         final recent = daily && !slice.from.isBefore(unpublishedFrom);
@@ -261,6 +262,8 @@ Future<_StoreResults> _readApple(
               retry: retry);
         } on ApiException catch (e) {
           failure = e;
+          // Permission, authentication or rate limit: stop asking (8f8ec89).
+          if (const {401, 403, 429}.contains(e.status)) blocked = true;
         } catch (_) {
           other = true;
         }
@@ -338,6 +341,8 @@ Future<_StoreResults> _readApple(
         [for (final d in gaps) (from: d, through: d, frequency: 'DAILY')],
         canFallback: false, retry: true, holes: true);
   }
+  // Batches left unread after a block leave days out.
+  if (blocked) incomplete = true;
   DateTime? through;
   if (unpublished.isNotEmpty) {
     final covered = days.where((d) => !d.isAfter(window.through));
@@ -351,7 +356,9 @@ Future<_StoreResults> _readApple(
   final linkedSkus = <String>{};
   for (final id in ids) {
     if (obsolete()) break;
-    final sku = days.isEmpty ? null : await _available(() => client.appSku(id));
+    final sku = days.isEmpty || blocked
+        ? null
+        : await _available(() => client.appSku(id));
     if (sku != null && sku.isNotEmpty) linkedSkus.add(sku);
     out[(Store.apple, id)] = PortfolioMetrics(
       downloads: days.isEmpty ? null : appleDownloads(items, id, days),
@@ -446,11 +453,16 @@ Future<_StoreResults> _readGoogle(
   final soldByPackage = {for (final id in ids) id: <String, double>{}};
   final salesMonths = <String>{};
   final salesDays = <String>{};
+  // A late charge may be present in the following month's ZIP. Do not
+  // count an identical identified transaction twice across archives.
+  final chargedIn = <GoogleChargeKey, String>{};
   for (final month in await monthsFor(
       'sales/salesreport_', RegExp(r'^sales/salesreport_(\d{6})[^/]*\.zip$'))) {
     if (obsolete()) break;
     final rows =
-        await _available(() => library.googleSales(client, bucket, month));
+        (await _available(() => library.googleSales(client, bucket, month)))
+            ?.where((r) => _validDay(r['Order Charged Date']) != null)
+            .toList();
     if (rows == null || rows.isEmpty) continue;
     final inWindow = rows
         .map((r) => r['Order Charged Date']!)
@@ -469,8 +481,15 @@ Future<_StoreResults> _readGoogle(
         .where((r) => linkedIds.contains(r['Package ID']))
         .map((r) => _validDay(r['Order Charged Date'])!)
         .where((d) => !d.isBefore(window.from) && !d.isAfter(window.through)));
+    final uniqueCharges = rows.where((row) {
+      final day = row['Order Charged Date']!;
+      return dateKeys.contains(day) &&
+          linkedIds.contains(row['Package ID']) &&
+          row['Financial Status']!.trim().toLowerCase() == 'charged' &&
+          isFirstGoogleCharge(row, month, chargedIn);
+    }).toList();
     for (final id in ids) {
-      googleRevenue(rows, id, dates).forEach((currency, amount) {
+      googleRevenue(uniqueCharges, id, dates).forEach((currency, amount) {
         soldByPackage[id]!
             .update(currency, (v) => v + amount, ifAbsent: () => amount);
       });
@@ -491,18 +510,14 @@ Future<_StoreResults> _readGoogle(
       final report = await _available(
           () => library.googleInstalls(client, bucket, id, month));
       if (report == null) continue;
-      final byCountry = report.any((r) => r.containsKey('Country'));
-      final seen = <(String, String)>{};
+      // The library keeps one row per day and segment (8f8ec89).
       for (final row in report) {
         final day = row['Date'];
-        final country = byCountry ? row['Country']?.trim() ?? '' : '';
         if (day == null ||
             !dateKeys.contains(day) ||
             _month(DateTime.parse(day)) != month ||
             row['Package Name'] != id ||
-            int.tryParse(row['Daily User Installs']?.trim() ?? '') == null ||
-            (byCountry && country.isEmpty) ||
-            !seen.add((day, country))) {
+            int.tryParse(row['Daily User Installs']?.trim() ?? '') == null) {
           continue;
         }
         coveredDays.add(day);

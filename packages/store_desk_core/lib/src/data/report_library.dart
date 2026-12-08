@@ -88,6 +88,10 @@ String _fnv64(String value) {
 String appleReportSpace(String vendor) => 'apple-${_fnv64(vendor.trim())}';
 String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
 
+/// Format of a saved copy. A copy of another version is fetched again: 2
+/// keeps late Google charges and their order identity (8f8ec89).
+const kReportCopyVersion = 2;
+
 /// How long a provisional copy is reused before asking the store again.
 const kProvisionalReportLife = Duration(minutes: 60);
 
@@ -109,12 +113,29 @@ const kAppleDailyRetentionDays = 360;
 /// A Google month is final from this day of the following month.
 const kGoogleFinalDayOfNextMonth = 15;
 
-const _keep = {
-  'Date',
-  'Package Name',
-  'Daily User Installs',
-  'Country',
+const _keep = {'Date', 'Package Name', 'Daily User Installs'};
+
+/// The column of each installs breakdown file (`installs_<pkg>_<month>_<x>`).
+const _segments = {
+  'country': 'Country',
+  'device': 'Device',
+  'app_version': 'App Version Code',
+  'carrier': 'Carrier',
+  'language': 'Language',
+  'os_version': 'Android OS Version',
 };
+
+/// The overview has one row per day; a known breakdown one per day and
+/// segment; an unknown breakdown keeps every row.
+bool _firstOfSegment(Map<String, String> row, String dimension, String? column,
+    Set<(String, String)> seen) {
+  final day = row['Date'] ?? '';
+  if (dimension == 'overview') return seen.add((day, ''));
+  if (column == null) return true;
+  final segment = row[column]?.trim();
+  return segment == null || seen.add((day, segment));
+}
+
 const _salesKeep = {
   'Package ID',
   'Financial Status',
@@ -122,6 +143,9 @@ const _salesKeep = {
   'Currency of Sale',
   'Charged Amount',
 };
+
+/// Kept when present: they tell one charge from another across archives.
+const _salesIdentity = {'Order Number', 'SKU ID'};
 
 /// Reads store reports through a local copy: a report that will not change is
 /// asked for once per account; the rest are asked for again when stale. The
@@ -208,38 +232,42 @@ class ReportLibrary {
     return _appleRows(result as _Entry);
   }
 
-  /// Install rows of one package and month (`yyyyMM`): the `_overview` file,
-  /// else `_country`. Null when Google has no such file.
+  /// Install rows of one package and month (`yyyyMM`): the `_overview`
+  /// file, else one breakdown file, never several added up (8f8ec89). A
+  /// breakdown keeps one row per day and segment. Null when Google has no
+  /// such file.
   Future<List<Map<String, String>>?> googleInstalls(
       PlayClient play, String bucket, String pkg, String month) {
     final prefix = 'stats/installs/installs_${pkg}_${month}_';
+    final pattern = RegExp('^${RegExp.escape(prefix)}([^/]+)\\.csv\$');
     return _google(bucket, 'installs-$pkg-$month', month, () async {
-      final names = await play.listReports(bucket, prefix);
-      String? pick(String suffix) => (names
-              .where((n) => n.startsWith(prefix) && n.endsWith(suffix))
-              .toList()
-            ..sort())
-          .firstOrNull;
-      final file = pick('_overview.csv') ?? pick('_country.csv');
+      final names = (await play.listReports(bucket, prefix))
+          .where(pattern.hasMatch)
+          .toList()
+        ..sort();
+      final file = preferredGoogleOverviewReport(names);
       if (file == null) return null;
-      final byCountry = file.endsWith('_country.csv');
+      final dimension = pattern.firstMatch(file)!.group(1)!;
+      final column = dimension == 'overview' ? null : _segments[dimension];
+      final seen = <(String, String)>{};
       final rows = decodeUtf16Csv(await play.downloadReport(bucket, file));
       return [
         for (final row in rows)
           if (row['Package Name'] == pkg &&
               _monthOf(row['Date']) == month &&
-              (!byCountry || (row['Country']?.trim() ?? '').isNotEmpty))
+              _firstOfSegment(row, dimension, column, seen))
             {
               for (final k in _keep)
-                if (row[k] case final v?)
-                  if (k != 'Country' || byCountry) k: v,
+                if (row[k] case final v?) k: v,
             },
       ];
     });
   }
 
-  /// Estimated sales rows of one month (`yyyyMM`), every package, with only
-  /// the columns the totals need. Null when Google has no report.
+  /// Estimated sales rows of one month's archive (`yyyyMM`), every package,
+  /// with only the columns the totals need. A late charge of an earlier
+  /// month stays: the totals place it by its own date. Null when Google has
+  /// no report.
   Future<List<Map<String, String>>?> googleSales(
       PlayClient play, String bucket, String month) {
     return _google(bucket, 'sales-$month', month, () async {
@@ -253,9 +281,13 @@ class ReportLibrary {
       return [
         for (final e in entries.entries)
           for (final row in decodeUtf16Csv(e.value))
-            if (_monthOf(row['Order Charged Date']) == month &&
+            if (_monthOf(row['Order Charged Date']) != null &&
                 _salesKeep.every(row.containsKey))
-              {for (final k in _salesKeep) k: row[k]!},
+              {
+                for (final k in _salesKeep) k: row[k]!,
+                for (final k in _salesIdentity)
+                  if (row[k] case final v?) k: v,
+              },
       ];
     });
   }
@@ -420,7 +452,7 @@ class _Entry {
   bool fresh(DateTime now) => now.difference(at) < kProvisionalReportLife;
 
   Map<String, Object?> toJson() => {
-        'v': 1,
+        'v': kReportCopyVersion,
         'state': definitive ? 'definitive' : 'provisional',
         'at': at.toUtc().toIso8601String(),
         if (none) 'none': true,
@@ -429,7 +461,9 @@ class _Entry {
 
   static _Entry fromJson(Object? json) {
     final m = json! as Map;
-    if (m['v'] != 1) throw const FormatException('report copy version');
+    if (m['v'] != kReportCopyVersion) {
+      throw const FormatException('report copy version');
+    }
     final state = m['state'];
     if (state != 'definitive' && state != 'provisional') {
       throw const FormatException('report copy state');

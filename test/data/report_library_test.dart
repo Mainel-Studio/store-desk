@@ -301,41 +301,45 @@ void main() {
       expect(google.hits.length, hits);
     });
 
-    test('installs fall back to the country file and keep the country',
+    test('installs fall back to one breakdown, one row per day and segment',
         () async {
       final google = _Google()
         ..objects['stats/installs/installs_com.x_202611_country.csv'] = utf16(
             'Date,Package Name,Country,Daily User Installs\n'
             '2026-11-02,com.x,ES,4\n2026-11-02,com.x,FR,1\n'
+            '2026-11-02,com.x,ES,4\n'
             '2026-11-02,com.y,ES,9\n2026-10-31,com.x,ES,7\n',
             le: true)
-        ..objects['stats/installs/installs_com.x_202611_device.csv'] =
-            utf16('Date,Package Name,Device,Daily User Installs\n', le: true);
+        ..objects['stats/installs/installs_com.x_202611_device.csv'] = utf16(
+            'Date,Package Name,Device,Daily User Installs\n'
+            '2026-11-02,com.x,phone,50\n',
+            le: true);
       final lib = ReportLibrary(clock: clock);
       final rows =
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      // One breakdown only (8f8ec89): never country and device added up.
       expect(rows, [
         {
           'Date': '2026-11-02',
           'Package Name': 'com.x',
-          'Daily User Installs': '4',
-          'Country': 'ES'
+          'Daily User Installs': '4'
         },
         {
           'Date': '2026-11-02',
           'Package Name': 'com.x',
-          'Daily User Installs': '1',
-          'Country': 'FR'
+          'Daily User Installs': '1'
         },
       ]);
     });
 
-    test('sales keep only the needed columns of the month', () async {
+    test('sales keep late charges and their order identity, nothing else',
+        () async {
       final csv = utf16(
           'Order Number,Order Charged Date,Financial Status,Package ID,'
           'Currency of Sale,Charged Amount,Buyer Country\n'
           'GPA.1,2026-11-03,Charged,com.x,EUR,1.99,ES\n'
-          'GPA.2,2026-10-31,Charged,com.x,EUR,5.00,ES\n',
+          'GPA.2,2026-10-31,Charged,com.x,EUR,5.00,ES\n'
+          'GPA.3,not-a-day,Charged,com.x,EUR,5.00,ES\n',
           le: true);
       final google = _Google()
         ..objects['sales/salesreport_202611.zip'] =
@@ -349,7 +353,16 @@ void main() {
           'Order Charged Date': '2026-11-03',
           'Currency of Sale': 'EUR',
           'Charged Amount': '1.99',
-        }
+          'Order Number': 'GPA.1',
+        },
+        {
+          'Package ID': 'com.x',
+          'Financial Status': 'Charged',
+          'Order Charged Date': '2026-10-31',
+          'Currency of Sale': 'EUR',
+          'Charged Amount': '5.00',
+          'Order Number': 'GPA.2',
+        },
       ]);
     });
 
@@ -543,16 +556,17 @@ void main() {
 
     test('a request made after a clear does not join the old one', () async {
       final gate = Completer<void>();
-      final (asc, hits) = gated(gate, 200);
+      final (oldClient, _) = _client(gate);
+      final (freshClient, freshHits) = _client();
       final store = MemoryReportCacheStore();
       final lib = ReportLibrary(store: store, clock: clock);
       final day = DateTime.utc(2026, 11, 20);
-      final old = lib.appleRows(asc, _vendor, 'DAILY', day);
+      final old = lib.appleRows(oldClient, _vendor, 'DAILY', day);
       await Future<void>.delayed(Duration.zero);
       await lib.clearApple(_vendor);
-      final fresh = lib.appleRows(asc, _vendor, 'DAILY', day);
+      final fresh = lib.appleRows(freshClient, _vendor, 'DAILY', day);
       await Future<void>.delayed(Duration.zero);
-      expect(hits[0], 2);
+      expect(freshHits[0], 1);
       gate.complete();
       await old;
       await fresh;
@@ -624,28 +638,23 @@ void main() {
     test('an old request ending after a clear leaves the new one shared',
         () async {
       final gates = [Completer<void>(), Completer<void>()];
-      var hits = 0;
-      final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
-          retryDelay: (_) async {}, httpClient: MockClient((r) async {
-        final n = hits++;
-        if (n < gates.length) await gates[n].future;
-        return http.Response(
-            tsv([appleRow('1', '1', '10', '0', 'USD', '11/20/2026')]), 200);
-      }));
-      addTearDown(asc.close);
+      final (oldClient, _) = _client(gates[0]);
+      final (freshClient, _) = _client(gates[1]);
+      final (thirdClient, thirdHits) = _client();
       final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
       final day = DateTime.utc(2026, 11, 20);
-      final old = lib.appleRows(asc, _vendor, 'DAILY', day);
+      final old = lib.appleRows(oldClient, _vendor, 'DAILY', day);
       await Future<void>.delayed(Duration.zero);
       await lib.clearApple(_vendor);
-      final fresh = lib.appleRows(asc, _vendor, 'DAILY', day);
+      final fresh = lib.appleRows(freshClient, _vendor, 'DAILY', day);
       await Future<void>.delayed(Duration.zero);
       gates[0].complete();
       await old;
       await Future<void>.delayed(Duration.zero);
-      final third = lib.appleRows(asc, _vendor, 'DAILY', day);
+      // Joins the fresh request instead of asking the store again.
+      final third = lib.appleRows(thirdClient, _vendor, 'DAILY', day);
       await Future<void>.delayed(Duration.zero);
-      expect(hits, 2);
+      expect(thirdHits[0], 0);
       gates[1].complete();
       await fresh;
       await third;
@@ -764,4 +773,20 @@ class _SlowStore extends MemoryReportCacheStore {
     if (clearGate case final gate?) await gate.future;
     return super.clear(space);
   }
+}
+
+/// One Apple client per caller, answering one report after [gate]: the
+/// client shares identical requests in flight itself (8f8ec89), so only the
+/// library can join two callers.
+(AscClient, List<int>) _client([Completer<void>? gate]) {
+  final hits = <int>[0];
+  final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+      retryDelay: (_) async {}, httpClient: MockClient((r) async {
+    hits[0]++;
+    if (gate != null) await gate.future;
+    return http.Response(
+        tsv([appleRow('1', '1', '10', '0', 'USD', '11/20/2026')]), 200);
+  }));
+  addTearDown(asc.close);
+  return (asc, hits);
 }

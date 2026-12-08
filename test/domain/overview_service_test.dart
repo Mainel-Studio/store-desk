@@ -314,6 +314,93 @@ void main() {
     });
   });
 
+  test('simultaneous Apple reads share the same daily report request',
+      () async {
+    final f = _AppleFake(salesFor: appleSales);
+    final client = asc(f);
+    addTearDown(client.close);
+    final day = DateTime.utc(2026, 12, 2);
+    final reports = await Future.wait([
+      client.salesSummary('85000000', day),
+      client.portfolioSalesSummary('85000000', day, 'DAILY'),
+      client.salesSummary('different-vendor', day),
+    ]);
+    expect(reports.every((r) => r != null), isTrue);
+    expect(
+        f.requests
+            .where((r) => r.url.path == '/v1/salesReports')
+            .map((r) => r.url.queryParameters['filter[vendorNumber]']),
+        ['85000000', 'different-vendor']);
+    await client.salesSummary('85000000', day);
+    expect(f.requests, hasLength(3));
+  });
+
+  test('portfolio matches individual metrics for the same Google rows',
+      () async {
+    final objects = <String, List<int>>{
+      'stats/installs/installs_${_pkg}_202611_device.csv': utf16(
+          'Date,Package Name,Device,Daily User Installs\n'
+          '2026-11-20,$_pkg,device-a,40\n'
+          '2026-11-20,$_pkg,device-b,50\n',
+          le: true),
+      'stats/installs/installs_${_pkg}_202612_overview.csv':
+          utf16(_installs({'2026-12-06': 10}), le: true),
+      'sales/salesreport_202612.zip': zipOf({
+        'report.csv': utf8.encode(_sales([
+          ('2026-11-30', '9', 'USD', _pkg),
+          ('2026-12-06', '2', 'USD', _pkg),
+          ('2026-11-02', '99', 'USD', _pkg),
+        ])),
+      }, stored: {}),
+    };
+    final now = DateTime(2026, 12, 7);
+    final client = play(_GoogleFake(objects: objects));
+    addTearDown(client.close);
+    final individual = await refreshOverview(
+        app: both, data: data, asc: null, play: client, now: now);
+    final portfolio = await readPortfolioOverview(
+        data: data,
+        asc: null,
+        play: client,
+        period: PortfolioPeriod.month,
+        now: now);
+    final legacyDownloads = (individual.google.downloads as Value<int>).value;
+    final legacyUsd = (individual.google.revenue as Value<Revenue>).value.usd;
+    expect(legacyDownloads, 100);
+    expect(legacyUsd, 11);
+    expect(portfolio.window.from, DateTime.utc(2026, 11, 7));
+    expect(portfolio.window.through, DateTime.utc(2026, 12, 7));
+    expect(portfolio.apps['a1']![Store.google]!.downloads, legacyDownloads);
+    expect(portfolio.apps['a1']![Store.google]!.revenue!.usd, legacyUsd);
+    expect(portfolio.total.downloads, legacyDownloads);
+    expect(portfolio.total.revenue!.usd, legacyUsd);
+  });
+
+  test('portfolio counts a charged order repeated across archives only once',
+      () async {
+    const row = 'GPA.123,2026-11-30,Charged,$_pkg,9,USD\n';
+    const header =
+        'Order Number,Order Charged Date,Financial Status,Package ID,Charged Amount,Currency of Sale\n';
+    final client = play(_GoogleFake(objects: {
+      'sales/salesreport_202611.zip': zipOf({
+        'report.csv': utf8.encode('$header$row'),
+      }, stored: {}),
+      'sales/salesreport_202612.zip': zipOf({
+        'report.csv': utf8
+            .encode('$header${row}GPA.456,2026-11-30,Charged,$_pkg,4,USD\n'),
+      }, stored: {}),
+    }));
+    addTearDown(client.close);
+    final portfolio = await readPortfolioOverview(
+        data: data,
+        asc: null,
+        play: client,
+        period: PortfolioPeriod.month,
+        now: DateTime(2026, 12, 7));
+    expect(portfolio.total.revenue?.usd, 13);
+    expect(portfolio.total.revenuePartial, true);
+  });
+
   test('portfolio Google uses disjoint country rows only as a fallback',
       () async {
     final g = _GoogleFake(objects: {

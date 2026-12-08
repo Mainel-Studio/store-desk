@@ -383,7 +383,21 @@ class AscClient {
   Future<String?> salesSummary(String vendorNumber, DateTime day) =>
       portfolioSalesSummary(vendorNumber, day, 'DAILY');
 
+  final _salesInFlight = <(String, int, int, int, String), Future<String?>>{};
+
   Future<String?> portfolioSalesSummary(
+      String vendorNumber, DateTime day, String frequency) {
+    final key = (vendorNumber, day.year, day.month, day.day, frequency);
+    // A report covers the entire vendor. Share concurrent readers only;
+    // do not keep sales contents or failures in a client-side cache.
+    return _salesInFlight.putIfAbsent(
+        key,
+        () => _fetchSalesSummary(vendorNumber, day, frequency).whenComplete(() {
+              _salesInFlight.remove(key);
+            }));
+  }
+
+  Future<String?> _fetchSalesSummary(
       String vendorNumber, DateTime day, String frequency) async {
     final year = day.year.toString().padLeft(4, '0');
     final month = day.month.toString().padLeft(2, '0');

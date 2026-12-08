@@ -225,9 +225,7 @@ Future<String?> _findReport(PlayClient play, String bucket, String kind,
     String pkg, String month) async {
   final names =
       await play.listReports(bucket, 'stats/$kind/${kind}_${pkg}_${month}_');
-  if (names.isEmpty) return null;
-  return names.firstWhere((n) => n.endsWith('_overview.csv'),
-      orElse: () => names.first);
+  return preferredGoogleOverviewReport(names);
 }
 
 Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
@@ -287,8 +285,11 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
 
   final revenue = await _metric<Revenue>(() async {
     final amounts = <String, double>{};
+    final charged = <GoogleChargeKey, String>{};
     for (final month in _months(window)) {
-      final rows = await library.googleSales(play, bucket, month);
+      final rows = (await library.googleSales(play, bucket, month))
+          ?.where((r) => isFirstGoogleCharge(r, month, charged))
+          .toList();
       if (rows == null) continue;
       googleRevenue(rows, pkg, window).forEach((cur, v) {
         amounts[cur] = (amounts[cur] ?? 0) + v;
