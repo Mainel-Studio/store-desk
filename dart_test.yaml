@@ -1,0 +1,4 @@
+tags:
+  # Screenshot tests whose PNGs were rendered on macOS. Font rendering differs
+  # on Linux, so CI skips them with `--exclude-tags golden`; run them on a Mac.
+  golden:
