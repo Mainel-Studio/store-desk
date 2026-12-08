@@ -20,6 +20,7 @@
 | Ajustes abre en General (FTD) | `02-DOCS/wiki/ftd/settings-opens-general.md` |
 | Aviso de valores PPP lejanos a los de fábrica (FTD) | `02-DOCS/wiki/ftd/ppp-far-values.md` |
 | «Tablas» pasa a llamarse «PPP» (FTD) | `02-DOCS/wiki/ftd/ppp-naming.md` |
+| Menú de iOS sin labels sobrantes (FTD) | `02-DOCS/wiki/ftd/ios-menu-sin-labels.md` |
 | Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |
 | Los datos locales sobreviven a un archivo dañado (FTD) | `02-DOCS/wiki/ftd/local-data-survives-damage.md` |
 | «Textos»: menú de tienda e idiomas en acordeón (FTD) | `02-DOCS/wiki/ftd/textos-menu-y-acordeones.md` |
