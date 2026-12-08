@@ -176,6 +176,6 @@ void main() {
           find.byType(StoreDeskApp),
           matchesGoldenFile(
               'goldens/all-apps-overview-${appearance.name}${mobile ? '-ios' : ''}.png'));
-    });
+    }, tags: 'golden');
   }
 }

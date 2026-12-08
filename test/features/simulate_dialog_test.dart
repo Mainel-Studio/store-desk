@@ -203,7 +203,7 @@ void main() {
             matchesGoldenFile('goldens/settings-tables-light.png'));
       }
       expect(store.requests.where((r) => r.method == 'PATCH'), isEmpty);
-    });
+    }, tags: 'golden');
   }
 
   testWidgets('Simular muestra la petición, permite copiarla y no envía nada',

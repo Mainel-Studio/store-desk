@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: main
-status: in-progress
+status: done
 ---
 
 # Fase 3 — modo Simular y verificación de las APIs
@@ -85,6 +85,10 @@ Ver las peticiones de escritura exactas antes de enviarlas, y alinear los client
 
 ## Next
 
-Primera escritura real cuando Manel la pida. Propuesta: Google, `demo_supporter_pack`, uno
-o dos países de poco tráfico (p. ej. Islandia y Luxemburgo), y releer el producto después para
-comprobar que solo cambiaron esos. Apple después, por separado.
+Fase cerrada (2026-12-08): todo el checklist está hecho y en main. Lo que queda no es de esta fase,
+sino del proyecto:
+
+- Primera escritura real en Google, cuando Manel la pida. Propuesta: `demo_supporter_pack`, uno o
+  dos países de poco tráfico (p. ej. Islandia y Luxemburgo), y releer el producto después para
+  comprobar que solo cambiaron esos. Vigilar si Google responde 400 por `state` y `regionsVersion`.
+- Apple: reabrir Demo Tiles · Supporter Pack y comprobar que muestra «0 cambian».

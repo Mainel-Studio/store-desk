@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The suite is hermetic (no network, no Keychain, throwaway keys made with
+    # openssl), so it runs on Linux. Golden tests are tagged `golden` and
+    # skipped here: their PNGs were rendered on macOS and fonts differ on Linux.
+    # Run them locally on a Mac with `flutter test`.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versions
+        run: flutter --version && openssl version
+
+      - name: Get dependencies
+        run: |
+          flutter pub get --enforce-lockfile
+          cd packages/store_desk_tools && dart pub get --enforce-lockfile
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test packages
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: App and core tests
+        run: flutter test --exclude-tags golden
+
+      - name: CLI and MCP tests (store_desk_tools)
+        working-directory: packages/store_desk_tools
+        run: dart test

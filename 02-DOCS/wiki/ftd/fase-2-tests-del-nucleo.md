@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: main
-status: in-progress
+status: done
 ---
 
 # Fase 2 — tests del núcleo
@@ -62,4 +62,5 @@ tiendas (TAREA.md, Fase 2; constitución principio 5). Hoy las rutas de escritur
 
 ## Next
 
-En main y en origin. Siguiente: Fase 3, modo Simular y verificación de las APIs.
+Fase cerrada (2026-12-08). En main y en origin. Siguió la Fase 3, modo Simular y verificación de las
+APIs. Desde el 2026-12-08 los tests corren en CI (`.github/workflows/tests.yml`).
