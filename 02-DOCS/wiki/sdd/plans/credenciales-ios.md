@@ -1,5 +1,5 @@
 ---
-branch: main
+branch: feature/ios-target
 status: in-progress
 ---
 # Plan: credenciales en iOS

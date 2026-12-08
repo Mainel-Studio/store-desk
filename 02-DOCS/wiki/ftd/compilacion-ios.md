@@ -1,6 +1,6 @@
 ---
 author: Manel Fernandez
-branch: main
+branch: feature/ios-target
 status: done
 ---
 # Compilación para iOS
@@ -19,7 +19,7 @@ Configuración nativa y verificación de compilación; la adaptación completa d
 - El proyecto inicial no contiene directorio `ios`.
 - `flutter pub get --enforce-lockfile` recuperó las versiones fijadas.
 - `flutter build ios --simulator --no-pub` terminó correctamente y generó `build/ios/iphonesimulator/Runner.app`.
-- No se ha validado el funcionamiento en iOS: las credenciales utilizan implementaciones de escritorio y la interfaz no está adaptada a móvil. No se ha probado la firma para dispositivos.
+- Al cerrar esta tarea, credenciales e interfaz aún no estaban adaptadas a iOS. Su seguimiento está en [credenciales-ios](credenciales-ios.md) y en el [plan de interfaz móvil](../sdd/plans/interfaz-movil.md). No se ha probado la firma para dispositivos.
 
 ## Next
-Adaptar credenciales e interfaz antes de usar o distribuir la app en iOS.
+Ninguno en esta tarea; ver los documentos enlazados.
