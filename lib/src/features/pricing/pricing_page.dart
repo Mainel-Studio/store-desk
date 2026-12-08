@@ -53,6 +53,8 @@ class _PricingPageState extends ConsumerState<PricingPage> {
             children: [
               _Sidebar(
                   key: const ValueKey('mobile-product-list'),
+                  // The app header already says where this is.
+                  showTitle: false,
                   onProductSelected: () =>
                       setState(() => _showProducts = false)),
               Column(children: [
@@ -109,8 +111,9 @@ class _Empty extends StatelessWidget {
 // ------------------------------------------------------------------ Lateral
 
 class _Sidebar extends ConsumerWidget {
-  const _Sidebar({super.key, this.onProductSelected});
+  const _Sidebar({super.key, this.onProductSelected, this.showTitle = true});
   final VoidCallback? onProductSelected;
+  final bool showTitle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -124,9 +127,12 @@ class _Sidebar extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
           child: Row(children: [
             Expanded(
-              child: Text(context.l10n.navPricing,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              child: showTitle
+                  ? Text(context.l10n.navPricing,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant))
+                  : const SizedBox.shrink(),
             ),
             IconButton(
               tooltip: context.l10n.reloadProducts,

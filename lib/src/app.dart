@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import 'design_system/desk_layout.dart';
 import 'design_system/store_theme.dart';
 import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
@@ -99,6 +100,8 @@ class _ShellState extends ConsumerState<_Shell> {
     _page = _Page.workspace;
   }
 
+  void _openNavigation() => _scaffoldKey.currentState?.openDrawer();
+
   @override
   void dispose() {
     if (identical(_menuOwner, this)) {
@@ -149,12 +152,6 @@ class _ShellState extends ConsumerState<_Shell> {
       _Page.settings => null,
     };
     final strings = context.l10n;
-    final sectionTitle = switch (_page) {
-      _Page.workspace =>
-        app == null ? home.label(strings) : _option.label(strings),
-      _Page.history => strings.navHistory,
-      _Page.settings => strings.settings,
-    };
     final target = Theme.of(context).platform;
     final touchPlatform =
         target == TargetPlatform.iOS || target == TargetPlatform.android;
@@ -247,7 +244,12 @@ class _ShellState extends ConsumerState<_Shell> {
     );
     return Scaffold(
       key: _scaffoldKey,
-      drawer: mobile ? Drawer(child: SafeArea(child: navigation)) : null,
+      // One colour from edge to edge, safe areas included.
+      drawer: mobile
+          ? Drawer(
+              backgroundColor: DeskSurfaces.of(context).sidebar,
+              child: SafeArea(child: navigation))
+          : null,
       body: SafeArea(
         top: touchPlatform,
         bottom: touchPlatform,
@@ -259,31 +261,6 @@ class _ShellState extends ConsumerState<_Shell> {
               child: Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: Column(children: [
-                  if (mobile)
-                    Row(children: [
-                      IconButton(
-                        key: const ValueKey('mobile-open-navigation'),
-                        tooltip: MaterialLocalizations.of(context)
-                            .openAppDrawerTooltip,
-                        icon: const Icon(Icons.menu),
-                        onPressed: () =>
-                            _scaffoldKey.currentState?.openDrawer(),
-                      ),
-                      Expanded(
-                          child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(app?.name ?? strings.allApps,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelMedium),
-                          Text(sectionTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleSmall),
-                        ],
-                      )),
-                    ]),
                   if (ref.watch(demoModeProvider))
                     Material(
                       color: Theme.of(context).colorScheme.secondaryContainer,
@@ -301,11 +278,15 @@ class _ShellState extends ConsumerState<_Shell> {
                     ),
                   const LocalDataNotice(),
                   Expanded(
-                    child: IndexedStack(index: _page.index, children: [
-                      AppsPage(option: _option, home: home),
-                      const HistoryPage(),
-                      SettingsPage(accountsRequest: _accountsRequest),
-                    ]),
+                    // No top bar on a phone: each page header opens the menu.
+                    child: DeskNavigationMenu(
+                      onOpen: mobile ? _openNavigation : null,
+                      child: IndexedStack(index: _page.index, children: [
+                        AppsPage(option: _option, home: home),
+                        const HistoryPage(),
+                        SettingsPage(accountsRequest: _accountsRequest),
+                      ]),
+                    ),
                   ),
                 ]),
               ),
