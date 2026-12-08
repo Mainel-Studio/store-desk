@@ -16,7 +16,7 @@ Store Desk es una aplicación de escritorio de Mainel Studio para gestionar el c
 
 #### Datos que guarda la aplicación
 
-Store Desk guarda en tu dispositivo las apps que vinculas, sus identificadores, la configuración, los iconos en caché y el historial de las operaciones realizadas desde la aplicación. La app utiliza estos datos para recuperar tu espacio de trabajo y mostrar los cambios que has realizado. Los archivos que exportes se guardan en la ubicación que elijas.
+Store Desk guarda en tu dispositivo las apps que vinculas, sus identificadores, la configuración, los iconos en caché, una copia de los informes de ventas e instalaciones ya descargados de las tiendas y el historial de las operaciones realizadas desde la aplicación. La copia de informes evita descargarlos otra vez; puedes borrarla en **Ajustes → Cuentas**, y en iPhone y iPad no se incluye en la copia de seguridad de iCloud. La app utiliza estos datos para recuperar tu espacio de trabajo y mostrar los cambios que has realizado. Los archivos que exportes se guardan en la ubicación que elijas.
 
 Si conectas una tienda, introduces las credenciales de App Store Connect o importas una clave de cuenta de servicio de Google. En Windows, Store Desk protege las credenciales con el cifrado de Windows vinculado a tu cuenta de usuario. En macOS, las guarda en el llavero de inicio de sesión. Store Desk utiliza las claves privadas en tu dispositivo para firmar solicitudes o generar tokens de autenticación. Store Desk no envía tus claves privadas a Mainel Studio ni las incluye en las solicitudes a las tiendas.
 
