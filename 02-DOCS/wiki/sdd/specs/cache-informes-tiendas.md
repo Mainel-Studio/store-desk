@@ -7,12 +7,12 @@ timestamp: 2026-12-08T09:00:00Z
 topic: sdd
 slug: cache-informes-tiendas
 branch: feature/ios-target
-status: draft
+status: approved
 ---
 
 # Spec — Copia local de informes de las tiendas
 
-> Slug: `cache-informes-tiendas` · Estado: borrador · Creada: 2026-12-08
+> Slug: `cache-informes-tiendas` · Estado: aprobada · Creada: 2026-12-08
 > Hereda: [constitución](../constitution.md) · Relacionadas: [portfolio-overview](portfolio-overview.md), [overview-de-app](overview-de-app.md)
 
 ## Problem & why
@@ -126,3 +126,4 @@ Pruebas automáticas sin red, con tiendas falsas que cuentan las peticiones, una
 
 ## Revisions
 - 2026-12-08 — Borrador inicial. Decisiones de Manel: autopiloto tras aprobar la especificación; excluir de iCloud; la copia se conserva por cuenta y tiene botón de borrar; «Datos hasta el X» en lugar de «parcial» para días sin publicar; la ventana del filtro sigue terminando hoy; se descarta la alternativa solo en memoria.
+- 2026-12-08 — Manel aprueba la especificación tal como está («Sí, apruebo»). Las fases siguientes (plan, tareas, código, verificación) avanzan en autopiloto: aprobadas en bloque, no una a una.
