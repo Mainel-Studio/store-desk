@@ -313,11 +313,12 @@ class _PortfolioFilter extends StatelessWidget {
 }
 
 class _PortfolioHeader extends StatelessWidget {
-  const _PortfolioHeader({required this.result, this.error});
+  const _PortfolioHeader({required this.result, this.error = const {}});
   final AsyncValue<PortfolioOverview> result;
 
-  /// El último fallo al descargar el histórico: las cifras son las guardadas.
-  final Object? error;
+  /// Los fallos al descargar el histórico, por tienda: las cifras son las
+  /// guardadas.
+  final Map<Store, Object> error;
 
   @override
   Widget build(BuildContext context) {
@@ -351,9 +352,12 @@ class _PortfolioHeader extends StatelessWidget {
               const SizedBox(height: DeskSpace.sm),
               const LinearProgressIndicator(),
             ],
-            if (error case final e?) ...[
+            for (final MapEntry(key: store, value: e) in error.entries) ...[
               const SizedBox(height: DeskSpace.sm),
-              Text(l.overviewRefreshFailed(errorText(l, e)),
+              Text(
+                  '${store == Store.apple ? 'App Store' : 'Google Play'}: '
+                  '${l.overviewRefreshFailed(errorText(l, e))}',
+                  key: ValueKey('metrics-error-${store.name}'),
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.error)),
             ],
