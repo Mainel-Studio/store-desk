@@ -15,6 +15,7 @@ slug: cache-informes-tiendas
 - 2026-12-08 — T1–T3 hechas con TDD; T4 hecha. [Verificación](../verifications/cache-informes-tiendas-2026-12-08.md): PASS.
 - 2026-12-08 — Panel de tres refutadores: 5 fallos reales y huecos de pruebas. Ronda 1 (`34774dc`) y ronda 2 de pruebas; segunda revisión de pruebas hecha.
 - 2026-12-08 — Manel: la copia antigua se borra al cambiar de cuenta → CA15 (`77523b5`).
+- 2026-12-08 — Panel sobre `54c9933`: carrera al borrar durante una escritura → `97afdab`. Panel corto sobre `97afdab`: más carreras y una petición tardía de la cuenta antigua. Manel aprueba rediseñar: cola por cuenta y solo la cuenta actual.
 
 ## Decision queue
 

@@ -107,3 +107,12 @@ Sin red, con `MockClient` contando peticiones:
 | T4 ✅ | Política de privacidad y verificación final | todas | 1 | verify.sh, compilación iOS, registro |
 
 Rollback: revertir los commits de este slug. La copia es una carpeta aparte; borrarla no afecta a `store_desk.json`.
+
+## Rediseño tras la revisión (2026-12-08)
+
+Tres rondas de revisión encontraron carreras sucesivas entre leer, escribir y borrar. Manel aprobó cambiar el diseño en lugar de seguir parcheando:
+
+- **Una cola por cuenta:** las lecturas, escrituras y borrados en disco de una cuenta se ejecutan de uno en uno, en orden. Un borrado espera a lo pedido antes y lo borra; lo pedido después va detrás. Sustituye la coordinación de escrituras y borrados en curso.
+- **Solo la cuenta actual:** `ReportLibrary(keeps:)` decide qué cuentas se guardan. La app guarda solo el vendedor y el bucket de Ajustes, así que una petición tardía de una cuenta sustituida no deja nada (CA15).
+- Se mantiene el contador de generación: una petición que empezó antes de un borrado no guarda nada.
+
