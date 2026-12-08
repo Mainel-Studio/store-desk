@@ -6,7 +6,7 @@ tags: [sdd, plan]
 timestamp: 2026-12-06T00:00:00Z
 topic: sdd
 slug: interfaz-movil
-branch: main
+branch: feature/ios-target
 status: approved
 ---
 

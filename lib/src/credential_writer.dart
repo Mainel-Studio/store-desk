@@ -6,8 +6,9 @@ import 'package:flutter_secure_storage_windows/flutter_secure_storage_windows.da
 import 'package:store_desk_core/store_desk_core.dart'
     show CoreCode, CoreText, Keychain, KeychainException;
 
-/// Desktop credential storage. macOS shares the login keychain with the CLI
-/// and MCP. Windows uses a DPAPI-encrypted store scoped to the Windows user.
+/// Credential storage. macOS shares the login keychain with the CLI and MCP.
+/// iOS uses the device keychain through [channel]. Windows uses a
+/// DPAPI-encrypted store scoped to the Windows user.
 class CredentialWriter {
   static final _windows = FlutterSecureStorageWindows();
   static const _windowsOptions = {'useBackwardCompatibility': 'false'};
@@ -39,13 +40,30 @@ class CredentialWriter {
           ? deleteNative(account)
           : Keychain.delete(account);
 
+  /// iOS keychain read. Channel failures become [KeychainException]s that
+  /// carry only the native error code, never the stored value.
   @visibleForTesting
   static Future<String?> readNative(String account) =>
-      channel.invokeMethod<String>('read', {'account': account});
+      _native(() => channel.invokeMethod<String>('read', {'account': account}));
 
+  /// iOS keychain delete, with the same error contract as [readNative].
   @visibleForTesting
   static Future<void> deleteNative(String account) =>
-      channel.invokeMethod<void>('delete', {'account': account});
+      _native(() => channel.invokeMethod<void>('delete', {'account': account}));
+
+  static Future<T> _native<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on PlatformException catch (e) {
+      throw KeychainException.coded(CoreText.raw(_detail(e)));
+    } on MissingPluginException {
+      throw KeychainException.coded(
+          const CoreText(CoreCode.raw, ['missing_plugin']));
+    }
+  }
+
+  static String _detail(PlatformException e) =>
+      e.details == null ? e.code : '${e.code} ${e.details}';
 
   /// Saves [value] under [account]. macOS channel failures become localized
   /// [KeychainException]s.
@@ -59,9 +77,8 @@ class CredentialWriter {
       await channel
           .invokeMethod<void>('write', {'account': account, 'value': value});
     } on PlatformException catch (e) {
-      final detail = e.details == null ? e.code : '${e.code} ${e.details}';
       throw KeychainException.coded(
-          CoreText(CoreCode.keychainSaveFailed, [detail]));
+          CoreText(CoreCode.keychainSaveFailed, [_detail(e)]));
     } on MissingPluginException {
       // No native handler (tests, or a build without the macOS runner).
       throw KeychainException.coded(

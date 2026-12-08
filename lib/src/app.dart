@@ -223,9 +223,9 @@ class _ShellState extends ConsumerState<_Shell> {
             icon: Icons.settings_outlined,
             selectedIcon: Icons.settings,
             label: strings.settings,
-            tooltip: Platform.isWindows
-                ? strings.settings
-                : strings.settingsShortcut,
+            // ⌘, only exists on macOS; Windows and iOS show the plain name.
+            tooltip:
+                Platform.isMacOS ? strings.settingsShortcut : strings.settings,
             badge: noKeys,
             onTap: () {
               closeMobileNavigation();

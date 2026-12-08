@@ -2,7 +2,7 @@
 title: Interfaz móvil de Store Desk
 status: approved
 date: 2026-12-06
-branch: main
+branch: feature/ios-target
 ---
 # Interfaz móvil de Store Desk
 

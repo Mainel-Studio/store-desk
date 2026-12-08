@@ -11,8 +11,9 @@ import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 /// The account names the native side accepts, read from the Swift source.
-List<String> _swiftAccounts() {
-  final swift = File('macos/Runner/MainFlutterWindow.swift').readAsStringSync();
+List<String> _swiftAccounts(
+    [String path = 'macos/Runner/MainFlutterWindow.swift']) {
+  final swift = File(path).readAsStringSync();
   final list = RegExp(r'credentialAccounts\s*=\s*\[([^\]]*)\]', dotAll: true)
       .firstMatch(swift)!
       .group(1)!;
@@ -32,6 +33,8 @@ void main() {
 
   test('the Dart accounts are exactly the ones the native side accepts', () {
     expect(CredentialWriter.accounts.toSet(), _swiftAccounts().toSet());
+    expect(CredentialWriter.accounts.toSet(),
+        _swiftAccounts('ios/Runner/AppDelegate.swift').toSet());
     expect(CredentialWriter.accounts, [
       'apple.issuer',
       'apple.keyId',
@@ -72,10 +75,44 @@ void main() {
     messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
       throw PlatformException(code: 'keychain_${call.method}_failed');
     });
-    await expectLater(CredentialWriter.readNative(CredentialWriter.applePem),
-        throwsA(isA<PlatformException>()));
-    await expectLater(CredentialWriter.deleteNative(CredentialWriter.applePem),
-        throwsA(isA<PlatformException>()));
+    final failure = isA<KeychainException>()
+        .having((e) => e.text?.code, 'code', CoreCode.raw);
+    await expectLater(
+        CredentialWriter.readNative(CredentialWriter.applePem),
+        throwsA(failure
+            .having((e) => e.text?.args, 'args', ['keychain_read_failed'])));
+    await expectLater(
+        CredentialWriter.deleteNative(CredentialWriter.applePem),
+        throwsA(failure
+            .having((e) => e.text?.args, 'args', ['keychain_delete_failed'])));
+  });
+
+  test('iOS read failures keep the native status but never a stored value',
+      () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
+      throw PlatformException(
+          code: 'keychain_read_failed',
+          message: 'secret\nline',
+          details: -25308);
+    });
+    await expectLater(
+        CredentialWriter.readNative(CredentialWriter.applePem),
+        throwsA(isA<KeychainException>().having((e) => e.text?.args, 'args', [
+          'keychain_read_failed -25308'
+        ]).having((e) => e.message, 'message', isNot(contains('secret')))));
+  });
+
+  test('iOS read and delete without a native handler fail with a coded error',
+      () async {
+    messenger.setMockMethodCallHandler(CredentialWriter.channel, null);
+    await expectLater(
+        CredentialWriter.readNative(CredentialWriter.applePem),
+        throwsA(isA<KeychainException>()
+            .having((e) => e.text?.args, 'args', ['missing_plugin'])));
+    await expectLater(
+        CredentialWriter.deleteNative(CredentialWriter.applePem),
+        throwsA(isA<KeychainException>()
+            .having((e) => e.text?.args, 'args', ['missing_plugin'])));
   });
 
   test('a native failure becomes a translated keychain error', () async {
