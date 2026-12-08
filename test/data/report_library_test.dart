@@ -441,6 +441,40 @@ void main() {
       expect(y.single['Daily User Installs'], '7');
     });
 
+    test('an Apple copy saved before the Google format change is still used',
+        () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      await store.write(
+          appleReportSpace(_vendor),
+          'DAILY-2026-11-20',
+          '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+              '"rows":[{"id":"1","parent":"","type":"1","units":4,'
+              '"price":0,"currency":"USD","date":"2026-11-20"}]}');
+      final lib = ReportLibrary(store: store, clock: clock);
+      final got = await lib.appleRows(
+          apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+      expect(got!.single.units, 4);
+      expect(apple.hits, isEmpty);
+    });
+
+    test('a Google copy of the old format is fetched again', () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202610_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-10-01': 5}), le: true);
+      final store = MemoryReportCacheStore();
+      await store.write(
+          googleReportSpace(_bucket),
+          'installs-com.x-202610',
+          '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+              '"rows":[{"Date":"2026-10-01","Package Name":"com.x",'
+              '"Daily User Installs":"9"}]}');
+      final lib = ReportLibrary(store: store, clock: clock);
+      final rows =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
+      expect(rows!.single['Daily User Installs'], '5');
+    });
+
     test('Google: a stale provisional copy survives a failed renewal',
         () async {
       final google = _Google()

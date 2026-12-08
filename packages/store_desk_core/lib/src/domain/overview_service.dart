@@ -286,7 +286,15 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
   final revenue = await _metric<Revenue>(() async {
     final amounts = <String, double>{};
     final charged = <GoogleChargeKey, String>{};
-    for (final month in _months(window)) {
+    // A late charge of the window's last month may sit in the next month's
+    // archive; that archive is read too, unless it lies in the future.
+    final last = window.reduce((a, b) => a.isAfter(b) ? a : b);
+    final next = DateTime.utc(last.year, last.month + 1);
+    final months = [
+      if (!next.isAfter(DateTime.utc(now.year, now.month))) _yyyymm(next),
+      ..._months(window),
+    ];
+    for (final month in months) {
       final rows = (await library.googleSales(play, bucket, month))
           ?.where((r) => isFirstGoogleCharge(r, month, charged))
           .toList();

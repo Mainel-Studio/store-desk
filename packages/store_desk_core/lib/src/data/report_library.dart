@@ -88,9 +88,18 @@ String _fnv64(String value) {
 String appleReportSpace(String vendor) => 'apple-${_fnv64(vendor.trim())}';
 String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
 
-/// Format of a saved copy. A copy of another version is fetched again: 2
-/// keeps late Google charges and their order identity (8f8ec89).
-const kReportCopyVersion = 2;
+/// Format of a saved Apple copy. A copy of another version is fetched again.
+const kAppleReportCopyVersion = 1;
+
+/// Format of a saved Google copy. 2 keeps late charges and their order
+/// identity (8f8ec89); a version 1 copy is fetched again.
+const kGoogleReportCopyVersion = 2;
+
+/// Each store keeps its own format version, so a change to one store's rows
+/// does not throw away the other store's copies.
+int _copyVersion(String space) => space.startsWith('google-')
+    ? kGoogleReportCopyVersion
+    : kAppleReportCopyVersion;
 
 /// How long a provisional copy is reused before asking the store again.
 const kProvisionalReportLife = Duration(minutes: 60);
@@ -409,7 +418,7 @@ class ReportLibrary {
     final raw = await _queued(space, () => store.read(space, key));
     if (raw == null || generation != _generation(space)) return null;
     try {
-      final entry = _Entry.fromJson(jsonDecode(raw));
+      final entry = _Entry.fromJson(jsonDecode(raw), _copyVersion(space));
       decode(entry);
       return _memory['$space/$key'] = entry;
     } catch (_) {
@@ -432,7 +441,9 @@ class ReportLibrary {
     if (store == null) return entry;
     // Checked again in turn: a clear queued in between wins.
     await _queued(space, () async {
-      if (kept()) await store.write(space, key, jsonEncode(entry.toJson()));
+      if (!kept()) return;
+      final json = jsonEncode(entry.toJson(_copyVersion(space)));
+      await store.write(space, key, json);
     });
     return entry;
   }
@@ -451,17 +462,17 @@ class _Entry {
 
   bool fresh(DateTime now) => now.difference(at) < kProvisionalReportLife;
 
-  Map<String, Object?> toJson() => {
-        'v': kReportCopyVersion,
+  Map<String, Object?> toJson(int version) => {
+        'v': version,
         'state': definitive ? 'definitive' : 'provisional',
         'at': at.toUtc().toIso8601String(),
         if (none) 'none': true,
         'rows': rows,
       };
 
-  static _Entry fromJson(Object? json) {
+  static _Entry fromJson(Object? json, int version) {
     final m = json! as Map;
-    if (m['v'] != kReportCopyVersion) {
+    if (m['v'] != version) {
       throw const FormatException('report copy version');
     }
     final state = m['state'];

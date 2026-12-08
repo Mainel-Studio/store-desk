@@ -401,6 +401,52 @@ void main() {
     expect(portfolio.total.revenuePartial, true);
   });
 
+  test('per-app revenue counts a late charge from the next month archive',
+      () async {
+    // Installs end on 28 Nov, so the window stays in November; the late
+    // 20 Nov charge sits in December's archive.
+    final objects = <String, List<int>>{
+      'stats/installs/installs_${_pkg}_202611_overview.csv':
+          utf16(_installs({'2026-11-28': 3}), le: true),
+      'sales/salesreport_202611.zip': zipOf({
+        'report.csv': utf8.encode(_sales([('2026-11-10', '5', 'USD', _pkg)])),
+      }, stored: {}),
+      'sales/salesreport_202612.zip': zipOf({
+        'report.csv': utf8.encode(_sales([
+          ('2026-11-20', '7', 'USD', _pkg),
+          ('2026-12-01', '2', 'USD', _pkg),
+        ])),
+      }, stored: {}),
+    };
+    final client = play(_GoogleFake(objects: objects));
+    addTearDown(client.close);
+    final o = await refreshOverview(
+        app: both,
+        data: data,
+        asc: null,
+        play: client,
+        now: DateTime(2026, 12, 3));
+    expect((o.google.revenue as Value<Revenue>).value.usd, 12);
+  });
+
+  test('per-app revenue does not ask for an archive after this month',
+      () async {
+    final fake = _GoogleFake(objects: googleObjects());
+    final client = play(fake);
+    addTearDown(client.close);
+    await refreshOverview(
+        app: both,
+        data: data,
+        asc: null,
+        play: client,
+        now: DateTime(2026, 12, 3));
+    final asked = fake.requests
+        .map((r) => '${r.url.queryParameters['prefix']}')
+        .where((p) => p.startsWith('sales/'));
+    expect(asked, isNot(contains('sales/salesreport_202701')));
+    expect(asked, contains('sales/salesreport_202612'));
+  });
+
   test('portfolio Google uses disjoint country rows only as a fallback',
       () async {
     final g = _GoogleFake(objects: {
