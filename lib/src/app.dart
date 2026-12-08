@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import 'design_system/desk_layout.dart';
 import 'design_system/store_theme.dart';
 import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
@@ -75,6 +76,7 @@ class _ShellState extends ConsumerState<_Shell> {
   // Sin app elegida se abre el Resumen de todas las apps.
   HomeOption _home = HomeOption.overview;
   bool _expanded = true;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   static _ShellState? _menuOwner;
 
@@ -97,6 +99,8 @@ class _ShellState extends ConsumerState<_Shell> {
     }
     _page = _Page.workspace;
   }
+
+  void _openNavigation() => _scaffoldKey.currentState?.openDrawer();
 
   @override
   void dispose() {
@@ -148,111 +152,147 @@ class _ShellState extends ConsumerState<_Shell> {
       _Page.settings => null,
     };
     final strings = context.l10n;
-    return Scaffold(
-      body: Row(
-        children: [
-          SideNav(
+    final target = Theme.of(context).platform;
+    final touchPlatform =
+        target == TargetPlatform.iOS || target == TargetPlatform.android;
+    final mobile = touchPlatform && MediaQuery.sizeOf(context).width < 700;
+    void closeMobileNavigation() {
+      if (mobile) _scaffoldKey.currentState?.closeDrawer();
+    }
+
+    final navigation = SideNav(
+      expanded: mobile || _expanded,
+      selectedIndex: selectedIndex,
+      onSelected: (i) {
+        closeMobileNavigation();
+        setState(() {
+          if (i < workspaceCount) {
+            _enterWorkspace();
+            if (app == null) {
+              _home = homeOptions[i];
+            } else {
+              _option = appOptions[i];
+            }
+          } else {
+            _page = _Page.history;
+          }
+        });
+      },
+      header: Column(children: [
+        if (!mobile)
+          _SidebarHeader(
             expanded: _expanded,
-            selectedIndex: selectedIndex,
-            onSelected: (i) => setState(() {
-              if (i < workspaceCount) {
-                _enterWorkspace();
-                if (app == null) {
-                  _home = homeOptions[i];
-                } else {
-                  _option = appOptions[i];
-                }
-              } else {
-                _page = _Page.history;
-              }
-            }),
-            header: Column(children: [
-              _SidebarHeader(
-                expanded: _expanded,
-                tooltip:
-                    _expanded ? strings.collapseSidebar : strings.expandSidebar,
-                onToggle: () => setState(() => _expanded = !_expanded),
-              ),
-              _AppSwitcher(
-                expanded: _expanded,
-                // Elegir en el selector abre el Resumen, también si es la
-                // app que ya estaba abierta (CA-1).
-                onPicked: () => setState(() {
-                  _enterWorkspace();
-                  _option = AppOption.overview;
-                  _home = HomeOption.overview;
-                }),
-              ),
-            ]),
-            footer: Column(children: [
-              _ConnectionStatus(
-                expanded: _expanded,
-                // El estado de las tiendas lleva directo a Cuentas.
-                onOpen: () => setState(() {
-                  _page = _Page.settings;
-                  _accountsRequest++;
-                }),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: DeskSpace.xxs),
-                child: _NavItem(
-                  expanded: _expanded,
-                  selected: _page == _Page.settings,
-                  icon: Icons.settings_outlined,
-                  selectedIcon: Icons.settings,
-                  label: strings.settings,
-                  tooltip: Platform.isWindows
-                      ? strings.settings
-                      : strings.settingsShortcut,
-                  badge: noKeys,
-                  onTap: () => setState(() => _page = _Page.settings),
-                ),
-              ),
-            ]),
-            items: [
-              if (app == null)
-                for (final option in homeOptions)
-                  SideNavItem(
-                      option.icon, option.selectedIcon, option.label(strings))
-              else
-                for (final option in appOptions)
-                  SideNavItem(
-                      option.icon, option.selectedIcon, option.label(strings)),
-              SideNavItem(Icons.history, Icons.history, strings.navHistory),
-            ],
+            tooltip:
+                _expanded ? strings.collapseSidebar : strings.expandSidebar,
+            onToggle: () => setState(() => _expanded = !_expanded),
           ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Material(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: Column(children: [
-                if (ref.watch(demoModeProvider))
-                  Material(
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: DeskSpace.md, vertical: DeskSpace.xxs),
-                      child: Center(
-                        child: Text(strings.demoMode,
-                            style: TextStyle(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSecondaryContainer)),
+        _AppSwitcher(
+          expanded: mobile || _expanded,
+          // Elegir en el selector abre el Resumen, también si es la
+          // app que ya estaba abierta (CA-1).
+          onPicked: () {
+            closeMobileNavigation();
+            setState(() {
+              _enterWorkspace();
+              _option = AppOption.overview;
+              _home = HomeOption.overview;
+            });
+          },
+        ),
+      ]),
+      footer: Column(children: [
+        _ConnectionStatus(
+          expanded: mobile || _expanded,
+          // El estado de las tiendas lleva directo a Cuentas.
+          onOpen: () {
+            closeMobileNavigation();
+            setState(() {
+              _page = _Page.settings;
+              _accountsRequest++;
+            });
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: DeskSpace.xxs),
+          child: _NavItem(
+            expanded: mobile || _expanded,
+            selected: _page == _Page.settings,
+            icon: Icons.settings_outlined,
+            selectedIcon: Icons.settings,
+            label: strings.settings,
+            // ⌘, only exists on macOS; Windows and iOS show the plain name.
+            tooltip:
+                Platform.isMacOS ? strings.settingsShortcut : strings.settings,
+            badge: noKeys,
+            onTap: () {
+              closeMobileNavigation();
+              setState(() => _page = _Page.settings);
+            },
+          ),
+        ),
+      ]),
+      items: [
+        if (app == null)
+          for (final option in homeOptions)
+            SideNavItem(option.icon, option.selectedIcon, option.label(strings))
+        else
+          for (final option in appOptions)
+            SideNavItem(
+                option.icon, option.selectedIcon, option.label(strings)),
+        SideNavItem(Icons.history, Icons.history, strings.navHistory),
+      ],
+    );
+    return Scaffold(
+      key: _scaffoldKey,
+      // One colour from edge to edge, safe areas included.
+      drawer: mobile
+          ? Drawer(
+              backgroundColor: DeskSurfaces.of(context).sidebar,
+              child: SafeArea(child: navigation))
+          : null,
+      body: SafeArea(
+        top: touchPlatform,
+        bottom: touchPlatform,
+        child: Row(
+          children: [
+            if (!mobile) navigation,
+            if (!mobile) const VerticalDivider(width: 1),
+            Expanded(
+              child: Material(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: Column(children: [
+                  if (ref.watch(demoModeProvider))
+                    Material(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: DeskSpace.md, vertical: DeskSpace.xxs),
+                        child: Center(
+                          child: Text(strings.demoMode,
+                              style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSecondaryContainer)),
+                        ),
                       ),
                     ),
+                  const LocalDataNotice(),
+                  Expanded(
+                    // No top bar on a phone: each page header opens the menu.
+                    child: DeskNavigationMenu(
+                      onOpen: mobile ? _openNavigation : null,
+                      child: IndexedStack(index: _page.index, children: [
+                        AppsPage(option: _option, home: home),
+                        const HistoryPage(),
+                        SettingsPage(accountsRequest: _accountsRequest),
+                      ]),
+                    ),
                   ),
-                const LocalDataNotice(),
-                Expanded(
-                  child: IndexedStack(index: _page.index, children: [
-                    AppsPage(option: _option, home: home),
-                    const HistoryPage(),
-                    SettingsPage(accountsRequest: _accountsRequest),
-                  ]),
-                ),
-              ]),
+                ]),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

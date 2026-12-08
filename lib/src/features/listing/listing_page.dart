@@ -356,6 +356,10 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final demo = ref.watch(demoModeProvider);
+    final platform = Theme.of(context).platform;
+    final mobile = (platform == TargetPlatform.iOS ||
+            platform == TargetPlatform.android) &&
+        MediaQuery.sizeOf(context).width < 700;
     final apple = ref.watch(appleListingProvider(_key));
     final google = ref.watch(googleListingProvider(app.id));
     final draft = ref.watch(localDataProvider
@@ -364,11 +368,9 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-              DeskSpace.xl, DeskSpace.md, DeskSpace.xl, DeskSpace.xs),
-          child: Row(children: [
-            Expanded(child: DeskPageTitle(l.navTexts)),
+        DeskPageHeader(
+          title: l.navTexts,
+          actions: [
             TextButton.icon(
               onPressed: () {
                 ref.invalidate(appleListingProvider(_key));
@@ -394,8 +396,12 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               onPressed: demo || draft.isEmpty ? null : _apply,
               child: Text(l.listingApply),
             ),
-          ]),
+          ],
         ),
+        if (mobile)
+          SizedBox(
+              height: 76,
+              child: _storeMenu(apple, google, draft, horizontal: true)),
         if (draft.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
@@ -407,8 +413,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _storeMenu(apple, google, draft),
-              const VerticalDivider(width: 1),
+              if (!mobile) _storeMenu(apple, google, draft),
+              if (!mobile) const VerticalDivider(width: 1),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(
@@ -444,7 +450,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   /// Marca lo mismo que marcan los paneles: la plataforma que se ve y solo lo
   /// que difiere de la tienda.
   Widget _storeMenu(AsyncValue<ListingSnapshots> appleRead,
-      AsyncValue<ListingSnapshots> googleRead, ListingDraft draft) {
+      AsyncValue<ListingSnapshots> googleRead, ListingDraft draft,
+      {bool horizontal = false}) {
     final l = context.l10n;
     final apple = appleRead.valueOrNull?.apple;
     final google = googleRead.valueOrNull?.google;
@@ -471,44 +478,49 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         ? appleRead.hasError || appleRead.valueOrNull?.appleError != null
         : googleRead.hasError || googleRead.valueOrNull?.googleError != null;
     return SizedBox(
-      width: 200,
+      key: horizontal ? const ValueKey('mobile-listing-stores') : null,
+      width: horizontal ? null : 200,
       child: Semantics(
         label: l.listingStoreMenu,
         child: ListView(
+          scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
           padding: const EdgeInsets.symmetric(
               horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
           children: [
             for (final s in [Store.apple, Store.google])
-              ListTile(
-                key: ValueKey('listing-store-${s.name}'),
-                selected: _shownStore == s,
-                dense: true,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(DeskRadius.md)),
-                selectedTileColor:
-                    Theme.of(context).colorScheme.secondaryContainer,
-                title: Text(s.label),
-                subtitle: hasDraft(s)
-                    ? Text(l.listingStoreHasDraft,
-                        style: TextStyle(color: DeskStatus.of(context).warning))
-                    : null,
-                trailing: readFailed(s)
-                    ? Tooltip(
-                        message: l.listingStoreReadFailed,
-                        child: Icon(Icons.error_outline,
-                            size: DeskSize.smallIcon,
-                            semanticLabel: l.listingStoreReadFailed,
-                            color: Theme.of(context).colorScheme.error))
-                    : hasIssues(s)
-                        ? Tooltip(
-                            message: l.listingStoreHasIssues,
-                            child: Icon(Icons.warning_amber_rounded,
-                                size: DeskSize.smallIcon,
-                                semanticLabel: l.listingStoreHasIssues,
+              SizedBox(
+                  width: horizontal ? 160 : null,
+                  child: ListTile(
+                    key: ValueKey('listing-store-${s.name}'),
+                    selected: _shownStore == s,
+                    dense: true,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(DeskRadius.md)),
+                    selectedTileColor:
+                        Theme.of(context).colorScheme.secondaryContainer,
+                    title: Text(s.label),
+                    subtitle: hasDraft(s)
+                        ? Text(l.listingStoreHasDraft,
+                            style: TextStyle(
                                 color: DeskStatus.of(context).warning))
                         : null,
-                onTap: () => setState(() => _store = s),
-              ),
+                    trailing: readFailed(s)
+                        ? Tooltip(
+                            message: l.listingStoreReadFailed,
+                            child: Icon(Icons.error_outline,
+                                size: DeskSize.smallIcon,
+                                semanticLabel: l.listingStoreReadFailed,
+                                color: Theme.of(context).colorScheme.error))
+                        : hasIssues(s)
+                            ? Tooltip(
+                                message: l.listingStoreHasIssues,
+                                child: Icon(Icons.warning_amber_rounded,
+                                    size: DeskSize.smallIcon,
+                                    semanticLabel: l.listingStoreHasIssues,
+                                    color: DeskStatus.of(context).warning))
+                            : null,
+                    onTap: () => setState(() => _store = s),
+                  )),
           ],
         ),
       ),
@@ -785,8 +797,6 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                         header: true,
                         child: Text(locale, style: theme.textTheme.titleSmall)),
                   ),
-                  // Abierto, los campos ya enseñan nombre, marcas y avisos.
-                  if (open) const Spacer(),
                   if (!open)
                     Expanded(
                       child: Text(name.isEmpty ? '—' : name,
@@ -796,41 +806,35 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                               color: name.isEmpty
                                   ? theme.colorScheme.onSurfaceVariant
                                   : null)),
-                    ),
-                  if (isNew)
-                    Padding(
-                      padding:
-                          const EdgeInsetsDirectional.only(start: DeskSpace.sm),
-                      child: Text(l.listingNewLocaleMark,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: DeskStatus.of(context).warning)),
-                    ),
-                  if (!open && edited && !isNew)
-                    Padding(
-                      padding:
-                          const EdgeInsetsDirectional.only(start: DeskSpace.sm),
-                      child: Text(l.listingDraftMark,
-                          style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: DeskStatus.of(context).warning)),
-                    ),
-                  if (!open && issues > 0)
-                    Padding(
-                      padding:
-                          const EdgeInsetsDirectional.only(start: DeskSpace.sm),
-                      child: Text(l.listingLocaleIssues(issues),
-                          style:
-                              TextStyle(color: DeskStatus.of(context).warning)),
-                    ),
-                  if (edited)
-                    Padding(
-                      padding:
-                          const EdgeInsetsDirectional.only(start: DeskSpace.xs),
-                      child: TextButton(
-                        onPressed: () =>
-                            _discardLocale(store, platform, locale),
-                        child: Text(l.listingDiscardLocale),
+                    )
+                  else
+                    const Spacer(),
+                  if (isNew || edited || (!open && issues > 0))
+                    Flexible(
+                      child: Wrap(
+                        spacing: DeskSpace.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          if (isNew)
+                            Text(l.listingNewLocaleMark,
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: DeskStatus.of(context).warning)),
+                          if (!open && edited && !isNew)
+                            Text(l.listingDraftMark,
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: DeskStatus.of(context).warning)),
+                          if (!open && issues > 0)
+                            Text(l.listingLocaleIssues(issues),
+                                style: TextStyle(
+                                    color: DeskStatus.of(context).warning)),
+                          if (edited)
+                            TextButton(
+                                onPressed: () =>
+                                    _discardLocale(store, platform, locale),
+                                child: Text(l.listingDiscardLocale)),
+                        ],
                       ),
                     ),
                 ]),

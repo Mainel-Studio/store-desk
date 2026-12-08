@@ -374,12 +374,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keys are stored in the macOS keychain, never in app files.';
 
   @override
+  String get keysInIosKeychain =>
+      'Keys are stored in this device\'s keychain, never in app files.';
+
+  @override
   String get windowsCredentialsReadError =>
       'Could not read stored credentials.';
 
   @override
   String get windowsCredentialsStorage =>
       'Windows encrypts these keys for your user account.';
+
+  @override
+  String get credentialFileReadError =>
+      'Could not open or read the credential file.';
+
+  @override
+  String get chooseP8FileError => 'Choose a .p8 file.';
+
+  @override
+  String get invalidGoogleCredentialFile =>
+      'Choose a valid Google Play service account JSON file.';
 
   @override
   String get p8Key => '.p8 key';
@@ -2246,4 +2261,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get demoAccountsUnavailable =>
       'Demo connections are simulated. Turn off demo mode in General to manage accounts.';
+
+  @override
+  String get portfolioTotals => 'Totals across apps';
+
+  @override
+  String get portfolioPeriod => 'Date range';
+
+  @override
+  String get portfolioWeek => '7 days';
+
+  @override
+  String get portfolioMonth => '30 days';
+
+  @override
+  String get portfolioQuarter => '90 days';
+
+  @override
+  String get portfolioYear => '1 year';
+
+  @override
+  String get portfolioAll => 'All';
+
+  @override
+  String get portfolioHistory => 'Available history';
+
+  @override
+  String get portfolioDownloads => 'Downloads and installs';
+
+  @override
+  String get portfolioRevenue => 'Estimated gross revenue';
+
+  @override
+  String get portfolioPartial => 'Partial data';
+
+  @override
+  String get reportCopyClear => 'Delete local copy';
+
+  @override
+  String get reportCopyClearTitle => 'Delete the local copy of reports?';
+
+  @override
+  String get reportCopyClearBody =>
+      'Store Desk will download this account\'s reports again when it needs them. Reports the store no longer keeps (Apple daily reports older than a year) cannot be recovered.';
+
+  @override
+  String get reportCopyCleared => 'Local copy of reports deleted.';
+
+  @override
+  String get reportCopyTitle => 'Local copy of reports';
+
+  @override
+  String get reportCopyHelp =>
+      'Reports already downloaded for this account are kept on this device; only missing ones are requested.';
 }

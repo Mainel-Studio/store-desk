@@ -20,10 +20,12 @@
 | Ajustes abre en General (FTD) | `02-DOCS/wiki/ftd/settings-opens-general.md` |
 | Aviso de valores PPP lejanos a los de fábrica (FTD) | `02-DOCS/wiki/ftd/ppp-far-values.md` |
 | «Tablas» pasa a llamarse «PPP» (FTD) | `02-DOCS/wiki/ftd/ppp-naming.md` |
+| Menú de iOS sin labels sobrantes (FTD) | `02-DOCS/wiki/ftd/ios-menu-sin-labels.md` |
 | Iconos de las apps desde las tiendas y elección (FTD) | `02-DOCS/wiki/ftd/app-icons.md` |
 | Los datos locales sobreviven a un archivo dañado (FTD) | `02-DOCS/wiki/ftd/local-data-survives-damage.md` |
 | «Textos»: menú de tienda e idiomas en acordeón (FTD) | `02-DOCS/wiki/ftd/textos-menu-y-acordeones.md` |
 | Retirada de reexportaciones del core | [Inventario y pruebas](ftd/retirar-reexportaciones-core.md), [revisión ASDD](sdd/reviews/retirar-reexportaciones-core.md) |
+| Correcciones de la revisión de iOS (FTD) | [ios-revision-correcciones](ftd/ios-revision-correcciones.md) |
 | Especificación de la retirada del core | [Especificación aprobada](sdd/specs/retirar-reexportaciones-core.md) |
 | Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |
 | Revisión final — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/reviews/descuentos-temporales.md` |
@@ -48,3 +50,6 @@
 | Revisión final — Overview de la app | `02-DOCS/wiki/sdd/reviews/overview-de-app.md` |
 | Worklog — Overview de la app | `02-DOCS/raw/worklog/2026-12-03-overview-de-app.md` |
 | Modo demo en Store Desk | [Especificación](sdd/specs/modo-demo.md), [plan](sdd/plans/modo-demo.md), [verificación](sdd/verifications/modo-demo-2026-12-04.md) |
+| Interfaz móvil de Store Desk | [Especificación aprobada](sdd/specs/interfaz-movil.md), [plan aprobado](sdd/plans/interfaz-movil.md) |
+| Overview global por periodo | [Especificación](sdd/specs/portfolio-overview.md), [plan](sdd/plans/portfolio-overview.md), [progreso](sdd/progress/portfolio-overview.md), [revisión](sdd/reviews/portfolio-overview.md) |
+| Copia local de informes de las tiendas | [Spec](sdd/specs/cache-informes-tiendas.md) · [Plan](sdd/plans/cache-informes-tiendas.md) · [Progreso](sdd/progress/cache-informes-tiendas.md) · [Verificación PASS](sdd/verifications/cache-informes-tiendas-2026-12-08.md) |

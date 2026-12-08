@@ -674,6 +674,12 @@ abstract class AppLocalizations {
   /// **'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.'**
   String get keysInKeychain;
 
+  /// No description provided for @keysInIosKeychain.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves se guardan en el llavero de este dispositivo, nunca en archivos de la app.'**
+  String get keysInIosKeychain;
+
   /// No description provided for @windowsCredentialsReadError.
   ///
   /// In es, this message translates to:
@@ -685,6 +691,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Windows cifra estas claves para tu cuenta de usuario.'**
   String get windowsCredentialsStorage;
+
+  /// No description provided for @credentialFileReadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir o leer el archivo de credenciales.'**
+  String get credentialFileReadError;
+
+  /// No description provided for @chooseP8FileError.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un archivo .p8.'**
+  String get chooseP8FileError;
+
+  /// No description provided for @invalidGoogleCredentialFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un archivo JSON válido de una cuenta de servicio de Google Play.'**
+  String get invalidGoogleCredentialFile;
 
   /// No description provided for @p8Key.
   ///
@@ -3391,6 +3415,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.'**
   String get demoAccountsUnavailable;
+
+  /// No description provided for @portfolioTotals.
+  ///
+  /// In es, this message translates to:
+  /// **'Totales de todas las apps'**
+  String get portfolioTotals;
+
+  /// No description provided for @portfolioPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo'**
+  String get portfolioPeriod;
+
+  /// No description provided for @portfolioWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'7 días'**
+  String get portfolioWeek;
+
+  /// No description provided for @portfolioMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'30 días'**
+  String get portfolioMonth;
+
+  /// No description provided for @portfolioQuarter.
+  ///
+  /// In es, this message translates to:
+  /// **'90 días'**
+  String get portfolioQuarter;
+
+  /// No description provided for @portfolioYear.
+  ///
+  /// In es, this message translates to:
+  /// **'1 año'**
+  String get portfolioYear;
+
+  /// No description provided for @portfolioAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get portfolioAll;
+
+  /// No description provided for @portfolioHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial disponible'**
+  String get portfolioHistory;
+
+  /// No description provided for @portfolioDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas e instalaciones'**
+  String get portfolioDownloads;
+
+  /// No description provided for @portfolioRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos brutos estimados'**
+  String get portfolioRevenue;
+
+  /// No description provided for @portfolioPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos parciales'**
+  String get portfolioPartial;
+
+  /// No description provided for @reportCopyClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar copia local'**
+  String get reportCopyClear;
+
+  /// No description provided for @reportCopyClearTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar la copia local de informes?'**
+  String get reportCopyClearTitle;
+
+  /// No description provided for @reportCopyClearBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.'**
+  String get reportCopyClearBody;
+
+  /// No description provided for @reportCopyCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia local de informes borrada.'**
+  String get reportCopyCleared;
+
+  /// No description provided for @reportCopyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia local de informes'**
+  String get reportCopyTitle;
+
+  /// No description provided for @reportCopyHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.'**
+  String get reportCopyHelp;
 }
 
 class _AppLocalizationsDelegate

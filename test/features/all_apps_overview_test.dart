@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/features/overview/overview_page.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -75,8 +76,10 @@ class _Refresher {
 late _Refresher _refresher;
 late _MemoryStore _local;
 
-Future<void> _open(WidgetTester tester, LocalData data) async {
-  tester.view.physicalSize = const Size(1280, 900);
+Future<void> _open(WidgetTester tester, LocalData data,
+    {Future<PortfolioOverview> Function(PortfolioPeriod)?
+        loadPortfolio}) async {
+  tester.view.physicalSize = const Size(1280, 1100);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   _refresher = _Refresher();
@@ -86,6 +89,22 @@ Future<void> _open(WidgetTester tester, LocalData data) async {
       localStoreProvider.overrideWithValue(_local),
       credentialsProvider.overrideWith(_NoCredentials.new),
       overviewRefresherProvider.overrideWithValue(_refresher.call),
+      portfolioOverviewProvider.overrideWith((ref, period) async {
+        if (loadPortfolio != null) return loadPortfolio(period);
+        final base = period == PortfolioPeriod.week ? 3 : 20;
+        return PortfolioOverview(portfolioWindow(period, _now), {
+          'a': {
+            Store.apple: PortfolioMetrics(
+                downloads: base,
+                revenue: Revenue(usd: base * 10.0, unconverted: {})),
+            Store.google: PortfolioMetrics(downloads: base + 1),
+          },
+          'b': {Store.apple: PortfolioMetrics(downloads: base + 7)},
+        }, availableWindow: (
+          from: DateTime.utc(2024, 5, 3),
+          through: DateTime.utc(2026, 11, 26)
+        ));
+      }),
       overviewClockProvider.overrideWithValue(() => _now),
       productsProvider.overrideWith((ref) async => const ProductsResult([])),
     ],
@@ -115,9 +134,9 @@ void main() {
     expect(find.text('Orbit'), findsWidgets);
     expect(find.text('Tiles'), findsWidgets);
     // Las mismas tarjetas del Resumen de una app, por app.
-    expect(find.text('1.234'), findsOneWidget);
-    expect(find.text('1.235'), findsOneWidget);
-    expect(find.text('77'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('21'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
     expect(
         find.descendant(
             of: find.byKey(const ValueKey('overview-app-a')),
@@ -126,6 +145,87 @@ void main() {
     expect(find.text('No enlazada'), findsOneWidget);
     // Fotos recientes: no se pide nada a las tiendas.
     expect(_refresher.asked, isEmpty);
+  });
+
+  testWidgets('range changes both the portfolio total and app figures',
+      (tester) async {
+    await _open(
+        tester,
+        LocalData(
+            apps: const [_orbit, _tiles],
+            overviews: {'a': _shot('a', 999), 'b': _shot('b', 888)}));
+    expect(find.text('68'), findsOneWidget);
+    expect(find.text('200,00 USD'), findsNWidgets(2));
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('999'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('portfolio-period')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('7 días').last);
+    await tester.pumpAndSettle();
+    expect(find.text('68'), findsNothing);
+    expect(find.text('20'), findsNothing);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('17'), findsOneWidget);
+    expect(find.text('200,00 USD'), findsNothing);
+    expect(find.text('30,00 USD'), findsNWidgets(2));
+    expect(find.text('4,5'), findsNWidgets(3));
+  });
+
+  testWidgets('global filter precedes cards and displays actual history dates',
+      (tester) async {
+    await _open(tester,
+        LocalData(apps: const [_orbit], overviews: {'a': _shot('a', 123)}));
+    final selector = find.byKey(const ValueKey('portfolio-period'));
+    final range = find.byKey(const ValueKey('portfolio-effective-range'));
+    final metrics = find.byType(OverviewMetricPair).first;
+    expect(tester.getBottomLeft(selector).dy,
+        lessThan(tester.getTopLeft(metrics).dy));
+    expect(tester.widget<Text>(range).data, contains('3 dic 2026'));
+    await tester.tap(selector);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Todo').last);
+    await tester.pumpAndSettle();
+    final displayed = tester.widget<Text>(range).data!;
+    expect(displayed, contains('3 may 2024'));
+    expect(displayed, contains('26 nov 2026'));
+    expect(displayed, isNot(contains('2008')));
+  });
+
+  testWidgets('reloading or failing never shows stale financial figures',
+      (tester) async {
+    final pending = Completer<PortfolioOverview>();
+    var count = 0;
+    await _open(
+      tester,
+      LocalData(apps: const [_orbit], overviews: {'a': _shot('a', 4)}),
+      loadPortfolio: (period) async {
+        if (++count > 1) return pending.future;
+        return PortfolioOverview(portfolioWindow(period, _now), {
+          'a': {
+            Store.apple: const PortfolioMetrics(
+                downloads: 1234, revenue: Revenue(usd: 240.5, unconverted: {}))
+          },
+        });
+      },
+    );
+    expect(find.text('240,50 USD'), findsNWidgets(2));
+    await tester.tap(find.text('Actualizar todas'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('240,50 USD'), findsNothing);
+    pending.completeError(StateError('Report unavailable'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('240,50 USD'), findsNothing);
+  });
+
+  testWidgets('aggregate figures are visible before app metadata loads',
+      (tester) async {
+    await _open(tester, LocalData(apps: const [_orbit, _tiles]));
+    expect(_refresher.asked, containsAll(['a', 'b']));
+    expect(find.text('68'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
   });
 
   testWidgets('al abrir solo se refrescan las apps con foto antigua o sin foto',
@@ -164,8 +264,8 @@ void main() {
     _refresher.pending['b']!.complete(_shot('b', 600));
     await tester.pump();
     await tester.pump();
-    expect(find.text('500'), findsOneWidget);
-    expect(find.text('600'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
     expect(find.text('Actualizar todas'), findsOneWidget);
   });
 
@@ -202,8 +302,8 @@ void main() {
     await tester.pump();
     expect(find.textContaining('sin red'), findsOneWidget);
     // Las cifras de las dos siguen a la vista.
-    expect(find.text('10'), findsOneWidget);
     expect(find.text('20'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
   });
 
   testWidgets('el lector recorre cada app entera, tarjeta a tarjeta',
@@ -227,10 +327,10 @@ void main() {
     final text = order.join('\n');
     // Orbit entera (sus dos tiendas) antes que la cabecera de Tiles.
     final tiles = text.indexOf('Abrir Tiles');
-    expect(text.indexOf('1.235'), lessThan(tiles));
-    expect(text.lastIndexOf('Puntuación', tiles),
-        greaterThan(text.indexOf('1.235')));
-    expect(text.indexOf('77'), greaterThan(tiles));
+    expect(text.indexOf('21'), lessThan(tiles));
+    expect(
+        text.lastIndexOf('Puntuación', tiles), greaterThan(text.indexOf('21')));
+    expect(text.indexOf('27'), greaterThan(tiles));
     semantics.dispose();
   });
 

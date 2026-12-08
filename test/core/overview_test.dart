@@ -344,6 +344,62 @@ void main() {
     });
   });
 
+  group('isFirstGoogleCharge', () {
+    const base = {
+      'Order Number': 'GPA.1',
+      'Package ID': 'com.x',
+      'SKU ID': 'sku',
+      'Order Charged Date': '2026-11-20',
+      'Currency of Sale': 'USD',
+      'Charged Amount': '7',
+    };
+    test('the same charge in a later archive is not counted again', () {
+      final seen = <GoogleChargeKey, String>{};
+      expect(isFirstGoogleCharge(base, '202611', seen), isTrue);
+      expect(isFirstGoogleCharge(base, '202612', seen), isFalse);
+    });
+    test('repeated rows inside one archive all count', () {
+      final seen = <GoogleChargeKey, String>{};
+      expect(isFirstGoogleCharge(base, '202611', seen), isTrue);
+      expect(isFirstGoogleCharge(base, '202611', seen), isTrue);
+    });
+    test('spaces around the order, currency and amount do not matter', () {
+      final seen = <GoogleChargeKey, String>{};
+      isFirstGoogleCharge(base, '202611', seen);
+      expect(
+          isFirstGoogleCharge({
+            ...base,
+            'Order Number': ' GPA.1 ',
+            'Currency of Sale': ' USD',
+            'Charged Amount': '7 ',
+          }, '202612', seen),
+          isFalse);
+    });
+    test('a row without an order number always counts', () {
+      final seen = <GoogleChargeKey, String>{};
+      final blank = {...base, 'Order Number': ' '};
+      expect(isFirstGoogleCharge(blank, '202611', seen), isTrue);
+      expect(isFirstGoogleCharge(blank, '202612', seen), isTrue);
+      final none = Map.of(base)..remove('Order Number');
+      expect(isFirstGoogleCharge(none, '202612', seen), isTrue);
+    });
+    for (final (field, other) in [
+      ('Order Number', 'GPA.2'),
+      ('Package ID', 'com.y'),
+      ('SKU ID', 'sku2'),
+      ('Order Charged Date', '2026-11-21'),
+      ('Currency of Sale', 'EUR'),
+      ('Charged Amount', '3'),
+    ]) {
+      test('a different $field is a different charge', () {
+        final seen = <GoogleChargeKey, String>{};
+        isFirstGoogleCharge(base, '202611', seen);
+        expect(isFirstGoogleCharge({...base, field: other}, '202612', seen),
+            isTrue);
+      });
+    }
+  });
+
   group('unzipEntries', () {
     final a = utf8.encode('hello hello hello hello');
     final b = utf8.encode('second file, stored as is');
@@ -362,6 +418,20 @@ void main() {
       final cd = zip.length - 22 - (46 + 5);
       zip[cd + 10] = 12; // bzip2
       expect(() => unzipEntries(zip), throwsFormatException);
+    });
+
+    test('portfolio decoder ignores other entries and limits decoded bytes',
+        () {
+      final csv = utf8.encode('col\nvalue\n');
+      final ignored = List<int>.filled(8192, 120);
+      final archive =
+          zipOf({'report.csv': csv, 'ignore.bin': ignored}, stored: {});
+      expect(
+          unzipEntries(archive,
+              include: (name) => name.endsWith('.csv'), maxDecodedBytes: 1024),
+          {'report.csv': csv});
+      expect(() => unzipEntries(archive, maxDecodedBytes: 1024),
+          throwsFormatException);
     });
 
     test('not a zip throws FormatException', () {

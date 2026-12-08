@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -8,14 +9,19 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import '../apps/app_icon.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
-import 'overview_page.dart' show OverviewCards;
+import 'overview_page.dart' show OverviewCards, OverviewMetricPair;
 import 'overview_provider.dart';
+
+// Do not show cached numbers from a different account during reload/errors.
+PortfolioOverview? _visiblePortfolio(AsyncValue<PortfolioOverview>? value) =>
+    value is AsyncData<PortfolioOverview> && !value.isLoading
+        ? value.value
+        : null;
 
 /// Resumen de todas las apps, cuando no hay ninguna elegida: una entrada por
 /// app con su icono, su nombre y las mismas tarjetas del Resumen de la app.
 ///
-/// No suma nada entre apps: cada tienda de cada app tiene su propia fecha de
-/// datos.
+/// Totals and app figures use the same selected date range.
 class AllAppsOverviewPage extends ConsumerStatefulWidget {
   const AllAppsOverviewPage({super.key});
 
@@ -25,6 +31,8 @@ class AllAppsOverviewPage extends ConsumerStatefulWidget {
 }
 
 class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
+  var _period = PortfolioPeriod.month;
+
   @override
   void initState() {
     super.initState();
@@ -34,6 +42,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
   /// Al abrir: cada app se refresca si su foto falta o tiene más de una hora,
   /// la misma regla que el Resumen de una app (CA-15). [force] las pide todas.
   void _refreshAll({bool force = false}) {
+    if (force) ref.invalidate(portfolioOverviewProvider);
     ref.read(localDataProvider.future).then((data) {
       if (!mounted) return;
       for (final app in data.apps) {
@@ -56,6 +65,11 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
         localDataProvider.select((d) => (
               d.valueOrNull?.appleVendorNumber,
               d.valueOrNull?.googleReportsBucket,
+              d.valueOrNull?.defaultRateTableId,
+              d.valueOrNull?.rateTables,
+              d.valueOrNull?.apps
+                  .map((a) => (a.id, a.appleAppId, a.googlePackage).toString())
+                  .join('|'),
             )), (previous, next) {
       if (previous != null && previous != next) _refreshAll(force: true);
     });
@@ -64,6 +78,8 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
     final creds = ref.watch(credentialsProvider).valueOrNull;
     final refreshing =
         apps.any((a) => ref.watch(overviewRefreshingProvider(a.id)));
+    final portfolio =
+        apps.isEmpty ? null : ref.watch(portfolioOverviewProvider(_period));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -88,6 +104,16 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
               ),
           ],
         ),
+        if (portfolio != null)
+          _PortfolioFilter(
+            period: _period,
+            window: _period == PortfolioPeriod.all
+                ? _visiblePortfolio(portfolio)?.availableWindow
+                : _visiblePortfolio(portfolio)?.window ??
+                    portfolioWindow(
+                        _period, ref.watch(overviewClockProvider)()),
+            onChanged: (period) => setState(() => _period = period),
+          ),
         Expanded(
           child: apps.isEmpty
               ? AppsEmptyState(
@@ -95,12 +121,20 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                       DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
-                  itemCount: apps.length,
+                  itemCount: apps.length + 1,
                   separatorBuilder: (_, __) =>
                       const SizedBox(height: DeskSpace.xl),
-                  itemBuilder: (_, i) => _AppEntry(
-                      key: ValueKey('overview-app-${apps[i].id}'),
-                      app: apps[i]),
+                  itemBuilder: (_, i) {
+                    if (i == 0) {
+                      return _PortfolioHeader(result: portfolio!);
+                    }
+                    final app = apps[i - 1];
+                    return _AppEntry(
+                        key: ValueKey('overview-app-${app.id}'),
+                        app: app,
+                        metrics: _visiblePortfolio(portfolio)?.apps[app.id] ??
+                            const <Store, PortfolioMetrics>{});
+                  },
                 ),
         ),
       ],
@@ -111,14 +145,37 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
 /// Una app del listado: cabecera con icono y nombre (abre la app) y sus
 /// tarjetas, o el estado de carga si aún no hay foto.
 class _AppEntry extends ConsumerWidget {
-  const _AppEntry({super.key, required this.app});
+  const _AppEntry({super.key, required this.app, required this.metrics});
   final LinkedApp app;
+  final Map<Store, PortfolioMetrics> metrics;
+
+  AppOverview _periodOnly() {
+    StoreOverview placeholder(
+            Store store, String? identifier) =>
+        identifier == null
+            ? StoreOverview.notLinked(store)
+            : StoreOverview(
+                store: store,
+                linked: true,
+                published: const Unavailable(UnavailableReason.noPeriodData),
+                downloads: const Unavailable(UnavailableReason.noPeriodData),
+                revenue: const Unavailable(UnavailableReason.noPeriodData),
+                rating: const Unavailable(UnavailableReason.noPeriodData));
+    return AppOverview(
+        appId: app.id,
+        apple: placeholder(Store.apple, app.appleAppId),
+        google: placeholder(Store.google, app.googlePackage),
+        refreshedAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final overview = ref.watch(overviewProvider(app.id)).valueOrNull;
+    final snapshot = ref.watch(overviewProvider(app.id)).valueOrNull;
+    final hasPeriodData =
+        metrics.values.any((m) => m.downloads != null || m.revenue != null);
+    final overview = snapshot ?? (hasPeriodData ? _periodOnly() : null);
     final refreshing = ref.watch(overviewRefreshingProvider(app.id));
     final error = ref.watch(overviewRefreshErrorProvider(app.id));
     return Column(
@@ -183,8 +240,128 @@ class _AppEntry extends ConsumerWidget {
             ]),
           )
         else
-          OverviewCards(overview: overview),
+          OverviewCards(overview: overview, portfolioMetrics: metrics),
       ],
+    );
+  }
+}
+
+class _PortfolioFilter extends StatelessWidget {
+  const _PortfolioFilter({
+    required this.period,
+    required this.window,
+    required this.onChanged,
+  });
+
+  final PortfolioPeriod period;
+  final PortfolioWindow? window;
+  final ValueChanged<PortfolioPeriod> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final formats = DateFormat.yMMMd(l.localeName);
+    final range = window;
+    String label(PortfolioPeriod p) => switch (p) {
+          PortfolioPeriod.week => l.portfolioWeek,
+          PortfolioPeriod.month => l.portfolioMonth,
+          PortfolioPeriod.quarter => l.portfolioQuarter,
+          PortfolioPeriod.year => l.portfolioYear,
+          PortfolioPeriod.all => l.portfolioAll,
+        };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.md),
+      child: Wrap(
+        spacing: DeskSpace.sm,
+        runSpacing: DeskSpace.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l.portfolioPeriod, style: DeskType.semibold(13)),
+          Semantics(
+            label: l.portfolioPeriod,
+            child: DeskSelect<PortfolioPeriod>(
+              key: const ValueKey('portfolio-period'),
+              value: period,
+              options: {for (final p in PortfolioPeriod.values) p: label(p)},
+              onChanged: onChanged,
+            ),
+          ),
+          if (range != null)
+            Text(
+              period == PortfolioPeriod.all
+                  ? '${l.portfolioHistory}: ${formats.format(range.from)} – ${formats.format(range.through)}'
+                  : '${formats.format(range.from)} – ${formats.format(range.through)}',
+              key: const ValueKey('portfolio-effective-range'),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PortfolioHeader extends StatelessWidget {
+  const _PortfolioHeader({required this.result});
+  final AsyncValue<PortfolioOverview> result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final portfolio = _visiblePortfolio(result);
+    final total = portfolio?.total;
+    final downloads = total?.downloads;
+    final revenue = total?.revenue;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(DeskRadius.lg)),
+      child: Padding(
+          padding: const EdgeInsets.all(DeskSpace.lg),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              const ExcludeSemantics(
+                child: Icon(Icons.bar_chart_outlined, size: DeskSize.icon),
+              ),
+              const SizedBox(width: DeskSpace.xs),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(l.portfolioTotals, style: DeskType.semibold(15)),
+                ),
+              ),
+            ]),
+            if (result.isLoading) ...[
+              const SizedBox(height: DeskSpace.sm),
+              const LinearProgressIndicator(),
+            ],
+            if (result.hasError) ...[
+              const SizedBox(height: DeskSpace.sm),
+              Text(l.overviewNoData,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+            if (portfolio != null) ...[
+              const SizedBox(height: DeskSpace.lg),
+              OverviewMetricPair(
+                customPeriod: true,
+                downloads: downloads == null
+                    ? const Unavailable<int>(UnavailableReason.noPeriodData)
+                    : Value(downloads),
+                revenue: revenue == null
+                    ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)
+                    : Value(revenue),
+                downloadsPartial: total!.downloadsPartial,
+                revenuePartial: total.revenuePartial,
+                downloadsThrough: total.downloadsThrough,
+                revenueThrough: total.revenueThrough,
+              ),
+            ],
+          ])),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../data/local/report_cache.dart';
 import '../../providers.dart';
 
 /// Firma de [refreshOverview]; se sustituye en las pruebas.
@@ -15,8 +16,46 @@ typedef OverviewRefresher = Future<AppOverview> Function({
   AppOverview? previous,
 });
 
-final overviewRefresherProvider =
-    Provider<OverviewRefresher>((ref) => refreshOverview);
+final overviewRefresherProvider = Provider<OverviewRefresher>((ref) {
+  final reports = ref.watch(reportLibraryProvider);
+  return (
+          {required app,
+          required data,
+          required asc,
+          required play,
+          required now,
+          previous}) =>
+      refreshOverview(
+          app: app,
+          data: data,
+          asc: asc,
+          play: play,
+          now: now,
+          previous: previous,
+          reports: reports);
+});
+
+/// The local copy of store reports, shared by every app summary and the
+/// period filter so that a day is asked for once (spec
+/// cache-informes-tiendas). Demo mode replaces it with one that keeps
+/// nothing.
+///
+/// Only the accounts saved in Settings are kept: a late request of an
+/// account that was just replaced (CA15) leaves nothing on disk.
+final reportLibraryProvider = Provider<ReportLibrary>((ref) => ReportLibrary(
+      store: ref.watch(reportCacheStoreProvider),
+      clock: ref.watch(overviewClockProvider),
+      keeps: (space) {
+        final data = ref.read(localDataProvider).valueOrNull;
+        if (data == null) return true;
+        return space == appleReportSpace(data.appleVendorNumber ?? '') ||
+            space == googleReportSpace(data.googleReportsBucket ?? '');
+      },
+    ));
+
+/// Where the copy lives on disk; replaced in tests.
+final reportCacheStoreProvider =
+    Provider<ReportCacheStore>((ref) => AppReportCacheStore());
 
 /// Reloj del Resumen; se fija en las pruebas.
 final overviewClockProvider =
@@ -152,3 +191,36 @@ class _Life {
 final overviewProvider =
     AsyncNotifierProvider.family<OverviewNotifier, AppOverview?, String>(
         OverviewNotifier.new);
+
+final portfolioOverviewProvider = FutureProvider.autoDispose
+    .family<PortfolioOverview, PortfolioPeriod>((ref, period) async {
+  final now = ref.watch(overviewClockProvider)();
+  // The client providers can still carry the previous account while the
+  // keychain is refreshing. Do not issue requests under those credentials.
+  final credentials = ref.watch(credentialsProvider);
+  if (credentials.isLoading || credentials.hasError) {
+    return PortfolioOverview(portfolioWindow(period, now), {});
+  }
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  var closed = false;
+  Timer? expiry;
+  ref.onDispose(() {
+    closed = true;
+    expiry?.cancel();
+  });
+  final data = await ref.read(localDataProvider.future);
+  final result = await readPortfolioOverview(
+      data: data,
+      asc: asc,
+      play: play,
+      period: period,
+      now: now,
+      isObsolete: () => closed,
+      reports: ref.read(reportLibraryProvider));
+  if (!closed) {
+    final lease = ref.keepAlive();
+    expiry = Timer(const Duration(minutes: 15), lease.close);
+  }
+  return result;
+});
