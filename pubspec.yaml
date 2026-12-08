@@ -28,6 +28,10 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 
 flutter:
+  # iOS and macOS plugins resolve through Swift Package Manager, never
+  # CocoaPods, whatever the machine's global `flutter config` says.
+  config:
+    enable-swift-package-manager: true
   uses-material-design: true
   generate: true
   assets:
