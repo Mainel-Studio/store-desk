@@ -195,14 +195,15 @@ class ReportLibrary {
   /// as [ApiException]. [retry] ignores a recently remembered miss.
   Future<List<AppleSalesRow>?> appleRows(
       AscClient asc, String vendor, String frequency, DateTime date,
-      {bool retry = false}) async {
+      {bool retry = false, bool refresh = false}) async {
     final space = appleReportSpace(vendor);
     final key = '$frequency-${_iso(date)}';
     // Taken before any wait: a request that began before a clear keeps
     // nothing.
     final generation = _generation(space);
     final cached = await _readEntry(space, key, generation, _appleRows);
-    if (cached != null && (cached.definitive || cached.fresh(_clock()))) {
+    if (cached != null &&
+        (cached.definitive || (!refresh && cached.fresh(_clock())))) {
       return _appleRows(cached);
     }
     final memo = '$space/$key';
@@ -244,12 +245,15 @@ class ReportLibrary {
   /// Install rows of one package and month (`yyyyMM`): the `_overview`
   /// file, else one breakdown file, never several added up (8f8ec89). A
   /// breakdown keeps one row per day and segment. Null when Google has no
-  /// such file.
+  /// such file. [refresh] asks again for a provisional month even if its
+  /// copy is recent.
   Future<List<Map<String, String>>?> googleInstalls(
-      PlayClient play, String bucket, String pkg, String month) {
+      PlayClient play, String bucket, String pkg, String month,
+      {bool refresh = false}) {
     final prefix = 'stats/installs/installs_${pkg}_${month}_';
     final pattern = RegExp('^${RegExp.escape(prefix)}([^/]+)\\.csv\$');
-    return _google(bucket, 'installs-$pkg-$month', month, () async {
+    return _google(bucket, 'installs-$pkg-$month', month, refresh: refresh,
+        () async {
       final names = (await play.listReports(bucket, prefix))
           .where(pattern.hasMatch)
           .toList()
@@ -278,8 +282,9 @@ class ReportLibrary {
   /// month stays: the totals place it by its own date. Null when Google has
   /// no report.
   Future<List<Map<String, String>>?> googleSales(
-      PlayClient play, String bucket, String month) {
-    return _google(bucket, 'sales-$month', month, () async {
+      PlayClient play, String bucket, String month,
+      {bool refresh = false}) {
+    return _google(bucket, 'sales-$month', month, refresh: refresh, () async {
       final names = await play.listReports(bucket, 'sales/salesreport_$month');
       final pattern = RegExp('^sales/salesreport_$month[^/]*\\.zip\$');
       final zip = (names.where(pattern.hasMatch).toList()..sort()).firstOrNull;
@@ -300,6 +305,65 @@ class ReportLibrary {
       ];
     });
   }
+
+  /// Rating rows (`Date`, `Total Average Rating`) of one package and month
+  /// (`yyyyMM`), from the `_overview` file of `stats/ratings`. Null when
+  /// Google has no such file.
+  Future<List<Map<String, String>>?> googleRatings(
+      PlayClient play, String bucket, String pkg, String month,
+      {bool refresh = false}) {
+    final prefix = 'stats/ratings/ratings_${pkg}_${month}_';
+    return _google(bucket, 'ratings-$pkg-$month', month, refresh: refresh,
+        () async {
+      final names = (await play.listReports(bucket, prefix))
+          .where((n) => n.startsWith(prefix))
+          .toList()
+        ..sort();
+      final file = preferredGoogleOverviewReport(names);
+      if (file == null) return null;
+      final seen = <String>{};
+      return [
+        for (final row
+            in decodeUtf16Csv(await play.downloadReport(bucket, file)))
+          if (row['Package Name'] == pkg &&
+              _monthOf(row['Date']) == month &&
+              (row['Total Average Rating'] ?? '').trim().isNotEmpty &&
+              seen.add(row['Date']!.trim()))
+            {
+              'Date': row['Date']!.trim(),
+              'Total Average Rating': row['Total Average Rating']!.trim(),
+            },
+      ];
+    });
+  }
+
+  /// The saved metrics history of an account ([appleReportSpace],
+  /// [googleReportSpace]), as JSON text, or null.
+  Future<String?> readHistory(String space) async {
+    final store = this.store;
+    if (store == null) return null;
+    final generation = _generation(space);
+    final raw = await _queued(space, () => store.read(space, _historyKey));
+    return generation == _generation(space) ? raw : null;
+  }
+
+  /// Saves the metrics history of an account, unless it was cleared since
+  /// [since] (the [historyGeneration] taken before the refresh started) or is
+  /// not one the app keeps.
+  Future<void> writeHistory(String space, String json, int since) async {
+    final store = this.store;
+    bool kept() => since == _generation(space) && _keeps(space);
+    if (store == null || !kept()) return;
+    await _queued(space, () async {
+      if (kept()) await store.write(space, _historyKey, json);
+    });
+  }
+
+  /// Changes when the account is cleared: a refresh that started before the
+  /// clear must not save its history.
+  int historyGeneration(String space) => _generation(space);
+
+  static const _historyKey = 'metrics-history';
 
   /// Forgets every copy of an account, on disk and in memory.
   Future<void> clearApple(String vendor) => _clear(appleReportSpace(vendor));
@@ -330,15 +394,17 @@ class ReportLibrary {
   }
 
   Future<List<Map<String, String>>?> _google(String bucket, String key,
-      String month, Future<List<Map<String, String>>?> Function() load) async {
+      String month, Future<List<Map<String, String>>?> Function() load,
+      {bool refresh = false}) async {
     final space = googleReportSpace(bucket);
     final generation = _generation(space);
     final cached = await _readEntry(space, key, generation, _googleRows);
-    if (cached != null && (cached.definitive || cached.fresh(_clock()))) {
+    if (cached != null &&
+        (cached.definitive || (!refresh && cached.fresh(_clock())))) {
       return _googleRows(cached);
     }
     final memo = '$space/$key';
-    final miss = _miss(memo);
+    final miss = refresh ? null : _miss(memo);
     if (miss != null) {
       if (miss.$2 case final Object error) throw error;
       return null;

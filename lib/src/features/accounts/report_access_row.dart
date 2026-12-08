@@ -105,7 +105,7 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       if (widget.clearCopy case final clear?
           when previous != null && previous != value) {
         await clear(library, previous);
-        if (mounted) ref.invalidate(portfolioOverviewProvider);
+        if (mounted) ref.invalidate(metricsHistoryProvider);
       }
       if (!mounted) return;
       if (value == null) {
@@ -159,7 +159,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
     setState(() => _busy = true);
     try {
       await clear(ref.read(reportLibraryProvider), saved);
-      ref.invalidate(portfolioOverviewProvider);
+      // El histórico de la cuenta se borró con la copia: se descarga de nuevo.
+      ref.invalidate(metricsHistoryProvider);
       if (mounted) setState(() => _status = (l) => l.reportCopyCleared);
     } finally {
       if (mounted) setState(() => _busy = false);

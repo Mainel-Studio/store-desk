@@ -191,15 +191,15 @@ void main() {
     expect(displayed, isNot(contains('2008')));
   });
 
-  testWidgets('reloading or failing never shows stale financial figures',
-      (tester) async {
-    final pending = Completer<PortfolioOverview>();
+  testWidgets(
+      'refreshing keeps the saved figures on screen: the period only '
+      'filters the local history', (tester) async {
     var count = 0;
     await _open(
       tester,
       LocalData(apps: const [_orbit], overviews: {'a': _shot('a', 4)}),
       loadPortfolio: (period) async {
-        if (++count > 1) return pending.future;
+        count++;
         return PortfolioOverview(portfolioWindow(period, _now), {
           'a': {
             Store.apple: const PortfolioMetrics(
@@ -212,11 +212,19 @@ void main() {
     await tester.tap(find.text('Actualizar todas'));
     await tester.pump();
     await tester.pump();
+    expect(find.text('240,50 USD'), findsNWidgets(2));
+    expect(count, 1);
+  });
+
+  testWidgets('a period that cannot be read never shows figures',
+      (tester) async {
+    await _open(
+      tester,
+      LocalData(apps: const [_orbit], overviews: {'a': _shot('a', 4)}),
+      loadPortfolio: (period) async => throw StateError('unreadable'),
+    );
     expect(find.text('240,50 USD'), findsNothing);
-    pending.completeError(StateError('Report unavailable'));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('240,50 USD'), findsNothing);
+    expect(find.text('Sin datos en el periodo'), findsWidgets);
   });
 
   testWidgets('aggregate figures are visible before app metadata loads',
