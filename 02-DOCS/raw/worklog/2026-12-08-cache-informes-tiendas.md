@@ -17,10 +17,13 @@ Autopiloto en `feature/ios-target`. Origen: el filtro de fechas daba menos desca
 - Ajustes: botón «Borrar» por cuenta. iOS: la carpeta se excluye de iCloud por un canal nativo.
 - Política de privacidad actualizada.
 
+- Panel de tres refutadores: 5 fallos reales (3 en las cifras) y huecos de pruebas. Arreglados en `34774dc` más pruebas de la segunda revisión.
+- Decisión de Manel: la copia antigua se borra al cambiar de cuenta (CA15, `77523b5`).
+
 ## Evidence
 
 verify.sh (1235 tests), compilación iOS para simulador, `RunnerTests` nativo. Ver la [verificación](../../wiki/sdd/verifications/cache-informes-tiendas-2026-12-08.md).
 
 ## Open
 
-Cola `review-after` en el [progreso](../../wiki/sdd/progress/cache-informes-tiendas.md). Panel de refutadores y `rsc risk` sin ejecutar.
+Cola `review-after` en el [progreso](../../wiki/sdd/progress/cache-informes-tiendas.md). `rsc risk` sin ejecutar (permiso denegado).

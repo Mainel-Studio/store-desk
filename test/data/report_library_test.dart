@@ -504,4 +504,59 @@ void main() {
       expect(store.entries.values.single, hasLength(1));
     });
   });
+
+  group('clear during a request', () {
+    // Apple whose first answer waits for [gate]; [first] is that answer.
+    (AscClient, List<int>) gated(Completer<void> gate, int first) {
+      final hits = <int>[0];
+      final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {}, httpClient: MockClient((r) async {
+        final n = ++hits[0];
+        if (n == 1) {
+          await gate.future;
+          if (first != 200) return http.Response('{}', first);
+        }
+        return http.Response(
+            tsv([appleRow('1', '1', '10', '0', 'USD', '12/07/2026')]), 200);
+      }));
+      addTearDown(asc.close);
+      return (asc, hits);
+    }
+
+    for (final status in [404, 500]) {
+      test('a $status that lands after a clear is not remembered', () async {
+        final gate = Completer<void>();
+        final (asc, hits) = gated(gate, status);
+        final lib =
+            ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+        final day = DateTime.utc(2026, 12, 7);
+        final running = lib.appleRows(asc, _vendor, 'DAILY', day);
+        await Future<void>.delayed(Duration.zero);
+        await lib.clearApple(_vendor);
+        gate.complete();
+        await running.then((_) {}, onError: (_) {});
+        final rows = await lib.appleRows(asc, _vendor, 'DAILY', day);
+        expect(rows!.single.units, 10);
+        expect(hits[0], 2);
+      });
+    }
+
+    test('a request made after a clear does not join the old one', () async {
+      final gate = Completer<void>();
+      final (asc, hits) = gated(gate, 200);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      final old = lib.appleRows(asc, _vendor, 'DAILY', day);
+      await Future<void>.delayed(Duration.zero);
+      await lib.clearApple(_vendor);
+      final fresh = lib.appleRows(asc, _vendor, 'DAILY', day);
+      await Future<void>.delayed(Duration.zero);
+      expect(hits[0], 2);
+      gate.complete();
+      await old;
+      await fresh;
+      expect(store.entries.values.single, hasLength(1));
+    });
+  });
 }

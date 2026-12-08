@@ -290,4 +290,98 @@ void main() {
       });
     }
   });
+
+  // Segunda revisión de pruebas (2026-12-08).
+  group('review round 2', () {
+    PortfolioMetrics a(PortfolioOverview r) => r.apps['a']![Store.apple]!;
+    Future<PortfolioOverview> week(_Apple apple) =>
+        _month(apple, ReportLibrary(clock: () => _now),
+            period: PortfolioPeriod.week);
+
+    test('today and the two days before may be unpublished', () async {
+      final apple = _Apple(unpublishedFrom: DateTime(2026, 12, 6));
+      final result = await week(apple);
+      expect(a(result).downloadsPartial, false);
+      expect(a(result).downloadsThrough, DateTime.utc(2026, 12, 5));
+      expect(apple.salesHits['2026-12-06'], 1);
+    });
+
+    test('three days back is not unpublished: retried, then partial', () async {
+      final apple = _Apple(unpublishedFrom: DateTime(2026, 12, 5));
+      final result = await week(apple);
+      expect(apple.salesHits['2026-12-05'], 2);
+      expect(a(result).downloadsPartial, true);
+    });
+
+    test('a gap that recovers on its retry leaves no "data until"', () async {
+      final apple = _Apple(
+          unpublishedFrom: DateTime(2026, 12, 9),
+          fail: (day, attempt) => switch ((day, attempt)) {
+                ('2026-12-06', 1) => 503,
+                ('2026-12-08', _) => 429,
+                _ => null,
+              });
+      final result = await week(apple);
+      expect(a(result).downloadsPartial, true);
+      expect(a(result).downloadsThrough, isNull);
+    });
+
+    /// Apple by frequency: [answer] gives a status or null for a report.
+    (AscClient, List<String>) byFrequency(
+        int? Function(String frequency, String date) answer) {
+      final hits = <String>[];
+      final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {}, httpClient: MockClient((r) async {
+        if (r.url.path.startsWith('/v1/apps/')) {
+          return http.Response('{"data":{"attributes":{"sku":"sku1"}}}', 200);
+        }
+        final date = r.url.queryParameters['filter[reportDate]']!;
+        final frequency = r.url.queryParameters['filter[frequency]']!;
+        hits.add('$frequency:$date');
+        if (answer(frequency, date) case final code?) {
+          return http.Response('{}', code);
+        }
+        return http.Response(
+            tsv([
+              appleRow('1', '1', '10', '0', 'USD', _us(DateTime.parse(date)))
+            ]),
+            200);
+      }));
+      addTearDown(asc.close);
+      return (asc, hits);
+    }
+
+    Future<PortfolioOverview> read(AscClient asc, PortfolioPeriod period) =>
+        readPortfolioOverview(
+          data: LocalData(appleVendorNumber: _vendor, apps: _apps),
+          asc: asc,
+          play: null,
+          period: period,
+          now: _now,
+          reports: ReportLibrary(clock: () => _now),
+        );
+
+    test('a network error is partial, never a day without sales', () async {
+      final (asc, _) = byFrequency((f, d) {
+        if (d == '2026-11-20') throw http.ClientException('offline');
+        return f == 'DAILY' ? null : 404;
+      });
+      final result = await read(asc, PortfolioPeriod.month);
+      expect(a(result).downloadsPartial, true);
+    });
+
+    test('a rate-limited month is not fanned out into its days', () async {
+      final (asc, hits) = byFrequency((f, _) => f == 'MONTHLY' ? 429 : null);
+      final result = await read(asc, PortfolioPeriod.quarter);
+      expect(hits.where((h) => h.startsWith('DAILY:2026-10')), isEmpty);
+      expect(a(result).downloadsPartial, true);
+    });
+
+    test('a missing day 361 days back is retried, not "no sales"', () async {
+      final (asc, hits) =
+          byFrequency((f, d) => f != 'DAILY' || d == '2025-12-12' ? 404 : null);
+      await read(asc, PortfolioPeriod.year);
+      expect(hits.where((h) => h == 'DAILY:2025-12-12'), hasLength(2));
+    });
+  });
 }
