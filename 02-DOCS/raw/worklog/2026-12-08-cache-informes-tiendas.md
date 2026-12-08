@@ -19,11 +19,15 @@ Autopiloto en `feature/ios-target`. Origen: el filtro de fechas daba menos desca
 
 - Panel de tres refutadores: 5 fallos reales (3 en las cifras) y huecos de pruebas. Arreglados en `34774dc` más pruebas de la segunda revisión.
 - Decisión de Manel: la copia antigua se borra al cambiar de cuenta (CA15, `77523b5`).
+- Más paneles sobre `54c9933` y `97afdab`: carreras al borrar. Rediseño aprobado por Manel (`d05d935`): cola por cuenta y solo la cuenta actual.
+- Unión del arreglo remoto `8f8ec89` (`552f34d`); sus reglas de Google y Apple se llevan a la copia. Pruebas `b68a6fb`.
+- Panel sobre `b68a6fb`: el resumen de cada app perdía cobros tardíos (CA6) y la versión de copia descartaba Apple → `add645f`. Huecos de pruebas → `74bec82`, que además evita que un reembolso tape un cobro.
+- Panel final sobre `74bec82` registrado; rama subida; PR [Mainel-Studio/store-desk#2](https://github.com/Mainel-Studio/store-desk/pull/2).
 
 ## Evidence
 
-verify.sh (1235 tests), compilación iOS para simulador, `RunnerTests` nativo. Ver la [verificación](../../wiki/sdd/verifications/cache-informes-tiendas-2026-12-08.md).
+verify.sh (1319 tests en `74bec82`), compilación iOS para simulador y `RunnerTests` nativo (en `d0aad40`). Ver la [verificación](../../wiki/sdd/verifications/cache-informes-tiendas-2026-12-08.md).
 
 ## Open
 
-Cola `review-after` en el [progreso](../../wiki/sdd/progress/cache-informes-tiendas.md). `rsc risk` sin ejecutar (permiso denegado).
+Cola `review-after` en el [progreso](../../wiki/sdd/progress/cache-informes-tiendas.md). `rsc risk` sin ejecutar (permiso denegado). Prueba con cuentas reales y en iPhone/iPad físicos pendientes. Detalles menores en la verificación.

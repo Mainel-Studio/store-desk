@@ -1,12 +1,12 @@
 ---
 type: verification
 title: Verificación — cache-informes-tiendas — 2026-12-08
-description: Veredicto con evidencia de la copia local de informes de App Store y Google Play — controles del stack, compilación iOS, prueba nativa y criterios CA1–CA14.
+description: Veredicto con evidencia de la copia local de informes de App Store y Google Play — controles del stack, compilación iOS, prueba nativa y criterios CA1–CA15.
 tags: [sdd, verification]
 timestamp: 2026-12-08T09:30:00Z
 topic: sdd
 slug: cache-informes-tiendas
-source_state: d0aad40 → 34774dc → 77523b5 + pruebas de la segunda revisión (este commit)
+source_state: d0aad40 → 34774dc → 77523b5 → 54c9933 → 97afdab → d05d935 → 552f34d → b68a6fb → add645f → 74bec82
 ---
 
 # Verificación — cache-informes-tiendas — 2026-12-08
@@ -67,16 +67,47 @@ Panel de tres refutadores sobre `d0aad40` (lógica, seguridad y privacidad, prue
 - **Ronda 2 (este commit):** 9 pruebas para esos huecos, copiadas de los casos con los que el revisor lo demostró. No se ha comprobado aquí que estas pruebas fallen con esas mutaciones: el permiso para modificar el código en una copia aparte fue denegado.
 - **CA15 (`77523b5`):** decisión de Manel después de la revisión.
 
+## Rondas posteriores
+
+- **Panel sobre `54c9933`:** un borrado durante una escritura en disco podía devolver la copia → `97afdab`.
+- **Panel corto sobre `97afdab`:** quedaban carreras entre borrar, leer y escribir, y una petición tardía de la cuenta antigua podía guardar su copia. Manel aprobó rediseñar → `d05d935`: cada cuenta tiene una cola para leer, escribir y borrar en disco, y solo se guarda la cuenta guardada en Ajustes (`keeps`).
+- **Unión de `8f8ec89` (`552f34d`):** el arreglo remoto de Manel se lleva a la copia, al filtro y al resumen de cada app:
+  - instalaciones de Google del fichero `_overview` o, si no, de un solo desglose, una fila por día y segmento;
+  - cobros tardíos de Google con su número de pedido, contados una vez entre informes;
+  - Apple deja de pedir tras un 401, 403 o 429 y la cifra queda parcial.
+- **`b68a6fb`:** pruebas de la mitad de Google de `keeps` y de un fallo recordado después de borrar.
+- **Panel sobre `b68a6fb`:**
+  - lógica encontró que el resumen de cada app no leía el informe del mes siguiente, así que perdía los cobros tardíos e incumplía CA6;
+  - la subida de versión de la copia descartaba también las copias de Apple;
+  - pruebas encontró huecos en la identidad de los cobros, los bloqueos 401/403 y los desgloses de Google.
+- **`add645f`:** el resumen de cada app lee el informe del mes siguiente (si no es futuro). Apple (v1) y Google (v2) tienen versión de copia propia.
+- **Panel sobre `add645f`:** seguridad y lógica sin hallazgos. Pruebas: faltaba fijar el control de cobros repetidos en el resumen de cada app.
+- **`74bec82`:**
+  - solo las filas cobradas reservan un cobro; antes, un reembolso idéntico en otro informe tapaba el cobro (0 en lugar de 7);
+  - pruebas de cada campo de la clave del cobro, del paso de diciembre a enero, de 401/403/429, de no pedir el SKU tras un bloqueo y de los seis desgloses de Google.
+- **Panel final sobre `74bec82`, registrado con `rsc review ledger`:**
+  - seguridad y lógica sin hallazgos;
+  - pruebas: 27 de 28 mutantes rompen alguna prueba. El superviviente (quitar `.trim()` del estado de cobro en el resumen de cada app) es menor: Google no rellena ese campo con espacios.
+
 ## Controles tras la revisión
 
-`verify.sh` pasa: 1268 pruebas, formato y análisis.
+`.rsc/skills/flutter/scripts/verify.sh` en `74bec82`: formato, `dart analyze --fatal-infos` sin avisos y 1319 pruebas pasan («all checks passed»).
+
+## Detalles menores sin arreglar
+
+- La política de privacidad no nombra los números de pedido de Google que guarda la copia.
+- Las copias de Google en formato v1 se ignoran, pero el fichero no se borra hasta que se sobrescribe o se borra la cuenta.
+- Un borrado que falla no avisa, y no hay limpieza al arrancar de carpetas de cuentas antiguas.
+- El nombre de carpeta (hash) se podría invertir probando números de vendedor.
+- Sin prueba: la cabecera de una app abierta en el iPhone y la etiqueta de accesibilidad del botón de menú (`9bd5be2`, otra sesión).
 
 ## No ejecutado
 
 - `rsc risk` sobre el diff: el permiso lo denegó.
 - Prueba con cuentas reales de App Store Connect y Google Play.
-- Compilación iOS tras la revisión: la ronda no toca código nativo; la última compilación y `RunnerTests` son de `d0aad40`.
+- Compilación iOS tras la revisión: las rondas no tocan código nativo; la última compilación y `RunnerTests` son de `d0aad40`.
+- Prueba en un iPhone y un iPad físicos.
 
 ## Rollback
 
-Revertir el commit de este slug. La copia vive en `Application Support/report_cache`, aparte de `store_desk.json`; se puede borrar sin perder configuración.
+Revertir los commits de este slug (de `d0aad40` a `74bec82`, sin la unión `552f34d`, que trae `8f8ec89`). La copia vive en `Application Support/report_cache`, aparte de `store_desk.json`; se puede borrar sin perder configuración.
