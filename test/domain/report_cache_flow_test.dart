@@ -24,9 +24,11 @@ String _us(DateTime d) => '${d.month.toString().padLeft(2, '0')}/'
 /// 12. Reports exist up to Dec 6; Dec 7 and 8 answer [unpublished]. [fail]
 /// gives a status for a (day, attempt) or null to answer normally.
 class _Apple {
-  _Apple({this.fail, this.unpublished = 404});
+  _Apple({this.fail, this.unpublished = 404, DateTime? unpublishedFrom})
+      : unpublishedFrom = unpublishedFrom ?? DateTime(2026, 12, 7);
   final int? Function(String day, int attempt)? fail;
   final int unpublished;
+  final DateTime unpublishedFrom;
   final salesHits = <String, int>{};
 
   late final AscClient client = AscClient(
@@ -60,7 +62,7 @@ class _Apple {
     final date = r.url.queryParameters['filter[reportDate]']!;
     final attempt = salesHits[date] = (salesHits[date] ?? 0) + 1;
     final d = DateTime.parse(date);
-    if (!d.isBefore(DateTime(2026, 12, 7))) {
+    if (!d.isBefore(unpublishedFrom)) {
       return http.Response('{}', unpublished);
     }
     if (fail?.call(date, attempt) case final code?) {
@@ -82,12 +84,12 @@ const _apps = [
 ];
 
 Future<PortfolioOverview> _month(_Apple apple, ReportLibrary lib,
-        {DateTime? now}) =>
+        {DateTime? now, PortfolioPeriod period = PortfolioPeriod.month}) =>
     readPortfolioOverview(
       data: LocalData(appleVendorNumber: _vendor, apps: _apps),
       asc: apple.client,
       play: null,
-      period: PortfolioPeriod.month,
+      period: period,
       now: now ?? _now,
       reports: lib,
     );
@@ -181,5 +183,111 @@ void main() {
     final apple = _Apple();
     await _month(apple, ReportLibrary(clock: () => _now));
     expect(apple.salesHits.values.where((n) => n > 1), isEmpty);
+  });
+
+  // Ronda de revisión (2026-12-08).
+  group('review round', () {
+    PortfolioMetrics a(PortfolioOverview r) => r.apps['a']![Store.apple]!;
+
+    test('a failing day before a day with data is partial, not "data until"',
+        () async {
+      final apple = _Apple(
+          unpublishedFrom: DateTime(2026, 12, 8),
+          fail: (day, _) => day == '2026-12-06' ? 503 : null);
+      final result = await _month(apple, ReportLibrary(clock: () => _now),
+          period: PortfolioPeriod.week);
+      expect(a(result).downloadsPartial, true);
+      // Dec 8 is still unpublished: the last day with data is Dec 7.
+      expect(a(result).downloadsThrough, DateTime.utc(2026, 12, 7));
+      expect(apple.salesHits['2026-12-06'], 2);
+    });
+
+    test('a 429 on a recent day is partial, not unpublished', () async {
+      final apple = _Apple(
+          unpublishedFrom: DateTime(2026, 12, 8),
+          fail: (day, _) => day == '2026-12-07' ? 429 : null);
+      final result = await _month(apple, ReportLibrary(clock: () => _now),
+          period: PortfolioPeriod.week);
+      expect(a(result).downloadsPartial, true);
+      expect(a(result).downloadsThrough, DateTime.utc(2026, 12, 6));
+    });
+
+    test('a 404 three to seven days back is retried, then partial', () async {
+      final apple = _Apple(fail: (day, _) => day == '2026-12-03' ? 404 : null);
+      final result = await _month(apple, ReportLibrary(clock: () => _now),
+          period: PortfolioPeriod.week);
+      expect(apple.salesHits['2026-12-03'], 2);
+      expect(a(result).downloadsPartial, true);
+    });
+
+    test('a 404 eight days back is a day without sales', () async {
+      final apple = _Apple(fail: (day, _) => day == '2026-11-30' ? 404 : null);
+      final result = await _month(apple, ReportLibrary(clock: () => _now));
+      expect(apple.salesHits['2026-11-30'], 1);
+      expect(a(result).downloadsPartial, false);
+      expect(a(result).downloads, 280);
+    });
+
+    for (final status in [401, 403]) {
+      test('a $status day is asked for once', () async {
+        final apple =
+            _Apple(fail: (day, _) => day == '2026-11-20' ? status : null);
+        final result = await _month(apple, ReportLibrary(clock: () => _now));
+        expect(apple.salesHits['2026-11-20'], 1);
+        expect(a(result).downloadsPartial, true);
+      });
+    }
+
+    for (final (name, october) in [
+      ('rows from another month', '11/02/2026'),
+      ('no rows', null),
+    ]) {
+      test('a monthly report with $name falls back to its days', () async {
+        final hits = <String>[];
+        final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+            retryDelay: (_) async {}, httpClient: MockClient((r) async {
+          if (r.url.path.startsWith('/v1/apps/')) {
+            return http.Response(
+                jsonEncode({
+                  'data': {
+                    'attributes': {'sku': 'sku1'}
+                  }
+                }),
+                200);
+          }
+          final date = r.url.queryParameters['filter[reportDate]']!;
+          final frequency = r.url.queryParameters['filter[frequency]']!;
+          hits.add('$frequency:$date');
+          if (frequency == 'MONTHLY' && date.startsWith('2026-10')) {
+            return http.Response(
+                tsv([
+                  if (october != null)
+                    appleRow('1', '1', '999', '0', 'USD', october),
+                ]),
+                200);
+          }
+          if (frequency != 'DAILY') return http.Response('{}', 404);
+          return http.Response(
+              tsv([
+                appleRow('1', '1', '10', '0', 'USD', _us(DateTime.parse(date)))
+              ]),
+              200);
+        }));
+        addTearDown(asc.close);
+        final result = await readPortfolioOverview(
+          data: LocalData(appleVendorNumber: _vendor, apps: _apps),
+          asc: asc,
+          play: null,
+          period: PortfolioPeriod.quarter,
+          now: _now,
+          reports: ReportLibrary(clock: () => _now),
+        );
+        final w = result.window;
+        final days = w.through.difference(w.from).inDays + 1;
+        expect(hits, contains('DAILY:2026-10-15'));
+        expect(a(result).downloads, 10 * days);
+        expect(a(result).downloadsPartial, false);
+      });
+    }
   });
 }

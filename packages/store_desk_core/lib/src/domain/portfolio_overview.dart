@@ -242,8 +242,12 @@ Future<_StoreResults> _readApple(
       window.through.subtract(const Duration(days: _appleUnpublishedDays));
   var incomplete = period == PortfolioPeriod.all;
 
+  // [holes]: recent days re-read because a later day has data, so they
+  // cannot be waiting to be published.
   Future<void> readSlices(List<ApplePortfolioSlice> slices,
-      {required bool canFallback, bool retry = false}) async {
+      {required bool canFallback,
+      bool retry = false,
+      bool holes = false}) async {
     for (var i = 0; i < slices.length && !obsolete(); i += 4) {
       await Future.wait(slices.skip(i).take(4).map((slice) async {
         final daily = slice.frequency == 'DAILY';
@@ -263,36 +267,43 @@ Future<_StoreResults> _readApple(
         if (rows != null) {
           final inSlice = rows.every((r) =>
               !r.date.isBefore(slice.from) && !r.date.isAfter(slice.through));
-          if (inSlice) {
+          if (inSlice && (daily || rows.isNotEmpty)) {
             items.addAll(rows);
             loaded.add((slice, rows));
             days.addAll(_dates(slice.from, slice.through));
-          } else {
-            incomplete = true;
+            return;
           }
-          return;
+          if (daily) {
+            incomplete = true;
+            return;
+          }
+          // An empty or mismatched month or year: read its days instead.
+          rows = null;
         }
         final notYet = failure == null || failure.status >= 500;
-        if (recent && !other && notYet) {
+        if (recent && !holes && !other && notYet) {
           unpublished.add(slice.from);
           return;
         }
+        final age = window.through.difference(slice.from).inDays;
         if (daily &&
             !other &&
             failure == null &&
-            window.through.difference(slice.from).inDays <
-                kAppleDailyRetentionDays) {
+            age >= kAppleNoSalesAfterDays &&
+            age < kAppleDailyRetentionDays) {
           // A published day with no report: no sales that day.
           loaded.add((slice, const []));
           days.add(slice.from);
           return;
         }
-        // Do not fan out permission or authentication errors.
+        // Do not repeat permission or authentication errors.
         final mayRetry =
             failure == null || (failure.status != 401 && failure.status != 403);
+        // Nor fan a rate-limited month out into its days.
         if (!daily &&
             canFallback &&
             mayRetry &&
+            failure?.status != 429 &&
             !slice.through.isBefore(dailyRetentionFloor)) {
           final start = slice.from.isBefore(dailyRetentionFloor)
               ? dailyRetentionFloor
@@ -313,6 +324,20 @@ Future<_StoreResults> _readApple(
   await readSlices(fallbacks, canFallback: false);
   // A day that failed gets one more try before the figure is called partial.
   await readSlices(retries, canFallback: false, retry: true);
+  // Only a tail of recent days can be unpublished: a gap before a day with
+  // data failed, and gets the same one more try.
+  final lastCovered =
+      days.fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+  final gaps = [
+    for (final day in unpublished)
+      if (lastCovered != null && day.isBefore(lastCovered)) day,
+  ];
+  if (gaps.isNotEmpty) {
+    unpublished.removeWhere(gaps.contains);
+    await readSlices(
+        [for (final d in gaps) (from: d, through: d, frequency: 'DAILY')],
+        canFallback: false, retry: true, holes: true);
+  }
   DateTime? through;
   if (unpublished.isNotEmpty) {
     final covered = days.where((d) => !d.isAfter(window.through));

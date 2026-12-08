@@ -95,6 +95,22 @@ void main() {
           findsOneWidget);
     });
 
+    testWidgets('the Google button deletes only that bucket', (tester) async {
+      await open(
+          tester,
+          const LocalData(
+              appleVendorNumber: '85', googleReportsBucket: 'pubsite_prod_x'));
+      final buttons = find.widgetWithText(TextButton, 'Borrar copia local');
+      await tester.ensureVisible(buttons.last);
+      await tester.pumpAndSettle();
+      await tester.tap(buttons.last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirm-clear-report-copy')));
+      await tester.pumpAndSettle();
+      expect(
+          cache.entries.keys, {appleReportSpace('85'), appleReportSpace('99')});
+    });
+
     testWidgets('no button without a saved vendor number or bucket',
         (tester) async {
       await open(tester, const LocalData());
@@ -122,6 +138,67 @@ void main() {
         .appleRows(client('new-issuer'), '85', 'DAILY', day);
     expect(rows!.single.units, 3);
     expect(hits, hasLength(1));
+  });
+
+  test('the app library keeps its copy on disk', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(reportLibraryProvider).store,
+        isA<AppReportCacheStore>());
+  });
+
+  test('CA2/CA6: summaries and the period filter share one library', () async {
+    final hits = <String>[];
+    final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+        retryDelay: (_) async {}, httpClient: MockClient((r) async {
+      final p = r.url.path;
+      if (r.url.host == 'itunes.apple.com') {
+        return http.Response('{"results":[]}', 200);
+      }
+      if (p.endsWith('/appStoreVersions')) {
+        return http.Response(
+            '{"data":[{"id":"v","attributes":'
+            '{"appVersionState":"READY_FOR_SALE"}}]}',
+            200);
+      }
+      if (p.startsWith('/v1/apps/')) {
+        return http.Response('{"data":{"attributes":{"sku":"sku1"}}}', 200);
+      }
+      if (p != '/v1/salesReports') return http.Response('{}', 404);
+      final date = r.url.queryParameters['filter[reportDate]']!;
+      hits.add(date);
+      final d = DateTime.parse(date);
+      final us = '${d.month.toString().padLeft(2, '0')}/'
+          '${d.day.toString().padLeft(2, '0')}/${d.year}';
+      return http.Response(tsv([appleRow('1', '1', '4', '0', 'USD', us)]), 200);
+    }));
+    addTearDown(asc.close);
+    final now = DateTime(2026, 12, 8, 10);
+    final cache = MemoryReportCacheStore();
+    const app = LinkedApp(id: 'a', name: 'A', appleAppId: '1');
+    const data = LocalData(appleVendorNumber: '85', apps: [app]);
+    final container = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(_MemoryStore(data)),
+      credentialsProvider.overrideWith(_NoCredentials.new),
+      ascClientProvider.overrideWithValue(asc),
+      playClientProvider.overrideWithValue(null),
+      overviewClockProvider.overrideWithValue(() => now),
+      reportLibraryProvider
+          .overrideWithValue(ReportLibrary(store: cache, clock: () => now)),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(overviewRefresherProvider)(
+        app: app, data: data, asc: asc, play: null, now: now);
+    final summaryDays = hits.toSet();
+    expect(summaryDays, isNotEmpty);
+    expect(cache.entries[appleReportSpace('85')], isNotEmpty);
+    hits.clear();
+    final filter = portfolioOverviewProvider(PortfolioPeriod.week);
+    final sub = container.listen(filter, (_, __) {});
+    addTearDown(sub.close);
+    await container.read(filter.future);
+    expect(hits, isNotEmpty);
+    expect(hits.toSet().intersection(summaryDays), isEmpty);
   });
 
   test('CA12: demo mode uses a library that keeps nothing', () {

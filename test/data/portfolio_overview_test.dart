@@ -191,11 +191,15 @@ void main() {
           'DAILY:2026-11-30',
           'DAILY:2026-12-07'
         ]));
-    expect(hits, hasLength(hits.toSet().length));
+    // cache-informes-tiendas: a failed day gets one more try, never more.
+    for (final hit in hits.toSet()) {
+      expect(hits.where((h) => h == hit).length, lessThanOrEqualTo(2),
+          reason: hit);
+    }
     expect(result.total.downloads, 7);
-    // cache-informes-tiendas: a published day without a report has no
-    // sales; it does not make the figure partial.
-    expect(result.total.downloadsPartial, false);
+    // Days 3 to 7 days old without a report may still be on their way: the
+    // figure is partial. Older ones count as no sales.
+    expect(result.total.downloadsPartial, true);
     expect(result.total.downloadsThrough, isNull);
     expect(result.availableWindow,
         (from: DateTime.utc(2026, 11, 30), through: DateTime.utc(2026, 12, 7)));
@@ -245,8 +249,12 @@ void main() {
         play: null,
         period: PortfolioPeriod.week,
         now: DateTime(2026, 12, 7));
-    expect(requests, hasLength(8));
+    // Eight days; the ones 3 to 7 days old without a report are tried twice.
     expect(requests.toSet(), hasLength(8));
+    for (final day in requests.toSet()) {
+      expect(requests.where((d) => d == day).length, lessThanOrEqualTo(2),
+          reason: day);
+    }
     expect(requests, contains('2026-12-07'));
     expect(result.total.downloads, 10);
     expect(result.total.revenue?.usd, 16);

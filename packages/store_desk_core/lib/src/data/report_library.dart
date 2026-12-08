@@ -138,6 +138,9 @@ class ReportLibrary {
   // store ask for a day once per session.
   final _memory = <String, _Entry>{};
   final _misses = <String, (DateTime, Object?)>{};
+  // Bumped by a clear: a request that started before it must not bring the
+  // cleared copy back.
+  final _generations = <String, int>{};
 
   DateTime get _today {
     final now = _clock();
@@ -152,11 +155,12 @@ class ReportLibrary {
       {bool retry = false}) async {
     final space = appleReportSpace(vendor);
     final key = '$frequency-${_iso(date)}';
-    final cached = await _readEntry(space, key);
+    final cached = await _readEntry(space, key, _appleRows);
     if (cached != null && (cached.definitive || cached.fresh(_clock()))) {
-      return cached.none ? const [] : cached.rows.map(_appleRow).toList();
+      return _appleRows(cached);
     }
     final memo = '$space/$key';
+    final generation = _generation(space);
     if (!retry) {
       final miss = _miss(memo);
       if (miss != null) {
@@ -178,19 +182,18 @@ class ReportLibrary {
         if (daily &&
             ageDays >= kAppleNoSalesAfterDays &&
             ageDays < kAppleDailyRetentionDays) {
-          return _write(space, key, definitive: true, none: true);
+          return _write(space, key, generation, definitive: true, none: true);
         }
         return null;
       }
       final rows = parseAppleSummary(text);
       final recent = daily &&
           _today.difference(_utcDay(date)).inDays < kAppleProvisionalDays;
-      return _write(space, key,
+      return _write(space, key, generation,
           definitive: !recent, rows: rows.map(_appleJson).toList());
     }, memo);
     if (result == null) return null;
-    final entry = result as _Entry;
-    return entry.none ? const [] : entry.rows.map(_appleRow).toList();
+    return _appleRows(result as _Entry);
   }
 
   /// Install rows of one package and month (`yyyyMM`): the `_overview` file,
@@ -250,19 +253,24 @@ class ReportLibrary {
   Future<void> clearGoogle(String bucket) => _clear(googleReportSpace(bucket));
 
   Future<void> _clear(String space) async {
+    _generations[space] = _generation(space) + 1;
+    _inflight.removeWhere((k, _) => k.startsWith('$space/'));
     _misses.removeWhere((k, _) => k.startsWith('$space/'));
     _memory.removeWhere((k, _) => k.startsWith('$space/'));
     await store?.clear(space);
   }
 
+  int _generation(String space) => _generations[space] ?? 0;
+
   Future<List<Map<String, String>>?> _google(String bucket, String key,
       String month, Future<List<Map<String, String>>?> Function() load) async {
     final space = googleReportSpace(bucket);
-    final cached = await _readEntry(space, key);
+    final cached = await _readEntry(space, key, _googleRows);
     if (cached != null && (cached.definitive || cached.fresh(_clock()))) {
-      return cached.none ? null : cached.googleRows;
+      return _googleRows(cached);
     }
     final memo = '$space/$key';
+    final generation = _generation(space);
     final miss = _miss(memo);
     if (miss != null) {
       if (miss.$2 case final Object error) throw error;
@@ -282,14 +290,13 @@ class ReportLibrary {
           !_today.isBefore(DateTime.utc(y, m + 1, kGoogleFinalDayOfNextMonth));
       if (rows == null) {
         return definitive
-            ? _write(space, key, definitive: true, none: true)
+            ? _write(space, key, generation, definitive: true, none: true)
             : null;
       }
-      return _write(space, key, definitive: definitive, rows: rows);
+      return _write(space, key, generation, definitive: definitive, rows: rows);
     }, memo);
     if (result == null) return null;
-    final entry = result as _Entry;
-    return entry.none ? null : entry.googleRows;
+    return _googleRows(result as _Entry);
   }
 
   (DateTime, Object?)? _miss(String memo) {
@@ -306,9 +313,14 @@ class ReportLibrary {
       String key, Future<Object?> Function() load, String memo) {
     final running = _inflight[key];
     if (running != null) return running;
+    final space = memo.substring(0, memo.indexOf('/'));
+    final generation = _generation(space);
+    // A clear while [load] runs: its outcome is not remembered.
+    bool current() => generation == _generation(space);
     final future = () async {
       try {
         final value = await load();
+        if (!current()) return value;
         if (value == null) {
           _misses[memo] = (_clock(), null);
         } else {
@@ -316,33 +328,42 @@ class ReportLibrary {
         }
         return value;
       } catch (e) {
-        _misses[memo] = (_clock(), e);
+        if (current()) _misses[memo] = (_clock(), e);
         rethrow;
       }
     }();
     _inflight[key] = future;
-    future.whenComplete(() => _inflight.remove(key)).ignore();
+    future.whenComplete(() {
+      if (identical(_inflight[key], future)) _inflight.remove(key);
+    }).ignore();
     return future;
   }
 
-  Future<_Entry?> _readEntry(String space, String key) async {
+  /// The copy of [key], or null. [decode] must read its rows: a copy whose
+  /// rows do not decode is damaged, counts as absent and is fetched again.
+  Future<_Entry?> _readEntry(
+      String space, String key, Object? Function(_Entry) decode) async {
     final remembered = _memory['$space/$key'];
     if (remembered != null) return remembered;
     final raw = await store?.read(space, key);
     if (raw == null) return null;
     try {
-      return _memory['$space/$key'] = _Entry.fromJson(jsonDecode(raw));
+      final entry = _Entry.fromJson(jsonDecode(raw));
+      decode(entry);
+      return _memory['$space/$key'] = entry;
     } catch (_) {
-      return null; // A damaged copy counts as absent and is fetched again.
+      return null;
     }
   }
 
-  Future<_Entry> _write(String space, String key,
+  /// Keeps [key] unless the account was cleared after the request started.
+  Future<_Entry> _write(String space, String key, int generation,
       {required bool definitive,
       bool none = false,
       List<Object?> rows = const []}) async {
     final entry =
         _Entry(definitive: definitive, none: none, at: _clock(), rows: rows);
+    if (generation != _generation(space)) return entry;
     _memory['$space/$key'] = entry;
     await store?.write(space, key, jsonEncode(entry.toJson()));
     return entry;
@@ -361,10 +382,6 @@ class _Entry {
   final List<Object?> rows;
 
   bool fresh(DateTime now) => now.difference(at) < kProvisionalReportLife;
-
-  List<Map<String, String>> get googleRows => [
-        for (final r in rows) (r! as Map).cast<String, String>(),
-      ];
 
   Map<String, Object?> toJson() => {
         'v': 1,
@@ -399,6 +416,19 @@ Map<String, Object?> _appleJson(AppleSalesRow r) => {
       'currency': r.currency,
       'date': _iso(r.date),
     };
+
+List<AppleSalesRow> _appleRows(_Entry entry) =>
+    entry.none ? const [] : entry.rows.map(_appleRow).toList();
+
+List<Map<String, String>>? _googleRows(_Entry entry) => entry.none
+    ? null
+    : [
+        for (final r in entry.rows)
+          {
+            for (final MapEntry(:key, :value) in (r! as Map).entries)
+              key as String: value as String,
+          },
+      ];
 
 AppleSalesRow _appleRow(Object? json) {
   final m = json! as Map;

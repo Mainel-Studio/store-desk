@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -361,6 +362,146 @@ void main() {
       expect(store.entries, isEmpty);
       expect(await lib.googleSales(google.client, _bucket, '202610'), isNull);
       expect(store.entries.values.single.keys, ['sales-202610']);
+    });
+  });
+
+  // Ronda de revisión (2026-12-08): bordes de las constantes, copia con filas
+  // dañadas, borrado durante una descarga y dos paquetes de Google.
+  group('review round', () {
+    test('Apple: 3 days old is definitive, 2 days old is provisional',
+        () async {
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final threeDays = DateTime.utc(2026, 12, 5);
+      final twoDays = DateTime.utc(2026, 12, 6);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', threeDays);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', twoDays);
+      now = now.add(const Duration(minutes: 61));
+      await lib.appleRows(apple.client, _vendor, 'DAILY', threeDays);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', twoDays);
+      expect(apple.hits.where((h) => h == 'DAILY:2026-12-05'), hasLength(1));
+      expect(apple.hits.where((h) => h == 'DAILY:2026-12-06'), hasLength(2));
+    });
+
+    test('Apple: a 404 is "no sales" from 8 days, not at 7 nor at 360',
+        () async {
+      final apple = _Apple((_) => 404);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final today = DateTime.utc(2026, 12, 8);
+      Future<List<AppleSalesRow>?> at(int age) => lib.appleRows(
+          apple.client, _vendor, 'DAILY', today.subtract(Duration(days: age)));
+      expect(await at(7), isNull);
+      expect(await at(8), isEmpty);
+      expect(await at(359), isEmpty);
+      expect(await at(360), isNull);
+      expect(store.entries.values.single, hasLength(2));
+    });
+
+    test('Google: on the 14th of the next month a month is still renewed',
+        () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202611_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-11-01': 1}), le: true);
+      now = DateTime(2026, 12, 14, 9);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      final hits = google.hits.length;
+      now = now.add(const Duration(minutes: 61));
+      await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      expect(google.hits.length, greaterThan(hits));
+    });
+
+    test('Google: two packages of one bucket never share installs', () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202610_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-10-01': 5}), le: true)
+        ..objects['stats/installs/installs_com.y_202610_overview.csv'] =
+            utf16(_installsCsv('com.y', {'2026-10-01': 7}), le: true);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final x =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
+      final y =
+          await lib.googleInstalls(google.client, _bucket, 'com.y', '202610');
+      expect(x!.single['Daily User Installs'], '5');
+      expect(y!.single['Package Name'], 'com.y');
+      expect(y.single['Daily User Installs'], '7');
+    });
+
+    test('Google: a stale provisional copy survives a failed renewal',
+        () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202612_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-12-01': 3}), le: true);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      await lib.googleInstalls(google.client, _bucket, 'com.x', '202612');
+      google.objects.clear(); // listing now finds no file: download fails
+      google.objects['stats/installs/installs_com.x_202612_overview.csv'] = [];
+      now = now.add(const Duration(minutes: 61));
+      final rows =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202612');
+      expect(rows, isNotNull);
+    });
+
+    for (final (name, rows) in [
+      ('a row of the wrong shape', '[1]'),
+      ('a field of the wrong type', '[{"id":1}]'),
+    ]) {
+      test('CA11: Apple copy with $name is fetched again', () async {
+        final apple = _Apple((_) => null);
+        final store = MemoryReportCacheStore();
+        final space = appleReportSpace(_vendor);
+        await store.write(space, 'DAILY-2026-11-20',
+            '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z","rows":$rows}');
+        final lib = ReportLibrary(store: store, clock: clock);
+        final got = await lib.appleRows(
+            apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+        expect(got!.single.units, 10);
+        expect(apple.hits, ['DAILY:2026-11-20']);
+      });
+    }
+
+    test('CA11: Google copy with non-text values is fetched again', () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202610_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-10-01': 5}), le: true);
+      final store = MemoryReportCacheStore();
+      await store.write(
+          googleReportSpace(_bucket),
+          'installs-com.x-202610',
+          '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+              '"rows":[{"Date":1}]}');
+      final lib = ReportLibrary(store: store, clock: clock);
+      final rows =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
+      expect(rows!.single['Daily User Installs'], '5');
+    });
+
+    test('CA9: a request running during a clear does not bring the copy back',
+        () async {
+      final gate = Completer<void>();
+      var hits = 0;
+      final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {}, httpClient: MockClient((r) async {
+        hits++;
+        if (hits == 1) await gate.future;
+        return http.Response(
+            tsv([appleRow('1', '1', '10', '0', 'USD', '11/20/2026')]), 200);
+      }));
+      addTearDown(asc.close);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      final running = lib.appleRows(asc, _vendor, 'DAILY', day);
+      await Future<void>.delayed(Duration.zero);
+      await lib.clearApple(_vendor);
+      gate.complete();
+      expect((await running)!.single.units, 10);
+      expect(store.entries, isEmpty);
+      // The next request asks the store again instead of joining the old one.
+      await lib.appleRows(asc, _vendor, 'DAILY', day);
+      expect(hits, 2);
+      expect(store.entries.values.single, hasLength(1));
     });
   });
 }
