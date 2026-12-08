@@ -429,6 +429,67 @@ void main() {
     expect((o.google.revenue as Value<Revenue>).value.usd, 12);
   });
 
+  group('per-app charges across archives', () {
+    const header = 'Order Number,Order Charged Date,Financial Status,'
+        'Package ID,SKU ID,Charged Amount,Currency of Sale\n';
+    Map<String, List<int>> archives(String nov, String dec) => {
+          'stats/installs/installs_${_pkg}_202611_overview.csv':
+              utf16(_installs({'2026-11-28': 3}), le: true),
+          'sales/salesreport_202611.zip': zipOf({
+            'report.csv': utf8.encode('$header$nov'),
+          }, stored: {}),
+          'sales/salesreport_202612.zip': zipOf({
+            'report.csv': utf8.encode('$header$dec'),
+          }, stored: {}),
+        };
+    Future<double> revenue(Map<String, List<int>> objects) async {
+      final client = play(_GoogleFake(objects: objects));
+      addTearDown(client.close);
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: client,
+          now: DateTime(2026, 12, 3));
+      return (o.google.revenue as Value<Revenue>).value.usd;
+    }
+
+    test('an identical order in two archives counts once', () async {
+      const row = 'GPA.1,2026-11-20,Charged,$_pkg,sku,7,USD\n';
+      expect(await revenue(archives(row, row)), 7);
+    });
+
+    test('a row that is not charged does not hide a charged twin', () async {
+      expect(
+          await revenue(archives(
+            'GPA.1,2026-11-20,Charged,$_pkg,sku,7,USD\n',
+            'GPA.1,2026-11-20,Refund,$_pkg,sku,7,USD\n',
+          )),
+          7);
+    });
+
+    test('in January it reads the archive after a December window', () async {
+      final client = play(_GoogleFake(objects: {
+        'stats/installs/installs_${_pkg}_202612_overview.csv':
+            utf16(_installs({'2026-12-31': 3}), le: true),
+        'sales/salesreport_202612.zip': zipOf({
+          'report.csv': utf8.encode(_sales([('2026-12-10', '5', 'USD', _pkg)])),
+        }, stored: {}),
+        'sales/salesreport_202701.zip': zipOf({
+          'report.csv': utf8.encode(_sales([('2026-12-30', '4', 'USD', _pkg)])),
+        }, stored: {}),
+      }));
+      addTearDown(client.close);
+      final o = await refreshOverview(
+          app: both,
+          data: data,
+          asc: null,
+          play: client,
+          now: DateTime(2027, 1, 2));
+      expect((o.google.revenue as Value<Revenue>).value.usd, 9);
+    });
+  });
+
   test('per-app revenue does not ask for an archive after this month',
       () async {
     final fake = _GoogleFake(objects: googleObjects());

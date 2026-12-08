@@ -296,7 +296,11 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
     ];
     for (final month in months) {
       final rows = (await library.googleSales(play, bucket, month))
-          ?.where((r) => isFirstGoogleCharge(r, month, charged))
+          // Only charged rows claim a charge, as in the period filter: a
+          // refund row must not hide its charged twin in another archive.
+          ?.where((r) =>
+              r['Financial Status']?.trim().toLowerCase() == 'charged' &&
+              isFirstGoogleCharge(r, month, charged))
           .toList();
       if (rows == null) continue;
       googleRevenue(rows, pkg, window).forEach((cur, v) {

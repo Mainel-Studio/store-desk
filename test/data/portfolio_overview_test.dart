@@ -205,14 +205,52 @@ void main() {
         (from: DateTime.utc(2026, 11, 30), through: DateTime.utc(2026, 12, 7)));
   });
 
-  test('Apple quota exhaustion stops new report batches', () async {
+  for (final status in [401, 403, 429]) {
+    test('Apple $status stops new report batches', () async {
+      final keys = await TestKeys.generate();
+      final requested = <String>{};
+      final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {}, httpClient: MockClient((r) async {
+        expect(r.url.path, '/v1/salesReports');
+        requested.add(r.url.queryParameters['filter[reportDate]']!);
+        return http.Response('{}', status);
+      }));
+      addTearDown(asc.close);
+      final result = await readPortfolioOverview(
+        data: LocalData(appleVendorNumber: '123', apps: const [
+          LinkedApp(id: 'a', name: 'A', appleAppId: '1'),
+        ]),
+        asc: asc,
+        play: null,
+        period: PortfolioPeriod.month,
+        now: DateTime(2026, 12, 7),
+      );
+      expect(requested, hasLength(4));
+      final apple = result.apps['a']![Store.apple]!;
+      expect(apple.downloads, isNull);
+      expect(apple.downloadsPartial, isTrue);
+    });
+  }
+
+  test('after an Apple block with days read, the SKU is not asked', () async {
     final keys = await TestKeys.generate();
-    final requested = <String>{};
+    const header =
+        'Apple Identifier\tParent Identifier\tProduct Type Identifier\t'
+        'Units\tCustomer Price\tCustomer Currency\tBegin Date\n';
+    var served = 0;
+    var skuAsked = false;
     final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
         retryDelay: (_) async {}, httpClient: MockClient((r) async {
-      expect(r.url.path, '/v1/salesReports');
-      requested.add(r.url.queryParameters['filter[reportDate]']!);
-      return http.Response('{}', 429);
+      if (r.url.path == '/v1/apps/1') {
+        skuAsked = true;
+        return http.Response('{"data":{"attributes":{"sku":"one"}}}', 200);
+      }
+      final date = DateTime.parse(r.url.queryParameters['filter[reportDate]']!);
+      // The first batch answers; every later request is rate limited.
+      if (served++ >= 4) return http.Response('{}', 429);
+      final us = '${date.month.toString().padLeft(2, '0')}/'
+          '${date.day.toString().padLeft(2, '0')}/${date.year}';
+      return http.Response('${header}1\t\t1\t2\t0\tUSD\t$us\n', 200);
     }));
     addTearDown(asc.close);
     final result = await readPortfolioOverview(
@@ -224,10 +262,10 @@ void main() {
       period: PortfolioPeriod.month,
       now: DateTime(2026, 12, 7),
     );
-    expect(requested, hasLength(4));
     final apple = result.apps['a']![Store.apple]!;
-    expect(apple.downloads, isNull);
+    expect(apple.downloads, isNotNull);
     expect(apple.downloadsPartial, isTrue);
+    expect(skuAsked, isFalse);
   });
 
   test('one Apple report serves all apps, bad dates do not enter totals',

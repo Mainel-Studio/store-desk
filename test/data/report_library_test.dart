@@ -332,6 +332,49 @@ void main() {
       ]);
     });
 
+    for (final (dimension, column) in [
+      ('country', 'Country'),
+      ('device', 'Device'),
+      ('app_version', 'App Version Code'),
+      ('carrier', 'Carrier'),
+      ('language', 'Language'),
+      ('os_version', 'Android OS Version'),
+    ]) {
+      test('a $dimension breakdown keeps one row per day and $column',
+          () async {
+        final google = _Google()
+          ..objects['stats/installs/installs_com.x_202611_$dimension.csv'] =
+              utf16(
+                  'Date,Package Name,$column,Daily User Installs\n'
+                  '2026-11-02,com.x,A,4\n2026-11-02,com.x,B,1\n'
+                  '2026-11-02,com.x, A ,4\n2026-11-03,com.x,A,2\n',
+                  le: true);
+        final rows = await ReportLibrary(clock: clock)
+            .googleInstalls(google.client, _bucket, 'com.x', '202611');
+        expect(rows!.map((r) => r['Daily User Installs']), ['4', '1', '2']);
+      });
+    }
+
+    for (final (name, file, header) in [
+      ('an unknown breakdown', 'installs_com.x_202611_region.csv', 'Region'),
+      (
+        'a breakdown without its column',
+        'installs_com.x_202611_device.csv',
+        'Other'
+      ),
+    ]) {
+      test('$name keeps every row', () async {
+        final google = _Google()
+          ..objects['stats/installs/$file'] = utf16(
+              'Date,Package Name,$header,Daily User Installs\n'
+              '2026-11-02,com.x,A,4\n2026-11-02,com.x,A,4\n',
+              le: true);
+        final rows = await ReportLibrary(clock: clock)
+            .googleInstalls(google.client, _bucket, 'com.x', '202611');
+        expect(rows, hasLength(2));
+      });
+    }
+
     test('sales keep late charges and their order identity, nothing else',
         () async {
       final csv = utf16(
