@@ -111,6 +111,6 @@ void main() {
       expect(tester.takeException(), isNull);
       await expectLater(find.byType(StoreDeskApp),
           matchesGoldenFile('goldens/overview-${appearance.name}.png'));
-    });
+    }, tags: 'golden');
   }
 }

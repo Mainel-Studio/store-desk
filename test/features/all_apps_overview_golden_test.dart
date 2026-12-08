@@ -129,6 +129,6 @@ void main() {
           find.byType(StoreDeskApp),
           matchesGoldenFile(
               'goldens/all-apps-overview-${appearance.name}.png'));
-    });
+    }, tags: 'golden');
   }
 }

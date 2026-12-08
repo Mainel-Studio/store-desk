@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: main
-status: in-progress
+status: done
 ---
 
 # Fase 1 — que compile y arranque
@@ -73,4 +73,5 @@ analizador y arrancando en macOS, sin cambiar su comportamiento (TAREA.md, Fase 
 
 ## Next
 
-Aprobado por Manel el 2026-11-29 (diff de las rutas always-human). Commit y push a main. Siguiente: Fase 2, tests del núcleo.
+Fase cerrada (2026-12-08). Aprobada por Manel el 2026-11-29 (diff de las rutas always-human) y en main.
+Siguió la Fase 2, tests del núcleo.
