@@ -256,6 +256,46 @@ void main() {
     expect(cache.entries.keys, {appleReportSpace('85')});
   });
 
+  test('CA15: a saved Google bucket is kept; another bucket is not', () async {
+    final objects = <String, List<int>>{
+      for (final pkg in ['com.x'])
+        'stats/installs/installs_${pkg}_202610_overview.csv': utf16le(
+            'Date,Package Name,Daily User Installs\n2026-10-01,$pkg,5\n'),
+    };
+    final play = PlayClient(
+        GoogleCredentials(
+            'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
+        httpClient: MockClient((r) async {
+      if (r.url.host == 'oauth2.test') {
+        return http.Response('{"access_token":"t","expires_in":3600}', 200);
+      }
+      if (r.url.queryParameters['alt'] == 'media') {
+        return http.Response.bytes(
+            objects[Uri.decodeComponent(r.url.pathSegments.last)]!, 200);
+      }
+      final prefix = r.url.queryParameters['prefix'] ?? '';
+      final names = [
+        for (final n in objects.keys)
+          if (n.startsWith(prefix)) '{"name":"$n"}'
+      ];
+      return http.Response('{"items":[${names.join(',')}]}', 200);
+    }));
+    addTearDown(play.close);
+    final cache = MemoryReportCacheStore();
+    final container = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(_MemoryStore(
+          const LocalData(googleReportsBucket: 'pubsite_prod_kept'))),
+      reportCacheStoreProvider.overrideWithValue(cache),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(localDataProvider.future);
+    final library = container.read(reportLibraryProvider);
+    await library.googleInstalls(play, 'pubsite_prod_other', 'com.x', '202610');
+    expect(cache.entries, isEmpty);
+    await library.googleInstalls(play, 'pubsite_prod_kept', 'com.x', '202610');
+    expect(cache.entries.keys, {googleReportSpace('pubsite_prod_kept')});
+  });
+
   test('CA2/CA6: summaries and the period filter share one library', () async {
     final hits = <String>[];
     final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
@@ -386,3 +426,10 @@ void main() {
     expect(find.text('Datos parciales'), findsNothing);
   });
 }
+
+/// UTF-16 LE with a byte order mark, as Google Play writes its CSV files.
+List<int> utf16le(String text) => [
+      0xFF,
+      0xFE,
+      for (final unit in text.codeUnits) ...[unit & 0xFF, unit >> 8],
+    ];

@@ -710,6 +710,16 @@ void main() {
       expect(store.entries, isEmpty);
     });
 
+    test('a miss after a clear is remembered again', () async {
+      final apple = _Apple((_) => 404);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final day = DateTime.utc(2026, 12, 7);
+      await lib.clearApple(_vendor);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(1));
+    });
+
     test('a clear forgets a recent miss', () async {
       final apple = _Apple((_) => 404);
       final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
