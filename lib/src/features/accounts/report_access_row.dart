@@ -82,6 +82,9 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       return;
     }
     _field.text = value ?? '';
+    final previous = widget
+        .read(ref.read(localDataProvider).valueOrNull ?? const LocalData());
+    final library = ref.read(reportLibraryProvider);
     setState(() {
       _busy = true;
       _status = (l) => l.testing;
@@ -96,6 +99,13 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
           setState(() => _status = (l) => l.reportsSaveFailed(errorText(l, e)));
         }
         return;
+      }
+      // Another account, or none: the previous account's copy goes (Manel,
+      // 2026-12-08). The same account keeps it.
+      if (widget.clearCopy case final clear?
+          when previous != null && previous != value) {
+        await clear(library, previous);
+        if (mounted) ref.invalidate(portfolioOverviewProvider);
       }
       if (!mounted) return;
       if (value == null) {

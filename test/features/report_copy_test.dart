@@ -111,6 +111,50 @@ void main() {
           cache.entries.keys, {appleReportSpace('85'), appleReportSpace('99')});
     });
 
+    Future<void> saveField(
+        WidgetTester tester, String key, String value) async {
+      final field = find.byKey(ValueKey(key));
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, value);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+    }
+
+    const both = LocalData(
+        appleVendorNumber: '85', googleReportsBucket: 'pubsite_prod_x');
+
+    testWidgets('CA15: another vendor number deletes the previous copy',
+        (tester) async {
+      await open(tester, both);
+      await saveField(tester, 'vendor-number', '99');
+      expect(cache.entries.keys,
+          {appleReportSpace('99'), googleReportSpace('pubsite_prod_x')});
+    });
+
+    testWidgets('CA15: another bucket deletes the previous copy',
+        (tester) async {
+      await open(tester, both);
+      await saveField(tester, 'reports-bucket', 'pubsite_prod_y');
+      expect(
+          cache.entries.keys, {appleReportSpace('85'), appleReportSpace('99')});
+    });
+
+    testWidgets('CA15: emptying the field deletes the previous copy',
+        (tester) async {
+      await open(tester, both);
+      await saveField(tester, 'vendor-number', '');
+      expect(cache.entries.keys,
+          {appleReportSpace('99'), googleReportSpace('pubsite_prod_x')});
+    });
+
+    testWidgets('CA15: saving the same vendor number keeps the copy',
+        (tester) async {
+      await open(tester, both);
+      await saveField(tester, 'vendor-number', ' 85 ');
+      expect(cache.entries, hasLength(3));
+    });
+
     testWidgets('no button without a saved vendor number or bucket',
         (tester) async {
       await open(tester, const LocalData());

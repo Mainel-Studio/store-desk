@@ -90,7 +90,7 @@ Pruebas automáticas sin red, con tiendas falsas que cuentan las peticiones, una
 - **Peticiones simultáneas:** si el resumen de una app y el filtro piden el mismo día a la vez, la tienda recibe una sola petición.
 - **Casos límite:**
   - Copia vacía la primera vez: se descarga todo lo necesario.
-  - Cambio de vendedor o de bucket: la copia de la otra cuenta queda intacta y no se usa.
+  - Cambio de vendedor o de bucket, o se vacía el campo: la copia de la cuenta anterior se borra. Guardar el mismo valor la conserva.
   - Borrar la copia: la siguiente consulta descarga de nuevo.
   - Reloj o zona horaria distintos: los días son las fechas de calendario de los informes.
 - **Errores:**
@@ -114,6 +114,7 @@ Pruebas automáticas sin red, con tiendas falsas que cuentan las peticiones, una
 - **CA12:** Given el modo demo, When se usa el Overview, Then no se lee ni se escribe ninguna copia de informes.
 - **CA13:** Given la app en iOS, When se guarda la copia, Then sus archivos están marcados para no entrar en la copia de seguridad de iCloud.
 - **CA14:** Given cualquier copia guardada, When se inspecciona su contenido, Then no contiene credenciales, tokens ni claves.
+- **CA15:** Given una copia guardada de una cuenta, When se guarda en Ajustes otro número de vendedor o bucket (o se vacía el campo), Then la copia de la cuenta anterior desaparece; guardar el mismo valor la conserva.
 
 ## Points to clarify
 - **suposición tomada** — Apple no corrige un informe diario de ventas ya publicado. *Base:* el informe resumen diario de App Store Connect se publica una vez por día. *Riesgo:* si Apple lo rehace, los días recientes deberían ser provisionales unos días. El plan debe contrastarlo con la documentación oficial antes de fijarlo.
@@ -127,3 +128,4 @@ Pruebas automáticas sin red, con tiendas falsas que cuentan las peticiones, una
 ## Revisions
 - 2026-12-08 — Borrador inicial. Decisiones de Manel: autopiloto tras aprobar la especificación; excluir de iCloud; la copia se conserva por cuenta y tiene botón de borrar; «Datos hasta el X» en lugar de «parcial» para días sin publicar; la ventana del filtro sigue terminando hoy; se descarta la alternativa solo en memoria.
 - 2026-12-08 — Manel aprueba la especificación tal como está («Sí, apruebo»). Las fases siguientes (plan, tareas, código, verificación) avanzan en autopiloto: aprobadas en bloque, no una a una.
+- 2026-12-08 — Tras la revisión adversarial, Manel decide: «La copia antigua se borra al cambiar de cuenta». Cambia la regla de cambio de vendedor o bucket y se añade CA15. Quitar y volver a poner las claves de la misma cuenta (CA10) sigue conservando la copia.
