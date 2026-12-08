@@ -25,3 +25,6 @@ Solo la disposición en teléfono (iOS o Android, ancho menor de 700). Escritori
 - Pruebas nuevas en `test/features/mobile_menu_labels_test.dart`: fallaron antes del cambio (texto «All apps» presente, flecha «<» presente, cajón sin color propio) y pasan después. Cubren Apps, Historial, Ajustes, Resumen, Precios y Textos en teléfono, el color del cajón y que escritorio conserva la flecha y no muestra ☰.
 - Las pruebas móviles existentes (`mobile_navigation_test`, `mobile_demo_flow_test`, `mobile_pricing_test`, `mobile_listing_test`) siguen pasando con la misma clave `mobile-open-navigation`.
 - Simulador iPhone Air (iOS 27.2), modo demo: Apps, cajón, Ajustes, Resumen general, Resumen de la app y Precios comprobados con capturas.
+- `mobile_navigation_test` buscaba el texto «History» de la barra quitada; ahora comprueba el título de la página, «Change history».
+- La golden `test/features/goldens/all-apps-overview-dark-ios.png` se regeneró a propósito: muestra ☰ junto a «Resumen», sin barra encima. La golden de escritorio no cambia.
+- `flutter analyze lib test`: sin incidencias. `.claude/skills/flutter/scripts/verify.sh`: «all checks passed», 1278 pruebas superadas.

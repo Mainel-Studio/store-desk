@@ -15,6 +15,40 @@ class DeskPageTitle extends StatelessWidget {
       );
 }
 
+/// On a phone the shell keeps its sidebar in a drawer and has no top bar:
+/// the header of each page carries the button that opens it. [onOpen] is
+/// null on desktop, and below a header that already shows the button.
+class DeskNavigationMenu extends InheritedWidget {
+  const DeskNavigationMenu(
+      {super.key, required this.onOpen, required super.child});
+
+  final VoidCallback? onOpen;
+
+  static VoidCallback? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<DeskNavigationMenu>()?.onOpen;
+
+  @override
+  bool updateShouldNotify(DeskNavigationMenu oldWidget) =>
+      oldWidget.onOpen != onOpen;
+}
+
+/// The phone's menu button; nothing where [DeskNavigationMenu] gives none.
+class DeskMenuButton extends StatelessWidget {
+  const DeskMenuButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final open = DeskNavigationMenu.of(context);
+    if (open == null) return const SizedBox.shrink();
+    return IconButton(
+      key: const ValueKey('mobile-open-navigation'),
+      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+      icon: const Icon(Icons.menu),
+      onPressed: open,
+    );
+  }
+}
+
 class DeskEmptyState extends StatelessWidget {
   const DeskEmptyState({super.key, required this.message});
 
@@ -131,7 +165,7 @@ class DeskPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = Column(
+    final titles = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -144,9 +178,23 @@ class DeskPageHeader extends StatelessWidget {
           ),
       ],
     );
+    // On a phone the menu button opens the line, left of the title.
+    final menu = DeskNavigationMenu.of(context) != null;
+    final heading = menu
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+                const DeskMenuButton(),
+                const SizedBox(width: DeskSpace.xxs),
+                Flexible(child: titles),
+              ])
+        : titles;
+    final start = menu ? DeskSpace.xs : DeskSpace.xl;
+    final top = menu ? DeskSpace.sm : DeskSpace.xl;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, DeskSpace.md),
+      padding: EdgeInsetsDirectional.fromSTEB(
+          start, top, DeskSpace.xl, DeskSpace.md),
       child: LayoutBuilder(builder: (context, c) {
         if (actions.isEmpty) {
           return Align(
@@ -159,11 +207,15 @@ class DeskPageHeader extends StatelessWidget {
             children: [
               heading,
               const SizedBox(height: DeskSpace.sm),
-              Wrap(
-                spacing: DeskSpace.xs,
-                runSpacing: DeskSpace.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: actions,
+              Padding(
+                padding:
+                    EdgeInsetsDirectional.only(start: DeskSpace.xl - start),
+                child: Wrap(
+                  spacing: DeskSpace.xs,
+                  runSpacing: DeskSpace.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: actions,
+                ),
               ),
             ],
           );

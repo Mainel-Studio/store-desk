@@ -87,6 +87,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             MediaQuery.sizeOf(context).width < 700;
         if (mobile) {
           return Column(children: [
+            // The header carries the menu button, so it goes first.
+            DeskPageHeader(title: title),
             SingleChildScrollView(
               key: const ValueKey('mobile-settings-sections'),
               scrollDirection: Axis.horizontal,
@@ -103,7 +105,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ),
               ]),
             ),
-            DeskPageHeader(title: title),
+            const SizedBox(height: DeskSpace.sm),
             Expanded(child: content()),
           ]);
         }

@@ -98,21 +98,27 @@ class _AppDetailState extends ConsumerState<AppDetail> {
     final both = app.appleAppId != null &&
         app.googlePackage != null &&
         app.googlePackage!.isNotEmpty;
+    // On a phone the menu button takes the back button's place (the app
+    // list is in the menu) and the header is compact.
+    final phone = DeskNavigationMenu.of(context) != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-              DeskSpace.xs, DeskSpace.lg, DeskSpace.md, DeskSpace.sm),
+          padding: EdgeInsets.fromLTRB(DeskSpace.xs,
+              phone ? DeskSpace.sm : DeskSpace.lg, DeskSpace.md, DeskSpace.sm),
           child: Row(children: [
-            IconButton(
-              tooltip: context.l10n.backToApps,
-              icon: const Icon(Icons.chevron_left),
-              onPressed: () => selectAppAndProduct(ref, null, null),
-            ),
+            if (phone)
+              const DeskMenuButton()
+            else
+              IconButton(
+                tooltip: context.l10n.backToApps,
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () => selectAppAndProduct(ref, null, null),
+              ),
             const SizedBox(width: DeskSpace.xxs),
-            AppIconView(app: app, size: DeskSpace.s64),
-            const SizedBox(width: DeskSpace.md),
+            AppIconView(app: app, size: phone ? DeskSpace.s40 : DeskSpace.s64),
+            SizedBox(width: phone ? DeskSpace.sm : DeskSpace.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,10 +126,12 @@ class _AppDetailState extends ConsumerState<AppDetail> {
                   Semantics(
                     header: true,
                     child: Text(app.name,
-                        style: Theme.of(context).textTheme.headlineMedium,
+                        style: phone
+                            ? Theme.of(context).textTheme.titleLarge
+                            : Theme.of(context).textTheme.headlineMedium,
                         overflow: TextOverflow.ellipsis),
                   ),
-                  const SizedBox(height: DeskSpace.xxs),
+                  if (!phone) const SizedBox(height: DeskSpace.xxs),
                   Text(storeIds(app).join(' · '),
                       style: DeskType.technical.copyWith(
                           color:
@@ -182,11 +190,15 @@ class _AppDetailState extends ConsumerState<AppDetail> {
         ),
         const Divider(height: 1),
         Expanded(
-          child: switch (widget.option) {
-            AppOption.overview => OverviewPage(app: app),
-            AppOption.pricing => PricingPage(app: app),
-            AppOption.texts => ListingPage(app: app),
-          },
+          // The menu button is already in this header, not in the option's.
+          child: DeskNavigationMenu(
+            onOpen: null,
+            child: switch (widget.option) {
+              AppOption.overview => OverviewPage(app: app),
+              AppOption.pricing => PricingPage(app: app),
+              AppOption.texts => ListingPage(app: app),
+            },
+          ),
         ),
       ],
     );

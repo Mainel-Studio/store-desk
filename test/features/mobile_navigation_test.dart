@@ -103,7 +103,8 @@ void main() {
         of: find.byType(SideNav), matching: find.text('History')));
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsNothing);
-    expect(find.text('History'), findsWidgets);
+    // No top bar: the page header names the section.
+    expect(find.text('Change history'), findsOneWidget);
     expect(
         find.byKey(const ValueKey('mobile-open-navigation')), findsOneWidget);
     expect(tester.takeException(), isNull);
