@@ -20,7 +20,8 @@ Clave de cifrado del `Info.plist` de iOS, errores de lectura y borrado del llave
 - [x] Análisis, pruebas y compilación iOS en verde.
 
 ## Evidence
-- `flutter analyze`: sin incidencias.
+- `flutter analyze`: sin incidencias. Antes del commit, `.claude/skills/flutter/scripts/verify.sh` (formato, `dart analyze --fatal-infos`, `flutter test --coverage`) terminó con «all checks passed».
+- CocoaPods: no hay `Podfile` ni referencias a Pods en `ios` ni en `macos`; ambos proyectos enlazan `FlutterGeneratedPluginSwiftPackage`.
 - `flutter test`: 1205 pruebas superadas. Incluye pruebas nuevas: lectura y borrado en iOS lanzan `KeychainException` con solo el código nativo (sin el mensaje, que podría contener datos) y con `missing_plugin` si no hay canal. La lista de cuentas de `ios/Runner/AppDelegate.swift` ya se compara con la de Dart, como la de macOS.
 - `flutter build ios --simulator --no-pub`: correcto. El `Info.plist` generado contiene `ITSAppUsesNonExemptEncryption = false`.
 - La ayuda de Ajustes no tiene prueba automática: `Platform.isMacOS` depende del sistema que ejecuta las pruebas. No se comprobó en un simulador.
