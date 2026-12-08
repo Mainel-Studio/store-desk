@@ -39,8 +39,23 @@ final overviewRefresherProvider = Provider<OverviewRefresher>((ref) {
 /// period filter so that a day is asked for once (spec
 /// cache-informes-tiendas). Demo mode replaces it with one that keeps
 /// nothing.
+///
+/// Only the accounts saved in Settings are kept: a late request of an
+/// account that was just replaced (CA15) leaves nothing on disk.
 final reportLibraryProvider = Provider<ReportLibrary>((ref) => ReportLibrary(
-    store: AppReportCacheStore(), clock: ref.watch(overviewClockProvider)));
+      store: ref.watch(reportCacheStoreProvider),
+      clock: ref.watch(overviewClockProvider),
+      keeps: (space) {
+        final data = ref.read(localDataProvider).valueOrNull;
+        if (data == null) return true;
+        return space == appleReportSpace(data.appleVendorNumber ?? '') ||
+            space == googleReportSpace(data.googleReportsBucket ?? '');
+      },
+    ));
+
+/// Where the copy lives on disk; replaced in tests.
+final reportCacheStoreProvider =
+    Provider<ReportCacheStore>((ref) => AppReportCacheStore());
 
 /// Reloj del Resumen; se fija en las pruebas.
 final overviewClockProvider =

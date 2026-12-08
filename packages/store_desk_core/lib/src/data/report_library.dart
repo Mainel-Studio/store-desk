@@ -127,12 +127,19 @@ const _salesKeep = {
 /// asked for once per account; the rest are asked for again when stale. The
 /// same report requested twice at once causes a single request.
 class ReportLibrary {
-  ReportLibrary({this.store, DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+  ReportLibrary(
+      {this.store, DateTime Function()? clock, bool Function(String)? keeps})
+      : _clock = clock ?? DateTime.now,
+        _keeps = keeps ?? _always;
 
   /// Null keeps nothing on disk (demo mode, tests that do not care).
   final ReportCacheStore? store;
   final DateTime Function() _clock;
+
+  /// Whether an account space ([appleReportSpace], [googleReportSpace]) may
+  /// be kept: the app keeps only the accounts saved in Settings, so a late
+  /// request of an account that was just replaced leaves nothing behind.
+  final bool Function(String space) _keeps;
   final _inflight = <String, Future<Object?>>{};
   // Session copy in front of [store]: also what makes a library without a
   // store ask for a day once per session.
@@ -141,10 +148,9 @@ class ReportLibrary {
   // Bumped by a clear: a request that started before it must not bring the
   // cleared copy back.
   final _generations = <String, int>{};
-  // Disk writes still running per account, and a clear still running: a
-  // clear waits for the first, a later write waits for the second.
-  final _writing = <String, Set<Future<void>>>{};
-  final _clearing = <String, Future<void>>{};
+  // The disk work of each account runs one operation at a time, in order:
+  // a clear never overlaps a read or a write of the same account.
+  final _queues = <String, Future<void>>{};
 
   DateTime get _today {
     final now = _clock();
@@ -258,29 +264,29 @@ class ReportLibrary {
   Future<void> clearApple(String vendor) => _clear(appleReportSpace(vendor));
   Future<void> clearGoogle(String bucket) => _clear(googleReportSpace(bucket));
 
-  Future<void> _clear(String space) async {
+  Future<void> _clear(String space) {
     _generations[space] = _generation(space) + 1;
     _inflight.removeWhere((k, _) => k.startsWith('$space/'));
     _misses.removeWhere((k, _) => k.startsWith('$space/'));
     _memory.removeWhere((k, _) => k.startsWith('$space/'));
-    // A write already on its way to disk lands first, then goes with the
-    // rest.
-    final writes = [...?_writing[space]];
-    final previous = _clearing[space];
-    final done = () async {
-      if (previous != null) await previous;
-      await Future.wait(writes.map((w) => w.then((_) {}, onError: (_) {})));
-      await store?.clear(space);
-    }();
-    _clearing[space] = done;
-    try {
-      await done;
-    } finally {
-      if (identical(_clearing[space], done)) _clearing.remove(space);
-    }
+    // Queued after every read and write already asked for: those run first,
+    // then this deletes what they wrote.
+    return _queued(space, () async => store?.clear(space));
   }
 
   int _generation(String space) => _generations[space] ?? 0;
+
+  /// Runs [op] after every earlier disk operation of [space], even failed.
+  Future<T> _queued<T>(String space, Future<T> Function() op) {
+    final previous = _queues[space] ?? Future<void>.value();
+    final run = previous.then((_) => op());
+    final tail = run.then<void>((_) {}, onError: (_) {});
+    _queues[space] = tail;
+    tail.whenComplete(() {
+      if (identical(_queues[space], tail)) _queues.remove(space);
+    }).ignore();
+    return run;
+  }
 
   Future<List<Map<String, String>>?> _google(String bucket, String key,
       String month, Future<List<Map<String, String>>?> Function() load) async {
@@ -364,10 +370,11 @@ class ReportLibrary {
   /// A read that a clear overtakes ([generation] is stale) finds nothing.
   Future<_Entry?> _readEntry(String space, String key, int generation,
       Object? Function(_Entry) decode) async {
-    if (generation != _generation(space)) return null;
     final remembered = _memory['$space/$key'];
     if (remembered != null) return remembered;
-    final raw = await store?.read(space, key);
+    final store = this.store;
+    if (store == null) return null;
+    final raw = await _queued(space, () => store.read(space, key));
     if (raw == null || generation != _generation(space)) return null;
     try {
       final entry = _Entry.fromJson(jsonDecode(raw));
@@ -378,30 +385,23 @@ class ReportLibrary {
     }
   }
 
-  /// Keeps [key] unless the account was cleared after the request started.
+  /// Keeps [key] unless the account was cleared after the request started
+  /// or is not one the app keeps.
   Future<_Entry> _write(String space, String key, int generation,
       {required bool definitive,
       bool none = false,
       List<Object?> rows = const []}) async {
     final entry =
         _Entry(definitive: definitive, none: none, at: _clock(), rows: rows);
-    if (generation != _generation(space)) return entry;
+    bool kept() => generation == _generation(space) && _keeps(space);
+    if (!kept()) return entry;
     _memory['$space/$key'] = entry;
-    if (_clearing[space] case final clearing?) {
-      await clearing;
-      if (generation != _generation(space)) return entry;
-    }
-    final write = store?.write(space, key, jsonEncode(entry.toJson()));
-    if (write == null) return entry;
-    final writing = _writing.putIfAbsent(space, () => {})..add(write);
-    try {
-      await write;
-    } finally {
-      writing.remove(write);
-      if (writing.isEmpty && identical(_writing[space], writing)) {
-        _writing.remove(space);
-      }
-    }
+    final store = this.store;
+    if (store == null) return entry;
+    // Checked again in turn: a clear queued in between wins.
+    await _queued(space, () async {
+      if (kept()) await store.write(space, key, jsonEncode(entry.toJson()));
+    });
     return entry;
   }
 }
@@ -479,6 +479,8 @@ AppleSalesRow _appleRow(Object? json) {
     date: DateTime.utc(d.year, d.month, d.day),
   );
 }
+
+bool _always(String _) => true;
 
 DateTime _utcDay(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 

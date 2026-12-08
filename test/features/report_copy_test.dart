@@ -163,6 +163,10 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(cache.entries, hasLength(3));
       expect(find.text('Borrar copia local'), findsOneWidget);
+      // The save went on to its usual status, not into an error.
+      expect(find.textContaining('Conecta la cuenta para comprobarlo.'),
+          findsOneWidget);
+      expect(find.textContaining('la tienda respondió'), findsNothing);
     });
 
     testWidgets('CA15: the period figures reload after an account change',
@@ -221,6 +225,35 @@ void main() {
     addTearDown(container.dispose);
     expect(container.read(reportLibraryProvider).store,
         isA<AppReportCacheStore>());
+  });
+
+  test('CA15: the app keeps copies only of the accounts saved in Settings',
+      () async {
+    final hits = <String>[];
+    final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+        retryDelay: (_) async {}, httpClient: MockClient((r) async {
+      hits.add(r.url.queryParameters['filter[vendorNumber]'] ?? '');
+      return http.Response(
+          tsv([appleRow('1', '1', '3', '0', 'USD', '11/20/2026')]), 200);
+    }));
+    addTearDown(asc.close);
+    final cache = MemoryReportCacheStore();
+    final container = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(
+          _MemoryStore(const LocalData(appleVendorNumber: '85'))),
+      reportCacheStoreProvider.overrideWithValue(cache),
+    ]);
+    addTearDown(container.dispose);
+    await container.read(localDataProvider.future);
+    final library = container.read(reportLibraryProvider);
+    final day = DateTime.utc(2026, 11, 20);
+    // A late request of a replaced account: answered, but nothing kept.
+    expect((await library.appleRows(asc, '11', 'DAILY', day))!.single.units, 3);
+    await library.appleRows(asc, '11', 'DAILY', day);
+    expect(cache.entries, isEmpty);
+    expect(hits, hasLength(2));
+    await library.appleRows(asc, '85', 'DAILY', day);
+    expect(cache.entries.keys, {appleReportSpace('85')});
   });
 
   test('CA2/CA6: summaries and the period filter share one library', () async {

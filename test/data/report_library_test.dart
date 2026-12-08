@@ -610,8 +610,10 @@ void main() {
       final lib = ReportLibrary(store: store, clock: clock);
       final running = lib.appleRows(apple.client, _vendor, 'DAILY', day);
       await store.readStarted.future;
-      await lib.clearApple(_vendor);
+      // The clear queues behind the read, which then finds itself overtaken.
+      final clearing = lib.clearApple(_vendor);
       gate.complete();
+      await clearing;
       await running;
       final hits = apple.hits.length;
       await lib.appleRows(apple.client, _vendor, 'DAILY', day);
@@ -647,6 +649,90 @@ void main() {
       gates[1].complete();
       await fresh;
       await third;
+    });
+  });
+
+  group('one queue per account', () {
+    test('a request waiting behind a clear is dropped by a second clear',
+        () async {
+      final gate = Completer<void>();
+      final store = _SlowStore(clearGate: gate);
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: store, clock: clock);
+      final first = lib.clearApple(_vendor);
+      final request = lib.appleRows(
+          apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final second = lib.clearApple(_vendor);
+      gate.complete();
+      await Future.wait([first, second, request]);
+      expect(store.entries, isEmpty);
+    });
+
+    test('a request after two quick clears is kept', () async {
+      final gate = Completer<void>();
+      final store = _SlowStore(clearGate: gate);
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: store, clock: clock);
+      final first = lib.clearApple(_vendor);
+      final second = lib.clearApple(_vendor);
+      final request = lib.appleRows(
+          apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      gate.complete();
+      await Future.wait([first, second, request]);
+      expect(store.entries.values.single, hasLength(1));
+    });
+
+    test('Google: a read that a clear overtakes keeps nothing', () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202612_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-12-01': 3}), le: true);
+      final gate = Completer<void>();
+      final store = _SlowStore(readGate: gate);
+      final lib = ReportLibrary(store: store, clock: clock);
+      final running =
+          lib.googleInstalls(google.client, _bucket, 'com.x', '202612');
+      await store.readStarted.future;
+      final clearing = lib.clearGoogle(_bucket);
+      gate.complete();
+      await clearing;
+      expect((await running)!.single['Daily User Installs'], '3');
+      expect(store.entries, isEmpty);
+    });
+
+    test('a clear forgets a recent miss', () async {
+      final apple = _Apple((_) => 404);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final day = DateTime.utc(2026, 12, 7);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      await lib.clearApple(_vendor);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(2));
+    });
+
+    test('without a store a day is still asked for once per session', () async {
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(1));
+    });
+
+    test('an account the app does not keep leaves nothing', () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(
+          store: store,
+          clock: clock,
+          keeps: (space) => space == appleReportSpace('85'));
+      final day = DateTime.utc(2026, 11, 20);
+      await lib.appleRows(apple.client, '11', 'DAILY', day);
+      await lib.appleRows(apple.client, '11', 'DAILY', day);
+      await lib.appleRows(apple.client, '85', 'DAILY', day);
+      expect(apple.hits, hasLength(3));
+      expect(store.entries.keys, {appleReportSpace('85')});
     });
   });
 }
