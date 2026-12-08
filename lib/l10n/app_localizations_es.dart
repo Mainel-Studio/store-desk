@@ -382,12 +382,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las claves se guardan en el llavero de macOS, nunca en archivos de la app.';
 
   @override
+  String get keysInIosKeychain =>
+      'Las claves se guardan en el llavero de este dispositivo, nunca en archivos de la app.';
+
+  @override
   String get windowsCredentialsReadError =>
       'No se pudieron leer las credenciales guardadas.';
 
   @override
   String get windowsCredentialsStorage =>
       'Windows cifra estas claves para tu cuenta de usuario.';
+
+  @override
+  String get credentialFileReadError =>
+      'No se pudo abrir o leer el archivo de credenciales.';
+
+  @override
+  String get chooseP8FileError => 'Elige un archivo .p8.';
+
+  @override
+  String get invalidGoogleCredentialFile =>
+      'Elige un archivo JSON válido de una cuenta de servicio de Google Play.';
 
   @override
   String get p8Key => 'Clave .p8';
@@ -2250,4 +2265,57 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get demoAccountsUnavailable =>
       'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.';
+
+  @override
+  String get portfolioTotals => 'Totales de todas las apps';
+
+  @override
+  String get portfolioPeriod => 'Periodo';
+
+  @override
+  String get portfolioWeek => '7 días';
+
+  @override
+  String get portfolioMonth => '30 días';
+
+  @override
+  String get portfolioQuarter => '90 días';
+
+  @override
+  String get portfolioYear => '1 año';
+
+  @override
+  String get portfolioAll => 'Todo';
+
+  @override
+  String get portfolioHistory => 'Historial disponible';
+
+  @override
+  String get portfolioDownloads => 'Descargas e instalaciones';
+
+  @override
+  String get portfolioRevenue => 'Ingresos brutos estimados';
+
+  @override
+  String get portfolioPartial => 'Datos parciales';
+
+  @override
+  String get reportCopyClear => 'Borrar copia local';
+
+  @override
+  String get reportCopyClearTitle => '¿Borrar la copia local de informes?';
+
+  @override
+  String get reportCopyClearBody =>
+      'Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.';
+
+  @override
+  String get reportCopyCleared => 'Copia local de informes borrada.';
+
+  @override
+  String get reportCopyTitle => 'Copia local de informes';
+
+  @override
+  String get reportCopyHelp =>
+      'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.';
 }

@@ -30,6 +30,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   // La primera sección de la columna, como en Ajustes del Sistema.
   _SettingsTab _tab = _SettingsTab.general;
+  final _contentKey = GlobalKey();
 
   @override
   void didUpdateWidget(SettingsPage old) {
@@ -69,61 +70,94 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       _SettingsTab.accounts => l.accounts,
       _SettingsTab.tables => l.rateTables,
     };
+    Widget content() =>
+        IndexedStack(key: _contentKey, index: _tab.index, children: [
+          if (demo)
+            DeskEmptyState(message: l.demoAccountsUnavailable)
+          else
+            const AccountsPage(),
+          const _GeneralSettings(),
+          const RateTablesSettings(),
+        ]);
     return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: constraints.maxWidth < 820 ? 176 : DeskSize.sidebar,
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: DeskSpace.xs),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 8, 10),
-                  child: Text(l.settings,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
-                ),
-                for (final (tab, icon, selectedIcon, label, badge) in sections)
+      builder: (context, constraints) {
+        final platform = theme.platform;
+        final mobile = (platform == TargetPlatform.iOS ||
+                platform == TargetPlatform.android) &&
+            MediaQuery.sizeOf(context).width < 700;
+        if (mobile) {
+          return Column(children: [
+            // The header carries the menu button, so it goes first.
+            DeskPageHeader(title: title),
+            SingleChildScrollView(
+              key: const ValueKey('mobile-settings-sections'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
+              child: Row(children: [
+                for (final section in sections)
                   Padding(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-                    child: ListTile(
-                      key: ValueKey('settings-section-${tab.name}'),
-                      selected: _tab == tab,
-                      leading: Badge(
-                        isLabelVisible: badge,
-                        child: Icon(_tab == tab ? selectedIcon : icon,
-                            size: DeskSize.icon),
-                      ),
-                      title: Text(label),
-                      onTap: () => setState(() => _tab = tab),
-                    ),
+                        const EdgeInsetsDirectional.only(end: DeskSpace.xs),
+                    child: ChoiceChip(
+                        label: Text(section.$4),
+                        selected: _tab == section.$1,
+                        onSelected: (_) => setState(() => _tab = section.$1)),
                   ),
-              ],
+              ]),
             ),
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                DeskPageHeader(title: title),
-                Expanded(
-                  child: IndexedStack(index: _tab.index, children: [
-                    if (demo)
-                      DeskEmptyState(message: l.demoAccountsUnavailable)
-                    else
-                      const AccountsPage(),
-                    const _GeneralSettings(),
-                    const RateTablesSettings(),
-                  ]),
-                ),
-              ],
+            const SizedBox(height: DeskSpace.sm),
+            Expanded(child: content()),
+          ]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: constraints.maxWidth < 820 ? 176 : DeskSize.sidebar,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: DeskSpace.xs),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 8, 10),
+                    child: Text(l.settings,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant)),
+                  ),
+                  for (final (tab, icon, selectedIcon, label, badge)
+                      in sections)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 1),
+                      child: ListTile(
+                        key: ValueKey('settings-section-${tab.name}'),
+                        selected: _tab == tab,
+                        leading: Badge(
+                          isLabelVisible: badge,
+                          child: Icon(_tab == tab ? selectedIcon : icon,
+                              size: DeskSize.icon),
+                        ),
+                        title: Text(label),
+                        onTap: () => setState(() => _tab = tab),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DeskPageHeader(title: title),
+                  Expanded(
+                    child: content(),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

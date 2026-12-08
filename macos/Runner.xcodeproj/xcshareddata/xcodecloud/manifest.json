@@ -3,6 +3,10 @@
   "targets" : [
     {
       "id" : "45814f11-ac37-48cb-a9ef-d6eb0903f519",
+      "name" : "Runner"
+    },
+    {
+      "id" : "45814f11-ac37-48cb-a9ef-d6eb0903f519",
       "name" : "Store Desk"
     }
   ]
