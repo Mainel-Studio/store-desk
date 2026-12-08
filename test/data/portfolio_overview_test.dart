@@ -80,8 +80,9 @@ void main() {
   });
 
   test(
-      'history: yearly and monthly reports before the daily ones, and the '
-      'first daily month is the monthly report minus its days', () async {
+      'history: yearly reports before the daily ones (Apple keeps monthly '
+      'ones only 12 months), and the first daily year is the yearly report '
+      'minus its days', () async {
     final keys = await TestKeys.generate();
     final hits = <String>[];
     const rows =
@@ -101,12 +102,21 @@ void main() {
       hits.add(key);
       final (count, start) = switch (key) {
         'YEARLY:2024-01-01' => (70, '01/01/2024'),
-        'MONTHLY:2025-01-01' => (30, '01/01/2025'),
-        'MONTHLY:2025-02-01' => (5, '02/01/2025'),
+        'YEARLY:2025-01-01' => (40, '01/01/2025'),
         'DAILY:2025-02-20' => (1, '02/20/2025'),
         'DAILY:2026-02-06' => (2, '02/06/2026'),
         _ => (0, ''),
       };
+      if (frequency == 'MONTHLY') {
+        return http.Response(
+            '{"errors":[{"status":"410","detail":"Report is no longer available."}]}',
+            410);
+      }
+      // Los días sin ventas de la última semana llegan sin filas; los más
+      // antiguos, sin informe (Apple ya no los da y son días sin ventas).
+      if (count == 0 && frequency == 'DAILY' && date!.startsWith('2026')) {
+        return http.Response(rows, 200);
+      }
       return count == 0
           ? http.Response('{}', 404)
           : http.Response(
@@ -123,25 +133,25 @@ void main() {
       period: PortfolioPeriod.all,
       now: DateTime(2026, 2, 7),
     );
-    // 30 (January) + 4 (February 1-11: 5 in the month, 1 on a daily day)
+    // 39 (January 1 to February 11: 40 in the year, 1 on a daily day)
     // + 1 + 2. The yearly 2024 report is another app's.
-    expect(result.total.downloads, 37);
+    expect(result.total.downloads, 42);
     expect(result.availableWindow,
         (from: DateTime.utc(2025), through: DateTime.utc(2026, 2, 6)));
-    expect(result.total.revenue?.usd, 37);
+    expect(result.total.revenue?.usd, 42);
+    expect(result.total.downloadsPartial, false);
     expect(
         hits,
         containsAll([
           'YEARLY:2024-01-01',
-          'MONTHLY:2025-01-01',
-          'MONTHLY:2025-02-01',
+          'YEARLY:2025-01-01',
           'DAILY:2025-02-12',
           'DAILY:2026-02-06',
         ]));
-    // Daily reports only for the days Apple still keeps; no yearly 2025,
-    // whose days are read one by one.
+    // Daily reports only for the days Apple still keeps, and no monthly
+    // ones: Apple answers 410 for those older than 12 months.
     expect(hits, isNot(contains('DAILY:2025-02-11')));
-    expect(hits, isNot(contains('YEARLY:2025-01-01')));
+    expect(hits.where((h) => h.startsWith('MONTHLY')), isEmpty);
     for (final hit in hits.toSet()) {
       expect(hits.where((h) => h == hit).length, lessThanOrEqualTo(2),
           reason: hit);

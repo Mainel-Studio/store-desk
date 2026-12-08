@@ -148,8 +148,9 @@ void main() {
     test('los días guardados que Apple ya no da se conservan', () async {
       final apple = _Apple();
       final library = ReportLibrary(clock: () => _now);
-      // Un día de hace más de un año, guardado en su momento.
-      final old = DateTime.utc(2025, 6, 10);
+      // Un día de hace casi dos años, guardado en su momento. Está en el
+      // borde del resto del año, así que no queda dentro de su tramo.
+      final old = DateTime.utc(2025, 1, 1);
       final previous = MetricsHistory(store: Store.apple, products: {
         '1': ProductHistory(
             downloads: MetricSeries(spans: [Span(old, old, 7)]),
@@ -164,14 +165,20 @@ void main() {
           appIds: ['1'],
           now: _now,
           previous: previous);
-      final june = filterSeries(
-          result.history.products['1']!.downloads,
-          (from: DateTime.utc(2025, 6), through: DateTime.utc(2025, 6, 30)),
+      final downloads = result.history.products['1']!.downloads;
+      // El día guardado se conserva tal cual.
+      final day = filterSeries(downloads, (from: old, through: old), addCounts);
+      expect(day.value, 7);
+      // El año 2025 suma lo que da el informe anual: el resto descuenta el
+      // día guardado y los diarios.
+      final year = filterSeries(
+          downloads,
+          (from: DateTime.utc(2025), through: DateTime.utc(2025, 12, 31)),
           addCounts);
-      // El mes de junio llega entero del informe mensual: manda él, porque
-      // el día guardado no cubre el mes.
-      expect(june.value, 100);
-      expect(june.partial, false);
+      expect(year.value, 100);
+      expect(year.partial, false);
+      expect(apple.sales, contains('YEARLY:2025-01-01'));
+      expect(apple.sales.where((h) => h.startsWith('MONTHLY')), isEmpty);
     });
 
     test('un fallo deja sus días como fallidos y conserva lo guardado',

@@ -204,9 +204,10 @@ class MetricsHistories {
 /// Si el histórico local se está descargando ahora mismo.
 final metricsSyncingProvider = StateProvider<bool>((ref) => false);
 
-/// El último fallo de una tienda al refrescar el histórico. Null si el último
-/// refresco fue bien.
-final metricsSyncErrorProvider = StateProvider<Object?>((ref) => null);
+/// Los fallos del último refresco del histórico, por tienda: cada uno se ve
+/// aparte, para que el de una tienda no tape el de la otra. Vacío si fue bien.
+final metricsSyncErrorProvider =
+    StateProvider<Map<Store, Object>>((ref) => const {});
 
 /// Cada cuánto se vuelve a preguntar a las tiendas sin que nadie lo pida: los
 /// informes son diarios.
@@ -356,22 +357,36 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
         isObsolete: () => life.closed,
       );
       if (life.closed) return null;
-      final apple = result.apple?.history;
-      final google = result.google?.history;
-      if (apple != null) {
-        await library.writeHistory(
-            appleSpace, jsonEncode(apple.toJson()), appleGeneration);
+      final failures = <Store, Object>{
+        if (result.apple?.error case final e?) Store.apple: e,
+        if (result.google?.error case final e?) Store.google: e,
+      };
+      // Cada tienda se guarda por su lado: un fallo al guardar una no
+      // impide enseñar ni guardar la otra.
+      Future<MetricsHistory?> keep(Store store, MetricsHistory? history,
+          String space, int generation) async {
+        if (history == null) return null;
+        try {
+          await library.writeHistory(
+              space, jsonEncode(history.toJson()), generation);
+        } catch (e) {
+          failures[store] ??= e;
+        }
+        return history;
       }
-      if (google != null) {
-        await library.writeHistory(
-            googleSpace, jsonEncode(google.toJson()), googleGeneration);
-      }
+
+      final apple = await keep(
+          Store.apple, result.apple?.history, appleSpace, appleGeneration);
+      final google = await keep(
+          Store.google, result.google?.history, googleSpace, googleGeneration);
       if (life.closed) return null;
-      error.state = result.apple?.error ?? result.google?.error;
+      error.state = failures;
       return MetricsHistories(
           apple: apple ?? previous.apple, google: google ?? previous.google);
     } catch (e) {
-      if (!life.closed) error.state = e;
+      if (!life.closed) {
+        error.state = {Store.apple: e, Store.google: e};
+      }
       return null;
     } finally {
       if (identical(_running, token)) {
