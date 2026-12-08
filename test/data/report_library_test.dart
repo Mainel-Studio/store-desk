@@ -559,4 +559,123 @@ void main() {
       expect(store.entries.values.single, hasLength(1));
     });
   });
+
+  group('clear during a disk read or write', () {
+    test('a write still reaching the disk does not survive the clear',
+        () async {
+      final gate = Completer<void>();
+      final store = _SlowStore(writeGate: gate);
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: store, clock: clock);
+      final running = lib.appleRows(
+          apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+      await store.writeStarted.future;
+      final clearing = lib.clearApple(_vendor);
+      gate.complete();
+      await clearing;
+      await running;
+      expect(store.entries, isEmpty);
+    });
+
+    test('a write that starts during a clear lands after it', () async {
+      final gate = Completer<void>();
+      final store = _SlowStore(clearGate: gate);
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: store, clock: clock);
+      final clearing = lib.clearApple(_vendor);
+      final fresh = lib.appleRows(
+          apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      gate.complete();
+      await clearing;
+      await fresh;
+      expect(store.entries.values.single, hasLength(1));
+    });
+
+    test('a read that a clear overtakes does not refill memory', () async {
+      final apple = _Apple((_) => null);
+      final day = DateTime.utc(2026, 11, 20);
+      final gate = Completer<void>();
+      final store = _SlowStore(readGate: gate);
+      await ReportLibrary(store: MemoryReportCacheStore(), clock: clock)
+          .appleRows(apple.client, _vendor, 'DAILY', day)
+          .then((_) {});
+      // Seed the slow store with the copy the first library saved.
+      store.entries[appleReportSpace(_vendor)] = {
+        'DAILY-2026-11-20':
+            '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+                '"rows":[{"id":"1","parent":"","type":"1","units":10,'
+                '"price":0,"currency":"USD","date":"2026-11-20"}]}',
+      };
+      final lib = ReportLibrary(store: store, clock: clock);
+      final running = lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      await store.readStarted.future;
+      await lib.clearApple(_vendor);
+      gate.complete();
+      await running;
+      final hits = apple.hits.length;
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits.length, hits + 1);
+      expect(store.entries.values.single, hasLength(1));
+    });
+
+    test('an old request ending after a clear leaves the new one shared',
+        () async {
+      final gates = [Completer<void>(), Completer<void>()];
+      var hits = 0;
+      final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {}, httpClient: MockClient((r) async {
+        final n = hits++;
+        if (n < gates.length) await gates[n].future;
+        return http.Response(
+            tsv([appleRow('1', '1', '10', '0', 'USD', '11/20/2026')]), 200);
+      }));
+      addTearDown(asc.close);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      final old = lib.appleRows(asc, _vendor, 'DAILY', day);
+      await Future<void>.delayed(Duration.zero);
+      await lib.clearApple(_vendor);
+      final fresh = lib.appleRows(asc, _vendor, 'DAILY', day);
+      await Future<void>.delayed(Duration.zero);
+      gates[0].complete();
+      await old;
+      await Future<void>.delayed(Duration.zero);
+      final third = lib.appleRows(asc, _vendor, 'DAILY', day);
+      await Future<void>.delayed(Duration.zero);
+      expect(hits, 2);
+      gates[1].complete();
+      await fresh;
+      await third;
+    });
+  });
+}
+
+/// A memory store whose read, write or clear waits for a gate.
+class _SlowStore extends MemoryReportCacheStore {
+  _SlowStore({this.readGate, this.writeGate, this.clearGate});
+  final Completer<void>? readGate, writeGate, clearGate;
+  final readStarted = Completer<void>();
+  final writeStarted = Completer<void>();
+
+  @override
+  Future<String?> read(String space, String key) async {
+    final value = entries[space]?[key];
+    if (!readStarted.isCompleted) readStarted.complete();
+    if (readGate case final gate?) await gate.future;
+    return value;
+  }
+
+  @override
+  Future<void> write(String space, String key, String value) async {
+    if (!writeStarted.isCompleted) writeStarted.complete();
+    if (writeGate case final gate?) await gate.future;
+    return super.write(space, key, value);
+  }
+
+  @override
+  Future<void> clear(String space) async {
+    if (clearGate case final gate?) await gate.future;
+    return super.clear(space);
+  }
 }

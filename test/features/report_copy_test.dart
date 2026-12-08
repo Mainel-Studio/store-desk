@@ -44,7 +44,8 @@ void main() {
   group('CA9: Settings › Accounts deletes one account copy', () {
     late MemoryReportCacheStore cache;
 
-    Future<void> open(WidgetTester tester, LocalData data) async {
+    Future<void> open(WidgetTester tester, LocalData data,
+        {List<Override> extra = const []}) async {
       tester.view.physicalSize = const Size(1280, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -57,6 +58,7 @@ void main() {
           localStoreProvider.overrideWithValue(_MemoryStore(data)),
           credentialsProvider.overrideWith(_NoCredentials.new),
           reportLibraryProvider.overrideWithValue(ReportLibrary(store: cache)),
+          ...extra,
         ],
         child: const StoreDeskApp(),
       ));
@@ -153,6 +155,36 @@ void main() {
       await open(tester, both);
       await saveField(tester, 'vendor-number', ' 85 ');
       expect(cache.entries, hasLength(3));
+    });
+
+    testWidgets('CA15: a first vendor number clears nothing', (tester) async {
+      await open(tester, const LocalData());
+      await saveField(tester, 'vendor-number', '85');
+      expect(tester.takeException(), isNull);
+      expect(cache.entries, hasLength(3));
+      expect(find.text('Borrar copia local'), findsOneWidget);
+    });
+
+    testWidgets('CA15: the period figures reload after an account change',
+        (tester) async {
+      var builds = 0;
+      await open(tester, both, extra: [
+        portfolioOverviewProvider.overrideWith((ref, period) async {
+          builds++;
+          return PortfolioOverview(
+              portfolioWindow(period, DateTime(2026, 12, 8)), {});
+        }),
+      ]);
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(StoreDeskApp)));
+      final sub = container.listen(
+          portfolioOverviewProvider(PortfolioPeriod.month), (_, __) {});
+      addTearDown(sub.close);
+      await tester.pumpAndSettle();
+      final before = builds;
+      await saveField(tester, 'vendor-number', '99');
+      await tester.pumpAndSettle();
+      expect(builds, greaterThan(before));
     });
 
     testWidgets('no button without a saved vendor number or bucket',

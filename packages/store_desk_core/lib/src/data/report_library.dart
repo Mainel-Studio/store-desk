@@ -141,6 +141,10 @@ class ReportLibrary {
   // Bumped by a clear: a request that started before it must not bring the
   // cleared copy back.
   final _generations = <String, int>{};
+  // Disk writes still running per account, and a clear still running: a
+  // clear waits for the first, a later write waits for the second.
+  final _writing = <String, Set<Future<void>>>{};
+  final _clearing = <String, Future<void>>{};
 
   DateTime get _today {
     final now = _clock();
@@ -155,12 +159,14 @@ class ReportLibrary {
       {bool retry = false}) async {
     final space = appleReportSpace(vendor);
     final key = '$frequency-${_iso(date)}';
-    final cached = await _readEntry(space, key, _appleRows);
+    // Taken before any wait: a request that began before a clear keeps
+    // nothing.
+    final generation = _generation(space);
+    final cached = await _readEntry(space, key, generation, _appleRows);
     if (cached != null && (cached.definitive || cached.fresh(_clock()))) {
       return _appleRows(cached);
     }
     final memo = '$space/$key';
-    final generation = _generation(space);
     if (!retry) {
       final miss = _miss(memo);
       if (miss != null) {
@@ -257,7 +263,21 @@ class ReportLibrary {
     _inflight.removeWhere((k, _) => k.startsWith('$space/'));
     _misses.removeWhere((k, _) => k.startsWith('$space/'));
     _memory.removeWhere((k, _) => k.startsWith('$space/'));
-    await store?.clear(space);
+    // A write already on its way to disk lands first, then goes with the
+    // rest.
+    final writes = [...?_writing[space]];
+    final previous = _clearing[space];
+    final done = () async {
+      if (previous != null) await previous;
+      await Future.wait(writes.map((w) => w.then((_) {}, onError: (_) {})));
+      await store?.clear(space);
+    }();
+    _clearing[space] = done;
+    try {
+      await done;
+    } finally {
+      if (identical(_clearing[space], done)) _clearing.remove(space);
+    }
   }
 
   int _generation(String space) => _generations[space] ?? 0;
@@ -265,12 +285,12 @@ class ReportLibrary {
   Future<List<Map<String, String>>?> _google(String bucket, String key,
       String month, Future<List<Map<String, String>>?> Function() load) async {
     final space = googleReportSpace(bucket);
-    final cached = await _readEntry(space, key, _googleRows);
+    final generation = _generation(space);
+    final cached = await _readEntry(space, key, generation, _googleRows);
     if (cached != null && (cached.definitive || cached.fresh(_clock()))) {
       return _googleRows(cached);
     }
     final memo = '$space/$key';
-    final generation = _generation(space);
     final miss = _miss(memo);
     if (miss != null) {
       if (miss.$2 case final Object error) throw error;
@@ -341,12 +361,14 @@ class ReportLibrary {
 
   /// The copy of [key], or null. [decode] must read its rows: a copy whose
   /// rows do not decode is damaged, counts as absent and is fetched again.
-  Future<_Entry?> _readEntry(
-      String space, String key, Object? Function(_Entry) decode) async {
+  /// A read that a clear overtakes ([generation] is stale) finds nothing.
+  Future<_Entry?> _readEntry(String space, String key, int generation,
+      Object? Function(_Entry) decode) async {
+    if (generation != _generation(space)) return null;
     final remembered = _memory['$space/$key'];
     if (remembered != null) return remembered;
     final raw = await store?.read(space, key);
-    if (raw == null) return null;
+    if (raw == null || generation != _generation(space)) return null;
     try {
       final entry = _Entry.fromJson(jsonDecode(raw));
       decode(entry);
@@ -365,7 +387,21 @@ class ReportLibrary {
         _Entry(definitive: definitive, none: none, at: _clock(), rows: rows);
     if (generation != _generation(space)) return entry;
     _memory['$space/$key'] = entry;
-    await store?.write(space, key, jsonEncode(entry.toJson()));
+    if (_clearing[space] case final clearing?) {
+      await clearing;
+      if (generation != _generation(space)) return entry;
+    }
+    final write = store?.write(space, key, jsonEncode(entry.toJson()));
+    if (write == null) return entry;
+    final writing = _writing.putIfAbsent(space, () => {})..add(write);
+    try {
+      await write;
+    } finally {
+      writing.remove(write);
+      if (writing.isEmpty && identical(_writing[space], writing)) {
+        _writing.remove(space);
+      }
+    }
     return entry;
   }
 }
