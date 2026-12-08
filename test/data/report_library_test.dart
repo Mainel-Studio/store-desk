@@ -1,0 +1,366 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+import '../core/overview_test.dart' show appleRow, tsv, utf16, zipOf;
+import '../support/fake_store.dart';
+
+// Copia local de informes (spec cache-informes-tiendas): vigencia, una sola
+// petición, cuentas separadas, copia dañada y contenido sin secretos.
+
+const _vendor = '85012345';
+const _bucket = 'pubsite_prod_rev_123';
+
+late TestKeys keys;
+
+/// Apple falso: [status] decide la respuesta de un `FREQ:yyyy-MM-dd`; null
+/// da un informe con 10 descargas de la app 1 en ese día.
+class _Apple {
+  _Apple(this.status);
+  int? Function(String key) status;
+  final hits = <String>[];
+  late final AscClient client = AscClient(
+      AppleCredentials('issuer', 'KEY123', keys.ecPem),
+      retryDelay: (_) async {}, httpClient: MockClient((r) async {
+    final date = r.url.queryParameters['filter[reportDate]']!;
+    final key = '${r.url.queryParameters['filter[frequency]']}:$date';
+    hits.add(key);
+    final code = status(key);
+    if (code != null) return http.Response('{}', code);
+    final d = DateTime.parse(date);
+    final us = '${d.month.toString().padLeft(2, '0')}/'
+        '${d.day.toString().padLeft(2, '0')}/${d.year}';
+    return http.Response(tsv([appleRow('1', '1', '10', '0', 'USD', us)]), 200);
+  }));
+}
+
+/// Google falso con objetos en memoria y contador de peticiones.
+class _Google {
+  final objects = <String, List<int>>{};
+  final hits = <String>[];
+  late final PlayClient client = PlayClient(
+      GoogleCredentials(
+          'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
+      httpClient: MockClient((r) async {
+    if (r.url.host == 'oauth2.test') {
+      return http.Response(
+          jsonEncode({'access_token': 't', 'expires_in': 3600}), 200);
+    }
+    hits.add(r.url.toString());
+    if (r.url.queryParameters['alt'] == 'media') {
+      final name = Uri.decodeComponent(r.url.pathSegments.last);
+      return http.Response.bytes(objects[name]!, 200);
+    }
+    final prefix = r.url.queryParameters['prefix'] ?? '';
+    return http.Response(
+        jsonEncode({
+          'items': [
+            for (final n in objects.keys)
+              if (n.startsWith(prefix)) {'name': n}
+          ]
+        }),
+        200);
+  }));
+}
+
+String _installsCsv(String pkg, Map<String, int> perDay) =>
+    'Date,Package Name,Daily User Installs,Install events\n'
+    '${perDay.entries.map((e) => '${e.key},$pkg,${e.value},99').join('\n')}\n';
+
+void main() {
+  setUpAll(() async => keys = await TestKeys.generate());
+
+  var now = DateTime(2026, 12, 8, 10);
+  DateTime clock() => now;
+  setUp(() => now = DateTime(2026, 12, 8, 10));
+
+  group('App Store', () {
+    test('CA1: a definitive day is asked for once, then read from the copy',
+        () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      final first = await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      now = now.add(const Duration(days: 30));
+      final again = await ReportLibrary(store: store, clock: clock)
+          .appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(first!.single.units, 10);
+      expect(again!.single.units, 10);
+      expect(again.single.date, day);
+      expect(apple.hits, ['DAILY:2026-11-20']);
+    });
+
+    test('a recent day is provisional: reused for an hour, then renewed',
+        () async {
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final day = DateTime.utc(2026, 12, 6);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      now = now.add(const Duration(minutes: 59));
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(1));
+      now = now.add(const Duration(minutes: 2));
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(2));
+    });
+
+    test('an old day without report is kept as "no sales"', () async {
+      final apple = _Apple((_) => 404);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 30); // 8 days before Dec 8
+      expect(await lib.appleRows(apple.client, _vendor, 'DAILY', day), isEmpty);
+      now = now.add(const Duration(days: 2));
+      expect(await lib.appleRows(apple.client, _vendor, 'DAILY', day), isEmpty);
+      expect(apple.hits, hasLength(1));
+    });
+
+    test('a recent missing day is not saved and is remembered for 2 minutes',
+        () async {
+      final apple = _Apple((_) => 404);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 12, 7);
+      expect(await lib.appleRows(apple.client, _vendor, 'DAILY', day), isNull);
+      expect(await lib.appleRows(apple.client, _vendor, 'DAILY', day), isNull);
+      expect(apple.hits, hasLength(1));
+      expect(store.entries, isEmpty);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day, retry: true);
+      expect(apple.hits, hasLength(2));
+      now = now.add(const Duration(minutes: 3));
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(3));
+    });
+
+    test('CA3: a failed day is not saved, the error is shared for 2 minutes',
+        () async {
+      var code = 500;
+      final apple = _Apple((_) => code);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 10);
+      Future<Object?> read() =>
+          lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      await expectLater(read(), throwsA(isA<ApiException>()));
+      await expectLater(read(), throwsA(isA<ApiException>()));
+      expect(apple.hits, hasLength(1));
+      expect(store.entries, isEmpty);
+      code = 0;
+      apple.status = (_) => null;
+      now = now.add(const Duration(minutes: 3));
+      expect((await read())! as List, hasLength(1));
+      expect(apple.hits, hasLength(2));
+    });
+
+    test('a stale provisional copy survives a failed renewal', () async {
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      final day = DateTime.utc(2026, 12, 7);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      apple.status = (_) => 503;
+      now = now.add(const Duration(hours: 2));
+      final rows = await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(rows!.single.units, 10);
+      expect(apple.hits, hasLength(2));
+    });
+
+    test('CA2: the same day asked for at once makes one request', () async {
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      final all = await Future.wait([
+        for (var i = 0; i < 5; i++)
+          lib.appleRows(apple.client, _vendor, 'DAILY', day)
+      ]);
+      expect(all.every((r) => r!.single.units == 10), true);
+      expect(apple.hits, hasLength(1));
+    });
+
+    test('CA8: two vendor numbers never share a copy', () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      await lib.appleRows(apple.client, '111', 'DAILY', day);
+      await lib.appleRows(apple.client, '222', 'DAILY', day);
+      expect(apple.hits, hasLength(2));
+      expect(store.entries.keys, hasLength(2));
+      expect(appleReportSpace('111'), isNot(appleReportSpace('222')));
+    });
+
+    test('CA9: clearing one account forgets only that account', () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      await lib.appleRows(apple.client, '111', 'DAILY', day);
+      await lib.appleRows(apple.client, '222', 'DAILY', day);
+      await lib.clearApple('111');
+      await lib.appleRows(apple.client, '111', 'DAILY', day);
+      await lib.appleRows(apple.client, '222', 'DAILY', day);
+      expect(apple.hits.where((h) => h == 'DAILY:2026-11-20'), hasLength(3));
+    });
+  });
+
+  group('files', () {
+    late Directory dir;
+    setUp(() async => dir = await Directory.systemTemp.createTemp('reports'));
+    tearDown(() => dir.delete(recursive: true));
+
+    test('CA11: a damaged copy counts as absent and is fetched again',
+        () async {
+      final apple = _Apple((_) => null);
+      final lib = ReportLibrary(store: FileReportCacheStore(dir), clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      await lib.appleRows(apple.client, _vendor, 'DAILY', day);
+      final files = dir.listSync(recursive: true).whereType<File>().toList();
+      expect(files, hasLength(1));
+      files.single.writeAsStringSync('{"v":1,"state":');
+      final rows =
+          await ReportLibrary(store: FileReportCacheStore(dir), clock: clock)
+              .appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(rows!.single.units, 10);
+      expect(apple.hits, hasLength(2));
+      expect(
+          jsonDecode(files.single.readAsStringSync())['state'], 'definitive');
+    });
+
+    test('CA14: copies and paths hold no credential, vendor or bucket',
+        () async {
+      final apple = _Apple((_) => null);
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202611_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-11-02': 4}), le: true);
+      final lib = ReportLibrary(store: FileReportCacheStore(dir), clock: clock);
+      await lib.appleRows(
+          apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
+      await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      final files = dir.listSync(recursive: true).whereType<File>();
+      expect(files, hasLength(2));
+      for (final f in files) {
+        final text = f.readAsStringSync();
+        for (final secret in [
+          _vendor,
+          _bucket,
+          'issuer',
+          'KEY123',
+          'PRIVATE KEY',
+          'svc@example.invalid',
+          'access_token',
+        ]) {
+          expect(text, isNot(contains(secret)), reason: f.path);
+          expect(f.path, isNot(contains(secret)));
+        }
+      }
+    });
+  });
+
+  group('Google Play', () {
+    test(
+        'CA7: the current month is renewed after an hour; a closed month '
+        'is final', () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202612_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-12-01': 3}), le: true)
+        ..objects['stats/installs/installs_com.x_202610_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-10-01': 5}), le: true);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      Future<int> sum(String month) async =>
+          (await lib.googleInstalls(google.client, _bucket, 'com.x', month))!
+              .map((r) => int.parse(r['Daily User Installs']!))
+              .fold<int>(0, (a, b) => a + b);
+      expect(await sum('202612'), 3);
+      expect(await sum('202610'), 5);
+      final firstHits = google.hits.length;
+      google.objects['stats/installs/installs_com.x_202612_overview.csv'] =
+          utf16(_installsCsv('com.x', {'2026-12-01': 3, '2026-12-02': 6}),
+              le: true);
+      now = now.add(const Duration(minutes: 61));
+      expect(await sum('202612'), 9);
+      expect(await sum('202610'), 5);
+      // Only the current month was listed and downloaded again.
+      expect(google.hits.length - firstHits, 2);
+    });
+
+    test('a month is final from the 15th of the next month', () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202611_overview.csv'] =
+            utf16(_installsCsv('com.x', {'2026-11-01': 1}), le: true);
+      now = DateTime(2026, 12, 15, 9);
+      final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
+      await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      final hits = google.hits.length;
+      now = now.add(const Duration(days: 3));
+      await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      expect(google.hits.length, hits);
+    });
+
+    test('installs fall back to the country file and keep the country',
+        () async {
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202611_country.csv'] = utf16(
+            'Date,Package Name,Country,Daily User Installs\n'
+            '2026-11-02,com.x,ES,4\n2026-11-02,com.x,FR,1\n'
+            '2026-11-02,com.y,ES,9\n2026-10-31,com.x,ES,7\n',
+            le: true)
+        ..objects['stats/installs/installs_com.x_202611_device.csv'] =
+            utf16('Date,Package Name,Device,Daily User Installs\n', le: true);
+      final lib = ReportLibrary(clock: clock);
+      final rows =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      expect(rows, [
+        {
+          'Date': '2026-11-02',
+          'Package Name': 'com.x',
+          'Daily User Installs': '4',
+          'Country': 'ES'
+        },
+        {
+          'Date': '2026-11-02',
+          'Package Name': 'com.x',
+          'Daily User Installs': '1',
+          'Country': 'FR'
+        },
+      ]);
+    });
+
+    test('sales keep only the needed columns of the month', () async {
+      final csv = utf16(
+          'Order Number,Order Charged Date,Financial Status,Package ID,'
+          'Currency of Sale,Charged Amount,Buyer Country\n'
+          'GPA.1,2026-11-03,Charged,com.x,EUR,1.99,ES\n'
+          'GPA.2,2026-10-31,Charged,com.x,EUR,5.00,ES\n',
+          le: true);
+      final google = _Google()
+        ..objects['sales/salesreport_202611.zip'] =
+            zipOf({'salesreport_202611.csv': csv}, stored: {});
+      final rows = await ReportLibrary(clock: clock)
+          .googleSales(google.client, _bucket, '202611');
+      expect(rows, [
+        {
+          'Package ID': 'com.x',
+          'Financial Status': 'Charged',
+          'Order Charged Date': '2026-11-03',
+          'Currency of Sale': 'EUR',
+          'Charged Amount': '1.99',
+        }
+      ]);
+    });
+
+    test('a missing recent month is not saved; a missing closed one is',
+        () async {
+      final google = _Google();
+      final store = MemoryReportCacheStore();
+      final lib = ReportLibrary(store: store, clock: clock);
+      expect(await lib.googleSales(google.client, _bucket, '202612'), isNull);
+      expect(store.entries, isEmpty);
+      expect(await lib.googleSales(google.client, _bucket, '202610'), isNull);
+      expect(store.entries.values.single.keys, ['sales-202610']);
+    });
+  });
+}

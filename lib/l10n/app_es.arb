@@ -1802,5 +1802,11 @@
   "portfolioHistory": "Historial disponible",
   "portfolioDownloads": "Descargas e instalaciones",
   "portfolioRevenue": "Ingresos brutos estimados",
-  "portfolioPartial": "Datos parciales"
+  "portfolioPartial": "Datos parciales",
+  "reportCopyClear": "Borrar copia local",
+  "reportCopyClearTitle": "¿Borrar la copia local de informes?",
+  "reportCopyClearBody": "Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.",
+  "reportCopyCleared": "Copia local de informes borrada.",
+  "reportCopyTitle": "Copia local de informes",
+  "reportCopyHelp": "Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan."
 }

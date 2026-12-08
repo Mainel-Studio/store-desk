@@ -11,6 +11,8 @@ List<Override> demoOverrides() => [
       credentialsProvider.overrideWith(_DemoCredentials.new),
       ascClientProvider.overrideWithValue(null),
       playClientProvider.overrideWithValue(null),
+      // Demo data never reads or writes the local copy of reports.
+      reportLibraryProvider.overrideWithValue(ReportLibrary()),
       appIconsProvider.overrideWith((ref, appId) async => const AppIcons()),
       appleAppsProvider.overrideWith((ref) async => [
             for (final app in _apps)

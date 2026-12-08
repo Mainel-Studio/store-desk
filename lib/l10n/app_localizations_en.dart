@@ -2294,4 +2294,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get portfolioPartial => 'Partial data';
+
+  @override
+  String get reportCopyClear => 'Delete local copy';
+
+  @override
+  String get reportCopyClearTitle => 'Delete the local copy of reports?';
+
+  @override
+  String get reportCopyClearBody =>
+      'Store Desk will download this account\'s reports again when it needs them. Reports the store no longer keeps (Apple daily reports older than a year) cannot be recovered.';
+
+  @override
+  String get reportCopyCleared => 'Local copy of reports deleted.';
+
+  @override
+  String get reportCopyTitle => 'Local copy of reports';
+
+  @override
+  String get reportCopyHelp =>
+      'Reports already downloaded for this account are kept on this device; only missing ones are requested.';
 }

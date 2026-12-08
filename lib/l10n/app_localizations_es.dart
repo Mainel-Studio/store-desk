@@ -2298,4 +2298,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get portfolioPartial => 'Datos parciales';
+
+  @override
+  String get reportCopyClear => 'Borrar copia local';
+
+  @override
+  String get reportCopyClearTitle => '¿Borrar la copia local de informes?';
+
+  @override
+  String get reportCopyClearBody =>
+      'Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.';
+
+  @override
+  String get reportCopyCleared => 'Copia local de informes borrada.';
+
+  @override
+  String get reportCopyTitle => 'Copia local de informes';
+
+  @override
+  String get reportCopyHelp =>
+      'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.';
 }

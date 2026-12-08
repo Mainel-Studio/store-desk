@@ -308,8 +308,9 @@ void main() {
     expect(prefixes, {
       'sales/salesreport_202611',
       'sales/salesreport_202612',
-      'stats/installs/installs_${_pkg}_202611',
-      'stats/installs/installs_${_pkg}_202612',
+      // The month is closed by `_`: it cannot match a longer name.
+      'stats/installs/installs_${_pkg}_202611_',
+      'stats/installs/installs_${_pkg}_202612_',
     });
   });
 

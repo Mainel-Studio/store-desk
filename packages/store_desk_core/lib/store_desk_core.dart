@@ -14,6 +14,7 @@ export 'src/data/apple/asc_client.dart';
 export 'src/data/google/play_client.dart';
 export 'src/data/local/catalog_reader.dart';
 export 'src/data/local/local_data_file.dart';
+export 'src/data/report_library.dart';
 export 'src/domain/app_catalog.dart';
 export 'src/domain/apple_discount_plan.dart';
 export 'src/domain/desk_queries.dart';

@@ -3481,6 +3481,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Datos parciales'**
   String get portfolioPartial;
+
+  /// No description provided for @reportCopyClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar copia local'**
+  String get reportCopyClear;
+
+  /// No description provided for @reportCopyClearTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar la copia local de informes?'**
+  String get reportCopyClearTitle;
+
+  /// No description provided for @reportCopyClearBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.'**
+  String get reportCopyClearBody;
+
+  /// No description provided for @reportCopyCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia local de informes borrada.'**
+  String get reportCopyCleared;
+
+  /// No description provided for @reportCopyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia local de informes'**
+  String get reportCopyTitle;
+
+  /// No description provided for @reportCopyHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.'**
+  String get reportCopyHelp;
 }
 
 class _AppLocalizationsDelegate

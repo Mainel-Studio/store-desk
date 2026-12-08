@@ -307,6 +307,8 @@ class _CardBand extends ConsumerWidget {
         customPeriod: range,
         downloadsPartial: rangeMetric?.downloadsPartial ?? false,
         revenuePartial: rangeMetric?.revenuePartial ?? false,
+        downloadsThrough: rangeMetric?.downloadsThrough,
+        revenueThrough: rangeMetric?.revenueThrough,
       ),
       const SizedBox(height: DeskSpace.md),
     ];
@@ -363,7 +365,14 @@ class OverviewMetricPair extends StatelessWidget {
     this.customPeriod = false,
     this.downloadsPartial = false,
     this.revenuePartial = false,
+    this.downloadsThrough,
+    this.revenueThrough,
   });
+
+  /// Last day with data when the newest days are not published yet: shown
+  /// as "Data up to" instead of a partial warning.
+  final DateTime? downloadsThrough;
+  final DateTime? revenueThrough;
 
   final Metric<int> downloads;
   final Metric<Revenue> revenue;
@@ -382,7 +391,11 @@ class OverviewMetricPair extends StatelessWidget {
             child: _Kpi(
               label: customPeriod ? l.portfolioDownloads : l.overviewDownloads,
               metric: downloads,
-              note: (_) => downloadsPartial ? l.portfolioPartial : null,
+              note: (_) => [
+                if (downloadsPartial) l.portfolioPartial,
+                if (downloadsThrough case final day?)
+                  l.overviewDataUntil(_day(l, day)),
+              ].join(' · ').nullIfEmpty,
               show: (v) => NumberFormat.decimalPattern(l.localeName).format(v),
             ),
           ),
@@ -398,6 +411,8 @@ class OverviewMetricPair extends StatelessWidget {
               note: (r) {
                 final lines = [
                   if (revenuePartial) l.portfolioPartial,
+                  if (revenueThrough case final day?)
+                    l.overviewDataUntil(_day(l, day)),
                   if (r.unconverted.isNotEmpty)
                     l.overviewUnconverted(r.unconverted.entries
                         .map((e) => money(l, e.value, e.key, decimals: 2))
@@ -671,3 +686,7 @@ String _day(AppLocalizations l, DateTime d) =>
 
 String _dateTime(AppLocalizations l, DateTime t) =>
     DateFormat.MMMd(l.localeName).add_Hm().format(t.toLocal());
+
+extension on String {
+  String? get nullIfEmpty => isEmpty ? null : this;
+}

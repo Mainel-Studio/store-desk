@@ -1,0 +1,202 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:store_desk/src/app.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/data/local/report_cache.dart';
+import 'package:store_desk/src/design_system/store_theme.dart';
+import 'package:store_desk/src/features/demo/demo_data.dart';
+import 'package:store_desk/src/features/overview/overview_page.dart';
+import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/l10n.dart';
+import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+import '../core/overview_test.dart' show appleRow, tsv;
+import '../support/fake_store.dart';
+
+// Copia local de informes en la app (spec cache-informes-tiendas): CA9,
+// CA10, CA12, CA13 y «Datos hasta el X» (CA4) en pantalla.
+
+class _MemoryStore extends LocalStore {
+  _MemoryStore(this.data);
+  LocalData data;
+  @override
+  Future<LocalData> load() async => data;
+  @override
+  Future<void> save(LocalData d) async => data = d;
+}
+
+class _NoCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials();
+}
+
+void main() {
+  late TestKeys keys;
+  setUpAll(() async => keys = await TestKeys.generate());
+
+  group('CA9: Settings › Accounts deletes one account copy', () {
+    late MemoryReportCacheStore cache;
+
+    Future<void> open(WidgetTester tester, LocalData data) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      cache = MemoryReportCacheStore()
+        ..entries[appleReportSpace('85')] = {'DAILY-2026-11-20': '{}'}
+        ..entries[appleReportSpace('99')] = {'DAILY-2026-11-20': '{}'}
+        ..entries[googleReportSpace('pubsite_prod_x')] = {'sales-202611': '{}'};
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          localStoreProvider.overrideWithValue(_MemoryStore(data)),
+          credentialsProvider.overrideWith(_NoCredentials.new),
+          reportLibraryProvider.overrideWithValue(ReportLibrary(store: cache)),
+        ],
+        child: const StoreDeskApp(),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Abrir cuentas de las tiendas'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the Apple button deletes only that vendor, after confirming',
+        (tester) async {
+      await open(
+          tester,
+          const LocalData(
+              appleVendorNumber: '85', googleReportsBucket: 'pubsite_prod_x'));
+      final buttons = find.widgetWithText(TextButton, 'Borrar copia local');
+      expect(buttons, findsNWidgets(2));
+      await tester.ensureVisible(buttons.first);
+      await tester.pumpAndSettle();
+      await tester.tap(buttons.first);
+      await tester.pumpAndSettle();
+      expect(find.text('¿Borrar la copia local de informes?'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(cache.entries, hasLength(3));
+      await tester.ensureVisible(buttons.first);
+      await tester.pumpAndSettle();
+      await tester.tap(buttons.first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirm-clear-report-copy')));
+      await tester.pumpAndSettle();
+      expect(cache.entries.keys, {
+        appleReportSpace('99'),
+        googleReportSpace('pubsite_prod_x'),
+      });
+      expect(find.textContaining('Copia local de informes borrada.'),
+          findsOneWidget);
+    });
+
+    testWidgets('no button without a saved vendor number or bucket',
+        (tester) async {
+      await open(tester, const LocalData());
+      expect(find.text('Borrar copia local'), findsNothing);
+    });
+  });
+
+  test('CA10: removing and re-adding the keys keeps the account copy',
+      () async {
+    final hits = <String>[];
+    AscClient client(String issuer) =>
+        AscClient(AppleCredentials(issuer, 'KEY123', keys.ecPem),
+            retryDelay: (_) async {}, httpClient: MockClient((r) async {
+          hits.add(r.url.queryParameters['filter[reportDate]']!);
+          return http.Response(
+              tsv([appleRow('1', '1', '3', '0', 'USD', '11/20/2026')]), 200);
+        }));
+    final store = MemoryReportCacheStore();
+    final now = DateTime(2026, 12, 8);
+    final day = DateTime.utc(2026, 11, 20);
+    await ReportLibrary(store: store, clock: () => now)
+        .appleRows(client('old-issuer'), '85', 'DAILY', day);
+    // New keys, same vendor: a fresh session reads the kept copy.
+    final rows = await ReportLibrary(store: store, clock: () => now)
+        .appleRows(client('new-issuer'), '85', 'DAILY', day);
+    expect(rows!.single.units, 3);
+    expect(hits, hasLength(1));
+  });
+
+  test('CA12: demo mode uses a library that keeps nothing', () {
+    final container = ProviderContainer(overrides: demoOverrides());
+    addTearDown(container.dispose);
+    expect(container.read(reportLibraryProvider).store, isNull);
+  });
+
+  group('CA13: the copy folder is kept out of the iCloud backup', () {
+    late Directory base;
+    final calls = <MethodCall>[];
+    setUp(() async {
+      base = await Directory.systemTemp.createTemp('support');
+      calls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(AppReportCacheStore.backupChannel,
+              (call) async {
+        calls.add(call);
+        return null;
+      });
+    });
+    tearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(AppReportCacheStore.backupChannel, null);
+      await base.delete(recursive: true);
+    });
+
+    test('on iOS the folder is excluded once, before the first copy', () async {
+      final store =
+          AppReportCacheStore(base: () async => base, excludeFromBackup: true);
+      await store.write('apple-x', 'k', '{}');
+      await store.read('apple-x', 'k');
+      expect(calls, hasLength(1));
+      expect(calls.single.method, 'exclude');
+      expect(calls.single.arguments, {'path': '${base.path}/report_cache'});
+      expect(await store.read('apple-x', 'k'), '{}');
+    });
+
+    test('elsewhere nothing is asked of the native side', () async {
+      final store =
+          AppReportCacheStore(base: () async => base, excludeFromBackup: false);
+      await store.write('apple-x', 'k', '{}');
+      expect(calls, isEmpty);
+    });
+
+    test('a failing native call does not stop the copy', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(AppReportCacheStore.backupChannel,
+              (call) async => throw PlatformException(code: 'exclude_failed'));
+      final store =
+          AppReportCacheStore(base: () async => base, excludeFromBackup: true);
+      await store.write('apple-x', 'k', '{}');
+      expect(await store.read('apple-x', 'k'), '{}');
+    });
+  });
+
+  testWidgets('CA4: the card says "data up to" instead of partial',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: storeTheme(Brightness.light),
+      locale: const Locale('es'),
+      localizationsDelegates: deskLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: OverviewMetricPair(
+          customPeriod: true,
+          downloads: const Value(290),
+          revenue: const Value(Revenue(usd: 10, unconverted: {})),
+          downloadsThrough: DateTime.utc(2026, 12, 6),
+          revenueThrough: DateTime.utc(2026, 12, 6),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Datos hasta el 6 dic'), findsNWidgets(2));
+    expect(find.text('Datos parciales'), findsNothing);
+  });
+}

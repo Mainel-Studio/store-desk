@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../data/local/report_cache.dart';
 import '../../providers.dart';
 
 /// Firma de [refreshOverview]; se sustituye en las pruebas.
@@ -15,8 +16,31 @@ typedef OverviewRefresher = Future<AppOverview> Function({
   AppOverview? previous,
 });
 
-final overviewRefresherProvider =
-    Provider<OverviewRefresher>((ref) => refreshOverview);
+final overviewRefresherProvider = Provider<OverviewRefresher>((ref) {
+  final reports = ref.watch(reportLibraryProvider);
+  return (
+          {required app,
+          required data,
+          required asc,
+          required play,
+          required now,
+          previous}) =>
+      refreshOverview(
+          app: app,
+          data: data,
+          asc: asc,
+          play: play,
+          now: now,
+          previous: previous,
+          reports: reports);
+});
+
+/// The local copy of store reports, shared by every app summary and the
+/// period filter so that a day is asked for once (spec
+/// cache-informes-tiendas). Demo mode replaces it with one that keeps
+/// nothing.
+final reportLibraryProvider = Provider<ReportLibrary>((ref) => ReportLibrary(
+    store: AppReportCacheStore(), clock: ref.watch(overviewClockProvider)));
 
 /// Reloj del Resumen; se fija en las pruebas.
 final overviewClockProvider =
@@ -177,7 +201,8 @@ final portfolioOverviewProvider = FutureProvider.autoDispose
       play: play,
       period: period,
       now: now,
-      isObsolete: () => closed);
+      isObsolete: () => closed,
+      reports: ref.read(reportLibraryProvider));
   if (!closed) {
     final lease = ref.keepAlive();
     expiry = Timer(const Duration(minutes: 15), lease.close);

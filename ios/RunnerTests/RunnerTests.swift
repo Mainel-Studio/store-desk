@@ -38,4 +38,24 @@ final class RunnerTests: XCTestCase {
     XCTAssertTrue(invoke("write", ["account": "unknown", "value": "secret"]) is FlutterError)
     XCTAssertTrue(invoke("write", ["account": account, "value": ""]) is FlutterError)
   }
+
+  func testReportCopyFolderIsExcludedFromBackup() throws {
+    let support = try FileManager.default.url(
+      for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    let folder = support.appendingPathComponent("report_cache_test_\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    func invoke(_ arguments: Any?) -> Any? {
+      var output: Any?
+      AppDelegate.handleBackup(FlutterMethodCall(methodName: "exclude", arguments: arguments)) {
+        output = $0
+      }
+      return output
+    }
+    XCTAssertNil(invoke(["path": folder.path]))
+    let values = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
+    XCTAssertEqual(values.isExcludedFromBackup, true)
+    XCTAssertTrue(invoke(["path": "/tmp/elsewhere"]) is FlutterError)
+    XCTAssertTrue(invoke(nil) is FlutterError)
+  }
 }

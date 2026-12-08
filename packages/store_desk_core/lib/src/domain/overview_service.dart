@@ -5,6 +5,7 @@ import '../core/rate_tables.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
+import '../data/report_library.dart';
 
 /// Días hacia atrás, desde ayer, en los que se busca el último informe de
 /// ventas de Apple.
@@ -25,7 +26,9 @@ Future<AppOverview> refreshOverview({
   required PlayClient? play,
   required DateTime now,
   AppOverview? previous,
+  ReportLibrary? reports,
 }) async {
+  final library = reports ?? ReportLibrary(clock: () => now);
   final rates = data.ratesFor(app.settings.rateTableId);
   final table = RateTableVersion(
       number: rates.version, date: now, plr: rates.plr, fx: rates.fx);
@@ -34,10 +37,10 @@ Future<AppOverview> refreshOverview({
   final results = await Future.wait([
     appleId == null || asc == null
         ? Future.value(const StoreOverview.notLinked(Store.apple))
-        : _apple(asc, appleId, data.appleVendorNumber, table, now),
+        : _apple(library, asc, appleId, data.appleVendorNumber, table, now),
     pkg == null || play == null
         ? Future.value(const StoreOverview.notLinked(Store.google))
-        : _google(play, pkg, data.googleReportsBucket, table, now),
+        : _google(library, play, pkg, data.googleReportsBucket, table, now),
   ]);
   return mergeOverview(
     previous,
@@ -91,8 +94,8 @@ Future<Metric<T>> _metric<T>(Future<Metric<T>> Function() read) async {
 
 // ---------------------------------------------------------------- App Store
 
-Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
-    RateTableVersion table, DateTime now) async {
+Future<StoreOverview> _apple(ReportLibrary library, AscClient asc, String appId,
+    String? vendor, RateTableVersion table, DateTime now) async {
   final published = await _metric<bool>(() async {
     final states = await asc.appVersionStates(appId);
     return Value(states.any(_applePublished.contains));
@@ -123,7 +126,7 @@ Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
     revenue = const Unavailable(UnavailableReason.missingVendor);
   } else {
     try {
-      final sales = await _appleSales(asc, vendor, now);
+      final sales = await _appleSales(library, asc, vendor, now);
       dataUntil = sales.lastDay;
       downloads = Value(appleDownloads(sales.rows, appId, sales.window));
       // El SKU solo hace falta para los ingresos: si falla, las descargas
@@ -158,15 +161,15 @@ Future<StoreOverview> _apple(AscClient asc, String appId, String? vendor,
 /// error de servidor (5xx), no con 404, por un día que aún no ha publicado:
 /// ese día se salta. Si ningún día sale y alguno dio 5xx, llega ese error.
 /// Otros errores (400, 401, 403…) llegan en el acto.
-Future<({DateTime day, String report})?> _latestAppleReport(
-    AscClient asc, String vendor, DateTime now) async {
+Future<({DateTime day, T report})?> _latestAppleReport<T extends Object>(
+    Future<T?> Function(DateTime day) fetch, DateTime now) async {
   final yesterday = _yesterday(now);
   ApiException? serverError;
   for (var i = 0; i < kAppleReportLookback; i++) {
     final day =
         DateTime.utc(yesterday.year, yesterday.month, yesterday.day - i);
     try {
-      final report = await asc.salesSummary(vendor, day);
+      final report = await fetch(day);
       if (report != null) return (day: day, report: report);
     } on ApiException catch (e) {
       if (e.status < 500) rethrow;
@@ -180,8 +183,10 @@ Future<({DateTime day, String report})?> _latestAppleReport(
 /// Filas de ventas de los 30 días que acaban en el último día con informe de
 /// la cuenta. Sin informe en [kAppleReportLookback] días: sin filas ni fecha.
 Future<({List<AppleSalesRow> rows, List<DateTime> window, DateTime? lastDay})>
-    _appleSales(AscClient asc, String vendor, DateTime now) async {
-  final latest = await _latestAppleReport(asc, vendor, now);
+    _appleSales(ReportLibrary library, AscClient asc, String vendor,
+        DateTime now) async {
+  final latest = await _latestAppleReport(
+      (day) => library.appleRows(asc, vendor, 'DAILY', day), now);
   final lastDay = latest?.day;
   final lastReport = latest?.report;
   if (lastDay == null) {
@@ -193,14 +198,15 @@ Future<({List<AppleSalesRow> rows, List<DateTime> window, DateTime? lastDay})>
   }
   final window = window30(lastDay);
   final rest = window.where((d) => d != lastDay).toList();
-  final reports = <String>[lastReport!];
+  final rows = <AppleSalesRow>[...lastReport!];
   for (var i = 0; i < rest.length; i += _appleConcurrency) {
     final batch = rest.skip(i).take(_appleConcurrency);
-    final got =
-        await Future.wait(batch.map((d) => asc.salesSummary(vendor, d)));
-    reports.addAll(got.whereType<String>());
+    final got = await Future.wait(
+        batch.map((d) => library.appleRows(asc, vendor, 'DAILY', d)));
+    for (final day in got) {
+      if (day != null) rows.addAll(day);
+    }
   }
-  final rows = [for (final r in reports) ...parseAppleSummary(r)];
   return (rows: rows, window: window, lastDay: lastDay);
 }
 
@@ -214,6 +220,7 @@ List<String> _months(List<DateTime> window) =>
     {for (final d in window.reversed) _yyyymm(d)}.toList();
 
 /// El informe de [kind] de un mes: prefiere el `_overview`, si no el primero.
+/// Solo para valoraciones, que no pasan por la copia local de informes.
 Future<String?> _findReport(PlayClient play, String bucket, String kind,
     String pkg, String month) async {
   final names =
@@ -223,8 +230,8 @@ Future<String?> _findReport(PlayClient play, String bucket, String kind,
       orElse: () => names.first);
 }
 
-Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
-    RateTableVersion table, DateTime now) async {
+Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
+    String pkg, String? bucket, RateTableVersion table, DateTime now) async {
   final published = await _metric<bool>(() async {
     final statuses = await play.productionReleaseStatuses(pkg);
     return Value(statuses.any(_googlePublished.contains));
@@ -261,9 +268,8 @@ Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
     final read = <String>{};
     Future<void> readMonth(String month) async {
       if (!read.add(month)) return;
-      final name = await _findReport(play, bucket, 'installs', pkg, month);
-      if (name == null) return;
-      rows.addAll(decodeUtf16Csv(await play.downloadReport(bucket, name)));
+      final report = await library.googleInstalls(play, bucket, pkg, month);
+      if (report != null) rows.addAll(report);
     }
 
     await readMonth(_yyyymm(yesterday));
@@ -282,16 +288,11 @@ Future<StoreOverview> _google(PlayClient play, String pkg, String? bucket,
   final revenue = await _metric<Revenue>(() async {
     final amounts = <String, double>{};
     for (final month in _months(window)) {
-      final names = await play.listReports(bucket, 'sales/salesreport_$month');
-      final zip = names.where((n) => n.endsWith('.zip')).firstOrNull;
-      if (zip == null) continue;
-      final entries = unzipEntries(await play.downloadReport(bucket, zip));
-      for (final e in entries.entries) {
-        if (!e.key.endsWith('.csv')) continue;
-        googleRevenue(decodeUtf16Csv(e.value), pkg, window).forEach((cur, v) {
-          amounts[cur] = (amounts[cur] ?? 0) + v;
-        });
-      }
+      final rows = await library.googleSales(play, bucket, month);
+      if (rows == null) continue;
+      googleRevenue(rows, pkg, window).forEach((cur, v) {
+        amounts[cur] = (amounts[cur] ?? 0) + v;
+      });
     }
     return Value(sumUsd(amounts, table));
   });
@@ -365,7 +366,10 @@ bool isValidVendorNumber(String vendor) => _vendorPattern.hasMatch(vendor);
 Future<ReportAccess> checkAppleSalesAccess(
     AscClient asc, String vendor, DateTime now) async {
   try {
-    return await _latestAppleReport(asc, vendor, now) != null
+    // Una comprobación de acceso pregunta a la tienda y no lee el informe.
+    return await _latestAppleReport(
+                (day) => asc.salesSummary(vendor, day), now) !=
+            null
         ? ReportAccess.ok
         : ReportAccess.noRecentReports;
   } on ApiException catch (e) {

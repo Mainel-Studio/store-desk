@@ -51,4 +51,4 @@
 | Modo demo en Store Desk | [Especificación](sdd/specs/modo-demo.md), [plan](sdd/plans/modo-demo.md), [verificación](sdd/verifications/modo-demo-2026-12-04.md) |
 | Interfaz móvil de Store Desk | [Especificación aprobada](sdd/specs/interfaz-movil.md), [plan aprobado](sdd/plans/interfaz-movil.md) |
 | Overview global por periodo | [Especificación](sdd/specs/portfolio-overview.md), [plan](sdd/plans/portfolio-overview.md), [progreso](sdd/progress/portfolio-overview.md), [revisión](sdd/reviews/portfolio-overview.md) |
-| Copia local de informes de las tiendas | [Especificación aprobada](sdd/specs/cache-informes-tiendas.md) |
+| Copia local de informes de las tiendas | [Spec](sdd/specs/cache-informes-tiendas.md) · [Plan](sdd/plans/cache-informes-tiendas.md) · [Progreso](sdd/progress/cache-informes-tiendas.md) · [Verificación PASS](sdd/verifications/cache-informes-tiendas-2026-12-08.md) |

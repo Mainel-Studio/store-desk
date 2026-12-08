@@ -5,6 +5,7 @@ import '../core/rate_tables.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
+import '../data/report_library.dart';
 
 enum PortfolioPeriod { week, month, quarter, year, all }
 
@@ -76,20 +77,35 @@ class PortfolioMetrics {
       {this.downloads,
       this.revenue,
       this.downloadsPartial = false,
-      this.revenuePartial = false});
+      this.revenuePartial = false,
+      this.downloadsThrough,
+      this.revenueThrough});
   final int? downloads;
   final Revenue? revenue;
+
+  /// A day that should have a report failed: the figure misses it.
   final bool downloadsPartial;
   final bool revenuePartial;
+
+  /// Last day with data when the newest days of the window are not
+  /// published yet. Null when the data reaches the end of the window.
+  final DateTime? downloadsThrough;
+  final DateTime? revenueThrough;
+
+  static DateTime? _earliest(DateTime? a, DateTime? b) =>
+      a == null ? b : (b == null || a.isBefore(b) ? a : b);
 
   static PortfolioMetrics combine(Iterable<PortfolioMetrics> slices) {
     var downloadsPartial = false, revenuePartial = false;
     int? downloads;
     double? usd;
+    DateTime? downloadsThrough, revenueThrough;
     final extra = <String, double>{};
     for (final m in slices) {
       downloadsPartial |= m.downloadsPartial || m.downloads == null;
       revenuePartial |= m.revenuePartial || m.revenue == null;
+      downloadsThrough = _earliest(downloadsThrough, m.downloadsThrough);
+      revenueThrough = _earliest(revenueThrough, m.revenueThrough);
       if (m.downloads case final count?) downloads = (downloads ?? 0) + count;
       if (m.revenue case final value?) {
         usd = (usd ?? 0) + value.usd;
@@ -102,7 +118,9 @@ class PortfolioMetrics {
         downloads: downloads,
         revenue: usd == null ? null : Revenue(usd: usd, unconverted: extra),
         downloadsPartial: downloadsPartial,
-        revenuePartial: revenuePartial);
+        revenuePartial: revenuePartial,
+        downloadsThrough: downloadsThrough,
+        revenueThrough: revenueThrough);
   }
 }
 
@@ -124,8 +142,10 @@ Future<PortfolioOverview> readPortfolioOverview({
   required PortfolioPeriod period,
   required DateTime now,
   bool Function()? isObsolete,
+  ReportLibrary? reports,
 }) async {
   bool obsolete() => isObsolete?.call() ?? false;
+  final library = reports ?? ReportLibrary(clock: () => now);
   final window = portfolioWindow(period, now);
   final rates = data.ratesFor(null);
   final table = RateTableVersion(
@@ -142,12 +162,13 @@ Future<PortfolioOverview> readPortfolioOverview({
   if (obsolete()) return PortfolioOverview(window, {});
   final results = await Future.wait([
     if (apple.isNotEmpty && asc != null && vendor != null && vendor.isNotEmpty)
-      _readApple(asc, vendor, apple.keys, window, table, period, obsolete),
+      _readApple(
+          library, asc, vendor, apple.keys, window, table, period, obsolete),
     if (google.isNotEmpty &&
         play != null &&
         bucket != null &&
         bucket.isNotEmpty)
-      _readGoogle(play, bucket, google.keys, window, table, obsolete,
+      _readGoogle(library, play, bucket, google.keys, window, table, obsolete,
           history: period == PortfolioPeriod.all),
   ]);
   for (final (store, ids) in [(Store.apple, apple), (Store.google, google)]) {
@@ -194,7 +215,12 @@ Future<T?> _available<T>(Future<T?> Function() load) async {
   }
 }
 
+/// Apple publishes a daily report the next day (around 8:00 PT) and answers
+/// 404 or 5xx until then: today and the two previous days may be unpublished.
+const _appleUnpublishedDays = 2;
+
 Future<_StoreResults> _readApple(
+    ReportLibrary library,
     AscClient client,
     String vendor,
     Iterable<String> ids,
@@ -208,41 +234,65 @@ Future<_StoreResults> _readApple(
   final days = <DateTime>[];
   final loaded = <(ApplePortfolioSlice, List<AppleSalesRow>)>[];
   final fallbacks = <ApplePortfolioSlice>[];
+  final retries = <ApplePortfolioSlice>[];
+  final unpublished = <DateTime>[];
   final dailyRetentionFloor =
       window.through.subtract(const Duration(days: 365));
+  final unpublishedFrom =
+      window.through.subtract(const Duration(days: _appleUnpublishedDays));
   var incomplete = period == PortfolioPeriod.all;
 
   Future<void> readSlices(List<ApplePortfolioSlice> slices,
-      {required bool canFallback}) async {
+      {required bool canFallback, bool retry = false}) async {
     for (var i = 0; i < slices.length && !obsolete(); i += 4) {
       await Future.wait(slices.skip(i).take(4).map((slice) async {
-        var mayRetry = true;
-        final rows = await _available(() async {
-          String? report;
-          try {
-            report = await client.portfolioSalesSummary(
-                vendor, slice.from, slice.frequency);
-          } on ApiException catch (e) {
-            // Do not fan out permission, authentication or rate-limit errors.
-            mayRetry = e.status != 401 && e.status != 403 && e.status != 429;
-            rethrow;
-          }
-          if (report == null) return null;
-          final rows = parseAppleSummary(report);
-          return rows.isNotEmpty &&
-                  rows.every((r) =>
-                      !r.date.isBefore(slice.from) &&
-                      !r.date.isAfter(slice.through))
-              ? rows
-              : null;
-        });
+        final daily = slice.frequency == 'DAILY';
+        final recent = daily && !slice.from.isBefore(unpublishedFrom);
+        List<AppleSalesRow>? rows;
+        ApiException? failure;
+        var other = false;
+        try {
+          rows = await library.appleRows(
+              client, vendor, slice.frequency, slice.from,
+              retry: retry);
+        } on ApiException catch (e) {
+          failure = e;
+        } catch (_) {
+          other = true;
+        }
         if (rows != null) {
-          items.addAll(rows);
-          loaded.add((slice, rows));
-          days.addAll(_dates(slice.from, slice.through));
-        } else if (canFallback &&
+          final inSlice = rows.every((r) =>
+              !r.date.isBefore(slice.from) && !r.date.isAfter(slice.through));
+          if (inSlice) {
+            items.addAll(rows);
+            loaded.add((slice, rows));
+            days.addAll(_dates(slice.from, slice.through));
+          } else {
+            incomplete = true;
+          }
+          return;
+        }
+        final notYet = failure == null || failure.status >= 500;
+        if (recent && !other && notYet) {
+          unpublished.add(slice.from);
+          return;
+        }
+        if (daily &&
+            !other &&
+            failure == null &&
+            window.through.difference(slice.from).inDays <
+                kAppleDailyRetentionDays) {
+          // A published day with no report: no sales that day.
+          loaded.add((slice, const []));
+          days.add(slice.from);
+          return;
+        }
+        // Do not fan out permission or authentication errors.
+        final mayRetry =
+            failure == null || (failure.status != 401 && failure.status != 403);
+        if (!daily &&
+            canFallback &&
             mayRetry &&
-            slice.frequency != 'DAILY' &&
             !slice.through.isBefore(dailyRetentionFloor)) {
           final start = slice.from.isBefore(dailyRetentionFloor)
               ? dailyRetentionFloor
@@ -250,6 +300,8 @@ Future<_StoreResults> _readApple(
           if (start != slice.from) incomplete = true;
           fallbacks.addAll(_dates(start, slice.through)
               .map((day) => (from: day, through: day, frequency: 'DAILY')));
+        } else if (daily && !retry && mayRetry && !other) {
+          retries.add(slice);
         } else {
           incomplete = true;
         }
@@ -259,6 +311,16 @@ Future<_StoreResults> _readApple(
 
   await readSlices(reports, canFallback: true);
   await readSlices(fallbacks, canFallback: false);
+  // A day that failed gets one more try before the figure is called partial.
+  await readSlices(retries, canFallback: false, retry: true);
+  DateTime? through;
+  if (unpublished.isNotEmpty) {
+    final covered = days.where((d) => !d.isAfter(window.through));
+    through =
+        covered.isEmpty ? null : covered.reduce((a, b) => a.isAfter(b) ? a : b);
+    // Data on the window's last day: nothing is waiting to be published.
+    if (through == window.through) through = null;
+  }
   final out = <(Store, String), PortfolioMetrics>{};
   final linkedIds = ids.toSet();
   final linkedSkus = <String>{};
@@ -273,6 +335,8 @@ Future<_StoreResults> _readApple(
           : sumUsd(appleRevenue(items, id, sku, days), table),
       downloadsPartial: incomplete,
       revenuePartial: incomplete || sku == null || sku.isEmpty,
+      downloadsThrough: days.isEmpty ? null : through,
+      revenueThrough: days.isEmpty ? null : through,
     );
   }
   // Do not infer an app portfolio's history from unrelated apps' transactions.
@@ -302,7 +366,31 @@ bool _inWindow(String month, PortfolioWindow window) =>
     month.compareTo(_month(window.from)) >= 0 &&
     month.compareTo(_month(window.through)) <= 0;
 
+/// Google posts reports within 3 to 7 days: missing days after the last one
+/// with data, inside this tail, are unpublished rather than missing.
+const _googleUnpublishedDays = 7;
+
+/// The last day of data when only the newest [_googleUnpublishedDays] days of
+/// the window lack it; null otherwise. [partial] says whether other days lack
+/// it too.
+({DateTime? through, bool partial}) _googleTail(
+    Set<String> covered, List<DateTime> dates, PortfolioWindow window) {
+  if (covered.isEmpty) return (through: null, partial: true);
+  final last = covered.reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+  final missingBefore = dates
+      .map(_isoDay)
+      .any((d) => d.compareTo(last) < 0 && !covered.contains(d));
+  final lastDay = _validDay(last)!;
+  final tail = window.through.difference(lastDay).inDays;
+  if (tail == 0) return (through: null, partial: missingBefore);
+  if (tail <= _googleUnpublishedDays) {
+    return (through: lastDay, partial: missingBefore);
+  }
+  return (through: null, partial: true);
+}
+
 Future<_StoreResults> _readGoogle(
+    ReportLibrary library,
     PlayClient client,
     String bucket,
     Iterable<String> ids,
@@ -316,62 +404,42 @@ Future<_StoreResults> _readGoogle(
   final newestMonth = _month(window.through);
   final historyDays = <DateTime>{};
   final linkedIds = ids.toSet();
-  // For a finite range, do not even list object names outside the window.
-  Future<List<String>> namesFor(String prefix) async {
-    final names = <String>{};
-    for (final key in history ? const [''] : monthKeys) {
-      if (obsolete()) break;
-      final page =
-          await _available(() => client.listReports(bucket, '$prefix$key'));
-      if (page != null) names.addAll(page);
-    }
-    return names.toList();
+
+  // A finite range only reads its own months; "all" lists what exists.
+  Future<List<String>> monthsFor(String prefix, RegExp pattern) async {
+    if (!history) return monthKeys.toList()..sort();
+    final names =
+        await _available(() => client.listReports(bucket, prefix)) ?? const [];
+    return {
+      for (final n in names)
+        if (pattern.firstMatch(n)?.group(1) case final m?)
+          if (_inWindow(m, window)) m,
+    }.toList()
+      ..sort();
   }
 
   final soldByPackage = {for (final id in ids) id: <String, double>{}};
-  final sales = await namesFor('sales/salesreport_');
-  final archives = <String, String>{};
-  final salesPattern = RegExp(r'^sales/salesreport_(\d{6})[^/]*\.zip$');
-  for (final file in [...sales]..sort()) {
-    final month = salesPattern.firstMatch(file)?.group(1);
-    if (month != null && _inWindow(month, window)) {
-      archives.putIfAbsent(month, () => file);
-    }
-  }
-  var salesCount = 0;
-  var recentSalesIncomplete = false;
-  for (final MapEntry(key: month, value: file) in archives.entries) {
+  final salesMonths = <String>{};
+  final salesDays = <String>{};
+  for (final month in await monthsFor(
+      'sales/salesreport_', RegExp(r'^sales/salesreport_(\d{6})[^/]*\.zip$'))) {
     if (obsolete()) break;
-    final rows = await _available(() async {
-      final entries = unzipEntries(await client.downloadReport(bucket, file),
-          include: (name) => name.endsWith('.csv'),
-          maxDecodedBytes: 64 * 1024 * 1024);
-      final csv = entries.entries.where((e) => e.key.endsWith('.csv')).toList();
-      if (csv.isEmpty) return null;
-      final rows = [for (final e in csv) ...decodeUtf16Csv(e.value)];
-      return rows.where((row) {
-        final day = _validDay(row['Order Charged Date']);
-        return day != null &&
-            _month(day) == month &&
-            row.containsKey('Package ID') &&
-            row.containsKey('Financial Status') &&
-            row.containsKey('Currency of Sale') &&
-            row.containsKey('Charged Amount');
-      }).toList();
-    });
+    final rows =
+        await _available(() => library.googleSales(client, bucket, month));
     if (rows == null || rows.isEmpty) continue;
+    final inWindow = rows
+        .map((r) => r['Order Charged Date']!)
+        .where((d) => dateKeys.contains(d))
+        .toSet();
+    if (month == newestMonth && inWindow.isEmpty) continue;
+    salesMonths.add(month);
+    // The estimate's own dates say how far it reaches, not the month end.
     if (month == newestMonth) {
-      // A current estimate's latest transaction is not proof that Google
-      // has finished publishing the rest of the selected interval.
-      final last = rows
-          .map((r) => r['Order Charged Date']!)
-          .reduce((a, b) => a.compareTo(b) > 0 ? a : b);
-      if (last.compareTo(_isoDay(window.from)) < 0) continue;
-      recentSalesIncomplete = last.compareTo(_isoDay(window.through)) < 0;
+      salesDays.addAll(inWindow);
+    } else {
+      salesDays.addAll(dateKeys.where((d) =>
+          d.startsWith('${month.substring(0, 4)}-${month.substring(4)}')));
     }
-    salesCount++;
-    // Use observed transaction dates for recent material, not the filename's
-    // theoretical month end. Installations supply exact dates independently.
     historyDays.addAll(rows
         .where((r) => linkedIds.contains(r['Package ID']))
         .map((r) => _validDay(r['Order Charged Date'])!)
@@ -383,33 +451,22 @@ Future<_StoreResults> _readGoogle(
       });
     }
   }
+  final salesTail = history
+      ? (through: null, partial: true)
+      : _googleTail(salesDays, dates, window);
   final out = <(Store, String), PortfolioMetrics>{};
   for (final id in ids) {
     if (obsolete()) break;
-    final prefix = 'stats/installs/installs_${id}_';
-    final names = await namesFor(prefix);
-    final files = <String, String>{};
-    for (final file in names) {
-      final overview = file.endsWith('_overview.csv');
-      if (!file.startsWith(prefix) ||
-          (!overview && !file.endsWith('_country.csv'))) {
-        continue;
-      }
-      final month = file.substring(prefix.length).split('_').first;
-      if (RegExp(r'^\d{6}$').hasMatch(month) &&
-          _inWindow(month, window) &&
-          (overview || !files.containsKey(month))) {
-        files[month] = file;
-      }
-    }
+    final months = await monthsFor('stats/installs/installs_${id}_',
+        RegExp('^stats/installs/installs_${RegExp.escape(id)}_(\\d{6})_'));
     final rows = <Map<String, String>>[];
     final coveredDays = <String>{};
-    for (final MapEntry(key: month, value: file) in files.entries) {
+    for (final month in months) {
       if (obsolete()) break;
-      final report = await _available(() async =>
-          decodeUtf16Csv(await client.downloadReport(bucket, file)));
+      final report = await _available(
+          () => library.googleInstalls(client, bucket, id, month));
       if (report == null) continue;
-      final byCountry = file.endsWith('_country.csv');
+      final byCountry = report.any((r) => r.containsKey('Country'));
       final seen = <(String, String)>{};
       for (final row in report) {
         final day = row['Date'];
@@ -431,11 +488,16 @@ Future<_StoreResults> _readGoogle(
         .map(DateTime.parse)
         .map((d) => DateTime.utc(d.year, d.month, d.day)));
     final installs = googleInstalls(rows, dates);
+    final installTail = history
+        ? (through: null, partial: coveredDays.length < dates.length)
+        : _googleTail(coveredDays, dates, window);
     out[(Store.google, id)] = PortfolioMetrics(
       downloads: coveredDays.isEmpty ? null : installs.installs,
-      revenue: salesCount == 0 ? null : sumUsd(soldByPackage[id]!, table),
-      downloadsPartial: coveredDays.length < dates.length,
-      revenuePartial: salesCount < monthKeys.length || recentSalesIncomplete,
+      revenue: salesMonths.isEmpty ? null : sumUsd(soldByPackage[id]!, table),
+      downloadsPartial: installTail.partial,
+      revenuePartial: salesTail.partial,
+      downloadsThrough: installTail.through,
+      revenueThrough: salesMonths.isEmpty ? null : salesTail.through,
     );
   }
   return (metrics: out, coverage: _bounds(historyDays));

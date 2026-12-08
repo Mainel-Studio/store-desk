@@ -193,7 +193,10 @@ void main() {
         ]));
     expect(hits, hasLength(hits.toSet().length));
     expect(result.total.downloads, 7);
-    expect(result.total.downloadsPartial, true);
+    // cache-informes-tiendas: a published day without a report has no
+    // sales; it does not make the figure partial.
+    expect(result.total.downloadsPartial, false);
+    expect(result.total.downloadsThrough, isNull);
     expect(result.availableWindow,
         (from: DateTime.utc(2026, 11, 30), through: DateTime.utc(2026, 12, 7)));
   });

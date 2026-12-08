@@ -1,0 +1,185 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+import '../core/overview_test.dart' show appleRow, tsv;
+import '../support/fake_store.dart';
+
+// Filtro de fechas y Resumen sobre la copia local (spec
+// cache-informes-tiendas): CA2, CA3, CA4, CA5 y CA6 con los datos de la
+// revisión del 8 de diciembre de 2026.
+
+const _vendor = '85012345';
+final _now = DateTime(2026, 12, 8, 10);
+
+late TestKeys keys;
+
+String _us(DateTime d) => '${d.month.toString().padLeft(2, '0')}/'
+    '${d.day.toString().padLeft(2, '0')}/${d.year}';
+
+/// Apple: app 1 has 10 downloads a day; app 2 has 50 a day from Nov 10 to
+/// 12. Reports exist up to Dec 6; Dec 7 and 8 answer [unpublished]. [fail]
+/// gives a status for a (day, attempt) or null to answer normally.
+class _Apple {
+  _Apple({this.fail, this.unpublished = 404});
+  final int? Function(String day, int attempt)? fail;
+  final int unpublished;
+  final salesHits = <String, int>{};
+
+  late final AscClient client = AscClient(
+      AppleCredentials('issuer', 'KEY123', keys.ecPem),
+      retryDelay: (_) async {}, httpClient: MockClient((r) async {
+    final p = r.url.path;
+    if (r.url.host == 'itunes.apple.com') {
+      return http.Response(jsonEncode({'results': []}), 200);
+    }
+    if (p.endsWith('/appStoreVersions')) {
+      return http.Response(
+          jsonEncode({
+            'data': [
+              {
+                'id': 'v',
+                'attributes': {'appVersionState': 'READY_FOR_SALE'}
+              }
+            ]
+          }),
+          200);
+    }
+    if (p.startsWith('/v1/apps/')) {
+      return http.Response(
+          jsonEncode({
+            'data': {
+              'attributes': {'sku': 'sku${p.split('/').last}'}
+            }
+          }),
+          200);
+    }
+    final date = r.url.queryParameters['filter[reportDate]']!;
+    final attempt = salesHits[date] = (salesHits[date] ?? 0) + 1;
+    final d = DateTime.parse(date);
+    if (!d.isBefore(DateTime(2026, 12, 7))) {
+      return http.Response('{}', unpublished);
+    }
+    if (fail?.call(date, attempt) case final code?) {
+      return http.Response('{}', code);
+    }
+    final b = d.month == 11 && d.day >= 10 && d.day <= 12;
+    return http.Response(
+        tsv([
+          appleRow('1', '1', '10', '0', 'USD', _us(d)),
+          if (b) appleRow('2', '1', '50', '0', 'USD', _us(d)),
+        ]),
+        200);
+  }));
+}
+
+const _apps = [
+  LinkedApp(id: 'a', name: 'A', appleAppId: '1'),
+  LinkedApp(id: 'b', name: 'B', appleAppId: '2'),
+];
+
+Future<PortfolioOverview> _month(_Apple apple, ReportLibrary lib,
+        {DateTime? now}) =>
+    readPortfolioOverview(
+      data: LocalData(appleVendorNumber: _vendor, apps: _apps),
+      asc: apple.client,
+      play: null,
+      period: PortfolioPeriod.month,
+      now: now ?? _now,
+      reports: lib,
+    );
+
+bool _inNov9to20(String day) {
+  final d = DateTime.parse(day);
+  return d.month == 11 && d.day >= 9 && d.day <= 20;
+}
+
+void main() {
+  setUpAll(() async => keys = await TestKeys.generate());
+
+  test('CA5: first-try failures are retried; A=290 and B=150, not 170 and 0',
+      () async {
+    final apple = _Apple(
+        fail: (day, attempt) => _inNov9to20(day) && attempt == 1 ? 500 : null);
+    final result = await _month(apple, ReportLibrary(clock: () => _now));
+    expect(result.apps['a']![Store.apple]!.downloads, 290);
+    expect(result.apps['b']![Store.apple]!.downloads, 150);
+    expect(result.total.downloadsPartial, false);
+  });
+
+  for (final status in [404, 500]) {
+    test(
+        'CA4: unpublished Dec 7-8 ($status) show "data through Dec 6", '
+        'not partial', () async {
+      final result = await _month(
+          _Apple(unpublished: status), ReportLibrary(clock: () => _now));
+      final a = result.apps['a']![Store.apple]!;
+      expect(a.downloads, 290);
+      expect(a.downloadsPartial, false);
+      expect(a.downloadsThrough, DateTime.utc(2026, 12, 6));
+      expect(result.total.downloadsThrough, DateTime.utc(2026, 12, 6));
+    });
+  }
+
+  test(
+      'CA3: a day that keeps failing is partial, is not kept and is asked '
+      'for again on the next look', () async {
+    final apple = _Apple(fail: (day, _) => day == '2026-11-10' ? 500 : null);
+    var now = _now;
+    final store = MemoryReportCacheStore();
+    final lib = ReportLibrary(store: store, clock: () => now);
+    final first = await _month(apple, lib);
+    expect(first.apps['a']![Store.apple]!.downloads, 280);
+    expect(first.apps['b']![Store.apple]!.downloads, 100);
+    expect(first.total.downloadsPartial, true);
+    expect(apple.salesHits['2026-11-10'], 2, reason: 'one retry');
+    final kept = store.entries.values.expand((e) => e.keys).toSet();
+    expect(kept, isNot(contains('DAILY-2026-11-10')));
+    expect(kept, contains('DAILY-2026-11-11'));
+    now = now.add(const Duration(minutes: 3));
+    await _month(apple, lib, now: now);
+    expect(apple.salesHits['2026-11-10'], 4);
+    expect(apple.salesHits['2026-11-11'], 1, reason: 'kept as definitive');
+  });
+
+  test(
+      'CA2 + CA6: every app summary and the 30-day filter share one request '
+      'per day, and agree on the days they share', () async {
+    final apple = _Apple();
+    final lib = ReportLibrary(clock: () => _now);
+    final data = LocalData(appleVendorNumber: _vendor, apps: _apps);
+    final results = await Future.wait([
+      for (final app in _apps)
+        refreshOverview(
+            app: app,
+            data: data,
+            asc: apple.client,
+            play: null,
+            now: _now,
+            reports: lib),
+      _month(apple, lib),
+    ]);
+    final portfolio = results.last as PortfolioOverview;
+    final summaryB = results[1] as AppOverview;
+    expect(apple.salesHits.values.where((n) => n > 1), isEmpty,
+        reason: '${apple.salesHits}');
+    // B only sells on Nov 10-12, inside both windows.
+    expect((summaryB.apple.downloads as Value<int>).value, 150);
+    expect(portfolio.apps['b']![Store.apple]!.downloads, 150);
+    // A: the summary ends on Dec 6 (Nov 7-Dec 6) and the filter on Dec 8
+    // (Nov 8-Dec 6 with data): they differ only by Nov 7.
+    final summaryA = results[0] as AppOverview;
+    expect((summaryA.apple.downloads as Value<int>).value - 10,
+        portfolio.apps['a']![Store.apple]!.downloads);
+  });
+
+  test('without a library each call still reads the store once per day',
+      () async {
+    final apple = _Apple();
+    await _month(apple, ReportLibrary(clock: () => _now));
+    expect(apple.salesHits.values.where((n) => n > 1), isEmpty);
+  });
+}

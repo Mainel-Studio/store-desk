@@ -357,6 +357,8 @@ class _PortfolioHeader extends StatelessWidget {
                     : Value(revenue),
                 downloadsPartial: total!.downloadsPartial,
                 revenuePartial: total.revenuePartial,
+                downloadsThrough: total.downloadsThrough,
+                revenueThrough: total.revenueThrough,
               ),
             ],
           ])),

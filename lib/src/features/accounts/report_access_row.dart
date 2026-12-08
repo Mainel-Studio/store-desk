@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart'
-    show LocalData, ReportAccess;
+    show LocalData, ReportAccess, ReportLibrary;
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import '../overview/overview_provider.dart';
 
 /// Campo de un acceso a informes del Resumen (número de vendedor o bucket)
 /// con «Guardar y comprobar» (CA-12). No es un secreto: va a los datos
@@ -23,6 +24,7 @@ class ReportAccessRow extends ConsumerStatefulWidget {
     required this.isValid,
     required this.invalidMessage,
     required this.check,
+    this.clearCopy,
   });
 
   final String title, help;
@@ -46,6 +48,10 @@ class ReportAccessRow extends ConsumerStatefulWidget {
 
   /// Comprueba el acceso; null si la cuenta no está conectada.
   final Future<ReportAccess> Function(String value)? Function(WidgetRef) check;
+
+  /// Forgets the local copy of this account's reports (spec
+  /// cache-informes-tiendas). Null hides the button.
+  final Future<void> Function(ReportLibrary library, String value)? clearCopy;
 
   @override
   ConsumerState<ReportAccessRow> createState() => _ReportAccessRowState();
@@ -117,9 +123,45 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
     }
   }
 
+  Future<void> _clearCopy() async {
+    final clear = widget.clearCopy;
+    final saved = widget
+        .read(ref.read(localDataProvider).valueOrNull ?? const LocalData());
+    if (clear == null || saved == null || _busy) return;
+    final l = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.reportCopyClearTitle),
+        content: SizedBox(width: 420, child: Text(l.reportCopyClearBody)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel)),
+          FilledButton(
+              key: const ValueKey('confirm-clear-report-copy'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.delete)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await clear(ref.read(reportLibraryProvider), saved);
+      ref.invalidate(portfolioOverviewProvider);
+      if (mounted) setState(() => _status = (l) => l.reportCopyCleared);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final hasSaved = widget.read(
+            ref.watch(localDataProvider).valueOrNull ?? const LocalData()) !=
+        null;
     // Si Cuentas se abrió antes de cargar los datos, el campo toma el valor
     // guardado al llegar (sin pisar lo que ya se haya escrito).
     ref.listen(localDataProvider, (_, next) {
@@ -128,7 +170,7 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
         _field.text = saved;
       }
     });
-    return DeskRow(
+    final row = DeskRow(
       title: widget.title,
       subtitle:
           _status == null ? widget.help : '${widget.help}\n${_status!(l)}',
@@ -151,5 +193,17 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
         ),
       ]),
     );
+    if (widget.clearCopy == null || !hasSaved) return row;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      row,
+      DeskRow(
+        title: l.reportCopyTitle,
+        subtitle: l.reportCopyHelp,
+        trailing: TextButton(
+          onPressed: _busy ? null : _clearCopy,
+          child: Text(l.reportCopyClear),
+        ),
+      ),
+    ]);
   }
 }

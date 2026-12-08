@@ -225,6 +225,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
                 if (asc == null) return null;
                 return (v) => checkAppleSalesAccess(asc, v, DateTime.now());
               },
+              clearCopy: (library, vendor) => library.clearApple(vendor),
             ),
           ],
         ),
@@ -348,6 +349,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
                 if (play == null) return null;
                 return (v) => checkGoogleReportsAccess(play, v);
               },
+              clearCopy: (library, bucket) => library.clearGoogle(bucket),
             ),
           ],
         ),
