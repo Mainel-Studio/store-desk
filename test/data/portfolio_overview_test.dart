@@ -79,10 +79,11 @@ void main() {
     expect(unavailable.revenue, isNull);
   });
 
-  test('uses disjoint Apple yearly, monthly and daily dates for history',
-      () async {
+  test(
+      'history: yearly and monthly reports before the daily ones, and the '
+      'first daily month is the monthly report minus its days', () async {
     final keys = await TestKeys.generate();
-    final hit = <String>{};
+    final hits = <String>[];
     const rows =
         'Apple Identifier\tParent Identifier\tProduct Type Identifier\t'
         'Units\tCustomer Price\tCustomer Currency\tBegin Date\n';
@@ -91,14 +92,18 @@ void main() {
       if (r.url.path == '/v1/apps/1') {
         return http.Response('{"data":{"attributes":{"sku":"one"}}}', 200);
       }
+      if (r.url.host == 'itunes.apple.com') {
+        return http.Response('{"results":[]}', 200);
+      }
       final date = r.url.queryParameters['filter[reportDate]'];
       final frequency = r.url.queryParameters['filter[frequency]'];
       final key = '$frequency:$date';
-      expect(hit.add(key), true);
+      hits.add(key);
       final (count, start) = switch (key) {
         'YEARLY:2024-01-01' => (70, '01/01/2024'),
-        'YEARLY:2025-01-01' => (30, '01/01/2025'),
-        'MONTHLY:2026-01-01' => (4, '01/01/2026'),
+        'MONTHLY:2025-01-01' => (30, '01/01/2025'),
+        'MONTHLY:2025-02-01' => (5, '02/01/2025'),
+        'DAILY:2025-02-20' => (1, '02/20/2025'),
         'DAILY:2026-02-06' => (2, '02/06/2026'),
         _ => (0, ''),
       };
@@ -118,15 +123,29 @@ void main() {
       period: PortfolioPeriod.all,
       now: DateTime(2026, 2, 7),
     );
-    expect(result.total.downloads, 36);
+    // 30 (January) + 4 (February 1-11: 5 in the month, 1 on a daily day)
+    // + 1 + 2. The yearly 2024 report is another app's.
+    expect(result.total.downloads, 37);
     expect(result.availableWindow,
         (from: DateTime.utc(2025), through: DateTime.utc(2026, 2, 6)));
-    expect(result.total.revenue?.usd, 36);
+    expect(result.total.revenue?.usd, 37);
     expect(
-        hit,
-        containsAll(
-            ['YEARLY:2025-01-01', 'MONTHLY:2026-01-01', 'DAILY:2026-02-06']));
-    expect(hit, isNot(contains('DAILY:2026-01-01')));
+        hits,
+        containsAll([
+          'YEARLY:2024-01-01',
+          'MONTHLY:2025-01-01',
+          'MONTHLY:2025-02-01',
+          'DAILY:2025-02-12',
+          'DAILY:2026-02-06',
+        ]));
+    // Daily reports only for the days Apple still keeps; no yearly 2025,
+    // whose days are read one by one.
+    expect(hits, isNot(contains('DAILY:2025-02-11')));
+    expect(hits, isNot(contains('YEARLY:2025-01-01')));
+    for (final hit in hits.toSet()) {
+      expect(hits.where((h) => h == hit).length, lessThanOrEqualTo(2),
+          reason: hit);
+    }
   });
 
   test('January and February use aggregate reports on their release dates', () {
@@ -144,8 +163,7 @@ void main() {
         true);
   });
 
-  test('a missing aggregate Apple report falls back to recent daily files',
-      () async {
+  test('a quarter is read day by day, each day at most twice', () async {
     final keys = await TestKeys.generate();
     final hits = <String>[];
     const header =
@@ -183,14 +201,11 @@ void main() {
       period: PortfolioPeriod.quarter,
       now: DateTime(2026, 12, 7),
     );
-    expect(
-        hits,
-        containsAll([
-          'MONTHLY:2026-11-01',
-          'MONTHLY:2026-11',
-          'DAILY:2026-11-30',
-          'DAILY:2026-12-07'
-        ]));
+    // The history keeps one figure per day: the last year is never read
+    // by months.
+    expect(hits, containsAll(['DAILY:2026-11-30', 'DAILY:2026-12-07']));
+    expect(hits.where((h) => h.startsWith('MONTHLY') || h.startsWith('YEARLY')),
+        isEmpty);
     // cache-informes-tiendas: a failed day gets one more try, never more.
     for (final hit in hits.toSet()) {
       expect(hits.where((h) => h == hit).length, lessThanOrEqualTo(2),

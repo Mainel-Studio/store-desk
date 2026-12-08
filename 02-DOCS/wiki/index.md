@@ -53,3 +53,4 @@
 | Interfaz móvil de Store Desk | [Especificación aprobada](sdd/specs/interfaz-movil.md), [plan aprobado](sdd/plans/interfaz-movil.md) |
 | Overview global por periodo | [Especificación](sdd/specs/portfolio-overview.md), [plan](sdd/plans/portfolio-overview.md), [progreso](sdd/progress/portfolio-overview.md), [revisión](sdd/reviews/portfolio-overview.md) |
 | Copia local de informes de las tiendas | [Spec](sdd/specs/cache-informes-tiendas.md) · [Plan](sdd/plans/cache-informes-tiendas.md) · [Progreso](sdd/progress/cache-informes-tiendas.md) · [Verificación PASS](sdd/verifications/cache-informes-tiendas-2026-12-08.md) |
+| Histórico local de cifras y filtros sin red | [Spec](sdd/specs/historico-local-metricas.md) · [Verificación PASS](sdd/verifications/historico-local-metricas-2026-12-08.md) |

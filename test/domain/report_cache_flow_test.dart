@@ -370,18 +370,29 @@ void main() {
       expect(a(result).downloadsPartial, true);
     });
 
-    test('a rate-limited month is not fanned out into its days', () async {
+    test('a rate-limited history month stops the reading and is partial',
+        () async {
       final (asc, hits) = byFrequency((f, _) => f == 'MONTHLY' ? 429 : null);
-      final result = await read(asc, PortfolioPeriod.quarter);
-      expect(hits.where((h) => h.startsWith('DAILY:2026-10')), isEmpty);
+      final result = await read(asc, PortfolioPeriod.all);
+      // Nothing older than the daily window is read day by day.
+      expect(
+          hits.where((h) =>
+              h.startsWith('DAILY:') &&
+              DateTime.parse(h.substring(6))
+                  .isBefore(appleDailyFrom(DateTime.utc(2026, 12, 8)))),
+          isEmpty);
       expect(a(result).downloadsPartial, true);
     });
 
-    test('a missing day 361 days back is retried, not "no sales"', () async {
+    test('days older than the daily window come from the monthly report',
+        () async {
       final (asc, hits) =
           byFrequency((f, d) => f != 'DAILY' || d == '2025-12-12' ? 404 : null);
       await read(asc, PortfolioPeriod.year);
-      expect(hits.where((h) => h == 'DAILY:2025-12-12'), hasLength(2));
+      expect(appleDailyFrom(DateTime.utc(2026, 12, 8)),
+          DateTime.utc(2025, 12, 13));
+      expect(hits, isNot(contains('DAILY:2025-12-12')));
+      expect(hits, contains('MONTHLY:2025-12-01'));
     });
   });
 }

@@ -169,26 +169,20 @@ void main() {
       expect(find.textContaining('la tienda respondió'), findsNothing);
     });
 
-    testWidgets('CA15: the period figures reload after an account change',
+    testWidgets('CA15: the local history reloads after an account change',
         (tester) async {
-      var builds = 0;
-      await open(tester, both, extra: [
-        portfolioOverviewProvider.overrideWith((ref, period) async {
-          builds++;
-          return PortfolioOverview(
-              portfolioWindow(period, DateTime(2026, 12, 8)), {});
-        }),
-      ]);
+      await open(tester, both);
       final container =
           ProviderScope.containerOf(tester.element(find.byType(StoreDeskApp)));
-      final sub = container.listen(
-          portfolioOverviewProvider(PortfolioPeriod.month), (_, __) {});
+      var changes = 0;
+      final sub =
+          container.listen(metricsHistoryProvider, (_, __) => changes++);
       addTearDown(sub.close);
       await tester.pumpAndSettle();
-      final before = builds;
+      final before = changes;
       await saveField(tester, 'vendor-number', '99');
       await tester.pumpAndSettle();
-      expect(builds, greaterThan(before));
+      expect(changes, greaterThan(before));
     });
 
     testWidgets('no button without a saved vendor number or bucket',

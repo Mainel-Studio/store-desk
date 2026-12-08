@@ -41,8 +41,15 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
 
   /// Al abrir: cada app se refresca si su foto falta o tiene más de una hora,
   /// la misma regla que el Resumen de una app (CA-15). [force] las pide todas.
+  ///
+  /// Las cifras del periodo salen del histórico local: se descarga si falta o
+  /// es antiguo, y siempre con [force]. Cambiar el periodo no descarga nada.
   void _refreshAll({bool force = false}) {
-    if (force) ref.invalidate(portfolioOverviewProvider);
+    ref.read(metricsHistoryProvider.future).then((_) {
+      if (mounted) {
+        ref.read(metricsHistoryProvider.notifier).sync(force: force);
+      }
+    }, onError: (_) {});
     ref.read(localDataProvider.future).then((data) {
       if (!mounted) return;
       for (final app in data.apps) {
@@ -76,8 +83,9 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
     final apps =
         ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
     final creds = ref.watch(credentialsProvider).valueOrNull;
-    final refreshing =
+    final refreshing = ref.watch(metricsSyncingProvider) ||
         apps.any((a) => ref.watch(overviewRefreshingProvider(a.id)));
+    final historyError = ref.watch(metricsSyncErrorProvider);
     final portfolio =
         apps.isEmpty ? null : ref.watch(portfolioOverviewProvider(_period));
     return Column(
@@ -126,7 +134,8 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                       const SizedBox(height: DeskSpace.xl),
                   itemBuilder: (_, i) {
                     if (i == 0) {
-                      return _PortfolioHeader(result: portfolio!);
+                      return _PortfolioHeader(
+                          result: portfolio!, error: historyError);
                     }
                     final app = apps[i - 1];
                     return _AppEntry(
@@ -304,8 +313,11 @@ class _PortfolioFilter extends StatelessWidget {
 }
 
 class _PortfolioHeader extends StatelessWidget {
-  const _PortfolioHeader({required this.result});
+  const _PortfolioHeader({required this.result, this.error});
   final AsyncValue<PortfolioOverview> result;
+
+  /// El último fallo al descargar el histórico: las cifras son las guardadas.
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +350,12 @@ class _PortfolioHeader extends StatelessWidget {
             if (result.isLoading) ...[
               const SizedBox(height: DeskSpace.sm),
               const LinearProgressIndicator(),
+            ],
+            if (error case final e?) ...[
+              const SizedBox(height: DeskSpace.sm),
+              Text(l.overviewRefreshFailed(errorText(l, e)),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.error)),
             ],
             if (result.hasError) ...[
               const SizedBox(height: DeskSpace.sm),

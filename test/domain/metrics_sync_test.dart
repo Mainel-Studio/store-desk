@@ -1,0 +1,328 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+import '../core/overview_test.dart' show appleRow, tsv, utf16, zipOf;
+import '../support/fake_store.dart';
+
+// Refresco del histórico local (spec historico-local-metricas): al enlazar se
+// descarga todo; después solo lo que puede cambiar; el botón Actualizar
+// vuelve a pedir lo provisional; los periodos no piden nada.
+
+const _vendor = '85012345';
+const _bucket = 'pubsite_prod_x';
+const _pkg = 'com.x';
+final _now = DateTime(2026, 12, 8, 10);
+
+String _us(DateTime d) => '${d.month.toString().padLeft(2, '0')}/'
+    '${d.day.toString().padLeft(2, '0')}/${d.year}';
+
+late TestKeys keys;
+
+/// Apple: la app 1 vende 2 descargas cada día con informe diario (hasta el
+/// 6 de diciembre); los meses y años antiguos traen 100 descargas.
+class _Apple {
+  final sales = <String>[];
+  var lookups = 0;
+
+  late final AscClient client = AscClient(
+      AppleCredentials('issuer', 'KEY123', keys.ecPem),
+      retryDelay: (_) async {}, httpClient: MockClient((r) async {
+    if (r.url.host == 'itunes.apple.com') {
+      lookups++;
+      return http.Response(
+          jsonEncode({
+            'results': [
+              {'averageUserRating': 4.6, 'userRatingCount': 42}
+            ]
+          }),
+          200);
+    }
+    if (r.url.path == '/v1/apps/1') {
+      return http.Response('{"data":{"attributes":{"sku":"sku1"}}}', 200);
+    }
+    final date = r.url.queryParameters['filter[reportDate]']!;
+    final frequency = r.url.queryParameters['filter[frequency]']!;
+    sales.add('$frequency:$date');
+    final d = DateTime.parse(date.length == 7 ? '$date-01' : date);
+    if (frequency == 'DAILY') {
+      if (!d.isBefore(DateTime(2026, 12, 7))) return http.Response('{}', 404);
+      return http.Response(
+          tsv([appleRow('1', '1', '2', '1', 'USD', _us(d))]), 200);
+    }
+    if (frequency == 'YEARLY' && d.year < 2024) {
+      return http.Response('{}', 404);
+    }
+    return http.Response(
+        tsv([appleRow('1', '1', '100', '1', 'USD', _us(d))]), 200);
+  }));
+}
+
+void main() {
+  setUpAll(() async => keys = await TestKeys.generate());
+
+  group('Apple', () {
+    test(
+        'la primera vez descarga todo el histórico; la segunda no pide los '
+        'días definitivos', () async {
+      final apple = _Apple();
+      final library =
+          ReportLibrary(store: MemoryReportCacheStore(), clock: () => _now);
+      final first = await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now);
+      expect(first.error, isNull);
+      final product = first.history.products['1']!;
+      // Un día por cada día que Apple aún da día a día.
+      final dailyFrom = appleDailyFrom(DateTime.utc(2026, 12, 8));
+      expect(
+          product.downloads.spans
+              .where((s) => s.singleDay && !s.from.isBefore(dailyFrom)),
+          hasLength(DateTime.utc(2026, 12, 7).difference(dailyFrom).inDays));
+      expect(product.downloads.pending,
+          {DateTime.utc(2026, 12, 7), DateTime.utc(2026, 12, 8)});
+      expect(product.downloads.failed, isEmpty);
+      expect(product.ratings.single.rating.count, 42);
+      expect(apple.sales, contains('YEARLY:2024-01-01'));
+
+      // Más tarde, con el histórico guardado: solo lo que aún no es
+      // definitivo (los últimos días) vuelve a la tienda.
+      apple.sales.clear();
+      final later = _now.add(const Duration(hours: 2));
+      final second = await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: later,
+          previous: first.history);
+      expect(apple.sales.where((h) => !h.startsWith('DAILY:2026-12')), isEmpty);
+      expect(apple.sales.toSet(), hasLength(lessThanOrEqualTo(5)));
+      expect(second.history.products['1']!.downloads.spans.length,
+          product.downloads.spans.length);
+    });
+
+    test('Actualizar vuelve a pedir lo provisional aunque sea reciente',
+        () async {
+      final apple = _Apple();
+      final library =
+          ReportLibrary(store: MemoryReportCacheStore(), clock: () => _now);
+      final first = await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now);
+      apple.sales.clear();
+      await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now,
+          previous: first.history);
+      // Sin forzar y al momento: nada.
+      expect(
+          apple.sales.where((h) => h.startsWith('DAILY:2026-12-0')), isEmpty);
+      await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now,
+          previous: first.history,
+          force: true);
+      // Los informes de menos de tres días aún pueden cambiar.
+      expect(apple.sales, contains('DAILY:2026-12-06'));
+      // Lo definitivo sigue sin pedirse.
+      expect(apple.sales, isNot(contains('DAILY:2026-12-04')));
+      expect(apple.sales, isNot(contains('DAILY:2026-11-01')));
+    });
+
+    test('los días guardados que Apple ya no da se conservan', () async {
+      final apple = _Apple();
+      final library = ReportLibrary(clock: () => _now);
+      // Un día de hace más de un año, guardado en su momento.
+      final old = DateTime.utc(2025, 6, 10);
+      final previous = MetricsHistory(store: Store.apple, products: {
+        '1': ProductHistory(
+            downloads: MetricSeries(spans: [Span(old, old, 7)]),
+            revenue: MetricSeries(spans: [
+              Span(old, old, const {'USD': 7})
+            ])),
+      });
+      final result = await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now,
+          previous: previous);
+      final june = filterSeries(
+          result.history.products['1']!.downloads,
+          (from: DateTime.utc(2025, 6), through: DateTime.utc(2025, 6, 30)),
+          addCounts);
+      // El mes de junio llega entero del informe mensual: manda él, porque
+      // el día guardado no cubre el mes.
+      expect(june.value, 100);
+      expect(june.partial, false);
+    });
+
+    test('un fallo deja sus días como fallidos y conserva lo guardado',
+        () async {
+      final library = ReportLibrary(clock: () => _now);
+      final apple = _Apple();
+      final first = await syncAppleHistory(
+          library: library,
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now);
+      final broken = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+          retryDelay: (_) async {},
+          httpClient: MockClient((r) async => http.Response('{}', 401)));
+      final second = await syncAppleHistory(
+          library: ReportLibrary(clock: () => _now),
+          asc: broken,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now,
+          previous: first.history,
+          force: true);
+      expect(second.error, isA<ApiException>());
+      final month = filterSeries(
+          second.history.products['1']!.downloads,
+          (from: DateTime.utc(2026, 11), through: DateTime.utc(2026, 11, 30)),
+          addCounts);
+      expect(month.value, 60);
+      expect(month.partial, false);
+      // La puntuación guardada sigue.
+      expect(second.history.products['1']!.ratings, isNotEmpty);
+    });
+  });
+
+  group('Google', () {
+    String installs(Map<String, int> byDay) =>
+        'Date,Package Name,Daily User Installs\n'
+        '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
+    String ratings(Map<String, String> byDay) =>
+        'Date,Package Name,Daily Average Rating,Total Average Rating\n'
+        '${byDay.entries.map((e) => '${e.key},$_pkg,5,${e.value}').join('\n')}\n';
+    String sales(List<(String, String)> rows) =>
+        'Order Charged Date,Financial Status,Package ID,Charged Amount,Currency of Sale\n'
+        '${rows.map((r) => '${r.$1},Charged,$_pkg,${r.$2},USD').join('\n')}\n';
+
+    final objects = <String, List<int>>{
+      'stats/installs/installs_${_pkg}_202410_overview.csv':
+          utf16(installs({'2024-10-01': 3, '2024-10-02': 4}), le: true),
+      'stats/installs/installs_${_pkg}_202612_overview.csv':
+          utf16(installs({'2026-12-01': 5, '2026-12-02': 6}), le: true),
+      'stats/ratings/ratings_${_pkg}_202612_overview.csv':
+          utf16(ratings({'2026-12-01': '4.1', '2026-12-02': '4.2'}), le: true),
+      'sales/salesreport_202410.zip': zipOf({
+        'salesreport_202410.csv': utf8.encode(sales([('2024-10-01', '9')])),
+      }, stored: {}),
+      'sales/salesreport_202612.zip': zipOf({
+        'salesreport_202612.csv': utf8.encode(sales([('2026-12-02', '1.5')])),
+      }, stored: {}),
+    };
+
+    PlayClient play(List<String> asked) => PlayClient(
+            GoogleCredentials('svc@example.invalid', keys.rsaPem,
+                'https://oauth2.test/token'), httpClient: MockClient((r) async {
+          if (r.url.host == 'oauth2.test') {
+            return http.Response(
+                jsonEncode({'access_token': 'tok', 'expires_in': 3600}), 200,
+                headers: {'content-type': 'application/json'});
+          }
+          final p = r.url.path;
+          if (p == '/storage/v1/b/$_bucket/o') {
+            final prefix = r.url.queryParameters['prefix'] ?? '';
+            asked.add('list:$prefix');
+            return http.Response(
+                jsonEncode({
+                  'items': [
+                    for (final n in objects.keys)
+                      if (n.startsWith(prefix)) {'name': n}
+                  ]
+                }),
+                200,
+                headers: {'content-type': 'application/json'});
+          }
+          final name = Uri.decodeComponent(
+              p.substring('/storage/v1/b/$_bucket/o/'.length));
+          asked.add('get:$name');
+          final bytes = objects[name];
+          return bytes == null
+              ? http.Response('', 404)
+              : http.Response.bytes(bytes, 200);
+        }));
+
+    test('todo el histórico del bucket, por día, con valoraciones', () async {
+      final asked = <String>[];
+      final result = await syncGoogleHistory(
+          library: ReportLibrary(clock: () => _now),
+          play: play(asked),
+          bucket: _bucket,
+          packages: [_pkg],
+          now: _now);
+      expect(result.error, isNull);
+      final p = result.history.products[_pkg]!;
+      PeriodFigure<int> downloads(DayWindow w) =>
+          filterSeries(p.downloads, w, addCounts);
+      // Octubre de 2024 también: todo lo que hay en el bucket.
+      expect(
+          downloads((
+            from: DateTime.utc(2008),
+            through: DateTime.utc(2026, 12, 8)
+          )).value,
+          18);
+      final week =
+          (from: DateTime.utc(2026, 12, 1), through: DateTime.utc(2026, 12, 8));
+      expect(downloads(week).value, 11);
+      // Google publica con retraso: «datos hasta el 2», no parcial.
+      expect(downloads(week).through, DateTime.utc(2026, 12, 2));
+      expect(downloads(week).partial, false);
+      final revenue = filterSeries(p.revenue, week, addAmounts);
+      expect(revenue.value, {'USD': 1.5});
+      expect(ratingAt(p.ratings, week)?.average, 4.2);
+      expect(
+          ratingAt(p.ratings, (
+            from: DateTime.utc(2026, 12, 1),
+            through: DateTime.utc(2026, 12, 1)
+          ))?.average,
+          4.1);
+    });
+
+    test('los meses cerrados se piden una vez; Actualizar repite los abiertos',
+        () async {
+      final asked = <String>[];
+      final library =
+          ReportLibrary(store: MemoryReportCacheStore(), clock: () => _now);
+      final first = await syncGoogleHistory(
+          library: library,
+          play: play(asked),
+          bucket: _bucket,
+          packages: [_pkg],
+          now: _now);
+      asked.clear();
+      await syncGoogleHistory(
+          library: library,
+          play: play(asked),
+          bucket: _bucket,
+          packages: [_pkg],
+          now: _now,
+          previous: first.history,
+          force: true);
+      final gets = asked.where((a) => a.startsWith('get:')).toList();
+      expect(gets, isNot(contains(contains('202410'))));
+      expect(gets, contains(contains('installs_${_pkg}_202612')));
+    });
+  });
+}

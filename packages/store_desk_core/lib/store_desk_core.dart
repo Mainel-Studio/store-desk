@@ -5,6 +5,7 @@ export 'src/core/keychain.dart';
 export 'src/core/listing_locales.dart';
 export 'src/core/listing_text.dart';
 export 'src/core/local_data.dart';
+export 'src/core/metrics_history.dart';
 export 'src/core/models.dart';
 export 'src/core/overview.dart';
 export 'src/core/pricing_engine.dart';
@@ -27,6 +28,7 @@ export 'src/domain/listing_preview.dart'
     show ListingPreview, nextVersionString, previewListingPlan, pruneUnchanged;
 export 'src/domain/listing_queries.dart';
 export 'src/domain/listing_service.dart';
+export 'src/domain/metrics_sync.dart';
 export 'src/domain/overview_service.dart';
 export 'src/domain/price_table.dart';
 export 'src/domain/pricing_service.dart';

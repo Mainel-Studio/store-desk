@@ -1,0 +1,633 @@
+// Refresco del histórico local de cifras (spec historico-local-metricas):
+// lee de las tiendas, a través de la copia local de informes, todo el
+// histórico de cada app enlazada y lo deja por día en un [MetricsHistory].
+// Es la única parte del Overview que pide cosas a la red; los filtros de
+// fechas solo filtran el resultado.
+
+import '../core/metrics_history.dart';
+import '../core/models.dart';
+import '../core/overview.dart';
+import '../data/api_exception.dart';
+import '../data/apple/asc_client.dart';
+import '../data/google/play_client.dart';
+import '../data/report_library.dart';
+import 'portfolio_overview.dart';
+
+/// Lo que dejó un refresco de una cuenta: el histórico, ya combinado con el
+/// guardado, y el primer fallo de la tienda si lo hubo (los días que faltan
+/// por él quedan marcados como fallidos dentro del histórico).
+typedef MetricsSync = ({MetricsHistory history, Object? error});
+
+/// Apple conserva los informes diarios unos 365 días: los días de este
+/// margen se guardan uno a uno. Se dejan unos días de holgura porque cerca del
+/// límite un informe que falta puede haber caducado (ver
+/// [kAppleDailyRetentionDays]); esos días salen del informe mensual, y los ya
+/// guardados en días anteriores se conservan día a día.
+const kAppleDailyHistoryDays = kAppleDailyRetentionDays;
+
+/// Apple publica el informe de un día al día siguiente (hacia las 8:00 PT) y
+/// responde 404 o 5xx hasta entonces: hoy y los dos días anteriores pueden
+/// estar aún sin publicar.
+const kAppleUnpublishedDays = 2;
+
+/// Peticiones simultáneas de informes a Apple.
+const _appleConcurrency = 4;
+
+DateTime _utcDay(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+
+List<DateTime> _dates(DateTime from, DateTime through) => [
+      for (var day = from;
+          !day.isAfter(through);
+          day = DateTime.utc(day.year, day.month, day.day + 1))
+        day,
+    ];
+
+/// Los informes de Apple que cubren [range] sin solaparse: un informe diario
+/// por día de los últimos [kAppleDailyHistoryDays] días y, antes, meses y años
+/// enteros. El mes en el que empiezan los diarios se pide también entero: su
+/// parte sin informe diario es el mes menos sus días ([appleBoundaryMonth]).
+List<ApplePortfolioSlice> appleHistoryPlan(DayWindow range,
+    {required bool history}) {
+  final dailyFrom = appleDailyFrom(range.through);
+  final out = <ApplePortfolioSlice>[];
+  void daily(DateTime day) =>
+      out.add((from: day, through: day, frequency: 'DAILY'));
+  for (final s in applePortfolioSlices(range, history: history)) {
+    if (s.frequency == 'DAILY' || s.through.isBefore(dailyFrom)) {
+      out.add(s);
+      continue;
+    }
+    // Un mes o un año que llega a los días con informe diario: lo anterior a
+    // ellos va por meses y lo demás por días.
+    var day = s.from;
+    while (!day.isAfter(s.through)) {
+      final nextMonth = DateTime.utc(day.year, day.month + 1);
+      if (nextMonth.isAfter(dailyFrom) || day.day != 1) {
+        daily(day);
+        day = DateTime.utc(day.year, day.month, day.day + 1);
+      } else {
+        out.add((
+          from: day,
+          through: nextMonth.subtract(const Duration(days: 1)),
+          frequency: 'MONTHLY'
+        ));
+        day = nextMonth;
+      }
+    }
+  }
+  final boundary = appleBoundaryMonth(range);
+  if (boundary != null) out.add(boundary);
+  // Los días antes de [dailyFrom] ya no tienen informe diario.
+  return [
+    for (final s in out)
+      if (s.frequency != 'DAILY' || !s.from.isBefore(dailyFrom)) s,
+  ];
+}
+
+/// El primer día que aún tiene informe diario de Apple.
+DateTime appleDailyFrom(DateTime today) =>
+    DateTime.utc(today.year, today.month, today.day - kAppleDailyHistoryDays);
+
+/// El mes en el que empiezan los informes diarios, si [range] incluye días
+/// suyos anteriores a ellos y su informe mensual ya está publicado.
+ApplePortfolioSlice? appleBoundaryMonth(DayWindow range) {
+  final dailyFrom = appleDailyFrom(range.through);
+  if (dailyFrom.day == 1 || !range.from.isBefore(dailyFrom)) return null;
+  final start = DateTime.utc(dailyFrom.year, dailyFrom.month);
+  final next = DateTime.utc(dailyFrom.year, dailyFrom.month + 1);
+  if (range.through.isBefore(next.add(const Duration(days: 4)))) return null;
+  return (
+    from: start,
+    through: next.subtract(const Duration(days: 1)),
+    frequency: 'MONTHLY'
+  );
+}
+
+// ---------------------------------------------------------------- App Store
+
+class _AppleFetch {
+  final loaded = <ApplePortfolioSlice, List<AppleSalesRow>>{};
+  final unpublished = <DateTime>{};
+  Object? error;
+  bool blocked = false;
+}
+
+/// Lee los informes de [plan]. Un día que falla se reintenta una vez; uno
+/// reciente sin publicar no es un fallo; un día antiguo sin informe es un día
+/// sin ventas; un mes o un año sin informe se lee por días si aún los hay.
+Future<_AppleFetch> _fetchApple(ReportLibrary library, AscClient client,
+    String vendor, List<ApplePortfolioSlice> plan, DateTime today,
+    {required bool force, required bool Function() obsolete}) async {
+  final out = _AppleFetch();
+  final dailyFloor = appleDailyFrom(today);
+  final unpublishedFrom =
+      today.subtract(const Duration(days: kAppleUnpublishedDays));
+  final fallbacks = <ApplePortfolioSlice>[];
+  final retries = <ApplePortfolioSlice>[];
+
+  // [holes]: días recientes que se releen porque un día posterior ya tiene
+  // datos, así que no pueden estar esperando a publicarse.
+  Future<void> read(List<ApplePortfolioSlice> slices,
+      {required bool canFallback,
+      bool retry = false,
+      bool holes = false}) async {
+    for (var i = 0;
+        i < slices.length && !obsolete() && !out.blocked;
+        i += _appleConcurrency) {
+      await Future.wait(
+          slices.skip(i).take(_appleConcurrency).map((slice) async {
+        final daily = slice.frequency == 'DAILY';
+        final recent = daily && !slice.from.isBefore(unpublishedFrom);
+        List<AppleSalesRow>? rows;
+        ApiException? failure;
+        var other = false;
+        try {
+          rows = await library.appleRows(
+              client, vendor, slice.frequency, slice.from,
+              retry: retry || force, refresh: force);
+        } on ApiException catch (e) {
+          failure = e;
+          out.error ??= e;
+          // Permiso, autenticación o límite de peticiones: no se sigue
+          // preguntando (8f8ec89).
+          if (const {401, 403, 429}.contains(e.status)) out.blocked = true;
+        } catch (e) {
+          out.error ??= e;
+          other = true;
+        }
+        if (rows != null) {
+          final inSlice = rows.every((r) =>
+              !r.date.isBefore(slice.from) && !r.date.isAfter(slice.through));
+          if (inSlice && (daily || rows.isNotEmpty)) {
+            out.loaded[slice] = rows;
+            return;
+          }
+          // Un día con filas de otras fechas: fallido.
+          if (daily) return;
+          // Un mes o un año vacío o con otras fechas: se leen sus días.
+          rows = null;
+        }
+        final notYet = failure == null || failure.status >= 500;
+        if (recent && !holes && !other && notYet) {
+          out.unpublished.add(slice.from);
+          return;
+        }
+        final age = today.difference(slice.from).inDays;
+        if (daily &&
+            !other &&
+            failure == null &&
+            age >= kAppleNoSalesAfterDays &&
+            age < kAppleDailyRetentionDays) {
+          // Un día publicado sin informe: ese día no hubo ventas.
+          out.loaded[slice] = const [];
+          return;
+        }
+        final mayRetry =
+            failure == null || (failure.status != 401 && failure.status != 403);
+        if (!daily &&
+            canFallback &&
+            mayRetry &&
+            failure?.status != 429 &&
+            !slice.through.isBefore(dailyFloor)) {
+          final start =
+              slice.from.isBefore(dailyFloor) ? dailyFloor : slice.from;
+          fallbacks.addAll(_dates(start, slice.through)
+              .map((day) => (from: day, through: day, frequency: 'DAILY')));
+        } else if (!daily && failure == null && !other) {
+          // Un mes o un año antiguo sin informe: la cuenta no vendió nada.
+          out.loaded[slice] = const [];
+        } else if (daily && !retry && mayRetry && !other) {
+          retries.add(slice);
+        }
+      }));
+    }
+  }
+
+  await read(plan, canFallback: true);
+  await read(fallbacks, canFallback: false);
+  // Un día que falló tiene un intento más antes de quedar como fallido.
+  await read(retries, canFallback: false, retry: true);
+  // Solo una cola de días recientes puede estar sin publicar: un hueco antes
+  // de un día con datos es un fallo, y tiene el mismo intento más.
+  final lastCovered = out.loaded.keys
+      .map((s) => s.through)
+      .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+  final gaps = [
+    for (final day in out.unpublished)
+      if (lastCovered != null && day.isBefore(lastCovered)) day,
+  ];
+  if (gaps.isNotEmpty) {
+    out.unpublished.removeAll(gaps);
+    await read(
+        [for (final d in gaps) (from: d, through: d, frequency: 'DAILY')],
+        canFallback: false, retry: true, holes: true);
+  }
+  return out;
+}
+
+/// Refresca el histórico de una cuenta de Apple para las apps [appIds].
+/// [range] por defecto es todo el histórico hasta hoy. Nunca lanza: un fallo
+/// deja sus días como fallidos y llega en `error`.
+Future<MetricsSync> syncAppleHistory({
+  required ReportLibrary library,
+  required AscClient asc,
+  required String vendor,
+  required Iterable<String> appIds,
+  required DateTime now,
+  MetricsHistory? previous,
+  DayWindow? range,
+  bool force = false,
+  bool Function()? isObsolete,
+}) async {
+  bool obsolete() => isObsolete?.call() ?? false;
+  final today = _utcDay(now);
+  final history = range == null;
+  final window = range ?? (from: DateTime.utc(2008), through: today);
+  final ids = appIds.toSet();
+  final boundary = appleBoundaryMonth(window);
+  // Los meses y años antiguos no cambian: si todas las apps ya los tienen
+  // guardados, no se vuelven a leer.
+  bool kept(ApplePortfolioSlice s) =>
+      s.frequency != 'DAILY' &&
+      s != boundary &&
+      ids.every((id) =>
+          previous?.products[id]?.downloads.covers(s.from, s.through) ?? false);
+  final plan = [
+    for (final s in appleHistoryPlan(window, history: history))
+      if (!kept(s)) s,
+  ];
+  final fetch = await _fetchApple(library, asc, vendor, plan, today,
+      force: force, obsolete: obsolete);
+
+  // Días que se pidieron: los que no llegaron ni esperan publicarse fallaron.
+  final planned = <DateTime>{
+    for (final s in plan)
+      if (s != boundary) ..._dates(s.from, s.through),
+  };
+  if (boundary != null) {
+    planned.addAll(_dates(boundary.from,
+        appleDailyFrom(today).subtract(const Duration(days: 1))));
+  }
+
+  final products = <String, ProductHistory>{};
+  for (final id in ids) {
+    if (obsolete()) break;
+    final before = previous?.products[id];
+    String? sku;
+    if (fetch.loaded.isNotEmpty && !fetch.blocked) {
+      try {
+        sku = await asc.appSku(id);
+      } catch (_) {
+        // Sin SKU se usa el del refresco anterior, si lo hay.
+      }
+    }
+    sku = (sku == null || sku.isEmpty) ? before?.sku : sku;
+    final downloads = <Span<int>>[];
+    final revenue = <Span<Map<String, double>>>[];
+    for (final MapEntry(key: slice, value: rows) in fetch.loaded.entries) {
+      if (slice == boundary) continue;
+      final days = _dates(slice.from, slice.through);
+      downloads
+          .add(Span(slice.from, slice.through, appleDownloads(rows, id, days)));
+      revenue.add(
+          Span(slice.from, slice.through, appleRevenue(rows, id, sku, days)));
+    }
+    // El mes en el que empiezan los diarios: lo que no tiene dato diario
+    // (ni de este refresco ni guardado) es el mes entero menos esos días.
+    final monthRows = boundary == null ? null : fetch.loaded[boundary];
+    if (boundary != null && monthRows != null) {
+      bool inMonth(DateTime d) =>
+          !d.isBefore(boundary.from) && !d.isAfter(boundary.through);
+      final freshDays = {
+        for (final s in fetch.loaded.keys)
+          if (s.frequency == 'DAILY' && inMonth(s.from)) s.from,
+      };
+      final dailyRows = [
+        for (final MapEntry(key: s, value: rows) in fetch.loaded.entries)
+          if (freshDays.contains(s.from) && s.frequency == 'DAILY') ...rows,
+      ];
+      final oldDownloads = {
+        for (final s in before?.downloads.spans ?? const <Span<int>>[])
+          if (s.singleDay && inMonth(s.from) && !freshDays.contains(s.from))
+            s.from: s.value,
+      };
+      final oldRevenue = {
+        for (final s
+            in before?.revenue.spans ?? const <Span<Map<String, double>>>[])
+          if (s.singleDay && oldDownloads.containsKey(s.from)) s.from: s.value,
+      };
+      final known = {...freshDays, ...oldDownloads.keys};
+      final month = _dates(boundary.from, boundary.through);
+      final unknown = [
+        for (final d in month)
+          if (!known.contains(d)) d
+      ];
+      final head = unknown.isNotEmpty &&
+          known.every((k) => k.isAfter(unknown.last)) &&
+          oldRevenue.length == oldDownloads.length;
+      if (head) {
+        var count = appleDownloads(monthRows, id, month) -
+            appleDownloads(dailyRows, id, month);
+        for (final v in oldDownloads.values) {
+          count -= v;
+        }
+        final amounts = appleRevenue(monthRows, id, sku, month);
+        for (final day in [
+          appleRevenue(dailyRows, id, sku, month),
+          ...oldRevenue.values,
+        ]) {
+          day.forEach((cur, v) {
+            amounts.update(cur, (x) => x - v, ifAbsent: () => -v);
+          });
+        }
+        downloads.add(Span(unknown.first, unknown.last, count < 0 ? 0 : count));
+        revenue.add(Span(unknown.first, unknown.last, {
+          for (final MapEntry(:key, :value) in amounts.entries)
+            if (value.abs() > 0.004) key: value < 0 ? 0 : value,
+        }));
+      }
+    }
+    final covered = {
+      for (final s in downloads) ..._dates(s.from, s.through),
+    };
+    final failed = planned.difference(covered).difference(fetch.unpublished);
+    final pending = fetch.unpublished.difference(covered);
+    Rating? rating;
+    try {
+      final r = await asc.lookupRating(id);
+      if (r != null && r.count > 0) {
+        rating = Rating(average: r.average, count: r.count);
+      }
+    } catch (_) {
+      // La puntuación de hoy falta; la guardada sigue.
+    }
+    downloads.sort((a, b) => a.from.compareTo(b.from));
+    revenue.sort((a, b) => a.from.compareTo(b.from));
+    final fresh = ProductHistory(
+      downloads:
+          MetricSeries(spans: downloads, failed: failed, pending: pending),
+      revenue: MetricSeries(spans: revenue, failed: failed, pending: pending),
+      ratings: [if (rating != null) RatingPoint(today, rating)],
+      sku: sku,
+      revenueUnattributed: sku == null || sku.isEmpty,
+    );
+    products[id] = before == null ? fresh : before.merge(fresh);
+  }
+  return (
+    history: MetricsHistory(
+        store: Store.apple,
+        products: products,
+        syncedAt: obsolete() ? previous?.syncedAt : now),
+    error: fetch.error,
+  );
+}
+
+// -------------------------------------------------------------- Google Play
+
+String _month(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}';
+
+String _isoDay(DateTime d) => d.toIso8601String().substring(0, 10);
+
+DateTime? _validDay(String? raw) {
+  final s = raw?.trim() ?? '';
+  if (s.length != 10) return null;
+  final date = DateTime.tryParse(s);
+  return date != null && _isoDay(date) == s
+      ? DateTime.utc(date.year, date.month, date.day)
+      : null;
+}
+
+DateTime _monthStart(String m) =>
+    DateTime.utc(int.parse(m.substring(0, 4)), int.parse(m.substring(4)));
+
+DateTime _monthEnd(String m) => DateTime.utc(
+    int.parse(m.substring(0, 4)), int.parse(m.substring(4)) + 1, 0);
+
+/// Los días de [month] dentro de [range].
+List<DateTime> _monthDays(String month, DayWindow range) {
+  final from = _monthStart(month);
+  final through = _monthEnd(month);
+  return _dates(from.isBefore(range.from) ? range.from : from,
+      through.isAfter(range.through) ? range.through : through);
+}
+
+/// Los meses (`yyyyMM`) de [range].
+List<String> _rangeMonths(DayWindow range) {
+  final out = <String>[];
+  var m = DateTime.utc(range.from.year, range.from.month);
+  while (!m.isAfter(range.through)) {
+    out.add(_month(m));
+    m = DateTime.utc(m.year, m.month + 1);
+  }
+  return out;
+}
+
+/// Refresca el histórico de un bucket de Google para los paquetes
+/// [packages]. [range] por defecto es todo lo que haya en el bucket. Nunca
+/// lanza: un fallo deja sus días como fallidos y llega en `error`.
+Future<MetricsSync> syncGoogleHistory({
+  required ReportLibrary library,
+  required PlayClient play,
+  required String bucket,
+  required Iterable<String> packages,
+  required DateTime now,
+  MetricsHistory? previous,
+  DayWindow? range,
+  bool force = false,
+  bool Function()? isObsolete,
+}) async {
+  bool obsolete() => isObsolete?.call() ?? false;
+  final today = _utcDay(now);
+  final window = range ?? (from: DateTime.utc(2008), through: today);
+  final ids = packages.toSet();
+  Object? error;
+
+  /// Los meses con informe bajo [prefix], o los del periodo si [range] lo
+  /// fija. Null si no se pudo listar.
+  Future<List<String>?> monthsFor(String prefix, RegExp pattern) async {
+    if (range != null) return _rangeMonths(window);
+    try {
+      final names = await play.listReports(bucket, prefix);
+      return {
+        for (final n in names)
+          if (pattern.firstMatch(n)?.group(1) case final m?)
+            if (m.compareTo(_month(window.through)) <= 0) m,
+      }.toList()
+        ..sort();
+    } catch (e) {
+      error ??= e;
+      return null;
+    }
+  }
+
+  // Ingresos: los archivos de ventas son de toda la cuenta.
+  final amounts = {for (final id in ids) id: <DateTime, Map<String, double>>{}};
+  final salesCovered = <DateTime>{};
+  final salesFailed = <DateTime>{};
+  final salesMonths = await monthsFor(
+      'sales/salesreport_', RegExp(r'^sales/salesreport_(\d{6})[^/]*\.zip$'));
+  // Un cargo tardío puede estar también en el archivo del mes siguiente: un
+  // mismo cargo identificado no se cuenta dos veces.
+  final charged = <GoogleChargeKey, String>{};
+  for (final month in salesMonths ?? const <String>[]) {
+    if (obsolete()) break;
+    final List<Map<String, String>>? rows;
+    try {
+      rows = await library.googleSales(play, bucket, month, refresh: force);
+    } catch (e) {
+      error ??= e;
+      salesFailed.addAll(_monthDays(month, window));
+      continue;
+    }
+    if (rows == null) continue;
+    final days = [
+      for (final r in rows)
+        if (_validDay(r['Order Charged Date']) case final d?) d,
+    ];
+    // El último mes llega hasta la última fecha de su archivo, no a fin de
+    // mes.
+    final newest = month == _month(today);
+    final last =
+        days.isEmpty ? null : days.reduce((a, b) => a.isAfter(b) ? a : b);
+    for (final day in _monthDays(month, window)) {
+      if (!newest || (last != null && !day.isAfter(last))) {
+        salesCovered.add(day);
+      }
+    }
+    for (final r in rows) {
+      final day = _validDay(r['Order Charged Date']);
+      final pkg = r['Package ID'];
+      if (day == null ||
+          !ids.contains(pkg) ||
+          day.isBefore(window.from) ||
+          day.isAfter(window.through) ||
+          r['Financial Status']?.trim().toLowerCase() != 'charged' ||
+          !isFirstGoogleCharge(r, month, charged)) {
+        continue;
+      }
+      googleRevenue([r], pkg!, [day]).forEach((cur, v) {
+        amounts[pkg]!
+            .putIfAbsent(day, () => {})
+            .update(cur, (x) => x + v, ifAbsent: () => v);
+      });
+    }
+  }
+  final salesLast = salesCovered.isEmpty
+      ? null
+      : salesCovered.reduce((a, b) => a.isAfter(b) ? a : b);
+
+  final products = <String, ProductHistory>{};
+  for (final id in ids) {
+    if (obsolete()) break;
+    // Instalaciones.
+    final installs = <Span<int>>[];
+    final installsFailed = <DateTime>{};
+    final months = await monthsFor('stats/installs/installs_${id}_',
+        RegExp('^stats/installs/installs_${RegExp.escape(id)}_(\\d{6})_'));
+    if (months == null && range != null) {
+      installsFailed.addAll(_dates(window.from, window.through));
+    }
+    final perDay = <DateTime, int>{};
+    // Todos los días que trae el informe, también fuera del periodo.
+    final reported = <DateTime>{};
+    for (final month in months ?? const <String>[]) {
+      if (obsolete()) break;
+      final List<Map<String, String>>? rows;
+      try {
+        rows = await library.googleInstalls(play, bucket, id, month,
+            refresh: force);
+      } catch (e) {
+        error ??= e;
+        installsFailed.addAll(_monthDays(month, window));
+        continue;
+      }
+      for (final r in rows ?? const <Map<String, String>>[]) {
+        final day = _validDay(r['Date']);
+        final count = int.tryParse(r['Daily User Installs']?.trim() ?? '');
+        if (day == null ||
+            count == null ||
+            r['Package Name'] != id ||
+            _month(day) != month) {
+          continue;
+        }
+        reported.add(day);
+        if (day.isBefore(window.from) || day.isAfter(window.through)) continue;
+        // Un desglose trae una fila por día y segmento: se suman.
+        perDay.update(day, (v) => v + count, ifAbsent: () => count);
+      }
+    }
+    for (final MapEntry(key: day, value: count) in perDay.entries) {
+      installs.add(Span(day, day, count));
+    }
+    installs.sort((a, b) => a.from.compareTo(b.from));
+    final installsLast = installs.isEmpty ? null : installs.last.through;
+    // Google da una fila por día, también con 0: un día que falta entre el
+    // primero y el último con datos es un hueco del informe.
+    if (reported.isNotEmpty) {
+      final first = reported.reduce((a, b) => a.isBefore(b) ? a : b);
+      final last = reported.reduce((a, b) => a.isAfter(b) ? a : b);
+      for (final day in _dates(first, last)) {
+        if (!reported.contains(day) &&
+            !day.isBefore(window.from) &&
+            !day.isAfter(window.through)) {
+          installsFailed.add(day);
+        }
+      }
+    }
+
+    // Ingresos de este paquete: un día por cada día con archivo de ventas,
+    // con 0 si no hubo cargos.
+    final revenueDays = {...salesCovered, ...amounts[id]!.keys};
+    final revenue = [
+      for (final day in revenueDays.toList()..sort())
+        Span(day, day, amounts[id]![day] ?? const <String, double>{}),
+    ];
+
+    // Valoraciones: la media total de cada día.
+    final ratings = <RatingPoint>[];
+    final ratingMonths = await monthsFor('stats/ratings/ratings_${id}_',
+        RegExp('^stats/ratings/ratings_${RegExp.escape(id)}_(\\d{6})_'));
+    for (final month in ratingMonths ?? const <String>[]) {
+      if (obsolete()) break;
+      try {
+        final rows = await library.googleRatings(play, bucket, id, month,
+            refresh: force);
+        for (final r in rows ?? const <Map<String, String>>[]) {
+          final day = _validDay(r['Date']);
+          final value = double.tryParse(
+              (r['Total Average Rating'] ?? '').replaceAll(',', '.'));
+          if (day == null || value == null || value <= 0) continue;
+          ratings.add(RatingPoint(day, Rating(average: value)));
+        }
+      } catch (e) {
+        error ??= e;
+      }
+    }
+
+    // Google publica con días de retraso: lo que falta tras el último día con
+    // datos está pendiente, no fallido.
+    Set<DateTime> after(DateTime? last) => last == null
+        ? const {}
+        : _dates(DateTime.utc(last.year, last.month, last.day + 1), today)
+            .toSet();
+    final fresh = ProductHistory(
+      downloads: MetricSeries(
+          spans: installs,
+          failed: installsFailed,
+          pending: after(installsLast)),
+      revenue: MetricSeries(
+          spans: revenue, failed: salesFailed, pending: after(salesLast)),
+      ratings: ratings..sort((a, b) => a.day.compareTo(b.day)),
+    );
+    final before = previous?.products[id];
+    products[id] = before == null ? fresh : before.merge(fresh);
+  }
+  return (
+    history: MetricsHistory(
+        store: Store.google,
+        products: products,
+        syncedAt: obsolete() ? previous?.syncedAt : now),
+    error: error,
+  );
+}

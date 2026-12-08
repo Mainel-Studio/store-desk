@@ -81,9 +81,14 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
               ])
             else
               TextButton.icon(
-                onPressed: () => ref
-                    .read(overviewProvider(id).notifier)
-                    .refresh(force: true),
+                onPressed: () {
+                  ref.read(overviewProvider(id).notifier).refresh(force: true);
+                  // El histórico local también: es de donde salen los
+                  // periodos del Resumen de todas las apps.
+                  if (ref.read(metricsHistoryProvider).hasValue) {
+                    ref.read(metricsHistoryProvider.notifier).sync(force: true);
+                  }
+                },
                 icon: const Icon(Icons.refresh, size: DeskSize.icon),
                 label: Text(l.overviewRefresh),
               ),
@@ -242,7 +247,13 @@ class _CardBand extends ConsumerWidget {
             _Band.rating => [
                 Divider(height: 1, thickness: 1, color: theme.dividerColor),
                 const SizedBox(height: DeskSpace.sm),
-                _RatingRow(metric: store.rating),
+                // Con periodo, la puntuación sale del histórico local: la
+                // del último día del periodo con valor.
+                _RatingRow(
+                    metric: switch (portfolio?[store.store]?.rating) {
+                  final rating? when store.linked => Value(rating),
+                  _ => store.rating,
+                }),
                 const SizedBox(height: DeskSpace.md),
               ],
             _Band.foot => [

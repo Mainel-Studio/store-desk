@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -192,35 +193,213 @@ final overviewProvider =
     AsyncNotifierProvider.family<OverviewNotifier, AppOverview?, String>(
         OverviewNotifier.new);
 
+/// Los históricos locales de las dos cuentas de informes (spec
+/// historico-local-metricas). Null en una tienda sin cuenta guardada.
+class MetricsHistories {
+  const MetricsHistories({this.apple, this.google});
+  final MetricsHistory? apple;
+  final MetricsHistory? google;
+}
+
+/// Si el histórico local se está descargando ahora mismo.
+final metricsSyncingProvider = StateProvider<bool>((ref) => false);
+
+/// El último fallo de una tienda al refrescar el histórico. Null si el último
+/// refresco fue bien.
+final metricsSyncErrorProvider = StateProvider<Object?>((ref) => null);
+
+/// Cada cuánto se vuelve a preguntar a las tiendas sin que nadie lo pida: los
+/// informes son diarios.
+const kMetricsHistoryLife = Duration(minutes: 60);
+
+/// El histórico local de cifras: lo guardado se lee al instante del disco y,
+/// si falta, es antiguo o le falta alguna app enlazada, se descarga de las
+/// tiendas. La primera vez se descarga todo el histórico; después solo lo
+/// que puede haber cambiado (la copia de informes guarda lo definitivo).
+///
+/// Cambiar el periodo no pasa por aquí: [portfolioOverviewProvider] solo
+/// filtra lo que ya hay.
+class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
+  _Life _life = _Life();
+  bool _forceAgain = false;
+
+  /// La descarga en curso; una de una vida anterior ya no cuenta.
+  Object? _running;
+
+  @override
+  Future<MetricsHistories> build() async {
+    final life = _life = _Life();
+    _forceAgain = false;
+    Timer? timer;
+    ref.onDispose(() {
+      life.closed = true;
+      timer?.cancel();
+    });
+    // Los datos locales primero: así la cuenta ya está a la vista y la
+    // primera vida no se gasta en «sin cuenta».
+    await ref.read(localDataProvider.future);
+    if (life.closed) return const MetricsHistories();
+    // Otra cuenta es otro histórico.
+    final (vendor, bucket) = ref.watch(localDataProvider.select((d) => (
+          d.valueOrNull?.appleVendorNumber,
+          d.valueOrNull?.googleReportsBucket,
+        )));
+    final library = ref.watch(reportLibraryProvider);
+    Future<MetricsHistory?> load(String? account, String space) async {
+      if (account == null || account.isEmpty) return null;
+      final raw = await library.readHistory(space);
+      if (raw == null) return null;
+      try {
+        return MetricsHistory.fromJson(jsonDecode(raw));
+      } catch (_) {
+        // Un histórico dañado se descarga de nuevo.
+        return null;
+      }
+    }
+
+    final saved = MetricsHistories(
+      apple: await load(vendor, appleReportSpace(vendor ?? '')),
+      google: await load(bucket, googleReportSpace(bucket ?? '')),
+    );
+    if (life.closed) return saved;
+    final data = await ref.read(localDataProvider.future);
+    if (life.closed) return saved;
+    if (_missing(saved, data)) {
+      // Nada guardado: se espera a la primera descarga, para no enseñar
+      // ceros mientras llega.
+      return await _run(life, saved, force: false) ?? saved;
+    }
+    timer = Timer(Duration.zero, () => sync());
+    return saved;
+  }
+
+  /// Si falta el histórico de una cuenta guardada con apps enlazadas.
+  bool _missing(MetricsHistories h, LocalData data) {
+    final apple = data.appleVendorNumber?.isNotEmpty == true &&
+        data.apps.any((a) => a.appleAppId != null);
+    final google = data.googleReportsBucket?.isNotEmpty == true &&
+        data.apps.any((a) => a.googlePackage != null);
+    return (apple && h.apple == null) || (google && h.google == null);
+  }
+
+  /// Si hay que preguntar a las tiendas: nunca se ha hecho, lo guardado
+  /// tiene más de [kMetricsHistoryLife] o falta alguna app enlazada.
+  bool _due(MetricsHistories h, LocalData data, DateTime now) {
+    if (_missing(h, data)) return true;
+    for (final (history, ids) in [
+      (h.apple, data.apps.map((a) => a.appleAppId)),
+      (h.google, data.apps.map((a) => a.googlePackage)),
+    ]) {
+      if (history == null) continue;
+      final at = history.syncedAt;
+      if (at == null || now.difference(at) > kMetricsHistoryLife) return true;
+      if (ids
+          .whereType<String>()
+          .any((id) => !history.products.containsKey(id))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Pide a las tiendas lo que falte si toca, o siempre si [force] (el botón
+  /// Actualizar): entonces también se vuelven a pedir los días provisionales
+  /// y los fallidos. Uno a la vez. Nunca lanza: un fallo queda en
+  /// [metricsSyncErrorProvider].
+  Future<void> sync({bool force = false}) async {
+    final life = _life;
+    if (life.closed) return;
+    if (_running != null) {
+      if (force) _forceAgain = true;
+      return;
+    }
+    final current = state.valueOrNull;
+    if (current == null) return;
+    if (!force) {
+      final data = await ref.read(localDataProvider.future);
+      if (life.closed) return;
+      if (!_due(current, data, ref.read(overviewClockProvider)())) return;
+    }
+    final fresh = await _run(life, current, force: force);
+    if (fresh != null && !life.closed) state = AsyncData(fresh);
+  }
+
+  Future<MetricsHistories?> _run(_Life life, MetricsHistories previous,
+      {required bool force}) async {
+    final busy = ref.read(metricsSyncingProvider.notifier);
+    final error = ref.read(metricsSyncErrorProvider.notifier);
+    final token = _running = Object();
+    busy.state = true;
+    try {
+      // Las claves salen del llavero sin esperar: sin ellas, la tienda
+      // parecería no enlazada.
+      await ref.read(credentialsProvider.future);
+      if (life.closed) return null;
+      final data = await ref.read(localDataProvider.future);
+      if (life.closed) return null;
+      final library = ref.read(reportLibraryProvider);
+      final appleSpace = appleReportSpace(data.appleVendorNumber ?? '');
+      final googleSpace = googleReportSpace(data.googleReportsBucket ?? '');
+      // Tomadas antes de preguntar: si la cuenta se borra mientras tanto, lo
+      // que llegue no se guarda.
+      final appleGeneration = library.historyGeneration(appleSpace);
+      final googleGeneration = library.historyGeneration(googleSpace);
+      final result = await syncPortfolioHistories(
+        library: library,
+        data: data,
+        asc: ref.read(ascClientProvider),
+        play: ref.read(playClientProvider),
+        now: ref.read(overviewClockProvider)(),
+        apple: previous.apple,
+        google: previous.google,
+        force: force,
+        isObsolete: () => life.closed,
+      );
+      if (life.closed) return null;
+      final apple = result.apple?.history;
+      final google = result.google?.history;
+      if (apple != null) {
+        await library.writeHistory(
+            appleSpace, jsonEncode(apple.toJson()), appleGeneration);
+      }
+      if (google != null) {
+        await library.writeHistory(
+            googleSpace, jsonEncode(google.toJson()), googleGeneration);
+      }
+      if (life.closed) return null;
+      error.state = result.apple?.error ?? result.google?.error;
+      return MetricsHistories(
+          apple: apple ?? previous.apple, google: google ?? previous.google);
+    } catch (e) {
+      if (!life.closed) error.state = e;
+      return null;
+    } finally {
+      if (identical(_running, token)) {
+        _running = null;
+        busy.state = false;
+        if (_forceAgain && !life.closed) {
+          _forceAgain = false;
+          Timer(Duration.zero, () => sync(force: true));
+        }
+      }
+    }
+  }
+}
+
+final metricsHistoryProvider =
+    AsyncNotifierProvider<MetricsHistoryNotifier, MetricsHistories>(
+        MetricsHistoryNotifier.new);
+
+/// Las cifras de un periodo: solo filtran el histórico local, sin red.
 final portfolioOverviewProvider = FutureProvider.autoDispose
     .family<PortfolioOverview, PortfolioPeriod>((ref, period) async {
   final now = ref.watch(overviewClockProvider)();
-  // The client providers can still carry the previous account while the
-  // keychain is refreshing. Do not issue requests under those credentials.
-  final credentials = ref.watch(credentialsProvider);
-  if (credentials.isLoading || credentials.hasError) {
-    return PortfolioOverview(portfolioWindow(period, now), {});
-  }
-  final asc = ref.watch(ascClientProvider);
-  final play = ref.watch(playClientProvider);
-  var closed = false;
-  Timer? expiry;
-  ref.onDispose(() {
-    closed = true;
-    expiry?.cancel();
-  });
-  final data = await ref.read(localDataProvider.future);
-  final result = await readPortfolioOverview(
+  final histories = await ref.watch(metricsHistoryProvider.future);
+  final data = await ref.watch(localDataProvider.future);
+  return summarizePortfolio(
       data: data,
-      asc: asc,
-      play: play,
+      apple: histories.apple,
+      google: histories.google,
       period: period,
-      now: now,
-      isObsolete: () => closed,
-      reports: ref.read(reportLibraryProvider));
-  if (!closed) {
-    final lease = ref.keepAlive();
-    expiry = Timer(const Duration(minutes: 15), lease.close);
-  }
-  return result;
+      now: now);
 });

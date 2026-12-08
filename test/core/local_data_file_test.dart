@@ -193,8 +193,8 @@ void main() {
     final store = LocalDataFile(file, now: () => DateTime(2026, 12, 4, 12));
     // Un directorio ocupa la ruta de destino. File.copy falla también
     // en Windows, sin depender de permisos POSIX ni del usuario del runner.
-    final occupiedBackup = await Directory('${file.path}.bak-20261204T120000')
-        .create();
+    final occupiedBackup =
+        await Directory('${file.path}.bak-20261204T120000').create();
 
     await expectLater(store.load(), throwsA(isA<FileSystemException>()));
     await expectLater(store.save(const LocalData()), throwsStateError);
