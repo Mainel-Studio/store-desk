@@ -6,7 +6,7 @@ tags: [sdd, verification]
 timestamp: 2026-12-08T09:30:00Z
 topic: sdd
 slug: cache-informes-tiendas
-source_state: 7d30535 + árbol de trabajo (este commit)
+source_state: d0aad40 → 34774dc → 77523b5 + pruebas de la segunda revisión (este commit)
 ---
 
 # Verificación — cache-informes-tiendas — 2026-12-08
@@ -47,12 +47,35 @@ Trabajo en la rama `feature/ios-target`, en autopiloto. Spec: [cache-informes-ti
 | CA12 | demo: el proveedor usa memoria, sin disco | ✅ |
 | CA13 | `AppReportCacheStore` llama al canal + `RunnerTests` nativo | ✅ |
 | CA14 | biblioteca: el JSON no contiene claves; el nombre de carpeta es un hash | ✅ |
+| CA15 | Ajustes: otro vendedor, otro bucket o campo vacío borran la copia anterior; el mismo valor la conserva | ✅ |
+
+## Revisión adversarial
+
+Panel de tres refutadores sobre `d0aad40` (lógica, seguridad y privacidad, pruebas).
+
+- **Seguridad y privacidad:** nada grave. Dos fallos reales: filas rotas en una copia y borrado durante una descarga.
+- **Lógica:** cinco fallos reales, tres en las cifras:
+  - mes de Apple vacío o con fechas de otro mes;
+  - días de hace 3 a 7 días contados como «sin ventas»;
+  - hueco reciente oculto como «no publicado».
+- **Pruebas:** la conexión real de la copia en la app no tenía pruebas (si se quitaba, todo seguía en verde), y faltaban bordes y casos de Google.
+- **Ronda 1 (`34774dc`):** arregla los cinco fallos y añade las pruebas. Las 9 pruebas de los fallos fallan contra `d0aad40` en una copia aparte.
+- **Segunda revisión de pruebas sobre `34774dc`:**
+  - las mutaciones de código señaladas en la primera revisión ya hacen fallar alguna prueba, salvo dos: el borde de 2 días y el de 360 días en el filtro;
+  - otras 7 mutaciones nuevas tampoco hacían fallar ninguna prueba: un error de red, un 429 mensual, un hueco que se recupera y el borrado durante una petición con 404 o 500;
+  - una más no se pudo comprobar.
+- **Ronda 2 (este commit):** 9 pruebas para esos huecos, copiadas de los casos con los que el revisor lo demostró. No se ha comprobado aquí que estas pruebas fallen con esas mutaciones: el permiso para modificar el código en una copia aparte fue denegado.
+- **CA15 (`77523b5`):** decisión de Manel después de la revisión.
+
+## Controles tras la revisión
+
+`verify.sh` pasa: 1268 pruebas, formato y análisis.
 
 ## No ejecutado
 
-- `rsc risk` sobre el diff: el permiso lo denegó. El riesgo se tomó del plan (tier 2 en T1–T3).
-- Panel de revisión adversarial de tres refutadores: no se lanzó. Hubo autorrevisión y mutantes.
-- Prueba con cuentas reales de App Store Connect y Google Play: no se hizo (sin red ni claves en las pruebas).
+- `rsc risk` sobre el diff: el permiso lo denegó.
+- Prueba con cuentas reales de App Store Connect y Google Play.
+- Compilación iOS tras la revisión: la ronda no toca código nativo; la última compilación y `RunnerTests` son de `d0aad40`.
 
 ## Rollback
 
