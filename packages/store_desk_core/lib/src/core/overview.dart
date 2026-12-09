@@ -392,8 +392,10 @@ int appleDownloads(
   return total;
 }
 
-/// Ingresos brutos por moneda: Σ `Units × Customer Price`, `Units` > 0, de la
-/// app o de sus compras (`Parent Identifier` = [sku]). Salta precios a cero.
+/// Ingresos por moneda, menos devoluciones: Σ `Units × Customer Price` de la
+/// app o de sus compras (`Parent Identifier` = [sku]). Apple marca una
+/// devolución con `Units` o `Customer Price` negativos: resta. Salta precios
+/// a cero y las filas con 0 unidades (devoluciones parciales sin importe).
 Map<String, double> appleRevenue(
   List<AppleSalesRow> rows,
   String appId,
@@ -406,14 +408,16 @@ Map<String, double> appleRevenue(
     // Un SKU vacío casaría con todas las filas sin padre (otras apps).
     final mine = r.appleId == appId ||
         (sku != null && sku.isNotEmpty && r.parentId == sku);
-    if (r.units <= 0 ||
+    if (r.units == 0 ||
         r.customerPrice == 0 ||
         r.currency.isEmpty ||
         !mine ||
         !keys.contains(r.date.millisecondsSinceEpoch)) {
       continue;
     }
-    out[r.currency] = (out[r.currency] ?? 0) + r.units * r.customerPrice;
+    final amount = (r.units * r.customerPrice).abs();
+    final refund = r.units < 0 || r.customerPrice < 0;
+    out[r.currency] = (out[r.currency] ?? 0) + (refund ? -amount : amount);
   }
   return out;
 }
@@ -514,7 +518,15 @@ String? preferredGoogleOverviewReport(Iterable<String> names) {
 }
 
 /// Identity of one charge across Google sales archives.
-typedef GoogleChargeKey = (String, String, String, String, String, String);
+typedef GoogleChargeKey = (
+  String,
+  String,
+  String,
+  String,
+  String,
+  String,
+  String
+);
 
 /// A late charge may be present in the following month's ZIP too: false
 /// when an identical identified charge was already counted from another
@@ -530,6 +542,8 @@ bool isFirstGoogleCharge(Map<String, String> row, String archive,
     row['Order Charged Date'] ?? '',
     (row['Currency of Sale'] ?? '').trim(),
     (row['Charged Amount'] ?? '').trim(),
+    // Un cargo y su devolución comparten pedido: no son la misma fila.
+    (row['Financial Status'] ?? '').trim().toLowerCase(),
   );
   return seen.putIfAbsent(key, () => archive) == archive;
 }
@@ -572,8 +586,23 @@ Rating? googleRating(List<Map<String, String>> rows) {
   return best == null ? null : Rating(average: best);
 }
 
-/// Ingresos brutos por moneda: Σ `Charged Amount` de las filas del paquete con
-/// `Financial Status` = `Charged` y `Order Charged Date` en la ventana.
+/// Importe de una fila de ventas de Google con signo: positivo si es un
+/// cargo, negativo si es una devolución (total, parcial o contracargo). Null
+/// en cualquier otro estado o sin importe válido.
+double? googleSignedAmount(Map<String, String> row) {
+  final status = row['Financial Status']?.trim().toLowerCase() ?? '';
+  final amount = _googleMoney(row['Charged Amount']);
+  if (amount == null) return null;
+  if (status == 'charged') return amount.abs();
+  if (status.contains('refund') || status.contains('chargeback')) {
+    return -amount.abs();
+  }
+  return null;
+}
+
+/// Ingresos por moneda, menos devoluciones: Σ [googleSignedAmount] de las
+/// filas del paquete con `Order Charged Date` en la ventana. Una devolución
+/// cuenta en el día del cargo que devuelve.
 Map<String, double> googleRevenue(
   List<Map<String, String>> rows,
   String pkg,
@@ -582,12 +611,9 @@ Map<String, double> googleRevenue(
   final keys = _windowKeys(window);
   final out = <String, double>{};
   for (final r in rows) {
-    if (r['Package ID'] != pkg ||
-        r['Financial Status']?.trim().toLowerCase() != 'charged') {
-      continue;
-    }
+    if (r['Package ID'] != pkg) continue;
     final date = _parseIsoDate(r['Order Charged Date']);
-    final amount = _googleMoney(r['Charged Amount']);
+    final amount = googleSignedAmount(r);
     final cur = (r['Currency of Sale'] ?? '').trim();
     if (date == null ||
         amount == null ||

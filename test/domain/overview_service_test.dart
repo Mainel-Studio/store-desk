@@ -461,13 +461,14 @@ void main() {
       expect(await revenue(archives(row, row)), 7);
     });
 
-    test('a row that is not charged does not hide a charged twin', () async {
+    test('a refund in another archive does not hide its charge; it subtracts',
+        () async {
       expect(
           await revenue(archives(
             'GPA.1,2026-11-20,Charged,$_pkg,sku,7,USD\n',
             'GPA.1,2026-11-20,Refund,$_pkg,sku,7,USD\n',
           )),
-          7);
+          0);
     });
 
     test('in January it reads the archive after a December window', () async {

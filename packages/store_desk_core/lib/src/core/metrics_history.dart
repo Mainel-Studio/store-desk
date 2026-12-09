@@ -8,8 +8,8 @@ import 'models.dart';
 import 'overview.dart' show Rating;
 
 /// Formato del histórico guardado. Otro formato se reconstruye desde la copia
-/// local de informes.
-const kMetricsHistoryVersion = 1;
+/// local de informes. 2: los ingresos restan las devoluciones.
+const kMetricsHistoryVersion = 2;
 
 /// Un tramo de días con un valor. Casi siempre es un solo día; Apple solo da
 /// meses o años enteros para las fechas que ya no tienen informe diario.
