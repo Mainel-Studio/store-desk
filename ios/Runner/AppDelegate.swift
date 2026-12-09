@@ -1,6 +1,7 @@
 import Flutter
 import Security
 import UIKit
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -25,6 +26,49 @@ import UIKit
     backup.setMethodCallHandler { call, result in
       Self.handleBackup(call, result: result)
     }
+    let widgets = FlutterMethodChannel(
+      name: "store_desk/widgets", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    widgets.setMethodCallHandler { call, result in
+      Self.handleWidgets(call, result: result)
+    }
+  }
+
+  /// App Group compartido con el widget.
+  static let widgetGroup = "group.com.mainelstudio.store-desk"
+
+  /// `save`: guarda el resumen de cifras para los widgets en el App Group y
+  /// les pide recargarse (spec widgets-metricas). Sin App Group configurado
+  /// falla con `no_group` y la app sigue igual.
+  static func handleWidgets(_ call: FlutterMethodCall, result: FlutterResult) {
+    guard call.method == "save" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let args = call.arguments as? [String: String], let json = args["json"],
+      let data = json.data(using: .utf8)
+    else {
+      result(FlutterError(code: "invalid_snapshot", message: nil, details: nil))
+      return
+    }
+    guard
+      let url = FileManager.default
+        .containerURL(forSecurityApplicationGroupIdentifier: widgetGroup)?
+        .appendingPathComponent("widget-snapshot.json")
+    else {
+      result(FlutterError(code: "no_group", message: nil, details: nil))
+      return
+    }
+    do {
+      try data.write(to: url, options: .atomic)
+    } catch {
+      result(FlutterError(code: "write_failed", message: nil, details: nil))
+      return
+    }
+    if #available(iOS 14, *) {
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+    result(nil)
   }
 
   /// `exclude`: keeps a folder of the app's own container (the local copy of

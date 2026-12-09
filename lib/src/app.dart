@@ -15,6 +15,7 @@ import 'features/local_data/local_data_notice.dart';
 import 'features/settings/settings_page.dart';
 import 'l10n.dart';
 import 'providers.dart';
+import 'widget_bridge.dart';
 
 class StoreDeskApp extends ConsumerWidget {
   const StoreDeskApp({super.key});
@@ -113,6 +114,9 @@ class _ShellState extends ConsumerState<_Shell> {
 
   @override
   Widget build(BuildContext context) {
+    // Los widgets del escritorio siguen al histórico local.
+    ref.watch(widgetSyncProvider);
+    ref.watch(metricsAutoRefreshProvider);
     ref.listen(selectedAppIdProvider, (previous, next) {
       if (next != null && next != previous) {
         setState(() => _option = AppOption.overview);

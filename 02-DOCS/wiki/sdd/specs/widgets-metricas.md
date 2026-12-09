@@ -1,0 +1,60 @@
+---
+type: spec
+title: Spec — Widgets de descargas e ingresos
+description: QUÉ y POR QUÉ de los widgets de macOS e iOS con descargas e ingresos recientes del portafolio.
+tags: [sdd, spec]
+timestamp: 2026-12-09T07:30:00Z
+topic: sdd
+slug: widgets-metricas
+branch: claude/project-thread-1le49o
+status: draft
+---
+
+# Spec — Widgets de descargas e ingresos
+
+> Slug: `widgets-metricas` · Estado: borrador (petición de Manel, 9 dic 2026) · Creada: 2026-12-09
+> Hereda: [constitución](../constitution.md) · Se apoya en [historico-local-metricas](historico-local-metricas.md)
+
+## Problema y porqué
+
+Manel quiere ver las descargas y los ingresos recientes de todas sus apps sin abrir Store Desk: en el
+escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
+
+## Qué puede hacer el usuario
+
+- Añadir el widget «Descargas e ingresos» en tamaño pequeño o mediano (macOS 14+, iOS 17+).
+- Elegir el periodo en «Editar widget»: hoy, 7 días, 30 días, 90 días o este mes. Por defecto 7 días.
+- Con Store Desk abierta, el histórico se refresca solo cada 3 horas y el widget con él.
+
+## Qué resultado obtiene
+
+- Total de descargas y de ingresos netos (ventas menos devoluciones) en US$ de todas las apps y las dos
+  tiendas en el periodo elegido, con «Actualizado hace X».
+- Un periodo sin datos enseña «—», nunca 0. Si una tienda da descargas pero ningún ingreso (Google sin
+  permiso de datos financieros), el widget lo avisa: «Sin ingresos de Google Play».
+- Días sin publicar: «Datos hasta el X». Días fallidos o meses de Apple que el periodo corta: «Faltan
+  algunos días».
+
+## Qué debe respetar
+
+- El widget no llama a las tiendas ni lee el Llavero: solo lee el resumen que la app deja en el App Group
+  (`widget-snapshot.json`). Sin red, sin credenciales (principio 13).
+- Las cifras salen del mismo histórico local que el Resumen; los periodos usan la misma ventana (de hoy
+  menos N días a hoy), así que cuadran con la app.
+- El modo demo no escribe en el widget.
+- App Groups y entitlements son *always-human* (principio 15): los revisa y firma Manel.
+
+## Cómo lo demuestra
+
+- `test/domain/widget_snapshot_test.dart`: suma por día de las dos tiendas, sin contar dos veces una
+  ficha compartida, ingresos que faltan, recorte a 120 días, JSON.
+- `test/widget_bridge_test.dart`: envío por el canal `store_desk/widgets`, fallo nativo silencioso,
+  refresco cada 3 horas.
+- Prueba manual en el Mac y en un iPhone/iPad: añadir el widget, cambiar el periodo, comparar con el
+  Resumen de la app.
+
+## Fuera de alcance (siguiente paso)
+
+- Refresco con la app cerrada: en macOS, un agente de inicio que lance la CLI cada 3-4 horas; en iOS,
+  `BGAppRefreshTask` (el sistema decide cuándo).
+- Desglose por app dentro del widget.

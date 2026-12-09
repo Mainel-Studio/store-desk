@@ -1,12 +1,15 @@
 import Cocoa
 import FlutterMacOS
 import Security
+import WidgetKit
 
 class MainFlutterWindow: NSWindow {
   /// Native menu commands sent to Dart (see lib/src/app.dart).
   private(set) var menuChannel: FlutterMethodChannel?
 
   private static let keychainService = "com.mainelstudio.storedesk"
+  /// App Group compartido con el widget (en macOS lleva delante el Team ID).
+  static let widgetGroup = "MJ9P3QK34V.com.mainelstudio.store-desk"
   private static let credentialAccounts = [
     "apple.issuer", "apple.keyId", "apple.p8", "google.serviceAccount",
   ]
@@ -56,7 +59,48 @@ class MainFlutterWindow: NSWindow {
       }
     }
 
+    let widgetsChannel = FlutterMethodChannel(
+      name: "store_desk/widgets",
+      binaryMessenger: flutterViewController.engine.binaryMessenger)
+    widgetsChannel.setMethodCallHandler { call, result in
+      Self.handleWidgets(call, result: result)
+    }
+
     super.awakeFromNib()
+  }
+
+  /// `save`: guarda el resumen de cifras para los widgets en el App Group y
+  /// les pide recargarse (spec widgets-metricas). Sin App Group configurado
+  /// falla con `no_group` y la app sigue igual.
+  static func handleWidgets(_ call: FlutterMethodCall, result: FlutterResult) {
+    guard call.method == "save" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let args = call.arguments as? [String: String], let json = args["json"],
+      let data = json.data(using: .utf8)
+    else {
+      result(FlutterError(code: "invalid_snapshot", message: nil, details: nil))
+      return
+    }
+    guard
+      let url = FileManager.default
+        .containerURL(forSecurityApplicationGroupIdentifier: widgetGroup)?
+        .appendingPathComponent("widget-snapshot.json")
+    else {
+      result(FlutterError(code: "no_group", message: nil, details: nil))
+      return
+    }
+    do {
+      try data.write(to: url, options: .atomic)
+    } catch {
+      result(FlutterError(code: "write_failed", message: nil, details: nil))
+      return
+    }
+    if #available(macOS 11, *) {
+      WidgetCenter.shared.reloadAllTimelines()
+    }
+    result(nil)
   }
 
   private static func writeCredential(account: String, value: String) -> OSStatus {
