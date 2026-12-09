@@ -7,12 +7,12 @@ timestamp: 2026-12-09T13:30:00Z
 topic: sdd
 slug: ingresos-admob
 branch: spec/ingresos-admob
-status: draft
+status: clarified (aprobada en autopiloto, no punto por punto)
 ---
 
 # Spec — Ingresos de AdMob por app y día
 
-> Slug: `ingresos-admob` · Estado: borrador (petición de Manel, 9 dic 2026) · Creada: 2026-12-09
+> Slug: `ingresos-admob` · Estado: aclarada, aprobada en autopiloto (petición de Manel, 9 dic 2026) · Creada: 2026-12-09
 > Hereda: [constitución](../constitution.md) · Se apoya en [historico-local-metricas](historico-local-metricas.md), [overview-de-app](overview-de-app.md), [widgets-metricas](widgets-metricas.md)
 
 ## Problem & why
@@ -114,13 +114,19 @@ portafolio.
 
 ## Points to clarify
 
-- **pregunta abierta** — ¿En qué moneda se muestran los anuncios: la de la cuenta de AdMob, o se piden ya
-  en la moneda de presentación de Store Desk?
-- **pregunta abierta** — ¿Qué día cuenta: el de la zona horaria de la cuenta de AdMob (normalmente hora del
-  Pacífico) o se acepta el desfase con los días UTC de las tiendas?
-- **pregunta abierta** — ¿Los widgets suman anuncios al total por defecto, o es una opción en «Editar widget»?
-- **pregunta abierta** — Referencia visual de la fila «Anuncios» en el overview: hace falta un boceto que
-  Manel apruebe.
+- **suposición tomada** (clarify) — Se guarda el importe en la moneda que da AdMob y se convierte al
+  filtrar, igual que las ventas. *Base:* el histórico ya guarda importes por moneda sin convertir.
+  *Riesgo:* si se quiere fijar la moneda en AdMob, solo cambia la petición.
+- **suposición tomada** (clarify) — Cuenta el día de la zona horaria de la cuenta de AdMob; se acepta el
+  desfase de horas con los días UTC de las tiendas. *Base:* AdMob no da informes en otra zona.
+  *Riesgo:* totales diarios que no cuadran a la hora con las ventas.
+- **decisión diferida** (clarify) — Widgets: no suman anuncios en este ciclo. Fuera de esta entrega.
+- **suposición tomada** (clarify) — Referencia de resultado escrita por el agente: la salida JSON de la CLI
+  para una respuesta grabada de AdMob (tests). La fila «Anuncios» de la interfaz queda sin boceto aprobado.
+  *Riesgo:* la interfaz se hace en un ciclo aparte con boceto de Manel.
+- **decisión diferida** (clarify) — Interfaz (overview de app y portafolio, Ajustes, enlace en iOS) en un
+  segundo ciclo: necesita boceto aprobado. Este ciclo entrega el núcleo, la CLI y el MCP (CA1, CA3, CA4,
+  CA5, CA6, CA8 a nivel de núcleo/CLI); CA2 y CA7 quedan para la interfaz.
 - **suposición tomada** — Solo hay una cuenta de AdMob. *Base:* Manel publica todo con Mainel Studio.
   *Riesgo:* con varias cuentas, Ajustes y el histórico necesitan elegir cuenta.
 - **suposición tomada** — Las apps se asocian solas por el identificador de tienda que AdMob guarda de cada
@@ -134,5 +140,7 @@ portafolio.
   hay una pregunta, todavía no sé enunciarla.
 
 ## Revisiones
+
+- 2026-12-09 — Clarify en autopiloto: moneda, zona horaria, widgets y referencia decididos como suposiciones o diferidos; alcance del ciclo 1 = núcleo + CLI + MCP.
 
 - 2026-12-09 — Borrador inicial a partir del plan comentado en la conversación.
