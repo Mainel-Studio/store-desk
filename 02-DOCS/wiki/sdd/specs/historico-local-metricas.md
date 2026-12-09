@@ -38,7 +38,7 @@ La causa está en cómo se calculaba cada periodo:
 - Borrar la copia local de una cuenta en Ajustes. El histórico de esa cuenta se borra con ella y se vuelve a descargar.
 
 ## What result they get
-- Descargas e ingresos del periodo, sumados día a día desde el histórico local.
+- Descargas e ingresos del periodo, sumados día a día desde el histórico local. Los ingresos son siempre **ingresos menos devoluciones** (regla de Manel, 9 dic 2026).
 - La puntuación de cada tienda al final del periodo: la del último día con valor que no pasa de la fecha final.
 - «Datos hasta el X» si los últimos días del periodo aún no están publicados.
 - «Parcial» solo si algún día del periodo falló al descargarse, o si un mes o un año de Apple cae solo en parte dentro del periodo y no se puede repartir.
@@ -55,7 +55,7 @@ La causa está en cómo se calculaba cada periodo:
   - Valoración: la media y el número de valoraciones de iTunes Lookup el día del refresco. Se acumula un punto por día.
 - **Google Play:**
   - Instalaciones por día de cada mes del bucket (`stats/installs`).
-  - Ingresos por día de todos los archivos de ventas (`sales/`), con un cargo repetido en dos archivos contado una vez.
+  - Ingresos por día de todos los archivos de ventas (`sales/`), con un cargo repetido en dos archivos contado una vez. Las filas `Refund`, `Partial refund` y `Chargeback` restan su importe en el día del cargo.
   - Valoración media total por día (`stats/ratings`, `Total Average Rating`). Google no da el número de valoraciones.
   - Lo que falta tras el último día con datos está pendiente («Datos hasta el X»), no fallido.
 - **Cuándo se pregunta a las tiendas:**

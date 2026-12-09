@@ -296,10 +296,10 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
     ];
     for (final month in months) {
       final rows = (await library.googleSales(play, bucket, month))
-          // Only charged rows claim a charge, as in the period filter: a
-          // refund row must not hide its charged twin in another archive.
+          // Charges and refunds, each once: the status is part of the
+          // identity, so a refund never hides its charge in another archive.
           ?.where((r) =>
-              r['Financial Status']?.trim().toLowerCase() == 'charged' &&
+              googleSignedAmount(r) != null &&
               isFirstGoogleCharge(r, month, charged))
           .toList();
       if (rows == null) continue;

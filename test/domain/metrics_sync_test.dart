@@ -348,6 +348,31 @@ void main() {
           4.1);
     });
 
+    test('los ingresos del histórico restan las devoluciones', () async {
+      final asked = <String>[];
+      final saved = objects['sales/salesreport_202612.zip']!;
+      objects['sales/salesreport_202612.zip'] = zipOf({
+        'salesreport_202612.csv': utf8.encode(
+            'Order Charged Date,Financial Status,Package ID,Charged Amount,'
+            'Currency of Sale\n'
+            '2026-12-02,Charged,$_pkg,1.5,USD\n'
+            '2026-12-02,Charged,$_pkg,4,USD\n'
+            '2026-12-02,Refund,$_pkg,-1.5,USD\n'),
+      }, stored: {});
+      addTearDown(() => objects['sales/salesreport_202612.zip'] = saved);
+      final result = await syncGoogleHistory(
+          library: ReportLibrary(clock: () => _now),
+          play: play(asked),
+          bucket: _bucket,
+          packages: [_pkg],
+          now: _now);
+      final revenue = filterSeries(
+          result.history.products[_pkg]!.revenue,
+          (from: DateTime.utc(2026, 12, 1), through: DateTime.utc(2026, 12, 8)),
+          addAmounts);
+      expect(revenue.value, {'USD': 4});
+    });
+
     test(
         'sin permiso para las ventas, las instalaciones siguen y no se '
         'insiste mes a mes', () async {

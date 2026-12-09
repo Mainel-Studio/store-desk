@@ -353,7 +353,8 @@ Future<MetricsSync> syncAppleHistory({
         downloads.add(Span(unknown.first, unknown.last, count < 0 ? 0 : count));
         revenue.add(Span(unknown.first, unknown.last, {
           for (final MapEntry(:key, :value) in amounts.entries)
-            if (value.abs() > 0.004) key: value < 0 ? 0 : value,
+            // Con devoluciones, el resto puede ser negativo.
+            if (value.abs() > 0.004) key: value,
         }));
       }
     }
@@ -522,7 +523,7 @@ Future<MetricsSync> syncGoogleHistory({
           !ids.contains(pkg) ||
           day.isBefore(window.from) ||
           day.isAfter(window.through) ||
-          r['Financial Status']?.trim().toLowerCase() != 'charged' ||
+          googleSignedAmount(r) == null ||
           !isFirstGoogleCharge(r, month, charged)) {
         continue;
       }
