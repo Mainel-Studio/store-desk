@@ -53,7 +53,7 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 ## Cómo lo demuestra
 
 - `test/domain/widget_snapshot_test.dart`: suma por día de las dos tiendas, sin contar dos veces una
-  ficha compartida, ingresos que faltan, recorte a 120 días, JSON.
+  ficha compartida, ingresos que faltan, recorte a 182 días (90 + los 90 anteriores, para comparar), JSON.
 - `test/widget_bridge_test.dart`: envío por el canal `store_desk/widgets`, fallo nativo silencioso,
   refresco cada 3 horas, refresco en segundo plano (guarda aunque no dé tiempo a descargar).
 - Prueba manual en el Mac y en un iPhone/iPad: añadir el widget, cambiar el periodo, comparar con el

@@ -16,9 +16,10 @@ import '../core/rate_tables.dart';
 /// (`WidgetSnapshot.swift`) cambia con él.
 const kWidgetSnapshotVersion = 1;
 
-/// Días hacia atrás que guarda el resumen: cubren el rango más largo que
-/// ofrece el widget (90 días) y el mes en curso.
-const kWidgetSnapshotDays = 120;
+/// Días hacia atrás que guarda el resumen: el rango más largo que ofrece el
+/// widget (90 días, 91 contando hoy) y otros tantos antes, para comparar con
+/// el periodo anterior (FTD cambio-frente-periodo-anterior).
+const kWidgetSnapshotDays = 182;
 
 /// Un tramo de días con la suma de todas las apps. Casi siempre es un día;
 /// Apple da meses enteros para las fechas que ya no tienen informe diario.

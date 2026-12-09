@@ -204,6 +204,36 @@
     },
     "Store Desk": {
       "shouldTranslate": false
+    },
+    "Up %@ on the previous period": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sube %@ respecto al periodo anterior"
+          }
+        }
+      }
+    },
+    "Down %@ on the previous period": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baja %@ respecto al periodo anterior"
+          }
+        }
+      }
+    },
+    "Stable on the previous period": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estable respecto al periodo anterior"
+          }
+        }
+      }
     }
   }
 }

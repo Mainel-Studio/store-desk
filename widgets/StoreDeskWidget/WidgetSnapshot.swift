@@ -113,11 +113,92 @@ struct PeriodFigures: Equatable {
   var revenueMissing: [String] = []
 }
 
+/// Hacia dónde fue una cifra frente al periodo anterior. Espejo de
+/// packages/store_desk_core/lib/src/core/period_change.dart.
+struct PeriodChange: Equatable {
+  enum Trend: Equatable { case up, down, stable }
+  let trend: Trend
+  /// Porcentaje redondeado, sin signo; nil si antes era 0 (vale [difference]).
+  let percent: Int?
+  /// Diferencia absoluta, sin signo.
+  let difference: Double
+
+  /// Estable si el porcentaje redondea a 0, o si los dos son 0.
+  static func between(_ current: Double, _ previous: Double) -> PeriodChange? {
+    guard current.isFinite, previous.isFinite, current >= 0, previous >= 0 else { return nil }
+    let difference = current - previous
+    if previous == 0 {
+      return current == 0
+        ? PeriodChange(trend: .stable, percent: 0, difference: 0)
+        : PeriodChange(trend: .up, percent: nil, difference: difference)
+    }
+    // Igual que `round()` de Dart: la mitad se aleja del cero.
+    let percent = Int((abs(difference) / previous * 100).rounded(.toNearestOrAwayFromZero))
+    if percent == 0 { return PeriodChange(trend: .stable, percent: 0, difference: 0) }
+    return PeriodChange(
+      trend: difference > 0 ? .up : .down, percent: percent, difference: abs(difference))
+  }
+}
+
+/// Las cifras de un periodo y su cambio frente al anterior.
+struct ComparedFigures: Equatable {
+  var current: PeriodFigures
+  /// Nil cuando la comparación engañaría: faltan días en uno de los dos
+  /// periodos o no hay dato.
+  var downloadsChange: PeriodChange?
+  var revenueChange: PeriodChange?
+}
+
 extension WidgetSnapshot {
+  /// Las cifras de [period] y su cambio frente a los mismos días justo antes
+  /// (tantos como los que tienen dato ahora).
+  func compared(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
+    -> ComparedFigures
+  {
+    let (from, through) = period.days(now: now, calendar: calendar)
+    let current = figures(from: from, through: through)
+    var out = ComparedFigures(current: current)
+    guard !current.partial,
+      let start = DayKey.date(from, calendar),
+      let end = DayKey.date(current.dataThrough ?? through, calendar),
+      let days = calendar.dateComponents([.day], from: start, to: end).day,
+      let last = calendar.date(byAdding: .day, value: -1, to: start),
+      let first = calendar.date(byAdding: .day, value: -days, to: last)
+    else { return out }
+    let before = (from: DayKey.of(first, calendar), through: DayKey.of(last, calendar))
+    let previous = figures(from: before.from, through: before.through)
+    // Un día sin guardar no se lee como 0: sin todos, no se compara.
+    guard !previous.partial, previous.dataThrough == nil,
+      covers(from: first, through: last, calendar: calendar)
+    else { return out }
+    if let now = current.downloads, let then = previous.downloads {
+      out.downloadsChange = PeriodChange.between(Double(now), Double(then))
+    }
+    if !revenueUnconverted, let now = current.revenue, let then = previous.revenue {
+      out.revenueChange = PeriodChange.between(now, then)
+    }
+    return out
+  }
+
+  /// Si cada día de [from]…[through] está en algún tramo.
+  func covers(from: Date, through: Date, calendar: Calendar) -> Bool {
+    var day = from
+    while day <= through {
+      let key = DayKey.of(day, calendar)
+      guard spans.contains(where: { $0.from <= key && key <= $0.through }) else { return false }
+      day = calendar.date(byAdding: .day, value: 1, to: day)!
+    }
+    return true
+  }
+
   func figures(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
     -> PeriodFigures
   {
     let (from, through) = period.days(now: now, calendar: calendar)
+    return figures(from: from, through: through)
+  }
+
+  func figures(from: String, through: String) -> PeriodFigures {
     var out = PeriodFigures(revenueMissing: revenueMissing)
     var last: String?
     // Las claves «aaaa-mm-dd» se ordenan igual que las fechas.

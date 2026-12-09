@@ -46,6 +46,8 @@ struct MetricsEntry: TimelineEntry {
   let date: Date
   let period: PeriodOption
   let figures: PeriodFigures?
+  var downloadsChange: PeriodChange? = nil
+  var revenueChange: PeriodChange? = nil
   let syncedAt: Date?
 }
 
@@ -75,9 +77,12 @@ struct MetricsProvider: AppIntentTimelineProvider {
 
   private func entry(_ period: PeriodOption, now: Date) -> MetricsEntry {
     let snapshot = WidgetSnapshot.load()
+    let compared = snapshot?.compared(for: period.period, now: now)
     return MetricsEntry(
       date: now, period: period,
-      figures: snapshot?.figures(for: period.period, now: now),
+      figures: compared?.current,
+      downloadsChange: compared?.downloadsChange,
+      revenueChange: compared?.revenueChange,
       syncedAt: snapshot?.syncedAt ?? snapshot?.generatedAt)
   }
 }
@@ -119,12 +124,14 @@ struct MetricsWidgetView: View {
       header
       Spacer(minLength: 0)
       if family == .systemSmall {
-        figure("Downloads", downloads(f))
-        figure("Revenue", revenue(f))
+        figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
+        figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
       } else {
         HStack(alignment: .top) {
-          figure("Downloads", downloads(f)).frame(maxWidth: .infinity, alignment: .leading)
-          figure("Revenue", revenue(f)).frame(maxWidth: .infinity, alignment: .leading)
+          figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
       Spacer(minLength: 0)
@@ -132,13 +139,23 @@ struct MetricsWidgetView: View {
     }
   }
 
-  private func figure(_ label: LocalizedStringResource, _ value: Text) -> some View {
+  private func figure(
+    _ label: LocalizedStringResource, _ value: Text, change: PeriodChange?, money: Bool
+  ) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       Text(label).font(.caption2).foregroundStyle(.secondary)
-      value
-        .font(family == .systemSmall ? .title3.bold() : .title.bold())
-        .minimumScaleFactor(0.5)
-        .lineLimit(1)
+      HStack(alignment: .firstTextBaseline, spacing: 4) {
+        value
+          .font(family == .systemSmall ? .title3.bold() : .title.bold())
+          .minimumScaleFactor(0.5)
+          .lineLimit(1)
+        if family == .systemSmall, let change {
+          ChangeBadge(change: change, money: money)
+        }
+      }
+      if family != .systemSmall, let change {
+        ChangeBadge(change: change, money: money)
+      }
     }
   }
 
@@ -173,6 +190,55 @@ struct MetricsWidgetView: View {
     }
     .font(.caption2)
     .foregroundStyle(.secondary)
+  }
+}
+
+/// El cambio frente al periodo anterior, en pequeño: flecha verde hacia
+/// arriba con la mejora, roja hacia abajo con el empeoramiento, o una flecha
+/// gris sin texto si se mantiene (igual que en la app).
+struct ChangeBadge: View {
+  let change: PeriodChange
+  let money: Bool
+
+  private var amount: String {
+    if let p = change.percent {
+      return (Double(p) / 100).formatted(.percent.precision(.fractionLength(0)))
+    }
+    return money
+      ? change.difference.formatted(.currency(code: "USD").precision(.fractionLength(0)))
+      : Int(change.difference).formatted(.number)
+  }
+
+  var body: some View {
+    let amount = self.amount
+    switch change.trend {
+    case .up:
+      Label("+\(amount)", systemImage: "arrow.up")
+        .labelStyle(BadgeLabelStyle())
+        .foregroundStyle(.green)
+        .accessibilityLabel(Text("Up \(amount) on the previous period"))
+    case .down:
+      Label("−\(amount)", systemImage: "arrow.down")
+        .labelStyle(BadgeLabelStyle())
+        .foregroundStyle(.red)
+        .accessibilityLabel(Text("Down \(amount) on the previous period"))
+    case .stable:
+      Image(systemName: "arrow.right")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .accessibilityLabel(Text("Stable on the previous period"))
+    }
+  }
+}
+
+private struct BadgeLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    HStack(spacing: 1) {
+      configuration.icon
+      configuration.title.monospacedDigit()
+    }
+    .font(.caption2.weight(.semibold))
+    .lineLimit(1)
   }
 }
 

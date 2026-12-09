@@ -19,8 +19,9 @@ Manel el 2026-12-09, «dentro de la app y en los widgets».
     (semana, mes, trimestre, año): se compara con un periodo de la misma duración justo antes.
   - Con «Todo» no se compara (no hay periodo anterior).
   - Modo demo con cifras de periodo anterior, para ver los tres estados.
-- Fuera: puntuación (no es una cifra de periodo), widgets de la pantalla de inicio del sistema
-  (el proyecto no tiene; «widgets» se entiende como las tarjetas), CLI/MCP.
+  - Widgets de inicio y escritorio (spec widgets-metricas, PR #9): el mismo indicador bajo cada
+    cifra, frente a los mismos días justo antes del periodo elegido en «Editar widget».
+- Fuera: puntuación (no es una cifra de periodo), CLI/MCP.
 
 **Decisiones por defecto (Manel no las fijó).**
 - El cambio es un porcentaje redondeado a entero. Estable si redondea a 0 %: solo una flecha
@@ -52,6 +53,12 @@ Manel el 2026-12-09, «dentro de la app y en los widgets».
 - [x] Vista previa en un sitio aprobada por Manel antes de seguir (2026-12-09).
 - [x] Demo con los tres estados.
 - [x] `flutter analyze` sin issues, `flutter test` en verde, formato limpio.
+- [x] Widgets: el resumen del App Group guarda 182 días (90 + los 90 anteriores);
+      `WidgetSnapshot.swift` compara con `PeriodChange` (espejo del de Dart) y no compara si al
+      periodo anterior le falta un día; `ChangeBadge` pinta ↑/↓/→ — programa de prueba con
+      `swiftc` (sube, baja, estable, hueco, sin publicar, sin convertir, desde 0) → «OK».
+- [x] Widget en el simulador de iOS (iPhone Duo) con un resumen de prueba: «↑ +20%» verde en
+      descargas y «↓ −20%» rojo en ingresos.
 
 ## Evidencia
 - 2026-12-09: `flutter analyze` → «No issues found!». `flutter test` → «+1337: All tests passed!».
@@ -65,10 +72,13 @@ Manel el 2026-12-09, «dentro de la app y en los widgets».
   recolocó encima y el periodo anterior del filtro se rehízo sobre ese histórico: ya no pide
   nada a la red.
 
+- 2026-12-09, widgets: `verify.sh` → «all checks passed» (+1375). `flutter build ios
+  --simulator` → `Runner.app/PlugIns/StoreDeskWidget.appex` incluido.
+
 ## Límites conocidos
 - «Año» en App Store suele quedar sin flecha: lo de hace más de un año Apple lo da por meses, y
   un mes que el periodo corta deja la cifra parcial.
 - La foto de una app pide 30 informes diarios más a Apple la primera vez.
 
 ## Siguiente paso
-PR a `main`.
+Commit de los widgets en `main`.
