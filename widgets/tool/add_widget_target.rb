@@ -35,6 +35,9 @@ target.build_configurations.each do |c|
   s['CODE_SIGN_ENTITLEMENTS'] = "../widgets/StoreDeskWidget/#{ent}"
   s['CODE_SIGN_STYLE'] = 'Automatic'
   s['DEVELOPMENT_TEAM'] = 'MJ9P3QK34V'
+  # Igual que Runner: el proyecto firma ad hoc por defecto y una extensión
+  # con otra firma que la app no se puede embeber.
+  s['CODE_SIGN_IDENTITY[sdk=macosx*]'] = 'Apple Development' if mac
   s['SWIFT_VERSION'] = '5.0'
   s['SKIP_INSTALL'] = 'YES'
   s['MARKETING_VERSION'] = '1.0.0'
