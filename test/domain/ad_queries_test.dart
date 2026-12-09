@@ -78,6 +78,41 @@ void main() {
     expect(r.issues.single.code, 'admob_not_linked');
   });
 
+  test('días: solo los del periodo, ordenados y sumando apps de AdMob (CA8)',
+      () async {
+    stored = _history().withLink('loose', 'L1').merge(AdHistory(
+          publisherId: 'p',
+          apps: {
+            'loose': AdApp(
+                name: 'Suelta',
+                earnings: MetricSeries(spans: [
+                  Span(_d(12, 3), _d(12, 3), {'EUR': 9}),
+                  Span(_d(12, 2), _d(12, 2), {'EUR': 1}),
+                ])),
+          },
+        ));
+    final r = await queries()
+        .adRevenue(appId: 'L1', from: _d(12, 2), through: _d(12, 3));
+    final app = ((r.data! as Map)['apps'] as List).single as Map;
+    expect(app['amounts'], {'EUR': 10.25});
+    expect(app['partial'], isFalse);
+    expect(app['days'], [
+      {
+        'date': '2026-12-02',
+        'amounts': {'EUR': 1.25}
+      },
+      {
+        'date': '2026-12-03',
+        'amounts': {'EUR': 9.0}
+      },
+    ]);
+  });
+
+  test('fecha final anterior a la inicial: entrada inválida', () async {
+    final r = await queries().adRevenue(from: _d(12, 2), through: _d(12, 1));
+    expect(r.invalidInput, isTrue);
+  });
+
   test('linkAd asocia a mano y se guarda (CA5)', () async {
     final r = await queries().linkAd('loose', 'L1');
     expect(r.status, 'ok');
@@ -112,6 +147,14 @@ void syncTests() {
         openAds: () async => src == null ? null : (src, 'p'),
         clock: () => DateTime.utc(2026, 12, 10, 9),
       );
+
+  test('adSync conserva lo guardado y las asociaciones a mano (CA5)', () async {
+    stored = _history().withLink('loose', 'L1');
+    await q(_Source()).adSync();
+    expect(stored!.links, {'loose': 'L1'});
+    expect(stored!.apps['and']!.earnings.spans.first.value, {'EUR': 1.5});
+    expect(stored!.apps['loose']!.name, 'Suelta');
+  });
 
   test('adSync guarda lo nuevo', () async {
     stored = _history();

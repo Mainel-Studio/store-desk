@@ -58,6 +58,14 @@ void main() {
       expect(src.asked.single.$1, _d(12, 6));
     });
 
+    test('de madrugada en UTC no pide el día que en AdMob aún no empezó',
+        () async {
+      final src = _FakeSource();
+      await syncAds(src, null,
+          publisherId: 'p', now: DateTime.utc(2026, 12, 10, 2));
+      expect(src.asked.single.$2, _d(12, 9));
+    });
+
     test('suma filas repetidas del mismo día y app', () async {
       final src = _FakeSource(rows: [_row('a', 12, 1, 1), _row('a', 12, 1, 2)]);
       final r = await syncAds(src, null, publisherId: 'p', now: _d(12, 2));
@@ -81,12 +89,46 @@ void main() {
                 ])),
           },
           syncedAt: _d(12, 2));
-      final r = await syncAds(src, saved, publisherId: 'p', now: _d(12, 2));
+      final r = await syncAds(src, saved,
+          publisherId: 'p', now: DateTime.utc(2026, 12, 2, 13));
       final days = {
         for (final s in r.history.apps['a']!.earnings.spans) s.from: s.value
       };
       expect(days[_d(12, 2)], isEmpty);
       expect(days[_d(12, 1)], {'EUR': 1.0});
+    });
+
+    test('un histórico de otra cuenta no se mezcla', () async {
+      final saved = AdHistory(
+          publisherId: 'otra',
+          apps: {
+            'x': AdApp(
+                name: 'X',
+                earnings: MetricSeries(spans: [
+                  Span(_d(12, 1), _d(12, 1), {'EUR': 1})
+                ])),
+          },
+          syncedAt: _d(12, 2));
+      final src = _FakeSource();
+      final r = await syncAds(src, saved,
+          publisherId: 'p', now: DateTime.utc(2026, 12, 9, 13));
+      expect(r.history.publisherId, 'p');
+      expect(r.history.apps, isEmpty);
+      expect(src.asked.single.$1, DateTime.utc(2023, 12, 9));
+    });
+
+    test('una app que ya no lista AdMob conserva nombre y plataforma',
+        () async {
+      final saved = AdHistory(
+          publisherId: 'p',
+          apps: {
+            'a': const AdApp(name: 'A', platform: AdPlatform.ios, storeId: '1'),
+          },
+          syncedAt: _d(12, 2));
+      final r = await syncAds(_FakeSource(rows: [_row('a', 12, 2, 1)]), saved,
+          publisherId: 'p', now: DateTime.utc(2026, 12, 2, 13));
+      final a = r.history.apps['a']!;
+      expect((a.name, a.platform, a.storeId), ('A', AdPlatform.ios, '1'));
     });
 
     test('con fallo conserva lo guardado y devuelve el error (CA6)', () async {
@@ -161,6 +203,45 @@ void main() {
       final r =
           adRevenueByApp(history, apps, (from: _d(12, 1), through: _d(12, 8)));
       expect(r.byApp['L1']!.estimated, isTrue);
+    });
+
+    test('dos apps de AdMob: parcial si una falla, y el dato más antiguo', () {
+      final h = AdHistory(publisherId: 'p', syncedAt: _d(12, 20), apps: {
+        'x': AdApp(
+            name: 'X',
+            platform: AdPlatform.android,
+            storeId: 'com.a',
+            earnings: MetricSeries(
+                spans: [day(1, 1), day(2, 1), day(3, 1)],
+                pending: {_d(12, 4), _d(12, 5)})),
+        'y': AdApp(
+            name: 'Y',
+            earnings: MetricSeries(
+                spans: [day(1, 1)], failed: {_d(12, 2)}, pending: {_d(12, 3)})),
+      }).withLink('y', 'L1');
+      final f = adRevenueByApp(h, apps, (from: _d(12, 1), through: _d(12, 5)))
+          .byApp['L1']!;
+      expect(f.figure.partial, isTrue);
+      expect(f.figure.through, _d(12, 1));
+      expect(f.sources.toSet(), {'x', 'y'});
+    });
+
+    test(
+        'id de tienda vacío no casa con nada; plataforma desconocida casa por los dos',
+        () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'e': const AdApp(name: 'E', storeId: ''),
+        'o': const AdApp(name: 'O', storeId: '123'),
+      });
+      final r = adRevenueByApp(h, const [
+        LinkedApp(id: 'Z', name: 'Z', googlePackage: ''),
+        ...apps,
+      ], (
+        from: _d(12, 1),
+        through: _d(12, 1)
+      ));
+      expect(r.unassigned.keys, ['e']);
+      expect(r.byApp['L2']!.sources, ['o']);
     });
 
     test('app sin días en el periodo: valor null, nunca 0', () {

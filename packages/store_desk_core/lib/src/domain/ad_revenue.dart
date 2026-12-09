@@ -20,7 +20,10 @@ DateTime _utcDay(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 /// con [saved]. La primera vez, [kAdMobHistoryYears] años.
 Future<AdSync> syncAds(AdMobSource source, AdHistory? saved,
     {required String publisherId, required DateTime now}) async {
-  final today = _utcDay(now.toUtc());
+  // AdMob cuenta los días en la zona de la cuenta (a menudo, hora del
+  // Pacífico): con 12 horas de margen nunca se pide un día que allí aún no
+  // ha empezado.
+  final today = _utcDay(now.toUtc().subtract(const Duration(hours: 12)));
   final base = saved != null && saved.publisherId == publisherId ? saved : null;
   final from = base?.estimatedFrom ??
       DateTime.utc(today.year - kAdMobHistoryYears, today.month, today.day);

@@ -152,4 +152,87 @@ void main() {
     expect(c.refreshToken, 'rt');
     expect(c.publisherId, 'pub-1');
   });
+
+  test('moneda USD y plataforma iOS tal como vienen', () async {
+    final client = AdMobClient(_creds, httpClient: MockClient((req) async {
+      if (req.url.host == 'oauth2.googleapis.com') {
+        return _json({'access_token': 'at'});
+      }
+      if (req.url.path.endsWith('/apps')) {
+        return _json({
+          'apps': [
+            {
+              'appId': 'i',
+              'platform': 'IOS',
+              'linkedAppInfo': {'appStoreId': '123', 'displayName': 'I'}
+            }
+          ]
+        });
+      }
+      return _json([
+        {
+          'header': {
+            'localizationSettings': {'currencyCode': 'USD'}
+          }
+        },
+        {
+          'row': {
+            'dimensionValues': {
+              'DATE': {'value': '20261201'},
+              'APP': {'value': 'i'},
+            },
+            'metricValues': {
+              'ESTIMATED_EARNINGS': {'microsValue': '1000000'}
+            },
+          }
+        },
+      ]);
+    }));
+    expect((await client.listApps())['i']!.platform, AdPlatform.ios);
+    final rows = await client.networkReport(
+        DateTime.utc(2026, 12, 1), DateTime.utc(2026, 12, 1));
+    expect(rows.single.currency, 'USD');
+  });
+
+  test('un nextPageToken repetido no deja la lista en bucle', () async {
+    var pages = 0;
+    final client = AdMobClient(_creds, httpClient: MockClient((req) async {
+      if (req.url.host == 'oauth2.googleapis.com') {
+        return _json({'access_token': 'at'});
+      }
+      pages++;
+      return _json({
+        'apps': [
+          {'appId': 'a$pages', 'platform': 'ANDROID'}
+        ],
+        'nextPageToken': 'same',
+      });
+    }));
+    final apps = await client.listApps();
+    expect(pages, 2);
+    expect(apps.keys, ['a1', 'a2']);
+  });
+
+  group('LocalAdHistory', () {
+    test('guarda y lee; otra cuenta o un fichero dañado no se leen (CA3)',
+        () async {
+      final store = MemoryReportCacheStore();
+      var pub = 'pub-1';
+      final local = LocalAdHistory(store, () async => pub);
+      expect(await local.read(), isNull);
+      await local
+          .write(const AdHistory(publisherId: 'pub-1', links: {'a': 'L1'}));
+      expect((await local.read())!.links, {'a': 'L1'});
+      pub = 'pub-2';
+      expect(await local.read(), isNull);
+      pub = 'pub-1';
+      await store.write(admobReportSpace('pub-1'), 'ad-history', '{roto');
+      expect(await local.read(), isNull);
+    });
+
+    test('sin cuenta enlazada no hay histórico', () async {
+      final local = LocalAdHistory(MemoryReportCacheStore(), () async => null);
+      expect(await local.read(), isNull);
+    });
+  });
 }
