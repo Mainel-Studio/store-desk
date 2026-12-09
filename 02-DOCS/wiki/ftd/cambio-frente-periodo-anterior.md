@@ -38,12 +38,10 @@ Manel el 2026-12-09, «dentro de la app y en los widgets».
       `test/core/period_change_test.dart` grupo `PeriodChange.between`.
 - [x] Núcleo: ventana anterior del filtro, misma duración, `all` sin anterior, acortada a los días
       con datos — grupo `previousPortfolioWindow`.
-- [x] Núcleo: el filtro lee el periodo anterior (por tienda y último día con datos) en
-      `PortfolioMetrics.previous`; los totales comparan solo si todas las partes lo tienen —
-      grupo `PortfolioMetrics: cambio`; `portfolio_overview_test` «one Apple report…» comprueba
-      que se pide la semana anterior acortada (23–29 nov).
-- [x] Tras un 401/403/429 de Apple no se pide el periodo anterior — tests «Apple 401/403/429
-      stops new report batches» (fallaban antes del arreglo).
+- [x] Núcleo: el filtro calcula el periodo anterior desde el histórico local (spec
+      historico-local-metricas), sin red, en `PortfolioMetrics.previous`; un día sin guardar no
+      se lee como 0; los totales comparan solo si todas las partes lo tienen — grupos
+      `PortfolioMetrics: cambio` y `summarizePortfolio: periodo anterior desde el histórico`.
 - [x] Núcleo: la foto de una app guarda descargas e ingresos de los 30 días anteriores (Apple y
       Google), en JSON y tolerante a fotos viejas — grupo `StoreOverview: periodo anterior`;
       `overview_service_test` «camino feliz» y «Google compara las descargas solo con 30 días
@@ -63,12 +61,14 @@ Manel el 2026-12-09, «dentro de la app y en los widgets».
   autocomprobación hecha.
 - Goldens existentes sin cambios: sus datos no traen periodo anterior.
 
+- 2026-12-09, PR: `main` había cambiado el filtro a un histórico local (PRs #3–#8). El commit se
+  recolocó encima y el periodo anterior del filtro se rehízo sobre ese histórico: ya no pide
+  nada a la red.
+
 ## Límites conocidos
-- «Año» en App Store casi nunca tiene flecha: Apple guarda los diarios unos 360 días y el año
-  anterior queda incompleto.
-- El filtro de periodo hace el doble de lecturas la primera vez (luego salen de la copia local);
-  las cifras aparecen cuando las dos lecturas acaban.
+- «Año» en App Store suele quedar sin flecha: lo de hace más de un año Apple lo da por meses, y
+  un mes que el periodo corta deja la cifra parcial.
 - La foto de una app pide 30 informes diarios más a Apple la primera vez.
 
 ## Siguiente paso
-Commit y llevar la rama a `main` cuando Manel lo decida.
+PR a `main`.
