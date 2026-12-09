@@ -25,6 +25,8 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 - Añadir el widget «Descargas e ingresos» en tamaño pequeño o mediano (macOS 14+, iOS 17+).
 - Elegir el periodo en «Editar widget»: hoy, 7 días, 30 días, 90 días o este mes. Por defecto 7 días.
 - Con Store Desk abierta, el histórico se refresca solo cada 3 horas y el widget con él.
+- En iPhone/iPad, también con la app cerrada: la app pide a iOS un refresco en segundo plano cada 3 horas
+  (`BGAppRefreshTask`). iOS decide cuándo según uso y batería, así que la hora es aproximada.
 
 ## Qué resultado obtiene
 
@@ -42,6 +44,10 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 - Las cifras salen del mismo histórico local que el Resumen; los periodos usan la misma ventana (de hoy
   menos N días a hoy), así que cuadran con la app.
 - El modo demo no escribe en el widget.
+- iOS en segundo plano: si la app sigue viva, refresca su propio motor (nunca dos descargas a la vez);
+  si no, un motor sin pantalla con `backgroundRefreshMain`. Corta a los 25 s y guarda lo que haya. Las
+  claves del Llavero de iOS solo se leen con el dispositivo desbloqueado: con él bloqueado el refresco
+  no descarga nada y el widget sigue con lo último.
 - App Groups y entitlements son *always-human* (principio 15): los revisa y firma Manel.
 
 ## Cómo lo demuestra
@@ -49,12 +55,11 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 - `test/domain/widget_snapshot_test.dart`: suma por día de las dos tiendas, sin contar dos veces una
   ficha compartida, ingresos que faltan, recorte a 120 días, JSON.
 - `test/widget_bridge_test.dart`: envío por el canal `store_desk/widgets`, fallo nativo silencioso,
-  refresco cada 3 horas.
+  refresco cada 3 horas, refresco en segundo plano (guarda aunque no dé tiempo a descargar).
 - Prueba manual en el Mac y en un iPhone/iPad: añadir el widget, cambiar el periodo, comparar con el
   Resumen de la app.
 
 ## Fuera de alcance (siguiente paso)
 
-- Refresco con la app cerrada: en macOS, un agente de inicio que lance la CLI cada 3-4 horas; en iOS,
-  `BGAppRefreshTask` (el sistema decide cuándo).
+- Refresco con la app cerrada en macOS (Manel, 9 dic: de momento no).
 - Desglose por app dentro del widget.

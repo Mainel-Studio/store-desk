@@ -4,7 +4,9 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/background_refresh.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/providers.dart';
 import 'package:store_desk/src/widget_bridge.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -69,6 +71,67 @@ void main() {
       expect(fake.syncs, 3);
     });
   });
+
+  group('refresco en segundo plano', () {
+    test('refresca y guarda el resumen para los widgets', () async {
+      String? json;
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        json = (call.arguments as Map)['json'] as String;
+        return null;
+      });
+      final fake = _CountingHistory();
+      final container = ProviderContainer(overrides: [
+        metricsHistoryProvider.overrideWith(() => fake),
+        localDataProvider.overrideWith(_FixedData.new),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(container.dispose);
+      expect(await refreshForWidgets(container.read), true);
+      expect(fake.syncs, 1);
+      expect(jsonDecode(json!)['v'], kWidgetSnapshotVersion);
+    });
+
+    test('si la descarga no cabe en el tiempo, guarda lo que ya hay', () async {
+      String? json;
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        json = (call.arguments as Map)['json'] as String;
+        return null;
+      });
+      final container = ProviderContainer(overrides: [
+        metricsHistoryProvider.overrideWith(_SlowHistory.new),
+        localDataProvider.overrideWith(_FixedData.new),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(container.dispose);
+      await refreshForWidgets(container.read,
+          budget: const Duration(milliseconds: 50));
+      expect(jsonDecode(json!)['spans'], [
+        {'from': '2026-12-07', 'through': '2026-12-07', 'downloads': 4}
+      ]);
+    });
+  });
+}
+
+class _FixedData extends LocalDataNotifier {
+  @override
+  Future<LocalData> build() async =>
+      const LocalData(apps: [LinkedApp(id: 'a', name: 'A', appleAppId: '1')]);
+}
+
+class _SlowHistory extends MetricsHistoryNotifier {
+  @override
+  Future<MetricsHistories> build() async => MetricsHistories(
+        apple: MetricsHistory(store: Store.apple, products: {
+          '1': ProductHistory(
+              downloads: MetricSeries(spans: [
+            Span(DateTime.utc(2026, 12, 7), DateTime.utc(2026, 12, 7), 4)
+          ])),
+        }),
+      );
+
+  @override
+  Future<void> sync({bool force = false}) =>
+      Future.delayed(const Duration(hours: 1));
 }
 
 class _CountingHistory extends MetricsHistoryNotifier {

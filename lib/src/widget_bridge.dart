@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import 'background_refresh.dart';
 import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 
@@ -40,6 +41,12 @@ final widgetsSupportedProvider =
 /// demo no los toca: enseñan siempre las cifras reales.
 final widgetSyncProvider = Provider<void>((ref) {
   if (!ref.watch(widgetsSupportedProvider)) return;
+  // iOS pide aquí el refresco en segundo plano cuando la app sigue viva.
+  WidgetBridge.channel.setMethodCallHandler((call) async {
+    if (call.method != 'refresh') throw MissingPluginException();
+    return refreshForWidgets(ref.read);
+  });
+  ref.onDispose(() => WidgetBridge.channel.setMethodCallHandler(null));
   ref.listen<AsyncValue<MetricsHistories>>(metricsHistoryProvider,
       (_, next) async {
     final histories = next.valueOrNull;
