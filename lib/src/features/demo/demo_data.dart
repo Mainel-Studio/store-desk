@@ -30,18 +30,26 @@ List<Override> demoOverrides() => [
           PortfolioPeriod.year => 365 / 30,
           PortfolioPeriod.all => 18.0,
         };
-        PortfolioMetrics sample(StoreOverview store) {
-          final count = (store.downloads as Value<int>).value;
-          final revenue = (store.revenue as Value<Revenue>).value;
-          return PortfolioMetrics(
-            downloads: (count * factor).round(),
-            revenue: Revenue(
-              usd: revenue.usd * factor,
-              unconverted: revenue.unconverted.map(
-                  (currency, amount) => MapEntry(currency, amount * factor)),
-            ),
-          );
-        }
+        PortfolioMetrics scaled(int count, Revenue revenue,
+                {PortfolioMetrics? previous}) =>
+            PortfolioMetrics(
+              downloads: (count * factor).round(),
+              revenue: Revenue(
+                usd: revenue.usd * factor,
+                unconverted: revenue.unconverted.map(
+                    (currency, amount) => MapEntry(currency, amount * factor)),
+              ),
+              previous: previous,
+            );
+
+        PortfolioMetrics sample(StoreOverview store) => scaled(
+              (store.downloads as Value<int>).value,
+              (store.revenue as Value<Revenue>).value,
+              // "All" has no period before it.
+              previous: period == PortfolioPeriod.all
+                  ? null
+                  : scaled(store.previousDownloads!, store.previousRevenue!),
+            );
 
         final window = portfolioWindow(period, now);
         return PortfolioOverview(window, {
@@ -314,24 +322,26 @@ class _DemoPricingReader extends PricingReader {
   }
 }
 
-typedef _Figures = (int, double, double, int);
+/// Downloads, revenue, rating, ratings, and the previous 30 days' downloads
+/// and revenue: up, down and stable all show in the demo.
+typedef _Figures = (int, double, double, int, int, double);
 
 AppOverview _overview(LinkedApp app, DateTime now) {
   final apple = switch (app.appleAppId) {
-    '111' => (12480, 3248.65, 4.8, 682),
-    '222' => (6340, 1842.30, 4.7, 318),
+    '111' => (12480, 3248.65, 4.8, 682, 11140, 3251.20),
+    '222' => (6340, 1842.30, 4.7, 318, 7010, 1655.90),
     _ => null,
   };
   final google = switch (app.googlePackage) {
-    'com.example.demonotes' => (18760, 2765.40, 4.6, 945),
-    'com.example.demofocus' => (9120, 1526.80, 4.5, 479),
+    'com.example.demonotes' => (18760, 2765.40, 4.6, 945, 18710, 3020.15),
+    'com.example.demofocus' => (9120, 1526.80, 4.5, 479, 8240, 1530.10),
     _ => null,
   };
   final yesterday = DateTime.utc(now.year, now.month, now.day - 1);
 
   StoreOverview card(Store store, _Figures? figures) {
     if (figures == null) return StoreOverview.notLinked(store);
-    final (downloads, revenue, rating, count) = figures;
+    final (downloads, revenue, rating, count, before, revenueBefore) = figures;
     return StoreOverview(
       store: store,
       linked: true,
@@ -340,6 +350,8 @@ AppOverview _overview(LinkedApp app, DateTime now) {
       revenue: Value(Revenue(usd: revenue, unconverted: const {})),
       rating: Value(Rating(average: rating, count: count)),
       dataUntil: yesterday,
+      previousDownloads: before,
+      previousRevenue: Revenue(usd: revenueBefore, unconverted: const {}),
     );
   }
 

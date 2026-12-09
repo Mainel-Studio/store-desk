@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'models.dart';
+import 'period_change.dart';
 import 'countries.dart' show kFallbackFx;
 import 'rate_tables.dart';
 
@@ -150,6 +151,11 @@ class StoreOverview {
   /// Último día con datos (descargas e ingresos).
   final DateTime? dataUntil;
 
+  /// Descargas e ingresos de los 30 días anteriores a la ventana; null si no
+  /// se pudieron saber. Solo sirven para comparar con la cifra actual.
+  final int? previousDownloads;
+  final Revenue? previousRevenue;
+
   const StoreOverview({
     required this.store,
     required this.linked,
@@ -158,7 +164,26 @@ class StoreOverview {
     required this.revenue,
     required this.rating,
     this.dataUntil,
+    this.previousDownloads,
+    this.previousRevenue,
   });
+
+  /// Cambio de las descargas frente a los 30 días anteriores; null si la
+  /// cifra no está al día o no hay periodo anterior.
+  PeriodChange? get downloadsChange => switch ((downloads, previousDownloads)) {
+        (Value(:final value), final int before) =>
+          PeriodChange.between(value, before),
+        _ => null,
+      };
+
+  /// Cambio de los ingresos en US\$; null como [downloadsChange], y también
+  /// si algún importe no se pudo convertir.
+  PeriodChange? get revenueChange => switch ((revenue, previousRevenue)) {
+        (Value(:final value), final Revenue before)
+            when value.unconverted.isEmpty && before.unconverted.isEmpty =>
+          PeriodChange.between(value.usd, before.usd),
+        _ => null,
+      };
 
   /// Tienda sin enlazar: todo en gris, sin fecha de datos.
   const StoreOverview.notLinked(this.store)
@@ -167,7 +192,9 @@ class StoreOverview {
         downloads = const Unavailable(UnavailableReason.notLinked),
         revenue = const Unavailable(UnavailableReason.notLinked),
         rating = const Unavailable(UnavailableReason.notLinked),
-        dataUntil = null;
+        dataUntil = null,
+        previousDownloads = null,
+        previousRevenue = null;
 
   Map<String, dynamic> toJson() => {
         'store': store.name,
@@ -177,6 +204,9 @@ class StoreOverview {
         'revenue': revenue.toJson((v) => v.toJson()),
         'rating': rating.toJson((v) => v.toJson()),
         if (dataUntil != null) 'dataUntil': dataUntil!.toIso8601String(),
+        if (previousDownloads != null) 'previousDownloads': previousDownloads,
+        if (previousRevenue != null)
+          'previousRevenue': previousRevenue!.toJson(),
       };
 
   /// Tolera campos ausentes (una cifra ausente queda en gris «no enlazada»).
@@ -192,6 +222,9 @@ class StoreOverview {
             ? Unavailable<T>(UnavailableReason.notLinked)
             : Metric.fromJson<T>(m[key], decode);
     final until = m['dataUntil'];
+    // Una foto anterior a la comparación no trae estos campos: sin flecha.
+    final previousDownloads = m['previousDownloads'];
+    final previousRevenue = m['previousRevenue'];
     return StoreOverview(
       store: store,
       linked: m['linked'] == true,
@@ -200,6 +233,10 @@ class StoreOverview {
       revenue: metric<Revenue>('revenue', Revenue.fromJson),
       rating: metric<Rating>('rating', Rating.fromJson),
       dataUntil: until == null ? null : _parseIsoUtc(until),
+      previousDownloads:
+          previousDownloads is num ? previousDownloads.toInt() : null,
+      previousRevenue:
+          previousRevenue == null ? null : Revenue.fromJson(previousRevenue),
     );
   }
 }
@@ -267,6 +304,13 @@ DateTime _parseIsoUtc(Object? v) {
 /// El día del calendario de [t] tal como lo ve quien lo creó (local o UTC),
 /// a medianoche UTC. No se pasa a UTC antes: en UTC+1 correría un día.
 DateTime _dayUtc(DateTime t) => DateTime.utc(t.year, t.month, t.day);
+
+/// Los 30 días justo antes de [window30] de [lastDay]: el periodo con el que
+/// se compara.
+List<DateTime> previousWindow30(DateTime lastDay) {
+  final last = _dayUtc(lastDay);
+  return window30(DateTime.utc(last.year, last.month, last.day - 30));
+}
 
 /// Los 30 días que acaban en [lastDay] (incluido), en UTC a medianoche.
 List<DateTime> window30(DateTime lastDay) {
@@ -792,6 +836,9 @@ StoreOverview _mergeStore(StoreOverview? p, StoreOverview f) => StoreOverview(
               (f.downloads is Failed || f.revenue is Failed)
           ? (p?.dataUntil ?? f.dataUntil)
           : f.dataUntil,
+      // Solo se compara una cifra al día: un valor antiguo no lleva flecha.
+      previousDownloads: f.previousDownloads,
+      previousRevenue: f.previousRevenue,
     );
 
 /// Fusiona la foto nueva con la previa: una cifra que falló conserva como

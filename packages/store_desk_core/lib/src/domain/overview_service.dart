@@ -121,6 +121,8 @@ Future<StoreOverview> _apple(ReportLibrary library, AscClient asc, String appId,
   Metric<int> downloads;
   Metric<Revenue> revenue;
   DateTime? dataUntil;
+  int? previousDownloads;
+  Revenue? previousRevenue;
   if (vendor == null || vendor.isEmpty) {
     downloads = const Unavailable(UnavailableReason.missingVendor);
     revenue = const Unavailable(UnavailableReason.missingVendor);
@@ -129,6 +131,10 @@ Future<StoreOverview> _apple(ReportLibrary library, AscClient asc, String appId,
       final sales = await _appleSales(library, asc, vendor, now);
       dataUntil = sales.lastDay;
       downloads = Value(appleDownloads(sales.rows, appId, sales.window));
+      final earlier = sales.previous;
+      if (earlier != null) {
+        previousDownloads = appleDownloads(earlier.rows, appId, earlier.window);
+      }
       // El SKU solo hace falta para los ingresos: si falla, las descargas
       // siguen en pie.
       revenue = await _metric<Revenue>(() async {
@@ -137,12 +143,18 @@ Future<StoreOverview> _apple(ReportLibrary library, AscClient asc, String appId,
           return const Value(Revenue(usd: 0, unconverted: {}));
         }
         final sku = await asc.appSku(appId);
+        if (earlier != null) {
+          previousRevenue = sumUsd(
+              appleRevenue(earlier.rows, appId, sku, earlier.window), table);
+        }
         return Value(
             sumUsd(appleRevenue(sales.rows, appId, sku, sales.window), table));
       });
     } catch (e) {
       downloads = _failure<int>(e);
       revenue = _failure<Revenue>(e);
+      previousDownloads = null;
+      previousRevenue = null;
     }
   }
   return StoreOverview(
@@ -153,6 +165,8 @@ Future<StoreOverview> _apple(ReportLibrary library, AscClient asc, String appId,
     revenue: revenue,
     rating: await rating,
     dataUntil: dataUntil,
+    previousDownloads: previousDownloads,
+    previousRevenue: previousRevenue,
   );
 }
 
@@ -180,9 +194,19 @@ Future<({DateTime day, T report})?> _latestAppleReport<T extends Object>(
   return null;
 }
 
+typedef _AppleWindowRows = ({List<AppleSalesRow> rows, List<DateTime> window});
+
 /// Filas de ventas de los 30 días que acaban en el último día con informe de
 /// la cuenta. Sin informe en [kAppleReportLookback] días: sin filas ni fecha.
-Future<({List<AppleSalesRow> rows, List<DateTime> window, DateTime? lastDay})>
+/// [previous] son las de los 30 días anteriores, para comparar; null si
+/// alguno de esos días no se pudo leer (la cifra actual no depende de ellos).
+Future<
+        ({
+          List<AppleSalesRow> rows,
+          List<DateTime> window,
+          DateTime? lastDay,
+          _AppleWindowRows? previous,
+        })>
     _appleSales(ReportLibrary library, AscClient asc, String vendor,
         DateTime now) async {
   final latest = await _latestAppleReport(
@@ -193,24 +217,41 @@ Future<({List<AppleSalesRow> rows, List<DateTime> window, DateTime? lastDay})>
     return (
       rows: const <AppleSalesRow>[],
       window: const <DateTime>[],
-      lastDay: null
+      lastDay: null,
+      previous: null,
     );
   }
-  final window = window30(lastDay);
-  final rest = window.where((d) => d != lastDay).toList();
-  final rows = <AppleSalesRow>[...lastReport!];
-  for (var i = 0; i < rest.length; i += _appleConcurrency) {
-    final batch = rest.skip(i).take(_appleConcurrency);
-    final got = await Future.wait(
-        batch.map((d) => library.appleRows(asc, vendor, 'DAILY', d)));
-    for (final day in got) {
-      if (day != null) rows.addAll(day);
+  Future<List<AppleSalesRow>> readDays(List<DateTime> days) async {
+    final rows = <AppleSalesRow>[];
+    for (var i = 0; i < days.length; i += _appleConcurrency) {
+      final batch = days.skip(i).take(_appleConcurrency);
+      final got = await Future.wait(
+          batch.map((d) => library.appleRows(asc, vendor, 'DAILY', d)));
+      for (final day in got) {
+        if (day != null) rows.addAll(day);
+      }
     }
+    return rows;
   }
-  return (rows: rows, window: window, lastDay: lastDay);
+
+  final window = window30(lastDay);
+  final rows = <AppleSalesRow>[
+    ...lastReport!,
+    ...await readDays(window.where((d) => d != lastDay).toList()),
+  ];
+  _AppleWindowRows? previous;
+  try {
+    final earlier = previousWindow30(lastDay);
+    previous = (rows: await readDays(earlier), window: earlier);
+  } catch (_) {
+    // Sin periodo anterior no hay flecha; la cifra actual sigue en pie.
+  }
+  return (rows: rows, window: window, lastDay: lastDay, previous: previous);
 }
 
 // -------------------------------------------------------------- Google Play
+
+String _isoDay(DateTime d) => d.toIso8601String().substring(0, 10);
 
 String _yyyymm(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}';
@@ -261,6 +302,7 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
   final yesterday = _yesterday(now);
   Metric<int> downloads;
   DateTime? lastDay;
+  int? previousDownloads;
   try {
     final rows = <Map<String, String>>[];
     final read = <String>{};
@@ -278,12 +320,30 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
       await readMonth(month);
     }
     downloads = Value(googleInstalls(rows, window).installs);
+    // Periodo anterior: solo si el informe cubre sus 30 días (una app nueva
+    // o un mes que falta no se leen como cero descargas).
+    try {
+      final earlier = previousWindow30(lastDay ?? yesterday);
+      for (final month in _months(earlier)) {
+        await readMonth(month);
+      }
+      final keys = {for (final d in earlier) _isoDay(d)};
+      final covered = {
+        for (final r in rows)
+          if (keys.contains(r['Date']?.trim())) r['Date']!.trim(),
+      };
+      if (covered.length == keys.length) {
+        previousDownloads = googleInstalls(rows, earlier).installs;
+      }
+    } catch (_) {
+      // Sin periodo anterior no hay flecha.
+    }
   } catch (e) {
     downloads = _failure<int>(e);
   }
   final window = window30(lastDay ?? yesterday);
 
-  final revenue = await _metric<Revenue>(() async {
+  Future<Revenue> sales(List<DateTime> window) async {
     final amounts = <String, double>{};
     final charged = <GoogleChargeKey, String>{};
     // A late charge of the window's last month may sit in the next month's
@@ -307,8 +367,19 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
         amounts[cur] = (amounts[cur] ?? 0) + v;
       });
     }
-    return Value(sumUsd(amounts, table));
-  });
+    return sumUsd(amounts, table);
+  }
+
+  final revenue =
+      await _metric<Revenue>(() async => Value(await sales(window)));
+  Revenue? previousRevenue;
+  if (revenue is Value) {
+    try {
+      previousRevenue = await sales(previousWindow30(window.last));
+    } catch (_) {
+      // Sin periodo anterior no hay flecha.
+    }
+  }
 
   final rating = await _metric<Rating>(() async {
     for (var back = 0; back < 2; back++) {
@@ -334,6 +405,8 @@ Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
     // solo hay ingresos, el último día de su ventana.
     dataUntil:
         downloads is Value ? lastDay : (revenue is Value ? window.last : null),
+    previousDownloads: previousDownloads,
+    previousRevenue: previousRevenue,
   );
 }
 

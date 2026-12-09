@@ -1803,6 +1803,23 @@
   "portfolioDownloads": "Descargas e instalaciones",
   "portfolioRevenue": "Ingresos brutos estimados",
   "portfolioPartial": "Datos parciales",
+  "changeStableSemantics": "Estable respecto al periodo anterior",
+  "changeUpSemantics": "Sube {value} respecto al periodo anterior",
+  "@changeUpSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDownSemantics": "Baja {value} respecto al periodo anterior",
+  "@changeDownSemantics": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "reportCopyClear": "Borrar copia local",
   "reportCopyClearTitle": "¿Borrar la copia local de informes?",
   "reportCopyClearBody": "Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.",

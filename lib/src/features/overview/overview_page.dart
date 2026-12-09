@@ -320,6 +320,9 @@ class _CardBand extends ConsumerWidget {
         revenuePartial: rangeMetric?.revenuePartial ?? false,
         downloadsThrough: rangeMetric?.downloadsThrough,
         revenueThrough: rangeMetric?.revenueThrough,
+        downloadsChange:
+            range ? rangeMetric?.downloadsChange : store.downloadsChange,
+        revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
       ),
       const SizedBox(height: DeskSpace.md),
     ];
@@ -378,7 +381,13 @@ class OverviewMetricPair extends StatelessWidget {
     this.revenuePartial = false,
     this.downloadsThrough,
     this.revenueThrough,
+    this.downloadsChange,
+    this.revenueChange,
   });
+
+  /// Change against the previous period; null hides the indicator.
+  final PeriodChange? downloadsChange;
+  final PeriodChange? revenueChange;
 
   /// Last day with data when the newest days are not published yet: shown
   /// as "Data up to" instead of a partial warning.
@@ -402,6 +411,9 @@ class OverviewMetricPair extends StatelessWidget {
             child: _Kpi(
               label: customPeriod ? l.portfolioDownloads : l.overviewDownloads,
               metric: downloads,
+              change: downloadsChange,
+              difference: (v) =>
+                  NumberFormat.decimalPattern(l.localeName).format(v),
               note: (_) => [
                 if (downloadsPartial) l.portfolioPartial,
                 if (downloadsThrough case final day?)
@@ -418,6 +430,8 @@ class OverviewMetricPair extends StatelessWidget {
             child: _Kpi(
               label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
               metric: revenue,
+              change: revenueChange,
+              difference: (v) => money(l, v.toDouble(), 'USD', decimals: 2),
               show: (r) => money(l, r.usd, 'USD', decimals: 2),
               note: (r) {
                 final lines = [
@@ -452,11 +466,17 @@ class _Kpi<T> extends ConsumerWidget {
     required this.metric,
     required this.show,
     this.note,
+    this.change,
+    this.difference,
   });
   final String label;
   final Metric<T> metric;
   final String Function(T) show;
   final String? Function(T)? note;
+  final PeriodChange? change;
+
+  /// Formats a difference when there is no percentage (previous was 0).
+  final String Function(num)? difference;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -497,8 +517,74 @@ class _Kpi<T> extends ConsumerWidget {
             ),
           ),
         ),
+        if (change case final c? when metric is Value<T>)
+          ChangeIndicator(change: c, difference: difference),
         ..._notes(context, ref, metric, note),
       ],
+    );
+  }
+}
+
+/// El cambio de una cifra frente al periodo anterior, en pequeño: flecha
+/// verde hacia arriba con la mejora, roja hacia abajo con el empeoramiento,
+/// o «Estable».
+class ChangeIndicator extends StatelessWidget {
+  const ChangeIndicator({super.key, required this.change, this.difference});
+  final PeriodChange change;
+  final String Function(num)? difference;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final amount = switch (change.percent) {
+      final p? => NumberFormat.percentPattern(l.localeName).format(p / 100),
+      null => difference?.call(change.difference) ??
+          NumberFormat.decimalPattern(l.localeName).format(change.difference),
+    };
+    final (icon, color, text, semantics) = switch (change.trend) {
+      ChangeTrend.up => (
+          Icons.arrow_upward_rounded,
+          DeskStatus.of(context).success,
+          '+$amount',
+          l.changeUpSemantics(amount),
+        ),
+      ChangeTrend.down => (
+          Icons.arrow_downward_rounded,
+          theme.colorScheme.error,
+          '−$amount',
+          l.changeDownSemantics(amount),
+        ),
+      ChangeTrend.stable => (
+          Icons.trending_flat_rounded,
+          theme.colorScheme.onSurfaceVariant,
+          // Stable needs no words: the flat grey arrow says it.
+          null,
+          l.changeStableSemantics,
+        ),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: DeskSpace.xxs),
+      child: Semantics(
+        label: semantics,
+        excludeSemantics: true,
+        child: Row(
+          key: ValueKey('change-${change.trend.name}'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            if (text != null) ...[
+              const SizedBox(width: 2),
+              Text(text,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
