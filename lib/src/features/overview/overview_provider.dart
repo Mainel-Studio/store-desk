@@ -320,6 +320,8 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       final data = await ref.read(localDataProvider.future);
       if (life.closed) return;
       if (!_due(current, data, ref.read(overviewClockProvider)())) return;
+      // Otro sync() pudo empezar mientras se esperaba: uno a la vez.
+      if (_running != null) return;
     }
     final fresh = await _run(life, current, force: force);
     if (fresh != null && !life.closed) state = AsyncData(fresh);
