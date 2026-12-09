@@ -92,8 +92,10 @@ String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
 const kAppleReportCopyVersion = 1;
 
 /// Format of a saved Google copy. 2 keeps late charges and their order
-/// identity (8f8ec89); a version 1 copy is fetched again.
-const kGoogleReportCopyVersion = 2;
+/// identity (8f8ec89); 3 reads the package column whatever its case
+/// (Google writes «Package name»), so older copies, saved empty, are
+/// fetched again.
+const kGoogleReportCopyVersion = 3;
 
 /// Each store keeps its own format version, so a change to one store's rows
 /// does not throw away the other store's copies.
@@ -123,6 +125,18 @@ const kAppleDailyRetentionDays = 360;
 const kGoogleFinalDayOfNextMonth = 15;
 
 const _keep = {'Date', 'Package Name', 'Daily User Installs'};
+
+/// The value of column [name] in [row], matching the header without regard
+/// to case: Google writes «Package name» in some reports and «Package Name»
+/// in others.
+String? _cell(Map<String, String> row, String name) {
+  if (row[name] case final v?) return v;
+  final lower = name.toLowerCase();
+  for (final MapEntry(:key, :value) in row.entries) {
+    if (key.toLowerCase() == lower) return value;
+  }
+  return null;
+}
 
 /// The column of each installs breakdown file (`installs_<pkg>_<month>_<x>`).
 const _segments = {
@@ -266,12 +280,12 @@ class ReportLibrary {
       final rows = decodeUtf16Csv(await play.downloadReport(bucket, file));
       return [
         for (final row in rows)
-          if (row['Package Name'] == pkg &&
+          if (_cell(row, 'Package Name')?.trim() == pkg &&
               _monthOf(row['Date']) == month &&
               _firstOfSegment(row, dimension, column, seen))
             {
               for (final k in _keep)
-                if (row[k] case final v?) k: v,
+                if (_cell(row, k) case final v?) k: v,
             },
       ];
     });
@@ -325,7 +339,7 @@ class ReportLibrary {
       return [
         for (final row
             in decodeUtf16Csv(await play.downloadReport(bucket, file)))
-          if (row['Package Name'] == pkg &&
+          if (_cell(row, 'Package Name')?.trim() == pkg &&
               _monthOf(row['Date']) == month &&
               (row['Total Average Rating'] ?? '').trim().isNotEmpty &&
               seen.add(row['Date']!.trim()))

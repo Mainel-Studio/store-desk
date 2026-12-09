@@ -25,6 +25,11 @@ late TestKeys keys;
 /// Apple: la app 1 vende 2 descargas cada día con informe diario (hasta el
 /// 6 de diciembre); los meses y años antiguos traen 100 descargas.
 class _Apple {
+  _Apple({this.expiredBefore});
+
+  /// Los años anteriores a este responden 410, como hace Apple con los
+  /// informes que ya no guarda.
+  final int? expiredBefore;
   final sales = <String>[];
   var lookups = 0;
 
@@ -52,6 +57,11 @@ class _Apple {
       if (!d.isBefore(DateTime(2026, 12, 7))) return http.Response('{}', 404);
       return http.Response(
           tsv([appleRow('1', '1', '2', '1', 'USD', _us(d))]), 200);
+    }
+    if (frequency == 'YEARLY' && d.year < (expiredBefore ?? 0)) {
+      return http.Response(
+          '{"errors":[{"status":"410","detail":"Report is no longer available."}]}',
+          410);
     }
     if (frequency == 'YEARLY' && d.year < 2024) {
       return http.Response('{}', 404);
@@ -181,6 +191,25 @@ void main() {
       expect(apple.sales.where((h) => h.startsWith('MONTHLY')), isEmpty);
     });
 
+    test('un informe que Apple ya no guarda (410) no es un error', () async {
+      final apple = _Apple(expiredBefore: 2016);
+      final result = await syncAppleHistory(
+          library: ReportLibrary(clock: () => _now),
+          asc: apple.client,
+          vendor: _vendor,
+          appIds: ['1'],
+          now: _now);
+      expect(apple.sales, contains('YEARLY:2008-01-01'));
+      expect(result.error, isNull);
+      final downloads = result.history.products['1']!.downloads;
+      expect(downloads.failed, isEmpty);
+      final all = filterSeries(
+          downloads,
+          (from: DateTime.utc(2008), through: DateTime.utc(2026, 12, 7)),
+          addCounts);
+      expect(all.partial, false);
+    });
+
     test('un fallo deja sus días como fallidos y conserva lo guardado',
         () async {
       final library = ReportLibrary(clock: () => _now);
@@ -216,7 +245,7 @@ void main() {
 
   group('Google', () {
     String installs(Map<String, int> byDay) =>
-        'Date,Package Name,Daily User Installs\n'
+        'Date,Package name,Daily User Installs\n'
         '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
     String ratings(Map<String, String> byDay) =>
         'Date,Package Name,Daily Average Rating,Total Average Rating\n'
@@ -240,7 +269,8 @@ void main() {
       }, stored: {}),
     };
 
-    PlayClient play(List<String> asked) => PlayClient(
+    PlayClient play(List<String> asked, {bool salesDenied = false}) =>
+        PlayClient(
             GoogleCredentials('svc@example.invalid', keys.rsaPem,
                 'https://oauth2.test/token'), httpClient: MockClient((r) async {
           if (r.url.host == 'oauth2.test') {
@@ -265,6 +295,17 @@ void main() {
           final name = Uri.decodeComponent(
               p.substring('/storage/v1/b/$_bucket/o/'.length));
           asked.add('get:$name');
+          if (salesDenied && name.startsWith('sales/')) {
+            return http.Response(
+                jsonEncode({
+                  'error': {
+                    'code': 403,
+                    'message': 'svc does not have storage.objects.get access'
+                  }
+                }),
+                403,
+                headers: {'content-type': 'application/json'});
+          }
           final bytes = objects[name];
           return bytes == null
               ? http.Response('', 404)
@@ -305,6 +346,26 @@ void main() {
             through: DateTime.utc(2026, 12, 1)
           ))?.average,
           4.1);
+    });
+
+    test(
+        'sin permiso para las ventas, las instalaciones siguen y no se '
+        'insiste mes a mes', () async {
+      final asked = <String>[];
+      final result = await syncGoogleHistory(
+          library: ReportLibrary(clock: () => _now),
+          play: play(asked, salesDenied: true),
+          bucket: _bucket,
+          packages: [_pkg],
+          now: _now);
+      expect(result.error, isA<ApiException>());
+      expect((result.error! as ApiException).status, 403);
+      expect(asked.where((a) => a.startsWith('get:sales/')), hasLength(1));
+      final p = result.history.products[_pkg]!;
+      final all =
+          (from: DateTime.utc(2008), through: DateTime.utc(2026, 12, 8));
+      expect(filterSeries(p.downloads, all, addCounts).value, 18);
+      expect(filterSeries(p.revenue, all, addAmounts).partial, true);
     });
 
     test('los meses cerrados se piden una vez; Actualizar repite los abiertos',

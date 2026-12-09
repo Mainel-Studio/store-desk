@@ -50,6 +50,7 @@ La causa está en cómo se calculaba cada periodo:
   - Los últimos 360 días se guardan día a día, con el informe diario. Apple conserva unos 365 días; los últimos 5 se dejan de margen porque un informe que falta tan cerca del límite puede haber caducado.
   - Antes de eso, años enteros (informes anuales). Apple solo guarda los informes mensuales 12 meses (responde 410 a los más antiguos), así que no se usan para el histórico; el año en el que empiezan los diarios es el informe anual menos sus días diarios (o el mensual, en los primeros días de enero).
   - Del año (o mes) en el que empiezan los diarios se guarda «el informe menos sus días con informe diario», como un solo tramo.
+  - Un informe que Apple ya no guarda (responde 410) no es un error ni hace parcial el periodo: no hay forma de leerlo.
   - Los días guardados se conservan aunque Apple deje de darlos. Un tramo nuevo no sustituye días que ya están todos guardados.
   - Valoración: la media y el número de valoraciones de iTunes Lookup el día del refresco. Se acumula un punto por día.
 - **Google Play:**
