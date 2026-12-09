@@ -214,6 +214,7 @@ void main() {
         'preview_prices',
         'list_texts',
         'preview_texts',
+        'ads_revenue',
       ],
     );
     await client.close();

@@ -1,3 +1,4 @@
+export 'src/core/ad_history.dart';
 export 'src/core/core_text.dart';
 export 'src/core/countries.dart';
 export 'src/core/discount_engine.dart';
@@ -13,10 +14,13 @@ export 'src/core/pricing_engine.dart';
 export 'src/core/rate_tables.dart';
 export 'src/data/api_exception.dart';
 export 'src/data/apple/asc_client.dart';
+export 'src/data/google/admob_client.dart';
 export 'src/data/google/play_client.dart';
+export 'src/data/local/ad_history_file.dart';
 export 'src/data/local/catalog_reader.dart';
 export 'src/data/local/local_data_file.dart';
 export 'src/data/report_library.dart';
+export 'src/domain/ad_revenue.dart';
 export 'src/domain/app_catalog.dart';
 export 'src/domain/apple_discount_plan.dart';
 export 'src/domain/desk_queries.dart';

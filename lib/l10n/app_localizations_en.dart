@@ -1181,6 +1181,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The JSON is not a service account (client_email or private_key is missing).';
 
   @override
+  String get coreAdMobRelink =>
+      'AdMob no longer accepts the link. Link AdMob again.';
+
+  @override
   String coreKeychainSaveFailed(String error) {
     return 'Could not save to the keychain: $error';
   }

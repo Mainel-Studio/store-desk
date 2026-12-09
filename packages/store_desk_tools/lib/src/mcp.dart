@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:store_desk_core/store_desk_core.dart';
 
+import 'cli.dart' show parseDay;
+
 const _versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const _string = {'type': 'string', 'minLength': 1};
 const _number = {'type': 'number'};
@@ -93,6 +95,22 @@ const _tools = [
         'Los de Google Play salen de la última lectura de la app de '
         'escritorio, con su fecha.',
     'inputSchema': _textsSchema,
+  },
+  {
+    'name': 'ads_revenue',
+    'description': 'Ingresos de AdMob guardados por la app de escritorio, por '
+        'app enlazada y por día, en la moneda de AdMob. No pide nada a la red. '
+        'Los días recientes son estimados.',
+    'inputSchema': {
+      'type': 'object',
+      'properties': {
+        'appId': _string,
+        'from': {'type': 'string', 'pattern': r'^\d{4}-\d{2}-\d{2}$'},
+        'to': {'type': 'string', 'pattern': r'^\d{4}-\d{2}-\d{2}$'},
+      },
+      'required': ['from', 'to'],
+      'additionalProperties': false,
+    },
   },
 ];
 
@@ -271,6 +289,7 @@ class _McpSession {
         'list_products' => await queries.listProducts(
             _required(_object(arguments, {'appId'}), 'appId'),
           ),
+        'ads_revenue' => await _adsRevenue(arguments),
         'list_texts' ||
         'preview_texts' =>
           await _texts(params['name'] as String, arguments),
@@ -292,6 +311,19 @@ class _McpSession {
         ])),
       );
     }
+  }
+
+  Future<QueryResult> _adsRevenue(Object? arguments) {
+    final args = _object(arguments, {'appId', 'from', 'to'});
+    final appId = args['appId'];
+    if (appId != null && (appId is! String || appId.trim().isEmpty)) {
+      throw const FormatException('Indica appId.');
+    }
+    return queries.adRevenue(
+      appId: appId as String?,
+      from: parseDay(_required(args, 'from'), 'from'),
+      through: parseDay(_required(args, 'to'), 'to'),
+    );
   }
 
   Future<QueryResult> _texts(String tool, Object? arguments) {
