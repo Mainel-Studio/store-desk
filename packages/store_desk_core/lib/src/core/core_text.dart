@@ -19,6 +19,7 @@ enum CoreCode {
   googleOffersMissingField,
   googleOffersRepeatedToken,
   notServiceAccount,
+  adMobRelink,
   keychainSaveFailed,
 
   // Product list issues.
@@ -169,6 +170,8 @@ String _spanish(CoreText t) {
       'Respuesta inesperada de Google Play al leer ofertas: nextPageToken repetido',
     CoreCode.notServiceAccount =>
       'El JSON no es de una cuenta de servicio (falta client_email o private_key).',
+    CoreCode.adMobRelink =>
+      'AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.',
     CoreCode.keychainSaveFailed => 'No se pudo guardar en el llavero: ${s(0)}',
     CoreCode.missingCredentials => 'Faltan credenciales para ${store(0)}.',
     CoreCode.storeUnavailable => 'No se pudo consultar ${store(0)}'

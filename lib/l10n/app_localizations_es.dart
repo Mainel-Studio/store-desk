@@ -1195,6 +1195,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El JSON no es de una cuenta de servicio (falta client_email o private_key).';
 
   @override
+  String get coreAdMobRelink =>
+      'AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.';
+
+  @override
   String coreKeychainSaveFailed(String error) {
     return 'No se pudo guardar en el llavero: $error';
   }

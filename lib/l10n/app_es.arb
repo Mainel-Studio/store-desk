@@ -873,6 +873,7 @@
   },
   "coreGoogleOffersRepeatedToken": "Respuesta inesperada de Google Play al leer ofertas: nextPageToken repetido",
   "coreNotServiceAccount": "El JSON no es de una cuenta de servicio (falta client_email o private_key).",
+  "coreAdMobRelink": "AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.",
   "coreKeychainSaveFailed": "No se pudo guardar en el llavero: {error}",
   "@coreKeychainSaveFailed": {
     "placeholders": {

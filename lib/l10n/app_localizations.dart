@@ -1826,6 +1826,12 @@ abstract class AppLocalizations {
   /// **'El JSON no es de una cuenta de servicio (falta client_email o private_key).'**
   String get coreNotServiceAccount;
 
+  /// No description provided for @coreAdMobRelink.
+  ///
+  /// In es, this message translates to:
+  /// **'AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.'**
+  String get coreAdMobRelink;
+
   /// No description provided for @coreKeychainSaveFailed.
   ///
   /// In es, this message translates to:

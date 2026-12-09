@@ -1,0 +1,172 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+// Refresco y cifras de anuncios (spec ingresos-admob): qué días se piden,
+// qué pasa si falla, cómo se asocian las apps y qué cifra sale por periodo.
+
+DateTime _d(int m, int d) => DateTime.utc(2026, m, d);
+
+class _FakeSource implements AdMobSource {
+  _FakeSource({this.rows = const [], this.apps = const {}, this.error});
+  final List<AdEarningRow> rows;
+  final Map<String, AdApp> apps;
+  final Object? error;
+  final asked = <(DateTime, DateTime)>[];
+
+  @override
+  Future<Map<String, AdApp>> listApps() async {
+    if (error != null) throw error!;
+    return apps;
+  }
+
+  @override
+  Future<List<AdEarningRow>> networkReport(
+      DateTime from, DateTime through) async {
+    asked.add((from, through));
+    if (error != null) throw error!;
+    return rows;
+  }
+}
+
+AdEarningRow _row(String app, int m, int d, double v) =>
+    (appId: app, appName: null, day: _d(m, d), currency: 'EUR', amount: v);
+
+void main() {
+  group('syncAds', () {
+    test(
+        'primera vez pide el histórico entero; luego desde el primer día estimado',
+        () async {
+      final src = _FakeSource(
+        apps: {'a': const AdApp(name: 'A', storeId: 'com.a')},
+        rows: [_row('a', 12, 7, 1), _row('a', 12, 8, 2)],
+      );
+      final first = await syncAds(src, null,
+          publisherId: 'p', now: DateTime.utc(2026, 12, 9, 12));
+      expect(first.error, isNull);
+      expect(src.asked.single.$1, DateTime.utc(2023, 12, 9));
+      expect(src.asked.single.$2, _d(12, 9));
+      expect(first.history.apps['a']!.name, 'A');
+      final spans = first.history.apps['a']!.earnings.spans;
+      expect(spans.where((s) => s.value.isNotEmpty).map((s) => s.from),
+          [_d(12, 7), _d(12, 8)]);
+      expect(spans.first.from, DateTime.utc(2023, 12, 9));
+      expect(first.history.syncedAt, DateTime.utc(2026, 12, 9, 12));
+
+      src.asked.clear();
+      await syncAds(src, first.history,
+          publisherId: 'p', now: DateTime.utc(2026, 12, 10, 12));
+      expect(src.asked.single.$1, _d(12, 6));
+    });
+
+    test('suma filas repetidas del mismo día y app', () async {
+      final src = _FakeSource(rows: [_row('a', 12, 1, 1), _row('a', 12, 1, 2)]);
+      final r = await syncAds(src, null, publisherId: 'p', now: _d(12, 2));
+      expect(
+          r.history.apps['a']!.earnings.spans
+              .firstWhere((s) => s.from == _d(12, 1))
+              .value,
+          {'EUR': 3.0});
+    });
+
+    test('un día pedido sin filas queda a 0, no vacío', () async {
+      final src = _FakeSource(
+          apps: {'a': const AdApp(name: 'A')}, rows: [_row('a', 12, 1, 1)]);
+      final saved = AdHistory(
+          publisherId: 'p',
+          apps: {
+            'a': AdApp(
+                name: 'A',
+                earnings: MetricSeries(spans: [
+                  Span(_d(11, 30), _d(11, 30), {'EUR': 1})
+                ])),
+          },
+          syncedAt: _d(12, 2));
+      final r = await syncAds(src, saved, publisherId: 'p', now: _d(12, 2));
+      final days = {
+        for (final s in r.history.apps['a']!.earnings.spans) s.from: s.value
+      };
+      expect(days[_d(12, 2)], isEmpty);
+      expect(days[_d(12, 1)], {'EUR': 1.0});
+    });
+
+    test('con fallo conserva lo guardado y devuelve el error (CA6)', () async {
+      final saved = AdHistory(
+          publisherId: 'p',
+          apps: {
+            'a': AdApp(
+                name: 'A',
+                earnings: MetricSeries(spans: [
+                  Span(_d(12, 1), _d(12, 1), {'EUR': 1})
+                ])),
+          },
+          syncedAt: _d(12, 2));
+      final err = ApiException.coded(400, const CoreText(CoreCode.adMobRelink));
+      final r = await syncAds(_FakeSource(error: err), saved,
+          publisherId: 'p', now: _d(12, 3));
+      expect(r.error, same(err));
+      expect(r.history.apps['a']!.earnings.spans.single.value, {'EUR': 1.0});
+      expect(r.history.syncedAt, _d(12, 2));
+    });
+  });
+
+  group('adRevenueByApp', () {
+    const apps = [
+      LinkedApp(id: 'L1', name: 'Uno', googlePackage: 'com.a'),
+      LinkedApp(id: 'L2', name: 'Dos', appleAppId: '123'),
+    ];
+    Span<Map<String, double>> day(int d, double v) =>
+        Span(_d(12, d), _d(12, d), {'EUR': v});
+    final history = AdHistory(
+      publisherId: 'p',
+      syncedAt: _d(12, 9),
+      apps: {
+        'and': AdApp(
+            name: 'A',
+            platform: AdPlatform.android,
+            storeId: 'com.a',
+            earnings: MetricSeries(spans: [day(1, 1), day(2, 2)])),
+        'ios': AdApp(
+            name: 'B',
+            platform: AdPlatform.ios,
+            storeId: '123',
+            earnings: MetricSeries(spans: [day(1, 4)])),
+        'loose':
+            AdApp(name: 'Suelta', earnings: MetricSeries(spans: [day(1, 8)])),
+      },
+    );
+
+    test('asocia por id de tienda y suma por app (CA1)', () {
+      final r =
+          adRevenueByApp(history, apps, (from: _d(12, 1), through: _d(12, 2)));
+      expect(r.byApp['L1']!.figure.value, {'EUR': 3.0});
+      expect(r.byApp['L2']!.figure.value, {'EUR': 4.0});
+      expect(r.byApp['L1']!.estimated, isFalse);
+      expect(r.unassigned.keys, ['loose']);
+    });
+
+    test('una asociación a mano manda sobre la automática (CA5)', () {
+      final r = adRevenueByApp(history.withLink('loose', 'L2'), apps,
+          (from: _d(12, 1), through: _d(12, 1)));
+      expect(r.byApp['L2']!.figure.value, {'EUR': 12.0});
+      expect(r.unassigned, isEmpty);
+    });
+
+    test('un enlace a una app que ya no existe deja la app sin asignar', () {
+      final r = adRevenueByApp(history.withLink('loose', 'gone'), apps,
+          (from: _d(12, 1), through: _d(12, 1)));
+      expect(r.unassigned.keys, ['loose']);
+    });
+
+    test('periodo que toca los últimos días: estimado (CA4)', () {
+      final r =
+          adRevenueByApp(history, apps, (from: _d(12, 1), through: _d(12, 8)));
+      expect(r.byApp['L1']!.estimated, isTrue);
+    });
+
+    test('app sin días en el periodo: valor null, nunca 0', () {
+      final r =
+          adRevenueByApp(history, apps, (from: _d(11, 1), through: _d(11, 2)));
+      expect(r.byApp['L1']!.figure.value, isNull);
+    });
+  });
+}

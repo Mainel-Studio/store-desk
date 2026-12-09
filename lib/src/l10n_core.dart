@@ -28,6 +28,7 @@ String coreText(AppLocalizations l, CoreText t) {
     CoreCode.googleOffersMissingField => l.coreGoogleOffersMissingField(s(0)),
     CoreCode.googleOffersRepeatedToken => l.coreGoogleOffersRepeatedToken,
     CoreCode.notServiceAccount => l.coreNotServiceAccount,
+    CoreCode.adMobRelink => l.coreAdMobRelink,
     CoreCode.keychainSaveFailed => l.coreKeychainSaveFailed(s(0)),
     CoreCode.missingCredentials => l.coreMissingCredentials(store(0)),
     CoreCode.storeUnavailable => a[1] == null

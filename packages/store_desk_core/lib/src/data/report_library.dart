@@ -87,6 +87,8 @@ String _fnv64(String value) {
 
 String appleReportSpace(String vendor) => 'apple-${_fnv64(vendor.trim())}';
 String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
+String admobReportSpace(String publisher) =>
+    'admob-${_fnv64(publisher.trim())}';
 
 /// Format of a saved Apple copy. A copy of another version is fetched again.
 const kAppleReportCopyVersion = 1;
