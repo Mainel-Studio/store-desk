@@ -262,6 +262,26 @@ void main() {
   });
 
   group('Google Play', () {
+    test('reads the real installs header, «Package name» in lower case',
+        () async {
+      // Cabecera tal como la escribe Google (informe real de diciembre).
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202611_overview.csv'] = utf16(
+            'Date,Package name,Daily Device Installs,Daily Device Uninstalls,'
+            'Daily Device Upgrades,Total User Installs,Daily User Installs,'
+            'Daily User Uninstalls,Active Device Installs,Install events,'
+            'Update events,Uninstall events\n'
+            '2026-11-01,com.x,19,0,0,0,13,10,827,20,152,10\n'
+            '2026-11-02,com.x,12,0,0,0,13,9,824,13,101,8\n',
+            le: true);
+      final lib = ReportLibrary(clock: clock);
+      final rows =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      expect(rows, hasLength(2));
+      expect(rows!.first['Package Name'], 'com.x');
+      expect(rows.map((r) => r['Daily User Installs']), ['13', '13']);
+    });
+
     test(
         'CA7: the current month is renewed after an hour; a closed month '
         'is final', () async {
