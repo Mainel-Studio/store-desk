@@ -40,8 +40,11 @@ target.build_configurations.each do |c|
   s['CODE_SIGN_IDENTITY[sdk=macosx*]'] = 'Apple Development' if mac
   s['SWIFT_VERSION'] = '5.0'
   s['SKIP_INSTALL'] = 'YES'
-  s['MARKETING_VERSION'] = '1.0.0'
-  s['CURRENT_PROJECT_VERSION'] = '1'
+  # La misma versión que la app: App Store rechaza una extensión con otra.
+  # En macOS salen de la configuración base del proyecto; en iOS, de la del
+  # target Runner (abajo).
+  s['MARKETING_VERSION'] = '$(FLUTTER_BUILD_NAME)'
+  s['CURRENT_PROJECT_VERSION'] = '$(FLUTTER_BUILD_NUMBER)'
   s['SWIFT_EMIT_LOC_STRINGS'] = 'YES'
   s['LOCALIZATION_PREFERS_STRING_CATALOGS'] = 'YES'
   if mac
@@ -61,6 +64,14 @@ unless target.build_configurations.any? { |c| c.name == 'Profile' }
   profile.name = 'Profile'
   profile.build_settings = release.build_settings.dup
   target.build_configuration_list.build_configurations << profile
+end
+
+unless mac
+  target.build_configurations.each do |c|
+    c.base_configuration_reference = runner.build_configurations
+                                           .find { |r| r.name == c.name }
+                                           .base_configuration_reference
+  end
 end
 
 runner.add_dependency(target)
