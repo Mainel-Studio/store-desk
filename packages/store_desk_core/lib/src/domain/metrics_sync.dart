@@ -104,6 +104,10 @@ ApplePortfolioSlice? appleBoundary(DayWindow range) {
 class _AppleFetch {
   final loaded = <ApplePortfolioSlice, List<AppleSalesRow>>{};
   final unpublished = <DateTime>{};
+
+  /// Días de informes que Apple ya no da (410): no se pueden leer, así que
+  /// ni son un fallo ni hacen parcial el periodo.
+  final expired = <DateTime>{};
   Object? error;
   bool blocked = false;
 }
@@ -142,6 +146,11 @@ Future<_AppleFetch> _fetchApple(ReportLibrary library, AscClient client,
               client, vendor, slice.frequency, slice.from,
               retry: retry || force, refresh: force);
         } on ApiException catch (e) {
+          if (e.status == 410) {
+            // Apple ya no guarda este informe: no hay nada más que pedir.
+            out.expired.addAll(_dates(slice.from, slice.through));
+            return;
+          }
           failure = e;
           out.error ??= e;
           // Permiso, autenticación o límite de peticiones: no se sigue
@@ -351,7 +360,10 @@ Future<MetricsSync> syncAppleHistory({
     final covered = {
       for (final s in downloads) ..._dates(s.from, s.through),
     };
-    final failed = planned.difference(covered).difference(fetch.unpublished);
+    final failed = planned
+        .difference(covered)
+        .difference(fetch.unpublished)
+        .difference(fetch.expired);
     final pending = fetch.unpublished.difference(covered);
     Rating? rating;
     try {
@@ -471,14 +483,21 @@ Future<MetricsSync> syncGoogleHistory({
   // Un cargo tardío puede estar también en el archivo del mes siguiente: un
   // mismo cargo identificado no se cuenta dos veces.
   final charged = <GoogleChargeKey, String>{};
-  for (final month in salesMonths ?? const <String>[]) {
+  final sales = salesMonths ?? const <String>[];
+  for (final (i, month) in sales.indexed) {
     if (obsolete()) break;
     final List<Map<String, String>>? rows;
     try {
       rows = await library.googleSales(play, bucket, month, refresh: force);
     } catch (e) {
       error ??= e;
-      salesFailed.addAll(_monthDays(month, window));
+      // Sin permiso para ver datos financieros, ningún mes se puede leer:
+      // no se sigue preguntando.
+      final denied = e is ApiException && e.status == 403;
+      for (final m in denied ? sales.skip(i) : [month]) {
+        salesFailed.addAll(_monthDays(m, window));
+      }
+      if (denied) break;
       continue;
     }
     if (rows == null) continue;
