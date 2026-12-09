@@ -8,6 +8,7 @@ export 'src/core/local_data.dart';
 export 'src/core/metrics_history.dart';
 export 'src/core/models.dart';
 export 'src/core/overview.dart';
+export 'src/core/period_change.dart';
 export 'src/core/pricing_engine.dart';
 export 'src/core/rate_tables.dart';
 export 'src/data/api_exception.dart';

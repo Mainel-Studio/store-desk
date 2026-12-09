@@ -2296,6 +2296,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get portfolioPartial => 'Partial data';
 
   @override
+  String get changeStableSemantics => 'Stable on the previous period';
+
+  @override
+  String changeUpSemantics(String value) {
+    return 'Up $value on the previous period';
+  }
+
+  @override
+  String changeDownSemantics(String value) {
+    return 'Down $value on the previous period';
+  }
+
+  @override
   String get reportCopyClear => 'Delete local copy';
 
   @override

@@ -621,6 +621,49 @@ void main() {
         o.google.rating,
         isA<Value<Rating>>()
             .having((v) => (v.value.average, v.value.count), 'r', (4.2, null)));
+
+    // Periodo anterior (FTD cambio-frente-periodo-anterior): Apple lee los
+    // 30 días previos (4 oct..2 nov) y el 2 nov entra ahí.
+    expect(o.apple.previousDownloads, 100);
+    expect(o.apple.previousRevenue?.usd, 0);
+    expect(o.apple.downloadsChange?.trend, ChangeTrend.down);
+    expect(o.apple.downloadsChange?.percent, 92);
+    // Antes 0 US\$: sube, sin porcentaje posible.
+    expect(o.apple.revenueChange?.trend, ChangeTrend.up);
+    expect(o.apple.revenueChange?.percent, isNull);
+    // Google no tiene informe de instalaciones de octubre: un mes que falta
+    // no se lee como cero descargas, y no hay flecha.
+    expect(o.google.previousDownloads, isNull);
+    expect(o.google.downloadsChange, isNull);
+    expect(o.google.previousRevenue?.usd, 0);
+  });
+
+  test('Google compara las descargas solo con 30 días cubiertos', () async {
+    final g = _GoogleFake(objects: {
+      'stats/installs/installs_${_pkg}_202612_overview.csv':
+          utf16(_installs({'2026-12-01': 40}), le: true),
+      'stats/installs/installs_${_pkg}_202611_overview.csv': utf16(
+          _installs({
+            for (var day = 1; day <= 30; day++)
+              '2026-11-${day.toString().padLeft(2, '0')}': 1,
+          }),
+          le: true),
+      'stats/installs/installs_${_pkg}_202610_overview.csv': utf16(
+          _installs({
+            for (var day = 1; day <= 31; day++)
+              '2026-10-${day.toString().padLeft(2, '0')}': 2,
+          }),
+          le: true),
+    });
+    const onlyGoogle = LinkedApp(id: 'a1', name: 'A', googlePackage: _pkg);
+    final o = await refreshOverview(
+        app: onlyGoogle, data: data, asc: null, play: play(g), now: _now);
+    // Ventana 2 nov..1 dic: 29 + 40. Anterior 3 oct..1 nov: 29 × 2 + 1.
+    expect(
+        o.google.downloads, isA<Value<int>>().having((v) => v.value, 'v', 69));
+    expect(o.google.previousDownloads, 59);
+    expect(o.google.downloadsChange?.trend, ChangeTrend.up);
+    expect(o.google.downloadsChange?.percent, 17);
   });
 
   test('tienda no enlazada: gris y sin peticiones', () async {
@@ -941,7 +984,11 @@ void main() {
           .toList();
       expect(asked.take(4),
           ['2026-12-02', '2026-12-01', '2026-11-30', '2026-11-29']);
-      expect(asked.toSet().length, 33);
+      // 3 días sin informe, los 30 de la ventana y los 30 anteriores (para
+      // comparar con el periodo anterior).
+      expect(asked.toSet().length, 63);
+      expect(asked.toSet(), contains('2026-10-01'));
+      expect(asked.toSet(), isNot(contains('2026-09-30')));
     });
 
     test('F4c Google: ingresos y puntuación fallidos guardan el valor previo',

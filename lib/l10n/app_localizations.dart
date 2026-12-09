@@ -3482,6 +3482,24 @@ abstract class AppLocalizations {
   /// **'Datos parciales'**
   String get portfolioPartial;
 
+  /// No description provided for @changeStableSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Estable respecto al periodo anterior'**
+  String get changeStableSemantics;
+
+  /// No description provided for @changeUpSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube {value} respecto al periodo anterior'**
+  String changeUpSemantics(String value);
+
+  /// No description provided for @changeDownSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja {value} respecto al periodo anterior'**
+  String changeDownSemantics(String value);
+
   /// No description provided for @reportCopyClear.
   ///
   /// In es, this message translates to:
