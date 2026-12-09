@@ -40,7 +40,11 @@ final widgetsSupportedProvider =
 /// Mientras se escucha, cada histórico nuevo actualiza los widgets. El modo
 /// demo no los toca: enseñan siempre las cifras reales.
 final widgetSyncProvider = Provider<void>((ref) {
-  if (!ref.watch(widgetsSupportedProvider)) return;
+  // El ámbito de la demo tiene su propia copia de este proveedor: no guarda
+  // ni atiende el canal, y al salir de la demo no quita el del ámbito real.
+  if (!ref.watch(widgetsSupportedProvider) || ref.watch(demoModeProvider)) {
+    return;
+  }
   // iOS pide aquí el refresco en segundo plano cuando la app sigue viva.
   WidgetBridge.channel.setMethodCallHandler((call) async {
     if (call.method != 'refresh') throw MissingPluginException();
@@ -50,7 +54,7 @@ final widgetSyncProvider = Provider<void>((ref) {
   ref.listen<AsyncValue<MetricsHistories>>(metricsHistoryProvider,
       (_, next) async {
     final histories = next.valueOrNull;
-    if (histories == null || ref.read(demoModeProvider)) return;
+    if (histories == null) return;
     final data = ref.read(localDataProvider).valueOrNull;
     if (data == null) return;
     final now = ref.read(overviewClockProvider)();

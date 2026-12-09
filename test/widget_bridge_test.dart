@@ -72,6 +72,53 @@ void main() {
     });
   });
 
+  group('modo demo', () {
+    ProviderContainer scope({required bool demo}) => ProviderContainer(
+          overrides: [
+            widgetsSupportedProvider.overrideWithValue(true),
+            demoControlsProvider
+                .overrideWithValue((active: demo, change: (_) {})),
+            metricsHistoryProvider.overrideWith(_CountingHistory.new),
+            localDataProvider.overrideWith(_FixedData.new),
+          ],
+        );
+
+    test('la demo no guarda en el widget ni le quita el canal a la app real',
+        () async {
+      final saved = <String>[];
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        saved.add(call.method);
+        return null;
+      });
+      final live = scope(demo: false);
+      addTearDown(live.dispose);
+      await live.read(localDataProvider.future);
+      live.read(widgetSyncProvider);
+      await live.read(metricsHistoryProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      expect(saved, ['save']);
+
+      final demo = scope(demo: true);
+      await demo.read(localDataProvider.future);
+      demo.read(widgetSyncProvider);
+      await demo.read(metricsHistoryProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      expect(saved, ['save'], reason: 'la demo no escribe');
+      demo.dispose();
+
+      // iOS sigue pudiendo pedir el refresco a la app real.
+      ByteData? reply;
+      await messenger.handlePlatformMessage(
+          WidgetBridge.channel.name,
+          WidgetBridge.channel.codec
+              .encodeMethodCall(const MethodCall('refresh')),
+          (data) => reply = data);
+      expect(reply, isNotNull);
+      expect(() => WidgetBridge.channel.codec.decodeEnvelope(reply!),
+          returnsNormally);
+    });
+  });
+
   group('refresco en segundo plano', () {
     test('refresca y guarda el resumen para los widgets', () async {
       String? json;
