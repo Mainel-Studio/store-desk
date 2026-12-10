@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: feature/admob-ignorar-apps
-status: review
+status: done
+merged: 2026-12-10
+pr: #17
 ---
 # AdMob: ignorar apps y diálogo de asociación
 
@@ -37,4 +39,4 @@ La API de AdMob no dice qué apps están ocultas (v1 y v1beta, campos de App rev
 - Por confirmar: `flutter analyze` y la suite se pasaron sobre el árbol con commits ajenos (`750e820`, `c49406d`, `7901746`) que aparecieron durante el trabajo; ninguno toca los archivos de esta FTD.
 
 ## Next
-Revisión y PR. Los widgets de iOS y macOS con «Anuncios» quedan fuera de este cambio (decisión registrada en `sdd/decisions.md`).
+Fusionado en main el 2026-12-10 (e313b57).
