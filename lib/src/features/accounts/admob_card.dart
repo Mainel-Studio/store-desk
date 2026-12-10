@@ -91,10 +91,16 @@ final admobLinkProvider = Provider<Future<AdMobCredentials> Function()>((ref) {
       clientSecret: kAdMobOAuthClientSecret,
       openBrowser: _openInBrowser,
     );
-    ref.read(admobLinkSessionProvider).cancel = oauth.cancel;
-    return oauth.link();
+    return startAdMobLink(oauth, ref.read(admobLinkSessionProvider));
   };
 });
+
+/// Deja en [session] cómo cancelar [oauth] y empieza el enlace.
+Future<AdMobCredentials> startAdMobLink(
+    AdMobOAuth oauth, AdMobLinkSession session) {
+  session.cancel = oauth.cancel;
+  return oauth.link();
+}
 
 /// Trae el histórico con [creds] y lo guarda. Devuelve el error, o null. En
 /// iOS no hace nada: el histórico se trae desde el Mac.
@@ -196,9 +202,18 @@ class _AdMobBody extends ConsumerWidget {
       if (err != null && context.mounted) {
         _snack(context, _errorFor(l, err, update: true));
       }
+    } on AdMobLinkException catch (e) {
+      // Cancelar a propósito no es un fallo: no se avisa.
+      if (e.reason == AdMobLinkReason.cancelled &&
+          e.message == 'Se canceló el enlace.') {
+        return;
+      }
+      // Estos mensajes son textos fijos, sin código, token ni secreto.
+      debugPrint('AdMob: el enlace falló: ${e.reason.name}: ${e.message}');
+      if (context.mounted) _snack(context, _errorFor(l, e, update: false));
     } catch (e) {
-      // Los errores del enlace son textos fijos, sin código, token ni secreto.
-      debugPrint('AdMob: el enlace falló: ${e.runtimeType}: $e');
+      // Otros errores pueden llevar trozos de la respuesta: solo el tipo.
+      debugPrint('AdMob: el enlace falló: ${e.runtimeType}');
       if (context.mounted) _snack(context, _errorFor(l, e, update: false));
     } finally {
       ref.read(admobLinkSessionProvider).cancel = null;
@@ -292,6 +307,21 @@ class _AdMobBody extends ConsumerWidget {
                     .format(last.valueOrNull!.toLocal()))),
             if (!onMac) Text(l.admobDataOnMac),
           ],
+          if (c == null && linking) ...[
+            SizedBox(height: DeskSpace.xs),
+            Row(children: [
+              Expanded(
+                child: Text(l.admobWaitingGoogle,
+                    style: theme.textTheme.bodySmall,
+                    overflow: TextOverflow.ellipsis),
+              ),
+              TextButton(
+                onPressed: () =>
+                    ref.read(admobLinkSessionProvider).cancel?.call(),
+                child: Text(l.cancel),
+              ),
+            ]),
+          ],
           SizedBox(height: DeskSpace.md),
           Row(children: [
             if (c != null)
@@ -327,16 +357,6 @@ class _AdMobBody extends ConsumerWidget {
                 onPressed: () => _update(context, ref),
                 child: Text(l.admobUpdate),
               ),
-            ],
-            if (c == null && linking) ...[
-              Text(l.admobWaitingGoogle, style: theme.textTheme.bodySmall),
-              SizedBox(width: DeskSpace.xs),
-              TextButton(
-                onPressed: () =>
-                    ref.read(admobLinkSessionProvider).cancel?.call(),
-                child: Text(l.cancel),
-              ),
-              SizedBox(width: DeskSpace.xs),
             ],
             if (c == null)
               FilledButton(
