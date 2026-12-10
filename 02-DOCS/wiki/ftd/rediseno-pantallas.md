@@ -38,14 +38,16 @@ Fuera:
 - [x] Fase 1: «Capturas: todos los idiomas» (matriz de idiomas y dispositivos) — prueba: `flutter
   test test/features/screenshots_panel_test.dart` (10 tests en verde, los 4 de antes con el paso
   por la matriz y 6 nuevos del grupo «matriz de todos los idiomas», también a 390 px de ancho).
-- [ ] Fase 2: «Capturas: un idioma» (detalle rediseñado).
-- [ ] Fase 3: «Copiar capturas desde otro idioma» y selección de filas.
-- [ ] Fase 4: Textos.
-- [ ] Fase 5: Versiones (pantalla principal).
-- [ ] Fase 6: Resumen y Apps.
-- [ ] Fase 7: Precios.
-- [ ] Fase 8: Historial.
-- [ ] Fase 9: Ajustes y repaso final.
+- [x] Fase 2: «Capturas: un idioma» — prueba: `flutter test
+  test/features/screenshots_panel_test.dart` (15 tests en verde: los 4 del flujo de siempre
+  rehechos con los grupos y 5 nuevos del grupo «un idioma», también a 390 px de ancho).
+- [ ] Fase 3: «Copiar a otros idiomas y selección múltiple».
+- [ ] Fase 4: «Versiones como centro de la versión».
+- [ ] Fase 5: «Textos».
+- [ ] Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».
+- [ ] Fase 7: «Precios».
+- [ ] Fase 8: «Historial, Apps y Ajustes con Cuentas».
+- [ ] Fase 9: «Widgets de iOS y macOS».
 
 ## Evidence
 
@@ -60,7 +62,14 @@ Fuera:
   fallan (antes 1729). `flutter analyze`: «No issues found!». `dart format`: 0 cambiados.
 - Sin verificar: nadie lo ha visto aún en una pantalla real (macOS ni iPhone); solo tests de widget.
 
+- Fase 2 (2026-12-10): con los tests nuevos y sin la vista nueva, 9 de 15 tests de
+  `screenshots_panel_test.dart` fallan; con `screenshots_locale_view.dart` y
+  `screenshots_library.dart`, «All tests passed!» (15). `flutter analyze`: «No issues found!».
+  `dart format --set-exit-if-changed lib test packages`: 0 cambiados.
+- Sin verificar: la vista de un idioma solo se ha visto en tests de widget (1400 y 390 px de ancho),
+  no en una pantalla real.
+
 ## Next
 
-Fase 2: rediseñar el detalle de un idioma (`Idioma.dc.html`) con los grupos plegables y la lista de
-idiomas con su punto de estado.
+Fase 3: diálogo «Copiar las capturas de <idioma> a otros idiomas» (`Copiar.dc.html`) y selección
+de filas en la matriz con su barra.

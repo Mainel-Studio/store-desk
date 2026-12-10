@@ -196,3 +196,29 @@ topic: sdd
 - **Idiomas por su código**: no hay nombres de idioma en la app; la búsqueda filtra por código.
 - **Pendiente**: «N imágenes» son las imágenes distintas del borrador, no las que de verdad se suben
   (eso depende de lo leído y lo dice Simular).
+
+## 2026-12-10 — Rediseño de pantallas, fase 2: un idioma
+
+- **Un grupo plegable por ranura de la tienda elegida**, en lugar de los desplegables de idioma,
+  dispositivo y tipo: App Store enseña capturas, después cabecera y búsqueda; Google, los tipos de
+  captura y después los promocionales. Empiezan abiertos los que tienen borrador, un problema o una
+  obligatoria vacía, y el que se abrió desde la matriz.
+- **«Tamaños antiguos»**: los tamaños de App Store que no son principales y no tienen nada en ese
+  idioma (ni en la tienda ni en el borrador) van juntos en un grupo plegado. Sustituye a «Todos los
+  tamaños» en esta vista; la matriz conserva «Solo dispositivos principales».
+- **Grupo activo**: el último que se abrió o se tocó (un toque en cualquier parte del grupo). Se
+  marca con borde y «Aquí se añaden», y la biblioteca dice «Se añaden a: …». Al cambiar de idioma se
+  queda en el mismo dispositivo si existe. Si no hay ninguno, el primero de los abiertos.
+- **«Solo las que sirven» activado por defecto**, como en la maqueta, con «Se ven N de M» para que
+  no parezca que faltan imágenes. Solo cuentan los problemas de medida (`appleSize`, `exactSize`,
+  `googleSize`, `googleRatio`); formato, peso o transparencia se siguen viendo en el borrador.
+- **Anterior y Siguiente recorren todos los idiomas en el orden de la matriz** (alfabético), sin
+  el filtro de la matriz: con un filtro, el idioma que se arregla saldría de la lista mientras se
+  edita.
+- **Sin arrastrar y soltar**: botones de siempre (añadir, mover, sacar). No hay texto «Suelta aquí».
+- **Tiendas por idioma**: se ven las vinculadas que tienen ese idioma, tienen borrador para él o aún
+  no se han leído; si ninguna cumple, todas las vinculadas (para ver sus avisos).
+- **«Traer de…»** junta «Copiar de <idioma>», «Usar las de App Store» y «Usar la cabecera»; se
+  puede usar también sin borrador. En una obligatoria vacía, «Usar las de <idioma>» si otro idioma
+  tiene borrador para esa ranura.
+

@@ -5540,6 +5540,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 imagen} other{{count} imágenes}}'**
   String shotsPendingImages(int count);
+
+  /// No description provided for @shotsPrevLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Anterior'**
+  String get shotsPrevLocale;
+
+  /// No description provided for @shotsNextLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get shotsNextLocale;
+
+  /// No description provided for @shotsLocalesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas'**
+  String get shotsLocalesTitle;
+
+  /// No description provided for @shotsLocaleProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 problema} other{{count} problemas}}'**
+  String shotsLocaleProblems(int count);
+
+  /// No description provided for @shotsLocaleMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1} other{faltan {count}}}'**
+  String shotsLocaleMissing(int count);
+
+  /// No description provided for @shotsLocaleChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String shotsLocaleChanges(int count);
+
+  /// No description provided for @shotsStorePending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pendiente} other{{count} pendientes}}'**
+  String shotsStorePending(int count);
+
+  /// No description provided for @shotsStoreUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'al día'**
+  String get shotsStoreUpToDate;
+
+  /// No description provided for @shotsOldSizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaños antiguos'**
+  String get shotsOldSizes;
+
+  /// No description provided for @shotsOldSizesNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tamaño} other{{count} tamaños}} · App Store escala las de otro tamaño'**
+  String shotsOldSizesNote(int count);
+
+  /// No description provided for @shotsBringFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer de…'**
+  String get shotsBringFrom;
+
+  /// No description provided for @shotsLeaveAsStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar como en la tienda'**
+  String get shotsLeaveAsStore;
+
+  /// No description provided for @shotsUseFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar las de {locale}'**
+  String shotsUseFrom(String locale);
+
+  /// No description provided for @shotsEmptyGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay capturas en la tienda ni en el borrador.'**
+  String get shotsEmptyGroup;
+
+  /// No description provided for @shotsAddsTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añaden a: {group}'**
+  String shotsAddsTo(String group);
+
+  /// No description provided for @shotsActiveGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí se añaden'**
+  String get shotsActiveGroup;
+
+  /// No description provided for @shotsNoActiveGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre un grupo para añadirle imágenes.'**
+  String get shotsNoActiveGroup;
+
+  /// No description provided for @shotsLibraryFits.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo las que sirven para {group}'**
+  String shotsLibraryFits(String group);
+
+  /// No description provided for @shotsLibraryShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ven {shown} de {total}'**
+  String shotsLibraryShown(int shown, int total);
+
+  /// No description provided for @shotsLibraryNoFit.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna imagen de la biblioteca sirve para este grupo.'**
+  String get shotsLibraryNoFit;
+
+  /// No description provided for @shotsAddTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a {group}'**
+  String shotsAddTo(String group);
+
+  /// No description provided for @shotsInDraftAlready.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya en el borrador'**
+  String get shotsInDraftAlready;
 }
 
 class _AppLocalizationsDelegate

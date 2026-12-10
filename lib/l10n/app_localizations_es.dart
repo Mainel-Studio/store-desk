@@ -3573,4 +3573,122 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shotsPrevLocale => 'Anterior';
+
+  @override
+  String get shotsNextLocale => 'Siguiente';
+
+  @override
+  String get shotsLocalesTitle => 'Idiomas';
+
+  @override
+  String shotsLocaleProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problemas',
+      one: '1 problema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count',
+      one: 'falta 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsStorePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsStoreUpToDate => 'al día';
+
+  @override
+  String get shotsOldSizes => 'Tamaños antiguos';
+
+  @override
+  String shotsOldSizesNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tamaños',
+      one: '1 tamaño',
+    );
+    return '$_temp0 · App Store escala las de otro tamaño';
+  }
+
+  @override
+  String get shotsBringFrom => 'Traer de…';
+
+  @override
+  String get shotsLeaveAsStore => 'Dejar como en la tienda';
+
+  @override
+  String shotsUseFrom(String locale) {
+    return 'Usar las de $locale';
+  }
+
+  @override
+  String get shotsEmptyGroup =>
+      'No hay capturas en la tienda ni en el borrador.';
+
+  @override
+  String shotsAddsTo(String group) {
+    return 'Se añaden a: $group';
+  }
+
+  @override
+  String get shotsActiveGroup => 'Aquí se añaden';
+
+  @override
+  String get shotsNoActiveGroup => 'Abre un grupo para añadirle imágenes.';
+
+  @override
+  String shotsLibraryFits(String group) {
+    return 'Solo las que sirven para $group';
+  }
+
+  @override
+  String shotsLibraryShown(int shown, int total) {
+    return 'Se ven $shown de $total';
+  }
+
+  @override
+  String get shotsLibraryNoFit =>
+      'Ninguna imagen de la biblioteca sirve para este grupo.';
+
+  @override
+  String shotsAddTo(String group) {
+    return 'Añadir a $group';
+  }
+
+  @override
+  String get shotsInDraftAlready => 'Ya en el borrador';
 }

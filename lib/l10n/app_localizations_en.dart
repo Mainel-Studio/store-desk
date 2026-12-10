@@ -3563,4 +3563,121 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get shotsPrevLocale => 'Previous';
+
+  @override
+  String get shotsNextLocale => 'Next';
+
+  @override
+  String get shotsLocalesTitle => 'Languages';
+
+  @override
+  String shotsLocaleProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missing',
+      one: '1 missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsStorePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsStoreUpToDate => 'up to date';
+
+  @override
+  String get shotsOldSizes => 'Older sizes';
+
+  @override
+  String shotsOldSizesNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sizes',
+      one: '1 size',
+    );
+    return '$_temp0 · App Store scales the ones from another size';
+  }
+
+  @override
+  String get shotsBringFrom => 'Bring from…';
+
+  @override
+  String get shotsLeaveAsStore => 'Leave as in the store';
+
+  @override
+  String shotsUseFrom(String locale) {
+    return 'Use the ones from $locale';
+  }
+
+  @override
+  String get shotsEmptyGroup =>
+      'There are no screenshots in the store or in the draft.';
+
+  @override
+  String shotsAddsTo(String group) {
+    return 'Adding to: $group';
+  }
+
+  @override
+  String get shotsActiveGroup => 'Images go here';
+
+  @override
+  String get shotsNoActiveGroup => 'Open a group to add images to it.';
+
+  @override
+  String shotsLibraryFits(String group) {
+    return 'Only the ones that fit $group';
+  }
+
+  @override
+  String shotsLibraryShown(int shown, int total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get shotsLibraryNoFit => 'No image in the library fits this group.';
+
+  @override
+  String shotsAddTo(String group) {
+    return 'Add to $group';
+  }
+
+  @override
+  String get shotsInDraftAlready => 'Already in the draft';
 }

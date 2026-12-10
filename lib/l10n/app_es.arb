@@ -2640,5 +2640,100 @@
         "type": "int"
       }
     }
-  }
+  },
+  "shotsPrevLocale": "Anterior",
+  "shotsNextLocale": "Siguiente",
+  "shotsLocalesTitle": "Idiomas",
+  "shotsLocaleProblems": "{count, plural, =1{1 problema} other{{count} problemas}}",
+  "@shotsLocaleProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleMissing": "{count, plural, =1{falta 1} other{faltan {count}}}",
+  "@shotsLocaleMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleChanges": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@shotsLocaleChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStorePending": "{count, plural, =1{1 pendiente} other{{count} pendientes}}",
+  "@shotsStorePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStoreUpToDate": "al día",
+  "shotsOldSizes": "Tamaños antiguos",
+  "shotsOldSizesNote": "{count, plural, =1{1 tamaño} other{{count} tamaños}} · App Store escala las de otro tamaño",
+  "@shotsOldSizesNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsBringFrom": "Traer de…",
+  "shotsLeaveAsStore": "Dejar como en la tienda",
+  "shotsUseFrom": "Usar las de {locale}",
+  "@shotsUseFrom": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsEmptyGroup": "No hay capturas en la tienda ni en el borrador.",
+  "shotsAddsTo": "Se añaden a: {group}",
+  "@shotsAddsTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsActiveGroup": "Aquí se añaden",
+  "shotsNoActiveGroup": "Abre un grupo para añadirle imágenes.",
+  "shotsLibraryFits": "Solo las que sirven para {group}",
+  "@shotsLibraryFits": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsLibraryShown": "Se ven {shown} de {total}",
+  "@shotsLibraryShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLibraryNoFit": "Ninguna imagen de la biblioteca sirve para este grupo.",
+  "shotsAddTo": "Añadir a {group}",
+  "@shotsAddTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsInDraftAlready": "Ya en el borrador"
 }

@@ -1189,5 +1189,100 @@
   "shotsAllLocales": "All languages",
   "shotsPendingLocales": "{count, plural, =1{1 language} other{{count} languages}}",
   "shotsPendingSlots": "{count, plural, =1{1 slot} other{{count} slots}}",
-  "shotsPendingImages": "{count, plural, =1{1 image} other{{count} images}}"
+  "shotsPendingImages": "{count, plural, =1{1 image} other{{count} images}}",
+  "shotsPrevLocale": "Previous",
+  "shotsNextLocale": "Next",
+  "shotsLocalesTitle": "Languages",
+  "shotsLocaleProblems": "{count, plural, =1{1 problem} other{{count} problems}}",
+  "@shotsLocaleProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleMissing": "{count, plural, =1{1 missing} other{{count} missing}}",
+  "@shotsLocaleMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@shotsLocaleChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStorePending": "{count, plural, =1{1 pending} other{{count} pending}}",
+  "@shotsStorePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStoreUpToDate": "up to date",
+  "shotsOldSizes": "Older sizes",
+  "shotsOldSizesNote": "{count, plural, =1{1 size} other{{count} sizes}} · App Store scales the ones from another size",
+  "@shotsOldSizesNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsBringFrom": "Bring from…",
+  "shotsLeaveAsStore": "Leave as in the store",
+  "shotsUseFrom": "Use the ones from {locale}",
+  "@shotsUseFrom": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsEmptyGroup": "There are no screenshots in the store or in the draft.",
+  "shotsAddsTo": "Adding to: {group}",
+  "@shotsAddsTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsActiveGroup": "Images go here",
+  "shotsNoActiveGroup": "Open a group to add images to it.",
+  "shotsLibraryFits": "Only the ones that fit {group}",
+  "@shotsLibraryFits": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsLibraryShown": "Showing {shown} of {total}",
+  "@shotsLibraryShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLibraryNoFit": "No image in the library fits this group.",
+  "shotsAddTo": "Add to {group}",
+  "@shotsAddTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsInDraftAlready": "Already in the draft"
 }
