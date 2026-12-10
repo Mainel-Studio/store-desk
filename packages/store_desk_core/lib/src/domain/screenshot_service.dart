@@ -41,9 +41,39 @@ List<String> appleImageIssues(LibraryImage img, AppleShotGroup g) {
   return out;
 }
 
-/// Problemas de una imagen como captura de Google Play. Vacío si vale.
-List<String> googleImageIssues(LibraryImage img) {
+/// Medidas exactas de las imágenes promocionales de Google Play.
+/// https://support.google.com/googleplay/android-developer/answer/9866151
+const kGooglePromoSizes = {
+  'featureGraphic': (1024, 500),
+  'icon': (512, 512),
+  'tvBanner': (1280, 720),
+};
+
+/// El icono de Google: PNG de 32 bits (con alfa), hasta 1 MB.
+const kGoogleIconMaxFileSize = 1024 * 1024;
+
+/// Cuántas imágenes caben en un tipo de Google.
+int googleMaxImages(String type) =>
+    kGooglePromoTypes.contains(type) ? 1 : kGoogleMaxShots;
+
+/// Problemas de una imagen en un tipo de Google Play. Vacío si vale.
+List<String> googleImageIssues(LibraryImage img,
+    [String type = 'phoneScreenshots']) {
   final out = <String>[];
+  final promo = kGooglePromoSizes[type];
+  if (promo != null) {
+    final (w, h) = promo;
+    if (type == 'icon') {
+      if (img.format != 'png') out.add('pngOnly');
+      if (img.fileSize > kGoogleIconMaxFileSize) out.add('tooBig');
+    } else {
+      if (img.format != 'png' && img.format != 'jpeg') out.add('format');
+      if (img.fileSize > kGoogleMaxFileSize) out.add('tooBig');
+      if (img.hasAlpha) out.add('alpha');
+    }
+    if (img.width != w || img.height != h) out.add('exactSize: $w×$h');
+    return out;
+  }
   if (img.format != 'png' && img.format != 'jpeg') out.add('format');
   if (img.fileSize > kGoogleMaxFileSize) out.add('tooBig');
   final short = img.width < img.height ? img.width : img.height;
@@ -85,12 +115,13 @@ class AppleShotsState {
   /// id de localización → capturas colocadas, en orden.
   final Map<String, List<AppleShotPlacement>> placements;
 
-  AppleShotGroup? group(String id) =>
-      groups.where((g) => g.id == id).firstOrNull;
+  /// Grupo de una ranura del borrador ([AppleShotGroup.slotId]).
+  AppleShotGroup? group(String slotId) =>
+      groups.where((g) => g.slotId == slotId).firstOrNull;
 
   List<AppleShotPlacement> inSlot(String locale, String group) => [
         for (final p in placements[localeIds[locale]] ?? const [])
-          if (p.group == group) p
+          if (p.slotId == group) p
       ];
 }
 
@@ -221,7 +252,9 @@ ShotPlan planScreenshots(
         continue;
       }
       final nowLocal = [
-        for (final p in placed) assetToLocal[p.imageId] ?? '?${p.imageId}'
+        for (final p in placed)
+          (assetToLocal[p.imageId] ?? '?${p.imageId}')
+              .replaceFirst('creative:', '')
       ];
       if (_same(nowLocal, want)) {
         out.add(ShotSlotPlan(
@@ -238,7 +271,9 @@ ShotPlan planScreenshots(
         status: ShotSlotStatus.change,
         toUpload: [
           for (final id in want.toSet())
-            if (!shots.appleAssets.containsKey(id)) id
+            if (!shots.appleAssets
+                .containsKey(appleAssetKey(id, creative: group.creative)))
+              id
         ],
       ));
     } else {
@@ -255,15 +290,17 @@ ShotPlan planScreenshots(
       final current = [for (final s in now) s.id];
       final issues = [
         ...missing,
-        if (!kGoogleShotTypes.contains(slot.slot)) 'unknownGroup',
-        if (want.length > kGoogleMaxShots) 'tooMany: $kGoogleMaxShots',
+        if (!kGoogleImageTypes.contains(slot.slot)) 'unknownGroup',
+        if (want.length > googleMaxImages(slot.slot))
+          'tooMany: ${googleMaxImages(slot.slot)}',
         if (slot.slot == 'phoneScreenshots' &&
             want.isNotEmpty &&
             want.length < kGoogleMinPhoneShots)
           'tooFew: $kGoogleMinPhoneShots',
         for (final id in want)
           if (shots.image(id) != null)
-            for (final i in googleImageIssues(shots.image(id)!)) '$id: $i',
+            for (final i in googleImageIssues(shots.image(id)!, slot.slot))
+              '$id: $i',
       ];
       if (issues.isNotEmpty) {
         out.add(blocked(issues, current));
@@ -454,7 +491,7 @@ Future<void> _applyApple(
     }
     final now = [
       for (final p in fresh[locId]!)
-        if (p.group == s.slot.slot) p.id
+        if (p.slotId == s.slot.slot) p.id
     ];
     if (!_same(now, s.current)) {
       results[s] = res(s, ShotOutcome.conflict, reason: 'storeChanged');
@@ -465,18 +502,23 @@ Future<void> _applyApple(
   if (ready.isEmpty) return;
 
   // 2. Subir una vez cada imagen que falte (la comparten varias ranuras).
+  // Claves de `appleAssets`: una imagen puede tener un asset de capturas
+  // y otro creativo (cabecera y búsqueda).
   final assets = {...shots.appleAssets};
   final failedUpload = <String, Object>{};
   String? libraryId;
   final pending = <String>{};
   for (final s in ready) {
+    final group = apple.group(s.slot.slot)!;
     for (final id in s.want) {
-      if (assets.containsKey(id) || failedUpload.containsKey(id)) continue;
+      final key = appleAssetKey(id, creative: group.creative);
+      if (assets.containsKey(key) || failedUpload.containsKey(key)) continue;
       final img = shots.image(id)!;
       try {
         libraryId ??= await ops.libraryId();
         final resp = await ops.send(AscClient.reserveImageRequest(
-            libraryId, img.fileName, img.fileSize));
+            libraryId, img.fileName, img.fileSize,
+            category: group.category));
         final assetId = (resp['data'] as Map?)?['id'];
         if (assetId is! String || assetId.isEmpty) {
           throw ApiException(0, 'App Store no devolvió el id de la imagen.');
@@ -487,11 +529,11 @@ Future<void> _applyApple(
         }
         await ops.upload(AscClient.uploadOperationsOf(resp), bytes);
         await ops.send(AscClient.commitImageRequest(assetId));
-        assets[id] = assetId;
-        newAssets[id] = assetId;
+        assets[key] = assetId;
+        newAssets[key] = assetId;
         pending.add(assetId);
       } catch (e) {
-        failedUpload[id] = e;
+        failedUpload[key] = e;
       }
     }
   }
@@ -518,13 +560,17 @@ Future<void> _applyApple(
 
   // 4. Por ranura: quitar las viejas, colocar las nuevas, ordenar.
   for (final s in ready) {
-    final upload = s.want.where(failedUpload.containsKey).firstOrNull;
+    final group = apple.group(s.slot.slot)!;
+    final keys = [
+      for (final id in s.want) appleAssetKey(id, creative: group.creative)
+    ];
+    final upload = keys.where(failedUpload.containsKey).firstOrNull;
     if (upload != null) {
       results[s] = res(s, ShotOutcome.failed,
           reason: 'uploadFailed', error: failedUpload[upload]);
       continue;
     }
-    final ids = [for (final id in s.want) assets[id]!];
+    final ids = [for (final k in keys) assets[k]!];
     final bad = ids.where(failedAsset.containsKey).firstOrNull;
     if (bad != null) {
       results[s] = res(s, ShotOutcome.failed,
@@ -544,8 +590,9 @@ Future<void> _applyApple(
       }
       final created = <String>[];
       for (final a in ids) {
-        final resp = await ops
-            .send(AscClient.createPlacementRequest(locId, s.slot.slot, a));
+        final resp = await ops.send(AscClient.createPlacementRequest(
+            locId, group.id, a,
+            placementType: group.placementType));
         touched = true;
         final pid = (resp['data'] as Map?)?['id'];
         if (pid is! String || pid.isEmpty) {
@@ -554,8 +601,8 @@ Future<void> _applyApple(
         created.add(pid);
       }
       if (created.length > 1) {
-        await ops.send(
-            AscClient.orderPlacementsRequest(locId, s.slot.slot, created));
+        await ops
+            .send(AscClient.orderPlacementsRequest(locId, group.id, created));
       }
       results[s] = res(s, ShotOutcome.ok);
     } catch (e) {

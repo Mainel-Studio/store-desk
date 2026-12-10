@@ -713,13 +713,13 @@ class DeskQueries {
                         for (final loc
                             in (apple.localeIds.keys.toList()..sort()))
                           for (final g in apple.groups)
-                            if (apple.inSlot(loc, g.id).isNotEmpty)
+                            if (apple.inSlot(loc, g.slotId).isNotEmpty)
                               {
                                 'locale': loc,
-                                'slot': g.id,
+                                'slot': g.slotId,
                                 'maxCount': g.maxCount,
                                 'screenshots': [
-                                  for (final p in apple.inSlot(loc, g.id))
+                                  for (final p in apple.inSlot(loc, g.slotId))
                                     p.fileName ?? p.id
                                 ],
                               },

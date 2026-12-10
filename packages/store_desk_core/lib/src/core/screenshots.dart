@@ -174,6 +174,43 @@ const kGoogleShotTypes = [
   'wearScreenshots',
 ];
 
+/// Imágenes promocionales de Google Play (fase 5b): una por idioma.
+/// https://developers.google.com/android-publisher/api-ref/rest/v3/AppImageType
+const kGooglePromoTypes = ['featureGraphic', 'icon', 'tvBanner'];
+
+/// Todos los tipos de imagen de Google que gestiona Store Desk.
+const kGoogleImageTypes = [...kGoogleShotTypes, ...kGooglePromoTypes];
+
+/// Tipos de colocación de App Store que gestiona Store Desk y el prefijo de
+/// su ranura en el borrador (las capturas no llevan prefijo).
+const kAppleScreenshot = 'APP_SCREENSHOT';
+const kAppleHeader = 'PRODUCT_PAGE_HEADER_ASSET';
+const kAppleSearch = 'APP_STORE_SEARCH_RESULTS_ASSET';
+const kApplePlacementPrefixes = {
+  kAppleHeader: 'HEADER',
+  kAppleSearch: 'SEARCH'
+};
+const kApplePlacementTypes = [kAppleScreenshot, kAppleHeader, kAppleSearch];
+
+/// Ranura del borrador para un tipo de colocación y grupo de App Store.
+String appleSlotId(String placementType, String group) {
+  final p = kApplePlacementPrefixes[placementType];
+  return p == null ? group : '$p:$group';
+}
+
+/// Tipo de colocación de una ranura de App Store.
+String applePlacementTypeOf(String slotId) {
+  for (final e in kApplePlacementPrefixes.entries) {
+    if (slotId.startsWith('${e.value}:')) return e.key;
+  }
+  return kAppleScreenshot;
+}
+
+/// Clave en `appleAssets`: una imagen tiene un asset de capturas y otro
+/// creativo (la categoría se fija al subirla y no cambia).
+String appleAssetKey(String imageId, {required bool creative}) =>
+    creative ? 'creative:$imageId' : imageId;
+
 /// Capturas de una app en Store Desk: la biblioteca de imágenes, el
 /// borrador (qué imágenes van en cada ranura, en orden) y qué asset de la
 /// biblioteca de App Store corresponde a cada imagen ya subida.
@@ -327,7 +364,21 @@ class AppleShotGroup {
     this.displayClass,
     required this.maxCount,
     required this.specs,
+    this.placementType = kAppleScreenshot,
   });
+
+  /// `APP_SCREENSHOT`, `PRODUCT_PAGE_HEADER_ASSET` o
+  /// `APP_STORE_SEARCH_RESULTS_ASSET`.
+  final String placementType;
+
+  /// Ranura en el borrador (`HEADER:IPHONE_…` para la cabecera).
+  String get slotId => appleSlotId(placementType, id);
+
+  /// Cabecera o búsqueda: assets de categoría `CREATIVE_ASSETS`.
+  bool get creative => placementType != kAppleScreenshot;
+
+  String get category =>
+      creative ? 'CREATIVE_ASSETS' : 'APP_SCREENSHOTS_AND_PREVIEWS';
 
   /// `IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE`, `MAC_PROFILE`…
   final String id;
@@ -343,9 +394,10 @@ class AppleShotGroup {
   /// y Mac. Las demás son opcionales: App Store escala las de otro tamaño.
   /// https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
   bool get required =>
-      displayClass == 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY' ||
-      displayClass == 'IPAD_13_DISPLAY' ||
-      platform == 'MAC_APP_STORE';
+      !creative &&
+      (displayClass == 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY' ||
+          displayClass == 'IPAD_13_DISPLAY' ||
+          platform == 'MAC_APP_STORE');
 
   /// Las que se enseñan sin pedir «todos los dispositivos»: las
   /// obligatorias, las de los iPhone actuales y las de plataformas con un
@@ -408,9 +460,14 @@ class AppleShotPlacement {
     this.state,
     this.thumbTemplate,
     this.fileName,
+    this.placementType = kAppleScreenshot,
   });
   final String id;
   final String group;
+  final String placementType;
+
+  /// Ranura en el borrador, como [AppleShotGroup.slotId].
+  String get slotId => appleSlotId(placementType, group);
 
   /// id de `appAssetLibraryImages`.
   final String? imageId;

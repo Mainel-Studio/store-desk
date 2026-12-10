@@ -104,7 +104,10 @@ class _Harness {
         ('es-ES', 'phoneScreenshots'): const [
           GoogleShot(id: 'g-old', sha256: 'old')
         ],
+        ('es-ES', 'featureGraphic'): const [],
       });
+
+  List<XFile>? files;
 
   var n = 0;
   late final ScreenshotOps ops = (
@@ -181,7 +184,9 @@ class _Harness {
         googleShotsProvider.overrideWith((ref, _) async => googleState()),
         screenshotOpsProvider.overrideWithValue(ops),
         shotLibraryProvider.overrideWithValue(library),
-        shotFilePickerProvider.overrideWithValue(() async => [
+        shotFilePickerProvider.overrideWithValue(() async =>
+            files ??
+            [
               XFile.fromData(png1, name: 'uno.png', path: 'uno.png'),
               XFile.fromData(png2, name: 'dos.png', path: 'dos.png'),
               XFile.fromData(Uint8List.fromList([1, 2, 3]),
@@ -378,5 +383,86 @@ void main() {
     await _tap(tester, find.byKey(const ValueKey('shots-all-devices')));
     await _tap(tester, find.byKey(const ValueKey('shots-slot-Store.apple')));
     expect(find.textContaining('iPhone 5,5"'), findsWidgets);
+  });
+
+  testWidgets('cabecera de App Store y gráfico destacado de Google',
+      (tester) async {
+    final header = testPng(3840, 1646);
+    final feature = testPng(1024, 500);
+    final h = _Harness()
+      ..placed = const []
+      ..groups = const [
+        _group,
+        AppleShotGroup(
+          id: 'IPHONE_TEST',
+          placementType: kAppleHeader,
+          platform: 'IPHONE_APP_STORE',
+          maxCount: 1,
+          specs: [
+            AppleImageSpec(
+                specId: 'h',
+                minWidth: 3840,
+                maxWidth: 3840,
+                minHeight: 1646,
+                maxHeight: 1646),
+          ],
+        ),
+      ]
+      ..files = [
+        XFile.fromData(header, name: 'cabecera.png', path: 'cabecera.png'),
+        XFile.fromData(feature, name: 'destacado.png', path: 'destacado.png'),
+      ];
+    await h.open(tester);
+    await _tap(tester, find.byKey(const ValueKey('shots-add-images')));
+    final [hd, ft] = h.shots.library.map((i) => i.id).toList();
+
+    // App Store: tipo «Cabecera».
+    await _tap(
+        tester,
+        find.descendant(
+            of: find.byKey(const ValueKey('shots-kind-apple')),
+            matching: find.text('Cabecera')));
+    expect(find.textContaining('iOS y iPadOS 27'), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('shots-start')));
+    await _tap(tester, find.byKey(ValueKey('shots-lib-add-$hd')));
+    const hSlot = ShotSlot(Store.apple, 'es-ES', 'HEADER:IPHONE_TEST');
+    expect(h.shots.draft[hSlot], [hd]);
+    expect(find.text('Borrador: 1 de 1'), findsOneWidget);
+
+    // Google: tipo «Gráfico destacado», sin selector de dispositivo.
+    await _tap(
+        tester,
+        find.descendant(
+            of: find.byKey(const ValueKey('shots-store')),
+            matching: find.text('Google Play')));
+    await _tap(
+        tester,
+        find.descendant(
+            of: find.byKey(const ValueKey('shots-kind-google')),
+            matching: find.text('Gráfico destacado')));
+    expect(find.byKey(const ValueKey('shots-slot-Store.google')), findsNothing);
+    expect(find.textContaining('1024×500 px'), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('shots-start')));
+    // La cabecera no mide 1024×500: se marca.
+    await _tap(tester, find.byKey(ValueKey('shots-lib-add-$hd')));
+    expect(find.textContaining('tiene que medir 1024×500'), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('shots-draft-remove-0')));
+    await _tap(tester, find.byKey(ValueKey('shots-lib-add-$ft')));
+    const fSlot = ShotSlot(Store.google, 'es-ES', 'featureGraphic');
+    expect(h.shots.draft[fSlot], [ft]);
+
+    await _tap(tester, find.byKey(const ValueKey('shots-apply')));
+    await _tap(tester, find.byKey(const ValueKey('shots-confirm-apply')));
+    expect(find.byKey(const ValueKey('shots-result-dialog')), findsOneWidget);
+    expect(h.apple, [
+      'POST appAssetLibraryImages',
+      'UPLOAD ${header.length}',
+      'PATCH appAssetLibraryImages/as-0',
+      'POST appAssetLibraryPlacements',
+    ]);
+    expect(h.google.where((c) => c.startsWith('UPLOAD')),
+        ['UPLOAD featureGraphic ${feature.length}']);
+    expect(h.shots.appleAssets, {'creative:$hd': 'as-0'});
+    expect(h.shots.draft, isEmpty);
   });
 }

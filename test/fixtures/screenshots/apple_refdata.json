@@ -1,45 +1,265 @@
 {
-  "data": [{
-    "type": "appAssetLibraryRefData",
-    "id": "ref-1",
-    "attributes": {
-      "features": [
-        {"featureId": "APP_STORE_VERSIONS", "placementPolicies": [
-          {"placementType": "APP_SCREENSHOT", "groupLimits": [
-            {"groupIds": ["IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", "IPAD_13_PROFILE"], "maxCount": 10},
-            {"groupIds": ["MAC_PROFILE"], "maxCount": 10}
-          ]},
-          {"placementType": "APP_PREVIEW", "groupLimits": [
-            {"groupIds": ["IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"], "maxCount": 3}
-          ]}
-        ]},
-        {"featureId": "CUSTOM_PRODUCT_PAGES", "placementPolicies": [
-          {"placementType": "APP_SCREENSHOT", "groupLimits": [
-            {"groupIds": ["WATCH_PROFILE"], "maxCount": 5}
-          ]}
-        ]}
-      ],
-      "placementProfileGroups": [
-        {"placementProfileGroupId": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", "platform": "IPHONE_APP_STORE", "displayClassId": "IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY"},
-        {"placementProfileGroupId": "IPAD_13_PROFILE", "platform": "IPAD_APP_STORE", "displayClassId": "IPAD_13_DISPLAY"},
-        {"placementProfileGroupId": "MAC_PROFILE", "platform": "MAC_APP_STORE", "displayClassId": "DEFAULT"},
-        {"placementProfileGroupId": "WATCH_PROFILE", "platform": "WATCH_APP_STORE", "displayClassId": "WATCH_ULTRA"}
-      ],
-      "imageSpecs": [
-        {"specId": "s-1290", "shortName": "i1290x2796a0", "dimensions": {"minWidth": 1290, "maxWidth": 1290, "minHeight": 2796, "maxHeight": 2796}, "alphaAllowed": false, "fileExtensions": [".png", ".jpg"], "mimeTypes": ["image/png", "image/jpeg"], "maxFileSize": 524288000},
-        {"specId": "s-2796", "shortName": "i2796x1290a0", "dimensions": {"minWidth": 2796, "maxWidth": 2796, "minHeight": 1290, "maxHeight": 1290}, "alphaAllowed": false, "mimeTypes": ["image/png", "image/jpeg"], "maxFileSize": 524288000},
-        {"specId": "s-2064", "shortName": "i2064x2752a0", "dimensions": {"minWidth": 2064, "maxWidth": 2064, "minHeight": 2752, "maxHeight": 2752}, "alphaAllowed": false, "mimeTypes": ["image/png"], "maxFileSize": 524288000},
-        {"specId": "s-mac", "shortName": "m2880x1800", "dimensions": {"minWidth": 2880, "maxWidth": 2880, "minHeight": 1800, "maxHeight": 1800}, "alphaAllowed": false, "mimeTypes": ["image/png"], "maxFileSize": 524288000}
-      ],
-      "videoSpecs": [],
-      "placementTypes": [
-        {"placementTypeId": "APP_SCREENSHOT", "acceptsAssetCategories": ["APP_SCREENSHOTS_AND_PREVIEWS"], "specMappings": [
-          {"placementGroupId": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE", "specs": ["s-1290", "s-2796"]},
-          {"placementGroupId": "IPAD_13_PROFILE", "specs": ["s-2064"]},
-          {"placementGroupId": "MAC_PROFILE", "specs": ["s-mac"]}
-        ]}
-      ],
-      "displayClasses": []
+  "data": [
+    {
+      "type": "appAssetLibraryRefData",
+      "id": "ref-1",
+      "attributes": {
+        "features": [
+          {
+            "featureId": "APP_STORE_VERSIONS",
+            "placementPolicies": [
+              {
+                "placementType": "APP_SCREENSHOT",
+                "groupLimits": [
+                  {
+                    "groupIds": [
+                      "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+                      "IPAD_13_PROFILE"
+                    ],
+                    "maxCount": 10
+                  },
+                  {
+                    "groupIds": [
+                      "MAC_PROFILE"
+                    ],
+                    "maxCount": 10
+                  }
+                ]
+              },
+              {
+                "placementType": "APP_PREVIEW",
+                "groupLimits": [
+                  {
+                    "groupIds": [
+                      "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"
+                    ],
+                    "maxCount": 3
+                  }
+                ]
+              },
+              {
+                "placementType": "PRODUCT_PAGE_HEADER_ASSET",
+                "groupLimits": [
+                  {
+                    "groupIds": [
+                      "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"
+                    ],
+                    "maxCount": 1
+                  }
+                ]
+              },
+              {
+                "placementType": "APP_STORE_SEARCH_RESULTS_ASSET",
+                "groupLimits": [
+                  {
+                    "groupIds": [
+                      "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE"
+                    ],
+                    "maxCount": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "featureId": "CUSTOM_PRODUCT_PAGES",
+            "placementPolicies": [
+              {
+                "placementType": "APP_SCREENSHOT",
+                "groupLimits": [
+                  {
+                    "groupIds": [
+                      "WATCH_PROFILE"
+                    ],
+                    "maxCount": 5
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "placementProfileGroups": [
+          {
+            "placementProfileGroupId": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+            "platform": "IPHONE_APP_STORE",
+            "displayClassId": "IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY"
+          },
+          {
+            "placementProfileGroupId": "IPAD_13_PROFILE",
+            "platform": "IPAD_APP_STORE",
+            "displayClassId": "IPAD_13_DISPLAY"
+          },
+          {
+            "placementProfileGroupId": "MAC_PROFILE",
+            "platform": "MAC_APP_STORE",
+            "displayClassId": "DEFAULT"
+          },
+          {
+            "placementProfileGroupId": "WATCH_PROFILE",
+            "platform": "WATCH_APP_STORE",
+            "displayClassId": "WATCH_ULTRA"
+          }
+        ],
+        "imageSpecs": [
+          {
+            "specId": "s-1290",
+            "shortName": "i1290x2796a0",
+            "dimensions": {
+              "minWidth": 1290,
+              "maxWidth": 1290,
+              "minHeight": 2796,
+              "maxHeight": 2796
+            },
+            "alphaAllowed": false,
+            "fileExtensions": [
+              ".png",
+              ".jpg"
+            ],
+            "mimeTypes": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "maxFileSize": 524288000
+          },
+          {
+            "specId": "s-2796",
+            "shortName": "i2796x1290a0",
+            "dimensions": {
+              "minWidth": 2796,
+              "maxWidth": 2796,
+              "minHeight": 1290,
+              "maxHeight": 1290
+            },
+            "alphaAllowed": false,
+            "mimeTypes": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "maxFileSize": 524288000
+          },
+          {
+            "specId": "s-2064",
+            "shortName": "i2064x2752a0",
+            "dimensions": {
+              "minWidth": 2064,
+              "maxWidth": 2064,
+              "minHeight": 2752,
+              "maxHeight": 2752
+            },
+            "alphaAllowed": false,
+            "mimeTypes": [
+              "image/png"
+            ],
+            "maxFileSize": 524288000
+          },
+          {
+            "specId": "s-mac",
+            "shortName": "m2880x1800",
+            "dimensions": {
+              "minWidth": 2880,
+              "maxWidth": 2880,
+              "minHeight": 1800,
+              "maxHeight": 1800
+            },
+            "alphaAllowed": false,
+            "mimeTypes": [
+              "image/png"
+            ],
+            "maxFileSize": 524288000
+          },
+          {
+            "specId": "h-219",
+            "shortName": "h3840x1646",
+            "dimensions": {
+              "minWidth": 3840,
+              "maxWidth": 3840,
+              "minHeight": 1646,
+              "maxHeight": 1646
+            },
+            "alphaAllowed": false,
+            "mimeTypes": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "maxFileSize": 524288000
+          },
+          {
+            "specId": "s-32",
+            "shortName": "s1920-3840",
+            "dimensions": {
+              "minWidth": 1920,
+              "maxWidth": 3840,
+              "minHeight": 1280,
+              "maxHeight": 2560
+            },
+            "alphaAllowed": false,
+            "mimeTypes": [
+              "image/png",
+              "image/jpeg"
+            ],
+            "maxFileSize": 524288000
+          }
+        ],
+        "videoSpecs": [],
+        "placementTypes": [
+          {
+            "placementTypeId": "APP_SCREENSHOT",
+            "acceptsAssetCategories": [
+              "APP_SCREENSHOTS_AND_PREVIEWS"
+            ],
+            "specMappings": [
+              {
+                "placementGroupId": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+                "specs": [
+                  "s-1290",
+                  "s-2796"
+                ]
+              },
+              {
+                "placementGroupId": "IPAD_13_PROFILE",
+                "specs": [
+                  "s-2064"
+                ]
+              },
+              {
+                "placementGroupId": "MAC_PROFILE",
+                "specs": [
+                  "s-mac"
+                ]
+              }
+            ]
+          },
+          {
+            "placementTypeId": "PRODUCT_PAGE_HEADER_ASSET",
+            "acceptsAssetCategories": [
+              "CREATIVE_ASSETS"
+            ],
+            "specMappings": [
+              {
+                "placementGroupId": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+                "specs": [
+                  "h-219"
+                ]
+              }
+            ]
+          },
+          {
+            "placementTypeId": "APP_STORE_SEARCH_RESULTS_ASSET",
+            "acceptsAssetCategories": [
+              "CREATIVE_ASSETS"
+            ],
+            "specMappings": [
+              {
+                "placementGroupId": "IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE",
+                "specs": [
+                  "s-32"
+                ]
+              }
+            ]
+          }
+        ],
+        "displayClasses": []
+      }
     }
-  }]
+  ]
 }

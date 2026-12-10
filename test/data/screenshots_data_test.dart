@@ -32,7 +32,11 @@ void main() {
         Route('GET', '/v1/appAssetLibraryRefData',
             fixture('screenshots/apple_refdata.json')),
       ]);
-      final groups = await asc(s).readShotGroups();
+      final all = await asc(s).readShotGroups();
+      final groups = [
+        for (final g in all)
+          if (!g.creative) g
+      ];
       expect(
           groups.map((g) => g.id),
           [
@@ -50,6 +54,19 @@ void main() {
       expect(appleShotGroupsFor(groups, 'IOS').map((g) => g.id),
           ['IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE', 'IPAD_13_PROFILE']);
       expect(appleShotGroupsFor(groups, 'MAC_OS').single.id, 'MAC_PROFILE');
+
+      // Cabecera y búsqueda: creativas, una por grupo, con sus medidas.
+      final creative = [
+        for (final g in all)
+          if (g.creative) g
+      ];
+      expect(creative.map((g) => (g.slotId, g.maxCount, g.category)), [
+        ('HEADER:IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE', 1, 'CREATIVE_ASSETS'),
+        ('SEARCH:IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE', 1, 'CREATIVE_ASSETS'),
+      ]);
+      expect(creative.first.specs.single.sizeLabel, '3840×1646');
+      expect(creative.last.specs.single.fits(2400, 1600), isTrue);
+      expect(creative.any((g) => g.required), isFalse);
     });
 
     test('biblioteca y colocaciones en su orden, con miniatura', () async {
@@ -59,7 +76,8 @@ void main() {
         Route('GET', '/v1/appStoreVersionLocalizations/vl-1/placements',
             fixture('screenshots/apple_placements.json'),
             query: const {
-              'filter[placementType]': 'APP_SCREENSHOT',
+              'filter[placementType]':
+                  'APP_SCREENSHOT,PRODUCT_PAGE_HEADER_ASSET,APP_STORE_SEARCH_RESULTS_ASSET',
               'sort': 'placementGroupPosition',
               'include': 'image',
             }),
@@ -67,11 +85,17 @@ void main() {
       expect(await asc(s).assetLibraryId('111'), 'lib-1');
       final p = await asc(s).readPlacements('vl-1');
       expect(
-          p.map((x) => '${x.id}:${x.imageId}'), ['pl-1:img-1', 'pl-2:img-2']);
+          p.map((x) => '${x.id}:${x.imageId}:${x.slotId}'),
+          [
+            'pl-1:img-1:IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE',
+            'pl-2:img-2:IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE',
+            'pl-3:img-1:HEADER:IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE',
+          ],
+          reason: 'los vídeos (APP_PREVIEW) no se cuentan');
       expect(p.first.thumbUrl(200, 400),
           'https://is1.mzstatic.com/image/thumb/abc/200x400bb.png');
       expect(p.first.fileName, 'menu.png');
-      expect(p.last.thumbUrl(1, 1), isNull);
+      expect(p[1].thumbUrl(1, 1), isNull);
       expect(s.requests.every((r) => r.method == 'GET'), isTrue);
     });
 
@@ -193,7 +217,7 @@ void main() {
         Route('POST', '$_app/edits', fixture('listing/google_edit.json')),
         Route('GET', '$_edit/listings/es-ES/phoneScreenshots',
             fixture('screenshots/google_images.json')),
-        for (final t in kGoogleShotTypes.skip(1))
+        for (final t in kGoogleImageTypes.skip(1))
           Route('GET', '$_edit/listings/es-ES/$t', '{}'),
         Route('DELETE', _edit, ''),
       ]);
@@ -238,10 +262,10 @@ void main() {
       expect(up.bodyBytes, [1, 2, 3]);
       expect(up.headers['Authorization'], 'Bearer test-token');
       expect(
-          () => play(s)
-              .uploadShot('com.x', 'e1', 'es-ES', 'icon', [1], 'image/png'),
+          () => play(s).uploadShot(
+              'com.x', 'e1', 'es-ES', 'promoGraphic', [1], 'image/png'),
           throwsArgumentError,
-          reason: 'el icono no es de esta fase');
+          reason: 'solo los tipos que gestiona Store Desk');
     });
 
     test('borrar todas las de un tipo', () {

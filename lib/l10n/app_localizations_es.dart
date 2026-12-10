@@ -3277,4 +3277,51 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get mcpClaudeDesktop =>
       'Claude Desktop (claude_desktop_config.json; necesita Node)';
+
+  @override
+  String get shotsKindScreenshots => 'Capturas';
+
+  @override
+  String get shotsKindHeader => 'Cabecera';
+
+  @override
+  String get shotsKindSearch => 'Búsqueda';
+
+  @override
+  String get shotsGoogleFeature => 'Gráfico destacado';
+
+  @override
+  String get shotsGoogleIcon => 'Icono';
+
+  @override
+  String get shotsGoogleTvBanner => 'Banner de TV';
+
+  @override
+  String shotsUseHeader(String locale) {
+    return 'Usar la cabecera ($locale)';
+  }
+
+  @override
+  String get shotsCreativeNote =>
+      'Una imagen por dispositivo. Se coloca en la versión en preparación y sale con ella; solo se ve en iOS y iPadOS 27 o posterior.';
+
+  @override
+  String get shotsGoogleFeatureRules =>
+      'Google: 1024×500 px, JPEG o PNG sin transparencia, una por idioma.';
+
+  @override
+  String get shotsGoogleIconRules =>
+      'Google: 512×512 px, PNG (puede tener transparencia), hasta 1 MB, uno por idioma.';
+
+  @override
+  String get shotsGoogleTvBannerRules =>
+      'Google: 1280×720 px, JPEG o PNG sin transparencia, uno por idioma (solo apps de Android TV).';
+
+  @override
+  String shotsIssueExactSize(String size) {
+    return 'tiene que medir $size';
+  }
+
+  @override
+  String get shotsIssuePngOnly => 'solo PNG';
 }

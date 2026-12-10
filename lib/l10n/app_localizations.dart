@@ -5095,6 +5095,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Claude Desktop (claude_desktop_config.json; necesita Node)'**
   String get mcpClaudeDesktop;
+
+  /// No description provided for @shotsKindScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get shotsKindScreenshots;
+
+  /// No description provided for @shotsKindHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Cabecera'**
+  String get shotsKindHeader;
+
+  /// No description provided for @shotsKindSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda'**
+  String get shotsKindSearch;
+
+  /// No description provided for @shotsGoogleFeature.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfico destacado'**
+  String get shotsGoogleFeature;
+
+  /// No description provided for @shotsGoogleIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Icono'**
+  String get shotsGoogleIcon;
+
+  /// No description provided for @shotsGoogleTvBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Banner de TV'**
+  String get shotsGoogleTvBanner;
+
+  /// No description provided for @shotsUseHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar la cabecera ({locale})'**
+  String shotsUseHeader(String locale);
+
+  /// No description provided for @shotsCreativeNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Una imagen por dispositivo. Se coloca en la versión en preparación y sale con ella; solo se ve en iOS y iPadOS 27 o posterior.'**
+  String get shotsCreativeNote;
+
+  /// No description provided for @shotsGoogleFeatureRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: 1024×500 px, JPEG o PNG sin transparencia, una por idioma.'**
+  String get shotsGoogleFeatureRules;
+
+  /// No description provided for @shotsGoogleIconRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: 512×512 px, PNG (puede tener transparencia), hasta 1 MB, uno por idioma.'**
+  String get shotsGoogleIconRules;
+
+  /// No description provided for @shotsGoogleTvBannerRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: 1280×720 px, JPEG o PNG sin transparencia, uno por idioma (solo apps de Android TV).'**
+  String get shotsGoogleTvBannerRules;
+
+  /// No description provided for @shotsIssueExactSize.
+  ///
+  /// In es, this message translates to:
+  /// **'tiene que medir {size}'**
+  String shotsIssueExactSize(String size);
+
+  /// No description provided for @shotsIssuePngOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'solo PNG'**
+  String get shotsIssuePngOnly;
 }
 
 class _AppLocalizationsDelegate
