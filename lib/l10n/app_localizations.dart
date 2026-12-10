@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Sin conectar'**
   String get notConnected;
 
+  /// No description provided for @accountFailing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con error'**
+  String get accountFailing;
+
   /// No description provided for @storeConnectionTooltip.
   ///
   /// In es, this message translates to:

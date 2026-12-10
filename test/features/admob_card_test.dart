@@ -320,6 +320,24 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('la tarjeta recuerda si la última sincronización falló',
+      (tester) async {
+    final vault = _FakeVault(_creds);
+    Object? next = Exception('red');
+    await _pump(tester, vault: vault, sync: (c) async => next);
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(AdMobCard)));
+
+    await tester.tap(find.text('Actualizar'));
+    await tester.pumpAndSettle();
+    expect(container.read(admobSyncFailedProvider), isTrue);
+
+    next = null;
+    await tester.tap(find.text('Actualizar'));
+    await tester.pumpAndSettle();
+    expect(container.read(admobSyncFailedProvider), isFalse);
+  });
+
   testWidgets('Ajustes → Cuentas muestra la tarjeta de AdMob', (tester) async {
     tester.view.physicalSize = const Size(900, 1400);
     tester.view.devicePixelRatio = 1;

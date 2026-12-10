@@ -35,6 +35,7 @@
   "switchApp": "Cambiar de app",
   "connected": "Conectada",
   "notConnected": "Sin conectar",
+  "accountFailing": "Con error",
   "storeConnectionTooltip": "{store}: {connected, select, true{conectada} other{sin conectar}}",
   "@storeConnectionTooltip": {
     "placeholders": {

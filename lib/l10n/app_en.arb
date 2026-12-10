@@ -21,6 +21,7 @@
   "switchApp": "Switch app",
   "connected": "Connected",
   "notConnected": "Not connected",
+  "accountFailing": "Error",
   "storeConnectionTooltip": "{store}: {connected, select, true{connected} other{not connected}}",
   "openStoreAccounts": "Open store accounts",
   "settingsShortcut": "Settings (⌘,)",

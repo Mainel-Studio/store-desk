@@ -95,3 +95,13 @@ topic: sdd
   cambio del usuario, o mostrar solo US$. Elegida la segunda: la conversión de anuncios queda para cuando
   Manel la pida. «estimado» es una nota de texto bajo la cifra, no una insignia (diferencia con el boceto,
   que dice «badge»; se revisa con Manel al ver la captura).
+
+## 2026-12-10 — Anuncios de AdMob: dónde se ven y widgets
+
+- **Dentro de las tarjetas, no en fila aparte** (decisión de Manel). En el resumen de una app, la tarjeta de App
+  Store muestra los anuncios de iOS y la de Google Play los de Android; en el portafolio, cada app muestra su total
+  de anuncios. Sustituye la fila «Ventas / Anuncios / Ventas + anuncios» del boceto aprobado (ciclo 2, parte A).
+- **Apps ocultas en AdMob**: la API (v1 y v1beta) no expone si una app está oculta. Manel elige marcarlas a mano
+  con «Ignorar esta app» en la lista de asociación; una app ignorada no cuenta para nada.
+- **Widgets de iOS y macOS** (pendiente, cambio propio por ASDD): mostrarán «Anuncios» y «Ventas + anuncios»
+  (decisión de Manel). Afecta al contrato `WidgetSnapshot` Dart↔Swift; spec `widgets-metricas` aún en borrador.

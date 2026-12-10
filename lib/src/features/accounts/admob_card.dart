@@ -145,6 +145,10 @@ LocalAdHistory admobLocalHistoryFor({
 final admobLocalHistoryProvider = Provider<LocalAdHistory>(
     (ref) => admobLocalHistoryFor(windows: Platform.isWindows));
 
+/// Verdadero si la última sincronización de AdMob de esta sesión falló
+/// (la barra lateral la pinta en rojo).
+final admobSyncFailedProvider = StateProvider<bool>((ref) => false);
+
 /// Verdadero mientras se espera a que Google devuelva la vuelta del enlace.
 final admobLinkingProvider = StateProvider<bool>((ref) => false);
 
@@ -199,6 +203,7 @@ class _AdMobBody extends ConsumerWidget {
       await ref.read(admobVaultProvider).save(fresh);
       _refresh(ref);
       final err = await ref.read(admobSyncProvider)(fresh);
+      ref.read(admobSyncFailedProvider.notifier).state = err != null;
       if (err != null && context.mounted) {
         _snack(context, _errorFor(l, err, update: true));
       }
@@ -244,6 +249,7 @@ class _AdMobBody extends ConsumerWidget {
     final c = creds;
     if (c == null) return;
     final err = await ref.read(admobSyncProvider)(c);
+    ref.read(admobSyncFailedProvider.notifier).state = err != null;
     if (context.mounted && err != null) {
       _snack(context, _errorFor(context.l10n, err, update: true));
     }

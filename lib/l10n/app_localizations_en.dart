@@ -84,6 +84,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notConnected => 'Not connected';
 
   @override
+  String get accountFailing => 'Error';
+
+  @override
   String storeConnectionTooltip(String store, String connected) {
     String _temp0 = intl.Intl.selectLogic(
       connected,

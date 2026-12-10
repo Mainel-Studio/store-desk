@@ -9,6 +9,7 @@ import 'design_system/desk_layout.dart';
 import 'design_system/store_theme.dart';
 import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
+import 'features/accounts/admob_card.dart' show admobSyncFailedProvider;
 import 'features/apps/apps_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
@@ -439,6 +440,32 @@ class _AppSwitcher extends ConsumerWidget {
   }
 }
 
+enum AccountState { connected, notConnected, failing }
+
+/// The accounts listed at the foot of the sidebar. AdMob only appears once it
+/// is connected: green while it works, red when its last sync failed.
+List<({String label, AccountState state})> accountStatusRows(Credentials? creds,
+        {required bool admobFailed}) =>
+    [
+      (
+        label: 'App Store',
+        state: creds?.apple != null
+            ? AccountState.connected
+            : AccountState.notConnected
+      ),
+      (
+        label: 'Google Play',
+        state: creds?.google != null
+            ? AccountState.connected
+            : AccountState.notConnected
+      ),
+      if (creds?.admob != null)
+        (
+          label: 'AdMob',
+          state: admobFailed ? AccountState.failing : AccountState.connected
+        ),
+    ];
+
 /// Store connection status at the foot of the sidebar.
 class _ConnectionStatus extends ConsumerWidget {
   const _ConnectionStatus({required this.expanded, required this.onOpen});
@@ -453,17 +480,26 @@ class _ConnectionStatus extends ConsumerWidget {
     final theme = Theme.of(context);
     final ok = DeskStatus.of(context).success;
     final off = theme.colorScheme.onSurfaceVariant;
-    final rows = [
-      ('App Store', creds?.apple != null),
-      ('Google Play', creds?.google != null),
-    ];
-    Widget dot(bool on) => Container(
+    final bad = theme.colorScheme.error;
+    final rows = accountStatusRows(creds,
+        admobFailed: ref.watch(admobSyncFailedProvider));
+    String word(AccountState s) => switch (s) {
+          AccountState.connected => strings.connected,
+          AccountState.notConnected => strings.notConnected,
+          AccountState.failing => strings.accountFailing,
+        };
+    Widget dot(AccountState s) => Container(
           width: 8,
           height: 8,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: on ? ok : null,
-            border: on ? null : Border.all(color: off),
+            color: switch (s) {
+              AccountState.connected => ok,
+              AccountState.failing => bad,
+              AccountState.notConnected => null,
+            },
+            border:
+                s == AccountState.notConnected ? Border.all(color: off) : null,
           ),
         );
     final status = expanded
@@ -476,7 +512,7 @@ class _ConnectionStatus extends ConsumerWidget {
               border: Border.all(color: theme.dividerColor),
             ),
             child: Column(children: [
-              for (final (label, on) in rows)
+              for (final (:label, state: on) in rows)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: DeskSpace.xxs),
                   child: Row(children: [
@@ -486,16 +522,18 @@ class _ConnectionStatus extends ConsumerWidget {
                         child: Text(label,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12))),
-                    Text(on ? strings.connected : strings.notConnected,
-                        style: TextStyle(fontSize: 11, color: off)),
+                    Text(word(on),
+                        style: TextStyle(
+                            fontSize: 11,
+                            color: on == AccountState.failing ? bad : off)),
                   ]),
                 ),
             ]),
           )
         : Column(children: [
-            for (final (label, on) in rows)
+            for (final (:label, state: on) in rows)
               Tooltip(
-                message: strings.storeConnectionTooltip(label, '$on'),
+                message: '$label: ${word(on)}',
                 child: Padding(
                   padding: const EdgeInsets.all(DeskSpace.xxs),
                   child: dot(on),
