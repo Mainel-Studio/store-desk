@@ -15,6 +15,7 @@ export 'src/core/rate_tables.dart';
 export 'src/data/api_exception.dart';
 export 'src/data/apple/asc_client.dart';
 export 'src/data/google/admob_client.dart';
+export 'src/data/google/admob_oauth.dart';
 export 'src/data/google/play_client.dart';
 export 'src/data/local/ad_history_file.dart';
 export 'src/data/local/catalog_reader.dart';
