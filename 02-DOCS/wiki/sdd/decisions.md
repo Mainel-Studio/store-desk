@@ -125,3 +125,7 @@ topic: sdd
   MCP siguen dando los importes por moneda, sin convertir.
 - **Widget de iOS y macOS** (decisión de Manel, 2026-12-10; sustituye «Anuncios» y «Ventas + anuncios»): el widget
   muestra tres cifras, **Descargas | Ventas | Anuncios**. Cambio propio por ASDD tras el PR de `feature/admob-ignorar-apps`.
+- **Spec `widgets-anuncios`** (2026-12-10, autopilot): widget con Descargas | Ventas | Anuncios; pequeño en
+  columna, mediano en fila; sin AdMob, dos cifras como hoy; iOS descarga AdMob con la credencial importada (al
+  abrir, cada 3 h y en segundo plano). Spec aparte de `widgets-metricas` (borrador de otra rama) para no mezclar
+  su aprobación con este ciclo.
