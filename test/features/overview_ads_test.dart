@@ -271,10 +271,29 @@ void main() {
         findsNothing);
   });
 
+  testWidgets(
+      'el total de todas las apps muestra la suma de anuncios de las apps, '
+      'con su cambio', (tester) async {
+    await _openPortfolio(tester, _history());
+
+    final total = find.byKey(const ValueKey('portfolio-totals'));
+    Finder inTotal(Finder f) => find.descendant(of: total, matching: f);
+    // 60 (iOS) + 25 (Android) de Orbit; Tiles no tiene AdMob.
+    expect(inTotal(find.text('Anuncios')), findsOneWidget);
+    expect(inTotal(find.text(await _usd(85))), findsOneWidget);
+    // 85 frente a 50 (40 + 10) el periodo anterior: +70 %.
+    expect(inTotal(_change(70, up: true)), findsOneWidget);
+  });
+
   testWidgets('en el Resumen de todas las apps, sin AdMob no hay anuncios',
       (tester) async {
     await _openPortfolio(tester, null);
 
     expect(find.text('Anuncios'), findsNothing);
+    expect(
+        find.descendant(
+            of: find.byKey(const ValueKey('portfolio-totals')),
+            matching: find.text('Anuncios')),
+        findsNothing);
   });
 }

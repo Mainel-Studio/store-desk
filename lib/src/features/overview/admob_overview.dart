@@ -67,6 +67,23 @@ AdsFigure? adsForStoreIn(AdHistory history, List<LinkedApp> apps, String appId,
   return _figure([now], before == null ? const [] : [before]);
 }
 
+/// Los anuncios de iOS y Android de todas las [apps] en [window], para el
+/// total de todas las apps. Null si ninguna tiene datos de AdMob en el
+/// periodo.
+AdsFigure? adsPortfolioTotal(
+    AdHistory history, List<LinkedApp> apps, AdsWindow window) {
+  List<AdFigure> figures(DayWindow w) => [
+        for (final byPlatform
+            in adRevenueByAppPlatform(history, apps, w).values)
+          for (final p in const [AdPlatform.ios, AdPlatform.android])
+            if (byPlatform[p] case final f?) f,
+      ];
+  final now = figures(window.current);
+  if (now.isEmpty) return null;
+  final previous = window.previous;
+  return _figure(now, previous == null ? const [] : figures(previous));
+}
+
 /// Suma las cifras de [parts] (y las de [before], para el periodo anterior).
 /// Sin [parts] no hay cifra; sin [before], no hay periodo anterior.
 AdsFigure _figure(List<AdFigure> parts, List<AdFigure> before) {
@@ -115,4 +132,13 @@ final adsForStoreInProvider =
   if (history == null) return null;
   final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
   return adsForStoreIn(history, apps, key.$1, key.$2, key.$3);
+});
+
+/// Anuncios de todas las apps en un periodo del Resumen de todas las apps.
+final adsPortfolioTotalProvider =
+    Provider.family<AdsFigure?, AdsWindow>((ref, window) {
+  final history = ref.watch(admobHistoryProvider).valueOrNull;
+  if (history == null) return null;
+  final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
+  return adsPortfolioTotal(history, apps, window);
 });
