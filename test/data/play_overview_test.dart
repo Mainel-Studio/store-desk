@@ -58,7 +58,8 @@ void main() {
   PlayClient client(_Fake f) => PlayClient(
       GoogleCredentials(
           'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
-      httpClient: f.client);
+      httpClient: f.client,
+      retryDelay: (_) async {});
 
   group('productionReleaseStatuses', () {
     http.Response Function(http.Request) happy(

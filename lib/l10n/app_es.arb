@@ -2462,5 +2462,69 @@
       }
     }
   },
-  "shotsIssuePngOnly": "solo PNG"
+  "shotsIssuePngOnly": "solo PNG",
+  "writeProgressBatch": "Lote {batch} de {batches}",
+  "@writeProgressBatch": {
+    "placeholders": {
+      "batch": {
+        "type": "int"
+      },
+      "batches": {
+        "type": "int"
+      }
+    }
+  },
+  "writeProgressElapsed": "Transcurrido: {time}",
+  "@writeProgressElapsed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "writeProgressRemaining": "Quedan unos {time}",
+  "@writeProgressRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "writeProgressEstimating": "Calculando el tiempo restante…",
+  "writeProgressImages": "{done} de {total} imágenes",
+  "@writeProgressImages": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "writeProgressCountries": "{done} de {total} países",
+  "@writeProgressCountries": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "writeProgressRequests": "{done} de {total} envíos",
+  "@writeProgressRequests": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "writeProgressRetryNote": "Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.",
+  "shotsSendingTitle": "Enviando las capturas",
+  "shotsSendingNote": "App Store tarda un poco en procesar cada imagen antes de colocarla."
 }

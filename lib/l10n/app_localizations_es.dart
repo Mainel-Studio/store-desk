@@ -3324,4 +3324,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsIssuePngOnly => 'solo PNG';
+
+  @override
+  String writeProgressBatch(int batch, int batches) {
+    return 'Lote $batch de $batches';
+  }
+
+  @override
+  String writeProgressElapsed(String time) {
+    return 'Transcurrido: $time';
+  }
+
+  @override
+  String writeProgressRemaining(String time) {
+    return 'Quedan unos $time';
+  }
+
+  @override
+  String get writeProgressEstimating => 'Calculando el tiempo restante…';
+
+  @override
+  String writeProgressImages(int done, int total) {
+    return '$done de $total imágenes';
+  }
+
+  @override
+  String writeProgressCountries(int done, int total) {
+    return '$done de $total países';
+  }
+
+  @override
+  String writeProgressRequests(int done, int total) {
+    return '$done de $total envíos';
+  }
+
+  @override
+  String get writeProgressRetryNote =>
+      'Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.';
+
+  @override
+  String get shotsSendingTitle => 'Enviando las capturas';
+
+  @override
+  String get shotsSendingNote =>
+      'App Store tarda un poco en procesar cada imagen antes de colocarla.';
 }

@@ -9,6 +9,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
+import '../../design_system/write_progress_view.dart';
 import '../../providers.dart';
 import 'discount_panel.dart';
 import '../../l10n.dart';
@@ -1046,6 +1047,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     if (ok != true || !mounted) return;
 
     final log = ValueNotifier<List<String>>([]);
+    final progress = ValueNotifier<WriteProgress?>(null);
     var done = false;
     final dialog = showDialog<void>(
       context: context,
@@ -1054,11 +1056,28 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         title: Text(l.applyingChanges),
         content: SizedBox(
           width: 480,
-          height: 300,
-          child: ValueListenableBuilder<List<String>>(
-            valueListenable: log,
-            builder: (_, lines, __) => ListView(
-                children: [for (final line in lines) SelectableText(line)]),
+          height: 420,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WriteProgressView(
+                progress: progress,
+                units: l.writeProgressCountries,
+                detail: (w) => [
+                  if (w.store != null) w.store!.label,
+                  if (w.target != null) countryName(ctx, w.target!),
+                ].join(' · '),
+              ),
+              const Divider(height: 24),
+              Expanded(
+                child: ValueListenableBuilder<List<String>>(
+                  valueListenable: log,
+                  builder: (_, lines, __) => ListView(children: [
+                    for (final line in lines) SelectableText(line)
+                  ]),
+                ),
+              ),
+            ],
           ),
         ),
         actions: [
@@ -1094,6 +1113,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       asc: asc,
       play: play,
       progress: (line) => log.value = [...log.value, coreText(l, line)],
+      onProgress: (w) => progress.value = w,
     );
     // Las tiendas ya respondieron: si el historial no se guarda, se avisa en el
     // registro y el diálogo se puede cerrar igualmente.
@@ -1118,6 +1138,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     log.value = [...log.value, l.reloadingPrices];
     await dialog;
     log.dispose();
+    progress.dispose();
     if (mounted) await _load();
   }
 }

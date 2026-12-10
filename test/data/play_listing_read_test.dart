@@ -16,7 +16,8 @@ void main() {
   PlayClient client(FakeStore s) => PlayClient(
       GoogleCredentials(
           'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
-      httpClient: s.client);
+      httpClient: s.client,
+      retryDelay: (_) async {});
 
   List<Route> ok({String listings = 'listing/google_listings.json'}) => [
         Route('POST', '/token', googleToken()),
@@ -113,7 +114,9 @@ void main() {
       ]);
       await expectLater(client(s).readListings('com.x'),
           throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)));
-      expect(s.to(_edit).where((r) => r.method == 'DELETE'), hasLength(1));
+      // Un DELETE con 500 se repite (retry_policy): 1 + los reintentos.
+      expect(s.to(_edit).where((r) => r.method == 'DELETE'),
+          hasLength(1 + kRetryDelays.length));
     });
 
     test('G1b: fallo no HTTP en la lectura y borrado 500: gana el de lectura',
@@ -134,10 +137,13 @@ void main() {
       final c = PlayClient(
           GoogleCredentials(
               'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
-          httpClient: flaky);
+          httpClient: flaky,
+          retryDelay: (_) async {});
       await expectLater(
           c.readListings('com.x'), throwsA(isA<http.ClientException>()));
-      expect(s.to(_edit).where((r) => r.method == 'DELETE'), hasLength(1));
+      // Un DELETE con 500 se repite (retry_policy): 1 + los reintentos.
+      expect(s.to(_edit).where((r) => r.method == 'DELETE'),
+          hasLength(1 + kRetryDelays.length));
     });
 
     test('G2: defaultLanguage sale de details', () async {

@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
+import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'listing_flow.dart';
@@ -206,16 +207,23 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     ListingComputed? second;
     ListingApplyResult? result;
     try {
-      await _progress(l.listingApplying, () async {
-        // Otra lectura nueva: lo que se envía sale de ella, no de la de antes.
-        second = await _computeFresh();
-        // Nunca se envía nada que no estuviera en la lista confirmada.
-        if (!planCovers(first.plan, second!.plan)) return;
-        result = await applyListingChanges(second!.plan,
-            appleSend: senders.apple,
-            googleSend: senders.google,
-            appleReread: reread);
-      });
+      await runWithWriteProgress(
+        context,
+        title: l.listingApplying,
+        units: l.writeProgressRequests,
+        detail: (p) => p.store?.label,
+        work: (report) async {
+          // Otra lectura nueva: lo que se envía sale de ella, no de la de antes.
+          second = await _computeFresh();
+          // Nunca se envía nada que no estuviera en la lista confirmada.
+          if (!planCovers(first.plan, second!.plan)) return;
+          result = await applyListingChanges(second!.plan,
+              appleSend: senders.apple,
+              googleSend: senders.google,
+              appleReread: reread,
+              onProgress: report);
+        },
+      );
     } catch (e) {
       _showError(e);
       return;

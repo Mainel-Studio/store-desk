@@ -7,6 +7,7 @@ import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../../design_system/desk_layout.dart';
+import '../../design_system/write_progress_view.dart';
 
 /// Reloj de la pantalla de descuentos (los tests lo sustituyen).
 final discountClockProvider =
@@ -137,8 +138,9 @@ Future<DiscountOutcome> sendDiscountCreate(
   WidgetRef ref,
   DiscountCreatePlan plan,
   Map<Store, DiscountTarget> targets,
-  String? googlePackage,
-) async {
+  String? googlePackage, {
+  WriteProgressFn? onProgress,
+}) async {
   final notifier = ref.read(localDataProvider.notifier);
   final asc = ref.read(ascClientProvider);
   final play = ref.read(playClientProvider);
@@ -178,13 +180,15 @@ Future<DiscountOutcome> sendDiscountCreate(
                   ? () => checkGoogle(play, google, googlePackage)
                   : null),
       },
-      record: notifier.addAppleDiscount);
+      record: notifier.addAppleDiscount,
+      onProgress: onProgress);
   return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
 
 /// Único punto que llama a `applyDiscountRemove`.
 Future<DiscountOutcome> sendDiscountRemove(WidgetRef ref, WritePlan plan,
-    Discount d, StoreProduct product, ProductPricingData reviewed) async {
+    Discount d, StoreProduct product, ProductPricingData reviewed,
+    {WriteProgressFn? onProgress}) async {
   final notifier = ref.read(localDataProvider.notifier);
   final asc = ref.read(ascClientProvider);
   final play = ref.read(playClientProvider);
@@ -195,7 +199,10 @@ Future<DiscountOutcome> sendDiscountRemove(WidgetRef ref, WritePlan plan,
       Store.apple: (request) => asc.send(request,
           beforeWrite: () => asc.ensureIapScheduleUnchanged(product, reviewed)),
     if (play != null) Store.google: play.send,
-  }, appleRecord: d.appleRecord, forget: notifier.forgetAppleDiscount);
+  },
+      appleRecord: d.appleRecord,
+      forget: notifier.forgetAppleDiscount,
+      onProgress: onProgress);
   return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
 
@@ -281,33 +288,15 @@ Future<bool> confirmChanges(
   return ok == true;
 }
 
-/// Muestra un diálogo de progreso mientras dura [job].
-Future<T> withProgress<T>(
-    BuildContext context, String message, Future<T> Function() job) async {
-  final nav = Navigator.of(context);
-  showDialog<void>(
-    context: context,
-    barrierDismissible: false,
-    builder: (ctx) => PopScope(
-      canPop: false,
-      child: AlertDialog(
-        content: Row(mainAxisSize: MainAxisSize.min, children: [
-          const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 3)),
-          const SizedBox(width: 16),
-          Flexible(child: Text(message)),
-        ]),
-      ),
-    ),
-  );
-  try {
-    return await job();
-  } finally {
-    nav.pop();
-  }
-}
+/// Muestra el avance real mientras dura [job], que lo avisa con la función
+/// que recibe.
+Future<T> withProgress<T>(BuildContext context, String message,
+        Future<T> Function(WriteProgressFn report) job) =>
+    runWithWriteProgress(context,
+        title: message,
+        units: context.l10n.writeProgressRequests,
+        detail: (p) => p.store?.label,
+        work: job);
 
 /// Resultado por tienda, con el mensaje de la tienda tal cual si falló.
 Future<void> showDiscountOutcome(
@@ -764,8 +753,9 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
       var outcome = await withProgress(
           context,
           l.applyingDiscount,
-          () => sendDiscountCreate(
-              l, ref, sendPlan, targets, widget.app.googlePackage));
+          (report) => sendDiscountCreate(
+              l, ref, sendPlan, targets, widget.app.googlePackage,
+              onProgress: report));
       // Nunca lanza: un fallo del historial viaja dentro del resultado.
       outcome = await recordDiscountHistory(l, ref,
           app: widget.app,

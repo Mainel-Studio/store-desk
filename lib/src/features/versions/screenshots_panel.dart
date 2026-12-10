@@ -7,6 +7,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/shot_library.dart';
 import '../../design_system/store_theme.dart';
+import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'versions_page.dart' show versionPlatformLabel;
@@ -301,23 +302,33 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     ShotPlan? second;
     AppScreenshots? used;
     ShotApplyResult? result;
+    AppleShotsState? freshApple;
     try {
-      await _progress(l.shotsApplying, () async {
-        // Otra lectura: lo que se envía tiene que ser lo confirmado.
-        final (plan, apple) = await _computeFresh();
-        second = plan;
-        if (plan != first) return;
-        used = _shots();
-        result = await applyScreenshots(
-          appRef,
-          used!,
-          plan,
-          apple: apple,
-          bytesOf: (img) => library.bytes(appRef.id, img),
-          appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
-          googleOps: _hasGoogle ? ops.google(appRef.googlePackage!) : null,
-        );
-      });
+      await runWithWriteProgress(
+        context,
+        title: l.shotsSendingTitle,
+        note: _hasApple ? l.shotsSendingNote : null,
+        units: l.writeProgressImages,
+        detail: (p) => shotProgressLine(l, p, freshApple),
+        work: (report) async {
+          // Otra lectura: lo que se envía tiene que ser lo confirmado.
+          final (plan, apple) = await _computeFresh();
+          second = plan;
+          freshApple = apple;
+          if (plan != first) return;
+          used = _shots();
+          result = await applyScreenshots(
+            appRef,
+            used!,
+            plan,
+            apple: apple,
+            bytesOf: (img) => library.bytes(appRef.id, img),
+            appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
+            googleOps: _hasGoogle ? ops.google(appRef.googlePackage!) : null,
+            onProgress: report,
+          );
+        },
+      );
     } catch (e) {
       _showError(e);
       return;
@@ -1031,6 +1042,26 @@ String shotSlotLine(AppLocalizations l, ShotSlot s) {
     s.locale,
     if (type != kAppleScreenshot) appleKindLabel(l, type),
     s.slot.substring(s.slot.indexOf(':') + 1),
+  ].join(' · ');
+}
+
+/// Qué lote se envía ahora: «App Store · es-ES · iPhone 6,9"» (sin las
+/// medidas, para que quepa en el diálogo de avance).
+String? shotProgressLine(
+    AppLocalizations l, WriteProgress p, AppleShotsState? apple) {
+  final store = p.store, locale = p.locale, slot = p.target;
+  if (store == null || locale == null || slot == null) return null;
+  if (store == Store.google) {
+    return shotSlotLine(l, ShotSlot(store, locale, slot));
+  }
+  final type = applePlacementTypeOf(slot);
+  final base = slot.substring(slot.indexOf(':') + 1);
+  final group = apple?.group(slot) ?? apple?.group(base);
+  return [
+    store.label,
+    locale,
+    if (type != kAppleScreenshot) appleKindLabel(l, type),
+    appleGroupLabel(l, group, base).split(' · ').first,
   ].join(' · ');
 }
 

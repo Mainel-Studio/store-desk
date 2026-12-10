@@ -3318,4 +3318,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsIssuePngOnly => 'PNG only';
+
+  @override
+  String writeProgressBatch(int batch, int batches) {
+    return 'Batch $batch of $batches';
+  }
+
+  @override
+  String writeProgressElapsed(String time) {
+    return 'Elapsed: $time';
+  }
+
+  @override
+  String writeProgressRemaining(String time) {
+    return 'About $time left';
+  }
+
+  @override
+  String get writeProgressEstimating => 'Estimating the time left…';
+
+  @override
+  String writeProgressImages(int done, int total) {
+    return '$done of $total images';
+  }
+
+  @override
+  String writeProgressCountries(int done, int total) {
+    return '$done of $total countries';
+  }
+
+  @override
+  String writeProgressRequests(int done, int total) {
+    return '$done of $total requests';
+  }
+
+  @override
+  String get writeProgressRetryNote =>
+      'Sent in batches. If the store is busy (503), it retries on its own.';
+
+  @override
+  String get shotsSendingTitle => 'Sending the screenshots';
+
+  @override
+  String get shotsSendingNote =>
+      'The App Store takes a moment to process each image before placing it.';
 }

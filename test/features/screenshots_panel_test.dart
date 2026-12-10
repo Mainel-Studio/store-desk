@@ -148,18 +148,26 @@ class _Harness {
               AppleLibraryAsset(id: id, state: 'PREPARE_FOR_SUBMISSION'),
           readPlacements: (_) async => placed,
         ),
-    google: (pkg) => GoogleShotOps(
-          send: (w) async {
-            google.add('${w.method} ${w.url.split('/edits').last}');
-            return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
-          },
-          list: (edit, loc, type) async => googleState().of(loc, type),
-          upload: (edit, loc, type, bytes, mime) async {
-            google.add('UPLOAD $type ${bytes.length}');
-            return const GoogleShot(id: 'g-new');
-          },
-          deleteEdit: (id) async => google.add('DELETE-EDIT $id'),
-        ),
+    google: (pkg) {
+      // Lo subido en la edición: deleteall lo vacía y cada subida añade.
+      List<GoogleShot>? inEdit;
+      return GoogleShotOps(
+        send: (w) async {
+          google.add('${w.method} ${w.url.split('/edits').last}');
+          if (w.url.endsWith('/edits')) inEdit = null;
+          if (w.method == 'DELETE') inEdit = [];
+          return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
+        },
+        list: (edit, loc, type) async => inEdit ?? googleState().of(loc, type),
+        upload: (edit, loc, type, bytes, mime) async {
+          google.add('UPLOAD $type ${bytes.length}');
+          const shot = GoogleShot(id: 'g-new');
+          inEdit = [...?inEdit, shot];
+          return shot;
+        },
+        deleteEdit: (id) async => google.add('DELETE-EDIT $id'),
+      );
+    },
   );
 
   Future<void> open(WidgetTester tester) async {

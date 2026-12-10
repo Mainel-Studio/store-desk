@@ -1128,5 +1128,15 @@
   "shotsGoogleIconRules": "Google: 512×512 px, PNG (may have transparency), up to 1 MB, one per language.",
   "shotsGoogleTvBannerRules": "Google: 1280×720 px, JPEG or PNG without transparency, one per language (Android TV apps only).",
   "shotsIssueExactSize": "must be {size}",
-  "shotsIssuePngOnly": "PNG only"
+  "shotsIssuePngOnly": "PNG only",
+  "writeProgressBatch": "Batch {batch} of {batches}",
+  "writeProgressElapsed": "Elapsed: {time}",
+  "writeProgressRemaining": "About {time} left",
+  "writeProgressEstimating": "Estimating the time left…",
+  "writeProgressImages": "{done} of {total} images",
+  "writeProgressCountries": "{done} of {total} countries",
+  "writeProgressRequests": "{done} of {total} requests",
+  "writeProgressRetryNote": "Sent in batches. If the store is busy (503), it retries on its own.",
+  "shotsSendingTitle": "Sending the screenshots",
+  "shotsSendingNote": "The App Store takes a moment to process each image before placing it."
 }

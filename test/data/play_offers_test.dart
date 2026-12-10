@@ -28,7 +28,8 @@ void main() {
   PlayClient client(FakeStore s) => PlayClient(
       GoogleCredentials(
           'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
-      httpClient: s.client);
+      httpClient: s.client,
+      retryDelay: (_) async {});
 
   group('listOffers', () {
     test(

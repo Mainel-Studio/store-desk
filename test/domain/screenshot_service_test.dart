@@ -233,23 +233,35 @@ void main() {
           readPlacements: (_) async => applePlaced,
         );
 
-    GoogleShotOps googleOps() => GoogleShotOps(
-          send: (w) async {
-            googleCalls
-                .add('${w.method} ${w.url.split('/applications/').last}');
-            return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
-          },
-          list: (edit, loc, type) async {
-            googleCalls.add('LIST $loc $type');
-            return googleNow;
-          },
-          upload: (edit, loc, type, bytes, mime) async {
-            if (googleUploadFails) throw ApiException(400, 'imagen rechazada');
-            googleCalls.add('UPLOAD $type ${bytes.length} $mime');
-            return const GoogleShot(id: 'new');
-          },
-          deleteEdit: (id) async => googleCalls.add('DELETE-EDIT $id'),
-        );
+    // La edición de Google se comporta como la de verdad: deleteall vacía
+    // el tipo y cada subida añade una imagen.
+    GoogleShotOps googleOps() {
+      var inEdit = <GoogleShot>[];
+      var edits = 0;
+      return GoogleShotOps(
+        send: (w) async {
+          googleCalls.add('${w.method} ${w.url.split('/applications/').last}');
+          if (w.url.endsWith('/edits')) {
+            inEdit = [...googleNow];
+            return {'id': 'e${++edits}'};
+          }
+          if (w.method == 'DELETE') inEdit = [];
+          return {};
+        },
+        list: (edit, loc, type) async {
+          googleCalls.add('LIST $loc $type');
+          return inEdit;
+        },
+        upload: (edit, loc, type, bytes, mime) async {
+          if (googleUploadFails) throw ApiException(400, 'imagen rechazada');
+          googleCalls.add('UPLOAD $type ${bytes.length} $mime');
+          const shot = GoogleShot(id: 'new');
+          inEdit = [...inEdit, shot];
+          return shot;
+        },
+        deleteEdit: (id) async => googleCalls.add('DELETE-EDIT $id'),
+      );
+    }
 
     Future<ShotApplyResult> apply(AppScreenshots s) {
       n = 0;
@@ -283,6 +295,7 @@ void main() {
         'DELETE com.x/edits/e1/listings/es-ES/phoneScreenshots',
         'UPLOAD phoneScreenshots 1000 image/png',
         'UPLOAD phoneScreenshots 1000 image/png',
+        'LIST es-ES phoneScreenshots',
         'POST com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
       ]);
       final after = screenshotsAfterApply(

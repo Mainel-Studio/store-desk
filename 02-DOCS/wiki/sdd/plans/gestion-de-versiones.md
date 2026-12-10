@@ -295,3 +295,49 @@ https://developers.google.com/android-publisher/api-ref/rest/v3/AppImageType
 | T23 | CLI/MCP: `screenshots list` incluye los tipos nuevos | 1 | test de proceso |
 
 Riesgo: tier 2 (escribe en las tiendas). Prueba real en el Mac de Manel antes de fusionar.
+
+---
+
+# Fase 5c — Envíos por lotes, reintentos y avance real (2026-12-10)
+
+Pedido de Manel: «Si se envían fichas con muchas imágenes da error 503. El proceso debería ir por
+batches por idioma y dispositivo. Mostrando una barra de progreso que sirva como indicador del
+progreso real […] en un % y un tiempo estimado del restante y el tiempo transcurrido.» Y: «lo mismo
+para cualquier tipo de envío que se hace hasta las tiendas».
+
+## 15. Cómo se enviaba antes
+
+- App Store: primero se subían **todas** las imágenes de todas las ranuras seguidas, luego se esperaba
+  a todas y al final se colocaban ranura a ranura.
+- Google: **una sola edición** con todas las ranuras (borrar, subir…) y un único commit al final.
+- Ningún cliente repetía un 503: solo el 429. La subida de bytes a Apple no repetía nada.
+- Un diálogo con un círculo que gira, sin avance.
+
+## 16. Forma
+
+- **Lotes** (`applyScreenshots`): un lote por ranura (tienda × idioma × dispositivo o tipo), uno detrás
+  de otro. App Store: releer, subir lo que falta, esperar a que se procese, colocar y ordenar; una
+  imagen subida en un lote se reutiliza en los siguientes (y si aún se procesa, se espera). Google: una
+  edición por lote, que comprueba antes del commit que quedaron todas las imágenes; si algo falla se
+  borra solo esa edición. Un lote que falla no detiene los siguientes.
+- **Reintentos** (`retry_policy.dart`, en `AscClient` y `PlayClient`, para todo lo que se envía y lee):
+  429 y 503 siempre; 500/502/504 y fallos de red solo si no es POST (repetirlo podría duplicar). El
+  commit de una edición de Google solo se repite con 429 (con un 5xx el resultado queda «no se sabe»).
+  Esperas de 2, 5, 15 y 30 s, o la que pida `Retry-After` (tope 60 s).
+- **Avance** (`WriteProgress`, `WriteProgressMeter`): capturas cuentan imágenes (App Store: subida y
+  colocación; Google: subida y commit); precios, países; textos, versiones y descuentos, envíos. Cada
+  aviso lleva tienda, idioma, ranura o país y lote.
+- **Diálogo** (`WriteProgressView`): barra con valor, %, «x de y imágenes», lote, qué se envía,
+  tiempo transcurrido y tiempo restante (transcurrido / fracción − transcurrido). En precios va encima
+  del registro que ya había.
+
+## 17. Tareas
+
+| # | Tarea | Tier | Done-check |
+|---|-------|------|------------|
+| T24 | Política de reintentos en los dos clientes | 2 | `test/data/retry_policy_test.dart` |
+| T25 | Capturas por lotes | 2 | `test/domain/shot_batches_test.dart`, `screenshot_service_test.dart` |
+| T26 | Avance en capturas, precios, textos, versiones y descuentos | 1 | `shot_batches_test.dart` (avance) |
+| T27 | Diálogo de avance con tiempos | 1 | `test/features/write_progress_view_test.dart` |
+
+Riesgo: tier 2 (cambia cómo se escribe en las tiendas). Prueba real en el Mac de Manel.
