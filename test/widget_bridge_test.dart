@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/background_refresh.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
+import 'package:store_desk/src/features/accounts/admob_card.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk/src/widget_bridge.dart';
@@ -181,6 +182,85 @@ void main() {
     });
   });
 
+  group('refresco en segundo plano con AdMob (spec widgets-anuncios)', () {
+    const creds = AdMobCredentials(
+        clientId: 'c', clientSecret: 's', refreshToken: 'r', publisherId: 'p');
+
+    ProviderContainer scope({
+      required bool canSync,
+      required Future<Object?> Function(AdMobCredentials) sync,
+      required LocalAdHistory local,
+    }) =>
+        ProviderContainer(overrides: [
+          metricsHistoryProvider.overrideWith(_CountingHistory.new),
+          localDataProvider.overrideWith(_FixedData.new),
+          credentialsProvider.overrideWith(() => _LinkedAdMob(creds)),
+          admobCanSyncProvider.overrideWithValue(canSync),
+          admobSyncProvider.overrideWithValue(sync),
+          admobLocalHistoryProvider.overrideWithValue(local),
+          overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+        ]);
+
+    test('en iOS, AdMob se trae en el refresco y su resumen lleva los anuncios',
+        () async {
+      String? json;
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        json = (call.arguments as Map)['json'] as String;
+        return null;
+      });
+      final local = LocalAdHistory(MemoryReportCacheStore(), () async => 'p');
+      var calls = 0;
+      final c = scope(
+        canSync: true,
+        local: local,
+        sync: (_) async {
+          calls++;
+          await local.write(_adHistory);
+          return null;
+        },
+      );
+      addTearDown(c.dispose);
+      expect(await refreshForWidgets(c.read), true);
+      expect(calls, 1);
+      final sent = jsonDecode(json!) as Map<String, Object?>;
+      expect(sent['ads'], true);
+    });
+
+    test('si AdMob falla, el resumen de las tiendas se guarda igual', () async {
+      String? json;
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        json = (call.arguments as Map)['json'] as String;
+        return null;
+      });
+      final local = LocalAdHistory(MemoryReportCacheStore(), () async => 'p');
+      final c = scope(
+        canSync: true,
+        local: local,
+        sync: (_) async => StateError('sin red'),
+      );
+      addTearDown(c.dispose);
+      await refreshForWidgets(c.read);
+      expect(c.read(admobSyncFailedProvider), isTrue);
+      expect(jsonDecode(json!)['v'], kWidgetSnapshotVersion);
+    });
+
+    test('sin capacidad de AdMob en este equipo no lo toca', () async {
+      final local = LocalAdHistory(MemoryReportCacheStore(), () async => 'p');
+      var calls = 0;
+      final c = scope(
+        canSync: false,
+        local: local,
+        sync: (_) async {
+          calls++;
+          return null;
+        },
+      );
+      addTearDown(c.dispose);
+      await refreshForWidgets(c.read);
+      expect(calls, 0);
+    });
+  });
+
   group('anuncios de AdMob en el resumen (spec widgets-anuncios)', () {
     /// Lo último que se guarda con [history] como AdMob (null: sin cuenta).
     Future<Map<String, Object?>> savedWith(AdHistory? history) async {
@@ -234,6 +314,13 @@ final _adHistory = AdHistory(publisherId: 'p', apps: {
             const {'USD': 2.5}),
       ])),
 });
+
+class _LinkedAdMob extends CredentialsNotifier {
+  _LinkedAdMob(this.admob);
+  final AdMobCredentials admob;
+  @override
+  Future<Credentials> build() async => Credentials(admob: admob);
+}
 
 class _FixedData extends LocalDataNotifier {
   @override

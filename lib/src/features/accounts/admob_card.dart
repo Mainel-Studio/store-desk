@@ -126,7 +126,12 @@ final admobSyncProvider =
     final saved = await local.read();
     final r = await syncAds(AdMobClient(creds), saved,
         publisherId: creds.publisherId, now: DateTime.now());
-    if (r.error == null) await local.write(r.history);
+    if (r.error == null) {
+      await local.write(r.history);
+      // Lo que lee la app y los widgets se relee del disco en la próxima vez.
+      ref.invalidate(admobHistoryProvider);
+      ref.invalidate(admobLastSyncProvider);
+    }
     return r.error;
   };
 });
