@@ -2382,7 +2382,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admobExportBody =>
-      'The file gives read access to your AdMob account. Move it to the iPhone (AirDrop or iCloud Drive), import it in Settings → Accounts → AdMob and delete it afterwards.';
+      'The unencrypted file gives read access to your AdMob account. Do not leave it in a shared folder. Move it to the iPhone (AirDrop or iCloud Drive), import it in Settings → Accounts → AdMob and delete it afterwards.';
 
   @override
   String admobExported(String path) {

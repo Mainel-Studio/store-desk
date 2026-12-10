@@ -163,6 +163,21 @@ void main() {
     expect(vault.stored?.refreshToken, 'rt-secret');
   });
 
+  testWidgets('en iOS, un archivo enorme no se lee: avisa y no guarda',
+      (tester) async {
+    final vault = _FakeVault();
+    final big = jsonEncode({..._creds.toJson(), 'relleno': 'x' * (70 * 1024)});
+    final file = XFile.fromData(utf8.encode(big), path: 'admob.json');
+    await _pump(tester,
+        vault: vault, onMac: false, picker: (group) async => file);
+
+    await tester.tap(find.text('Importar desde el Mac'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No hay credencial de AdMob en el Mac.'), findsOneWidget);
+    expect(vault.stored, isNull);
+  });
+
   testWidgets('en iOS, un archivo sin credencial válida avisa y no guarda',
       (tester) async {
     final vault = _FakeVault();

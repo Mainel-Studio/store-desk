@@ -64,9 +64,24 @@ final admobExportProvider =
             ],
           );
           if (loc == null) return null;
-          await File(loc.path).writeAsString(json);
+          await writePrivateFile(loc.path, json);
           return loc.path;
         });
+
+/// Escribe [content] en [path] de modo que solo lo lea su dueño (600 en macOS):
+/// se cierran los permisos antes de escribir el secreto, también si el fichero
+/// ya existía. En Windows manda la carpeta elegida.
+Future<void> writePrivateFile(String path, String content) async {
+  final file = File(path);
+  if (!Platform.isWindows) {
+    if (!await file.exists()) await file.create();
+    final r = await Process.run('chmod', ['600', path]);
+    if (r.exitCode != 0) {
+      throw FileSystemException('No se pudieron cerrar los permisos', path);
+    }
+  }
+  await file.writeAsString(content, flush: true);
+}
 
 /// macOS y Windows enlazan con el navegador; iOS solo importa desde el Mac.
 bool admobCanLink({required bool macOS, required bool windows}) =>
@@ -340,6 +355,8 @@ class _AdMobBody extends ConsumerWidget {
       final file = await ref.read(credentialFilePickerProvider)(
           const XTypeGroup(label: 'JSON', extensions: ['json']));
       if (file == null) return;
+      // Una credencial ocupa menos de 1 KB: un fichero grande no lo es.
+      if (await file.length() > 64 * 1024) throw const FormatException('size');
       final parsed = AdMobCredentials.parse(await file.readAsString());
       await ref.read(admobVaultProvider).save(parsed);
     } on FormatException {

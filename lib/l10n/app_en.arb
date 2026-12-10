@@ -871,7 +871,7 @@
   "admobExportHelp": "Saves a file for «Import from Mac» on the iPhone.",
   "admobExport": "Export",
   "admobExportTitle": "Export the AdMob credential?",
-  "admobExportBody": "The file gives read access to your AdMob account. Move it to the iPhone (AirDrop or iCloud Drive), import it in Settings → Accounts → AdMob and delete it afterwards.",
+  "admobExportBody": "The unencrypted file gives read access to your AdMob account. Do not leave it in a shared folder. Move it to the iPhone (AirDrop or iCloud Drive), import it in Settings → Accounts → AdMob and delete it afterwards.",
   "admobExported": "Saved to {path}. Delete it once you have imported it on the iPhone.",
   "admobExportFailed": "Could not export: {error}",
   "admobUnlink": "Unlink",

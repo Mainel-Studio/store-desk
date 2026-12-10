@@ -2386,7 +2386,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admobExportBody =>
-      'El fichero da acceso de lectura a tu cuenta de AdMob. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.';
+      'El fichero, sin cifrar, da acceso de lectura a tu cuenta de AdMob. No lo dejes en una carpeta compartida. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.';
 
   @override
   String admobExported(String path) {

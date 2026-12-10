@@ -3629,7 +3629,7 @@ abstract class AppLocalizations {
   /// No description provided for @admobExportBody.
   ///
   /// In es, this message translates to:
-  /// **'El fichero da acceso de lectura a tu cuenta de AdMob. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.'**
+  /// **'El fichero, sin cifrar, da acceso de lectura a tu cuenta de AdMob. No lo dejes en una carpeta compartida. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.'**
   String get admobExportBody;
 
   /// No description provided for @admobExported.
