@@ -895,6 +895,20 @@ Future<ApiException?> _applyApple(
       await send(toSend.request);
       results[i] = ListingStepResult(
           step: reported, outcome: ListingStepOutcome.ok, conflicts: conflicts);
+    } on ApiException catch (e) {
+      // App Store crea sola la localización de versión al crear la de info
+      // (visto con Sudokuly, 2026-12-10): el alta da 409 «already exists».
+      // Se relee y, si está vacía en lo que se cambia, se rellena con PATCH.
+      final patched = step.kind == ListingStepKind.createVersionLoc &&
+              e.status == 409 &&
+              stepLocale != null
+          ? await _patchAutoCreated(toSend, stepLocale, reread, send)
+          : null;
+      results[i] = ListingStepResult(
+          step: reported,
+          outcome: patched == null ? ListingStepOutcome.failed : patched.$1,
+          error: patched == null ? e : patched.$2,
+          conflicts: conflicts);
     } catch (e) {
       results[i] = ListingStepResult(
           step: reported,
@@ -904,6 +918,46 @@ Future<ApiException?> _applyApple(
     }
   }
   return rereadError;
+}
+
+/// Tras un 409 al crear la localización de versión de [locale]: si la
+/// versión editable ya la tiene y está vacía en los campos del paso, los
+/// rellena con PATCH. Null si no hay a qué recurrir (el 409 se queda).
+Future<(ListingStepOutcome, ApiException?)?> _patchAutoCreated(
+  ListingStep step,
+  String locale,
+  ListingReread reread,
+  ListingSender send,
+) async {
+  final AppleListingSnapshot fresh;
+  try {
+    fresh = await reread();
+  } catch (_) {
+    return null;
+  }
+  final versionId = _bodyId(step.request.body, 'appStoreVersion');
+  final loc = fresh.locales[locale];
+  final id = loc?.versionLocId;
+  if (!fresh.versionEditable ||
+      fresh.editableVersion?.id != versionId ||
+      id == null) {
+    return null;
+  }
+  for (final c in step.changes) {
+    if ((loc!.values[c.key.field] ?? '').trim().isNotEmpty) return null;
+  }
+  final attrs = ((step.request.body['data'] as Map)['attributes'] as Map)
+      .cast<String, dynamic>();
+  final req = AscClient.patchVersionLocRequest(id, {
+    for (final e in attrs.entries)
+      if (e.key != 'locale' && e.value is String) e.key: e.value as String,
+  });
+  try {
+    await send(req);
+    return (ListingStepOutcome.ok, null);
+  } catch (e) {
+    return (ListingStepOutcome.failed, _asApiException(e));
+  }
 }
 
 Future<ApiException?> _applyGoogle(

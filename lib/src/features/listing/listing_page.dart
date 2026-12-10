@@ -9,6 +9,7 @@ import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'draft_import_flow.dart';
 import 'listing_flow.dart';
 
 /// «Textos» de una app: la ficha de cada tienda, por idioma y campo. Se lee
@@ -386,6 +387,16 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               },
               icon: const Icon(Icons.refresh, size: DeskSize.smallIcon),
               label: Text(l.listingReload),
+            ),
+            const SizedBox(width: DeskSpace.xs),
+            IconButton(
+              key: const ValueKey('listing-import'),
+              tooltip: l.draftImport,
+              onPressed: demo
+                  ? null
+                  : () => runDraftImport(context, ref, app, _platform),
+              icon: const Icon(Icons.file_download_outlined,
+                  size: DeskSize.smallIcon),
             ),
             const SizedBox(width: DeskSpace.xs),
             TextButton(

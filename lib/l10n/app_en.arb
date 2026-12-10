@@ -1116,6 +1116,16 @@
   "mcpClaudeCode": "Claude Code (in a terminal)",
   "mcpUrlClients": "Cursor and other clients with address and headers",
   "mcpClaudeDesktop": "Claude Desktop (claude_desktop_config.json; needs Node)",
+  "draftImport": "Import draft…",
+  "draftImportReading": "Reading the folder and the store listings…",
+  "draftImportNoJson": "The folder has no valid listings JSON.",
+  "draftImportReadError": "Couldn't read the folder: {error}",
+  "draftImportTitle": "Import draft for {app}",
+  "draftImportSummary": "From {source}: {edits} text fields, {locales} new languages and {slots} screenshot slots ({images} images). Imported slots are replaced. Nothing is sent: review, simulate and apply afterwards. Apply the texts first so the new languages exist, then the screenshots.",
+  "draftImportNewLocales": "New languages",
+  "draftImportSkipped": "Warnings",
+  "draftImportConfirm": "Save to draft",
+  "draftImportDone": "Draft imported: {edits} fields and {slots} slots.",
   "shotsKindScreenshots": "Screenshots",
   "shotsKindHeader": "Header",
   "shotsKindSearch": "Search",
@@ -1138,5 +1148,6 @@
   "writeProgressRequests": "{done} of {total} requests",
   "writeProgressRetryNote": "Sent in batches. If the store is busy (503), it retries on its own.",
   "shotsSendingTitle": "Sending the screenshots",
-  "shotsSendingNote": "The App Store takes a moment to process each image before placing it."
+  "shotsSendingNote": "The App Store takes a moment to process each image before placing it.",
+  "shotsAnyDevice": "All devices"
 }
