@@ -106,8 +106,9 @@ const _tools = [
   },
   {
     'name': 'list_screenshots',
-    'description': 'Capturas de una app: las de la versión de App Store '
-        '(en vivo), la biblioteca de imágenes y el borrador guardados en '
+    'description': 'Capturas e imágenes promocionales de una app: las de '
+        'la versión de App Store (en vivo; la cabecera y la búsqueda llevan '
+        'el prefijo HEADER: y SEARCH:), la biblioteca de imágenes y el borrador guardados en '
         'Store Desk. De Google Play no lee nada. Solo lee.',
     'inputSchema': _textsSchema,
   },

@@ -2449,5 +2449,32 @@
   "draftImportSkipped": "Avisos",
   "draftImportConfirm": "Guardar en el borrador",
   "draftImportDone": "Borrador importado: {edits} campos y {slots} ranuras.",
-  "@draftImportDone": {"placeholders": {"edits": {"type": "int"}, "slots": {"type": "int"}}}
+  "@draftImportDone": {"placeholders": {"edits": {"type": "int"}, "slots": {"type": "int"}}},
+  "shotsKindScreenshots": "Capturas",
+  "shotsKindHeader": "Cabecera",
+  "shotsKindSearch": "Búsqueda",
+  "shotsGoogleFeature": "Gráfico destacado",
+  "shotsGoogleIcon": "Icono",
+  "shotsGoogleTvBanner": "Banner de TV",
+  "shotsUseHeader": "Usar la cabecera ({locale})",
+  "@shotsUseHeader": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsCreativeNote": "Una imagen por dispositivo. Se coloca en la versión en preparación y sale con ella; solo se ve en iOS y iPadOS 27 o posterior.",
+  "shotsGoogleFeatureRules": "Google: 1024×500 px, JPEG o PNG sin transparencia, una por idioma.",
+  "shotsGoogleIconRules": "Google: 512×512 px, PNG (puede tener transparencia), hasta 1 MB, uno por idioma.",
+  "shotsGoogleTvBannerRules": "Google: 1280×720 px, JPEG o PNG sin transparencia, uno por idioma (solo apps de Android TV).",
+  "shotsIssueExactSize": "tiene que medir {size}",
+  "@shotsIssueExactSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsIssuePngOnly": "solo PNG"
 }

@@ -3310,4 +3310,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String draftImportDone(int edits, int slots) {
     return 'Draft imported: $edits fields and $slots slots.';
   }
+
+  @override
+  String get shotsKindScreenshots => 'Screenshots';
+
+  @override
+  String get shotsKindHeader => 'Header';
+
+  @override
+  String get shotsKindSearch => 'Search';
+
+  @override
+  String get shotsGoogleFeature => 'Feature graphic';
+
+  @override
+  String get shotsGoogleIcon => 'Icon';
+
+  @override
+  String get shotsGoogleTvBanner => 'TV banner';
+
+  @override
+  String shotsUseHeader(String locale) {
+    return 'Use the header ($locale)';
+  }
+
+  @override
+  String get shotsCreativeNote =>
+      'One image per device. It is placed on the version being prepared and goes out with it; it only shows on iOS and iPadOS 27 or later.';
+
+  @override
+  String get shotsGoogleFeatureRules =>
+      'Google: 1024×500 px, JPEG or PNG without transparency, one per language.';
+
+  @override
+  String get shotsGoogleIconRules =>
+      'Google: 512×512 px, PNG (may have transparency), up to 1 MB, one per language.';
+
+  @override
+  String get shotsGoogleTvBannerRules =>
+      'Google: 1280×720 px, JPEG or PNG without transparency, one per language (Android TV apps only).';
+
+  @override
+  String shotsIssueExactSize(String size) {
+    return 'must be $size';
+  }
+
+  @override
+  String get shotsIssuePngOnly => 'PNG only';
 }

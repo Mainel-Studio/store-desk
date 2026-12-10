@@ -1242,7 +1242,7 @@ class AscClient {
     return id;
   }
 
-  /// Grupos de capturas de versión (`APP_SCREENSHOT` en
+  /// Grupos de capturas, cabecera y búsqueda de versión (en
   /// `APP_STORE_VERSIONS`) con su límite y sus especificaciones, leídos de
   /// la ref data. Los ids de grupo no son un enum: se leen siempre.
   Future<List<AppleShotGroup>> readShotGroups() async {
@@ -1258,16 +1258,18 @@ class AscClient {
         .whereType<Map>()
         .map((m) => m.cast<String, dynamic>())
         .toList();
-    final limits = <String, int>{};
+    // tipo de colocación → grupo → límite
+    final limits = <String, Map<String, int>>{};
     for (final f in maps(at['features'])) {
       if (f['featureId'] != 'APP_STORE_VERSIONS') continue;
       for (final p in maps(f['placementPolicies'])) {
-        if (p['placementType'] != 'APP_SCREENSHOT') continue;
+        final type = p['placementType'];
+        if (!kApplePlacementTypes.contains(type)) continue;
         for (final g in maps(p['groupLimits'])) {
           final max = (g['maxCount'] as num?)?.toInt();
           if (max == null) continue;
           for (final id in (g['groupIds'] as List?) ?? const []) {
-            limits['$id'] = max;
+            (limits[type as String] ??= {})['$id'] = max;
           }
         }
       }
@@ -1292,33 +1294,40 @@ class AscClient {
             );
           }(),
     };
-    final mappings = <String, List<String>>{};
+    // tipo de colocación → grupo → especificaciones
+    final mappings = <String, Map<String, List<String>>>{};
     for (final t in maps(at['placementTypes'])) {
-      if (t['placementTypeId'] != 'APP_SCREENSHOT') continue;
+      final type = t['placementTypeId'];
+      if (!kApplePlacementTypes.contains(type)) continue;
       for (final m in maps(t['specMappings'])) {
         final g = m['placementGroupId'];
         if (g is String) {
-          mappings[g] = [
+          (mappings[type as String] ??= {})[g] = [
             for (final x in (m['specs'] as List?) ?? const []) '$x'
           ];
         }
       }
     }
+    final groups = maps(at['placementProfileGroups']);
     return [
-      for (final g in maps(at['placementProfileGroups']))
-        if (g['placementProfileGroupId'] is String &&
-            limits.containsKey(g['placementProfileGroupId']))
-          AppleShotGroup(
-            id: g['placementProfileGroupId'] as String,
-            platform: '${g['platform'] ?? ''}',
-            displayClass: g['displayClassId'] as String?,
-            maxCount: limits[g['placementProfileGroupId']]!,
-            specs: [
-              for (final id
-                  in mappings[g['placementProfileGroupId']] ?? const <String>[])
-                if (specs[id] != null) specs[id]!
-            ],
-          ),
+      for (final type in kApplePlacementTypes)
+        for (final g in groups)
+          if (g['placementProfileGroupId'] is String &&
+              (limits[type] ?? const {})
+                  .containsKey(g['placementProfileGroupId']))
+            AppleShotGroup(
+              id: g['placementProfileGroupId'] as String,
+              placementType: type,
+              platform: '${g['platform'] ?? ''}',
+              displayClass: g['displayClassId'] as String?,
+              maxCount: limits[type]![g['placementProfileGroupId']]!,
+              specs: [
+                for (final id in (mappings[type] ??
+                        const {})[g['placementProfileGroupId']] ??
+                    const <String>[])
+                  if (specs[id] != null) specs[id]!
+              ],
+            ),
     ];
   }
 
@@ -1327,7 +1336,8 @@ class AscClient {
   Future<List<AppleShotPlacement>> readPlacements(String versionLocId) async {
     final r = await _getAll(
         '/v1/appStoreVersionLocalizations/${Uri.encodeComponent(versionLocId)}'
-        '/placements?filter%5BplacementType%5D=APP_SCREENSHOT'
+        '/placements?filter%5BplacementType%5D='
+        '${kApplePlacementTypes.join('%2C')}'
         '&sort=placementGroupPosition&include=image&limit=200');
     final images = <String, Map<String, dynamic>>{
       for (final i in r.included)
@@ -1336,20 +1346,23 @@ class AscClient {
     };
     return [
       for (final p in r.data)
-        () {
-          final at = _attrs(p);
-          final imageId = _relId(p, 'image');
-          final img = imageId == null ? null : images[imageId];
-          return AppleShotPlacement(
-            id: p['id'] as String,
-            group: '${at['placementGroup'] ?? ''}',
-            imageId: imageId,
-            state: at['state'] as String?,
-            thumbTemplate:
-                (img?['imageAsset'] as Map?)?['templateUrl'] as String?,
-            fileName: img?['fileName'] as String?,
-          );
-        }(),
+        if (kApplePlacementTypes
+            .contains(_attrs(p)['placementType'] ?? kAppleScreenshot))
+          () {
+            final at = _attrs(p);
+            final imageId = _relId(p, 'image');
+            final img = imageId == null ? null : images[imageId];
+            return AppleShotPlacement(
+              id: p['id'] as String,
+              group: '${at['placementGroup'] ?? ''}',
+              imageId: imageId,
+              state: at['state'] as String?,
+              thumbTemplate:
+                  (img?['imageAsset'] as Map?)?['templateUrl'] as String?,
+              fileName: img?['fileName'] as String?,
+              placementType: '${at['placementType'] ?? kAppleScreenshot}',
+            );
+          }(),
     ];
   }
 
@@ -1374,14 +1387,15 @@ class AscClient {
   /// id y las `uploadOperations`.
   static WriteRequest reserveImageRequest(
           String libraryId, String fileName, int fileSize,
-          {String? referenceName}) =>
+          {String? referenceName,
+          String category = 'APP_SCREENSHOTS_AND_PREVIEWS'}) =>
       WriteRequest('POST', '$_host/v1/appAssetLibraryImages', {
         'data': {
           'type': 'appAssetLibraryImages',
           'attributes': {
             'fileName': fileName,
             'fileSize': fileSize,
-            'category': 'APP_SCREENSHOTS_AND_PREVIEWS',
+            'category': category,
             if (referenceName != null) 'referenceName': referenceName,
           },
           'relationships': {
@@ -1405,12 +1419,13 @@ class AscClient {
 
   /// Coloca una imagen como captura de [group] en una localización.
   static WriteRequest createPlacementRequest(
-          String versionLocId, String group, String assetId) =>
+          String versionLocId, String group, String assetId,
+          {String placementType = kAppleScreenshot}) =>
       WriteRequest('POST', '$_host/v1/appAssetLibraryPlacements', {
         'data': {
           'type': 'appAssetLibraryPlacements',
           'attributes': {
-            'placementType': 'APP_SCREENSHOT',
+            'placementType': placementType,
             'placementGroup': group,
           },
           'relationships': {

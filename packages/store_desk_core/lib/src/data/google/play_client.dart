@@ -428,7 +428,7 @@ class PlayClient {
     StackTrace? readStack;
     try {
       for (final lang in languages) {
-        for (final type in kGoogleShotTypes) {
+        for (final type in kGoogleImageTypes) {
           out[(lang, type)] =
               await listShotsInEdit(packageName, editId, lang, type);
         }
@@ -472,7 +472,7 @@ class PlayClient {
   /// Sube una captura al final de su tipo (el orden es el de subida).
   Future<GoogleShot> uploadShot(String packageName, String editId, String lang,
       String type, List<int> bytes, String mimeType) async {
-    if (!kGoogleShotTypes.contains(type)) {
+    if (!kGoogleImageTypes.contains(type)) {
       throw ArgumentError.value(type, 'type');
     }
     final uri =

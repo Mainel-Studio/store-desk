@@ -878,6 +878,12 @@ void main() {
             'maxCount': 10,
             'screenshots': ['vieja.png'],
           },
+          {
+            'locale': 'es-ES',
+            'slot': 'HEADER:IPHONE_TEST',
+            'maxCount': 1,
+            'screenshots': ['cabecera.png'],
+          },
         ],
       });
       expect(data['google'], {'read': false});

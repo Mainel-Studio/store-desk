@@ -24,6 +24,11 @@ slug: gestion-de-versiones
 - 2026-12-10 — fase 5 (capturas, solo imágenes) implementada: T12–T18 hechas. Falta la prueba con
   cuentas reales en el Mac de Manel.
   [Verificación](../verifications/gestion-de-versiones-fase-5-2026-12-10.md).
+- 2026-12-10 — PR 24 fusionado a petición de Manel («Mergea los cambios cuando pase el CI»), sin la
+  prueba con cuentas reales.
+- 2026-12-10 — fase 5b (imágenes promocionales, solo imágenes; Manel: «Aprobar, solo imágenes»)
+  implementada: T19–T23 hechas. Falta la prueba con cuentas reales.
+  [Verificación](../verifications/gestion-de-versiones-fase-5b-2026-12-10.md).
 
 ## Decision queue
 
@@ -41,3 +46,5 @@ slug: gestion-de-versiones
 | 10 | review-after | Fase 5: en Google, para cambiar el orden o una imagen se borran todas las del tipo y se suben otra vez, dentro de una sola edición (la API no tiene orden). | Nada. |
 | 11 | review-after | Fase 5: la CLI y el MCP no leen las capturas de Google (haría falta abrir una edición); enseñan las de App Store en vivo y la biblioteca y el borrador guardados. | Si quieres que lean Google aunque abra y borre una edición. |
 | 12 | review-after | Fase 5: si App Store tarda más de unos 2 minutos en procesar una imagen, esa ranura no se toca y se pide volver a aplicar (la imagen ya subida se reutiliza). | Nada. |
+| 13 | review-after | Fase 5b: cabecera y búsqueda se colocan en la versión en preparación; no se envían a revisión por separado aunque App Store Connect lo permita. | Nada (lo pediste así para todo). |
+| 14 | review-after | Fase 5b: una misma imagen usada como captura y como cabecera se sube dos veces (Apple fija la categoría del asset al subirlo). | Nada. |

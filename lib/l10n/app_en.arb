@@ -1125,5 +1125,18 @@
   "draftImportNewLocales": "New languages",
   "draftImportSkipped": "Warnings",
   "draftImportConfirm": "Save to draft",
-  "draftImportDone": "Draft imported: {edits} fields and {slots} slots."
+  "draftImportDone": "Draft imported: {edits} fields and {slots} slots.",
+  "shotsKindScreenshots": "Screenshots",
+  "shotsKindHeader": "Header",
+  "shotsKindSearch": "Search",
+  "shotsGoogleFeature": "Feature graphic",
+  "shotsGoogleIcon": "Icon",
+  "shotsGoogleTvBanner": "TV banner",
+  "shotsUseHeader": "Use the header ({locale})",
+  "shotsCreativeNote": "One image per device. It is placed on the version being prepared and goes out with it; it only shows on iOS and iPadOS 27 or later.",
+  "shotsGoogleFeatureRules": "Google: 1024×500 px, JPEG or PNG without transparency, one per language.",
+  "shotsGoogleIconRules": "Google: 512×512 px, PNG (may have transparency), up to 1 MB, one per language.",
+  "shotsGoogleTvBannerRules": "Google: 1280×720 px, JPEG or PNG without transparency, one per language (Android TV apps only).",
+  "shotsIssueExactSize": "must be {size}",
+  "shotsIssuePngOnly": "PNG only"
 }
