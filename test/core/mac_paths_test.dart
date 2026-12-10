@@ -11,8 +11,7 @@ const _inside = '$_container/Data';
 
 void main() {
   test('desde la CLI, con la app instalada, lee el contenedor de la app', () {
-    expect(
-        storeDeskSupportDir(_home, exists: (p) => p == _container),
+    expect(storeDeskSupportDir(_home, exists: (p) => p == _container),
         '$_inside/Library/Application Support/com.mainelstudio.store-desk');
   });
 
