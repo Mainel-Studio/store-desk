@@ -12,6 +12,7 @@ import '../data/google/admob_client.dart';
 import '../data/google/play_client.dart';
 import '../data/local/ad_history_file.dart';
 import '../data/local/catalog_reader.dart';
+import '../data/local/mac_paths.dart';
 import 'ad_revenue.dart';
 import 'listing_preview.dart';
 import 'price_table.dart';
@@ -242,6 +243,15 @@ class DeskQueries {
   /// Trae de AdMob los días nuevos y los que aún pueden cambiar, y los
   /// guarda. Con fallo, lo guardado no cambia.
   Future<QueryResult> adSync() async {
+    try {
+      return await _adSync();
+    } catch (e) {
+      if (isMacAppDataDenied(e)) return _macAppDataDenied;
+      rethrow;
+    }
+  }
+
+  Future<QueryResult> _adSync() async {
     final (AdMobSource, String)? opened;
     try {
       opened = await _openAds();
@@ -337,7 +347,9 @@ class DeskQueries {
   Future<AdHistory?> _adHistory() async {
     try {
       return await _readAds();
-    } catch (_) {
+    } catch (e) {
+      // Sin permiso de macOS no es «sin histórico»: lo dice (ver _withCatalog).
+      if (isMacAppDataDenied(e)) rethrow;
       return null;
     }
   }
@@ -597,12 +609,18 @@ class DeskQueries {
     final LocalData local;
     try {
       local = await _readCatalog();
-    } catch (_) {
+    } catch (e) {
+      if (isMacAppDataDenied(e)) return _macAppDataDenied;
       return const QueryResult('error', issues: [
         QueryIssue('catalog_unreadable', 'No se pudo leer el catálogo local.'),
       ]);
     }
-    return operation(local);
+    try {
+      return await operation(local);
+    } catch (e) {
+      if (isMacAppDataDenied(e)) return _macAppDataDenied;
+      rethrow;
+    }
   }
 }
 
@@ -616,6 +634,10 @@ LinkedApp? _findApp(LocalData local, String id) {
   }
   return null;
 }
+
+const _macAppDataDenied = QueryResult('error', issues: [
+  QueryIssue('mac_app_data_denied', kMacAppDataDeniedHelp),
+]);
 
 const _adsNotLinked = QueryResult('error', issues: [
   QueryIssue('admob_not_linked',

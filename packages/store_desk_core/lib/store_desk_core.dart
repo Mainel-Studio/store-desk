@@ -20,6 +20,7 @@ export 'src/data/google/play_client.dart';
 export 'src/data/local/ad_history_file.dart';
 export 'src/data/local/catalog_reader.dart';
 export 'src/data/local/local_data_file.dart';
+export 'src/data/local/mac_paths.dart';
 export 'src/data/report_library.dart';
 export 'src/domain/ad_revenue.dart';
 export 'src/domain/app_catalog.dart';
