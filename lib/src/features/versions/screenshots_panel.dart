@@ -978,6 +978,7 @@ String appleGroupLabel(AppLocalizations l, AppleShotGroup? g, String id) {
     'IPAD_105_DISPLAY' => 'iPad ${inch('10.5')}"',
     'IPAD_97_DISPLAY' => 'iPad ${inch('9.7')}"',
     _ => switch (g?.platform) {
+        kAppleAnyPlatform => l.shotsAnyDevice,
         'MAC_APP_STORE' => 'Mac',
         'TV_APP_STORE' => 'Apple TV',
         'VISION_PRO_APP_STORE' => 'Apple Vision Pro',

@@ -356,11 +356,12 @@ DraftImportResult importDraft({
     bool fits(AppleShotGroup g) =>
         imgs.every((i) => appleImageIssues(i, g).isEmpty);
     // Capturas: un dispositivo, el de la carpeta. Cabecera y búsqueda: la
-    // misma imagen en cada dispositivo que la admita.
+    // misma imagen en cada grupo que la admita (en App Store hoy solo hay
+    // uno, `DEFAULT_PROFILE`, para cualquier dispositivo).
     final platforms = switch (kind) {
       ImportShotKind.iphone => const ['IPHONE_APP_STORE'],
       ImportShotKind.ipad => const ['IPAD_APP_STORE'],
-      _ => _devicePlatforms,
+      _ => const [..._devicePlatforms, kAppleAnyPlatform],
     };
     var placed = false;
     final why = <String>[];

@@ -49,6 +49,12 @@ Fuera:
 - [x] Fusionar main (fase 5b) e importar también las imágenes promocionales — prueba: tests de
   rutas, cabecera por dispositivo, búsqueda que no cabe y gráfico destacado.
 
+- [x] Cabecera y búsqueda con la ref data real — Manel vio «no admite» en todas. La ref data real
+  (leída el 2026-12-10 con un volcado temporal, sin subir) pone cabecera y búsqueda solo en
+  `DEFAULT_PROFILE`, plataforma `ANY`, que `appleShotGroupsFor` descartaba (también en la pantalla
+  Capturas de la fase 5b). Arreglo en core: los grupos `ANY` valen para cualquier plataforma;
+  etiqueta «Todos los dispositivos». Prueba: test con la forma real de la ref data.
+
 ## Evidence
 
 - `flutter test test/domain/draft_import_test.dart test/features/draft_import_flow_test.dart`:
@@ -65,4 +71,4 @@ Fuera:
 
 ## Next
 
-Compilar Store Desk con la rama e importar `~/Downloads/sudokuly-1.2.0-borrador`.
+Manel vuelve a importar `~/Downloads/sudokuly-1.2.0-borrador` con la app relanzada; después aplicar textos y luego imágenes, con su OK.

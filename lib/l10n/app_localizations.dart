@@ -5234,6 +5234,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'solo PNG'**
   String get shotsIssuePngOnly;
+
+  /// No description provided for @shotsAnyDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los dispositivos'**
+  String get shotsAnyDevice;
 }
 
 class _AppLocalizationsDelegate

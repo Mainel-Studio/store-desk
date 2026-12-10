@@ -353,4 +353,47 @@ void main() {
       'ja/google-play: 1 imágenes, mínimo 2.',
     ]);
   });
+
+  test(
+      'promocionales: un solo grupo DEFAULT_PROFILE para todos (ref data real)',
+      () {
+    AppleShotGroup def(String type, int w, int h) => AppleShotGroup(
+          id: 'DEFAULT_PROFILE',
+          platform: kAppleAnyPlatform,
+          displayClass: 'DEFAULT',
+          placementType: type,
+          maxCount: 1,
+          specs: [
+            AppleImageSpec(
+                specId: type,
+                minWidth: w,
+                maxWidth: w,
+                minHeight: h,
+                maxHeight: h),
+          ],
+        );
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      appleGroups: [
+        ..._groups,
+        def(kAppleHeader, 3840, 1646),
+        def(kAppleSearch, 3840, 2560),
+      ],
+      images: [
+        ImportedShot('es', ImportShotKind.appleHeader,
+            _img('header.png', w: 3840, h: 1646)),
+        ImportedShot('es', ImportShotKind.appleSearch,
+            _img('search-results.png', w: 3840, h: 2560)),
+      ],
+    );
+    expect(r.shots.draft.keys.map((k) => k.toKeyString()).toSet(), {
+      'apple|es-ES|HEADER:DEFAULT_PROFILE',
+      'apple|es-ES|SEARCH:DEFAULT_PROFILE',
+    });
+    expect(r.skipped, ['ja: sin imágenes en la carpeta.']);
+  });
 }

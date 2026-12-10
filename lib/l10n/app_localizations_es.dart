@@ -3365,4 +3365,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsIssuePngOnly => 'solo PNG';
+
+  @override
+  String get shotsAnyDevice => 'Todos los dispositivos';
 }

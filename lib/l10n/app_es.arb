@@ -2476,5 +2476,6 @@
       }
     }
   },
-  "shotsIssuePngOnly": "solo PNG"
+  "shotsIssuePngOnly": "solo PNG",
+  "shotsAnyDevice": "Todos los dispositivos"
 }

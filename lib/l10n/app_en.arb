@@ -1138,5 +1138,6 @@
   "shotsGoogleIconRules": "Google: 512×512 px, PNG (may have transparency), up to 1 MB, one per language.",
   "shotsGoogleTvBannerRules": "Google: 1280×720 px, JPEG or PNG without transparency, one per language (Android TV apps only).",
   "shotsIssueExactSize": "must be {size}",
-  "shotsIssuePngOnly": "PNG only"
+  "shotsIssuePngOnly": "PNG only",
+  "shotsAnyDevice": "All devices"
 }
