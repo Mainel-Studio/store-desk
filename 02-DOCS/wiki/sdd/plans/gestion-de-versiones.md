@@ -73,3 +73,61 @@ status: approved
 | T4 | Carga, caché y consulta | CA-1, CA-3 | 1 | tests de `loadReleaseSnapshots`, caché en `LocalData` y `listVersions` sin red a Google |
 | T5 | CLI y MCP | CA-3 | 1 | tests de `versions list` y `list_versions` |
 | T6 | Pantalla «Versiones» | CA-1, CA-2, CA-6 | 0 | `flutter analyze` limpio; prueba manual de Manel con sus apps |
+
+---
+
+# Fase 2 — Preparar la versión (sin enviar ni publicar)
+
+> Manel, 2026-12-10: «Sí, solo preparar». Nada de esta fase envía a revisión ni publica: eso es la
+> fase 3. Criterios: CA-4, CA-5, CA-7 y CA-8.
+
+## 4. Hechos de API verificados (principio 16, 2026-12-10)
+
+- Builds: `GET /v1/builds?filter[app]=&filter[preReleaseVersion.version]=&filter[preReleaseVersion.platform]=&filter[processingState]=VALID&filter[expired]=false&sort=-uploadedDate&limit=50`.
+  https://developer.apple.com/documentation/appstoreconnectapi/get-v1-builds
+- Enlazar build: `PATCH /v1/appStoreVersions/{id}/relationships/build` con
+  `{"data":{"type":"builds","id":…}}` (204).
+  https://developer.apple.com/documentation/appstoreconnectapi/patch-v1-appstoreversions-_id_-relationships-build
+- Tipo de publicación: `PATCH /v1/appStoreVersions/{id}` con `releaseType` MANUAL / AFTER_APPROVAL /
+  SCHEDULED y `earliestReleaseDate`.
+  https://developer.apple.com/documentation/appstoreconnectapi/appstoreversionupdaterequest
+- Despliegue en 7 días: `POST /v1/appStoreVersionPhasedReleases` (atributo opcional
+  `phasedReleaseState`, relación obligatoria `appStoreVersion`); `DELETE` cancela uno que no ha
+  empezado. No existe para la primera versión de una app.
+- Google: `edits.bundles.list` da los versionCodes subidos. `PUT edits/{id}/tracks/{track}`: en una
+  lectura `releases` son todos los lanzamientos activos; en una escritura, «los cambios deseados».
+  Para no tocar nada más, el cuerpo lleva los lanzamientos no borrador tal como se leyeron (JSON
+  original) más el borrador nuevo. Commit siempre con `ERROR_IF_IN_REVIEW`.
+  https://developers.google.com/android-publisher/api-ref/rest/v3/edits.tracks
+
+## 5. Forma
+
+- **Borrador de versión** (`ReleaseDraft`, en `LocalData.releaseDrafts` por app): número,
+  plataforma de App Store, build, tipo de publicación, fecha, despliegue en 7 días; versionCodes,
+  nombre y notas de Google. Sigue a la app al quitarla, unirla y separarla.
+- **Novedades de App Store y alta de la versión**: se reutiliza el motor de «Textos». «Nueva
+  versión» pone `ListingDraft.pendingVersion` (lo mismo que «Preparar versión» de «Textos», CA-7) y
+  las novedades de App Store son ediciones `appleWhatsNew` de ese borrador. Versiones aplica solo
+  esa parte (alta de versión + novedades) con `previewListingPlan` y `applyListingChanges`; el resto
+  del borrador de textos no se toca.
+- **Pasos propios de App Store** (después de los de textos): tipo de publicación, build y
+  despliegue. Si la versión se crea en el mismo Aplicar, su id es `{versión nueva}` y se resuelve
+  releyendo las versiones; si no aparece, esos pasos se omiten con motivo.
+- **Pasos de Google**: abrir edición, `PUT tracks/production`, commit. Al aplicar se lee la pista
+  en la edición nueva; si los lanzamientos que no son borrador no son idénticos a los simulados, no
+  se envía nada (conflicto) y la edición se borra. Un borrador anterior en producción se sustituye
+  y la confirmación lo dice.
+- **Pantalla**: en «Versiones», «Preparar versión» abre un panel con número, App Store (build,
+  publicación, despliegue), Google (versionCodes, nombre) y una tabla de novedades por idioma con
+  las dos tiendas (4000 / 500) y «copiar de App Store». Simular, Aplicar con confirmación y
+  resultado por paso. Historial `versions`.
+
+## 6. Tareas
+
+| # | Tarea | CA | Tier | Done-check |
+|---|-------|----|------|------------|
+| T7 | `ReleaseDraft` y JSON en core; `LocalData.releaseDrafts` | CA-8 | 1 | tests de JSON, quitar, unir y separar |
+| T8 | `listBuilds`, builders de peticiones de App Store y Google, `bundles` y JSON original en la lectura de pistas | CA-4 | 2 | tests con fixtures de cada petición |
+| T9 | `planRelease`: pasos, límites (500 en Google), bloqueos | CA-4, CA-5 | 2 | tests de plan sin envío a revisión, límite y versión editable con otro número |
+| T10 | `applyRelease`: textos, pasos de App Store con relectura, Google con comprobación de la pista | CA-4, CA-8 | 2 | tests de éxito, fallo parcial, conflicto en Google y edición borrada |
+| T11 | Panel «Preparar versión», Simular, Aplicar, historial | CA-4, CA-5, CA-7 | 1 | test de widget del flujo; `flutter analyze` limpio |

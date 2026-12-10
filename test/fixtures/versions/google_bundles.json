@@ -1,0 +1,7 @@
+{
+  "kind": "androidpublisher#bundlesListResponse",
+  "bundles": [
+    {"versionCode": 41, "sha1": "a", "sha256": "b"},
+    {"versionCode": 43, "sha1": "c", "sha256": "d"}
+  ]
+}

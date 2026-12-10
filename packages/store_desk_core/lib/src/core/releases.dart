@@ -111,8 +111,14 @@ class GoogleTrackRelease {
     required this.status,
     this.userFraction,
     Map<String, String> releaseNotes = const {},
+    this.raw,
   })  : versionCodes = List.unmodifiable(versionCodes),
         releaseNotes = Map.unmodifiable(releaseNotes);
+
+  /// El lanzamiento tal como lo devolvió Google. Al preparar un borrador en la
+  /// misma pista, los demás lanzamientos se envían así, sin tocar nada
+  /// (gestion-de-versiones, fase 2).
+  final Map<String, Object?>? raw;
 
   /// production, beta, alpha, internal o el nombre de una pista propia.
   final String track;
@@ -149,11 +155,12 @@ class GoogleTrackRelease {
         'status': status,
         'userFraction': userFraction,
         'releaseNotes': releaseNotes,
+        if (raw != null) 'raw': raw,
       };
 
   /// JSON para la CLI y el MCP: el guardado más el estado común y el %.
   Map<String, Object?> toQueryJson() => {
-        ...toJson(),
+        ...toJson()..remove('raw'),
         'statusKind': statusKind.name,
         'rolloutPercent': rolloutPercent,
       };
@@ -171,24 +178,40 @@ class GoogleTrackRelease {
           for (final e in ((j['releaseNotes'] as Map?) ?? const {}).entries)
             '${e.key}': '${e.value}',
         },
+        raw: (j['raw'] as Map?)?.cast<String, Object?>(),
       );
 }
 
 /// Lanzamientos de todas las pistas de una app de Google Play.
 class GoogleTracksSnapshot {
-  GoogleTracksSnapshot(List<GoogleTrackRelease> releases)
-      : releases = List.unmodifiable(releases);
+  GoogleTracksSnapshot(List<GoogleTrackRelease> releases,
+      {List<String> bundleVersionCodes = const []})
+      : releases = List.unmodifiable(releases),
+        bundleVersionCodes = List.unmodifiable(bundleVersionCodes);
 
   final List<GoogleTrackRelease> releases;
 
+  /// versionCodes de los AAB subidos a la app (`edits.bundles`).
+  final List<String> bundleVersionCodes;
+
+  /// Lanzamientos de [track].
+  List<GoogleTrackRelease> inTrack(String track) => [
+        for (final r in releases)
+          if (r.track == track) r
+      ];
+
   Map<String, Object?> toJson() => {
         'releases': [for (final r in releases) r.toJson()],
+        if (bundleVersionCodes.isNotEmpty)
+          'bundleVersionCodes': bundleVersionCodes,
       };
 
   factory GoogleTracksSnapshot.fromJson(Map<String, Object?> j) =>
       GoogleTracksSnapshot([
         for (final r in ((j['releases'] as List?) ?? const []).whereType<Map>())
           GoogleTrackRelease.fromJson(r.cast<String, Object?>()),
+      ], bundleVersionCodes: [
+        for (final c in (j['bundleVersionCodes'] as List?) ?? const []) '$c'
       ]);
 }
 
@@ -431,3 +454,174 @@ const Map<VersionDatum, (VersionScope apple, VersionScope google)>
   VersionDatum.reviewDetails: (VersionScope.version, VersionScope.none),
   VersionDatum.rollout: (VersionScope.version, VersionScope.version),
 };
+
+// ------------------------------------------------------------ Borrador
+
+/// Límite de las notas de un lanzamiento de Google Play, por idioma.
+const kGoogleReleaseNotesLimit = 500;
+
+/// Versión que Manel está preparando (gestion-de-versiones, fase 2). Vive
+/// solo en el archivo local hasta Aplicar. Las novedades de App Store y el
+/// alta de la versión no están aquí: son del borrador de «Textos»
+/// (`ListingDraft.pendingVersion` y `appleWhatsNew`).
+class ReleaseDraft {
+  ReleaseDraft({
+    required this.versionString,
+    this.applePlatform,
+    this.appleBuildId,
+    this.appleBuildVersion,
+    this.appleReleaseType,
+    this.appleEarliestReleaseDate,
+    this.applePhased,
+    this.google = false,
+    List<String> googleVersionCodes = const [],
+    this.googleName,
+    Map<String, String> googleNotes = const {},
+  })  : googleVersionCodes = List.unmodifiable(googleVersionCodes),
+        googleNotes = Map.unmodifiable(googleNotes);
+
+  final String versionString;
+
+  /// Plataforma de App Store de la versión; null si no se prepara en Apple.
+  final String? applePlatform;
+  final String? appleBuildId;
+
+  /// Número de la build elegida, solo para mostrarlo.
+  final String? appleBuildVersion;
+
+  /// MANUAL, AFTER_APPROVAL o SCHEDULED; null deja el que tenga la versión.
+  final String? appleReleaseType;
+  final DateTime? appleEarliestReleaseDate;
+
+  /// true activa el despliegue en 7 días, false lo quita; null no lo toca.
+  final bool? applePhased;
+
+  /// Si se prepara un lanzamiento en producción de Google Play.
+  final bool google;
+  final List<String> googleVersionCodes;
+  final String? googleName;
+  final Map<String, String> googleNotes;
+
+  bool get apple => applePlatform != null;
+
+  ReleaseDraft copyWith({
+    String? versionString,
+    String? Function()? applePlatform,
+    String? Function()? appleBuildId,
+    String? Function()? appleBuildVersion,
+    String? Function()? appleReleaseType,
+    DateTime? Function()? appleEarliestReleaseDate,
+    bool? Function()? applePhased,
+    bool? google,
+    List<String>? googleVersionCodes,
+    String? Function()? googleName,
+    Map<String, String>? googleNotes,
+  }) =>
+      ReleaseDraft(
+        versionString: versionString ?? this.versionString,
+        applePlatform:
+            applePlatform == null ? this.applePlatform : applePlatform(),
+        appleBuildId: appleBuildId == null ? this.appleBuildId : appleBuildId(),
+        appleBuildVersion: appleBuildVersion == null
+            ? this.appleBuildVersion
+            : appleBuildVersion(),
+        appleReleaseType: appleReleaseType == null
+            ? this.appleReleaseType
+            : appleReleaseType(),
+        appleEarliestReleaseDate: appleEarliestReleaseDate == null
+            ? this.appleEarliestReleaseDate
+            : appleEarliestReleaseDate(),
+        applePhased: applePhased == null ? this.applePhased : applePhased(),
+        google: google ?? this.google,
+        googleVersionCodes: googleVersionCodes ?? this.googleVersionCodes,
+        googleName: googleName == null ? this.googleName : googleName(),
+        googleNotes: googleNotes ?? this.googleNotes,
+      );
+
+  /// Solo lo de App Store (al separar una app, se queda en la original).
+  ReleaseDraft? get appleOnly => apple
+      ? ReleaseDraft(
+          versionString: versionString,
+          applePlatform: applePlatform,
+          appleBuildId: appleBuildId,
+          appleBuildVersion: appleBuildVersion,
+          appleReleaseType: appleReleaseType,
+          appleEarliestReleaseDate: appleEarliestReleaseDate,
+          applePhased: applePhased,
+        )
+      : null;
+
+  /// Solo lo de Google Play (al separar una app, pasa a la nueva).
+  ReleaseDraft? get googleOnly => google
+      ? ReleaseDraft(
+          versionString: versionString,
+          google: true,
+          googleVersionCodes: googleVersionCodes,
+          googleName: googleName,
+          googleNotes: googleNotes,
+        )
+      : null;
+
+  /// Al unir dos apps: lo de esta gana; la tienda que esta no prepara se
+  /// toma de [other] (una app solo de Apple y otra solo de Google suman).
+  ReleaseDraft fillFrom(ReleaseDraft other) {
+    var out = this;
+    if (!apple && other.apple) {
+      out = out.copyWith(
+        applePlatform: () => other.applePlatform,
+        appleBuildId: () => other.appleBuildId,
+        appleBuildVersion: () => other.appleBuildVersion,
+        appleReleaseType: () => other.appleReleaseType,
+        appleEarliestReleaseDate: () => other.appleEarliestReleaseDate,
+        applePhased: () => other.applePhased,
+      );
+    }
+    if (!google && other.google) {
+      out = out.copyWith(
+        google: true,
+        googleVersionCodes: other.googleVersionCodes,
+        googleName: () => other.googleName,
+        googleNotes: other.googleNotes,
+      );
+    }
+    return out;
+  }
+
+  Map<String, Object?> toJson() => {
+        'versionString': versionString,
+        if (applePlatform != null) 'applePlatform': applePlatform,
+        if (appleBuildId != null) 'appleBuildId': appleBuildId,
+        if (appleBuildVersion != null) 'appleBuildVersion': appleBuildVersion,
+        if (appleReleaseType != null) 'appleReleaseType': appleReleaseType,
+        if (appleEarliestReleaseDate != null)
+          'appleEarliestReleaseDate':
+              appleEarliestReleaseDate!.toUtc().toIso8601String(),
+        if (applePhased != null) 'applePhased': applePhased,
+        if (google) 'google': true,
+        if (googleVersionCodes.isNotEmpty)
+          'googleVersionCodes': googleVersionCodes,
+        if (googleName != null) 'googleName': googleName,
+        if (googleNotes.isNotEmpty) 'googleNotes': googleNotes,
+      };
+
+  factory ReleaseDraft.fromJson(Map<String, Object?> j) => ReleaseDraft(
+        versionString: j['versionString'] as String,
+        applePlatform: j['applePlatform'] as String?,
+        appleBuildId: j['appleBuildId'] as String?,
+        appleBuildVersion: j['appleBuildVersion'] as String?,
+        appleReleaseType: j['appleReleaseType'] as String?,
+        appleEarliestReleaseDate: j['appleEarliestReleaseDate'] == null
+            ? null
+            : DateTime.parse(j['appleEarliestReleaseDate'] as String).toUtc(),
+        applePhased: j['applePhased'] as bool?,
+        google: j['google'] == true,
+        googleVersionCodes: [
+          for (final c in (j['googleVersionCodes'] as List?) ?? const []) '$c'
+        ],
+        googleName: j['googleName'] as String?,
+        googleNotes: {
+          for (final e in ((j['googleNotes'] as Map?) ?? const {}).entries)
+            '${e.key}': '${e.value}',
+        },
+      );
+}
