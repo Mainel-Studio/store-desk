@@ -334,23 +334,7 @@ class _AdMobBody extends ConsumerWidget {
             const Spacer(),
             if (c != null && onMac) ...[
               TextButton(
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: Text(l.admobAssociateTitle),
-                    content: const SizedBox(
-                      width: 560,
-                      child:
-                          SingleChildScrollView(child: AdMobAssociationPanel()),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: Text(l.cancel),
-                      ),
-                    ],
-                  ),
-                ),
+                onPressed: () => showAdMobAssociationDialog(context),
                 child: Text(l.admobAssociate),
               ),
               OutlinedButton(

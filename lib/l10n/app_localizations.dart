@@ -3668,6 +3668,18 @@ abstract class AppLocalizations {
   /// **'Sin asociar'**
   String get admobNoLink;
 
+  /// No description provided for @admobIgnoreApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorar esta app'**
+  String get admobIgnoreApp;
+
+  /// No description provided for @admobIgnored.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorada'**
+  String get admobIgnored;
+
   /// No description provided for @admobUnassignedBanner.
   ///
   /// In es, this message translates to:

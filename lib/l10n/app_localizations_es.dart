@@ -2414,6 +2414,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admobNoLink => 'Sin asociar';
 
   @override
+  String get admobIgnoreApp => 'Ignorar esta app';
+
+  @override
+  String get admobIgnored => 'Ignorada';
+
+  @override
   String admobUnassignedBanner(num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

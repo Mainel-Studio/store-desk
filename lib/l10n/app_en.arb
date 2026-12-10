@@ -878,6 +878,8 @@
   "admobNoLinkedApps": "There are no AdMob apps in the history yet.",
   "admobAutoMatch": "Matched automatically to {app}",
   "admobNoLink": "Not linked",
+  "admobIgnoreApp": "Ignore this app",
+  "admobIgnored": "Ignored",
   "admobUnassignedBanner": "{count, plural, =1{1 AdMob app not assigned} other{{count} AdMob apps not assigned}}",
   "admobAssign": "Assign",
   "admobAssociateTitle": "Link AdMob apps",

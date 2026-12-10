@@ -113,6 +113,7 @@ AdRevenue adRevenueByApp(
   final groups = <String, List<String>>{};
   final unassigned = <String, AdApp>{};
   for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
     final linked = linkedAppFor(key, value, history, apps);
     if (linked == null) {
       unassigned[key] = value;

@@ -152,6 +152,28 @@ void main() {
   });
 
   group('adRevenueByApp', () {
+    test('una app ignorada no cuenta: ni sin asignar ni en ingresos', () {
+      const apps = [LinkedApp(id: 'L1', name: 'Uno', googlePackage: 'com.a')];
+      final h = AdHistory(publisherId: 'p', apps: {
+        'linked': AdApp(
+            name: 'A',
+            platform: AdPlatform.android,
+            storeId: 'com.a',
+            earnings: MetricSeries(spans: [
+              Span(DateTime.utc(2026, 11, 1), DateTime.utc(2026, 11, 1),
+                  {'USD': 5.0})
+            ])),
+        'hidden': const AdApp(name: 'Oculta'),
+      });
+      final window =
+          (from: DateTime.utc(2026, 11, 1), through: DateTime.utc(2026, 11, 1));
+      expect(adRevenueByApp(h, apps, window).unassigned.keys, ['hidden']);
+      final ignored = h.withIgnored('hidden', true).withIgnored('linked', true);
+      final r = adRevenueByApp(ignored, apps, window);
+      expect(r.unassigned, isEmpty);
+      expect(r.byApp, isEmpty);
+    });
+
     const apps = [
       LinkedApp(id: 'L1', name: 'Uno', googlePackage: 'com.a'),
       LinkedApp(id: 'L2', name: 'Dos', appleAppId: '123'),
