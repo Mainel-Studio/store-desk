@@ -132,4 +132,23 @@ void main() {
       expect(commits, 1);
     });
   });
+
+  group('Google sin enviar a revisión', () {
+    test('el commit lleva changesNotSentForReview=true', () {
+      final w = PlayClient.commitRequest('com.x', 'e1');
+      expect(Uri.parse(w.url).queryParameters, {
+        'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW',
+        'changesNotSentForReview': 'true',
+      });
+    });
+
+    test('si Google no lo admite, se explica en vez del texto en inglés', () {
+      final e = ApiException.fromGoogle(
+          400,
+          '{"error":{"message":"Changes are sent for review automatically. '
+          'The query parameter changesNotSentForReview must not be set."}}');
+      expect(e.text?.code, CoreCode.googleAutoReview);
+      expect(e.message, contains('No se ha aplicado nada'));
+    });
+  });
 }

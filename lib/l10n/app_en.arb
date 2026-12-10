@@ -663,7 +663,7 @@
       }
     }
   },
-  "listingConfirmGoogleWarning": "Google Play: the commit uses ERROR_IF_IN_REVIEW, so if a submission is in review Google rejects it and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).",
+  "listingConfirmGoogleWarning": "Google Play: changes are saved without being sent for review; you send them from Play Console (Publishing overview). If a submission is in review, Google rejects the commit and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).",
   "listingConfirmOnlyVersion": "Only the version will be created: no App Store text will be sent (they clash with the store or cannot be sent). Those texts stay as a draft.",
   "listingConfirmNote": "The store is read again right before sending: if something changed, that change is not sent.",
   "listingReading": "Reading the stores…",
@@ -975,7 +975,7 @@
   "releaseNotSent": "Not sent:",
   "releaseRequests": "Requests",
   "releaseConfirmTitle": "Prepare {version} of {app}?",
-  "releaseConfirmNote": "Nothing is submitted for review or released. On Google Play a production draft is left for you to release from the console.",
+  "releaseConfirmNote": "Nothing is submitted for review or released. On Google Play a production draft is left, not sent for review: you send it from Play Console.",
   "releaseStoreChanged": "The stores changed while you confirmed. Nothing was sent: simulate again.",
   "releaseResultTitle": "Result",
   "releaseStepCreateVersion": "Create version {version} ({platform})",
@@ -987,7 +987,7 @@
   "releaseStepGoogleEdit": "Open an edit",
   "releaseStepGoogleDraft": "Production draft: {name}",
   "releaseStepGoogleReplaces": "Replaces the draft {name}",
-  "releaseStepGoogleCommit": "Commit the edit (not released)",
+  "releaseStepGoogleCommit": "Commit the edit (not sent for review)",
   "releaseBlockNoVersionString": "The version number is missing.",
   "releaseBlockOtherEditable": "The App Store already has {version} in preparation and only one fits. Use that number or change it in App Store Connect.",
   "releaseBlockTextsPending": "Texts has another version prepared ({version}).",
@@ -1009,7 +1009,7 @@
   "shotsIntro": "Choose the images for each language and device. They are saved on this Mac until Apply. Nothing is submitted for review or released.",
   "shotsApplying": "Sending the screenshots… (the App Store can take a couple of minutes to process them)",
   "shotsConfirmTitle": "Apply the screenshots of {app}?",
-  "shotsConfirmNote": "The screenshots now in these slots are replaced. On Google Play the change shows on the listing as soon as it is applied.",
+  "shotsConfirmNote": "The screenshots now in these slots are replaced. On Google Play the change waits to be sent for review: you send it from Play Console.",
   "shotsHistoryName": "Screenshots of {app}",
   "shotsLibrary": "Image library",
   "shotsLibraryEmpty": "No images yet. Add PNG or JPEG files: they are copied into Store Desk.",
@@ -1024,7 +1024,7 @@
   "shotsNoAppleVersion": "There is no version on the App Store.",
   "shotsAppleEditable": "Version {version}: can be changed.",
   "shotsAppleNotEditable": "Version {version}: cannot be changed now. Prepare a new version to change its screenshots.",
-  "shotsGoogleWholeListing": "On Google Play screenshots belong to the whole listing, not to a version: they show as soon as they are applied.",
+  "shotsGoogleWholeListing": "On Google Play screenshots belong to the whole listing, not to a version. Applying leaves them waiting to be sent for review from Play Console.",
   "shotsGooglePhone": "Phone",
   "shotsGoogleTablet7": "7\" tablet",
   "shotsGoogleTablet10": "10\" tablet",
@@ -1149,5 +1149,6 @@
   "writeProgressRetryNote": "Sent in batches. If the store is busy (503), it retries on its own.",
   "shotsSendingTitle": "Sending the screenshots",
   "shotsSendingNote": "The App Store takes a moment to process each image before placing it.",
-  "shotsAnyDevice": "All devices"
+  "shotsAnyDevice": "All devices",
+  "coreGoogleAutoReview": "Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play."
 }

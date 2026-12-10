@@ -1586,7 +1586,7 @@
       }
     }
   },
-  "listingConfirmGoogleWarning": "Google Play: el envío usa ERROR_IF_IN_REVIEW, así que si hay un envío en revisión Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).",
+  "listingConfirmGoogleWarning": "Google Play: los cambios quedan guardados sin enviar a revisión; los envías tú desde Play Console (Resumen de publicación). Si hay un envío en revisión, Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).",
   "listingConfirmOnlyVersion": "Solo se creará la versión: ningún texto de App Store se enviará (chocan con la tienda o no se pueden enviar). Esos textos siguen como borrador.",
   "listingConfirmNote": "La tienda se vuelve a leer justo antes de enviar: si algo cambió, ese cambio no se envía.",
   "listingReading": "Leyendo las tiendas…",
@@ -2030,7 +2030,7 @@
       }
     }
   },
-  "releaseConfirmNote": "No se envía a revisión ni se publica. En Google Play queda un borrador en producción que publicas tú desde la consola.",
+  "releaseConfirmNote": "No se envía a revisión ni se publica. En Google Play queda un borrador en producción, sin enviar a revisión: lo envías tú desde Play Console.",
   "releaseStoreChanged": "Las tiendas cambiaron mientras confirmabas. No se ha enviado nada: vuelve a simular.",
   "releaseResultTitle": "Resultado",
   "releaseStepCreateVersion": "Crear la versión {version} ({platform})",
@@ -2087,7 +2087,7 @@
       }
     }
   },
-  "releaseStepGoogleCommit": "Confirmar la edición (sin publicar)",
+  "releaseStepGoogleCommit": "Confirmar la edición (sin enviar a revisión)",
   "releaseBlockNoVersionString": "Falta el número de versión.",
   "releaseBlockOtherEditable": "App Store ya tiene la {version} en preparación y solo cabe una. Usa ese número o cámbialo en App Store Connect.",
   "@releaseBlockOtherEditable": {
@@ -2179,7 +2179,7 @@
       }
     }
   },
-  "shotsConfirmNote": "Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se ve en la ficha en cuanto se aplica.",
+  "shotsConfirmNote": "Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio queda pendiente de enviar a revisión: lo envías tú desde Play Console.",
   "shotsHistoryName": "Capturas de {app}",
   "@shotsHistoryName": {
     "placeholders": {
@@ -2236,7 +2236,7 @@
       }
     }
   },
-  "shotsGoogleWholeListing": "En Google Play las capturas son de toda la ficha, no de una versión: se ven en cuanto se aplican.",
+  "shotsGoogleWholeListing": "En Google Play las capturas son de toda la ficha, no de una versión. Al aplicar quedan pendientes de enviar a revisión desde Play Console.",
   "shotsGooglePhone": "Teléfono",
   "shotsGoogleTablet7": "Tablet de 7\"",
   "shotsGoogleTablet10": "Tablet de 10\"",
@@ -2541,5 +2541,6 @@
   "writeProgressRetryNote": "Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.",
   "shotsSendingTitle": "Enviando las capturas",
   "shotsSendingNote": "App Store tarda un poco en procesar cada imagen antes de colocarla.",
-  "shotsAnyDevice": "Todos los dispositivos"
+  "shotsAnyDevice": "Todos los dispositivos",
+  "coreGoogleAutoReview": "Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación."
 }

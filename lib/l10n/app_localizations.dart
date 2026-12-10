@@ -2921,7 +2921,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingConfirmGoogleWarning.
   ///
   /// In es, this message translates to:
-  /// **'Google Play: el envío usa ERROR_IF_IN_REVIEW, así que si hay un envío en revisión Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).'**
+  /// **'Google Play: los cambios quedan guardados sin enviar a revisión; los envías tú desde Play Console (Resumen de publicación). Si hay un envío en revisión, Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).'**
   String get listingConfirmGoogleWarning;
 
   /// No description provided for @listingConfirmOnlyVersion.
@@ -4253,7 +4253,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseConfirmNote.
   ///
   /// In es, this message translates to:
-  /// **'No se envía a revisión ni se publica. En Google Play queda un borrador en producción que publicas tú desde la consola.'**
+  /// **'No se envía a revisión ni se publica. En Google Play queda un borrador en producción, sin enviar a revisión: lo envías tú desde Play Console.'**
   String get releaseConfirmNote;
 
   /// No description provided for @releaseStoreChanged.
@@ -4325,7 +4325,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseStepGoogleCommit.
   ///
   /// In es, this message translates to:
-  /// **'Confirmar la edición (sin publicar)'**
+  /// **'Confirmar la edición (sin enviar a revisión)'**
   String get releaseStepGoogleCommit;
 
   /// No description provided for @releaseBlockNoVersionString.
@@ -4457,7 +4457,7 @@ abstract class AppLocalizations {
   /// No description provided for @shotsConfirmNote.
   ///
   /// In es, this message translates to:
-  /// **'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se ve en la ficha en cuanto se aplica.'**
+  /// **'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio queda pendiente de enviar a revisión: lo envías tú desde Play Console.'**
   String get shotsConfirmNote;
 
   /// No description provided for @shotsHistoryName.
@@ -4547,7 +4547,7 @@ abstract class AppLocalizations {
   /// No description provided for @shotsGoogleWholeListing.
   ///
   /// In es, this message translates to:
-  /// **'En Google Play las capturas son de toda la ficha, no de una versión: se ven en cuanto se aplican.'**
+  /// **'En Google Play las capturas son de toda la ficha, no de una versión. Al aplicar quedan pendientes de enviar a revisión desde Play Console.'**
   String get shotsGoogleWholeListing;
 
   /// No description provided for @shotsGooglePhone.
@@ -5300,6 +5300,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todos los dispositivos'**
   String get shotsAnyDevice;
+
+  /// No description provided for @coreGoogleAutoReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.'**
+  String get coreGoogleAutoReview;
 }
 
 class _AppLocalizationsDelegate

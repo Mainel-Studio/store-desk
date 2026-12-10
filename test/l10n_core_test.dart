@@ -64,6 +64,7 @@ CoreText _sample(CoreCode code) => CoreText(
           ['ESP', 'JPN']
         ],
       CoreCode.appleNoBaseTerritory ||
+      CoreCode.googleAutoReview ||
       CoreCode.appleScheduleChanged ||
       CoreCode.googleRepeatedAppsPage ||
       CoreCode.googleOffersRepeatedToken ||
@@ -106,6 +107,10 @@ CoreText _sample(CoreCode code) => CoreText(
 const _cliSpanish = <CoreCode, String>{
   CoreCode.raw: 'texto ajeno',
   CoreCode.httpError: 'Error HTTP 502',
+  CoreCode.googleAutoReview:
+      'Google Play envía esta app a revisión automáticamente y no deja guardar '
+          'los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › '
+          'Resumen de publicación.',
   CoreCode.appleNoBaseTerritory:
       'Apple no devolvió el territorio base del producto.',
   CoreCode.appleScheduleCheckFailed:

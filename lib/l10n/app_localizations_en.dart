@@ -1941,7 +1941,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingConfirmGoogleWarning =>
-      'Google Play: the commit uses ERROR_IF_IN_REVIEW, so if a submission is in review Google rejects it and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).';
+      'Google Play: changes are saved without being sent for review; you send them from Play Console (Publishing overview). If a submission is in review, Google rejects the commit and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).';
 
   @override
   String get listingConfirmOnlyVersion =>
@@ -2749,7 +2749,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releaseConfirmNote =>
-      'Nothing is submitted for review or released. On Google Play a production draft is left for you to release from the console.';
+      'Nothing is submitted for review or released. On Google Play a production draft is left, not sent for review: you send it from Play Console.';
 
   @override
   String get releaseStoreChanged =>
@@ -2798,7 +2798,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get releaseStepGoogleCommit => 'Commit the edit (not released)';
+  String get releaseStepGoogleCommit => 'Commit the edit (not sent for review)';
 
   @override
   String get releaseBlockNoVersionString => 'The version number is missing.';
@@ -2891,7 +2891,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsConfirmNote =>
-      'The screenshots now in these slots are replaced. On Google Play the change shows on the listing as soon as it is applied.';
+      'The screenshots now in these slots are replaced. On Google Play the change waits to be sent for review: you send it from Play Console.';
 
   @override
   String shotsHistoryName(String app) {
@@ -2952,7 +2952,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsGoogleWholeListing =>
-      'On Google Play screenshots belong to the whole listing, not to a version: they show as soon as they are applied.';
+      'On Google Play screenshots belong to the whole listing, not to a version. Applying leaves them waiting to be sent for review from Play Console.';
 
   @override
   String get shotsGooglePhone => 'Phone';
@@ -3404,4 +3404,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsAnyDevice => 'All devices';
+
+  @override
+  String get coreGoogleAutoReview =>
+      'Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play.';
 }

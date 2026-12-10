@@ -9,6 +9,7 @@ enum CoreCode {
 
   // Store errors.
   httpError,
+  googleAutoReview,
   appleNoBaseTerritory,
   appleScheduleCheckFailed,
   appleScheduleChanged,
@@ -149,6 +150,10 @@ String _spanish(CoreText t) {
   return switch (t.code) {
     CoreCode.raw => s(0),
     CoreCode.httpError => 'Error HTTP ${s(0)}',
+    CoreCode.googleAutoReview =>
+      'Google Play envía esta app a revisión automáticamente y no deja guardar '
+          'los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › '
+          'Resumen de publicación.',
     CoreCode.appleNoBaseTerritory =>
       'Apple no devolvió el territorio base del producto.',
     CoreCode.appleScheduleCheckFailed =>

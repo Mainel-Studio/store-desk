@@ -16,6 +16,7 @@ String coreText(AppLocalizations l, CoreText t) {
   return switch (t.code) {
     CoreCode.raw => s(0),
     CoreCode.httpError => l.coreHttpError(n(0)),
+    CoreCode.googleAutoReview => l.coreGoogleAutoReview,
     CoreCode.appleNoBaseTerritory => l.coreAppleNoBaseTerritory,
     CoreCode.appleScheduleCheckFailed => l.coreAppleScheduleCheckFailed(err(0)),
     CoreCode.appleScheduleChanged => l.coreAppleScheduleChanged,
