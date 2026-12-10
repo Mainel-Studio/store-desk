@@ -408,3 +408,20 @@ topic: sdd
   primera vez), con el histórico que ya hay. Otros cambios de los datos locales (ajustes, cachés)
   no reescriben el widget. Si aún no hay histórico, el número llega con el siguiente guardado.
 
+## 2026-12-10 — Rediseño de pantallas, fase 9: Widgets de iOS y macOS (parte Swift, sin compilar)
+
+- **Cambio en píldora**: subida y bajada llevan el mismo texto y color de antes sobre un fondo del
+  mismo color al 15 % (`Capsule`). Estable sigue siendo la flecha gris sin fondo. Las etiquetas de
+  accesibilidad no cambian.
+- **Punto de estado en el pie**: naranja si falta el ingreso de una tienda o el periodo es parcial
+  (faltan días); verde en el resto, también con «Datos hasta el X», que es lo normal (como en el
+  mockup). Los textos del pie y su orden no cambian; el punto se oculta a VoiceOver porque el texto
+  ya dice el aviso.
+- **«N borradores por aplicar» solo en el mediano** y solo si hay alguno, abajo a la izquierda con
+  el pie a la derecha. Se traduce en `Localizable.xcstrings` con plural (`%lld`, one/other) en
+  inglés y español, como el resto de textos del widget.
+- **Solo APIs que el widget ya usaba o de SwiftUI básico** (`Capsule`, `Circle`,
+  `background(_:in:)`, `layoutPriority`); no cambian el tipo del widget, su intent, los tamaños,
+  los App Groups ni el proyecto de Xcode. Va en un commit aparte del de Dart: si no compila en el
+  Mac, se revierte solo.
+

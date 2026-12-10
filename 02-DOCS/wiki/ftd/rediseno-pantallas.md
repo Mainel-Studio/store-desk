@@ -66,7 +66,11 @@ Fuera:
   test/domain/history_view_test.dart test/features/history_page_test.dart
   test/features/apps_list_test.dart test/features/accounts_status_test.dart` (4 tests de las
   funciones puras; 6 del Historial, 2 de Apps y 5 de Cuentas, todos con uno a 390 px).
-- [ ] Fase 9: «Widgets de iOS y macOS».
+- [x] Fase 9: «Widgets de iOS y macOS» — prueba de la parte Dart: `flutter test
+  test/domain/widget_snapshot_test.dart test/widget_bridge_test.dart` (3 tests nuevos del resumen
+  y 1 del guardado al cambiar los borradores). **La parte Swift (píldoras, punto de estado y
+  «N borradores por aplicar») NO se ha compilado ni ejecutado**: aquí no hay Xcode. Queda en su
+  propio commit para poder revertirla sola.
 
 ## Evidence
 
@@ -153,6 +157,16 @@ Fuera:
 - Sin verificar: Historial, Apps y Cuentas solo se han visto en tests de widget (1280 y 390 px), no
   en una pantalla real.
 
+- Fase 9 (2026-12-10): `widget_snapshot_test.dart` no compilaba sin `pendingDraftCount` y el test
+  del guardado fallaba (se guardaba 1 vez, no 2) sin escuchar los datos locales; los dos pasan con
+  el cambio. Suite completa (`flutter test --exclude-tags golden test/all_tests_bundle.dart`): 1841
+  pasan, 2 omitidos, 0 fallan (antes 1837). `store_desk_tools` (`dart test`): 50 pasan, 1 omitido.
+  `flutter analyze`: «No issues found!». `dart format`: 0 cambiados.
+- Sin verificar: el widget en Swift (`StoreDeskWidget.swift`, `WidgetSnapshot.swift`,
+  `Localizable.xcstrings`) no se ha compilado ni visto; no hay tests de Swift del widget en el
+  repositorio. Se comprueba con `flutter build macos --debug` y `flutter build ios --simulator
+  --no-pub` en el Mac y añadiendo el widget pequeño y el mediano.
+
 ## Next
 
-Fase 9: «Widgets de iOS y macOS».
+Manel compila y prueba en su Mac (app, widgets) y regenera los goldens de Precios.
