@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: ci/admob-defines
-status: in-progress
+status: done
+merged: 2026-12-10
+pr: #15
 ---
 # Cliente OAuth de AdMob en las compilaciones de CI
 
@@ -28,4 +30,4 @@ Pasar `ADMOB_OAUTH_CLIENT_ID` y `ADMOB_OAUTH_CLIENT_SECRET` a `flutter build` co
 - `rsc risk`: tier 2 (ci) → panel de tres y aprobación humana.
 
 ## Next
-Panel de revisión, aprobación y fusión; después crear los secretos y compilar.
+Fusionado en main el 2026-12-10 (3402736).

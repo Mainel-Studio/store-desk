@@ -85,6 +85,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notConnected => 'Sin conectar';
 
   @override
+  String get accountFailing => 'Con error';
+
+  @override
   String storeConnectionTooltip(String store, String connected) {
     String _temp0 = intl.Intl.selectLogic(
       connected,
@@ -2360,10 +2363,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admobLink => 'Enlazar AdMob';
 
   @override
+  String get admobWaitingGoogle => 'Esperando a Google…';
+
+  @override
   String get admobImportFromMac => 'Importar desde el Mac';
 
   @override
   String get admobUpdate => 'Actualizar';
+
+  @override
+  String get admobExportRow => 'Usar en el iPhone';
+
+  @override
+  String get admobExportHelp =>
+      'Guarda un fichero para «Importar desde el Mac» en el iPhone.';
+
+  @override
+  String get admobExport => 'Exportar';
+
+  @override
+  String get admobExportTitle => '¿Exportar la credencial de AdMob?';
+
+  @override
+  String get admobExportBody =>
+      'El fichero, sin cifrar, da acceso de lectura a tu cuenta de AdMob. No lo dejes en una carpeta compartida. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.';
+
+  @override
+  String admobExported(String path) {
+    return 'Guardado en $path. Bórralo cuando lo hayas importado en el iPhone.';
+  }
+
+  @override
+  String admobExportFailed(String error) {
+    return 'No se pudo exportar: $error';
+  }
 
   @override
   String get admobUnlink => 'Desenlazar';
@@ -2397,9 +2430,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get admobDataOnMac => 'Los ingresos de AdMob se traen desde el Mac.';
-
-  @override
   String get admobNoLinkedApps => 'Aún no hay apps de AdMob en el histórico.';
 
   @override
@@ -2409,6 +2439,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admobNoLink => 'Sin asociar';
+
+  @override
+  String get admobIgnoreApp => 'Ignorar esta app';
+
+  @override
+  String get admobIgnored => 'Ignorada';
 
   @override
   String admobUnassignedBanner(num count) {

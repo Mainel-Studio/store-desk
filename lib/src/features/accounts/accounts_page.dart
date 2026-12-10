@@ -177,7 +177,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
       children: [
         DeskGroup(
           children: [
-            _StoreHeaderRow(
+            AccountHeaderRow(
               icon: Icons.apple,
               title: 'App Store Connect',
               help: l.appleKeyHelp,
@@ -233,7 +233,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
-        _CardActions(
+        AccountCardActions(
           onRemove: widget.hasStored
               ? () => _removeCredentials(context,
                   () => ref.read(credentialsProvider.notifier).clearApple())
@@ -326,7 +326,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
       children: [
         DeskGroup(
           children: [
-            _StoreHeaderRow(
+            AccountHeaderRow(
               icon: Icons.android,
               title: 'Google Play Console',
               help: l.googleKeyHelp,
@@ -357,7 +357,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
-        _CardActions(
+        AccountCardActions(
           onRemove: current != null
               ? () => _removeCredentials(context,
                   () => ref.read(credentialsProvider.notifier).clearGoogle())
@@ -391,10 +391,11 @@ Future<void> _removeCredentials(
   }
 }
 
-/// First row of a store group: the store, what its key is, and whether it
-/// is connected.
-class _StoreHeaderRow extends StatelessWidget {
-  const _StoreHeaderRow({
+/// First row of an account group (App Store, Google Play, AdMob): the
+/// account, what its key is, and whether it is connected.
+class AccountHeaderRow extends StatelessWidget {
+  const AccountHeaderRow({
+    super.key,
     required this.icon,
     required this.title,
     required this.help,
@@ -430,13 +431,17 @@ class _StoreHeaderRow extends StatelessWidget {
   }
 }
 
-/// Actions under a store group: remove on the leading side, the main action
-/// on the trailing side.
-class _CardActions extends StatelessWidget {
-  const _CardActions({required this.primary, this.onRemove});
+/// Actions under an account group: remove on the leading side, the main
+/// actions on the trailing side.
+class AccountCardActions extends StatelessWidget {
+  const AccountCardActions(
+      {super.key, required this.primary, this.onRemove, this.removeLabel});
 
   final Widget primary;
   final VoidCallback? onRemove;
+
+  /// Text of the remove button; «Eliminar» when null.
+  final String? removeLabel;
 
   @override
   Widget build(BuildContext context) => Row(children: [
@@ -445,7 +450,7 @@ class _CardActions extends StatelessWidget {
             style: TextButton.styleFrom(
                 foregroundColor: Theme.of(context).colorScheme.error),
             onPressed: onRemove,
-            child: Text(context.l10n.remove),
+            child: Text(removeLabel ?? context.l10n.remove),
           ),
         const Spacer(),
         primary,

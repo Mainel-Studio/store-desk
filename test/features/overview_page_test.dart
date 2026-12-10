@@ -394,6 +394,8 @@ void main() {
 
   testWidgets('tarjeta de 200 px: la puntuación no se sale', (tester) async {
     await tester.pumpWidget(ProviderScope(
+      // Sin cuenta: la tarjeta consulta AdMob, y no debe tocar el disco.
+      overrides: [credentialsProvider.overrideWith(_NoCredentials.new)],
       child: MaterialApp(
         locale: const Locale('es'),
         supportedLocales: AppLocalizations.supportedLocales,

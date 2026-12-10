@@ -57,3 +57,4 @@
 | Gestión de versiones en App Store y Google Play | [Spec aprobada](sdd/specs/gestion-de-versiones.md) · [Plan fase 1](sdd/plans/gestion-de-versiones.md) · [Progreso](sdd/progress/gestion-de-versiones.md) · [Verificación fase 1](sdd/verifications/gestion-de-versiones-fase-1-2026-12-10.md) |
 | Ingresos de AdMob por app y día | [Spec](sdd/specs/ingresos-admob.md) · [Plan](sdd/plans/ingresos-admob.md) · [Progreso](sdd/progress/ingresos-admob.md) |
 | Ingresos de AdMob, ciclo 2 (interfaz, enlace y credencial) | [Spec](sdd/specs/admob-ciclo2.md) · [Progreso](sdd/progress/admob-ciclo2.md) |
+| Anuncios en los widgets de iOS y macOS (Descargas · Ventas · Anuncios; iOS descarga AdMob) | [Spec](sdd/specs/widgets-anuncios.md) · [Plan](sdd/plans/widgets-anuncios.md) · [Progreso](sdd/progress/widgets-anuncios.md) |

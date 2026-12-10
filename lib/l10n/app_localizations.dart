@@ -221,6 +221,12 @@ abstract class AppLocalizations {
   /// **'Sin conectar'**
   String get notConnected;
 
+  /// No description provided for @accountFailing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con error'**
+  String get accountFailing;
+
   /// No description provided for @storeConnectionTooltip.
   ///
   /// In es, this message translates to:
@@ -3575,6 +3581,12 @@ abstract class AppLocalizations {
   /// **'Enlazar AdMob'**
   String get admobLink;
 
+  /// No description provided for @admobWaitingGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando a Google…'**
+  String get admobWaitingGoogle;
+
   /// No description provided for @admobImportFromMac.
   ///
   /// In es, this message translates to:
@@ -3586,6 +3598,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Actualizar'**
   String get admobUpdate;
+
+  /// No description provided for @admobExportRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en el iPhone'**
+  String get admobExportRow;
+
+  /// No description provided for @admobExportHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda un fichero para «Importar desde el Mac» en el iPhone.'**
+  String get admobExportHelp;
+
+  /// No description provided for @admobExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get admobExport;
+
+  /// No description provided for @admobExportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Exportar la credencial de AdMob?'**
+  String get admobExportTitle;
+
+  /// No description provided for @admobExportBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El fichero, sin cifrar, da acceso de lectura a tu cuenta de AdMob. No lo dejes en una carpeta compartida. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.'**
+  String get admobExportBody;
+
+  /// No description provided for @admobExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en {path}. Bórralo cuando lo hayas importado en el iPhone.'**
+  String admobExported(String path);
+
+  /// No description provided for @admobExportFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo exportar: {error}'**
+  String admobExportFailed(String error);
 
   /// No description provided for @admobUnlink.
   ///
@@ -3635,12 +3689,6 @@ abstract class AppLocalizations {
   /// **'No se pudo actualizar AdMob: {error}'**
   String admobUpdateFailed(Object error);
 
-  /// No description provided for @admobDataOnMac.
-  ///
-  /// In es, this message translates to:
-  /// **'Los ingresos de AdMob se traen desde el Mac.'**
-  String get admobDataOnMac;
-
   /// No description provided for @admobNoLinkedApps.
   ///
   /// In es, this message translates to:
@@ -3658,6 +3706,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin asociar'**
   String get admobNoLink;
+
+  /// No description provided for @admobIgnoreApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorar esta app'**
+  String get admobIgnoreApp;
+
+  /// No description provided for @admobIgnored.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorada'**
+  String get admobIgnored;
 
   /// No description provided for @admobUnassignedBanner.
   ///

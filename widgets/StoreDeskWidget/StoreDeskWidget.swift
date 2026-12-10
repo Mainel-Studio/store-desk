@@ -48,6 +48,9 @@ struct MetricsEntry: TimelineEntry {
   let figures: PeriodFigures?
   var downloadsChange: PeriodChange? = nil
   var revenueChange: PeriodChange? = nil
+  var adsChange: PeriodChange? = nil
+  /// AdMob conectado: se enseña la columna Anuncios («—» sin dato).
+  var adsShown = false
   let syncedAt: Date?
 }
 
@@ -83,6 +86,8 @@ struct MetricsProvider: AppIntentTimelineProvider {
       figures: compared?.current,
       downloadsChange: compared?.downloadsChange,
       revenueChange: compared?.revenueChange,
+      adsChange: compared?.adsChange,
+      adsShown: snapshot?.ads == true,
       syncedAt: snapshot?.syncedAt ?? snapshot?.generatedAt)
   }
 }
@@ -126,12 +131,19 @@ struct MetricsWidgetView: View {
       if family == .systemSmall {
         figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
         figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
+        if entry.adsShown {
+          figure("Ads", ads(f), change: entry.adsChange, money: true)
+        }
       } else {
         HStack(alignment: .top) {
           figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
             .frame(maxWidth: .infinity, alignment: .leading)
           figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
             .frame(maxWidth: .infinity, alignment: .leading)
+          if entry.adsShown {
+            figure("Ads", ads(f), change: entry.adsChange, money: true)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
         }
       }
       Spacer(minLength: 0)
@@ -146,7 +158,7 @@ struct MetricsWidgetView: View {
       Text(label).font(.caption2).foregroundStyle(.secondary)
       HStack(alignment: .firstTextBaseline, spacing: 4) {
         value
-          .font(family == .systemSmall ? .title3.bold() : .title.bold())
+          .font(valueFont)
           .minimumScaleFactor(0.5)
           .lineLimit(1)
         if family == .systemSmall, let change {
@@ -159,14 +171,26 @@ struct MetricsWidgetView: View {
     }
   }
 
+  /// Con tres cifras, un poco más pequeñas para que quepan.
+  private var valueFont: Font {
+    if entry.adsShown {
+      return family == .systemSmall ? .body.bold() : .title3.bold()
+    }
+    return family == .systemSmall ? .title3.bold() : .title.bold()
+  }
+
   private func downloads(_ f: PeriodFigures) -> Text {
     guard let d = f.downloads else { return Text(verbatim: "—") }
     return Text(d, format: .number)
   }
 
-  private func revenue(_ f: PeriodFigures) -> Text {
-    guard let r = f.revenue else { return Text(verbatim: "—") }
-    return Text(r, format: .currency(code: "USD").precision(.fractionLength(r >= 1000 ? 0 : 2)))
+  private func revenue(_ f: PeriodFigures) -> Text { money(f.revenue) }
+
+  private func ads(_ f: PeriodFigures) -> Text { money(f.ads) }
+
+  private func money(_ value: Double?) -> Text {
+    guard let v = value else { return Text(verbatim: "—") }
+    return Text(v, format: .currency(code: "USD").precision(.fractionLength(v >= 1000 ? 0 : 2)))
   }
 
   @ViewBuilder

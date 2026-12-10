@@ -6,11 +6,13 @@
 //
 // Lógica pura: sin disco ni red.
 
+import '../core/ad_history.dart';
 import '../core/local_data.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/rate_tables.dart';
+import 'ad_revenue.dart';
 
 /// Formato del fichero que lee el widget. Si cambia, el widget de Swift
 /// (`WidgetSnapshot.swift`) cambia con él.
@@ -28,7 +30,8 @@ class WidgetSpan {
       {required this.from,
       required this.through,
       this.downloads,
-      this.revenue});
+      this.revenue,
+      this.ads});
   final DateTime from;
   final DateTime through;
 
@@ -39,11 +42,17 @@ class WidgetSpan {
   /// tiene dato de ingresos en este tramo, que no es lo mismo que 0.
   final double? revenue;
 
+  /// Anuncios de AdMob en US$ (apps de iOS y Android enlazadas). Null: AdMob
+  /// no está conectado o no tiene dato en este tramo; 0 es un tramo sin
+  /// ganancias.
+  final double? ads;
+
   Map<String, Object?> toJson() => {
         'from': _day(from),
         'through': _day(through),
         if (downloads case final d?) 'downloads': d,
         if (revenue case final r?) 'revenue': _round(r),
+        if (ads case final a?) 'ads': _round(a),
       };
 }
 
@@ -55,6 +64,8 @@ class WidgetSnapshot {
     this.failed = const {},
     this.revenueMissing = const {},
     this.revenueUnconverted = false,
+    this.adsConnected = false,
+    this.adsUnconverted = false,
   });
 
   final DateTime generatedAt;
@@ -76,6 +87,13 @@ class WidgetSnapshot {
   /// Alguna moneda no tenía tipo de cambio y quedó fuera de la suma.
   final bool revenueUnconverted;
 
+  /// AdMob está conectado: el widget distingue «sin anuncios en el periodo»
+  /// («—») de «sin AdMob» (no enseña la cifra).
+  final bool adsConnected;
+
+  /// Algún importe de anuncios no tenía tipo de cambio y quedó fuera.
+  final bool adsUnconverted;
+
   bool get isEmpty => spans.isEmpty;
 
   Map<String, Object?> toJson() => {
@@ -85,6 +103,8 @@ class WidgetSnapshot {
         'currency': 'USD',
         'revenueMissing': [for (final s in revenueMissing) s.name]..sort(),
         'revenueUnconverted': revenueUnconverted,
+        if (adsConnected) 'ads': true,
+        if (adsUnconverted) 'adsUnconverted': true,
         'failed': [for (final d in failed) _day(d)]..sort(),
         'spans': [for (final s in spans) s.toJson()],
       };
@@ -95,11 +115,15 @@ class WidgetSnapshot {
 ///
 /// Una app enlazada en las dos tiendas suma las dos. Dos apps con la misma
 /// ficha de tienda cuentan una sola vez, igual que en el portafolio.
+///
+/// [adHistory] es el histórico de AdMob, o null si no hay cuenta enlazada: así
+/// el resumen no lleva anuncios.
 WidgetSnapshot buildWidgetSnapshot({
   required LocalData data,
   required MetricsHistory? apple,
   required MetricsHistory? google,
   required DateTime now,
+  AdHistory? adHistory,
 }) {
   final through = DateTime.utc(now.year, now.month, now.day);
   final from = through.subtract(const Duration(days: kWidgetSnapshotDays - 1));
@@ -150,8 +174,17 @@ WidgetSnapshot buildWidgetSnapshot({
     if (anyDownloads && !anyRevenue) revenueMissing.add(store);
   }
 
+  final ads = <(DateTime, DateTime), Map<String, double>>{};
+  if (adHistory != null) {
+    for (final MapEntry(key: span, value: m)
+        in adEarningsBySpan(adHistory, data.apps).entries) {
+      if (inside(span.$1, span.$2)) ads[span] = m;
+    }
+  }
+
   var unconverted = false;
-  final keys = {...downloads.keys, ...amounts.keys}.toList()
+  var adsUnconvertedAny = false;
+  final keys = {...downloads.keys, ...amounts.keys, ...ads.keys}.toList()
     ..sort(
         (a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
   final spans = <WidgetSpan>[
@@ -168,6 +201,14 @@ WidgetSnapshot buildWidgetSnapshot({
               return r.usd;
             }(),
         },
+        ads: switch (ads[k]) {
+          null => null,
+          final m => () {
+              final r = sumUsd(m, table);
+              if (r.unconverted.isNotEmpty) adsUnconvertedAny = true;
+              return r.usd;
+            }(),
+        },
       ),
   ];
 
@@ -179,6 +220,8 @@ WidgetSnapshot buildWidgetSnapshot({
     failed: failed,
     revenueMissing: revenueMissing,
     revenueUnconverted: unconverted,
+    adsConnected: adHistory != null,
+    adsUnconverted: adsUnconvertedAny,
   );
 }
 

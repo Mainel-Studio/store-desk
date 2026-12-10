@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/features/overview/admob_overview.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 // Resumen para los widgets (spec widgets-metricas): totales por día de todas
@@ -79,5 +80,118 @@ void main() {
     expect(s.isEmpty, true);
     expect(s.syncedAt, isNull);
     expect(s.revenueMissing, isEmpty);
+  });
+
+  group('anuncios (spec widgets-anuncios)', () {
+    AdApp adApp(String name, AdPlatform platform, String? store,
+            Map<DateTime, Map<String, double>> days) =>
+        AdApp(
+          name: name,
+          platform: platform,
+          storeId: store,
+          earnings: MetricSeries(spans: [
+            for (final e in days.entries) Span(e.key, e.key, e.value),
+          ]),
+        );
+
+    test('sin AdMob el resumen no lleva anuncios (CA4)', () {
+      final s = buildWidgetSnapshot(
+          data: data, apple: apple, google: google, now: now);
+      final json = s.toJson();
+      expect(json.containsKey('ads'), isFalse);
+      expect(json.containsKey('adsUnconverted'), isFalse);
+      for (final span in json['spans']! as List) {
+        expect((span as Map).containsKey('ads'), isFalse);
+      }
+    });
+
+    test('con AdMob: anuncios por día en US\$ y ads: true', () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': adApp('Uno iOS', AdPlatform.ios, '1', {
+          _d(12, 6): {'USD': 3},
+          _d(12, 7): {'USD': 5},
+        }),
+      });
+      final s = buildWidgetSnapshot(
+          data: data, apple: null, google: null, adHistory: h, now: now);
+      expect(s.toJson()['ads'], true);
+      final byFrom = {for (final x in s.spans) x.from: x};
+      expect(byFrom[_d(12, 6)]!.ads, 3);
+      expect(byFrom[_d(12, 7)]!.ads, 5);
+      expect(byFrom[_d(12, 6)]!.downloads, isNull);
+    });
+
+    test('CA1: los anuncios de un periodo cuadran con el total del Resumen',
+        () {
+      final h = AdHistory(
+          publisherId: 'p',
+          syncedAt: DateTime.utc(2026, 12, 8),
+          apps: {
+            'ios-1': adApp('Uno iOS', AdPlatform.ios, '1', {
+              _d(12, 2): {'USD': 4},
+              _d(12, 5): {'USD': 1.5, 'EUR': 10},
+              _d(12, 8): {'USD': 2},
+              _d(11, 20): {'USD': 99}, // fuera del periodo
+            }),
+            'and-a': adApp('Uno Android', AdPlatform.android, 'com.a', {
+              _d(12, 3): {'USD': 6},
+              _d(12, 4): {'EUR': 20},
+            }),
+            'ios-2': adApp('Dos', AdPlatform.ios, '2', {
+              _d(12, 5): {'USD': 7}
+            }),
+            // Ignorada, sin asignar y de otra plataforma: no cuentan.
+            'ign': adApp('Ignorada', AdPlatform.ios, '1', {
+              _d(12, 5): {'USD': 1000}
+            }),
+            'loose': adApp('Suelta', AdPlatform.ios, null, {
+              _d(12, 5): {'USD': 500}
+            }),
+            'other': adApp('Otra', AdPlatform.other, '1', {
+              _d(12, 5): {'USD': 300}
+            }),
+          }).withIgnored('ign', true);
+      final window = (from: _d(12, 2), through: _d(12, 8));
+      final s = buildWidgetSnapshot(
+          data: data, apple: null, google: null, adHistory: h, now: now);
+      var widgetSum = 0.0;
+      for (final x in s.spans) {
+        if (x.from.isBefore(window.from) || x.through.isAfter(window.through)) {
+          continue;
+        }
+        widgetSum += x.ads ?? 0;
+      }
+      final app = adsPortfolioTotal(
+          h, data.apps, (current: window, previous: null), adsRateTable(data));
+      expect(app!.usd, isNotNull);
+      expect(widgetSum, closeTo(app.usd!, 1e-9));
+    });
+
+    test('moneda sin tipo no suma y avisa; la convertible sí (CA3)', () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': adApp('Uno iOS', AdPlatform.ios, '1', {
+          _d(12, 6): {'EUR': 80, 'XXX': 5},
+        }),
+      });
+      final s = buildWidgetSnapshot(
+          data: data, apple: null, google: null, adHistory: h, now: now);
+      final expected = sumUsd({'EUR': 80}, adsRateTable(data)).usd;
+      expect(s.spans.single.ads, closeTo(expected, 1e-9));
+      expect(s.adsUnconverted, isTrue);
+      expect(s.toJson()['adsUnconverted'], true);
+    });
+
+    test('AdMob sin anuncios en el periodo: ads true y sin cifra (CA6)', () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': adApp('Uno iOS', AdPlatform.ios, '1', {
+          _d(11, 1): {'USD': 9},
+        }),
+      });
+      final s = buildWidgetSnapshot(
+          data: data, apple: null, google: null, adHistory: h, now: now);
+      expect(s.toJson()['ads'], true);
+      final inPeriod = s.spans.where((x) => !x.from.isBefore(_d(12, 2)));
+      expect(inPeriod, isEmpty);
+    });
   });
 }

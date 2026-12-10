@@ -7,6 +7,9 @@
 	<true/>
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<!-- Retorno del enlace OAuth de AdMob en 127.0.0.1 (spec admob-ciclo2). -->
+	<key>com.apple.security.network.server</key>
+	<true/>
 	 <key>com.apple.security.files.user-selected.read-write</key>
     <true/>
 	<!-- Resumen de cifras para el widget (spec widgets-metricas). -->

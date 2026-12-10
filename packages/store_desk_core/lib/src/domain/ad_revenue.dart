@@ -113,6 +113,7 @@ AdRevenue adRevenueByApp(
   final groups = <String, List<String>>{};
   final unassigned = <String, AdApp>{};
   for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
     final linked = linkedAppFor(key, value, history, apps);
     if (linked == null) {
       unassigned[key] = value;
@@ -128,6 +129,51 @@ AdRevenue adRevenueByApp(
     },
     unassigned: unassigned,
   );
+}
+
+/// Ingresos por anuncios de cada app enlazada en [window], separados por la
+/// plataforma de AdMob de cada app de AdMob (iOS, Android u otra). Las
+/// ignoradas y las sin asociar no entran. Solo tiene entrada la plataforma que
+/// tiene alguna app de AdMob enlazada.
+Map<String, Map<AdPlatform, AdFigure>> adRevenueByAppPlatform(
+    AdHistory history, List<LinkedApp> apps, DayWindow window) {
+  final groups = <String, Map<AdPlatform, List<String>>>{};
+  for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
+    final linked = linkedAppFor(key, value, history, apps);
+    if (linked == null) continue;
+    groups
+        .putIfAbsent(linked, () => {})
+        .putIfAbsent(value.platform, () => [])
+        .add(key);
+  }
+  final estimated = history.isEstimated(window);
+  return {
+    for (final MapEntry(key: app, value: byPlatform) in groups.entries)
+      app: {
+        for (final MapEntry(key: platform, value: ids) in byPlatform.entries)
+          platform: _combine(ids, history, window, estimated),
+      },
+  };
+}
+
+/// Anuncios del portafolio por tramo de días (el resumen de los widgets): la
+/// suma, en su moneda, de las apps de AdMob enlazadas de iOS y Android. Las
+/// mismas reglas que [adRevenueByAppPlatform]: sin ignoradas, sin asignar ni
+/// otras plataformas. Un tramo sin ganancias es 0, no un tramo ausente.
+Map<(DateTime, DateTime), Map<String, double>> adEarningsBySpan(
+    AdHistory history, List<LinkedApp> apps) {
+  final out = <(DateTime, DateTime), Map<String, double>>{};
+  for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
+    if (value.platform == AdPlatform.other) continue;
+    if (linkedAppFor(key, value, history, apps) == null) continue;
+    for (final s in value.earnings.spans) {
+      out.update((s.from, s.through), (v) => addAmounts(v, s.value),
+          ifAbsent: () => s.value);
+    }
+  }
+  return out;
 }
 
 AdFigure _combine(

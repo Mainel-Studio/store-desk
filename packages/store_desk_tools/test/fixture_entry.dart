@@ -115,10 +115,13 @@ class _FixturePricing extends PricingReader {
         StoreProduct(googleSource: 'legacy') => 'inapp_raw_legacy',
         _ => 'onetime_raw',
       };
-      final uri =
-          Platform.script.resolve('../../../test/fixtures/google/$file.json');
-      final raw = jsonDecode(await File.fromUri(uri).readAsString())
-          as Map<String, dynamic>;
+      // Las pruebas lo arrancan ya compilado y fuera del repo, así que la
+      // carpeta de fixtures llega por entorno.
+      final fixtures = Platform.environment['STORE_DESK_TEST_FIXTURES'] ??
+          Platform.script.resolve('../../../test/fixtures').toFilePath();
+      final raw =
+          jsonDecode(await File('$fixtures/google/$file.json').readAsString())
+              as Map<String, dynamic>;
       return ProductPricingData(
         current: const {'US': CurrentPrice(2.99, 'USD')},
         currencies: const {'US': 'USD'},

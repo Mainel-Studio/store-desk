@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/design_system/desk_layout.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
@@ -115,6 +116,51 @@ void main() {
     expect(saved, [('ca-app-pub-1~free', 'L2')]);
   });
 
+  testWidgets('«Ignorar esta app» se guarda como app ignorada', (tester) async {
+    final saved = <(String, String?)>[];
+    await _pump(tester,
+        child: const AdMobAssociationPanel(),
+        save: (a, b) => saved.add((a, b)));
+
+    await tester.tap(find.byKey(const ValueKey('link-ca-app-pub-1~free')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ignorar esta app').last);
+    await tester.pumpAndSettle();
+
+    expect(saved, [('ca-app-pub-1~free', kAdMobIgnoreChoice)]);
+  });
+
+  testWidgets(
+      'ignorar por la ruta real se guarda, la app sale del banner y se '
+      'puede deshacer', (tester) async {
+    final store = MemoryReportCacheStore();
+    final local = LocalAdHistory(store, () async => 'pub-1');
+    await local.write(_history);
+    await _pumpReal(tester,
+        local: local,
+        child: const Column(children: [
+          AdMobUnassignedBanner(),
+          AdMobAssociationPanel(),
+        ]));
+    expect(find.text('1 app de AdMob sin asignar'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('link-ca-app-pub-1~free')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ignorar esta app').last);
+    await tester.pumpAndSettle();
+
+    expect((await local.read())!.ignored, {'ca-app-pub-1~free'});
+    expect(find.text('1 app de AdMob sin asignar'), findsNothing);
+    expect(find.text('Ignorada'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('link-ca-app-pub-1~free')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sin asociar').last);
+    await tester.pumpAndSettle();
+    expect((await local.read())!.ignored, isEmpty);
+    expect(find.text('1 app de AdMob sin asignar'), findsOneWidget);
+  });
+
   testWidgets(
       'el banner cuenta las apps sin asignar y «Asignar» abre la '
       'lista', (tester) async {
@@ -125,6 +171,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Asociar apps de AdMob'), findsOneWidget);
     expect(find.text('Free App'), findsOneWidget);
+    // Las elecciones se guardan al momento: un solo botón, «Cerrar».
+    expect(find.widgetWithText(FilledButton, 'Cerrar'), findsOneWidget);
+    expect(find.text('Cancelar'), findsNothing);
+    expect(find.byType(DeskGroup), findsOneWidget);
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Asociar apps de AdMob'), findsNothing);
   });
 
   // Con el histórico real en un almacén de memoria (sin llavero ni disco).

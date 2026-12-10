@@ -78,6 +78,26 @@ void main() {
     expect(const AdHistory(publisherId: 'p').estimatedFrom, isNull);
   });
 
+  test('ignorar: se recuerda en JSON, sobrevive al refresco y se deshace', () {
+    final h = AdHistory(publisherId: 'p', apps: {
+      'a': const AdApp(name: 'A'),
+    }).withLink('a', 'L1').withIgnored('a', true);
+    expect(h.ignored, {'a'});
+    expect(h.links, isEmpty, reason: 'ignorar quita la asociación a mano');
+    final back = AdHistory.fromJson(h.toJson());
+    expect(back.ignored, {'a'});
+    expect(back.merge(AdHistory(publisherId: 'p')).ignored, {'a'});
+    expect(back.withLink('a', 'L2').ignored, isEmpty,
+        reason: 'asociar deja de ignorar');
+    expect(back.withIgnored('a', false).ignored, isEmpty);
+  });
+
+  test('un histórico sin «ignored» se lee igual', () {
+    final json = AdHistory(publisherId: 'p').toJson();
+    expect(json.containsKey('ignored'), isFalse);
+    expect(AdHistory.fromJson(json).ignored, isEmpty);
+  });
+
   test('withLink asocia y desasocia a mano', () {
     const h = AdHistory(publisherId: 'p');
     final linked = h.withLink('a', 'app-1');

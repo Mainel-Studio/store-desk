@@ -127,6 +127,23 @@ class AdMobOAuth {
       .encode(List<int>.generate(bytes, (_) => _random.nextInt(256)))
       .replaceAll('=', '');
 
+  bool _cancelled = false;
+
+  /// Corta el enlace: [link] acaba con [AdMobLinkReason.cancelled], el puerto
+  /// se cierra y no se devuelve ninguna credencial, se pulse antes de abrir
+  /// el puerto, mientras se espera a Google o durante el canje.
+  Future<void> cancel() {
+    _cancelled = true;
+    return _loopback.close();
+  }
+
+  void _stopIfCancelled() {
+    if (_cancelled) {
+      throw AdMobLinkException(
+          AdMobLinkReason.cancelled, 'Se canceló el enlace.');
+    }
+  }
+
   /// Hace el enlace completo y devuelve la credencial, con el id de editor de
   /// la primera cuenta. Cierra el puerto de retorno siempre.
   Future<AdMobCredentials> link() async {
@@ -136,7 +153,9 @@ class AdMobOAuth {
         .replaceAll('=', '');
     final state = _randomUrlToken(16);
     try {
+      _stopIfCancelled();
       final port = await _loopback.bind();
+      _stopIfCancelled();
       final redirect = 'http://127.0.0.1:$port/callback';
       await openBrowser(Uri.parse(_authEndpoint).replace(queryParameters: {
         'client_id': clientId,
@@ -150,6 +169,7 @@ class AdMobOAuth {
         'state': state,
       }));
       final q = await _loopback.next(timeout);
+      _stopIfCancelled();
       if (q['error'] != null) {
         throw AdMobLinkException(
             AdMobLinkReason.cancelled, 'Se canceló el enlace en Google.');
@@ -172,6 +192,7 @@ class AdMobOAuth {
         throw AdMobLinkException(AdMobLinkReason.exchange,
             'Google no aceptó el enlace (HTTP ${r.statusCode}).');
       }
+      _stopIfCancelled();
       final tokens = jsonDecode(r.body) as Map<String, dynamic>;
       final refresh = tokens['refresh_token'];
       final access = tokens['access_token'];
@@ -186,12 +207,14 @@ class AdMobOAuth {
         throw AdMobLinkException(AdMobLinkReason.exchange,
             'AdMob no devolvió la cuenta (HTTP ${a.statusCode}).');
       }
+      // accounts.list devuelve la lista en `account` (singular).
       final accounts =
-          (jsonDecode(a.body) as Map<String, dynamic>)['accounts'] as List?;
+          (jsonDecode(a.body) as Map<String, dynamic>)['account'] as List?;
       final first = accounts == null || accounts.isEmpty
           ? null
           : accounts.first as Map<String, dynamic>;
       final publisher = first?['publisherId'];
+      _stopIfCancelled();
       if (publisher is! String || publisher.isEmpty) {
         throw AdMobLinkException(AdMobLinkReason.noAccount,
             'Esta cuenta de Google no tiene una cuenta de AdMob.');

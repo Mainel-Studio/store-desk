@@ -96,3 +96,71 @@ topic: sdd
   cambio del usuario, o mostrar solo US$. Elegida la segunda: la conversión de anuncios queda para cuando
   Manel la pida. «estimado» es una nota de texto bajo la cifra, no una insignia (diferencia con el boceto,
   que dice «badge»; se revisa con Manel al ver la captura).
+
+## 2026-12-10 — Anuncios de AdMob: dónde se ven y widgets
+
+- **Dentro de las tarjetas, no en fila aparte** (decisión de Manel). En el resumen de una app, la tarjeta de App
+  Store muestra los anuncios de iOS y la de Google Play los de Android; en el portafolio, cada app muestra su total
+  de anuncios. Sustituye la fila «Ventas / Anuncios / Ventas + anuncios» del boceto aprobado (ciclo 2, parte A).
+- **Apps ocultas en AdMob**: la API (v1 y v1beta) no expone si una app está oculta. Manel elige marcarlas a mano
+  con «Ignorar esta app» en la lista de asociación; una app ignorada no cuenta para nada.
+- **Widgets de iOS y macOS** (pendiente, cambio propio por ASDD): mostrarán «Anuncios» y «Ventas + anuncios»
+  (decisión de Manel). Afecta al contrato `WidgetSnapshot` Dart↔Swift; spec `widgets-metricas` aún en borrador.
+
+## 2026-12-10 — Anuncios por tienda y total del portafolio (implementación)
+
+- **Anuncios por plataforma con `adRevenueByAppPlatform`**, junto a `adRevenueByApp` (que se queda: la CLI y el aviso de
+  apps sin asignar la usan). Las apps de AdMob de plataforma «otra» no entran en ninguna tienda ni en el total: AdMob
+  siempre da iOS o Android; si llegara una sin plataforma, no tendría dónde mostrarse.
+- **Ventana de la tienda = su `dataUntil`**, como el resto de sus cifras; el periodo anterior, los 30 días previos.
+  En el portafolio, los anuncios siguen el periodo elegido y su periodo anterior de igual longitud.
+- **Portafolio: «Ventas» junto a «Anuncios» en la entrada de cada app.** La petición dice «junto a sus ventas»; las
+  ventas son la suma de las tiendas de la app, igual que el total del portafolio (`PortfolioMetrics.combine`).
+- **Sin textos nuevos**: se reutilizan «Anuncios», «Ventas», «estimado» y la nota de monedas sin convertir. Por eso
+  no hubo que regenerar `gen-l10n`.
+- **Prueba de 200 px con credenciales de prueba**: la tarjeta ya consulta AdMob; sin la sustitución, la lectura de
+  credenciales real dejaba un temporizador pendiente.
+- **Anuncios convertidos a US$** (decisión de Manel, 2026-12-10; sustituye «solo US$» del ciclo 2): los anuncios se
+  convierten con la misma tabla de cambio que las ventas (`sumUsd`): en el Resumen de una app, la tabla de la app; en
+  el de todas las apps y en el total, la predeterminada. Una moneda sin tipo va aparte («Sin convertir»). La CLI y el
+  MCP siguen dando los importes por moneda, sin convertir.
+- **Widget de iOS y macOS** (decisión de Manel, 2026-12-10; sustituye «Anuncios» y «Ventas + anuncios»): el widget
+  muestra tres cifras, **Descargas | Ventas | Anuncios**. Cambio propio por ASDD tras el PR de `feature/admob-ignorar-apps`.
+- **Spec `widgets-anuncios`** (2026-12-10, autopilot): widget con Descargas | Ventas | Anuncios; pequeño en
+  columna, mediano en fila; sin AdMob, dos cifras como hoy; iOS descarga AdMob con la credencial importada (al
+  abrir, cada 3 h y en segundo plano). Spec aparte de `widgets-metricas` (borrador de otra rama) para no mezclar
+  su aprobación con este ciclo.
+
+## 2026-12-10 — Anuncios en los widgets: decisiones de la implementación (widgets-anuncios)
+
+- **Tramo sin ganancias es 0, no ausente** (`adEarningsBySpan`): `filterSeries` ya suma los tramos vacíos como 0, así que
+  el resumen hace lo mismo. Solo así la suma del widget cuadra con `adsPortfolioTotal` (CA1); «—» queda para «ningún
+  tramo de AdMob en el periodo».
+- **`ads: true` solo cuando AdMob está conectado**: con cuenta sin datos el widget enseña «—»; sin cuenta no enseña la
+  columna. Las claves nuevas son opcionales y la versión del formato se queda en 1: un widget viejo las ignora y uno
+  nuevo lee un resumen viejo como «sin AdMob».
+- **`admobOnMacProvider` sigue siendo «puede enlazar» (macOS y Windows)**; el nuevo `admobCanSyncProvider` es «puede
+  traer el histórico» (lo anterior más iOS). Así los tests que simulan macOS siguen valiendo y el enlace no se abre en
+  iOS. La descarga de iOS reutiliza la credencial importada (cliente OAuth dentro de la credencial, no el de la
+  compilación).
+- **Histórico de iOS en la carpeta de la app** (`admobLocalHistoryFor(ios: true)`): `LocalAdHistory.macOS()` lee el
+  llavero del Mac y no sirve en iPhone. Las asociaciones e ignoradas de AdMob viven en el iPhone (Q3 en review-after).
+- **AdMob en el refresco en segundo plano** va con `Future.wait` a la vez que las tiendas, dentro del mismo presupuesto de
+  25 s. Un fallo de AdMob se queda en su tarjeta y no toca el resumen de tiendas; si no le da tiempo, se guarda lo que
+  hay.
+- **`admobSyncProvider` invalida el histórico y la última sincronización tras guardar**: así la app y el widget ven los
+  datos nuevos también cuando el refresco se lanza desde el canal (app abierta), sin pasar por la tarjeta.
+- **El widget solo se vuelve a escribir cuando AdMob cambia de valor** (`identical(prev, next)`): sin cuenta, pasar de
+  «cargando» a «sin cuenta» no escribe otra vez el mismo resumen.
+- **Se quita la clave `admobDataOnMac`** de los dos ARB y se regenera `gen-l10n`: el texto «se traen desde el Mac» ya
+  no es cierto en iOS.
+- **Swift sin tests unitarios**: se verifica con `swiftc -typecheck` (macOS e iOS simulador) y con los dos builds de
+  Flutter, que compilan la extensión del widget. No se ha probado en un dispositivo: queda para la prueba manual (T7).
+
+## 2026-12-10 — Credencial de AdMob en el iPhone
+
+- **Ahora: botón «Exportar» en el Mac** (decisión de Manel): guarda un fichero que el iPhone importa con «Importar
+  desde el Mac». Avisa de que el fichero lleva el acceso a la cuenta y hay que borrarlo tras importarlo.
+- **Pendiente: enlazar directamente en iOS** (cliente OAuth de tipo iOS sin secreto, esquema de URL en
+  `Info.plist`, `ASWebAuthenticationSession`). Recomendado por seguridad y para no depender del Mac; Manel lo deja
+  para más adelante.

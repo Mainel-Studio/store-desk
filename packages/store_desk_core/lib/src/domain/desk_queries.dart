@@ -335,7 +335,8 @@ class DeskQueries {
         if (appId != null && _findApp(local, appId) == null) {
           return _invalid('La app no está vinculada.');
         }
-        await _writeAds(history.withLink(adMobAppId, appId));
+        await _writeAds(
+            history.withIgnored(adMobAppId, false).withLink(adMobAppId, appId));
         return QueryResult('ok',
             data: {'adMobAppId': adMobAppId, 'appId': appId});
       });
