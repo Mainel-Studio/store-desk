@@ -10,8 +10,8 @@ import '../accounts/admob_association.dart';
 // todas las apps, en el periodo elegido. Solo lee lo guardado en el histórico de AdMob; sin cuenta
 // enlazada, no hay cifra.
 
-/// Lo que AdMob dice de una app en US\$ (y otras monedas sin convertir, igual
-/// que las ventas).
+/// Lo que AdMob dice de una app en US\$, convertido con la tabla de cambio
+/// (y las monedas sin tipo aparte, igual que las ventas).
 class AdsFigure {
   const AdsFigure({
     this.usd,
@@ -38,7 +38,7 @@ DateTime _back(DateTime through, int days) =>
 /// acaban en [through] (y en los 30 anteriores). Null si la app no tiene una
 /// app de AdMob de esa plataforma enlazada.
 AdsFigure? adsForStore(AdHistory history, List<LinkedApp> apps, String appId,
-    AdPlatform platform, DateTime through) {
+    AdPlatform platform, DateTime through, RateTableVersion table) {
   final day = DateTime.utc(through.year, through.month, through.day);
   final current = (from: _back(day, 29), through: day);
   final previous = (from: _back(day, 59), through: _back(day, 30));
@@ -46,7 +46,7 @@ AdsFigure? adsForStore(AdHistory history, List<LinkedApp> apps, String appId,
   if (now == null) return null;
   final before =
       adRevenueByAppPlatform(history, apps, previous)[appId]?[platform];
-  return _figure([now], before == null ? const [] : [before]);
+  return _figure([now], before == null ? const [] : [before], table);
 }
 
 /// Un periodo del Resumen de todas las apps y el anterior, para comparar.
@@ -56,7 +56,7 @@ typedef AdsWindow = ({DayWindow current, DayWindow? previous});
 /// periodo anterior, si lo hay). Null si la app no tiene una app de AdMob de
 /// esa plataforma con datos en el periodo.
 AdsFigure? adsForStoreIn(AdHistory history, List<LinkedApp> apps, String appId,
-    AdPlatform platform, AdsWindow window) {
+    AdPlatform platform, AdsWindow window, RateTableVersion table) {
   final now =
       adRevenueByAppPlatform(history, apps, window.current)[appId]?[platform];
   if (now == null) return null;
@@ -64,14 +64,14 @@ AdsFigure? adsForStoreIn(AdHistory history, List<LinkedApp> apps, String appId,
   final before = previous == null
       ? null
       : adRevenueByAppPlatform(history, apps, previous)[appId]?[platform];
-  return _figure([now], before == null ? const [] : [before]);
+  return _figure([now], before == null ? const [] : [before], table);
 }
 
 /// Los anuncios de iOS y Android de todas las [apps] en [window], para el
 /// total de todas las apps. Null si ninguna tiene datos de AdMob en el
 /// periodo.
-AdsFigure? adsPortfolioTotal(
-    AdHistory history, List<LinkedApp> apps, AdsWindow window) {
+AdsFigure? adsPortfolioTotal(AdHistory history, List<LinkedApp> apps,
+    AdsWindow window, RateTableVersion table) {
   List<AdFigure> figures(DayWindow w) => [
         for (final byPlatform
             in adRevenueByAppPlatform(history, apps, w).values)
@@ -81,12 +81,14 @@ AdsFigure? adsPortfolioTotal(
   final now = figures(window.current);
   if (now.isEmpty) return null;
   final previous = window.previous;
-  return _figure(now, previous == null ? const [] : figures(previous));
+  return _figure(now, previous == null ? const [] : figures(previous), table);
 }
 
-/// Suma las cifras de [parts] (y las de [before], para el periodo anterior).
-/// Sin [parts] no hay cifra; sin [before], no hay periodo anterior.
-AdsFigure _figure(List<AdFigure> parts, List<AdFigure> before) {
+/// Suma las cifras de [parts] (y las de [before], para el periodo anterior)
+/// y las pasa a US\$ con [table], como las ventas: una moneda sin tipo va
+/// aparte. Sin [parts] no hay cifra; sin [before], no hay periodo anterior.
+AdsFigure _figure(
+    List<AdFigure> parts, List<AdFigure> before, RateTableVersion table) {
   Map<String, double>? now;
   for (final p in parts) {
     now = _add(now, p.figure.value);
@@ -95,15 +97,23 @@ AdsFigure _figure(List<AdFigure> parts, List<AdFigure> before) {
   for (final p in before) {
     then = _add(then, p.figure.value);
   }
+  final current = now == null ? null : sumUsd(now, table);
   return AdsFigure(
-    usd: now == null ? null : (now['USD'] ?? 0),
-    unconverted: {
-      for (final e in (now ?? const <String, double>{}).entries)
-        if (e.key != 'USD') e.key: e.value,
-    },
-    previousUsd: then == null ? null : (then['USD'] ?? 0),
+    usd: current?.usd,
+    unconverted: current?.unconverted ?? const {},
+    previousUsd: then == null ? null : sumUsd(then, table).usd,
     estimated: parts.any((p) => p.estimated),
   );
+}
+
+/// La tabla de cambio de [data]: la de [tableId], o la predeterminada.
+RateTableVersion adsRateTable(LocalData data, [String? tableId]) {
+  final rates = data.ratesFor(tableId);
+  return RateTableVersion(
+      number: rates.version,
+      date: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+      plr: rates.plr,
+      fx: rates.fx);
 }
 
 Map<String, double>? _add(Map<String, double>? total, Map<String, double>? v) {
@@ -120,8 +130,12 @@ final adsForStoreProvider =
     Provider.family<AdsFigure?, (String, AdPlatform, DateTime)>((ref, key) {
   final history = ref.watch(admobHistoryProvider).valueOrNull;
   if (history == null) return null;
-  final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
-  return adsForStore(history, apps, key.$1, key.$2, key.$3);
+  final data = ref.watch(localDataProvider).valueOrNull;
+  if (data == null) return null;
+  // La tabla de la app, la misma con la que se convierten sus ventas.
+  final app = data.apps.where((a) => a.id == key.$1).firstOrNull;
+  return adsForStore(history, data.apps, key.$1, key.$2, key.$3,
+      adsRateTable(data, app?.settings.rateTableId));
 });
 
 /// Anuncios de una tienda de una app en un periodo del Resumen de todas las
@@ -130,8 +144,11 @@ final adsForStoreInProvider =
     Provider.family<AdsFigure?, (String, AdPlatform, AdsWindow)>((ref, key) {
   final history = ref.watch(admobHistoryProvider).valueOrNull;
   if (history == null) return null;
-  final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
-  return adsForStoreIn(history, apps, key.$1, key.$2, key.$3);
+  final data = ref.watch(localDataProvider).valueOrNull;
+  if (data == null) return null;
+  // La tabla predeterminada, la misma del Resumen de todas las apps.
+  return adsForStoreIn(
+      history, data.apps, key.$1, key.$2, key.$3, adsRateTable(data));
 });
 
 /// Anuncios de todas las apps en un periodo del Resumen de todas las apps.
@@ -139,6 +156,7 @@ final adsPortfolioTotalProvider =
     Provider.family<AdsFigure?, AdsWindow>((ref, window) {
   final history = ref.watch(admobHistoryProvider).valueOrNull;
   if (history == null) return null;
-  final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
-  return adsPortfolioTotal(history, apps, window);
+  final data = ref.watch(localDataProvider).valueOrNull;
+  if (data == null) return null;
+  return adsPortfolioTotal(history, data.apps, window, adsRateTable(data));
 });
