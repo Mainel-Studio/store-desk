@@ -10,7 +10,9 @@ import '../../providers.dart';
 import '../apps/app_icon.dart';
 import '../accounts/admob_association.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
-import 'overview_page.dart' show OverviewCards, OverviewMetricPair;
+import 'admob_overview.dart';
+import 'overview_page.dart'
+    show OverviewCards, OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
 import 'overview_provider.dart';
 
 // Do not show cached numbers from a different account during reload/errors.
@@ -140,11 +142,16 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                           result: portfolio!, error: historyError);
                     }
                     final app = apps[i - 1];
+                    final shown = _visiblePortfolio(portfolio);
                     return _AppEntry(
                         key: ValueKey('overview-app-${app.id}'),
                         app: app,
-                        metrics: _visiblePortfolio(portfolio)?.apps[app.id] ??
-                            const <Store, PortfolioMetrics>{});
+                        metrics: shown?.apps[app.id] ??
+                            const <Store, PortfolioMetrics>{},
+                        window: shown?.window,
+                        previous: shown == null
+                            ? null
+                            : previousPortfolioWindow(_period, shown.window));
                   },
                 ),
         ),
@@ -156,9 +163,20 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
 /// Una app del listado: cabecera con icono y nombre (abre la app) y sus
 /// tarjetas, o el estado de carga si aún no hay foto.
 class _AppEntry extends ConsumerWidget {
-  const _AppEntry({super.key, required this.app, required this.metrics});
+  const _AppEntry({
+    super.key,
+    required this.app,
+    required this.metrics,
+    this.window,
+    this.previous,
+  });
   final LinkedApp app;
   final Map<Store, PortfolioMetrics> metrics;
+
+  /// El periodo de [metrics] y el anterior para comparar; null mientras no
+  /// hay cifras del periodo.
+  final PortfolioWindow? window;
+  final PortfolioWindow? previous;
 
   AppOverview _periodOnly() {
     StoreOverview placeholder(
@@ -189,6 +207,13 @@ class _AppEntry extends ConsumerWidget {
     final overview = snapshot ?? (hasPeriodData ? _periodOnly() : null);
     final refreshing = ref.watch(overviewRefreshingProvider(app.id));
     final error = ref.watch(overviewRefreshErrorProvider(app.id));
+    // Las ventas de la app en el periodo, y el total de sus anuncios (iOS y
+    // Android); sin AdMob para la app, no sale nada de anuncios.
+    final period = window;
+    final ads = period == null
+        ? null
+        : ref.watch(adsTotalForAppProvider((app.id, period, previous)));
+    final totals = PortfolioMetrics.combine(metrics.values);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -238,6 +263,35 @@ class _AppEntry extends ConsumerWidget {
                 style: TextStyle(color: theme.colorScheme.error)),
           ),
         const SizedBox(height: DeskSpace.sm),
+        if (ads != null) ...[
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: OverviewUsdKpi(
+                    label: l.admobSales,
+                    usd: totals.revenue?.usd,
+                    change: totals.revenueChange,
+                  ),
+                ),
+                VerticalDivider(
+                    width: DeskSpace.xl,
+                    thickness: 1,
+                    color: theme.dividerColor),
+                Expanded(
+                  child: OverviewUsdKpi(
+                    label: l.admobAds,
+                    usd: ads.usd,
+                    change: usdChange(ads.usd, ads.previousUsd),
+                    note: adsNote(l, ads),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: DeskSpace.md),
+        ],
         if (overview == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: DeskSpace.md),

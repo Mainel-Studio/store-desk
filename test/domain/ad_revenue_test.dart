@@ -272,4 +272,83 @@ void main() {
       expect(r.byApp['L1']!.figure.value, isNull);
     });
   });
+
+  group('adRevenueByAppPlatform', () {
+    const apps = [
+      LinkedApp(
+          id: 'L1', name: 'Uno', appleAppId: '111', googlePackage: 'com.uno'),
+      LinkedApp(id: 'L2', name: 'Dos', appleAppId: '222'),
+    ];
+    Span<Map<String, double>> day(int d, double v) =>
+        Span(_d(12, d), _d(12, d), {'USD': v});
+    final window = (from: _d(12, 1), through: _d(12, 2));
+
+    test('separa por plataforma: iOS y Android de la misma app, cada uno suyo',
+        () {
+      final h = AdHistory(publisherId: 'p', syncedAt: _d(12, 9), apps: {
+        'ios-1': AdApp(
+            name: 'Uno iOS',
+            platform: AdPlatform.ios,
+            storeId: '111',
+            earnings: MetricSeries(spans: [day(1, 4), day(2, 1)])),
+        'ios-1b': AdApp(
+            name: 'Uno iOS bis',
+            platform: AdPlatform.ios,
+            storeId: '111',
+            earnings: MetricSeries(spans: [day(1, 10)])),
+        'and-1': AdApp(
+            name: 'Uno Android',
+            platform: AdPlatform.android,
+            storeId: 'com.uno',
+            earnings: MetricSeries(spans: [day(1, 2)])),
+      });
+      final r = adRevenueByAppPlatform(h, apps, window);
+      expect(r.keys, ['L1']);
+      expect(r['L1']![AdPlatform.ios]!.figure.value, {'USD': 15.0});
+      expect(r['L1']![AdPlatform.ios]!.sources.toSet(), {'ios-1', 'ios-1b'});
+      expect(r['L1']![AdPlatform.android]!.figure.value, {'USD': 2.0});
+      expect(r['L1']![AdPlatform.android]!.sources, ['and-1']);
+    });
+
+    test('una app sin ningún anuncio de una plataforma no tiene esa entrada',
+        () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-2': AdApp(
+            name: 'Dos',
+            platform: AdPlatform.ios,
+            storeId: '222',
+            earnings: MetricSeries(spans: [day(1, 3)])),
+      });
+      final r = adRevenueByAppPlatform(h, apps, window);
+      expect(r['L2']!.keys, [AdPlatform.ios]);
+      expect(r['L2']!.containsKey(AdPlatform.android), isFalse);
+      expect(r.containsKey('L1'), isFalse);
+    });
+
+    test('ignoradas y sin asociar no cuentan', () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': AdApp(
+            name: 'Uno',
+            platform: AdPlatform.ios,
+            storeId: '111',
+            earnings: MetricSeries(spans: [day(1, 4)])),
+        'loose': AdApp(
+            name: 'Suelta',
+            platform: AdPlatform.ios,
+            earnings: MetricSeries(spans: [day(1, 8)])),
+      }).withIgnored('ios-1', true);
+      expect(adRevenueByAppPlatform(h, apps, window), isEmpty);
+    });
+
+    test('la asociación a mano decide la app enlazada de cada plataforma', () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'loose': AdApp(
+            name: 'Suelta',
+            platform: AdPlatform.android,
+            earnings: MetricSeries(spans: [day(1, 6)])),
+      }).withLink('loose', 'L2');
+      final r = adRevenueByAppPlatform(h, apps, window);
+      expect(r['L2']![AdPlatform.android]!.figure.value, {'USD': 6.0});
+    });
+  });
 }

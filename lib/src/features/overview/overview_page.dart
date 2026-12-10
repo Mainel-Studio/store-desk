@@ -117,7 +117,6 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OverviewAdsRow(overview: overview),
                 OverviewCards(overview: overview),
               ],
             ),
@@ -147,6 +146,9 @@ class OverviewCards extends StatelessWidget {
           (store: overview.apple, title: 'App Store'),
           (store: overview.google, title: 'Google Play'),
         ];
+        // Los anuncios de cada tienda salen del Resumen de la app; en el de
+        // todas las apps, el total de la app va en su entrada.
+        final adsAppId = portfolioMetrics == null ? overview.appId : null;
         if (c.maxWidth < 640) {
           return Column(children: [
             for (final (i, card) in cards.indexed) ...[
@@ -154,7 +156,8 @@ class OverviewCards extends StatelessWidget {
               _StoreCard(
                   store: card.store,
                   title: card.title,
-                  portfolio: portfolioMetrics),
+                  portfolio: portfolioMetrics,
+                  adsAppId: adsAppId),
             ],
           ]);
         }
@@ -183,7 +186,8 @@ class OverviewCards extends StatelessWidget {
                                 band: band,
                                 store: card.store,
                                 title: card.title,
-                                portfolio: portfolioMetrics),
+                                portfolio: portfolioMetrics,
+                                adsAppId: adsAppId),
                           ),
                         ),
                       ],
@@ -199,10 +203,15 @@ enum _Band { figures, rating, foot }
 
 /// Una tarjeta entera, cuando va sola (ventana estrecha).
 class _StoreCard extends StatelessWidget {
-  const _StoreCard({required this.store, required this.title, this.portfolio});
+  const _StoreCard(
+      {required this.store,
+      required this.title,
+      this.portfolio,
+      this.adsAppId});
   final Map<Store, PortfolioMetrics>? portfolio;
   final StoreOverview store;
   final String title;
+  final String? adsAppId;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -212,7 +221,11 @@ class _StoreCard extends StatelessWidget {
           children: [
             for (final band in _Band.values)
               _CardBand(
-                  band: band, store: store, title: title, portfolio: portfolio),
+                  band: band,
+                  store: store,
+                  title: title,
+                  portfolio: portfolio,
+                  adsAppId: adsAppId),
           ],
         ),
       );
@@ -225,11 +238,15 @@ class _CardBand extends ConsumerWidget {
       {required this.band,
       required this.store,
       required this.title,
-      this.portfolio});
+      this.portfolio,
+      this.adsAppId});
   final Map<Store, PortfolioMetrics>? portfolio;
   final _Band band;
   final StoreOverview store;
   final String title;
+
+  /// La app cuyos anuncios de esta tienda se muestran; null sin anuncios.
+  final String? adsAppId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,7 +267,7 @@ class _CardBand extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: switch (band) {
-            _Band.figures => _figures(context),
+            _Band.figures => _figures(context, ref),
             _Band.rating => [
                 Divider(height: 1, thickness: 1, color: theme.dividerColor),
                 const SizedBox(height: DeskSpace.sm),
@@ -272,7 +289,8 @@ class _CardBand extends ConsumerWidget {
     );
   }
 
-  List<Widget> _figures(BuildContext context) {
+  List<Widget> _figures(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final linked = store.linked;
@@ -285,6 +303,17 @@ class _CardBand extends ConsumerWidget {
           Value(value: false) => true,
           _ => false,
         };
+    // Los anuncios de la plataforma de esta tienda, en sus 30 días (los de
+    // la tienda, que acaban en su último día con datos).
+    final adsApp = adsAppId;
+    final until = store.dataUntil;
+    final ads = adsApp == null || until == null
+        ? null
+        : ref.watch(adsForStoreProvider((
+            adsApp,
+            store.store == Store.apple ? AdPlatform.ios : AdPlatform.android,
+            until,
+          )));
     return [
       Row(children: [
         ExcludeSemantics(
@@ -330,6 +359,14 @@ class _CardBand extends ConsumerWidget {
         downloadsChange:
             range ? rangeMetric?.downloadsChange : store.downloadsChange,
         revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
+        extra: ads == null
+            ? null
+            : OverviewUsdKpi(
+                label: l.admobAds,
+                usd: ads.usd,
+                change: usdChange(ads.usd, ads.previousUsd),
+                note: adsNote(l, ads),
+              ),
       ),
       const SizedBox(height: DeskSpace.md),
     ];
@@ -390,11 +427,15 @@ class OverviewMetricPair extends StatelessWidget {
     this.revenueThrough,
     this.downloadsChange,
     this.revenueChange,
+    this.extra,
   });
 
   /// Change against the previous period; null hides the indicator.
   final PeriodChange? downloadsChange;
   final PeriodChange? revenueChange;
+
+  /// Una tercera cifra al final de la fila, con su divisor (anuncios).
+  final Widget? extra;
 
   /// Last day with data when the newest days are not published yet: shown
   /// as "Data up to" instead of a partial warning.
@@ -454,6 +495,13 @@ class OverviewMetricPair extends StatelessWidget {
               },
             ),
           ),
+          if (extra case final e?) ...[
+            VerticalDivider(
+                width: DeskSpace.xl,
+                thickness: 1,
+                color: Theme.of(context).dividerColor),
+            Expanded(child: e),
+          ],
         ],
       ),
     );
@@ -795,117 +843,55 @@ extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;
 }
 
-/// Ventas, anuncios y su suma del Resumen de una app, en US$ y con el cambio
-/// frente a los 30 días anteriores (spec admob-ciclo2, CA2). Sin cuenta de
-/// AdMob o sin app enlazada no se muestra nada (CA7).
-class OverviewAdsRow extends ConsumerWidget {
-  const OverviewAdsRow({super.key, required this.overview});
+/// Una cifra en US\$ con el mismo formato que las demás del Resumen: los
+/// anuncios de una tienda o de una app, y las ventas de una app.
+class OverviewUsdKpi extends ConsumerWidget {
+  const OverviewUsdKpi({
+    super.key,
+    required this.label,
+    required this.usd,
+    this.change,
+    this.note,
+  });
 
-  final AppOverview overview;
+  final String label;
+
+  /// Null si no hay datos en el periodo: se ve un guion.
+  final double? usd;
+  final PeriodChange? change;
+  final String? note;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final clock = ref.watch(overviewClockProvider)();
-    final through = _lastDay(overview, clock);
-    final ads = ref.watch(adsForAppProvider((overview.appId, through)));
-    if (ads == null) return const SizedBox.shrink();
     final l = context.l10n;
-    final sales = _salesNow(overview);
-    final salesBefore = previousSales(overview);
-    final total = sales == null || ads.usd == null ? null : sales + ads.usd!;
-    final totalBefore = salesBefore == null || ads.previousUsd == null
-        ? null
-        : salesBefore + ads.previousUsd!;
-    String usd(num v) => money(l, v.toDouble(), 'USD', decimals: 2);
-    Metric<double> metric(double? v) => v == null
-        ? const Unavailable<double>(UnavailableReason.noPeriodData)
-        : Value(v);
-    PeriodChange? change(double? now, double? before) =>
-        now == null || before == null
-            ? null
-            : PeriodChange.between(now, before);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DeskSpace.md),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _Kpi<double>(
-                label: l.admobSales,
-                metric: metric(sales),
-                show: usd,
-                difference: usd,
-                change: change(sales, salesBefore),
-              ),
-            ),
-            VerticalDivider(
-                width: DeskSpace.xl,
-                thickness: 1,
-                color: Theme.of(context).dividerColor),
-            Expanded(
-              child: _Kpi<double>(
-                label: l.admobAds,
-                metric: metric(ads.usd),
-                show: usd,
-                difference: usd,
-                change: change(ads.usd, ads.previousUsd),
-                note: (_) => ads.estimated ? l.admobEstimated : null,
-              ),
-            ),
-            VerticalDivider(
-                width: DeskSpace.xl,
-                thickness: 1,
-                color: Theme.of(context).dividerColor),
-            Expanded(
-              child: _Kpi<double>(
-                label: l.admobSalesAndAds,
-                metric: metric(total),
-                show: usd,
-                difference: usd,
-                change: change(total, totalBefore),
-                note: (_) => ads.estimated ? l.admobEstimated : null,
-              ),
-            ),
-          ],
-        ),
-      ),
+    String usdText(num v) => money(l, v.toDouble(), 'USD', decimals: 2);
+    return _Kpi<double>(
+      label: label,
+      metric: usd == null
+          ? const Unavailable<double>(UnavailableReason.noPeriodData)
+          : Value(usd!),
+      show: usdText,
+      difference: usdText,
+      change: change,
+      note: (_) => note,
     );
   }
 }
 
-/// Último día con datos de las dos tiendas, o hoy si ninguna lo tiene.
-DateTime _lastDay(AppOverview o, DateTime today) {
-  final dates = [o.apple.dataUntil, o.google.dataUntil].whereType<DateTime>();
-  final d =
-      dates.isEmpty ? today : dates.reduce((a, b) => a.isAfter(b) ? a : b);
-  return DateTime.utc(d.year, d.month, d.day);
-}
+/// El cambio en US\$ de una cifra frente al periodo anterior; null si falta
+/// alguna de las dos.
+PeriodChange? usdChange(double? now, double? before) =>
+    now == null || before == null ? null : PeriodChange.between(now, before);
 
-/// Ventas de los 30 días de las tiendas con cifra; null si ninguna la tiene.
-double? _salesNow(AppOverview o) {
-  final values = [o.apple.revenue, o.google.revenue]
-      .whereType<Value<Revenue>>()
-      .map((v) => v.value.usd)
-      .toList();
-  return values.isEmpty ? null : values.reduce((a, b) => a + b);
-}
-
-/// Ventas de los 30 días anteriores, deducidas del cambio de cada tienda.
-/// Null si una tienda con cifra no tiene cambio que la compare.
-/// Ventas del periodo anterior sumando las dos tiendas, o null si una tienda
-/// con ventas no tiene cifra anterior.
-double? previousSales(AppOverview o) {
-  var total = 0.0;
-  var any = false;
-  for (final s in [o.apple, o.google]) {
-    final r = s.revenue;
-    if (r is! Value<Revenue>) continue;
-    final before = s.previousRevenue;
-    if (before == null) return null;
-    total += before.usd;
-    any = true;
-  }
-  return any ? total : null;
+/// Lo que acompaña a una cifra de anuncios: que aún puede cambiar, y los
+/// importes sin convertir. Null si no hay nada que decir.
+String? adsNote(AppLocalizations l, AdsFigure ads) {
+  final lines = [
+    if (ads.estimated) l.admobEstimated,
+    if (ads.unconverted.isNotEmpty)
+      l.overviewUnconverted(ads.unconverted.entries
+          .map((e) => money(l, e.value, e.key, decimals: 2))
+          .join(' · ')),
+  ];
+  return lines.isEmpty ? null : lines.join(' · ');
 }
