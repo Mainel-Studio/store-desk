@@ -254,7 +254,7 @@ void main() {
     final objects = <String, List<int>>{
       for (final pkg in ['com.x'])
         'stats/installs/installs_${pkg}_202610_overview.csv': utf16le(
-            'Date,Package Name,Daily User Installs\n2026-10-01,$pkg,5\n'),
+            'Date,Package Name,Daily Device Installs\n2026-10-01,$pkg,5\n'),
     };
     final play = PlayClient(
         GoogleCredentials(

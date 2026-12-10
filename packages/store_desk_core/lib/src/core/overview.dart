@@ -342,6 +342,9 @@ class AppleSalesRow {
   final String currency;
   final DateTime date;
 
+  /// Código ISO2 de la tienda (`Country Code`); vacío en copias antiguas.
+  final String country;
+
   const AppleSalesRow({
     required this.appleId,
     required this.parentId,
@@ -350,6 +353,7 @@ class AppleSalesRow {
     required this.customerPrice,
     required this.currency,
     required this.date,
+    this.country = '',
   });
 }
 
@@ -376,7 +380,7 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
   final lines = tsv.split('\n').map((l) => l.replaceAll('\r', ''));
   List<String>? header;
   final out = <AppleSalesRow>[];
-  late int iApple, iParent, iType, iUnits, iPrice, iCur, iDate;
+  late int iApple, iParent, iType, iUnits, iPrice, iCur, iDate, iCountry;
   for (final line in lines) {
     if (line.trim().isEmpty) continue;
     final cols = line.split('\t');
@@ -395,9 +399,10 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
       iPrice = idx('Customer Price');
       iCur = idx('Customer Currency');
       iDate = idx('Begin Date');
+      iCountry = header.indexOf('Country Code');
       continue;
     }
-    String at(int i) => i < cols.length ? cols[i].trim() : '';
+    String at(int i) => i >= 0 && i < cols.length ? cols[i].trim() : '';
     final units = int.tryParse(at(iUnits).replaceFirst(RegExp(r'\.0+$'), ''));
     final date = _parseUsDate(at(iDate));
     if (units == null || date == null) continue;
@@ -409,6 +414,7 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
       customerPrice: double.tryParse(at(iPrice)) ?? 0,
       currency: at(iCur),
       date: date,
+      country: at(iCountry).toUpperCase(),
     ));
   }
   return out;
@@ -592,7 +598,12 @@ bool isFirstGoogleCharge(Map<String, String> row, String archive,
   return seen.putIfAbsent(key, () => archive) == archive;
 }
 
-/// Instalaciones: Σ `Daily User Installs` de las filas cuya `Date` cae en la
+/// Columna de las descargas de Google: instalaciones nuevas en dispositivos
+/// (adquisiciones de dispositivos). `Daily User Installs` solo cuenta la
+/// primera instalación de cada cuenta y se queda corta.
+const kGoogleInstallsColumn = 'Daily Device Installs';
+
+/// Instalaciones: Σ [kGoogleInstallsColumn] de las filas cuya `Date` cae en la
 /// ventana, y el último día presente en el informe.
 ({int installs, DateTime? lastDay}) googleInstalls(
   List<Map<String, String>> rows,
@@ -606,7 +617,7 @@ bool isFirstGoogleCharge(Map<String, String> row, String archive,
     if (date == null) continue;
     if (last == null || date.isAfter(last)) last = date;
     if (keys.contains(date.millisecondsSinceEpoch)) {
-      total += int.tryParse((r['Daily User Installs'] ?? '').trim()) ?? 0;
+      total += int.tryParse((r[kGoogleInstallsColumn] ?? '').trim()) ?? 0;
     }
   }
   return (installs: total, lastDay: last);

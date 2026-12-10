@@ -243,9 +243,69 @@ void main() {
     });
   });
 
+  group('Apple ratings by country', () {
+    AppleSalesRow row(String country, int units, {String id = '1'}) =>
+        AppleSalesRow(
+            appleId: id,
+            parentId: '',
+            productType: '1',
+            units: units,
+            customerPrice: 0,
+            currency: 'EUR',
+            date: DateTime.utc(2026, 12, 1),
+            country: country);
+
+    test('countries with downloads of the app, most first, always the US', () {
+      expect(
+          appleSalesCountries([
+            row('ES', 2),
+            row('MX', 5),
+            row('ES', 4),
+            row('FR', 0),
+            row('DE', 9, id: '2'),
+            row('', 3),
+          ], '1'),
+          ['es', 'mx', 'us']);
+    });
+
+    AscClient lookups(Map<String, (double, int)?> byCountry,
+            {Set<String> failing = const {}}) =>
+        AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+            retryDelay: (_) async {}, httpClient: MockClient((r) async {
+          final c = r.url.queryParameters['country']!;
+          if (failing.contains(c)) return http.Response('', 503);
+          final v = byCountry[c];
+          return http.Response(
+              jsonEncode({
+                'results': [
+                  if (v != null)
+                    {'averageUserRating': v.$1, 'userRatingCount': v.$2}
+                ]
+              }),
+              200);
+        }));
+
+    test('adds the star ratings of every country, average by weight', () async {
+      final r = await appleRatingAcross(
+          lookups({'es': (5.0, 30), 'us': (4.0, 10), 'mx': null}),
+          '1',
+          ['es', 'mx', 'us']);
+      expect(r!.count, 40);
+      expect(r.average, closeTo(4.75, 1e-9));
+    });
+
+    test('a failed country gives no rating, not a short sum', () async {
+      final r = await appleRatingAcross(
+          lookups({'es': (5.0, 30), 'us': (4.0, 10)}, failing: {'us'}),
+          '1',
+          ['es', 'us']);
+      expect(r, isNull);
+    });
+  });
+
   group('Google', () {
     String installs(Map<String, int> byDay) =>
-        'Date,Package name,Daily User Installs\n'
+        'Date,Package name,Daily Device Installs\n'
         '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
     String ratings(Map<String, String> byDay) =>
         'Date,Package Name,Daily Average Rating,Total Average Rating\n'
