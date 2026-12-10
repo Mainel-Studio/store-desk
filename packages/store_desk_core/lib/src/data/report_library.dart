@@ -87,13 +87,22 @@ String _fnv64(String value) {
 
 String appleReportSpace(String vendor) => 'apple-${_fnv64(vendor.trim())}';
 String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
+String admobReportSpace(String publisher) =>
+    'admob-${_fnv64(publisher.trim())}';
 
-/// Format of a saved Apple copy. A copy of another version is fetched again.
-const kAppleReportCopyVersion = 1;
+/// Format of a saved Apple copy. 2 keeps each row's country (the ratings
+/// are asked for in every country with sales). A version 1 copy is still
+/// read: only a daily one Apple still serves is asked for again, once, and
+/// kept if Apple no longer has it. Any other version is fetched again.
+const kAppleReportCopyVersion = 2;
+const _appleCopyWithoutCountries = 1;
 
 /// Format of a saved Google copy. 2 keeps late charges and their order
-/// identity (8f8ec89); a version 1 copy is fetched again.
-const kGoogleReportCopyVersion = 2;
+/// identity (8f8ec89); 3 reads the package column whatever its case
+/// (Google writes «Package name»), so older copies, saved empty, are
+/// fetched again; 4 keeps `Daily Device Installs` instead of `Daily User
+/// Installs`.
+const kGoogleReportCopyVersion = 4;
 
 /// Each store keeps its own format version, so a change to one store's rows
 /// does not throw away the other store's copies.
@@ -122,7 +131,19 @@ const kAppleDailyRetentionDays = 360;
 /// A Google month is final from this day of the following month.
 const kGoogleFinalDayOfNextMonth = 15;
 
-const _keep = {'Date', 'Package Name', 'Daily User Installs'};
+const _keep = {'Date', 'Package Name', kGoogleInstallsColumn};
+
+/// The value of column [name] in [row], matching the header without regard
+/// to case: Google writes «Package name» in some reports and «Package Name»
+/// in others.
+String? _cell(Map<String, String> row, String name) {
+  if (row[name] case final v?) return v;
+  final lower = name.toLowerCase();
+  for (final MapEntry(:key, :value) in row.entries) {
+    if (key.toLowerCase() == lower) return value;
+  }
+  return null;
+}
 
 /// The column of each installs breakdown file (`installs_<pkg>_<month>_<x>`).
 const _segments = {
@@ -203,6 +224,7 @@ class ReportLibrary {
     final generation = _generation(space);
     final cached = await _readEntry(space, key, generation, _appleRows);
     if (cached != null &&
+        !_beforeCountries(cached, frequency, date) &&
         (cached.definitive || (!refresh && cached.fresh(_clock())))) {
       return _appleRows(cached);
     }
@@ -223,6 +245,7 @@ class ReportLibrary {
         rethrow;
       }
       final daily = frequency == 'DAILY';
+      if (text == null && cached != null && cached.outdated) return cached;
       if (text == null) {
         final ageDays = _today.difference(_utcDay(date)).inDays;
         if (daily &&
@@ -241,6 +264,13 @@ class ReportLibrary {
     if (result == null) return null;
     return _appleRows(result as _Entry);
   }
+
+  /// A version 1 daily copy of a day Apple still serves: its rows have no
+  /// country.
+  bool _beforeCountries(_Entry entry, String frequency, DateTime date) =>
+      entry.outdated &&
+      frequency == 'DAILY' &&
+      _today.difference(_utcDay(date)).inDays < kAppleDailyRetentionDays - 10;
 
   /// Install rows of one package and month (`yyyyMM`): the `_overview`
   /// file, else one breakdown file, never several added up (8f8ec89). A
@@ -266,12 +296,12 @@ class ReportLibrary {
       final rows = decodeUtf16Csv(await play.downloadReport(bucket, file));
       return [
         for (final row in rows)
-          if (row['Package Name'] == pkg &&
+          if (_cell(row, 'Package Name')?.trim() == pkg &&
               _monthOf(row['Date']) == month &&
               _firstOfSegment(row, dimension, column, seen))
             {
               for (final k in _keep)
-                if (row[k] case final v?) k: v,
+                if (_cell(row, k) case final v?) k: v,
             },
       ];
     });
@@ -325,7 +355,7 @@ class ReportLibrary {
       return [
         for (final row
             in decodeUtf16Csv(await play.downloadReport(bucket, file)))
-          if (row['Package Name'] == pkg &&
+          if (_cell(row, 'Package Name')?.trim() == pkg &&
               _monthOf(row['Date']) == month &&
               (row['Total Average Rating'] ?? '').trim().isNotEmpty &&
               seen.add(row['Date']!.trim()))
@@ -484,7 +514,9 @@ class ReportLibrary {
     final raw = await _queued(space, () => store.read(space, key));
     if (raw == null || generation != _generation(space)) return null;
     try {
-      final entry = _Entry.fromJson(jsonDecode(raw), _copyVersion(space));
+      final entry = _Entry.fromJson(jsonDecode(raw), _copyVersion(space),
+          older:
+              space.startsWith('apple-') ? _appleCopyWithoutCountries : null);
       decode(entry);
       return _memory['$space/$key'] = entry;
     } catch (_) {
@@ -520,8 +552,12 @@ class _Entry {
       {required this.definitive,
       required this.none,
       required this.at,
-      required this.rows});
+      required this.rows,
+      this.outdated = false});
   final bool definitive;
+
+  /// Read from an older format that is still usable.
+  final bool outdated;
   final bool none;
   final DateTime at;
   final List<Object?> rows;
@@ -536,9 +572,10 @@ class _Entry {
         'rows': rows,
       };
 
-  static _Entry fromJson(Object? json, int version) {
+  static _Entry fromJson(Object? json, int version, {int? older}) {
     final m = json! as Map;
-    if (m['v'] != version) {
+    final outdated = older != null && m['v'] == older;
+    if (m['v'] != version && !outdated) {
       throw const FormatException('report copy version');
     }
     final state = m['state'];
@@ -550,6 +587,7 @@ class _Entry {
       none: m['none'] == true,
       at: DateTime.parse(m['at']! as String),
       rows: (m['rows']! as List).toList(),
+      outdated: outdated,
     );
   }
 }
@@ -562,6 +600,7 @@ Map<String, Object?> _appleJson(AppleSalesRow r) => {
       'price': r.customerPrice,
       'currency': r.currency,
       'date': _iso(r.date),
+      if (r.country.isNotEmpty) 'country': r.country,
     };
 
 List<AppleSalesRow> _appleRows(_Entry entry) =>
@@ -588,6 +627,7 @@ AppleSalesRow _appleRow(Object? json) {
     customerPrice: (m['price']! as num).toDouble(),
     currency: m['currency']! as String,
     date: DateTime.utc(d.year, d.month, d.day),
+    country: (m['country'] as String?) ?? '',
   );
 }
 

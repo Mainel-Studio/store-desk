@@ -8,6 +8,7 @@ import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'admob_overview.dart';
 import 'overview_provider.dart';
 
 /// Resumen de una app: una tarjeta por tienda con estado, descargas,
@@ -113,7 +114,13 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
         else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
-            child: OverviewCards(overview: overview),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OverviewAdsRow(overview: overview),
+                OverviewCards(overview: overview),
+              ],
+            ),
           ),
       ],
     );
@@ -320,6 +327,9 @@ class _CardBand extends ConsumerWidget {
         revenuePartial: rangeMetric?.revenuePartial ?? false,
         downloadsThrough: rangeMetric?.downloadsThrough,
         revenueThrough: rangeMetric?.revenueThrough,
+        downloadsChange:
+            range ? rangeMetric?.downloadsChange : store.downloadsChange,
+        revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
       ),
       const SizedBox(height: DeskSpace.md),
     ];
@@ -378,7 +388,13 @@ class OverviewMetricPair extends StatelessWidget {
     this.revenuePartial = false,
     this.downloadsThrough,
     this.revenueThrough,
+    this.downloadsChange,
+    this.revenueChange,
   });
+
+  /// Change against the previous period; null hides the indicator.
+  final PeriodChange? downloadsChange;
+  final PeriodChange? revenueChange;
 
   /// Last day with data when the newest days are not published yet: shown
   /// as "Data up to" instead of a partial warning.
@@ -402,6 +418,9 @@ class OverviewMetricPair extends StatelessWidget {
             child: _Kpi(
               label: customPeriod ? l.portfolioDownloads : l.overviewDownloads,
               metric: downloads,
+              change: downloadsChange,
+              difference: (v) =>
+                  NumberFormat.decimalPattern(l.localeName).format(v),
               note: (_) => [
                 if (downloadsPartial) l.portfolioPartial,
                 if (downloadsThrough case final day?)
@@ -418,6 +437,8 @@ class OverviewMetricPair extends StatelessWidget {
             child: _Kpi(
               label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
               metric: revenue,
+              change: revenueChange,
+              difference: (v) => money(l, v.toDouble(), 'USD', decimals: 2),
               show: (r) => money(l, r.usd, 'USD', decimals: 2),
               note: (r) {
                 final lines = [
@@ -452,11 +473,17 @@ class _Kpi<T> extends ConsumerWidget {
     required this.metric,
     required this.show,
     this.note,
+    this.change,
+    this.difference,
   });
   final String label;
   final Metric<T> metric;
   final String Function(T) show;
   final String? Function(T)? note;
+  final PeriodChange? change;
+
+  /// Formats a difference when there is no percentage (previous was 0).
+  final String Function(num)? difference;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -497,8 +524,74 @@ class _Kpi<T> extends ConsumerWidget {
             ),
           ),
         ),
+        if (change case final c? when metric is Value<T>)
+          ChangeIndicator(change: c, difference: difference),
         ..._notes(context, ref, metric, note),
       ],
+    );
+  }
+}
+
+/// El cambio de una cifra frente al periodo anterior, en pequeño: flecha
+/// verde hacia arriba con la mejora, roja hacia abajo con el empeoramiento,
+/// o «Estable».
+class ChangeIndicator extends StatelessWidget {
+  const ChangeIndicator({super.key, required this.change, this.difference});
+  final PeriodChange change;
+  final String Function(num)? difference;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final amount = switch (change.percent) {
+      final p? => NumberFormat.percentPattern(l.localeName).format(p / 100),
+      null => difference?.call(change.difference) ??
+          NumberFormat.decimalPattern(l.localeName).format(change.difference),
+    };
+    final (icon, color, text, semantics) = switch (change.trend) {
+      ChangeTrend.up => (
+          Icons.arrow_upward_rounded,
+          DeskStatus.of(context).success,
+          '+$amount',
+          l.changeUpSemantics(amount),
+        ),
+      ChangeTrend.down => (
+          Icons.arrow_downward_rounded,
+          theme.colorScheme.error,
+          '−$amount',
+          l.changeDownSemantics(amount),
+        ),
+      ChangeTrend.stable => (
+          Icons.trending_flat_rounded,
+          theme.colorScheme.onSurfaceVariant,
+          // Stable needs no words: the flat grey arrow says it.
+          null,
+          l.changeStableSemantics,
+        ),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: DeskSpace.xxs),
+      child: Semantics(
+        label: semantics,
+        excludeSemantics: true,
+        child: Row(
+          key: ValueKey('change-${change.trend.name}'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            if (text != null) ...[
+              const SizedBox(width: 2),
+              Text(text,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                      fontFeatures: const [FontFeature.tabularFigures()])),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -700,4 +793,119 @@ String _dateTime(AppLocalizations l, DateTime t) =>
 
 extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;
+}
+
+/// Ventas, anuncios y su suma del Resumen de una app, en US$ y con el cambio
+/// frente a los 30 días anteriores (spec admob-ciclo2, CA2). Sin cuenta de
+/// AdMob o sin app enlazada no se muestra nada (CA7).
+class OverviewAdsRow extends ConsumerWidget {
+  const OverviewAdsRow({super.key, required this.overview});
+
+  final AppOverview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clock = ref.watch(overviewClockProvider)();
+    final through = _lastDay(overview, clock);
+    final ads = ref.watch(adsForAppProvider((overview.appId, through)));
+    if (ads == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final sales = _salesNow(overview);
+    final salesBefore = previousSales(overview);
+    final total = sales == null || ads.usd == null ? null : sales + ads.usd!;
+    final totalBefore = salesBefore == null || ads.previousUsd == null
+        ? null
+        : salesBefore + ads.previousUsd!;
+    String usd(num v) => money(l, v.toDouble(), 'USD', decimals: 2);
+    Metric<double> metric(double? v) => v == null
+        ? const Unavailable<double>(UnavailableReason.noPeriodData)
+        : Value(v);
+    PeriodChange? change(double? now, double? before) =>
+        now == null || before == null
+            ? null
+            : PeriodChange.between(now, before);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DeskSpace.md),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _Kpi<double>(
+                label: l.admobSales,
+                metric: metric(sales),
+                show: usd,
+                difference: usd,
+                change: change(sales, salesBefore),
+              ),
+            ),
+            VerticalDivider(
+                width: DeskSpace.xl,
+                thickness: 1,
+                color: Theme.of(context).dividerColor),
+            Expanded(
+              child: _Kpi<double>(
+                label: l.admobAds,
+                metric: metric(ads.usd),
+                show: usd,
+                difference: usd,
+                change: change(ads.usd, ads.previousUsd),
+                note: (_) => ads.estimated ? l.admobEstimated : null,
+              ),
+            ),
+            VerticalDivider(
+                width: DeskSpace.xl,
+                thickness: 1,
+                color: Theme.of(context).dividerColor),
+            Expanded(
+              child: _Kpi<double>(
+                label: l.admobSalesAndAds,
+                metric: metric(total),
+                show: usd,
+                difference: usd,
+                change: change(total, totalBefore),
+                note: (_) => ads.estimated ? l.admobEstimated : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Último día con datos de las dos tiendas, o hoy si ninguna lo tiene.
+DateTime _lastDay(AppOverview o, DateTime today) {
+  final dates = [o.apple.dataUntil, o.google.dataUntil].whereType<DateTime>();
+  final d =
+      dates.isEmpty ? today : dates.reduce((a, b) => a.isAfter(b) ? a : b);
+  return DateTime.utc(d.year, d.month, d.day);
+}
+
+/// Ventas de los 30 días de las tiendas con cifra; null si ninguna la tiene.
+double? _salesNow(AppOverview o) {
+  final values = [o.apple.revenue, o.google.revenue]
+      .whereType<Value<Revenue>>()
+      .map((v) => v.value.usd)
+      .toList();
+  return values.isEmpty ? null : values.reduce((a, b) => a + b);
+}
+
+/// Ventas de los 30 días anteriores, deducidas del cambio de cada tienda.
+/// Null si una tienda con cifra no tiene cambio que la compare.
+/// Ventas del periodo anterior sumando las dos tiendas, o null si una tienda
+/// con ventas no tiene cifra anterior.
+double? previousSales(AppOverview o) {
+  var total = 0.0;
+  var any = false;
+  for (final s in [o.apple, o.google]) {
+    final r = s.revenue;
+    if (r is! Value<Revenue>) continue;
+    final before = s.previousRevenue;
+    if (before == null) return null;
+    total += before.usd;
+    any = true;
+  }
+  return any ? total : null;
 }

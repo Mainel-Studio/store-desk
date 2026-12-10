@@ -372,7 +372,7 @@ void main() {
 
     test('a rate-limited history month stops the reading and is partial',
         () async {
-      final (asc, hits) = byFrequency((f, _) => f == 'MONTHLY' ? 429 : null);
+      final (asc, hits) = byFrequency((f, _) => f == 'YEARLY' ? 429 : null);
       final result = await read(asc, PortfolioPeriod.all);
       // Nothing older than the daily window is read day by day.
       expect(
@@ -384,7 +384,7 @@ void main() {
       expect(a(result).downloadsPartial, true);
     });
 
-    test('days older than the daily window come from the monthly report',
+    test('days older than the daily window come from the yearly report',
         () async {
       final (asc, hits) =
           byFrequency((f, d) => f != 'DAILY' || d == '2025-12-12' ? 404 : null);
@@ -392,7 +392,8 @@ void main() {
       expect(appleDailyFrom(DateTime.utc(2026, 12, 8)),
           DateTime.utc(2025, 12, 13));
       expect(hits, isNot(contains('DAILY:2025-12-12')));
-      expect(hits, contains('MONTHLY:2025-12-01'));
+      expect(hits, contains('YEARLY:2025-01-01'));
+      expect(hits.where((h) => h.startsWith('MONTHLY')), isEmpty);
     });
   });
 }

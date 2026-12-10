@@ -43,10 +43,19 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $sdk 'bin')
 
       - name: Build Windows x64 Release
+        env:
+          ADMOB_OAUTH_CLIENT_ID: ${{ secrets.ADMOB_OAUTH_CLIENT_ID }}
+          ADMOB_OAUTH_CLIENT_SECRET: ${{ secrets.ADMOB_OAUTH_CLIENT_SECRET }}
         run: |
+          if (-not $env:ADMOB_OAUTH_CLIENT_ID -or -not $env:ADMOB_OAUTH_CLIENT_SECRET) {
+            throw 'Missing secrets ADMOB_OAUTH_CLIENT_ID / ADMOB_OAUTH_CLIENT_SECRET.'
+          }
           flutter pub get --enforce-lockfile
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          flutter build windows --release --no-pub
+          flutter build windows --release --no-pub `
+            "--dart-define=ADMOB_OAUTH_CLIENT_ID=$env:ADMOB_OAUTH_CLIENT_ID" `
+            "--dart-define=ADMOB_OAUTH_CLIENT_SECRET=$env:ADMOB_OAUTH_CLIENT_SECRET"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows Release
         uses: actions/upload-artifact@v4

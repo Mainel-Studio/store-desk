@@ -17,6 +17,12 @@ Uso: store-desk <comando> [opciones]
                                 Simula el borrador de textos sin enviarlo.
   versions list --app ID [--platform P]
                                 Lista las versiones de App Store y Google Play.
+  ads revenue --from AAAA-MM-DD --to AAAA-MM-DD [--app ID]
+                                Ingresos de AdMob guardados, por app y día.
+  ads sync                      Trae de AdMob los días nuevos y los guarda.
+  ads link --ad-app ID [--app ID]
+                                Asocia a mano una app de AdMob (sin --app, la
+                                desasocia).
   --json                        Emite un resultado JSON.
   --help                        Muestra la ayuda.
 ''';
@@ -48,12 +54,39 @@ final _texts = ArgParser()
 
 final _versions = ArgParser()..addCommand('list', _textsOptions);
 
+final _adsRevenueOptions = ArgParser()
+  ..addOption('app', valueHelp: 'ID')
+  ..addOption('from', valueHelp: 'AAAA-MM-DD')
+  ..addOption('to', valueHelp: 'AAAA-MM-DD');
+
+final _adsLinkOptions = ArgParser()
+  ..addOption('ad-app', valueHelp: 'ID')
+  ..addOption('app', valueHelp: 'ID');
+
+final _ads = ArgParser()
+  ..addCommand('revenue', _adsRevenueOptions)
+  ..addCommand('sync')
+  ..addCommand('link', _adsLinkOptions);
+
+/// Un día `AAAA-MM-DD`, en UTC.
+DateTime parseDay(String raw, String name) {
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(raw.trim());
+  final d = m == null
+      ? null
+      : DateTime.utc(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  if (d == null || d.month != int.parse(m![2]!) || d.day != int.parse(m[3]!)) {
+    throw FormatException('Fecha inválida en --$name (AAAA-MM-DD).');
+  }
+  return d;
+}
+
 final _parser = _options
   ..addCommand('apps').addCommand('list')
   ..addCommand('products').addCommand('list', _productOptions)
   ..addCommand('prices').addCommand('preview', _previewOptions)
   ..addCommand('texts', _texts)
-  ..addCommand('versions', _versions);
+  ..addCommand('versions', _versions)
+  ..addCommand('ads', _ads);
 
 String _required(ArgResults args, String name) {
   final value = args[name] as String?;
@@ -132,6 +165,13 @@ Future<int> runCli(
       'texts' when command.name == 'list' => await queries.listTexts(
           _required(command, 'app'),
           platform: command['platform'] as String?),
+      'ads' when command.name == 'revenue' => await queries.adRevenue(
+          appId: command['app'] as String?,
+          from: parseDay(_required(command, 'from'), 'from'),
+          through: parseDay(_required(command, 'to'), 'to')),
+      'ads' when command.name == 'sync' => await queries.adSync(),
+      'ads' => await queries.linkAd(
+          _required(command, 'ad-app'), command['app'] as String?),
       'texts' => await queries.previewTexts(_required(command, 'app'),
           platform: command['platform'] as String?),
       'versions' => await queries.listVersions(_required(command, 'app'),
@@ -150,7 +190,8 @@ Future<int> runCli(
       QueryIssue(
           'invalid_input',
           error.message.startsWith('Indica --') ||
-                  error.message.startsWith('Valor numérico inválido')
+                  error.message.startsWith('Valor numérico inválido') ||
+                  error.message.startsWith('Fecha inválida')
               ? error.message
               : 'Argumentos inválidos. Consulta --help.'),
     ]);

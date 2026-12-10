@@ -10,6 +10,7 @@ import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
+import 'admob_card.dart';
 import 'report_access_row.dart';
 
 /// Opens the platform file picker for a single credentials file.
@@ -48,6 +49,8 @@ class AccountsPage extends ConsumerWidget {
                       hasStored: c.hasAppleStored || c.apple != null),
                   const SizedBox(height: DeskSpace.xl),
                   _GoogleCard(current: c.google),
+                  const SizedBox(height: DeskSpace.xl),
+                  const AdMobCard(),
                   const SizedBox(height: DeskSpace.md),
                   Row(children: [
                     Icon(Icons.lock_outline,

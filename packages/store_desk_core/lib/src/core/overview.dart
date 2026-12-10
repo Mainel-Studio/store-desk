@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'models.dart';
+import 'period_change.dart';
 import 'countries.dart' show kFallbackFx;
 import 'rate_tables.dart';
 
@@ -150,6 +151,11 @@ class StoreOverview {
   /// Último día con datos (descargas e ingresos).
   final DateTime? dataUntil;
 
+  /// Descargas e ingresos de los 30 días anteriores a la ventana; null si no
+  /// se pudieron saber. Solo sirven para comparar con la cifra actual.
+  final int? previousDownloads;
+  final Revenue? previousRevenue;
+
   const StoreOverview({
     required this.store,
     required this.linked,
@@ -158,7 +164,26 @@ class StoreOverview {
     required this.revenue,
     required this.rating,
     this.dataUntil,
+    this.previousDownloads,
+    this.previousRevenue,
   });
+
+  /// Cambio de las descargas frente a los 30 días anteriores; null si la
+  /// cifra no está al día o no hay periodo anterior.
+  PeriodChange? get downloadsChange => switch ((downloads, previousDownloads)) {
+        (Value(:final value), final int before) =>
+          PeriodChange.between(value, before),
+        _ => null,
+      };
+
+  /// Cambio de los ingresos en US\$; null como [downloadsChange], y también
+  /// si algún importe no se pudo convertir.
+  PeriodChange? get revenueChange => switch ((revenue, previousRevenue)) {
+        (Value(:final value), final Revenue before)
+            when value.unconverted.isEmpty && before.unconverted.isEmpty =>
+          PeriodChange.between(value.usd, before.usd),
+        _ => null,
+      };
 
   /// Tienda sin enlazar: todo en gris, sin fecha de datos.
   const StoreOverview.notLinked(this.store)
@@ -167,7 +192,9 @@ class StoreOverview {
         downloads = const Unavailable(UnavailableReason.notLinked),
         revenue = const Unavailable(UnavailableReason.notLinked),
         rating = const Unavailable(UnavailableReason.notLinked),
-        dataUntil = null;
+        dataUntil = null,
+        previousDownloads = null,
+        previousRevenue = null;
 
   Map<String, dynamic> toJson() => {
         'store': store.name,
@@ -177,6 +204,9 @@ class StoreOverview {
         'revenue': revenue.toJson((v) => v.toJson()),
         'rating': rating.toJson((v) => v.toJson()),
         if (dataUntil != null) 'dataUntil': dataUntil!.toIso8601String(),
+        if (previousDownloads != null) 'previousDownloads': previousDownloads,
+        if (previousRevenue != null)
+          'previousRevenue': previousRevenue!.toJson(),
       };
 
   /// Tolera campos ausentes (una cifra ausente queda en gris «no enlazada»).
@@ -192,6 +222,9 @@ class StoreOverview {
             ? Unavailable<T>(UnavailableReason.notLinked)
             : Metric.fromJson<T>(m[key], decode);
     final until = m['dataUntil'];
+    // Una foto anterior a la comparación no trae estos campos: sin flecha.
+    final previousDownloads = m['previousDownloads'];
+    final previousRevenue = m['previousRevenue'];
     return StoreOverview(
       store: store,
       linked: m['linked'] == true,
@@ -200,6 +233,10 @@ class StoreOverview {
       revenue: metric<Revenue>('revenue', Revenue.fromJson),
       rating: metric<Rating>('rating', Rating.fromJson),
       dataUntil: until == null ? null : _parseIsoUtc(until),
+      previousDownloads:
+          previousDownloads is num ? previousDownloads.toInt() : null,
+      previousRevenue:
+          previousRevenue == null ? null : Revenue.fromJson(previousRevenue),
     );
   }
 }
@@ -268,6 +305,13 @@ DateTime _parseIsoUtc(Object? v) {
 /// a medianoche UTC. No se pasa a UTC antes: en UTC+1 correría un día.
 DateTime _dayUtc(DateTime t) => DateTime.utc(t.year, t.month, t.day);
 
+/// Los 30 días justo antes de [window30] de [lastDay]: el periodo con el que
+/// se compara.
+List<DateTime> previousWindow30(DateTime lastDay) {
+  final last = _dayUtc(lastDay);
+  return window30(DateTime.utc(last.year, last.month, last.day - 30));
+}
+
 /// Los 30 días que acaban en [lastDay] (incluido), en UTC a medianoche.
 List<DateTime> window30(DateTime lastDay) {
   final last = _dayUtc(lastDay);
@@ -298,6 +342,9 @@ class AppleSalesRow {
   final String currency;
   final DateTime date;
 
+  /// Código ISO2 de la tienda (`Country Code`); vacío en copias antiguas.
+  final String country;
+
   const AppleSalesRow({
     required this.appleId,
     required this.parentId,
@@ -306,6 +353,7 @@ class AppleSalesRow {
     required this.customerPrice,
     required this.currency,
     required this.date,
+    this.country = '',
   });
 }
 
@@ -332,7 +380,7 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
   final lines = tsv.split('\n').map((l) => l.replaceAll('\r', ''));
   List<String>? header;
   final out = <AppleSalesRow>[];
-  late int iApple, iParent, iType, iUnits, iPrice, iCur, iDate;
+  late int iApple, iParent, iType, iUnits, iPrice, iCur, iDate, iCountry;
   for (final line in lines) {
     if (line.trim().isEmpty) continue;
     final cols = line.split('\t');
@@ -351,9 +399,10 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
       iPrice = idx('Customer Price');
       iCur = idx('Customer Currency');
       iDate = idx('Begin Date');
+      iCountry = header.indexOf('Country Code');
       continue;
     }
-    String at(int i) => i < cols.length ? cols[i].trim() : '';
+    String at(int i) => i >= 0 && i < cols.length ? cols[i].trim() : '';
     final units = int.tryParse(at(iUnits).replaceFirst(RegExp(r'\.0+$'), ''));
     final date = _parseUsDate(at(iDate));
     if (units == null || date == null) continue;
@@ -365,6 +414,7 @@ List<AppleSalesRow> parseAppleSummary(String tsv) {
       customerPrice: double.tryParse(at(iPrice)) ?? 0,
       currency: at(iCur),
       date: date,
+      country: at(iCountry).toUpperCase(),
     ));
   }
   return out;
@@ -392,8 +442,10 @@ int appleDownloads(
   return total;
 }
 
-/// Ingresos brutos por moneda: Σ `Units × Customer Price`, `Units` > 0, de la
-/// app o de sus compras (`Parent Identifier` = [sku]). Salta precios a cero.
+/// Ingresos por moneda, menos devoluciones: Σ `Units × Customer Price` de la
+/// app o de sus compras (`Parent Identifier` = [sku]). Apple marca una
+/// devolución con `Units` o `Customer Price` negativos: resta. Salta precios
+/// a cero y las filas con 0 unidades (devoluciones parciales sin importe).
 Map<String, double> appleRevenue(
   List<AppleSalesRow> rows,
   String appId,
@@ -406,14 +458,16 @@ Map<String, double> appleRevenue(
     // Un SKU vacío casaría con todas las filas sin padre (otras apps).
     final mine = r.appleId == appId ||
         (sku != null && sku.isNotEmpty && r.parentId == sku);
-    if (r.units <= 0 ||
+    if (r.units == 0 ||
         r.customerPrice == 0 ||
         r.currency.isEmpty ||
         !mine ||
         !keys.contains(r.date.millisecondsSinceEpoch)) {
       continue;
     }
-    out[r.currency] = (out[r.currency] ?? 0) + r.units * r.customerPrice;
+    final amount = (r.units * r.customerPrice).abs();
+    final refund = r.units < 0 || r.customerPrice < 0;
+    out[r.currency] = (out[r.currency] ?? 0) + (refund ? -amount : amount);
   }
   return out;
 }
@@ -514,7 +568,15 @@ String? preferredGoogleOverviewReport(Iterable<String> names) {
 }
 
 /// Identity of one charge across Google sales archives.
-typedef GoogleChargeKey = (String, String, String, String, String, String);
+typedef GoogleChargeKey = (
+  String,
+  String,
+  String,
+  String,
+  String,
+  String,
+  String
+);
 
 /// A late charge may be present in the following month's ZIP too: false
 /// when an identical identified charge was already counted from another
@@ -530,11 +592,18 @@ bool isFirstGoogleCharge(Map<String, String> row, String archive,
     row['Order Charged Date'] ?? '',
     (row['Currency of Sale'] ?? '').trim(),
     (row['Charged Amount'] ?? '').trim(),
+    // Un cargo y su devolución comparten pedido: no son la misma fila.
+    (row['Financial Status'] ?? '').trim().toLowerCase(),
   );
   return seen.putIfAbsent(key, () => archive) == archive;
 }
 
-/// Instalaciones: Σ `Daily User Installs` de las filas cuya `Date` cae en la
+/// Columna de las descargas de Google: instalaciones nuevas en dispositivos
+/// (adquisiciones de dispositivos). `Daily User Installs` solo cuenta la
+/// primera instalación de cada cuenta y se queda corta.
+const kGoogleInstallsColumn = 'Daily Device Installs';
+
+/// Instalaciones: Σ [kGoogleInstallsColumn] de las filas cuya `Date` cae en la
 /// ventana, y el último día presente en el informe.
 ({int installs, DateTime? lastDay}) googleInstalls(
   List<Map<String, String>> rows,
@@ -548,7 +617,7 @@ bool isFirstGoogleCharge(Map<String, String> row, String archive,
     if (date == null) continue;
     if (last == null || date.isAfter(last)) last = date;
     if (keys.contains(date.millisecondsSinceEpoch)) {
-      total += int.tryParse((r['Daily User Installs'] ?? '').trim()) ?? 0;
+      total += int.tryParse((r[kGoogleInstallsColumn] ?? '').trim()) ?? 0;
     }
   }
   return (installs: total, lastDay: last);
@@ -572,8 +641,23 @@ Rating? googleRating(List<Map<String, String>> rows) {
   return best == null ? null : Rating(average: best);
 }
 
-/// Ingresos brutos por moneda: Σ `Charged Amount` de las filas del paquete con
-/// `Financial Status` = `Charged` y `Order Charged Date` en la ventana.
+/// Importe de una fila de ventas de Google con signo: positivo si es un
+/// cargo, negativo si es una devolución (total, parcial o contracargo). Null
+/// en cualquier otro estado o sin importe válido.
+double? googleSignedAmount(Map<String, String> row) {
+  final status = row['Financial Status']?.trim().toLowerCase() ?? '';
+  final amount = _googleMoney(row['Charged Amount']);
+  if (amount == null) return null;
+  if (status == 'charged') return amount.abs();
+  if (status.contains('refund') || status.contains('chargeback')) {
+    return -amount.abs();
+  }
+  return null;
+}
+
+/// Ingresos por moneda, menos devoluciones: Σ [googleSignedAmount] de las
+/// filas del paquete con `Order Charged Date` en la ventana. Una devolución
+/// cuenta en el día del cargo que devuelve.
 Map<String, double> googleRevenue(
   List<Map<String, String>> rows,
   String pkg,
@@ -582,12 +666,9 @@ Map<String, double> googleRevenue(
   final keys = _windowKeys(window);
   final out = <String, double>{};
   for (final r in rows) {
-    if (r['Package ID'] != pkg ||
-        r['Financial Status']?.trim().toLowerCase() != 'charged') {
-      continue;
-    }
+    if (r['Package ID'] != pkg) continue;
     final date = _parseIsoDate(r['Order Charged Date']);
-    final amount = _googleMoney(r['Charged Amount']);
+    final amount = googleSignedAmount(r);
     final cur = (r['Currency of Sale'] ?? '').trim();
     if (date == null ||
         amount == null ||
@@ -766,6 +847,9 @@ StoreOverview _mergeStore(StoreOverview? p, StoreOverview f) => StoreOverview(
               (f.downloads is Failed || f.revenue is Failed)
           ? (p?.dataUntil ?? f.dataUntil)
           : f.dataUntil,
+      // Solo se compara una cifra al día: un valor antiguo no lleva flecha.
+      previousDownloads: f.previousDownloads,
+      previousRevenue: f.previousRevenue,
     );
 
 /// Fusiona la foto nueva con la previa: una cifra que falló conserva como

@@ -8,6 +8,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import '../apps/app_icon.dart';
+import '../accounts/admob_association.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
 import 'overview_page.dart' show OverviewCards, OverviewMetricPair;
 import 'overview_provider.dart';
@@ -112,6 +113,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
               ),
           ],
         ),
+        const AdMobUnassignedBanner(),
         if (portfolio != null)
           _PortfolioFilter(
             period: _period,
@@ -313,11 +315,12 @@ class _PortfolioFilter extends StatelessWidget {
 }
 
 class _PortfolioHeader extends StatelessWidget {
-  const _PortfolioHeader({required this.result, this.error});
+  const _PortfolioHeader({required this.result, this.error = const {}});
   final AsyncValue<PortfolioOverview> result;
 
-  /// El último fallo al descargar el histórico: las cifras son las guardadas.
-  final Object? error;
+  /// Los fallos al descargar el histórico, por tienda: las cifras son las
+  /// guardadas.
+  final Map<Store, Object> error;
 
   @override
   Widget build(BuildContext context) {
@@ -351,9 +354,12 @@ class _PortfolioHeader extends StatelessWidget {
               const SizedBox(height: DeskSpace.sm),
               const LinearProgressIndicator(),
             ],
-            if (error case final e?) ...[
+            for (final MapEntry(key: store, value: e) in error.entries) ...[
               const SizedBox(height: DeskSpace.sm),
-              Text(l.overviewRefreshFailed(errorText(l, e)),
+              Text(
+                  '${store == Store.apple ? 'App Store' : 'Google Play'}: '
+                  '${l.overviewRefreshFailed(errorText(l, e))}',
+                  key: ValueKey('metrics-error-${store.name}'),
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.error)),
             ],
@@ -377,6 +383,8 @@ class _PortfolioHeader extends StatelessWidget {
                 revenuePartial: total.revenuePartial,
                 downloadsThrough: total.downloadsThrough,
                 revenueThrough: total.revenueThrough,
+                downloadsChange: total.downloadsChange,
+                revenueChange: total.revenueChange,
               ),
             ],
           ])),

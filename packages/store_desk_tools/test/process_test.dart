@@ -218,6 +218,7 @@ void main() {
         'list_texts',
         'preview_texts',
         'list_versions',
+        'ads_revenue',
       ],
     );
     await client.close();

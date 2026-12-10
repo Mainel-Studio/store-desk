@@ -2,6 +2,7 @@ import '../core/local_data.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
+import '../core/period_change.dart';
 import '../core/rate_tables.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
@@ -27,6 +28,26 @@ PortfolioWindow portfolioWindow(PortfolioPeriod period, DateTime now) {
     PortfolioPeriod.all => DateTime.utc(2008),
   };
   return (from: from, through: through);
+}
+
+/// The period a figure is compared with: as many days as [window] has up to
+/// [through] (the last day with data; the window's end when null), ending
+/// the day before the window starts. Null for [PortfolioPeriod.all].
+PortfolioWindow? previousPortfolioWindow(
+    PortfolioPeriod period, PortfolioWindow window,
+    {DateTime? through}) {
+  if (period == PortfolioPeriod.all) return null;
+  final end = through == null || through.isAfter(window.through)
+      ? window.through
+      : through;
+  if (end.isBefore(window.from)) return null;
+  final days = end.difference(window.from).inDays;
+  final last =
+      DateTime.utc(window.from.year, window.from.month, window.from.day - 1);
+  return (
+    from: DateTime.utc(last.year, last.month, last.day - days),
+    through: last,
+  );
 }
 
 typedef ApplePortfolioSlice = ({
@@ -74,9 +95,37 @@ class PortfolioMetrics {
       this.downloadsPartial = false,
       this.revenuePartial = false,
       this.downloadsThrough,
-      this.revenueThrough});
+      this.revenueThrough,
+      this.previous});
   final int? downloads;
   final Revenue? revenue;
+
+  /// The same figures for the period before, as many days long as the ones
+  /// with data here; null when there is nothing to compare with.
+  final PortfolioMetrics? previous;
+
+  /// Change of [downloads] against [previous]; null when either side misses
+  /// days or the comparison would not be fair.
+  PeriodChange? get downloadsChange {
+    final before = previous;
+    final now = downloads, then = before?.downloads;
+    if (before == null || now == null || then == null) return null;
+    if (downloadsPartial || before.downloadsPartial) return null;
+    if (before.downloadsThrough != null) return null;
+    return PeriodChange.between(now, then);
+  }
+
+  /// Change of [revenue] in US\$ against [previous]; null as
+  /// [downloadsChange], and also when an amount could not be converted.
+  PeriodChange? get revenueChange {
+    final before = previous;
+    final now = revenue, then = before?.revenue;
+    if (before == null || now == null || then == null) return null;
+    if (revenuePartial || before.revenuePartial) return null;
+    if (before.revenueThrough != null) return null;
+    if (now.unconverted.isNotEmpty || then.unconverted.isNotEmpty) return null;
+    return PeriodChange.between(now.usd, then.usd);
+  }
 
   /// La puntuación al final del periodo, del histórico local. No se suma en
   /// los totales.
@@ -95,6 +144,23 @@ class PortfolioMetrics {
       a == null ? b : (b == null || a.isBefore(b) ? a : b);
 
   static PortfolioMetrics combine(Iterable<PortfolioMetrics> slices) {
+    final all = slices.toList();
+    // A total compares only when every part has its previous period.
+    final previous = all.isEmpty || all.any((m) => m.previous == null)
+        ? null
+        : _combine(all.map((m) => m.previous!));
+    final current = _combine(all);
+    return PortfolioMetrics(
+        downloads: current.downloads,
+        revenue: current.revenue,
+        downloadsPartial: current.downloadsPartial,
+        revenuePartial: current.revenuePartial,
+        downloadsThrough: current.downloadsThrough,
+        revenueThrough: current.revenueThrough,
+        previous: previous);
+  }
+
+  static PortfolioMetrics _combine(Iterable<PortfolioMetrics> slices) {
     var downloadsPartial = false, revenuePartial = false;
     int? downloads;
     double? usd;
@@ -166,18 +232,46 @@ PortfolioOverview summarizePortfolio({
         continue;
       }
       linked.add(product);
-      figures[store] = metricsFor(product, window, table);
+      figures[store] = metricsFor(product, window, table, period: period);
     }
   }
   return PortfolioOverview(window, apps,
       availableWindow: activityBounds(linked));
 }
 
-/// Las cifras de una app en una tienda dentro de [window].
+/// Las cifras de una app en una tienda dentro de [window]. Con [period],
+/// también las del periodo anterior para comparar (FTD
+/// cambio-frente-periodo-anterior), del mismo histórico y sin red.
 PortfolioMetrics metricsFor(
-    ProductHistory product, PortfolioWindow window, RateTableVersion table) {
+    ProductHistory product, PortfolioWindow window, RateTableVersion table,
+    {PortfolioPeriod? period}) {
   final downloads = filterSeries(product.downloads, window, addCounts);
   final revenue = filterSeries(product.revenue, window, addAmounts);
+  PortfolioMetrics? previous;
+  if (period != null) {
+    // Tantos días como los que tienen dato ahora; un día sin guardar en el
+    // periodo anterior no se lee como cero: esa cifra no se compara.
+    final d =
+        previousPortfolioWindow(period, window, through: downloads.through);
+    final r = previousPortfolioWindow(period, window, through: revenue.through);
+    final pd = d == null ? null : filterSeries(product.downloads, d, addCounts);
+    final pr = r == null ? null : filterSeries(product.revenue, r, addAmounts);
+    if (pd != null || pr != null) {
+      previous = PortfolioMetrics(
+        downloads: pd?.value,
+        downloadsPartial: pd == null ||
+            pd.partial ||
+            !product.downloads.covers(d!.from, d.through),
+        downloadsThrough: pd?.through,
+        revenue: pr?.value == null ? null : sumUsd(pr!.value!, table),
+        revenuePartial: pr == null ||
+            pr.partial ||
+            product.revenueUnattributed ||
+            !product.revenue.covers(r!.from, r.through),
+        revenueThrough: pr?.through,
+      );
+    }
+  }
   return PortfolioMetrics(
     downloads: downloads.value,
     revenue: revenue.value == null ? null : sumUsd(revenue.value!, table),
@@ -187,6 +281,7 @@ PortfolioMetrics metricsFor(
         (revenue.value != null && product.revenueUnattributed),
     downloadsThrough: downloads.through,
     revenueThrough: revenue.through,
+    previous: previous,
   );
 }
 

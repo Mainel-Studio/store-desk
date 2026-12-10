@@ -65,4 +65,34 @@ topic: sdd
 | 2026-12-08 | cache-informes-tiendas (Manel, tras tres paneles con carreras al borrar): cada cuenta tiene una cola de disco (leer, escribir, borrar en orden) y la copia solo guarda la cuenta que está en Ajustes (`keeps`). | contadores de generación y comprobaciones sueltas · cola por cuenta + solo la cuenta actual | Las comprobaciones sueltas dejaban huecos en cada ronda; con la cola, un borrado siempre va después de lo que ya estaba en marcha y lo deshace. |
 | 2026-12-08 | cache-informes-tiendas (unión de `8f8ec89`): las reglas del arreglo remoto se llevan a la copia local, no se aplican encima. La copia guarda de Google solo el fichero `_overview` o un desglose (una fila por día y segmento) y los cobros con número de pedido y SKU; el resumen de cada app lee también el informe del mes siguiente; solo las filas cobradas reservan un cobro. Apple y Google tienen versión de copia propia. | aplicar las reglas sobre filas ya guardadas · guardarlas ya filtradas | Así el filtro de fechas y el resumen de cada app leen las mismas filas y coinciden (CA6); la versión propia evita descargar otra vez todo Apple por un cambio de Google. |
 | 2026-12-08 | Spec `historico-local-metricas` (Manel): al enlazar se descarga todo el histórico de las tiendas y se guarda por día (descargas, ingresos, valoraciones) por cuenta; Actualizar fuerza el refresco; cambiar el filtro solo filtra lo guardado, sin red. Apple día a día los últimos 360 días y por meses y años antes; el mes frontera es el mensual menos sus días. | leer por periodo (antes) · histórico local | Cada periodo leía de la red con otro reparto de informes y el resultado dependía de qué peticiones salían bien; los filtros no cuadraban entre sí. |
+| 2026-12-09 | Spec `widgets-metricas` (Manel): widgets de macOS e iOS (pequeño y mediano) con descargas e ingresos netos del portafolio; periodo configurable (hoy, 7, 30, 90 días, este mes); con la app abierta, refresco del histórico cada 3 horas. El widget solo lee un resumen JSON por tramos (días sueltos y meses de Apple) que la app guarda en el App Group (`MJ9P3QK34V.com.mainelstudio.store-desk` en macOS, `group.com.mainelstudio.store-desk` en iOS). | solo Mac · Mac e iOS · dentro de la app / el widget lee el histórico entero · resumen de 120 días / refresco con la app cerrada ahora · después | Manel eligió Mac e iOS y el periodo configurable. El resumen evita que el widget conozca el formato del histórico y las monedas; el refresco con la app cerrada necesita un agente aparte y queda para el siguiente paso. |
+| 2026-12-09 | widgets-metricas (Manel): refresco en segundo plano en iOS con `BGAppRefreshTask` (`com.mainelstudio.store-desk.refresh`, cada 3 h como mínimo); en macOS, de momento solo con la app abierta. | app en barra de menús · agente launchd · nada en macOS | Manel eligió «de momento, nada» en macOS y sí en iOS. El acceso del Llavero (`WhenUnlockedThisDeviceOnly`) no se cambia: es *always-human*. |
+| 2026-12-09 | Spec `ingresos-admob` (Manel): ingresos por anuncios de AdMob por app y día, guardados en el histórico local y mostrados aparte de las ventas y en un total. Solo lectura, una cuenta, solo AdMob (sin mediación). | consola de AdMob a mano · integración en Store Desk | Las ventas solas infravaloran las apps con anuncios; la consola no permite comparar ni filtrar sin red. |
+| 2026-12-09 | ingresos-admob (clarify, autopiloto): ciclo 1 = núcleo + CLI + MCP; interfaz, enlace OAuth y widgets diferidos a un ciclo con boceto aprobado. Importes en la moneda de AdMob; día de la zona de la cuenta. | todo de una vez · por ciclos | La interfaz necesita una referencia visual aprobada por Manel. |
 | 2026-12-10 | Spec `gestion-de-versiones` (Manel): gestión de versiones en cinco fases (ver · preparar · enviar y publicar · despliegue gradual · capturas). Store Desk no sube binarios: usa las builds y versionCodes que ya están en la tienda. Capturas como biblioteca de la app con asignaciones por tienda; en Google viajan en la edición del lanzamiento. | capturas antes · subir binarios · orden propuesto | Recomendación aceptada: la fase 1 no escribe y ya sirve; Apple copia las capturas a cada versión nueva, así que pueden esperar. Apple dejó obsoletos los `appScreenshotSets` (App Asset Library). |
+
+## 2026-12-10 — admob-ciclo2 (autopiloto, spec `specs/admob-ciclo2.md`)
+
+- **iOS no trae ni guarda el histórico de AdMob en este ciclo.** Opciones: (a) portar el histórico a iOS;
+  (b) solo importar la credencial desde el Mac y dejar el histórico en macOS. Elegida (b): el histórico
+  local (`LocalAdHistory`) depende de la CLI del llavero de macOS, y el alcance del ciclo es el enlace.
+  Efecto: en iOS la tarjeta muestra el id de editor y «Los ingresos de AdMob se traen desde el Mac».
+  Revisar en el ciclo que porte el histórico a iOS.
+- **La credencial de AdMob viaja dentro de `Credentials` (`credentialsProvider`).** Opciones: un proveedor
+  propio que lee el llavero, o añadirla al mismo proveedor que ya lee Apple y Google. Elegida la segunda:
+  los tests que sustituyen `credentialsProvider` no llegan al llavero (un proveedor propio dejó 45 pruebas
+  con temporizadores pendientes).
+- **Cliente OAuth por definiciones de compilación** (`ADMOB_OAUTH_CLIENT_ID`/`_SECRET`), no versionado. Sin
+  ellas, «Enlazar AdMob» muestra un aviso y no abre el navegador (constitución §5).
+- **`crypto` pasa a dependencia directa** del núcleo y de la raíz (`^3.0.3`). Ya estaba en el árbol como
+  transitiva (3.0.8): no entra ningún paquete nuevo. Motivo: PKCE necesita SHA-256.
+- **El navegador se abre con `/usr/bin/open`** (macOS), sin paquete nuevo. Mismo patrón que `security`.
+- **Desenlazar conserva el histórico** y borra solo la credencial (decisión D3 de la cola de progreso).
+- **Errores del enlace sin cuerpo de respuesta.** El intercambio de token solo muestra el estado HTTP, para
+  que un secreto que el servidor devuelva no llegue a la pantalla ni a los logs.
+- **Cuenta de AdMob = la primera de la API de cuentas** (D2).
+- **Resumen de app: tarjetas de anuncios solo en US$.** Ventas y anuncios en otras monedas no se convierten en
+  esta tarjeta (el histórico de AdMob guarda importes sin convertir). Opciones: convertir con las tablas de
+  cambio del usuario, o mostrar solo US$. Elegida la segunda: la conversión de anuncios queda para cuando
+  Manel la pida. «estimado» es una nota de texto bajo la cifra, no una insignia (diferencia con el boceto,
+  que dice «badge»; se revisa con Manel al ver la captura).

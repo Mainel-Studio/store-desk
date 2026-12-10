@@ -39,6 +39,23 @@ class _Apple {
   }));
 }
 
+/// Apple falso cuyo informe diario trae la columna `Country Code`.
+class _AppleWithCountry {
+  late final AscClient client = AscClient(
+      AppleCredentials('issuer', 'KEY123', keys.ecPem),
+      retryDelay: (_) async {}, httpClient: MockClient((r) async {
+    final d = DateTime.parse(r.url.queryParameters['filter[reportDate]']!);
+    final us = '${d.month.toString().padLeft(2, '0')}/'
+        '${d.day.toString().padLeft(2, '0')}/${d.year}';
+    return http.Response(
+        'Provider\tApple Identifier\tParent Identifier\t'
+        'Product Type Identifier\tUnits\tCustomer Price\t'
+        'Customer Currency\tCountry Code\tBegin Date\n'
+        'APPLE\t1\t\t1\t3\t0\tEUR\tes\t$us\n',
+        200);
+  }));
+}
+
 /// Google falso con objetos en memoria y contador de peticiones.
 class _Google {
   final objects = <String, List<int>>{};
@@ -69,7 +86,7 @@ class _Google {
 }
 
 String _installsCsv(String pkg, Map<String, int> perDay) =>
-    'Date,Package Name,Daily User Installs,Install events\n'
+    'Date,Package Name,Daily Device Installs,Install events\n'
     '${perDay.entries.map((e) => '${e.key},$pkg,${e.value},99').join('\n')}\n';
 
 void main() {
@@ -263,6 +280,27 @@ void main() {
 
   group('Google Play', () {
     test(
+        'reads device installs from the real header, «Package name» in lower case',
+        () async {
+      // Cabecera tal como la escribe Google (informe real de diciembre).
+      final google = _Google()
+        ..objects['stats/installs/installs_com.x_202611_overview.csv'] = utf16(
+            'Date,Package name,Daily Device Installs,Daily Device Uninstalls,'
+            'Daily Device Upgrades,Total User Installs,Daily User Installs,'
+            'Daily User Uninstalls,Active Device Installs,Install events,'
+            'Update events,Uninstall events\n'
+            '2026-11-01,com.x,19,0,0,0,13,10,827,20,152,10\n'
+            '2026-11-02,com.x,12,0,0,0,13,9,824,13,101,8\n',
+            le: true);
+      final lib = ReportLibrary(clock: clock);
+      final rows =
+          await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
+      expect(rows, hasLength(2));
+      expect(rows!.first['Package Name'], 'com.x');
+      expect(rows.map((r) => r['Daily Device Installs']), ['19', '12']);
+    });
+
+    test(
         'CA7: the current month is renewed after an hour; a closed month '
         'is final', () async {
       final google = _Google()
@@ -273,7 +311,7 @@ void main() {
       final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
       Future<int> sum(String month) async =>
           (await lib.googleInstalls(google.client, _bucket, 'com.x', month))!
-              .map((r) => int.parse(r['Daily User Installs']!))
+              .map((r) => int.parse(r['Daily Device Installs']!))
               .fold<int>(0, (a, b) => a + b);
       expect(await sum('202612'), 3);
       expect(await sum('202610'), 5);
@@ -305,13 +343,13 @@ void main() {
         () async {
       final google = _Google()
         ..objects['stats/installs/installs_com.x_202611_country.csv'] = utf16(
-            'Date,Package Name,Country,Daily User Installs\n'
+            'Date,Package Name,Country,Daily Device Installs\n'
             '2026-11-02,com.x,ES,4\n2026-11-02,com.x,FR,1\n'
             '2026-11-02,com.x,ES,4\n'
             '2026-11-02,com.y,ES,9\n2026-10-31,com.x,ES,7\n',
             le: true)
         ..objects['stats/installs/installs_com.x_202611_device.csv'] = utf16(
-            'Date,Package Name,Device,Daily User Installs\n'
+            'Date,Package Name,Device,Daily Device Installs\n'
             '2026-11-02,com.x,phone,50\n',
             le: true);
       final lib = ReportLibrary(clock: clock);
@@ -322,12 +360,12 @@ void main() {
         {
           'Date': '2026-11-02',
           'Package Name': 'com.x',
-          'Daily User Installs': '4'
+          'Daily Device Installs': '4'
         },
         {
           'Date': '2026-11-02',
           'Package Name': 'com.x',
-          'Daily User Installs': '1'
+          'Daily Device Installs': '1'
         },
       ]);
     });
@@ -345,13 +383,13 @@ void main() {
         final google = _Google()
           ..objects['stats/installs/installs_com.x_202611_$dimension.csv'] =
               utf16(
-                  'Date,Package Name,$column,Daily User Installs\n'
+                  'Date,Package Name,$column,Daily Device Installs\n'
                   '2026-11-02,com.x,A,4\n2026-11-02,com.x,B,1\n'
                   '2026-11-02,com.x, A ,4\n2026-11-03,com.x,A,2\n',
                   le: true);
         final rows = await ReportLibrary(clock: clock)
             .googleInstalls(google.client, _bucket, 'com.x', '202611');
-        expect(rows!.map((r) => r['Daily User Installs']), ['4', '1', '2']);
+        expect(rows!.map((r) => r['Daily Device Installs']), ['4', '1', '2']);
       });
     }
 
@@ -366,7 +404,7 @@ void main() {
       test('$name keeps every row', () async {
         final google = _Google()
           ..objects['stats/installs/$file'] = utf16(
-              'Date,Package Name,$header,Daily User Installs\n'
+              'Date,Package Name,$header,Daily Device Installs\n'
               '2026-11-02,com.x,A,4\n2026-11-02,com.x,A,4\n',
               le: true);
         final rows = await ReportLibrary(clock: clock)
@@ -479,14 +517,57 @@ void main() {
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
       final y =
           await lib.googleInstalls(google.client, _bucket, 'com.y', '202610');
-      expect(x!.single['Daily User Installs'], '5');
+      expect(x!.single['Daily Device Installs'], '5');
       expect(y!.single['Package Name'], 'com.y');
-      expect(y.single['Daily User Installs'], '7');
+      expect(y.single['Daily Device Installs'], '7');
     });
 
-    test('an Apple copy saved before the Google format change is still used',
+    test('an old Apple monthly copy, without countries, is still used',
         () async {
       final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      await store.write(
+          appleReportSpace(_vendor),
+          'MONTHLY-2026-10-01',
+          '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+              '"rows":[{"id":"1","parent":"","type":"1","units":4,'
+              '"price":0,"currency":"USD","date":"2026-10-01"}]}');
+      final lib = ReportLibrary(store: store, clock: clock);
+      final got = await lib.appleRows(
+          apple.client, _vendor, 'MONTHLY', DateTime.utc(2026, 10, 1));
+      expect(got!.single.units, 4);
+      expect(apple.hits, isEmpty);
+    });
+
+    test('an old Apple daily copy is asked again once, to learn countries',
+        () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      final space = appleReportSpace(_vendor);
+      await store.write(
+          space,
+          'DAILY-2026-11-20',
+          '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+              '"rows":[{"id":"1","parent":"","type":"1","units":4,'
+              '"price":0,"currency":"USD","date":"2026-11-20"}]}');
+      final lib = ReportLibrary(store: store, clock: clock);
+      final day = DateTime.utc(2026, 11, 20);
+      expect(
+          (await lib.appleRows(apple.client, _vendor, 'DAILY', day))!
+              .single
+              .units,
+          10);
+      expect(apple.hits, ['DAILY:2026-11-20']);
+      expect(jsonDecode((await store.read(space, 'DAILY-2026-11-20'))!)['v'],
+          kAppleReportCopyVersion);
+      await ReportLibrary(store: store, clock: clock)
+          .appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(apple.hits, hasLength(1));
+    });
+
+    test('an old Apple daily copy stays if Apple no longer has the report',
+        () async {
+      final apple = _Apple((_) => 404);
       final store = MemoryReportCacheStore();
       await store.write(
           appleReportSpace(_vendor),
@@ -498,6 +579,17 @@ void main() {
       final got = await lib.appleRows(
           apple.client, _vendor, 'DAILY', DateTime.utc(2026, 11, 20));
       expect(got!.single.units, 4);
+    });
+
+    test('an Apple daily copy keeps the country of each row', () async {
+      final apple = _Apple((_) => null);
+      final store = MemoryReportCacheStore();
+      final day = DateTime.utc(2026, 11, 20);
+      await ReportLibrary(store: store, clock: clock)
+          .appleRows(_AppleWithCountry().client, _vendor, 'DAILY', day);
+      final got = await ReportLibrary(store: store, clock: clock)
+          .appleRows(apple.client, _vendor, 'DAILY', day);
+      expect(got!.single.country, 'ES');
       expect(apple.hits, isEmpty);
     });
 
@@ -511,11 +603,11 @@ void main() {
           'installs-com.x-202610',
           '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
               '"rows":[{"Date":"2026-10-01","Package Name":"com.x",'
-              '"Daily User Installs":"9"}]}');
+              '"Daily Device Installs":"9"}]}');
       final lib = ReportLibrary(store: store, clock: clock);
       final rows =
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
-      expect(rows!.single['Daily User Installs'], '5');
+      expect(rows!.single['Daily Device Installs'], '5');
     });
 
     test('Google: a stale provisional copy survives a failed renewal',
@@ -564,7 +656,7 @@ void main() {
       final lib = ReportLibrary(store: store, clock: clock);
       final rows =
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
-      expect(rows!.single['Daily User Installs'], '5');
+      expect(rows!.single['Daily Device Installs'], '5');
     });
 
     test('CA9: a request running during a clear does not bring the copy back',
@@ -694,7 +786,7 @@ void main() {
       // Seed the slow store with the copy the first library saved.
       store.entries[appleReportSpace(_vendor)] = {
         'DAILY-2026-11-20':
-            '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+            '{"v":$kAppleReportCopyVersion,"state":"definitive","at":"2026-11-21T00:00:00Z",'
                 '"rows":[{"id":"1","parent":"","type":"1","units":10,'
                 '"price":0,"currency":"USD","date":"2026-11-20"}]}',
       };
@@ -783,7 +875,7 @@ void main() {
       final clearing = lib.clearGoogle(_bucket);
       gate.complete();
       await clearing;
-      expect((await running)!.single['Daily User Installs'], '3');
+      expect((await running)!.single['Daily Device Installs'], '3');
       expect(store.entries, isEmpty);
     });
 

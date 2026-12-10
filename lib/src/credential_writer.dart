@@ -19,6 +19,7 @@ class CredentialWriter {
   static const appleKeyId = 'apple.keyId';
   static const applePem = 'apple.p8';
   static const googleServiceAccount = 'google.serviceAccount';
+  static const admobCredentials = 'admob.credentials';
 
   /// The accounts the native side accepts; it rejects any other name.
   static const accounts = [
@@ -26,13 +27,20 @@ class CredentialWriter {
     appleKeyId,
     applePem,
     googleServiceAccount,
+    admobCredentials,
   ];
 
-  static Future<String?> read(String account) => Platform.isWindows
-      ? _windows.read(key: account, options: _windowsOptions)
-      : Platform.isIOS
-          ? readNative(account)
-          : Keychain.read(account);
+  /// Lectura alternativa para los tests (sustituye al llavero del sistema).
+  @visibleForTesting
+  static Future<String?> Function(String account)? readOverride;
+
+  static Future<String?> read(String account) => readOverride != null
+      ? readOverride!(account)
+      : Platform.isWindows
+          ? _windows.read(key: account, options: _windowsOptions)
+          : Platform.isIOS
+              ? readNative(account)
+              : Keychain.read(account);
 
   static Future<void> delete(String account) => Platform.isWindows
       ? _windows.delete(key: account, options: _windowsOptions)

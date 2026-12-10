@@ -117,15 +117,15 @@ void main() {
     sales.clear();
     await second.read(metricsHistoryProvider.notifier).sync(force: true);
     expect(sales, isNotEmpty);
-    // (Aquí Apple no tiene informe del mes en el que empiezan los diarios,
-    // así que ese mes se vuelve a preguntar.)
+    // (Aquí Apple no tiene informe del año en el que empiezan los diarios,
+    // así que ese año se vuelve a preguntar.)
     expect(
-        sales.every((s) =>
-            s.startsWith('DAILY:2026-12-0') || s == 'MONTHLY:2025-12-01'),
+        sales.every(
+            (s) => s.startsWith('DAILY:2026-12-0') || s == 'YEARLY:2025-01-01'),
         true,
         reason: '$sales');
     expect(second.read(metricsSyncingProvider), false);
-    expect(second.read(metricsSyncErrorProvider), isNull);
+    expect(second.read(metricsSyncErrorProvider), isEmpty);
   });
 
   test('un histórico dañado en disco se descarga de nuevo', () async {

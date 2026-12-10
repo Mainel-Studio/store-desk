@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1826,6 +1823,12 @@ abstract class AppLocalizations {
   /// **'El JSON no es de una cuenta de servicio (falta client_email o private_key).'**
   String get coreNotServiceAccount;
 
+  /// No description provided for @coreAdMobRelink.
+  ///
+  /// In es, this message translates to:
+  /// **'AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.'**
+  String get coreAdMobRelink;
+
   /// No description provided for @coreKeychainSaveFailed.
   ///
   /// In es, this message translates to:
@@ -3482,6 +3485,24 @@ abstract class AppLocalizations {
   /// **'Datos parciales'**
   String get portfolioPartial;
 
+  /// No description provided for @changeStableSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Estable respecto al periodo anterior'**
+  String get changeStableSemantics;
+
+  /// No description provided for @changeUpSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube {value} respecto al periodo anterior'**
+  String changeUpSemantics(String value);
+
+  /// No description provided for @changeDownSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja {value} respecto al periodo anterior'**
+  String changeDownSemantics(String value);
+
   /// No description provided for @reportCopyClear.
   ///
   /// In es, this message translates to:
@@ -3517,6 +3538,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.'**
   String get reportCopyHelp;
+
+  /// No description provided for @admobTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'AdMob'**
+  String get admobTitle;
+
+  /// No description provided for @admobHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos por anuncios de tus apps. Solo lectura, con tu cuenta de Google.'**
+  String get admobHelp;
+
+  /// No description provided for @admobPublisher.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta de editor: {id}'**
+  String admobPublisher(Object id);
+
+  /// No description provided for @admobNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get admobNever;
+
+  /// No description provided for @admobLastUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Última actualización: {when}'**
+  String admobLastUpdate(Object when);
+
+  /// No description provided for @admobLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlazar AdMob'**
+  String get admobLink;
+
+  /// No description provided for @admobImportFromMac.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde el Mac'**
+  String get admobImportFromMac;
+
+  /// No description provided for @admobUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get admobUpdate;
+
+  /// No description provided for @admobUnlink.
+  ///
+  /// In es, this message translates to:
+  /// **'Desenlazar'**
+  String get admobUnlink;
+
+  /// No description provided for @admobUnlinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desenlazar AdMob?'**
+  String get admobUnlinkTitle;
+
+  /// No description provided for @admobUnlinkBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra la credencial de este dispositivo. Los ingresos ya guardados se conservan.'**
+  String get admobUnlinkBody;
+
+  /// No description provided for @admobNoClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta compilación no trae la configuración del cliente OAuth de AdMob.'**
+  String get admobNoClient;
+
+  /// No description provided for @admobRelink.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a enlazar AdMob: la autorización ya no vale. Los datos guardados siguen aquí.'**
+  String get admobRelink;
+
+  /// No description provided for @admobLinkFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enlazar AdMob: {error}'**
+  String admobLinkFailed(Object error);
+
+  /// No description provided for @admobNoMacCredential.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay credencial de AdMob en el Mac.'**
+  String get admobNoMacCredential;
+
+  /// No description provided for @admobUpdateFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo actualizar AdMob: {error}'**
+  String admobUpdateFailed(Object error);
+
+  /// No description provided for @admobDataOnMac.
+  ///
+  /// In es, this message translates to:
+  /// **'Los ingresos de AdMob se traen desde el Mac.'**
+  String get admobDataOnMac;
+
+  /// No description provided for @admobNoLinkedApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay apps de AdMob en el histórico.'**
+  String get admobNoLinkedApps;
+
+  /// No description provided for @admobAutoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Coincide automáticamente con {app}'**
+  String admobAutoMatch(Object app);
+
+  /// No description provided for @admobNoLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin asociar'**
+  String get admobNoLink;
+
+  /// No description provided for @admobUnassignedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 app de AdMob sin asignar} other{{count} apps de AdMob sin asignar}}'**
+  String admobUnassignedBanner(num count);
+
+  /// No description provided for @admobAssign.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get admobAssign;
+
+  /// No description provided for @admobAssociateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Asociar apps de AdMob'**
+  String get admobAssociateTitle;
+
+  /// No description provided for @admobAssociate.
+  ///
+  /// In es, this message translates to:
+  /// **'Asociar apps'**
+  String get admobAssociate;
+
+  /// No description provided for @admobSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get admobSales;
+
+  /// No description provided for @admobAds.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncios'**
+  String get admobAds;
+
+  /// No description provided for @admobSalesAndAds.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas + anuncios'**
+  String get admobSalesAndAds;
+
+  /// No description provided for @admobEstimated.
+  ///
+  /// In es, this message translates to:
+  /// **'estimado'**
+  String get admobEstimated;
 
   /// No description provided for @navVersions.
   ///

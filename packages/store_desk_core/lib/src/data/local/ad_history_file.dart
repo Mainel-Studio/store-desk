@@ -1,0 +1,63 @@
+// Dónde se guarda el histórico de AdMob (spec ingresos-admob): en la copia
+// local de informes, en el espacio de la cuenta de AdMob. La cuenta sale de
+// la credencial guardada en el llavero.
+
+import 'dart:convert';
+import 'dart:io';
+
+import '../../core/ad_history.dart';
+import '../../core/keychain.dart';
+import '../google/admob_client.dart';
+import '../report_library.dart';
+
+/// Cuenta del llavero con la credencial de AdMob (JSON de
+/// [AdMobCredentials]).
+const kAdMobKeychainAccount = 'admob.credentials';
+
+const _key = 'ad-history';
+
+class LocalAdHistory {
+  LocalAdHistory(this.store, this.publisher);
+
+  final ReportCacheStore store;
+
+  /// La cuenta de AdMob, o null si no hay ninguna enlazada.
+  final Future<String?> Function() publisher;
+
+  /// La copia de la app de macOS, que comparten la CLI y el MCP.
+  factory LocalAdHistory.macOS() {
+    final home = Platform.environment['HOME'] ?? '';
+    return LocalAdHistory(
+      FileReportCacheStore(Directory(
+          '$home/Library/Application Support/com.mainelstudio.store-desk/report_cache')),
+      () async {
+        final raw = await Keychain.read(kAdMobKeychainAccount);
+        if (raw == null) return null;
+        try {
+          return AdMobCredentials.parse(raw).publisherId;
+        } on FormatException {
+          return null;
+        }
+      },
+    );
+  }
+
+  /// Lo guardado, o null si no hay cuenta, ni histórico, o está dañado.
+  Future<AdHistory?> read() async {
+    final pub = await publisher();
+    if (pub == null) return null;
+    final raw = await store.read(admobReportSpace(pub), _key);
+    if (raw == null) return null;
+    try {
+      final h = AdHistory.fromJson(jsonDecode(raw));
+      return h.publisherId == pub ? h : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> write(AdHistory history) => store.write(
+      admobReportSpace(history.publisherId),
+      _key,
+      jsonEncode(history.toJson()));
+}

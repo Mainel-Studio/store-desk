@@ -93,8 +93,17 @@ class Credentials {
   final GoogleCredentials? google;
   final String? googleJson;
   final bool hasAppleStored;
+
+  /// Credencial de AdMob (cuenta `admob.credentials`), o null si no está
+  /// enlazada. Viaja con las demás para que los tests que sustituyen
+  /// [credentialsProvider] no lleguen al llavero.
+  final AdMobCredentials? admob;
   const Credentials(
-      {this.apple, this.google, this.googleJson, this.hasAppleStored = false});
+      {this.apple,
+      this.google,
+      this.googleJson,
+      this.hasAppleStored = false,
+      this.admob});
 }
 
 class CredentialsNotifier extends AsyncNotifier<Credentials> {
@@ -111,6 +120,16 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
     final keyId = await CredentialWriter.read(_aKeyId);
     final pem = await CredentialWriter.read(_aPem);
     final gJson = await CredentialWriter.read(_gJson);
+    final admobRaw =
+        await CredentialWriter.read(CredentialWriter.admobCredentials);
+    AdMobCredentials? admob;
+    if (admobRaw != null) {
+      try {
+        admob = AdMobCredentials.parse(admobRaw);
+      } on FormatException {
+        admob = null;
+      }
+    }
     GoogleCredentials? g;
     if (gJson != null) {
       try {
@@ -124,6 +143,7 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
       google: g,
       googleJson: gJson,
       hasAppleStored: issuer != null || keyId != null || pem != null,
+      admob: admob,
     );
   }
 

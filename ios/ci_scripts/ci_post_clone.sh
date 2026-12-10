@@ -26,7 +26,19 @@ flutter precache --ios
 flutter pub get --enforce-lockfile
 
 # Xcode Cloud handles the build/archive and signing later. The Runner already uses SwiftPM.
-flutter build ios --release --config-only --no-codesign --no-pub
+# AdMob OAuth client: optional on iOS (it imports the credential from the Mac),
+# passed when the Xcode Cloud workflow defines it.
+admob_defines=()
+if [[ -n "${ADMOB_OAUTH_CLIENT_ID:-}" && -n "${ADMOB_OAUTH_CLIENT_SECRET:-}" ]]; then
+  admob_defines=(
+    --dart-define=ADMOB_OAUTH_CLIENT_ID="$ADMOB_OAUTH_CLIENT_ID"
+    --dart-define=ADMOB_OAUTH_CLIENT_SECRET="$ADMOB_OAUTH_CLIENT_SECRET"
+  )
+elif [[ -n "${ADMOB_OAUTH_CLIENT_ID:-}${ADMOB_OAUTH_CLIENT_SECRET:-}" ]]; then
+  echo "Set both ADMOB_OAUTH_CLIENT_ID and ADMOB_OAUTH_CLIENT_SECRET, or neither" >&2
+  exit 1
+fi
+flutter build ios --release --config-only --no-codesign --no-pub ${admob_defines[@]+"${admob_defines[@]}"}
 for generated in \
   ios/Flutter/Generated.xcconfig \
   ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage/Package.swift; do

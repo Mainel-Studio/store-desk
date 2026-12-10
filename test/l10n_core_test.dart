@@ -68,6 +68,7 @@ CoreText _sample(CoreCode code) => CoreText(
       CoreCode.googleRepeatedAppsPage ||
       CoreCode.googleOffersRepeatedToken ||
       CoreCode.notServiceAccount ||
+      CoreCode.adMobRelink ||
       CoreCode.planNotSent ||
       CoreCode.noApplePricePoint ||
       CoreCode.datedPrice ||
@@ -125,6 +126,7 @@ const _cliSpanish = <CoreCode, String>{
       'Respuesta inesperada de Google Play al leer ofertas: nextPageToken repetido',
   CoreCode.notServiceAccount:
       'El JSON no es de una cuenta de servicio (falta client_email o private_key).',
+  CoreCode.adMobRelink: 'AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.',
   CoreCode.keychainSaveFailed:
       'No se pudo guardar en el llavero: security: -25300',
   CoreCode.missingCredentials: 'Faltan credenciales para Google Play.',
@@ -229,6 +231,7 @@ Set<String> _words(String text) => {
 /// syntax and true cognates. Fixed on purpose: computing it from the English
 /// file would let Spanish leaked into that file whitelist itself.
 const _sharedWords = {
+  'admob',
   'a',
   'android',
   'api',

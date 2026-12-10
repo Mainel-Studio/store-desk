@@ -1,14 +1,19 @@
+import '../core/ad_history.dart';
 import '../core/core_text.dart';
 import '../core/keychain.dart';
 import '../core/listing_text.dart';
 import '../core/local_data.dart';
+import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/pricing_engine.dart';
 import '../core/releases.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
+import '../data/google/admob_client.dart';
 import '../data/google/play_client.dart';
+import '../data/local/ad_history_file.dart';
 import '../data/local/catalog_reader.dart';
+import 'ad_revenue.dart';
 import 'listing_preview.dart';
 import 'price_table.dart';
 import 'pricing_service.dart';
@@ -212,10 +217,136 @@ PricePreview preparePricePreview({
 class DeskQueries {
   final Future<LocalData> Function() _readCatalog;
   final Future<PricingReader> Function(Set<Store>) _openPricing;
-  DeskQueries(this._readCatalog, this._openPricing);
+  final Future<AdHistory?> Function() _readAds;
+  final Future<void> Function(AdHistory) _writeAds;
+  final Future<(AdMobSource, String)?> Function() _openAds;
+  final DateTime Function() _clock;
+  DeskQueries(this._readCatalog, this._openPricing,
+      {Future<AdHistory?> Function()? readAds,
+      Future<void> Function(AdHistory)? writeAds,
+      Future<(AdMobSource, String)?> Function()? openAds,
+      DateTime Function()? clock})
+      : _readAds = readAds ?? _noAds,
+        _writeAds = writeAds ?? _ignoreAds,
+        _openAds = openAds ?? _noSource,
+        _clock = clock ?? DateTime.now;
 
-  factory DeskQueries.local() =>
-      DeskQueries(() => CatalogReader.macOS().read(), _openLocalPricing);
+  factory DeskQueries.local() {
+    final ads = LocalAdHistory.macOS();
+    return DeskQueries(() => CatalogReader.macOS().read(), _openLocalPricing,
+        readAds: ads.read, writeAds: ads.write, openAds: _openLocalAds);
+  }
+
+  static Future<(AdMobSource, String)?> _noSource() async => null;
+
+  static Future<(AdMobSource, String)?> _openLocalAds() async {
+    final raw = await Keychain.read(kAdMobKeychainAccount);
+    if (raw == null) return null;
+    final creds = AdMobCredentials.parse(raw);
+    return (AdMobClient(creds) as AdMobSource, creds.publisherId);
+  }
+
+  /// Trae de AdMob los días nuevos y los que aún pueden cambiar, y los
+  /// guarda. Con fallo, lo guardado no cambia.
+  Future<QueryResult> adSync() async {
+    final (AdMobSource, String)? opened;
+    try {
+      opened = await _openAds();
+    } on FormatException {
+      return _adsNotLinked;
+    }
+    if (opened == null) return _adsNotLinked;
+    final (source, publisher) = opened;
+    final r = await syncAds(source, await _adHistory(),
+        publisherId: publisher, now: _clock().toUtc());
+    if (r.error != null) {
+      final e = r.error;
+      return QueryResult('error', issues: [
+        QueryIssue(
+            e is ApiException && e.text?.code == CoreCode.adMobRelink
+                ? 'admob_relink'
+                : 'admob_unavailable',
+            e is ApiException ? e.message : 'No se pudo leer AdMob.'),
+      ]);
+    }
+    await _writeAds(r.history);
+    return QueryResult('ok', data: {
+      'apps': r.history.apps.length,
+      'syncedAt': r.history.syncedAt?.toUtc().toIso8601String(),
+    });
+  }
+
+  static Future<AdHistory?> _noAds() async => null;
+  static Future<void> _ignoreAds(AdHistory _) async {}
+
+  /// Ingresos por anuncios guardados, por app enlazada (o solo [appId]) y
+  /// por día, de [from] a [through]. Solo lee lo guardado: sin red.
+  Future<QueryResult> adRevenue(
+          {String? appId, required DateTime from, required DateTime through}) =>
+      _withCatalog((local) async {
+        if (through.isBefore(from)) {
+          return _invalid('La fecha final es anterior a la inicial.');
+        }
+        if (appId != null && _findApp(local, appId) == null) {
+          return _invalid('La app no está vinculada.');
+        }
+        final history = await _adHistory();
+        if (history == null) return _adsNotLinked;
+        final window = (from: from, through: through);
+        final r = adRevenueByApp(history, local.apps, window);
+        String day(DateTime d) => d.toIso8601String().substring(0, 10);
+        return QueryResult('ok', data: {
+          'apps': [
+            for (final app in local.apps)
+              if ((appId == null || app.id == appId) && r.byApp[app.id] != null)
+                {
+                  'appId': app.id,
+                  'name': app.name,
+                  'amounts': r.byApp[app.id]!.figure.value,
+                  'estimated': r.byApp[app.id]!.estimated,
+                  'partial': r.byApp[app.id]!.figure.partial,
+                  'days': [
+                    for (final e
+                        in _adDays(history, r.byApp[app.id]!.sources, window)
+                            .entries)
+                      {'date': day(e.key), 'amounts': e.value},
+                  ],
+                },
+          ],
+          if (appId == null)
+            'unassigned': [
+              for (final e in r.unassigned.entries)
+                {'adMobAppId': e.key, 'name': e.value.name},
+            ],
+          if (history.syncedAt case final at?)
+            'syncedAt': at.toUtc().toIso8601String(),
+        });
+      });
+
+  /// Asocia a mano una app de AdMob a una app enlazada ([appId] null quita
+  /// la asociación).
+  Future<QueryResult> linkAd(String adMobAppId, String? appId) =>
+      _withCatalog((local) async {
+        final history = await _adHistory();
+        if (history == null) return _adsNotLinked;
+        if (!history.apps.containsKey(adMobAppId)) {
+          return _invalid('La app de AdMob no está en el histórico.');
+        }
+        if (appId != null && _findApp(local, appId) == null) {
+          return _invalid('La app no está vinculada.');
+        }
+        await _writeAds(history.withLink(adMobAppId, appId));
+        return QueryResult('ok',
+            data: {'adMobAppId': adMobAppId, 'appId': appId});
+      });
+
+  Future<AdHistory?> _adHistory() async {
+    try {
+      return await _readAds();
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<QueryResult> listApps() => _withCatalog((local) async => QueryResult(
         'ok',
@@ -552,6 +683,28 @@ LinkedApp? _findApp(LocalData local, String id) {
     if (app.id == id) return app;
   }
   return null;
+}
+
+const _adsNotLinked = QueryResult('error', issues: [
+  QueryIssue('admob_not_linked',
+      'No hay datos de AdMob guardados. Enlaza AdMob y actualiza.'),
+]);
+
+/// Importes por día de las apps de AdMob [ids] dentro de [window].
+Map<DateTime, Map<String, double>> _adDays(
+    AdHistory history, List<String> ids, DayWindow window) {
+  final out = <DateTime, Map<String, double>>{};
+  for (final id in ids) {
+    for (final s in history.apps[id]!.earnings.spans) {
+      if (s.from.isBefore(window.from) || s.through.isAfter(window.through)) {
+        continue;
+      }
+      out.update(s.from, (v) => addAmounts(v, s.value),
+          ifAbsent: () => s.value);
+    }
+  }
+  return Map.fromEntries(
+      out.entries.toList()..sort((a, b) => a.key.compareTo(b.key)));
 }
 
 QueryResult _invalid(String message) =>

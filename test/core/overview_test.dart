@@ -204,27 +204,31 @@ void main() {
       expect(appleDownloads(rows, '999', window), 0);
     });
 
-    test('refunds (negative units) are excluded from downloads and revenue',
-        () {
+    test('refunds (negative units) subtract revenue, never downloads', () {
       final only = parseAppleSummary(tsv([
         appleRow('111', '1', '-4', '0', 'USD', '12/01/2026'),
         appleRow('111', 'IA1', '-1', '3', 'USD', '12/01/2026'),
       ]));
       expect(appleDownloads(only, '111', window), 0);
-      expect(appleRevenue(only, '111', null, window), isEmpty);
+      // Ingresos menos devoluciones: la de precio 0 no tiene importe.
+      expect(
+          appleRevenue(only, '111', null, window), {'USD': closeTo(-3, 1e-9)});
     });
 
-    test('revenue: units x price per currency, app or SKU parent, no zeros',
-        () {
+    test(
+        'revenue: units x price per currency, app or SKU parent, no zeros, '
+        'minus refunds', () {
       final r = appleRevenue(rows, '111', 'sku.app', window);
       expect(r.keys.toSet(), {'USD', 'EUR'});
-      expect(r['USD'], closeTo(2 * 1.99, 1e-9));
+      // 2 × 1,99 vendidos menos 1 × 1,99 devuelto.
+      expect(r['USD'], closeTo(1.99, 1e-9));
       expect(r['EUR'], closeTo(4.99 + 2.5, 1e-9));
     });
 
     test('revenue without sku ignores parent matches', () {
       final r = appleRevenue(rows, '111', null, window);
-      expect(r, {'EUR': closeTo(2.5, 1e-9)});
+      // La devolución es de la propia app (Apple Identifier 111): cuenta.
+      expect(r, {'EUR': closeTo(2.5, 1e-9), 'USD': closeTo(-1.99, 1e-9)});
     });
 
     test('revenue respects the window', () {
@@ -234,7 +238,7 @@ void main() {
   });
 
   group('decodeUtf16Csv', () {
-    const csv = 'Date,Package Name,Daily User Installs\n'
+    const csv = 'Date,Package Name,Daily Device Installs\n'
         '2026-11-30,"com.x, y",3\n'
         '\n'
         '2026-12-01,"say ""hi""",4\n';
@@ -244,13 +248,13 @@ void main() {
       expect(rows[0]['Date'], '2026-11-30');
       expect(rows[0]['Package Name'], 'com.x, y');
       expect(rows[1]['Package Name'], 'say "hi"');
-      expect(rows[1]['Daily User Installs'], '4');
+      expect(rows[1]['Daily Device Installs'], '4');
     });
 
     test('UTF-16 BE with BOM', () {
       final rows = decodeUtf16Csv(utf16(csv, le: false));
       expect(rows, hasLength(2));
-      expect(rows[0]['Daily User Installs'], '3');
+      expect(rows[0]['Daily Device Installs'], '3');
     });
 
     test('no BOM is UTF-8, with or without a UTF-8 BOM, CRLF too', () {
@@ -273,7 +277,7 @@ void main() {
 
   group('Google reports', () {
     final rows = decodeUtf16Csv(utf16(
-        'Date,Package Name,Daily User Installs,Total Average Rating\n'
+        'Date,Package Name,Daily Device Installs,Total Average Rating\n'
         '2026-11-30,p,5,4.1\n'
         '2026-12-01,p,7,4.2\n'
         '2026-10-31,p,100,3.0\n'
@@ -331,11 +335,28 @@ void main() {
         '2026-10-30,com.x,Charged,USD,9.00\n',
         le: true));
 
-    test('revenue: per currency, package, Charged only, in window', () {
+    test('revenue: per currency, package, charges minus refunds, in window',
+        () {
       final r = googleRevenue(sales, 'com.x', window30(d(2026, 12, 1)));
       expect(r.keys.toSet(), {'EUR', 'USD'});
       expect(r['EUR'], closeTo(3.5, 1e-9));
-      expect(r['USD'], closeTo(3.0, 1e-9));
+      // 3 cobrados y 3 devueltos el mismo día.
+      expect(r['USD'], closeTo(0, 1e-9));
+    });
+
+    test(
+        'revenue: partial refunds and chargebacks subtract, other states '
+        'do not count', () {
+      final rows = decodeUtf16Csv(utf16(
+          'Order Charged Date,Package ID,Financial Status,Currency of Sale,'
+          'Charged Amount\n'
+          '2026-12-01,com.x,Charged,EUR,10.00\n'
+          '2026-12-01,com.x,Partial refund,EUR,-2.00\n'
+          '2026-12-01,com.x,Chargeback,EUR,1.00\n'
+          '2026-12-01,com.x,Pending,EUR,50.00\n',
+          le: true));
+      expect(googleRevenue(rows, 'com.x', [d(2026, 12, 1)]),
+          {'EUR': closeTo(7, 1e-9)});
     });
 
     test('revenue: month boundary', () {
