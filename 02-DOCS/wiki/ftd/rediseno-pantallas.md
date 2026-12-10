@@ -62,7 +62,10 @@ Fuera:
   test/design_system/desk_review_pieces_test.dart test/features/mobile_pricing_test.dart
   test/features/simulate_dialog_test.dart --exclude-tags golden` (6 tests nuevos de la pantalla,
   también a 390 px; 2 nuevos de las piezas).
-- [ ] Fase 8: «Historial, Apps y Ajustes con Cuentas».
+- [x] Fase 8: «Historial, Apps y Ajustes con Cuentas» — prueba: `flutter test
+  test/domain/history_view_test.dart test/features/history_page_test.dart
+  test/features/apps_list_test.dart test/features/accounts_status_test.dart` (4 tests de las
+  funciones puras; 6 del Historial, 2 de Apps y 5 de Cuentas, todos con uno a 390 px).
 - [ ] Fase 9: «Widgets de iOS y macOS».
 
 ## Evidence
@@ -137,6 +140,19 @@ Fuera:
 - Sin verificar: Precios solo se ha visto en tests de widget (1400, 844 × 390, 390 y 217 px), no
   en una pantalla real.
 
+- Fase 8 (2026-12-10): `history_view_test.dart` no compilaba sin las funciones y pasa con ellas
+  (4). Sin el cambio de `history_page.dart` (comprobado con `git stash`), los 6 tests de
+  `history_page_test.dart` fallan; sin el de `apps_page.dart`, falla el de las píldoras (el de 390
+  px vigila que no haya desbordes y pasaba antes). Los 5 de `accounts_status_test.dart` fallaban
+  antes de la píldora. Siguen en verde `admob_card_test`, `mcp_card_test`,
+  `settings_overview_test`, `report_copy_test`, `rate_tables_ui_test`, `app_smoke_test`,
+  `apps_flow_test` y los de navegación móvil (118). Suite completa (`flutter test --exclude-tags
+  golden test/all_tests_bundle.dart`): 1837 pasan, 2 omitidos, 0 fallan (antes 1820). `flutter
+  analyze`: «No issues found!». `dart format`: 0 cambiados. Ningún golden cambia en esta fase:
+  Historial, Apps y Cuentas no salen en ellos.
+- Sin verificar: Historial, Apps y Cuentas solo se han visto en tests de widget (1280 y 390 px), no
+  en una pantalla real.
+
 ## Next
 
-Fase 8: «Historial, Apps y Ajustes con Cuentas».
+Fase 9: «Widgets de iOS y macOS».

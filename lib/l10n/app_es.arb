@@ -3052,5 +3052,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "historyFilterAll": "Todo",
+  "historyKindPrices": "Precios",
+  "historyKindDiscounts": "Descuentos",
+  "historyKindTexts": "Textos",
+  "historyKindVersions": "Versiones",
+  "historyKindScreenshots": "Capturas",
+  "historyOnlyFailed": "Solo con fallos",
+  "historySearch": "Buscar app o detalle",
+  "historyToday": "Hoy",
+  "historyYesterday": "Ayer",
+  "historyApplied": "Aplicado",
+  "historyPartial": "Parcial",
+  "historyFailedOutcome": "Falló",
+  "historyNoMatches": "Ningún envío coincide con el filtro.",
+  "appsPendingDrafts": "{count, plural, =1{1 borrador sin aplicar} other{{count} borradores sin aplicar}}",
+  "@appsPendingDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsUpToDate": "Al día",
+  "appsStoreNotLinked": "{store}: sin vincular",
+  "@appsStoreNotLinked": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWarning": "Conectada, con un aviso"
 }

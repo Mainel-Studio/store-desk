@@ -4087,4 +4087,68 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyFilterAll => 'Todo';
+
+  @override
+  String get historyKindPrices => 'Precios';
+
+  @override
+  String get historyKindDiscounts => 'Descuentos';
+
+  @override
+  String get historyKindTexts => 'Textos';
+
+  @override
+  String get historyKindVersions => 'Versiones';
+
+  @override
+  String get historyKindScreenshots => 'Capturas';
+
+  @override
+  String get historyOnlyFailed => 'Solo con fallos';
+
+  @override
+  String get historySearch => 'Buscar app o detalle';
+
+  @override
+  String get historyToday => 'Hoy';
+
+  @override
+  String get historyYesterday => 'Ayer';
+
+  @override
+  String get historyApplied => 'Aplicado';
+
+  @override
+  String get historyPartial => 'Parcial';
+
+  @override
+  String get historyFailedOutcome => 'Falló';
+
+  @override
+  String get historyNoMatches => 'Ningún envío coincide con el filtro.';
+
+  @override
+  String appsPendingDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borradores sin aplicar',
+      one: '1 borrador sin aplicar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsUpToDate => 'Al día';
+
+  @override
+  String appsStoreNotLinked(String store) {
+    return '$store: sin vincular';
+  }
+
+  @override
+  String get accountWarning => 'Conectada, con un aviso';
 }

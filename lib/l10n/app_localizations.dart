@@ -6122,6 +6122,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
   String pricingProductChanges(int count);
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyKindPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios'**
+  String get historyKindPrices;
+
+  /// No description provided for @historyKindDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos'**
+  String get historyKindDiscounts;
+
+  /// No description provided for @historyKindTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos'**
+  String get historyKindTexts;
+
+  /// No description provided for @historyKindVersions.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones'**
+  String get historyKindVersions;
+
+  /// No description provided for @historyKindScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get historyKindScreenshots;
+
+  /// No description provided for @historyOnlyFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con fallos'**
+  String get historyOnlyFailed;
+
+  /// No description provided for @historySearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar app o detalle'**
+  String get historySearch;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get historyYesterday;
+
+  /// No description provided for @historyApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicado'**
+  String get historyApplied;
+
+  /// No description provided for @historyPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Parcial'**
+  String get historyPartial;
+
+  /// No description provided for @historyFailedOutcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Falló'**
+  String get historyFailedOutcome;
+
+  /// No description provided for @historyNoMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún envío coincide con el filtro.'**
+  String get historyNoMatches;
+
+  /// No description provided for @appsPendingDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 borrador sin aplicar} other{{count} borradores sin aplicar}}'**
+  String appsPendingDrafts(int count);
+
+  /// No description provided for @appsUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get appsUpToDate;
+
+  /// No description provided for @appsStoreNotLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: sin vincular'**
+  String appsStoreNotLinked(String store);
+
+  /// No description provided for @accountWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectada, con un aviso'**
+  String get accountWarning;
 }
 
 class _AppLocalizationsDelegate

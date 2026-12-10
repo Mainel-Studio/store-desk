@@ -458,6 +458,7 @@ class _AdMobBody extends ConsumerWidget {
               title: l.admobTitle,
               help: l.admobHelp,
               connected: c != null,
+              failing: ref.watch(admobSyncFailedProvider),
             ),
             if (c != null) ...[
               DeskRow(title: l.admobPublisher(c.publisherId)),

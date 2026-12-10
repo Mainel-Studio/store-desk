@@ -365,3 +365,32 @@ topic: sdd
   pruebas propias y funciona igual con la franja y la barra.
 - **`_cellColors` solo pide el color de aviso para «Falta»**: así la píldora de «cambio» sirve en
   pantallas que se prueban sin el tema de Store Desk.
+
+## 2026-12-10 — Rediseño de pantallas, fase 8: Historial, Apps y Ajustes con Cuentas
+
+- **La vista del historial vive en `store_desk_core/domain/history_view.dart`** (`historyKind`,
+  `historyOutcome`, `historyMatches`, `historyByDay`), sin Flutter y con tests propios. Solo leen
+  las entradas guardadas; no cambia cómo se escriben.
+- **Tipos del historial**: los que ya existen. `kind` dice textos, versiones o capturas; sin `kind`,
+  descuentos si el detalle lleva `type: discount` y si no, precios. Los filtros solo enseñan los
+  tipos que hay (y «Todo»).
+- **Resultado**: sin fallos, «Aplicado» (punto verde); con fallos y algún cambio, «Parcial»
+  (naranja); solo fallos, «Falló» (rojo). Los números de siempre siguen en la línea de debajo,
+  que ahora lleva la hora y no la fecha: la fecha es la del grupo («Hoy», «Ayer» o «30 nov 2026»,
+  con el reloj de `overviewClockProvider` para poder probarlo).
+- **Búsqueda** en el nombre guardado (app y producto) y en cualquier valor del detalle (país,
+  idioma, mensaje de la tienda). Los números de los filtros cuentan todo el historial, no lo
+  filtrado.
+- **Apps**: cada fila dice «N borradores sin aplicar» (los de `pendingDrafts`, fase 6) o «Al día»
+  y una píldora por tienda («App Store», «Google Play: sin vincular»). La fila pasa de `DeskRow` a
+  una propia para que las píldoras bajen de línea en el teléfono; conserva `app-row-<id>` y abrir
+  al pulsar. La cabecera de una app abierta (`app_detail.dart`) no cambia: sale en los goldens del
+  Resumen y sus acciones (importar, unir, separar, icono) quedan igual.
+- **Cuentas**: la cabecera de cada cuenta lleva punto y píldora: «Conectada», «Sin conectar»,
+  «Con error» (AdMob con la última lectura fallida, `admobSyncFailedProvider`) o «Conectada, con un
+  aviso» (App Store o Google Play con informes que no se pudieron descargar,
+  `metricsSyncErrorProvider`, o con «Guardar y comprobar» diciendo que no hay permiso). Para lo
+  último, la fila de acceso a informes anota su resultado en `reportAccessResultProvider` (memoria
+  de la sesión). Ninguna comprobación nueva, nada cambia en el llavero.
+- **Servidor MCP y tablas**: el MCP usa la misma cabecera, así que cambia solo de estilo (píldora
+  en lugar de etiqueta); su lógica y la de las tablas no se tocan.

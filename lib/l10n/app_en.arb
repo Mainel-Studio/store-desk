@@ -1410,5 +1410,37 @@
         "type": "int"
       }
     }
-  }
+  },
+  "historyFilterAll": "All",
+  "historyKindPrices": "Prices",
+  "historyKindDiscounts": "Discounts",
+  "historyKindTexts": "Texts",
+  "historyKindVersions": "Versions",
+  "historyKindScreenshots": "Screenshots",
+  "historyOnlyFailed": "Only with failures",
+  "historySearch": "Search app or detail",
+  "historyToday": "Today",
+  "historyYesterday": "Yesterday",
+  "historyApplied": "Applied",
+  "historyPartial": "Partial",
+  "historyFailedOutcome": "Failed",
+  "historyNoMatches": "No change matches the filter.",
+  "appsPendingDrafts": "{count, plural, =1{1 draft not applied} other{{count} drafts not applied}}",
+  "@appsPendingDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsUpToDate": "Up to date",
+  "appsStoreNotLinked": "{store}: not linked",
+  "@appsStoreNotLinked": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWarning": "Connected, with a warning"
 }

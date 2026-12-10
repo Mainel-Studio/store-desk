@@ -4075,4 +4075,68 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyFilterAll => 'All';
+
+  @override
+  String get historyKindPrices => 'Prices';
+
+  @override
+  String get historyKindDiscounts => 'Discounts';
+
+  @override
+  String get historyKindTexts => 'Texts';
+
+  @override
+  String get historyKindVersions => 'Versions';
+
+  @override
+  String get historyKindScreenshots => 'Screenshots';
+
+  @override
+  String get historyOnlyFailed => 'Only with failures';
+
+  @override
+  String get historySearch => 'Search app or detail';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyApplied => 'Applied';
+
+  @override
+  String get historyPartial => 'Partial';
+
+  @override
+  String get historyFailedOutcome => 'Failed';
+
+  @override
+  String get historyNoMatches => 'No change matches the filter.';
+
+  @override
+  String appsPendingDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts not applied',
+      one: '1 draft not applied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsUpToDate => 'Up to date';
+
+  @override
+  String appsStoreNotLinked(String store) {
+    return '$store: not linked';
+  }
+
+  @override
+  String get accountWarning => 'Connected, with a warning';
 }
