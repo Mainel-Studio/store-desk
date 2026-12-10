@@ -12,11 +12,12 @@ import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import '../../data/local/report_cache.dart';
 import 'accounts_page.dart' show credentialFilePickerProvider;
 import 'admob_association.dart';
 
 // Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2). El enlace de
-// macOS abre Google en el navegador; iOS importa la credencial del Mac. La
+// macOS y Windows abre Google en el navegador; iOS importa la credencial del Mac. La
 // credencial vive en el llavero (cuenta `admob.credentials`).
 
 /// Cliente OAuth de escritorio, pasado al compilar (no se versiona).
@@ -46,8 +47,13 @@ class KeychainAdMobVault implements AdMobVault {
       CredentialWriter.delete(CredentialWriter.admobCredentials);
 }
 
-/// macOS puede enlazar (navegador y CLI); iOS solo importa desde el Mac.
-final admobOnMacProvider = Provider<bool>((ref) => Platform.isMacOS);
+/// macOS y Windows enlazan con el navegador; iOS solo importa desde el Mac.
+bool admobCanLink({required bool macOS, required bool windows}) =>
+    macOS || windows;
+
+/// Verdadero donde se enlaza y se trae el histórico (macOS y Windows).
+final admobOnMacProvider = Provider<bool>((ref) =>
+    admobCanLink(macOS: Platform.isMacOS, windows: Platform.isWindows));
 
 final admobVaultProvider = Provider<AdMobVault>((ref) => KeychainAdMobVault());
 
@@ -55,8 +61,16 @@ final admobVaultProvider = Provider<AdMobVault>((ref) => KeychainAdMobVault());
 final admobCredentialsProvider = Provider<AsyncValue<AdMobCredentials?>>(
     (ref) => ref.watch(credentialsProvider).whenData((c) => c.admob));
 
+/// El programa que abre [url] en el navegador del sistema. Sin shell: la
+/// URL va como un solo argumento.
+(String, List<String>) browserCommand(Uri url, {required bool windows}) =>
+    windows
+        ? ('rundll32', ['url.dll,FileProtocolHandler', url.toString()])
+        : ('/usr/bin/open', [url.toString()]);
+
 Future<void> _openInBrowser(Uri url) async {
-  await Process.run('/usr/bin/open', [url.toString()]);
+  final (exe, args) = browserCommand(url, windows: Platform.isWindows);
+  await Process.run(exe, args);
 }
 
 final admobLinkProvider = Provider<Future<AdMobCredentials> Function()>((ref) {
@@ -87,9 +101,33 @@ final admobSyncProvider =
   };
 });
 
-/// El histórico de AdMob del Mac. Seam para los tests.
-final admobLocalHistoryProvider =
-    Provider<LocalAdHistory>((ref) => LocalAdHistory.macOS());
+/// El histórico de AdMob: en macOS, la copia que comparten la CLI y el MCP;
+/// en Windows, la carpeta de datos de la app.
+LocalAdHistory admobLocalHistoryFor({
+  required bool windows,
+  ReportCacheStore Function()? appStore,
+  Future<String?> Function()? publisher,
+}) {
+  if (!windows) return LocalAdHistory.macOS();
+  return LocalAdHistory(
+    (appStore ?? AppReportCacheStore.new)(),
+    publisher ??
+        () async {
+          final raw =
+              await CredentialWriter.read(CredentialWriter.admobCredentials);
+          if (raw == null) return null;
+          try {
+            return AdMobCredentials.parse(raw).publisherId;
+          } on FormatException {
+            return null;
+          }
+        },
+  );
+}
+
+/// El histórico de AdMob de este equipo. Seam para los tests.
+final admobLocalHistoryProvider = Provider<LocalAdHistory>(
+    (ref) => admobLocalHistoryFor(windows: Platform.isWindows));
 
 /// Verdadero mientras se espera a que Google devuelva la vuelta del enlace.
 final admobLinkingProvider = StateProvider<bool>((ref) => false);
