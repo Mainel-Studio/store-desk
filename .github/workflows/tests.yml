@@ -1,13 +1,20 @@
 name: Tests
 
-# Changes that cannot alter a test result on Linux do not start the suite:
+# CI minutes are limited (private repo on GitHub Free), so the suite runs
+# once per PR, as in Sudokuly: when it is opened ready for review, when a
+# draft is marked ready, or when the `test` label is added (remove and add it
+# again to re-run after more pushes). Pushes to an open PR and merges to main
+# do not run it. Run it by hand with workflow_dispatch.
+#
+# Changes that cannot alter a test result on Linux do not start it either:
 # docs, harness notes, and native code for platforms CI does not build
-# (Windows, iOS, the Swift widgets). macos/ stays in: a test reads its
-# entitlements.
+# (Windows, iOS, the Swift widgets). macos/ stays in: tests read its
+# entitlements and Swift sources.
 on:
-  push:
+  pull_request:
     branches: [main]
-    paths-ignore: &skip
+    types: [opened, reopened, ready_for_review, labeled]
+    paths-ignore:
       - '**/*.md'
       - '02-DOCS/**'
       - 'docs/**'
@@ -18,15 +25,15 @@ on:
       - 'windows/**'
       - 'ios/**'
       - '.github/workflows/windows-release.yml'
-  pull_request:
-    paths-ignore: *skip
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  # Adding any other label must not cancel a run in progress, so those
+  # events get a group of their own (their job is skipped anyway).
+  group: tests-${{ github.event.pull_request.number || github.ref }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'test') && github.run_id || 'run' }}
   cancel-in-progress: true
 
 jobs:
@@ -35,13 +42,10 @@ jobs:
     # openssl), so it runs on Linux. Golden tests are tagged `golden` and
     # skipped here: their PNGs were rendered on macOS and fonts differ on Linux.
     # Run them locally on a Mac with `flutter test`.
-    #
-    # A pull request already ran the suite on its merge result, so the push
-    # its merge commit makes to main is skipped (a skipped job bills nothing).
-    # Direct pushes to main still run.
     if: >-
-      github.event_name != 'push' ||
-      !startsWith(github.event.head_commit.message, 'Merge pull request #')
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft == false &&
+       (github.event.action != 'labeled' || github.event.label.name == 'test'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -68,8 +72,14 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # One entry point that imports every *_test.dart file, so the suite is
+      # compiled once instead of once per file (as in Sudokuly). Files with a
+      # file-level annotation such as @TestOn run on their own next to it.
       - name: App and core tests
-        run: flutter test --exclude-tags golden
+        run: |
+          python3 scripts/generate_test_bundle.py
+          flutter test --exclude-tags golden test/all_tests_bundle.dart \
+            $(cat test/bundle_excluded.txt)
 
       - name: CLI and MCP tests (store_desk_tools)
         working-directory: packages/store_desk_tools
