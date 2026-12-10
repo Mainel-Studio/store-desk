@@ -1,7 +1,7 @@
 ---
 author: Manel Fernandez
 branch: feature/admob-ignorar-apps
-status: in-progress
+status: review
 ---
 # AdMob: ignorar apps y diálogo de asociación
 
@@ -25,7 +25,7 @@ La API de AdMob no dice qué apps están ocultas (v1 y v1beta, campos de App rev
 - [x] Ingresos de anuncios solo en US$; otras monedas, con la nota ya existente.
 - [x] Resumen de todas las apps: anuncios dentro de cada tarjeta de tienda (periodo elegido, con cambio), sin fila aparte; el total de todas las apps suma los anuncios de las apps asociadas (30b04f6, 810208e). Suite: 1498 verdes.
 - [x] Anuncios convertidos a US$ con la tabla de cambio de las ventas (tests en `test/features/admob_overview_test.dart`).
-- [x] Probado por Manel en su Mac (2026-12-10): «Todo bien».
+- [x] Probado por Manel en su Mac (2026-12-10): «Todo bien», dos veces (la segunda con portafolio, total y conversión).
 
 ## Evidence
 - Tests nuevos: JSON/merge/deshacer de `ignored`, `adRevenueByApp` sin ignoradas, «Ignorar» por la ruta real (banner y deshacer), diálogo con solo «Cerrar».
