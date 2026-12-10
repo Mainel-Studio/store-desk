@@ -51,8 +51,10 @@ Future<void> _pump(
   Future<Object?> Function(AdMobCredentials)? sync,
   bool onMac = true,
   Future<XFile?> Function(XTypeGroup)? picker,
+  AdMobLinkSession? session,
+  double width = 900,
 }) async {
-  tester.view.physicalSize = const Size(900, 1200);
+  tester.view.physicalSize = Size(width, 1200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
@@ -65,6 +67,7 @@ Future<void> _pump(
       admobLastSyncProvider.overrideWith((ref) async => null),
       admobLinkProvider.overrideWithValue(link ?? () async => _creds),
       admobSyncProvider.overrideWithValue(sync ?? (c) async => null),
+      if (session != null) admobLinkSessionProvider.overrideWithValue(session),
     ],
     child: MaterialApp(
       theme: storeTheme(Brightness.light),
@@ -254,6 +257,67 @@ void main() {
     waiting.complete(_creds);
     await tester.pumpAndSettle();
     expect(vault.stored, isNotNull);
+  });
+
+  testWidgets(
+      'mientras se espera a Google, Cancelar corta la espera y vuelve a '
+      'activar Enlazar', (tester) async {
+    final vault = _FakeVault();
+    final waiting = Completer<AdMobCredentials>();
+    final session = AdMobLinkSession();
+    var cancelled = 0;
+    await _pump(tester, vault: vault, link: () {
+      session.cancel = () async {
+        cancelled++;
+        waiting.completeError(AdMobLinkException(
+            AdMobLinkReason.cancelled, 'Se canceló el enlace.'));
+      };
+      return waiting.future;
+    }, session: session);
+
+    await tester.tap(find.text('Enlazar AdMob'));
+    await tester.pump();
+    expect(find.text('Esperando a Google…'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(cancelled, 1);
+    expect(session.cancel, isNull);
+    // Cancelar a propósito no muestra ningún aviso de error.
+    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text('Esperando a Google…'), findsNothing);
+    final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Enlazar AdMob'));
+    expect(button.onPressed, isNotNull);
+    expect(vault.stored, isNull);
+  });
+
+  test('el enlace real deja en la sesión cómo cancelarlo', () async {
+    final session = AdMobLinkSession();
+    final oauth = AdMobOAuth(
+      clientId: 'cid',
+      clientSecret: 'sec',
+      openBrowser: (u) async {},
+      loopback: HttpLoopbackReceiver(),
+    );
+    final linking = startAdMobLink(oauth, session);
+    expect(session.cancel, isNotNull);
+    await session.cancel!();
+    await expectLater(linking, throwsA(isA<AdMobLinkException>()));
+  });
+
+  testWidgets('en una tarjeta estrecha, la espera no desborda', (tester) async {
+    final vault = _FakeVault();
+    final waiting = Completer<AdMobCredentials>();
+    await _pump(tester, vault: vault, link: () => waiting.future, width: 360);
+    expect(tester.takeException(), isNull, reason: 'antes de enlazar');
+    await tester.tap(find.text('Enlazar AdMob'));
+    await tester.pump();
+    expect(find.text('Esperando a Google…'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    waiting.completeError(
+        AdMobLinkException(AdMobLinkReason.cancelled, 'Se canceló el enlace.'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Ajustes → Cuentas muestra la tarjeta de AdMob', (tester) async {

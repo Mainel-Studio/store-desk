@@ -49,6 +49,22 @@ Future<T> _realNetwork<T>(Future<T> Function() body) async {
 }
 
 void main() {
+  test('cancelar corta la espera al momento y cierra el puerto', () async {
+    final oauth = AdMobOAuth(
+      clientId: 'cid',
+      clientSecret: 'sec',
+      openBrowser: (_) async {},
+      loopback: HttpLoopbackReceiver(),
+    );
+    final linking = oauth.link();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await oauth.cancel();
+    await expectLater(
+        linking,
+        throwsA(isA<AdMobLinkException>()
+            .having((e) => e.reason, 'reason', AdMobLinkReason.cancelled)));
+  });
+
   late Uri opened;
 
   AdMobOAuth flow(LoopbackReceiver loopback, http.Client client,
@@ -82,6 +98,61 @@ void main() {
     expect(q['state'], isNotEmpty);
   });
 
+  test('cancelar antes de abrir el puerto acaba al momento, sin esperar',
+      () async {
+    final loop = _FakeLoopback(() => Completer<Map<String, String>>().future);
+    final oauth = AdMobOAuth(
+        clientId: 'cid',
+        clientSecret: 'sec',
+        openBrowser: (u) async {},
+        loopback: loop);
+    await oauth.cancel();
+    await expectLater(
+        oauth.link(),
+        throwsA(isA<AdMobLinkException>()
+            .having((e) => e.reason, 'reason', AdMobLinkReason.cancelled)));
+    expect(loop.waitedFor, isNull);
+    expect(loop.closed, isTrue);
+  });
+
+  test('cancelar durante el canje no devuelve credencial', () async {
+    final loop = _FakeLoopback(() async => {'code': 'c', 'state': 'x'});
+    late AdMobOAuth oauth;
+    late String sentState;
+    oauth = AdMobOAuth(
+      clientId: 'cid',
+      clientSecret: 'sec',
+      openBrowser: (u) async => sentState = u.queryParameters['state']!,
+      loopback: _FakeLoopback(() async => {'code': 'c', 'state': sentState}),
+      httpClient: MockClient((r) async {
+        await oauth.cancel();
+        return r.url.path.endsWith('token')
+            ? _json({'access_token': 'at', 'refresh_token': 'rt'})
+            : _json({
+                'account': [
+                  {'publisherId': 'pub-1'}
+                ]
+              });
+      }),
+    );
+    expect(loop.closed, isFalse);
+    await expectLater(
+        oauth.link(),
+        throwsA(isA<AdMobLinkException>()
+            .having((e) => e.reason, 'reason', AdMobLinkReason.cancelled)));
+  });
+
+  test('cancelar cierra el puerto de retorno', () async {
+    final loop = _FakeLoopback(() => Completer<Map<String, String>>().future);
+    final oauth = AdMobOAuth(
+        clientId: 'cid',
+        clientSecret: 'sec',
+        openBrowser: (u) async {},
+        loopback: loop);
+    await oauth.cancel();
+    expect(loop.closed, isTrue);
+  });
+
   test('por defecto espera 5 minutos la vuelta de Google', () async {
     final loop = _FakeLoopback(() async => {'error': 'access_denied'});
     await expectLater(
@@ -111,7 +182,7 @@ void main() {
       }
       expect(r.headers['Authorization'], 'Bearer at');
       return _json({
-        'accounts': [
+        'account': [
           {'name': 'accounts/pub-7', 'publisherId': 'pub-7'}
         ]
       });
@@ -207,7 +278,7 @@ void main() {
         });
     final client = MockClient((r) async => r.url.host == 'oauth2.googleapis.com'
         ? _json({'access_token': 'at', 'refresh_token': 'rt'})
-        : _json({'accounts': []}));
+        : _json({'account': []}));
     await expectLater(
         flow(loop, client).link(),
         throwsA(isA<AdMobLinkException>()

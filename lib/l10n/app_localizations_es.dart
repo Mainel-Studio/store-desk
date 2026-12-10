@@ -2360,6 +2360,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admobLink => 'Enlazar AdMob';
 
   @override
+  String get admobWaitingGoogle => 'Esperando a Google…';
+
+  @override
   String get admobImportFromMac => 'Importar desde el Mac';
 
   @override

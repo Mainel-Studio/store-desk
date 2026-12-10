@@ -3578,6 +3578,12 @@ abstract class AppLocalizations {
   /// **'Enlazar AdMob'**
   String get admobLink;
 
+  /// No description provided for @admobWaitingGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando a Google…'**
+  String get admobWaitingGoogle;
+
   /// No description provided for @admobImportFromMac.
   ///
   /// In es, this message translates to:

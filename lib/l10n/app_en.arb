@@ -863,6 +863,7 @@
   "admobNever": "Never",
   "admobLastUpdate": "Last update: {when}",
   "admobLink": "Link AdMob",
+  "admobWaitingGoogle": "Waiting for Google…",
   "admobImportFromMac": "Import from Mac",
   "admobUpdate": "Update",
   "admobUnlink": "Unlink",

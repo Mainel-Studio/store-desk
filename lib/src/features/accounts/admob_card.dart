@@ -73,18 +73,34 @@ Future<void> _openInBrowser(Uri url) async {
   await Process.run(exe, args);
 }
 
+/// El enlace en curso: cómo cortar su espera, o null si no hay ninguno.
+class AdMobLinkSession {
+  Future<void> Function()? cancel;
+}
+
+final admobLinkSessionProvider =
+    Provider<AdMobLinkSession>((ref) => AdMobLinkSession());
+
 final admobLinkProvider = Provider<Future<AdMobCredentials> Function()>((ref) {
   return () {
     if (kAdMobOAuthClientId.isEmpty || kAdMobOAuthClientSecret.isEmpty) {
       throw const AdMobNoClientException();
     }
-    return AdMobOAuth(
+    final oauth = AdMobOAuth(
       clientId: kAdMobOAuthClientId,
       clientSecret: kAdMobOAuthClientSecret,
       openBrowser: _openInBrowser,
-    ).link();
+    );
+    return startAdMobLink(oauth, ref.read(admobLinkSessionProvider));
   };
 });
+
+/// Deja en [session] cómo cancelar [oauth] y empieza el enlace.
+Future<AdMobCredentials> startAdMobLink(
+    AdMobOAuth oauth, AdMobLinkSession session) {
+  session.cancel = oauth.cancel;
+  return oauth.link();
+}
 
 /// Trae el histórico con [creds] y lo guarda. Devuelve el error, o null. En
 /// iOS no hace nada: el histórico se trae desde el Mac.
@@ -186,9 +202,21 @@ class _AdMobBody extends ConsumerWidget {
       if (err != null && context.mounted) {
         _snack(context, _errorFor(l, err, update: true));
       }
+    } on AdMobLinkException catch (e) {
+      // Cancelar a propósito no es un fallo: no se avisa.
+      if (e.reason == AdMobLinkReason.cancelled &&
+          e.message == 'Se canceló el enlace.') {
+        return;
+      }
+      // Estos mensajes son textos fijos, sin código, token ni secreto.
+      debugPrint('AdMob: el enlace falló: ${e.reason.name}: ${e.message}');
+      if (context.mounted) _snack(context, _errorFor(l, e, update: false));
     } catch (e) {
+      // Otros errores pueden llevar trozos de la respuesta: solo el tipo.
+      debugPrint('AdMob: el enlace falló: ${e.runtimeType}');
       if (context.mounted) _snack(context, _errorFor(l, e, update: false));
     } finally {
+      ref.read(admobLinkSessionProvider).cancel = null;
       ref.read(admobLinkingProvider.notifier).state = false;
     }
     _refresh(ref);
@@ -278,6 +306,21 @@ class _AdMobBody extends ConsumerWidget {
                     .add_Hm()
                     .format(last.valueOrNull!.toLocal()))),
             if (!onMac) Text(l.admobDataOnMac),
+          ],
+          if (c == null && linking) ...[
+            SizedBox(height: DeskSpace.xs),
+            Row(children: [
+              Expanded(
+                child: Text(l.admobWaitingGoogle,
+                    style: theme.textTheme.bodySmall,
+                    overflow: TextOverflow.ellipsis),
+              ),
+              TextButton(
+                onPressed: () =>
+                    ref.read(admobLinkSessionProvider).cancel?.call(),
+                child: Text(l.cancel),
+              ),
+            ]),
           ],
           SizedBox(height: DeskSpace.md),
           Row(children: [

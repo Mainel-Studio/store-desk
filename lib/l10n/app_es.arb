@@ -1833,6 +1833,7 @@
   "admobNever": "Nunca",
   "admobLastUpdate": "Última actualización: {when}",
   "admobLink": "Enlazar AdMob",
+  "admobWaitingGoogle": "Esperando a Google…",
   "admobImportFromMac": "Importar desde el Mac",
   "admobUpdate": "Actualizar",
   "admobUnlink": "Desenlazar",
