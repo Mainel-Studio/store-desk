@@ -51,6 +51,7 @@ Future<void> _pump(
   Future<AdMobCredentials> Function()? link,
   Future<Object?> Function(AdMobCredentials)? sync,
   bool onMac = true,
+  bool? canSync,
   Future<XFile?> Function(XTypeGroup)? picker,
   AdMobLinkSession? session,
   double width = 900,
@@ -62,6 +63,7 @@ Future<void> _pump(
     overrides: [
       credentialsProvider.overrideWith(() => _VaultCredentials(vault)),
       admobOnMacProvider.overrideWithValue(onMac),
+      admobCanSyncProvider.overrideWithValue(canSync ?? onMac),
       credentialFilePickerProvider
           .overrideWithValue(picker ?? (group) async => null),
       admobVaultProvider.overrideWithValue(vault),
@@ -132,6 +134,16 @@ void main() {
 
     expect(find.textContaining('Vuelve a enlazar AdMob'), findsOneWidget);
     expect(vault.stored, isNotNull);
+  });
+
+  testWidgets(
+      'en iOS con la credencial importada, Actualizar y Asociar apps, '
+      'sin el aviso de que se trae desde el Mac', (tester) async {
+    await _pump(tester, vault: _FakeVault(_creds), onMac: false, canSync: true);
+    expect(find.text('Actualizar'), findsOneWidget);
+    expect(find.text('Asociar apps'), findsWidgets);
+    expect(find.text('Los ingresos de AdMob se traen desde el Mac.'),
+        findsNothing);
   });
 
   testWidgets('en iOS, importar una credencial válida del Mac la guarda',

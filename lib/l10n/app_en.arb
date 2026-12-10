@@ -875,7 +875,6 @@
   "admobLinkFailed": "Could not link AdMob: {error}",
   "admobNoMacCredential": "There is no AdMob credential on the Mac.",
   "admobUpdateFailed": "Could not update AdMob: {error}",
-  "admobDataOnMac": "AdMob earnings are fetched from the Mac.",
   "admobNoLinkedApps": "There are no AdMob apps in the history yet.",
   "admobAutoMatch": "Matched automatically to {app}",
   "admobNoLink": "Not linked",

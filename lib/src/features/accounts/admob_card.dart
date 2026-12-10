@@ -21,9 +21,10 @@ import 'accounts_page.dart'
     show AccountCardActions, AccountHeaderRow, credentialFilePickerProvider;
 import 'admob_association.dart';
 
-// Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2). El enlace de
-// macOS y Windows abre Google en el navegador; iOS importa la credencial del Mac. La
-// credencial vive en el llavero (cuenta `admob.credentials`).
+// Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2, widgets-anuncios).
+// El enlace de macOS y Windows abre Google en el navegador; iOS importa la
+// credencial del Mac y trae el histórico por sí mismo. La credencial vive en
+// el llavero (cuenta `admob.credentials`).
 
 /// Cliente OAuth de escritorio, pasado al compilar (no se versiona).
 const kAdMobOAuthClientId = String.fromEnvironment('ADMOB_OAUTH_CLIENT_ID');
@@ -56,9 +57,17 @@ class KeychainAdMobVault implements AdMobVault {
 bool admobCanLink({required bool macOS, required bool windows}) =>
     macOS || windows;
 
-/// Verdadero donde se enlaza y se trae el histórico (macOS y Windows).
+/// Verdadero donde se enlaza con el navegador (macOS y Windows).
 final admobOnMacProvider = Provider<bool>((ref) =>
     admobCanLink(macOS: Platform.isMacOS, windows: Platform.isWindows));
+
+/// iOS no enlaza, pero trae el histórico con la credencial importada.
+bool admobCanSync({required bool linkable, required bool ios}) =>
+    linkable || ios;
+
+/// Verdadero donde se trae el histórico de AdMob: lo que enlaza y iOS.
+final admobCanSyncProvider = Provider<bool>((ref) =>
+    admobCanSync(linkable: ref.watch(admobOnMacProvider), ios: Platform.isIOS));
 
 final admobVaultProvider = Provider<AdMobVault>((ref) => KeychainAdMobVault());
 
@@ -107,12 +116,12 @@ Future<AdMobCredentials> startAdMobLink(
   return oauth.link();
 }
 
-/// Trae el histórico con [creds] y lo guarda. Devuelve el error, o null. En
-/// iOS no hace nada: el histórico se trae desde el Mac.
+/// Trae el histórico con [creds] y lo guarda. Devuelve el error, o null. Sin
+/// capacidad de traerlo (ni macOS, ni Windows, ni iOS), no hace nada.
 final admobSyncProvider =
     Provider<Future<Object?> Function(AdMobCredentials)>((ref) {
   return (creds) async {
-    if (!ref.read(admobOnMacProvider)) return null;
+    if (!ref.read(admobCanSyncProvider)) return null;
     final local = ref.read(admobLocalHistoryProvider);
     final saved = await local.read();
     final r = await syncAds(AdMobClient(creds), saved,
@@ -155,13 +164,14 @@ final admobSyncOnceProvider =
 });
 
 /// El histórico de AdMob: en macOS, la copia que comparten la CLI y el MCP;
-/// en Windows, la carpeta de datos de la app.
+/// en Windows e iOS, la carpeta de datos de la app.
 LocalAdHistory admobLocalHistoryFor({
   required bool windows,
+  bool ios = false,
   ReportCacheStore Function()? appStore,
   Future<String?> Function()? publisher,
 }) {
-  if (!windows) return LocalAdHistory.macOS();
+  if (!windows && !ios) return LocalAdHistory.macOS();
   return LocalAdHistory(
     (appStore ?? AppReportCacheStore.new)(),
     publisher ??
@@ -179,8 +189,8 @@ LocalAdHistory admobLocalHistoryFor({
 }
 
 /// El histórico de AdMob de este equipo. Seam para los tests.
-final admobLocalHistoryProvider = Provider<LocalAdHistory>(
-    (ref) => admobLocalHistoryFor(windows: Platform.isWindows));
+final admobLocalHistoryProvider = Provider<LocalAdHistory>((ref) =>
+    admobLocalHistoryFor(windows: Platform.isWindows, ios: Platform.isIOS));
 
 /// Verdadero si la última sincronización de AdMob de esta sesión falló
 /// (la barra lateral la pinta en rojo).
@@ -193,11 +203,11 @@ bool admobSyncDue(AdHistory? saved, DateTime now) {
   return at == null || now.difference(at) > kMetricsHistoryLife;
 }
 
-/// Mientras se escucha y hay cuenta de AdMob (macOS y Windows), la actualiza
-/// al empezar si toca y después cada [kMetricsAutoRefresh]. Un fallo deja
-/// [admobSyncFailedProvider] en verdadero.
+/// Mientras se escucha y hay cuenta de AdMob (donde se trae el histórico), la
+/// actualiza al empezar si toca y después cada [kMetricsAutoRefresh]. Un fallo
+/// deja [admobSyncFailedProvider] en verdadero.
 final admobAutoRefreshProvider = Provider<void>((ref) {
-  if (!ref.watch(admobOnMacProvider)) return;
+  if (!ref.watch(admobCanSyncProvider)) return;
   final creds = ref.watch(admobCredentialsProvider).valueOrNull;
   if (creds == null) return;
   var closed = false;
@@ -230,7 +240,7 @@ final admobAutoRefreshProvider = Provider<void>((ref) {
 final admobLinkingProvider = StateProvider<bool>((ref) => false);
 
 final admobLastSyncProvider = FutureProvider<DateTime?>((ref) async {
-  if (!ref.watch(admobOnMacProvider)) return null;
+  if (!ref.watch(admobCanSyncProvider)) return null;
   if (ref.watch(admobCredentialsProvider).valueOrNull == null) return null;
   return (await ref.watch(admobLocalHistoryProvider).read())?.syncedAt;
 });
@@ -359,6 +369,7 @@ class _AdMobBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final onMac = ref.watch(admobOnMacProvider);
+    final canSync = ref.watch(admobCanSyncProvider);
     final last = ref.watch(admobLastSyncProvider);
     final linking = ref.watch(admobLinkingProvider);
     final c = creds;
@@ -382,9 +393,8 @@ class _AdMobBody extends ConsumerWidget {
                     : DateFormat.yMd(l.localeName)
                         .add_Hm()
                         .format(when.toLocal())),
-                subtitle: onMac ? null : l.admobDataOnMac,
               ),
-              if (onMac)
+              if (canSync)
                 DeskRow(
                   title: l.admobAssociateTitle,
                   trailing: TextButton(
@@ -418,7 +428,7 @@ class _AdMobBody extends ConsumerWidget {
                   icon: Icon(onMac ? Icons.link : Icons.download_outlined),
                   label: Text(onMac ? l.admobLink : l.admobImportFromMac),
                 )
-              : onMac
+              : canSync
                   ? FilledButton.icon(
                       onPressed: () => _update(context, ref),
                       icon: const Icon(Icons.refresh),

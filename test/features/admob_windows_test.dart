@@ -27,6 +27,29 @@ void main() {
     expect(admobCanLink(macOS: false, windows: false), isFalse);
   });
 
+  test('iOS no enlaza, pero sí trae el histórico con la credencial importada',
+      () {
+    expect(admobCanSync(linkable: false, ios: true), isTrue);
+    expect(admobCanSync(linkable: true, ios: false), isTrue);
+    expect(admobCanSync(linkable: false, ios: false), isFalse);
+  });
+
+  test('en iOS el histórico va a la carpeta de la app, no al llavero del Mac',
+      () async {
+    final store = MemoryReportCacheStore();
+    final local = admobLocalHistoryFor(
+        windows: false,
+        ios: true,
+        appStore: () => store,
+        publisher: () async => 'pub-1');
+    expect(identical(local.store, store), isTrue);
+    await local.write(AdHistory(
+        publisherId: 'pub-1',
+        apps: const {},
+        syncedAt: DateTime.utc(2026, 12, 1)));
+    expect((await local.read())?.publisherId, 'pub-1');
+  });
+
   test('en Windows el histórico va a la carpeta de la app', () async {
     final store = MemoryReportCacheStore();
     final local = admobLocalHistoryFor(
