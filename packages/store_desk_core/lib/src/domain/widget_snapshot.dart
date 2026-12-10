@@ -13,9 +13,12 @@ import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/rate_tables.dart';
 import 'ad_revenue.dart';
+import 'pending_drafts.dart';
 
 /// Formato del fichero que lee el widget. Si cambia, el widget de Swift
-/// (`WidgetSnapshot.swift`) cambia con él.
+/// (`WidgetSnapshot.swift`) cambia con él. Una clave nueva y opcional (como
+/// `ads` o `pendingDrafts`) no lo cambia: el widget la lee como opcional y
+/// uno anterior la ignora.
 const kWidgetSnapshotVersion = 1;
 
 /// Días hacia atrás que guarda el resumen: el rango más largo que ofrece el
@@ -66,6 +69,7 @@ class WidgetSnapshot {
     this.revenueUnconverted = false,
     this.adsConnected = false,
     this.adsUnconverted = false,
+    this.pendingDraftCount = 0,
   });
 
   final DateTime generatedAt;
@@ -94,6 +98,10 @@ class WidgetSnapshot {
   /// Algún importe de anuncios no tenía tipo de cambio y quedó fuera.
   final bool adsUnconverted;
 
+  /// Borradores locales por aplicar de todas las apps ([pendingDrafts]). El
+  /// widget mediano lo enseña; 0 no se escribe.
+  final int pendingDraftCount;
+
   bool get isEmpty => spans.isEmpty;
 
   Map<String, Object?> toJson() => {
@@ -105,6 +113,7 @@ class WidgetSnapshot {
         'revenueUnconverted': revenueUnconverted,
         if (adsConnected) 'ads': true,
         if (adsUnconverted) 'adsUnconverted': true,
+        if (pendingDraftCount > 0) 'pendingDrafts': pendingDraftCount,
         'failed': [for (final d in failed) _day(d)]..sort(),
         'spans': [for (final s in spans) s.toJson()],
       };
@@ -222,6 +231,7 @@ WidgetSnapshot buildWidgetSnapshot({
     revenueUnconverted: unconverted,
     adsConnected: adHistory != null,
     adsUnconverted: adsUnconvertedAny,
+    pendingDraftCount: pendingDrafts(data).length,
   );
 }
 

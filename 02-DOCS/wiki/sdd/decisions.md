@@ -394,3 +394,17 @@ topic: sdd
   de la sesión). Ninguna comprobación nueva, nada cambia en el llavero.
 - **Servidor MCP y tablas**: el MCP usa la misma cabecera, así que cambia solo de estilo (píldora
   en lugar de etiqueta); su lógica y la de las tablas no se tocan.
+
+## 2026-12-10 — Rediseño de pantallas, fase 9: Widgets de iOS y macOS (parte Dart)
+
+- **El resumen del widget lleva `pendingDrafts`**: cuántos borradores locales hay por aplicar en
+  todas las apps (`pendingDrafts(data).length`, los mismos que el Resumen de la fase 6). Solo se
+  escribe si es mayor que 0, como `ads`. Sale de los datos locales: ni tiendas ni credenciales.
+- **`kWidgetSnapshotVersion` sigue en 1**: la clave es opcional. Un widget anterior la ignora
+  (`JSONDecoder` no falla con claves de más) y el nuevo lee un resumen anterior como «0
+  borradores». Es la misma regla que se siguió con `ads` (plan widgets-anuncios).
+- **Se vuelve a guardar el resumen cuando cambia el número de borradores**: `widgetSyncProvider`
+  escucha también `localDataProvider` y solo guarda si el número cambia (o al llegar los datos por
+  primera vez), con el histórico que ya hay. Otros cambios de los datos locales (ajustes, cachés)
+  no reescriben el widget. Si aún no hay histórico, el número llega con el siguiente guardado.
+
