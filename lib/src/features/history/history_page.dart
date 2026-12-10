@@ -7,6 +7,7 @@ import '../../design_system/desk_layout.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../listing/listing_flow.dart' show listingFieldLabel;
+import '../versions/prepare_release.dart' show releaseHistoryLine;
 
 class HistoryPage extends ConsumerWidget {
   const HistoryPage({super.key});
@@ -49,7 +50,7 @@ class HistoryPage extends ConsumerWidget {
                               context.l10n.historyChanged(h.changed),
                               if (h.failed > 0)
                                 context.l10n.historyFailed(h.failed),
-                              if (h.kind == 'texts' &&
+                              if ((h.kind == 'texts' || h.kind == 'versions') &&
                                   h.details
                                       .any((d) => d['outcome'] == 'unknown'))
                                 context.l10n.historyUnknownOutcome,
@@ -65,6 +66,9 @@ class HistoryPage extends ConsumerWidget {
                               if (h.kind == 'texts')
                                 for (final d in h.details)
                                   _TextsDetail(detail: d)
+                              else if (h.kind == 'versions')
+                                for (final d in h.details)
+                                  _VersionsDetail(detail: d)
                               else
                                 for (final d in h.details)
                                   ListTile(
@@ -113,6 +117,45 @@ class HistoryPage extends ConsumerWidget {
 
 /// Un cambio de textos del historial: idioma y campo, antes → después y, si
 /// falló, el mensaje de la tienda tal cual.
+/// Un paso de «Preparar versión» (tipo de publicación, build, despliegue o
+/// borrador de Google).
+class _VersionsDetail extends StatelessWidget {
+  const _VersionsDetail({required this.detail});
+  final Map<String, dynamic> detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = DeskStatus.of(context);
+    final unknown = detail['ok'] == null && detail['outcome'] == 'unknown';
+    final ok = detail['ok'] == true;
+    final message = '${detail['message'] ?? ''}';
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsetsDirectional.only(
+          start: DeskSpace.xl + DeskSpace.sm, end: DeskSpace.md),
+      leading: Icon(
+          unknown
+              ? Icons.help_outline
+              : ok
+                  ? Icons.check_circle
+                  : Icons.error,
+          color: unknown
+              ? status.warning
+              : ok
+                  ? status.success
+                  : Theme.of(context).colorScheme.error,
+          size: DeskSize.smallIcon),
+      title: Text(
+          '${detail['version'] ?? ''} · ${releaseHistoryLine(context.l10n, detail)}'),
+      subtitle: unknown
+          ? Text(context.l10n.listingHistoryUnknown)
+          : message.isEmpty
+              ? null
+              : Text(message),
+    );
+  }
+}
+
 class _TextsDetail extends StatelessWidget {
   const _TextsDetail({required this.detail});
   final Map<String, dynamic> detail;

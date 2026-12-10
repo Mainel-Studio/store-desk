@@ -327,28 +327,22 @@ class PlayClient {
       for (final t in ((j['tracks'] as List?) ?? const []).whereType<Map>()) {
         final track = t['track'];
         if (track is! String || track.isEmpty) continue;
-        for (final r
-            in ((t['releases'] as List?) ?? const []).whereType<Map>()) {
-          final status = r['status'];
-          if (status is! String) continue;
-          releases.add(GoogleTrackRelease(
-            track: track,
-            name: r['name'] as String?,
-            versionCodes: [
-              for (final c in (r['versionCodes'] as List?) ?? const []) '$c'
-            ],
-            status: status,
-            userFraction: (r['userFraction'] as num?)?.toDouble(),
-            releaseNotes: {
-              for (final n in ((r['releaseNotes'] as List?) ?? const [])
-                  .whereType<Map>())
-                if (n['language'] is String && n['text'] is String)
-                  n['language'] as String: n['text'] as String,
-            },
-          ));
-        }
+        releases.addAll(trackReleasesFromJson(track, t));
       }
-      snapshot = GoogleTracksSnapshot(releases);
+      // Los AAB subidos solo ayudan a elegir versionCodes al preparar una
+      // versión (fase 2): si no se pueden leer, las pistas siguen valiendo.
+      var bundles = const <String>[];
+      try {
+        final b = await _req('GET', '$editPath/bundles');
+        bundles = [
+          for (final x
+              in ((b['bundles'] as List?) ?? const []).whereType<Map>())
+            if (x['versionCode'] != null) '${x['versionCode']}'
+        ];
+      } on ApiException {
+        bundles = const [];
+      }
+      snapshot = GoogleTracksSnapshot(releases, bundleVersionCodes: bundles);
     } catch (e, st) {
       readError = e;
       readStack = st;
@@ -363,6 +357,49 @@ class PlayClient {
     if (readError != null) Error.throwWithStackTrace(readError, readStack!);
     return snapshot!;
   }
+
+  /// Lanzamientos de una pista tal como los da Google (`Track`), con el JSON
+  /// original de cada uno en `raw`.
+  static List<GoogleTrackRelease> trackReleasesFromJson(
+      String track, Map<dynamic, dynamic> t) {
+    final out = <GoogleTrackRelease>[];
+    for (final r in ((t['releases'] as List?) ?? const []).whereType<Map>()) {
+      final status = r['status'];
+      if (status is! String) continue;
+      out.add(GoogleTrackRelease(
+        track: track,
+        name: r['name'] as String?,
+        versionCodes: [
+          for (final c in (r['versionCodes'] as List?) ?? const []) '$c'
+        ],
+        status: status,
+        userFraction: (r['userFraction'] as num?)?.toDouble(),
+        releaseNotes: {
+          for (final n
+              in ((r['releaseNotes'] as List?) ?? const []).whereType<Map>())
+            if (n['language'] is String && n['text'] is String)
+              n['language'] as String: n['text'] as String,
+        },
+        raw: r.cast<String, Object?>(),
+      ));
+    }
+    return out;
+  }
+
+  /// Lee una pista dentro de una edición ya abierta (al aplicar, para
+  /// comprobar que nadie la ha cambiado desde la simulación).
+  Future<List<GoogleTrackRelease>> readTrackInEdit(
+      String packageName, String editId, String track) async {
+    final j = await _req(
+        'GET',
+        '/${Uri.encodeComponent(packageName)}/edits/'
+            '${Uri.encodeComponent(editId)}/tracks/${Uri.encodeComponent(track)}');
+    return trackReleasesFromJson(track, j);
+  }
+
+  /// Borra una edición sin confirmarla.
+  Future<void> deleteEdit(String packageName, String editId) => _req('DELETE',
+      '/${Uri.encodeComponent(packageName)}/edits/${Uri.encodeComponent(editId)}');
 
   // ---------------------------------------------------- Informes (storage)
 
@@ -740,6 +777,20 @@ class PlayClient {
       '${_editUrl(pkg, editId)}:commit'
           '?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
       {});
+
+  // ------------------------------------------- Escritura de lanzamientos
+
+  /// Sustituye los lanzamientos de [track] por [releases] (JSON de Google).
+  /// En una escritura, `releases` son «los cambios deseados»: quien llame
+  /// debe incluir los que no quiere tocar tal como se leyeron.
+  static WriteRequest updateTrackRequest(String pkg, String editId,
+      String track, List<Map<String, Object?>> releases) {
+    if (track.isEmpty) throw ArgumentError.value(track, 'track');
+    return WriteRequest(
+        'PUT',
+        '${_editUrl(pkg, editId)}/tracks/${encodeListingSegment(track)}',
+        {'track': track, 'releases': releases});
+  }
 
   // --------------------------------------------------------------- Ofertas
 

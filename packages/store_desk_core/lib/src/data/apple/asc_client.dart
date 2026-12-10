@@ -1130,6 +1130,105 @@ class AscClient {
     });
   }
 
+  // -------------------------------------------- Versiones (fase 2)
+
+  static const _releaseTypes = {'MANUAL', 'AFTER_APPROVAL', 'SCHEDULED'};
+
+  /// Tipo de publicación de una versión ([versionId] puede ser
+  /// [kNewVersionId]). Con SCHEDULED hace falta [earliestReleaseDate].
+  static WriteRequest releaseTypeRequest(String versionId, String releaseType,
+      {DateTime? earliestReleaseDate}) {
+    if (!_releaseTypes.contains(releaseType)) {
+      throw ArgumentError.value(releaseType, 'releaseType');
+    }
+    if (releaseType == 'SCHEDULED' && earliestReleaseDate == null) {
+      throw ArgumentError.value(null, 'earliestReleaseDate',
+          'una publicación programada necesita fecha');
+    }
+    return WriteRequest(
+        'PATCH', '$_host/v1/appStoreVersions/${_pathId(versionId)}', {
+      'data': {
+        'type': 'appStoreVersions',
+        'id': versionId,
+        'attributes': {
+          'releaseType': releaseType,
+          if (releaseType == 'SCHEDULED')
+            'earliestReleaseDate': earliestReleaseDate!
+                .toUtc()
+                .toIso8601String()
+                .replaceFirst(RegExp(r'\.\d+Z$'), 'Z'),
+        },
+      },
+    });
+  }
+
+  /// Enlaza [buildId] a la versión ([versionId] puede ser [kNewVersionId]).
+  static WriteRequest attachBuildRequest(String versionId, String buildId) {
+    if (isListingPlaceholder(buildId)) {
+      throw ArgumentError.value(buildId, 'buildId');
+    }
+    return WriteRequest(
+        'PATCH',
+        '$_host/v1/appStoreVersions/${_pathId(versionId)}/relationships/build',
+        {
+          'data': {'type': 'builds', 'id': buildId},
+        });
+  }
+
+  /// Activa el despliegue en 7 días de la versión; empieza al publicarla.
+  static WriteRequest enablePhasedReleaseRequest(String versionId) =>
+      WriteRequest('POST', '$_host/v1/appStoreVersionPhasedReleases', {
+        'data': {
+          'type': 'appStoreVersionPhasedReleases',
+          'attributes': {'phasedReleaseState': 'INACTIVE'},
+          'relationships': {
+            'appStoreVersion': {
+              'data': {'type': 'appStoreVersions', 'id': versionId}
+            },
+          },
+        },
+      });
+
+  /// Quita un despliegue en 7 días que aún no ha empezado.
+  static WriteRequest disablePhasedReleaseRequest(String phasedReleaseId) =>
+      WriteRequest(
+          'DELETE',
+          '$_host/v1/appStoreVersionPhasedReleases/'
+              '${encodeListingSegment(phasedReleaseId)}',
+          const {});
+
+  /// Builds procesadas y sin caducar de ese número y plataforma, la más
+  /// reciente primero. Solo lee.
+  Future<List<AppleBuildRef>> listBuilds(
+      String appId, String versionString, String platform) async {
+    final q = {
+      'filter[app]': appId,
+      'filter[preReleaseVersion.version]': versionString,
+      'filter[preReleaseVersion.platform]': platform,
+      'filter[processingState]': 'VALID',
+      'filter[expired]': 'false',
+      'sort': '-uploadedDate',
+      'limit': '50',
+    };
+    final query = q.entries
+        .map((e) =>
+            '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+        .join('&');
+    final r = await _get('/v1/builds?$query');
+    return [
+      for (final b
+          in ((r['data'] as List?) ?? const []).cast<Map<String, dynamic>>())
+        AppleBuildRef(
+          id: b['id'] as String,
+          version: '${_attrs(b)['version'] ?? ''}',
+          uploadedDate: _attrs(b)['uploadedDate'] is String
+              ? DateTime.tryParse(_attrs(b)['uploadedDate'] as String)?.toUtc()
+              : null,
+          processingState: _attrs(b)['processingState'] as String?,
+        ),
+    ];
+  }
+
   // ------------------------------------------------------------ Conveniencia
 
   /// Reúne precios actuales, puntos disponibles y el tipo de cambio de Apple.

@@ -6,6 +6,7 @@ import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'prepare_release.dart';
 
 /// «Versiones» de una app (spec gestion-de-versiones, fase 1): las versiones
 /// de App Store y los lanzamientos de Google Play agrupados por número, con
@@ -23,6 +24,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
 
   /// Plataforma de App Store que se ve; null: todas.
   String? _platform;
+
+  /// Si se ve el panel «Preparar versión» (fase 2).
+  bool _preparing = false;
 
   void _reload() {
     ref.invalidate(appleVersionsProvider(app.id));
@@ -58,6 +62,22 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       if (g?.googleReadAt != null) _readAt(g!.googleReadAt!),
     ];
 
+    if (_preparing) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DeskPageHeader(title: l.navVersions, subtitle: l.versionsReadOnly),
+          Expanded(
+            child: PrepareReleasePanel(
+              app: app,
+              suggestedVersion: _suggestedVersion(rows),
+              onClose: () => setState(() => _preparing = false),
+            ),
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -65,6 +85,12 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
           title: l.navVersions,
           subtitle: l.versionsReadOnly,
           actions: [
+            FilledButton.icon(
+              key: const ValueKey('versions-prepare'),
+              onPressed: () => setState(() => _preparing = true),
+              icon: const Icon(Icons.edit_note, size: DeskSize.smallIcon),
+              label: Text(l.versionsPrepare),
+            ),
             TextButton.icon(
               key: const ValueKey('versions-reload'),
               onPressed: loading ? null : _reload,
@@ -90,7 +116,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
                     ),
                     for (final p in platforms)
                       ChoiceChip(
-                        label: Text(_platformLabel(p)),
+                        label: Text(versionPlatformLabel(p)),
                         selected: platform == p,
                         onSelected: (_) => setState(() => _platform = p),
                       ),
@@ -137,6 +163,15 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     ];
   }
 
+  /// La más alta si App Store aún la tiene en preparación; si no, la
+  /// siguiente (1.4.2 -> 1.4.3).
+  String _suggestedVersion(List<VersionRow> rows) {
+    final top = rows.where((r) => r.version != null).firstOrNull;
+    if (top == null) return '';
+    if (top.apple.any((v) => isEditableState(v.state))) return top.version!;
+    return nextVersionString(top.version!);
+  }
+
   Widget _readAt(DateTime at) {
     final m = MaterialLocalizations.of(context);
     final local = at.toLocal();
@@ -145,7 +180,8 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
   }
 }
 
-String _platformLabel(String p) => switch (p) {
+/// Nombre de una plataforma de App Store para la pantalla.
+String versionPlatformLabel(String p) => switch (p) {
       'IOS' => 'iOS',
       'MAC_OS' => 'macOS',
       'TV_OS' => 'tvOS',
@@ -297,7 +333,7 @@ class _AppleEntry extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: DeskSpace.xs),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _StatusLine(v.status, _statusLabel(l, v.status, v.state),
-            _platformLabel(v.platform)),
+            versionPlatformLabel(v.platform)),
         if (details.isNotEmpty) Text(details.join(' · '), style: muted),
       ]),
     );

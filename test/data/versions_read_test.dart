@@ -102,12 +102,20 @@ void main() {
         Route('POST', '/token', googleToken()),
         Route('POST', _edits, fixture('listing/google_edit.json')),
         Route('GET', '$_edit/tracks', fixture('versions/google_tracks.json')),
+        Route('GET', '$_edit/bundles', fixture('versions/google_bundles.json')),
         Route('DELETE', _edit, ''),
       ]);
       final snap = await client(s).readTracks('com.x');
 
-      expect(
-          sequence(s), ['POST $_edits', 'GET $_edit/tracks', 'DELETE $_edit']);
+      expect(sequence(s), [
+        'POST $_edits',
+        'GET $_edit/tracks',
+        'GET $_edit/bundles',
+        'DELETE $_edit',
+      ]);
+      expect(snap.bundleVersionCodes, ['41', '43']);
+      expect(snap.releases.first.raw?['userFraction'], 0.2,
+          reason: 'el JSON original se guarda para no tocarlo al preparar');
       expect(s.to('$_edit:commit'), isEmpty);
       expect(
           snap.releases.map((r) => '${r.track}:${r.name}:${r.status}'),
@@ -141,6 +149,22 @@ void main() {
       ]);
       await expectLater(client(s).readTracks('com.x'),
           throwsA(isA<ApiException>().having((e) => e.status, 'status', 403)));
+      expect(sequence(s).last, 'DELETE $_edit');
+    });
+
+    test('si bundles falla, las pistas siguen valiendo y la edición se borra',
+        () async {
+      final s = FakeStore([
+        Route('POST', '/token', googleToken()),
+        Route('POST', _edits, fixture('listing/google_edit.json')),
+        Route('GET', '$_edit/tracks', fixture('versions/google_tracks.json')),
+        Route('GET', '$_edit/bundles', fixture('google/unauthorized.json'),
+            status: 403),
+        Route('DELETE', _edit, ''),
+      ]);
+      final snap = await client(s).readTracks('com.x');
+      expect(snap.releases, hasLength(4));
+      expect(snap.bundleVersionCodes, isEmpty);
       expect(sequence(s).last, 'DELETE $_edit');
     });
   });
