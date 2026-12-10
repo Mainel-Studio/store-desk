@@ -113,6 +113,7 @@ AdRevenue adRevenueByApp(
   final groups = <String, List<String>>{};
   final unassigned = <String, AdApp>{};
   for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
     final linked = linkedAppFor(key, value, history, apps);
     if (linked == null) {
       unassigned[key] = value;
@@ -128,6 +129,32 @@ AdRevenue adRevenueByApp(
     },
     unassigned: unassigned,
   );
+}
+
+/// Ingresos por anuncios de cada app enlazada en [window], separados por la
+/// plataforma de AdMob de cada app de AdMob (iOS, Android u otra). Las
+/// ignoradas y las sin asociar no entran. Solo tiene entrada la plataforma que
+/// tiene alguna app de AdMob enlazada.
+Map<String, Map<AdPlatform, AdFigure>> adRevenueByAppPlatform(
+    AdHistory history, List<LinkedApp> apps, DayWindow window) {
+  final groups = <String, Map<AdPlatform, List<String>>>{};
+  for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
+    final linked = linkedAppFor(key, value, history, apps);
+    if (linked == null) continue;
+    groups
+        .putIfAbsent(linked, () => {})
+        .putIfAbsent(value.platform, () => [])
+        .add(key);
+  }
+  final estimated = history.isEstimated(window);
+  return {
+    for (final MapEntry(key: app, value: byPlatform) in groups.entries)
+      app: {
+        for (final MapEntry(key: platform, value: ids) in byPlatform.entries)
+          platform: _combine(ids, history, window, estimated),
+      },
+  };
 }
 
 AdFigure _combine(

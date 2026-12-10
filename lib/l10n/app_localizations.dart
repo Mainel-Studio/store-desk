@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Sin conectar'**
   String get notConnected;
 
+  /// No description provided for @accountFailing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con error'**
+  String get accountFailing;
+
   /// No description provided for @storeConnectionTooltip.
   ///
   /// In es, this message translates to:
@@ -3667,6 +3673,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin asociar'**
   String get admobNoLink;
+
+  /// No description provided for @admobIgnoreApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorar esta app'**
+  String get admobIgnoreApp;
+
+  /// No description provided for @admobIgnored.
+  ///
+  /// In es, this message translates to:
+  /// **'Ignorada'**
+  String get admobIgnored;
 
   /// No description provided for @admobUnassignedBanner.
   ///

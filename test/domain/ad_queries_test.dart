@@ -120,6 +120,14 @@ void main() {
     final bad = await queries().linkAd('nope', 'L1');
     expect(bad.invalidInput, isTrue);
   });
+
+  test('linkAd sin app deja de ignorar, como «Sin asociar» en la app',
+      () async {
+    stored = stored!.withIgnored('loose', true);
+    final r = await queries().linkAd('loose', null);
+    expect(r.status, 'ok');
+    expect(stored!.ignored, isEmpty);
+  });
 }
 
 class _Source implements AdMobSource {

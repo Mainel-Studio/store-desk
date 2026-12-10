@@ -10,7 +10,9 @@ import '../../providers.dart';
 import '../apps/app_icon.dart';
 import '../accounts/admob_association.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
-import 'overview_page.dart' show OverviewCards, OverviewMetricPair;
+import 'admob_overview.dart';
+import 'overview_page.dart'
+    show OverviewCards, OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
 import 'overview_provider.dart';
 
 // Do not show cached numbers from a different account during reload/errors.
@@ -136,15 +138,30 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                       const SizedBox(height: DeskSpace.xl),
                   itemBuilder: (_, i) {
                     if (i == 0) {
+                      final shown = _visiblePortfolio(portfolio!);
                       return _PortfolioHeader(
-                          result: portfolio!, error: historyError);
+                          key: const ValueKey('portfolio-totals'),
+                          result: portfolio,
+                          error: historyError,
+                          adsWindow: shown == null
+                              ? null
+                              : (
+                                  current: shown.window,
+                                  previous: previousPortfolioWindow(
+                                      _period, shown.window)
+                                ));
                     }
                     final app = apps[i - 1];
+                    final shown = _visiblePortfolio(portfolio);
                     return _AppEntry(
                         key: ValueKey('overview-app-${app.id}'),
                         app: app,
-                        metrics: _visiblePortfolio(portfolio)?.apps[app.id] ??
-                            const <Store, PortfolioMetrics>{});
+                        metrics: shown?.apps[app.id] ??
+                            const <Store, PortfolioMetrics>{},
+                        window: shown?.window,
+                        previous: shown == null
+                            ? null
+                            : previousPortfolioWindow(_period, shown.window));
                   },
                 ),
         ),
@@ -156,9 +173,20 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
 /// Una app del listado: cabecera con icono y nombre (abre la app) y sus
 /// tarjetas, o el estado de carga si aún no hay foto.
 class _AppEntry extends ConsumerWidget {
-  const _AppEntry({super.key, required this.app, required this.metrics});
+  const _AppEntry({
+    super.key,
+    required this.app,
+    required this.metrics,
+    this.window,
+    this.previous,
+  });
   final LinkedApp app;
   final Map<Store, PortfolioMetrics> metrics;
+
+  /// El periodo de [metrics] y el anterior para comparar; null mientras no
+  /// hay cifras del periodo.
+  final PortfolioWindow? window;
+  final PortfolioWindow? previous;
 
   AppOverview _periodOnly() {
     StoreOverview placeholder(
@@ -189,6 +217,10 @@ class _AppEntry extends ConsumerWidget {
     final overview = snapshot ?? (hasPeriodData ? _periodOnly() : null);
     final refreshing = ref.watch(overviewRefreshingProvider(app.id));
     final error = ref.watch(overviewRefreshErrorProvider(app.id));
+    // Los anuncios van en cada tarjeta de tienda, en el periodo elegido.
+    final period = window;
+    final AdsWindow? ads =
+        period == null ? null : (current: period, previous: previous);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -251,7 +283,8 @@ class _AppEntry extends ConsumerWidget {
             ]),
           )
         else
-          OverviewCards(overview: overview, portfolioMetrics: metrics),
+          OverviewCards(
+              overview: overview, portfolioMetrics: metrics, adsWindow: ads),
       ],
     );
   }
@@ -314,22 +347,29 @@ class _PortfolioFilter extends StatelessWidget {
   }
 }
 
-class _PortfolioHeader extends StatelessWidget {
-  const _PortfolioHeader({required this.result, this.error = const {}});
+class _PortfolioHeader extends ConsumerWidget {
+  const _PortfolioHeader(
+      {super.key, required this.result, this.error = const {}, this.adsWindow});
   final AsyncValue<PortfolioOverview> result;
+
+  /// El periodo de los anuncios de todas las apps; null sin periodo.
+  final AdsWindow? adsWindow;
 
   /// Los fallos al descargar el histórico, por tienda: las cifras son las
   /// guardadas.
   final Map<Store, Object> error;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final portfolio = _visiblePortfolio(result);
     final total = portfolio?.total;
     final downloads = total?.downloads;
     final revenue = total?.revenue;
+    final adsIn = adsWindow;
+    final ads =
+        adsIn == null ? null : ref.watch(adsPortfolioTotalProvider(adsIn));
     return DecoratedBox(
       decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
@@ -385,6 +425,14 @@ class _PortfolioHeader extends StatelessWidget {
                 revenueThrough: total.revenueThrough,
                 downloadsChange: total.downloadsChange,
                 revenueChange: total.revenueChange,
+                extra: ads == null
+                    ? null
+                    : OverviewUsdKpi(
+                        label: l.admobAds,
+                        usd: ads.usd,
+                        change: usdChange(ads.usd, ads.previousUsd),
+                        note: adsNote(l, ads),
+                      ),
               ),
             ],
           ])),

@@ -35,6 +35,7 @@
   "switchApp": "Cambiar de app",
   "connected": "Conectada",
   "notConnected": "Sin conectar",
+  "accountFailing": "Con error",
   "storeConnectionTooltip": "{store}: {connected, select, true{conectada} other{sin conectar}}",
   "@storeConnectionTooltip": {
     "placeholders": {
@@ -1848,6 +1849,8 @@
   "admobNoLinkedApps": "Aún no hay apps de AdMob en el histórico.",
   "admobAutoMatch": "Coincide automáticamente con {app}",
   "admobNoLink": "Sin asociar",
+  "admobIgnoreApp": "Ignorar esta app",
+  "admobIgnored": "Ignorada",
   "admobUnassignedBanner": "{count, plural, =1{1 app de AdMob sin asignar} other{{count} apps de AdMob sin asignar}}",
   "admobAssign": "Asignar",
   "admobAssociateTitle": "Asociar apps de AdMob",

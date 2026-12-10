@@ -49,6 +49,7 @@ class AdHistory {
     required this.publisherId,
     this.apps = const {},
     this.links = const {},
+    this.ignored = const {},
     this.syncedAt,
   });
 
@@ -59,6 +60,10 @@ class AdHistory {
 
   /// Asociaciones hechas a mano: app de AdMob → id de app enlazada.
   final Map<String, String> links;
+
+  /// Apps de AdMob que el usuario ignora (p. ej. ocultas en AdMob): no
+  /// cuentan para nada.
+  final Set<String> ignored;
 
   /// Último refresco que terminó, o null si nunca se ha leído.
   final DateTime? syncedAt;
@@ -76,6 +81,8 @@ class AdHistory {
     return from != null && !window.through.isBefore(from);
   }
 
+  /// Asocia [adAppId] a mano con [linkedAppId] (null quita la asociación).
+  /// Asociar a una app deja de ignorarla.
   AdHistory withLink(String adAppId, String? linkedAppId) => AdHistory(
         publisherId: publisherId,
         apps: apps,
@@ -83,6 +90,28 @@ class AdHistory {
           for (final e in links.entries)
             if (e.key != adAppId) e.key: e.value,
           if (linkedAppId != null) adAppId: linkedAppId,
+        },
+        ignored: linkedAppId == null
+            ? ignored
+            : {
+                for (final id in ignored)
+                  if (id != adAppId) id
+              },
+        syncedAt: syncedAt,
+      );
+
+  /// Ignora [adAppId] o deja de ignorarla. Ignorar quita su asociación a mano.
+  AdHistory withIgnored(String adAppId, bool ignore) => AdHistory(
+        publisherId: publisherId,
+        apps: apps,
+        links: {
+          for (final e in links.entries)
+            if (!ignore || e.key != adAppId) e.key: e.value,
+        },
+        ignored: {
+          for (final id in ignored)
+            if (id != adAppId) id,
+          if (ignore) adAppId,
         },
         syncedAt: syncedAt,
       );
@@ -97,6 +126,7 @@ class AdHistory {
             e.key: apps[e.key]?.merge(e.value) ?? e.value,
         },
         links: {...links, ...fresh.links},
+        ignored: {...ignored, ...fresh.ignored},
         syncedAt: fresh.syncedAt ?? syncedAt,
       );
 
@@ -116,6 +146,7 @@ class AdHistory {
             },
         },
         if (links.isNotEmpty) 'links': links,
+        if (ignored.isNotEmpty) 'ignored': (ignored.toList()..sort()),
       };
 
   /// Lanza [FormatException] si no es un histórico de esta versión.
@@ -145,6 +176,9 @@ class AdHistory {
           for (final MapEntry(:key, :value)
               in ((m['links'] as Map?) ?? const {}).entries)
             key as String: value as String,
+        },
+        ignored: {
+          for (final id in (m['ignored'] as List?) ?? const []) id as String,
         },
       );
     } on FormatException {

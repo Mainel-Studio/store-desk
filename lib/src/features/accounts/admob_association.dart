@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
@@ -18,21 +19,51 @@ final admobHistoryProvider = FutureProvider<AdHistory?>((ref) async {
   return ref.watch(admobLocalHistoryProvider).read();
 });
 
-/// Guarda la asociación a mano de una app de AdMob (null quita la
-/// asociación).
+/// Elección de la lista que ignora la app de AdMob (no es un id de app).
+const kAdMobIgnoreChoice = '\u0000ignore';
+
+/// Guarda la elección de una app de AdMob: una app de la tienda, null (sin
+/// asociar) o [kAdMobIgnoreChoice].
 final admobSaveLinkProvider =
     Provider<Future<void> Function(String adAppId, String? appId)>((ref) {
   return (adAppId, appId) async {
     final local = ref.read(admobLocalHistoryProvider);
     final h = await local.read();
     if (h == null) return;
-    await local.write(h.withLink(adAppId, appId));
+    await local.write(appId == kAdMobIgnoreChoice
+        ? h.withIgnored(adAppId, true)
+        : h.withIgnored(adAppId, false).withLink(adAppId, appId));
     ref.invalidate(admobHistoryProvider);
   };
 });
 
+/// Abre la lista de asociación. Cada elección se guarda al momento, así que
+/// solo hay «Cerrar».
+Future<void> showAdMobAssociationDialog(BuildContext context) {
+  final l = context.l10n;
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.admobAssociateTitle),
+      content: const SizedBox(
+        width: 620,
+        child: SingleChildScrollView(child: AdMobAssociationPanel()),
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(l.close),
+        ),
+      ],
+    ),
+  );
+}
+
+/// El valor del desplegable para «Sin asociar» ([DeskSelect] no admite null).
+const _none = '';
+
 /// Lista de apps de AdMob, cada una con su asociación y la coincidencia
-/// automática cuando la hay.
+/// automática cuando la hay. Las ignoradas van al final.
 class AdMobAssociationPanel extends ConsumerWidget {
   const AdMobAssociationPanel({super.key});
 
@@ -41,78 +72,89 @@ class AdMobAssociationPanel extends ConsumerWidget {
     final l = context.l10n;
     final history = ref.watch(admobHistoryProvider).valueOrNull;
     final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
-    if (history == null) return Text(l.admobNoLinkedApps);
+    if (history == null || history.apps.isEmpty) {
+      return Text(l.admobNoLinkedApps);
+    }
     final entries = history.apps.entries.toList()
-      ..sort((a, b) => a.value.name.compareTo(b.value.name));
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (entries.isEmpty) Text(l.admobNoLinkedApps),
-        for (final MapEntry(:key, :value) in entries)
-          _AssociationRow(
-            adAppId: key,
-            name: value.name,
-            manual: linkedAppFor(key, value, history, apps),
-            automatic:
-                linkedAppFor(key, value, history.withLink(key, null), apps),
-            apps: apps,
-          ),
-      ],
-    );
+      ..sort((a, b) {
+        final ia = history.ignored.contains(a.key) ? 1 : 0;
+        final ib = history.ignored.contains(b.key) ? 1 : 0;
+        return ia != ib ? ia - ib : a.value.name.compareTo(b.value.name);
+      });
+    return DeskGroup(children: [
+      for (final MapEntry(:key, :value) in entries)
+        _AssociationRow(
+          adAppId: key,
+          app: value,
+          ignored: history.ignored.contains(key),
+          current: linkedAppFor(key, value, history, apps),
+          automatic:
+              linkedAppFor(key, value, history.withLink(key, null), apps),
+          apps: apps,
+        ),
+    ]);
   }
 }
 
 class _AssociationRow extends ConsumerWidget {
   const _AssociationRow({
     required this.adAppId,
-    required this.name,
-    required this.manual,
+    required this.app,
+    required this.ignored,
+    required this.current,
     required this.automatic,
     required this.apps,
   });
 
   final String adAppId;
-  final String name;
-  final String? manual;
+  final AdApp app;
+  final bool ignored;
+  final String? current;
   final String? automatic;
   final List<LinkedApp> apps;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     final autoName = automatic == null
         ? null
         : apps.where((a) => a.id == automatic).firstOrNull?.name;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DeskSpace.xs),
-      child: Row(children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name),
-              if (autoName != null)
-                Text(l.admobAutoMatch(autoName),
-                    style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-        DropdownButton<String?>(
-          key: ValueKey('link-$adAppId'),
-          value: manual,
-          items: [
-            DropdownMenuItem<String?>(value: null, child: Text(l.admobNoLink)),
-            for (final a in apps)
-              DropdownMenuItem<String?>(value: a.id, child: Text(a.name)),
-          ],
-          onChanged: (v) async {
-            await ref.read(admobSaveLinkProvider)(adAppId, v);
-          },
-        ),
-      ]),
+    final platform = switch (app.platform) {
+      AdPlatform.android => 'Android',
+      AdPlatform.ios => 'iOS',
+      AdPlatform.other => null,
+    };
+    final note = ignored
+        ? l.admobIgnored
+        : autoName != null
+            ? l.admobAutoMatch(autoName)
+            : null;
+    return DeskRow(
+      title: app.name,
+      titleStyle:
+          ignored ? TextStyle(fontSize: 13, color: theme.disabledColor) : null,
+      subtitle: [if (platform != null) platform, if (note != null) note]
+          .join(' · ')
+          .ifEmpty,
+      trailing: DeskSelect<String>(
+        key: ValueKey('link-$adAppId'),
+        width: 220,
+        value: ignored ? kAdMobIgnoreChoice : (current ?? _none),
+        options: {
+          _none: l.admobNoLink,
+          for (final a in apps) a.id: a.name,
+          kAdMobIgnoreChoice: l.admobIgnoreApp,
+        },
+        onChanged: (v) =>
+            ref.read(admobSaveLinkProvider)(adAppId, v == _none ? null : v),
+      ),
     );
   }
+}
+
+extension on String {
+  String? get ifEmpty => isEmpty ? null : this;
 }
 
 /// Banner del portafolio: cuántas apps de AdMob no tienen app de tienda.
@@ -140,22 +182,7 @@ class AdMobUnassignedBanner extends ConsumerWidget {
       child: Row(children: [
         Expanded(child: Text(l.admobUnassignedBanner(count))),
         TextButton(
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text(l.admobAssociateTitle),
-              content: const SizedBox(
-                width: 560,
-                child: SingleChildScrollView(child: AdMobAssociationPanel()),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(l.cancel),
-                ),
-              ],
-            ),
-          ),
+          onPressed: () => showAdMobAssociationDialog(context),
           child: Text(l.admobAssign),
         ),
       ]),

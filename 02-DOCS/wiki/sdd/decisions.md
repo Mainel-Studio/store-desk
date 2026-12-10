@@ -95,3 +95,33 @@ topic: sdd
   cambio del usuario, o mostrar solo US$. Elegida la segunda: la conversión de anuncios queda para cuando
   Manel la pida. «estimado» es una nota de texto bajo la cifra, no una insignia (diferencia con el boceto,
   que dice «badge»; se revisa con Manel al ver la captura).
+
+## 2026-12-10 — Anuncios de AdMob: dónde se ven y widgets
+
+- **Dentro de las tarjetas, no en fila aparte** (decisión de Manel). En el resumen de una app, la tarjeta de App
+  Store muestra los anuncios de iOS y la de Google Play los de Android; en el portafolio, cada app muestra su total
+  de anuncios. Sustituye la fila «Ventas / Anuncios / Ventas + anuncios» del boceto aprobado (ciclo 2, parte A).
+- **Apps ocultas en AdMob**: la API (v1 y v1beta) no expone si una app está oculta. Manel elige marcarlas a mano
+  con «Ignorar esta app» en la lista de asociación; una app ignorada no cuenta para nada.
+- **Widgets de iOS y macOS** (pendiente, cambio propio por ASDD): mostrarán «Anuncios» y «Ventas + anuncios»
+  (decisión de Manel). Afecta al contrato `WidgetSnapshot` Dart↔Swift; spec `widgets-metricas` aún en borrador.
+
+## 2026-12-10 — Anuncios por tienda y total del portafolio (implementación)
+
+- **Anuncios por plataforma con `adRevenueByAppPlatform`**, junto a `adRevenueByApp` (que se queda: la CLI y el aviso de
+  apps sin asignar la usan). Las apps de AdMob de plataforma «otra» no entran en ninguna tienda ni en el total: AdMob
+  siempre da iOS o Android; si llegara una sin plataforma, no tendría dónde mostrarse.
+- **Ventana de la tienda = su `dataUntil`**, como el resto de sus cifras; el periodo anterior, los 30 días previos.
+  En el portafolio, los anuncios siguen el periodo elegido y su periodo anterior de igual longitud.
+- **Portafolio: «Ventas» junto a «Anuncios» en la entrada de cada app.** La petición dice «junto a sus ventas»; las
+  ventas son la suma de las tiendas de la app, igual que el total del portafolio (`PortfolioMetrics.combine`).
+- **Sin textos nuevos**: se reutilizan «Anuncios», «Ventas», «estimado» y la nota de monedas sin convertir. Por eso
+  no hubo que regenerar `gen-l10n`.
+- **Prueba de 200 px con credenciales de prueba**: la tarjeta ya consulta AdMob; sin la sustitución, la lectura de
+  credenciales real dejaba un temporizador pendiente.
+- **Anuncios convertidos a US$** (decisión de Manel, 2026-12-10; sustituye «solo US$» del ciclo 2): los anuncios se
+  convierten con la misma tabla de cambio que las ventas (`sumUsd`): en el Resumen de una app, la tabla de la app; en
+  el de todas las apps y en el total, la predeterminada. Una moneda sin tipo va aparte («Sin convertir»). La CLI y el
+  MCP siguen dando los importes por moneda, sin convertir.
+- **Widget de iOS y macOS** (decisión de Manel, 2026-12-10; sustituye «Anuncios» y «Ventas + anuncios»): el widget
+  muestra tres cifras, **Descargas | Ventas | Anuncios**. Cambio propio por ASDD tras el PR de `feature/admob-ignorar-apps`.

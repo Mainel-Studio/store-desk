@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,7 +14,11 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import '../../data/local/report_cache.dart';
-import 'accounts_page.dart' show credentialFilePickerProvider;
+import '../../widget_bridge.dart' show kMetricsAutoRefresh;
+import '../overview/overview_provider.dart'
+    show kMetricsHistoryLife, overviewClockProvider;
+import 'accounts_page.dart'
+    show AccountCardActions, AccountHeaderRow, credentialFilePickerProvider;
 import 'admob_association.dart';
 
 // Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2). El enlace de
@@ -117,6 +122,38 @@ final admobSyncProvider =
   };
 });
 
+/// Como [admobSyncProvider], pero una sola petición a la vez: si ya hay una
+/// en marcha con la misma cuenta (la automática y «Actualizar»), se usa esa;
+/// con otra cuenta (un enlace nuevo), se espera a que acabe y se pide aparte.
+final admobSyncOnceProvider =
+    Provider<Future<Object?> Function(AdMobCredentials)>((ref) {
+  ({AdMobCredentials creds, Future<Object?> done})? running;
+  bool same(AdMobCredentials a, AdMobCredentials b) =>
+      a.publisherId == b.publisherId && a.refreshToken == b.refreshToken;
+  Future<Object?> start(AdMobCredentials creds) {
+    final started = ref.read(admobSyncProvider)(creds);
+    final mine = (creds: creds, done: started);
+    running = mine;
+    return started.whenComplete(() {
+      if (identical(running, mine)) running = null;
+    });
+  }
+
+  Future<Object?> once(AdMobCredentials creds) async {
+    final current = running;
+    if (current == null) return start(creds);
+    if (same(current.creds, creds)) return current.done;
+    try {
+      await current.done;
+    } catch (_) {
+      // El fallo de la otra cuenta no es de esta.
+    }
+    return once(creds);
+  }
+
+  return once;
+});
+
 /// El histórico de AdMob: en macOS, la copia que comparten la CLI y el MCP;
 /// en Windows, la carpeta de datos de la app.
 LocalAdHistory admobLocalHistoryFor({
@@ -144,6 +181,50 @@ LocalAdHistory admobLocalHistoryFor({
 /// El histórico de AdMob de este equipo. Seam para los tests.
 final admobLocalHistoryProvider = Provider<LocalAdHistory>(
     (ref) => admobLocalHistoryFor(windows: Platform.isWindows));
+
+/// Verdadero si la última sincronización de AdMob de esta sesión falló
+/// (la barra lateral la pinta en rojo).
+final admobSyncFailedProvider = StateProvider<bool>((ref) => false);
+
+/// Si toca pedir a AdMob: nunca se ha leído o lo guardado tiene más de
+/// [kMetricsHistoryLife], como las tiendas.
+bool admobSyncDue(AdHistory? saved, DateTime now) {
+  final at = saved?.syncedAt;
+  return at == null || now.difference(at) > kMetricsHistoryLife;
+}
+
+/// Mientras se escucha y hay cuenta de AdMob (macOS y Windows), la actualiza
+/// al empezar si toca y después cada [kMetricsAutoRefresh]. Un fallo deja
+/// [admobSyncFailedProvider] en verdadero.
+final admobAutoRefreshProvider = Provider<void>((ref) {
+  if (!ref.watch(admobOnMacProvider)) return;
+  final creds = ref.watch(admobCredentialsProvider).valueOrNull;
+  if (creds == null) return;
+  var closed = false;
+  Future<void> run() async {
+    if (closed || ref.read(admobLinkingProvider)) return;
+    final saved = await ref.read(admobLocalHistoryProvider).read();
+    if (closed || !admobSyncDue(saved, ref.read(overviewClockProvider)())) {
+      return;
+    }
+    final err = await ref.read(admobSyncOnceProvider)(creds);
+    if (closed) return;
+    if (err != null) {
+      debugPrint('AdMob: la actualización falló: ${err.runtimeType}');
+    }
+    ref.read(admobSyncFailedProvider.notifier).state = err != null;
+    ref.invalidate(admobLastSyncProvider);
+    ref.invalidate(admobHistoryProvider);
+  }
+
+  final first = Timer(Duration.zero, run);
+  final every = Timer.periodic(kMetricsAutoRefresh, (_) => run());
+  ref.onDispose(() {
+    closed = true;
+    first.cancel();
+    every.cancel();
+  });
+});
 
 /// Verdadero mientras se espera a que Google devuelva la vuelta del enlace.
 final admobLinkingProvider = StateProvider<bool>((ref) => false);
@@ -198,7 +279,8 @@ class _AdMobBody extends ConsumerWidget {
       final fresh = await ref.read(admobLinkProvider)();
       await ref.read(admobVaultProvider).save(fresh);
       _refresh(ref);
-      final err = await ref.read(admobSyncProvider)(fresh);
+      final err = await ref.read(admobSyncOnceProvider)(fresh);
+      ref.read(admobSyncFailedProvider.notifier).state = err != null;
       if (err != null && context.mounted) {
         _snack(context, _errorFor(l, err, update: true));
       }
@@ -243,7 +325,8 @@ class _AdMobBody extends ConsumerWidget {
   Future<void> _update(BuildContext context, WidgetRef ref) async {
     final c = creds;
     if (c == null) return;
-    final err = await ref.read(admobSyncProvider)(c);
+    final err = await ref.read(admobSyncOnceProvider)(c);
+    ref.read(admobSyncFailedProvider.notifier).state = err != null;
     if (context.mounted && err != null) {
       _snack(context, _errorFor(context.l10n, err, update: true));
     }
@@ -275,101 +358,75 @@ class _AdMobBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final theme = Theme.of(context);
     final onMac = ref.watch(admobOnMacProvider);
     final last = ref.watch(admobLastSyncProvider);
     final linking = ref.watch(admobLinkingProvider);
     final c = creds;
-    return Container(
-      padding: EdgeInsets.all(DeskSpace.md),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(DeskRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(
-                child: Text(l.admobTitle, style: theme.textTheme.titleMedium)),
-            DeskStatusLabel(
-                on: c != null, text: c != null ? l.connected : l.notConnected),
-          ]),
-          SizedBox(height: DeskSpace.xxs),
-          Text(l.admobHelp, style: theme.textTheme.bodySmall),
-          if (c != null) ...[
-            SizedBox(height: DeskSpace.xs),
-            Text(l.admobPublisher(c.publisherId)),
-            Text(l.admobLastUpdate(last.valueOrNull == null
-                ? l.admobNever
-                : DateFormat.yMd(l.localeName)
-                    .add_Hm()
-                    .format(last.valueOrNull!.toLocal()))),
-            if (!onMac) Text(l.admobDataOnMac),
-          ],
-          if (c == null && linking) ...[
-            SizedBox(height: DeskSpace.xs),
-            Row(children: [
-              Expanded(
-                child: Text(l.admobWaitingGoogle,
-                    style: theme.textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis),
+    final when = last.valueOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeskGroup(
+          children: [
+            AccountHeaderRow(
+              icon: Icons.campaign_outlined,
+              title: l.admobTitle,
+              help: l.admobHelp,
+              connected: c != null,
+            ),
+            if (c != null) ...[
+              DeskRow(title: l.admobPublisher(c.publisherId)),
+              DeskRow(
+                title: l.admobLastUpdate(when == null
+                    ? l.admobNever
+                    : DateFormat.yMd(l.localeName)
+                        .add_Hm()
+                        .format(when.toLocal())),
+                subtitle: onMac ? null : l.admobDataOnMac,
               ),
-              TextButton(
-                onPressed: () =>
-                    ref.read(admobLinkSessionProvider).cancel?.call(),
-                child: Text(l.cancel),
-              ),
-            ]),
-          ],
-          SizedBox(height: DeskSpace.md),
-          Row(children: [
-            if (c != null)
-              TextButton(
-                style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error),
-                onPressed: () => _unlink(context, ref),
-                child: Text(l.admobUnlink),
-              ),
-            const Spacer(),
-            if (c != null && onMac) ...[
-              TextButton(
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: Text(l.admobAssociateTitle),
-                    content: const SizedBox(
-                      width: 560,
-                      child:
-                          SingleChildScrollView(child: AdMobAssociationPanel()),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: Text(l.cancel),
-                      ),
-                    ],
+              if (onMac)
+                DeskRow(
+                  title: l.admobAssociateTitle,
+                  trailing: TextButton(
+                    onPressed: () => showAdMobAssociationDialog(context),
+                    child: Text(l.admobAssociate),
                   ),
                 ),
-                child: Text(l.admobAssociate),
-              ),
-              OutlinedButton(
-                onPressed: () => _update(context, ref),
-                child: Text(l.admobUpdate),
-              ),
             ],
-            if (c == null)
-              FilledButton(
-                onPressed: linking
-                    ? null
-                    : () => onMac
-                        ? _link(context, ref)
-                        : _importFromMac(context, ref),
-                child: Text(onMac ? l.admobLink : l.admobImportFromMac),
+            if (c == null && linking)
+              DeskRow(
+                title: l.admobWaitingGoogle,
+                trailing: TextButton(
+                  onPressed: () =>
+                      ref.read(admobLinkSessionProvider).cancel?.call(),
+                  child: Text(l.cancel),
+                ),
               ),
-          ]),
-        ],
-      ),
+          ],
+        ),
+        SizedBox(height: DeskSpace.sm),
+        AccountCardActions(
+          onRemove: c != null ? () => _unlink(context, ref) : null,
+          removeLabel: l.admobUnlink,
+          primary: c == null
+              ? FilledButton.icon(
+                  onPressed: linking
+                      ? null
+                      : () => onMac
+                          ? _link(context, ref)
+                          : _importFromMac(context, ref),
+                  icon: Icon(onMac ? Icons.link : Icons.download_outlined),
+                  label: Text(onMac ? l.admobLink : l.admobImportFromMac),
+                )
+              : onMac
+                  ? FilledButton.icon(
+                      onPressed: () => _update(context, ref),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(l.admobUpdate),
+                    )
+                  : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 }

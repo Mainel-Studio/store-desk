@@ -85,6 +85,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notConnected => 'Sin conectar';
 
   @override
+  String get accountFailing => 'Con error';
+
+  @override
   String storeConnectionTooltip(String store, String connected) {
     String _temp0 = intl.Intl.selectLogic(
       connected,
@@ -2412,6 +2415,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admobNoLink => 'Sin asociar';
+
+  @override
+  String get admobIgnoreApp => 'Ignorar esta app';
+
+  @override
+  String get admobIgnored => 'Ignorada';
 
   @override
   String admobUnassignedBanner(num count) {
