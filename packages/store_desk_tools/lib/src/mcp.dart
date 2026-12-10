@@ -193,8 +193,11 @@ PreviewInput _previewInput(Object? arguments) {
   );
 }
 
-class _McpSession {
-  _McpSession(this.queries);
+/// Una sesión MCP: recibe un mensaje JSON-RPC y devuelve la respuesta (o null si
+/// era una notificación). La usan el MCP aparte (stdio) y el servidor de la app
+/// (HTTP), así responden igual.
+class McpSession {
+  McpSession(this.queries);
   final DeskQueries queries;
   String? _version;
   bool _ready = false;
@@ -383,7 +386,7 @@ Future<void> runMcp(
   StringSink output,
   DeskQueries queries,
 ) async {
-  final session = _McpSession(queries);
+  final session = McpSession(queries);
   await for (final line
       in input.transform(utf8.decoder).transform(const LineSplitter())) {
     final reply = await session.handle(line);

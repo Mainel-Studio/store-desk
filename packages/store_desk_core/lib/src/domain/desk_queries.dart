@@ -14,6 +14,7 @@ import '../data/google/admob_client.dart';
 import '../data/google/play_client.dart';
 import '../data/local/ad_history_file.dart';
 import '../data/local/catalog_reader.dart';
+import '../data/local/mac_paths.dart';
 import 'ad_revenue.dart';
 import 'listing_preview.dart';
 import 'price_table.dart';
@@ -245,24 +246,45 @@ class DeskQueries {
         _openAds = openAds ?? _noSource,
         _clock = clock ?? DateTime.now;
 
-  factory DeskQueries.local() {
-    final ads = LocalAdHistory.macOS();
-    return DeskQueries(() => CatalogReader.macOS().read(), _openLocalPricing,
-        readAds: ads.read, writeAds: ads.write, openAds: _openLocalAds);
-  }
+  /// Lo que usan la CLI y el MCP aparte en macOS: el catálogo y el histórico
+  /// de la app, y las credenciales del llavero.
+  factory DeskQueries.local() => DeskQueries.withSecrets(
+        readCatalog: () => CatalogReader.macOS().read(),
+        readSecret: Keychain.read,
+        ads: LocalAdHistory.macOS(),
+      );
+
+  /// Consultas sobre un catálogo y unas credenciales dadas: [readSecret] lee
+  /// una cuenta (`apple.p8`, `admob.credentials`…) del almacén de la
+  /// plataforma. La app las usa para servir el MCP en macOS y en Windows
+  /// (spec mcp-en-ajustes).
+  factory DeskQueries.withSecrets({
+    required Future<LocalData> Function() readCatalog,
+    required Future<String?> Function(String account) readSecret,
+    LocalAdHistory? ads,
+  }) =>
+      DeskQueries(readCatalog, (stores) => openPricingWith(readSecret, stores),
+          readAds: ads?.read, writeAds: ads?.write, openAds: () async {
+        final raw = await readSecret(kAdMobKeychainAccount);
+        if (raw == null) return null;
+        final creds = AdMobCredentials.parse(raw);
+        return (AdMobClient(creds) as AdMobSource, creds.publisherId);
+      });
 
   static Future<(AdMobSource, String)?> _noSource() async => null;
-
-  static Future<(AdMobSource, String)?> _openLocalAds() async {
-    final raw = await Keychain.read(kAdMobKeychainAccount);
-    if (raw == null) return null;
-    final creds = AdMobCredentials.parse(raw);
-    return (AdMobClient(creds) as AdMobSource, creds.publisherId);
-  }
 
   /// Trae de AdMob los días nuevos y los que aún pueden cambiar, y los
   /// guarda. Con fallo, lo guardado no cambia.
   Future<QueryResult> adSync() async {
+    try {
+      return await _adSync();
+    } catch (e) {
+      if (isMacAppDataDenied(e)) return _macAppDataDenied;
+      rethrow;
+    }
+  }
+
+  Future<QueryResult> _adSync() async {
     final (AdMobSource, String)? opened;
     try {
       opened = await _openAds();
@@ -358,7 +380,9 @@ class DeskQueries {
   Future<AdHistory?> _adHistory() async {
     try {
       return await _readAds();
-    } catch (_) {
+    } catch (e) {
+      // Sin permiso de macOS no es «sin histórico»: lo dice (ver _withCatalog).
+      if (isMacAppDataDenied(e)) rethrow;
       return null;
     }
   }
@@ -773,12 +797,18 @@ class DeskQueries {
     final LocalData local;
     try {
       local = await _readCatalog();
-    } catch (_) {
+    } catch (e) {
+      if (isMacAppDataDenied(e)) return _macAppDataDenied;
       return const QueryResult('error', issues: [
         QueryIssue('catalog_unreadable', 'No se pudo leer el catálogo local.'),
       ]);
     }
-    return operation(local);
+    try {
+      return await operation(local);
+    } catch (e) {
+      if (isMacAppDataDenied(e)) return _macAppDataDenied;
+      rethrow;
+    }
   }
 }
 
@@ -792,6 +822,10 @@ LinkedApp? _findApp(LocalData local, String id) {
   }
   return null;
 }
+
+const _macAppDataDenied = QueryResult('error', issues: [
+  QueryIssue('mac_app_data_denied', kMacAppDataDeniedHelp),
+]);
 
 const _adsNotLinked = QueryResult('error', issues: [
   QueryIssue('admob_not_linked',
@@ -956,19 +990,22 @@ Map<String, Object?> _previewJson(LinkedApp app, StoreProduct product,
   };
 }
 
-Future<PricingReader> _openLocalPricing(Set<Store> stores) async {
+/// Abre las tiendas con las credenciales que lee [readSecret].
+Future<PricingReader> openPricingWith(
+    Future<String?> Function(String account) readSecret,
+    Set<Store> stores) async {
   AscClient? asc;
   PlayClient? play;
   if (stores.contains(Store.apple)) {
-    final issuer = await Keychain.read('apple.issuer');
-    final keyId = await Keychain.read('apple.keyId');
-    final pem = await Keychain.read('apple.p8');
+    final issuer = await readSecret('apple.issuer');
+    final keyId = await readSecret('apple.keyId');
+    final pem = await readSecret('apple.p8');
     if (issuer != null && keyId != null && pem != null) {
       asc = AscClient(AppleCredentials(issuer, keyId, pem));
     }
   }
   if (stores.contains(Store.google)) {
-    final json = await Keychain.read('google.serviceAccount');
+    final json = await readSecret('google.serviceAccount');
     if (json != null) {
       try {
         play = PlayClient(PlayClient.parseServiceAccount(json));

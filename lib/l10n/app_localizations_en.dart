@@ -3177,4 +3177,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shotsGoogleRules =>
       'Google: each side 320–3840 px, the long side at most twice the short one, up to 15 MB, no transparency; phone 2 to 8.';
+
+  @override
+  String get mcpTitle => 'MCP server';
+
+  @override
+  String get mcpHelp =>
+      'Let AI agents on this computer (Claude, Cursor…) read your apps, products, prices, texts and ads. Read only.';
+
+  @override
+  String get mcpOn => 'On';
+
+  @override
+  String get mcpOff => 'Off';
+
+  @override
+  String get mcpSwitch => 'Serve AI agents';
+
+  @override
+  String get mcpOnlyOpen =>
+      'Works only while Store Desk is open, and only from this computer.';
+
+  @override
+  String get mcpDemo =>
+      'In the demo the server does not answer: there is no real data to serve.';
+
+  @override
+  String get mcpStarting => 'Starting…';
+
+  @override
+  String mcpPortBusy(int port) {
+    return 'Could not start: another program uses port $port. Close it and press Retry.';
+  }
+
+  @override
+  String get mcpKeychainFailed =>
+      'Could not read or save the key in the keychain.';
+
+  @override
+  String get mcpOtherFailed => 'Could not start the server.';
+
+  @override
+  String get mcpSaveFailed => 'Could not save the change.';
+
+  @override
+  String get mcpRetry => 'Retry';
+
+  @override
+  String get mcpAddress => 'Address';
+
+  @override
+  String get mcpKey => 'Key';
+
+  @override
+  String get mcpShowKey => 'Show';
+
+  @override
+  String get mcpHideKey => 'Hide';
+
+  @override
+  String get mcpCopy => 'Copy';
+
+  @override
+  String get mcpCopied => 'Copied.';
+
+  @override
+  String get mcpNewKey => 'New key';
+
+  @override
+  String get mcpNewKeyTitle => 'Generate a new key?';
+
+  @override
+  String get mcpNewKeyBody =>
+      'The current key stops working at once. You will need to put the new one in each agent.';
+
+  @override
+  String get mcpNewKeyDone => 'New key ready. Update it in your agents.';
+
+  @override
+  String get mcpConnectTitle => 'How to connect an agent';
+
+  @override
+  String get mcpConnectHelp =>
+      'Copy the block for your agent. It already has the address and the key. Do not share it: it gives access to your data.';
+
+  @override
+  String get mcpClaudeCode => 'Claude Code (in a terminal)';
+
+  @override
+  String get mcpUrlClients =>
+      'Cursor and other clients with address and headers';
+
+  @override
+  String get mcpClaudeDesktop =>
+      'Claude Desktop (claude_desktop_config.json; needs Node)';
 }

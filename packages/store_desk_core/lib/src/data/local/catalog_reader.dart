@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/local_data.dart';
+import 'mac_paths.dart';
 
 class CatalogReader {
   final File file;
@@ -14,10 +15,10 @@ class CatalogReader {
     if (!Platform.isMacOS || home == null || !home.startsWith('/')) {
       throw StateError('No se pudo localizar el catálogo de macOS.');
     }
-    final support = '$home/Library/Application Support';
     return CatalogReader(
-      File('$support/com.mainelstudio.store-desk/store_desk.json'),
-      legacyFile: File('$support/com.example.storeDesk/store_desk.json'),
+      File('${storeDeskSupportDir(home)}/store_desk.json'),
+      legacyFile: File(
+          '$home/Library/Application Support/com.example.storeDesk/store_desk.json'),
     );
   }
 

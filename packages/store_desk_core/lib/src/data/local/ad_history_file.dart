@@ -9,6 +9,7 @@ import '../../core/ad_history.dart';
 import '../../core/keychain.dart';
 import '../google/admob_client.dart';
 import '../report_library.dart';
+import 'mac_paths.dart';
 
 /// Cuenta del llavero con la credencial de AdMob (JSON de
 /// [AdMobCredentials]).
@@ -26,10 +27,9 @@ class LocalAdHistory {
 
   /// La copia de la app de macOS, que comparten la CLI y el MCP.
   factory LocalAdHistory.macOS() {
-    final home = Platform.environment['HOME'] ?? '';
     return LocalAdHistory(
-      FileReportCacheStore(Directory(
-          '$home/Library/Application Support/com.mainelstudio.store-desk/report_cache')),
+      FileReportCacheStore(
+          Directory('${storeDeskSupportDirForThisUser()}/report_cache')),
       () async {
         final raw = await Keychain.read(kAdMobKeychainAccount);
         if (raw == null) return null;

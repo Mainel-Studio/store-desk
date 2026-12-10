@@ -21,6 +21,9 @@ class CredentialWriter {
   static const googleServiceAccount = 'google.serviceAccount';
   static const admobCredentials = 'admob.credentials';
 
+  /// La clave del servidor MCP de la app (spec mcp-en-ajustes).
+  static const mcpKey = 'mcp.key';
+
   /// The accounts the native side accepts; it rejects any other name.
   static const accounts = [
     appleIssuer,
@@ -28,6 +31,7 @@ class CredentialWriter {
     applePem,
     googleServiceAccount,
     admobCredentials,
+    mcpKey,
   ];
 
   /// Lectura alternativa para los tests (sustituye al llavero del sistema).

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -4924,6 +4927,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Google: cada lado entre 320 y 3840 px, el largo como mucho el doble del corto, hasta 15 MB, sin transparencia; teléfono de 2 a 8.'**
   String get shotsGoogleRules;
+
+  /// No description provided for @mcpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Servidor MCP'**
+  String get mcpTitle;
+
+  /// No description provided for @mcpHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja que los agentes de IA de este ordenador (Claude, Cursor…) consulten tus apps, productos, precios, textos y anuncios. Solo lectura.'**
+  String get mcpHelp;
+
+  /// No description provided for @mcpOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Encendido'**
+  String get mcpOn;
+
+  /// No description provided for @mcpOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado'**
+  String get mcpOff;
+
+  /// No description provided for @mcpSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Atender a los agentes de IA'**
+  String get mcpSwitch;
+
+  /// No description provided for @mcpOnlyOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo funciona con Store Desk abierto y solo desde este ordenador.'**
+  String get mcpOnlyOpen;
+
+  /// No description provided for @mcpDemo.
+  ///
+  /// In es, this message translates to:
+  /// **'En la demo el servidor no atiende: no hay datos reales que servir.'**
+  String get mcpDemo;
+
+  /// No description provided for @mcpStarting.
+  ///
+  /// In es, this message translates to:
+  /// **'Encendiendo…'**
+  String get mcpStarting;
+
+  /// No description provided for @mcpPortBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo encender: otro programa usa el puerto {port}. Ciérralo y pulsa Reintentar.'**
+  String mcpPortBusy(int port);
+
+  /// No description provided for @mcpKeychainFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer ni guardar la clave en el llavero.'**
+  String get mcpKeychainFailed;
+
+  /// No description provided for @mcpOtherFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo encender el servidor.'**
+  String get mcpOtherFailed;
+
+  /// No description provided for @mcpSaveFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el cambio.'**
+  String get mcpSaveFailed;
+
+  /// No description provided for @mcpRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get mcpRetry;
+
+  /// No description provided for @mcpAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get mcpAddress;
+
+  /// No description provided for @mcpKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave'**
+  String get mcpKey;
+
+  /// No description provided for @mcpShowKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar'**
+  String get mcpShowKey;
+
+  /// No description provided for @mcpHideKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar'**
+  String get mcpHideKey;
+
+  /// No description provided for @mcpCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get mcpCopy;
+
+  /// No description provided for @mcpCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado.'**
+  String get mcpCopied;
+
+  /// No description provided for @mcpNewKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva clave'**
+  String get mcpNewKey;
+
+  /// No description provided for @mcpNewKeyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Generar una clave nueva?'**
+  String get mcpNewKeyTitle;
+
+  /// No description provided for @mcpNewKeyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'La clave actual dejará de valer al momento. Tendrás que poner la nueva en cada agente.'**
+  String get mcpNewKeyBody;
+
+  /// No description provided for @mcpNewKeyDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave nueva lista. Actualízala en tus agentes.'**
+  String get mcpNewKeyDone;
+
+  /// No description provided for @mcpConnectTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo conectar un agente'**
+  String get mcpConnectTitle;
+
+  /// No description provided for @mcpConnectHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Copia el bloque de tu agente. Ya lleva la dirección y la clave. No lo compartas: da acceso a tus datos.'**
+  String get mcpConnectHelp;
+
+  /// No description provided for @mcpClaudeCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Claude Code (en una terminal)'**
+  String get mcpClaudeCode;
+
+  /// No description provided for @mcpUrlClients.
+  ///
+  /// In es, this message translates to:
+  /// **'Cursor y otros clientes con dirección y cabeceras'**
+  String get mcpUrlClients;
+
+  /// No description provided for @mcpClaudeDesktop.
+  ///
+  /// In es, this message translates to:
+  /// **'Claude Desktop (claude_desktop_config.json; necesita Node)'**
+  String get mcpClaudeDesktop;
 }
 
 class _AppLocalizationsDelegate
