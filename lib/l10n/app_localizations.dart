@@ -5402,6 +5402,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Descartar'**
   String get pendingDiscard;
+
+  /// No description provided for @shotsKindGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'{type} (Google Play)'**
+  String shotsKindGoogle(String type);
+
+  /// No description provided for @shotsSearchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar idioma'**
+  String get shotsSearchLabel;
+
+  /// No description provided for @shotsSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'es, ja, pt-BR…'**
+  String get shotsSearchHint;
+
+  /// No description provided for @shotsFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get shotsFilterAll;
+
+  /// No description provided for @shotsFilterChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambios'**
+  String get shotsFilterChanged;
+
+  /// No description provided for @shotsFilterIncomplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Incompletos'**
+  String get shotsFilterIncomplete;
+
+  /// No description provided for @shotsFilterProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'Con problemas'**
+  String get shotsFilterProblems;
+
+  /// No description provided for @shotsMainDevicesOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo dispositivos principales'**
+  String get shotsMainDevicesOnly;
+
+  /// No description provided for @shotsShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ven {shown} de {total} idiomas'**
+  String shotsShown(int shown, int total);
+
+  /// No description provided for @shotsNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún idioma coincide con la búsqueda o el filtro.'**
+  String get shotsNoMatch;
+
+  /// No description provided for @shotsLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyenda:'**
+  String get shotsLegend;
+
+  /// No description provided for @shotsLegendSame.
+  ///
+  /// In es, this message translates to:
+  /// **'igual que en la tienda'**
+  String get shotsLegendSame;
+
+  /// No description provided for @shotsLegendChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'borrador sin aplicar'**
+  String get shotsLegendChanged;
+
+  /// No description provided for @shotsLegendMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'obligatoria vacía'**
+  String get shotsLegendMissing;
+
+  /// No description provided for @shotsLegendProblem.
+  ///
+  /// In es, this message translates to:
+  /// **'una imagen no sirve'**
+  String get shotsLegendProblem;
+
+  /// No description provided for @shotsLegendAbsent.
+  ///
+  /// In es, this message translates to:
+  /// **'el idioma no existe en esa tienda'**
+  String get shotsLegendAbsent;
+
+  /// No description provided for @shotsCellMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta'**
+  String get shotsCellMissing;
+
+  /// No description provided for @shotsCellProblem.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema'**
+  String get shotsCellProblem;
+
+  /// No description provided for @shotsOpenLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {locale}'**
+  String shotsOpenLocale(String locale);
+
+  /// No description provided for @shotsAllLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los idiomas'**
+  String get shotsAllLocales;
+
+  /// No description provided for @shotsPendingLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String shotsPendingLocales(int count);
+
+  /// No description provided for @shotsPendingSlots.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ranura} other{{count} ranuras}}'**
+  String shotsPendingSlots(int count);
+
+  /// No description provided for @shotsPendingImages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 imagen} other{{count} imágenes}}'**
+  String shotsPendingImages(int count);
 }
 
 class _AppLocalizationsDelegate

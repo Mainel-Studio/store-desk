@@ -3464,4 +3464,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pendingDiscard => 'Discard';
+
+  @override
+  String shotsKindGoogle(String type) {
+    return '$type (Google Play)';
+  }
+
+  @override
+  String get shotsSearchLabel => 'Search language';
+
+  @override
+  String get shotsSearchHint => 'es, ja, pt-BR…';
+
+  @override
+  String get shotsFilterAll => 'All';
+
+  @override
+  String get shotsFilterChanged => 'With changes';
+
+  @override
+  String get shotsFilterIncomplete => 'Incomplete';
+
+  @override
+  String get shotsFilterProblems => 'With problems';
+
+  @override
+  String get shotsMainDevicesOnly => 'Main devices only';
+
+  @override
+  String shotsShown(int shown, int total) {
+    return 'Showing $shown of $total languages';
+  }
+
+  @override
+  String get shotsNoMatch => 'No language matches the search or the filter.';
+
+  @override
+  String get shotsLegend => 'Legend:';
+
+  @override
+  String get shotsLegendSame => 'same as in the store';
+
+  @override
+  String get shotsLegendChanged => 'draft not applied';
+
+  @override
+  String get shotsLegendMissing => 'required and empty';
+
+  @override
+  String get shotsLegendProblem => 'an image is not valid';
+
+  @override
+  String get shotsLegendAbsent => 'the language is not in that store';
+
+  @override
+  String get shotsCellMissing => 'Missing';
+
+  @override
+  String get shotsCellProblem => 'Problem';
+
+  @override
+  String shotsOpenLocale(String locale) {
+    return 'Open $locale';
+  }
+
+  @override
+  String get shotsAllLocales => 'All languages';
+
+  @override
+  String shotsPendingLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsPendingSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots',
+      one: '1 slot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsPendingImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images',
+      one: '1 image',
+    );
+    return '$_temp0';
+  }
 }

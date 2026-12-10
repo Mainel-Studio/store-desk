@@ -6,15 +6,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/shot_library.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'screenshots_matrix.dart';
 import 'versions_page.dart' show versionPlatformLabel;
 
 /// «Capturas» (spec gestion-de-versiones, fase 5, solo imágenes): biblioteca
 /// propia de imágenes, borrador por tienda, idioma y dispositivo, y
 /// Simular / Aplicar. Nunca envía a revisión ni publica.
+///
+/// Se abre en la matriz de todos los idiomas (rediseño, fase 1); una
+/// casilla abre su editor. La barra de lo pendiente se ve en las dos.
 class ScreenshotsPanel extends ConsumerStatefulWidget {
   const ScreenshotsPanel({super.key, required this.app, required this.onClose});
   final LinkedApp app;
@@ -34,8 +39,16 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   String? _locale;
   String? _slot;
 
-  /// Enseñar también los tamaños antiguos de App Store.
+  /// Enseñar también los tamaños antiguos de App Store (y TV y Wear de
+  /// Google en la matriz).
   bool _allDevices = false;
+
+  /// Se ve el editor de una casilla; si no, la matriz.
+  bool _detail = false;
+
+  /// Tipo de la matriz: 'shots', cabecera o búsqueda de App Store, o un
+  /// tipo promocional de Google.
+  String _matrixKind = 'shots';
 
   /// Tipo que se ve: capturas, cabecera o búsqueda (App Store); capturas o
   /// un tipo promocional (Google).
@@ -452,74 +465,261 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final platform =
         platforms.contains(_platform) ? _platform : platforms.firstOrNull;
 
-    return ListView(
-      key: const ValueKey('screenshots-panel'),
-      padding: const EdgeInsets.fromLTRB(
-          DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, DeskSpace.xl),
+    final detail = _detail && store != null;
+    if (!detail) _shownSlot = null;
+    final pending = shotPendingSummary(shots);
+    final empty = shots.draft.isEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            key: const ValueKey('shots-back'),
-            onPressed: widget.onClose,
-            icon: const Icon(Icons.arrow_back, size: DeskSize.smallIcon),
-            label: Text(l.releaseBack),
+        Expanded(
+          child: ListView(
+            key: const ValueKey('screenshots-panel'),
+            padding: const EdgeInsets.fromLTRB(
+                DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, DeskSpace.xl),
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: detail
+                    ? TextButton.icon(
+                        key: const ValueKey('shots-to-matrix'),
+                        onPressed: () => setState(() => _detail = false),
+                        icon: const Icon(Icons.arrow_back,
+                            size: DeskSize.smallIcon),
+                        label: Text(l.shotsAllLocales),
+                      )
+                    : TextButton.icon(
+                        key: const ValueKey('shots-back'),
+                        onPressed: widget.onClose,
+                        icon: const Icon(Icons.arrow_back,
+                            size: DeskSize.smallIcon),
+                        label: Text(l.releaseBack),
+                      ),
+              ),
+              Text(l.shotsTitle(app.name),
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: DeskSpace.xs),
+              Text(l.shotsIntro),
+              const SizedBox(height: DeskSpace.lg),
+              if (store == null)
+                Text(l.shotsNoStore)
+              else if (!detail)
+                _matrix(shots, platforms, platform)
+              else ...[
+                if (stores.length > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DeskSpace.md),
+                    child: SegmentedButton<Store>(
+                      key: const ValueKey('shots-store'),
+                      segments: [
+                        for (final s in stores)
+                          ButtonSegment(value: s, label: Text(s.label)),
+                      ],
+                      selected: {store},
+                      onSelectionChanged: (v) =>
+                          setState(() => _store = v.first),
+                    ),
+                  ),
+                if (store == Store.apple)
+                  _appleSection(shots, platforms, platform)
+                else
+                  _googleSection(shots),
+                const SizedBox(height: DeskSpace.lg),
+                // Después del editor: «Añadir a la ranura» usa la ranura que
+                // se ve.
+                _librarySection(shots),
+                const SizedBox(height: DeskSpace.lg),
+                _draftSummary(shots),
+              ],
+            ],
           ),
         ),
-        Text(l.shotsTitle(app.name),
-            style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: DeskSpace.xs),
-        Text(l.shotsIntro),
-        const SizedBox(height: DeskSpace.lg),
-        if (store == null) ...[
-          Text(l.shotsNoStore),
-          Builder(builder: (_) {
-            _shownSlot = null;
-            return const SizedBox.shrink();
-          }),
-        ] else ...[
-          if (stores.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(bottom: DeskSpace.md),
-              child: SegmentedButton<Store>(
-                key: const ValueKey('shots-store'),
-                segments: [
-                  for (final s in stores)
-                    ButtonSegment(value: s, label: Text(s.label)),
-                ],
-                selected: {store},
-                onSelectionChanged: (v) => setState(() => _store = v.first),
-              ),
-            ),
-          if (store == Store.apple)
-            _appleSection(shots, platforms, platform)
-          else
-            _googleSection(shots),
-        ],
-        const SizedBox(height: DeskSpace.lg),
-        // Después del editor: «Añadir a la ranura» usa la ranura que se ve.
-        _librarySection(shots),
-        const SizedBox(height: DeskSpace.lg),
-        _draftSummary(shots),
-        const SizedBox(height: DeskSpace.lg),
-        Wrap(spacing: DeskSpace.sm, runSpacing: DeskSpace.sm, children: [
-          TextButton(
-              key: const ValueKey('shots-discard'),
-              onPressed: shots.draft.isEmpty
-                  ? null
-                  : () => _update((s) => s.copyWith(draft: const {})),
-              child: Text(l.shotsDiscard)),
-          OutlinedButton(
-              key: const ValueKey('shots-simulate'),
-              onPressed: shots.draft.isEmpty ? null : _simulate,
-              child: Text(l.simulate)),
-          FilledButton(
-              key: const ValueKey('shots-apply'),
-              onPressed: shots.draft.isEmpty ? null : _apply,
-              child: Text(l.apply)),
-        ]),
+        DeskPendingBar(
+          summary: empty
+              ? null
+              : [
+                  l.shotsPendingLocales(pending.locales),
+                  l.shotsPendingSlots(pending.slots),
+                  l.shotsPendingImages(pending.images),
+                ].join(' · '),
+          emptyText: l.shotsPendingNone,
+          onDiscard:
+              empty ? null : () => _update((s) => s.copyWith(draft: const {})),
+          onSimulate: empty ? null : _simulate,
+          onApply: empty ? null : _apply,
+          discardKey: const ValueKey('shots-discard'),
+          simulateKey: const ValueKey('shots-simulate'),
+          applyKey: const ValueKey('shots-apply'),
+        ),
       ],
     );
+  }
+
+  // ------------------------------------------------------------ Matriz
+
+  /// Abre el editor de una casilla de la matriz.
+  void _open(ShotSlot s) => setState(() {
+        if (s.store == Store.apple) {
+          _appleKind = applePlacementTypeOf(s.slot);
+        } else {
+          _googleKind = kGooglePromoTypes.contains(s.slot) ? s.slot : 'shots';
+        }
+        _store = s.store;
+        _locale = s.locale;
+        _slot = s.slot;
+        _detail = true;
+      });
+
+  Widget _matrix(
+      AppScreenshots shots, List<String> platforms, String? platform) {
+    final l = context.l10n;
+    final appleAsync =
+        _hasApple ? ref.watch(appleShotsProvider((app.id, platform))) : null;
+    final apple = appleAsync?.valueOrNull;
+    final googleAsync =
+        _hasGoogle ? ref.watch(googleShotsProvider(app.id)) : null;
+    final google = googleAsync?.valueOrNull;
+
+    final kinds = [
+      'shots',
+      for (final k in [kAppleHeader, kAppleSearch])
+        if (apple?.groups.any((g) => g.placementType == k) ?? false) k,
+      if (_hasGoogle) ...kGooglePromoTypes,
+    ];
+    final kind = kinds.contains(_matrixKind) ? _matrixKind : 'shots';
+    final googlePromo = kGooglePromoTypes.contains(kind);
+
+    // Columnas de App Store: los grupos del tipo, como en el editor.
+    var hidden = false;
+    final appleColumns = <ShotMatrixColumn>[];
+    if (apple != null && !googlePromo) {
+      final type = kind == 'shots' ? kAppleScreenshot : kind;
+      for (final g in sortAppleShotGroups([
+        for (final g in apple.groups)
+          if (g.placementType == type) g
+      ])) {
+        final used = shots.draft.keys
+                .any((k) => k.store == Store.apple && k.slot == g.slotId) ||
+            apple.localeIds.keys
+                .any((loc) => apple.inSlot(loc, g.slotId).isNotEmpty);
+        if (!_allDevices && !g.main && !used) {
+          hidden = true;
+          continue;
+        }
+        appleColumns.add(ShotMatrixColumn(Store.apple, g.slotId,
+            _columnLabel(appleDeviceName(l, g, g.id), g.required)));
+      }
+    }
+
+    // Columnas de Google Play: los tipos de captura o el promocional.
+    final googleColumns = <ShotMatrixColumn>[];
+    if (_hasGoogle && (kind == 'shots' || googlePromo)) {
+      for (final t in googlePromo ? [kind] : kGoogleShotTypes) {
+        final used = shots.draft.keys
+                .any((k) => k.store == Store.google && k.slot == t) ||
+            (google?.shots.entries
+                    .any((e) => e.key.$2 == t && e.value.isNotEmpty) ??
+                false);
+        if (!googlePromo &&
+            !_allDevices &&
+            !_kGoogleMainTypes.contains(t) &&
+            !used) {
+          hidden = true;
+          continue;
+        }
+        googleColumns
+            .add(ShotMatrixColumn(Store.google, t, googleShotTypeLabel(l, t)));
+      }
+    }
+
+    final matrixStores = [
+      if (appleColumns.isNotEmpty)
+        ShotMatrixStore(Store.apple, VersionScope.version, appleColumns,
+            version: apple?.versionString),
+      if (googleColumns.isNotEmpty)
+        ShotMatrixStore(Store.google, VersionScope.app, googleColumns),
+    ];
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (appleAsync != null) ..._appleNotices(appleAsync, platforms, platform),
+      if (googleAsync != null) ..._googleNotices(googleAsync),
+      if (kinds.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(bottom: DeskSpace.md),
+          child:
+              Wrap(spacing: DeskSpace.xs, runSpacing: DeskSpace.xs, children: [
+            for (final k in kinds)
+              ChoiceChip(
+                key: ValueKey('shots-kind-$k'),
+                label: Text(switch (k) {
+                  'shots' => l.shotsKindScreenshots,
+                  kAppleHeader || kAppleSearch => appleKindLabel(l, k),
+                  _ => l.shotsKindGoogle(googleShotTypeLabel(l, k)),
+                }),
+                selected: k == kind,
+                onSelected: (_) => setState(() => _matrixKind = k),
+              ),
+          ]),
+        ),
+      if (kind == kAppleHeader || kind == kAppleSearch)
+        _Notice(l.shotsCreativeNote),
+      ShotsMatrix(
+        stores: matrixStores,
+        locales: shotLocales(shots,
+            apple: apple,
+            google: google,
+            stores: {for (final s in matrixStores) s.store}),
+        cell: (s) => shotCellStatus(s, shots, apple: apple, google: google),
+        onOpen: _open,
+        mainOnly: hidden || _allDevices ? !_allDevices : null,
+        onMainOnly: (v) => setState(() => _allDevices = !v),
+      ),
+    ]);
+  }
+
+  String _columnLabel(String name, bool required) =>
+      required ? '$name\n${context.l10n.shotsRequired}' : name;
+
+  List<Widget> _appleNotices(AsyncValue<AppleShotsState?> async,
+      List<String> platforms, String? platform) {
+    final l = context.l10n;
+    final state = async.valueOrNull;
+    return [
+      if (platforms.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(bottom: DeskSpace.sm),
+          child: Wrap(spacing: DeskSpace.xs, children: [
+            for (final p in platforms)
+              ChoiceChip(
+                label: Text(versionPlatformLabel(p)),
+                selected: platform == p,
+                onSelected: (_) => setState(() => _platform = p),
+              ),
+          ]),
+        ),
+      if (async.isLoading) const LinearProgressIndicator(),
+      if (async.hasError)
+        _Notice(l.shotsReadError(errorText(l, async.error!)), error: true),
+      if (state == null && async.hasValue) _Notice(l.shotsNoAppleVersion),
+      if (state != null)
+        _Notice(
+          state.editable
+              ? l.shotsAppleEditable(state.versionString)
+              : l.shotsAppleNotEditable(state.versionString),
+          warning: !state.editable,
+        ),
+    ];
+  }
+
+  List<Widget> _googleNotices(AsyncValue<GoogleShotsSnapshot?> async) {
+    final l = context.l10n;
+    return [
+      _Notice(l.shotsGoogleWholeListing, warning: true),
+      if (async.isLoading) const LinearProgressIndicator(),
+      if (async.hasError)
+        _Notice(l.shotsReadError(errorText(l, async.error!)), error: true),
+    ];
   }
 
   Widget _librarySection(AppScreenshots shots) {
@@ -571,31 +771,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final l = context.l10n;
     final async = ref.watch(appleShotsProvider((app.id, platform)));
     final state = async.valueOrNull;
-    final notices = <Widget>[
-      if (platforms.length > 1)
-        Padding(
-          padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-          child: Wrap(spacing: DeskSpace.xs, children: [
-            for (final p in platforms)
-              ChoiceChip(
-                label: Text(versionPlatformLabel(p)),
-                selected: platform == p,
-                onSelected: (_) => setState(() => _platform = p),
-              ),
-          ]),
-        ),
-      if (async.isLoading) const LinearProgressIndicator(),
-      if (async.hasError)
-        _Notice(l.shotsReadError(errorText(l, async.error!)), error: true),
-      if (state == null && async.hasValue) _Notice(l.shotsNoAppleVersion),
-      if (state != null)
-        _Notice(
-          state.editable
-              ? l.shotsAppleEditable(state.versionString)
-              : l.shotsAppleNotEditable(state.versionString),
-          warning: !state.editable,
-        ),
-    ];
+    final notices = _appleNotices(async, platforms, platform);
     if (state == null) {
       _shownSlot = null;
       return Column(
@@ -695,10 +871,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final kind = kinds.contains(_googleKind) ? _googleKind! : 'shots';
     final promo = kind != 'shots';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Notice(l.shotsGoogleWholeListing, warning: true),
-      if (async.isLoading) const LinearProgressIndicator(),
-      if (async.hasError)
-        _Notice(l.shotsReadError(errorText(l, async.error!)), error: true),
+      ..._googleNotices(async),
       Padding(
         padding: const EdgeInsets.only(bottom: DeskSpace.md),
         child: SegmentedButton<String>(
@@ -956,16 +1129,41 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   }
 }
 
+/// Tipos de Google que la matriz enseña sin pedir todos los dispositivos.
+const _kGoogleMainTypes = {
+  'phoneScreenshots',
+  'sevenInchScreenshots',
+  'tenInchScreenshots',
+};
+
 // ------------------------------------------------------------ Textos
 
 /// Nombre legible de un grupo de capturas de App Store: dispositivo y
 /// pulgadas, «obligatoria» si lo es y las medidas que admite.
 String appleGroupLabel(AppLocalizations l, AppleShotGroup? g, String id) {
+  // Solo las verticales cuando las hay: las horizontales son las mismas
+  // giradas (en Mac y TV solo hay horizontales).
+  final specs = g?.specs ?? const <AppleImageSpec>[];
+  final portrait = specs.where((s) => s.minHeight >= s.minWidth).toList();
+  final sizes = (portrait.isEmpty ? specs : portrait)
+      .map((s) => s.sizeLabel)
+      .toSet()
+      .join(', ');
+  return [
+    appleDeviceName(l, g, id),
+    if (g?.required ?? false) l.shotsRequired,
+    if (sizes.isNotEmpty) sizes,
+  ].join(' · ');
+}
+
+/// Solo el dispositivo de un grupo de App Store: «iPhone 6,3" · Dynamic
+/// Island mediano», sin «obligatoria» ni medidas.
+String appleDeviceName(AppLocalizations l, AppleShotGroup? g, String id) {
   String inch(String v) =>
       l.localeName.startsWith('es') ? v.replaceAll('.', ',') : v;
   final dc = g?.displayClass;
   final upper = id.toUpperCase();
-  final name = switch (dc) {
+  return switch (dc) {
     'IPHONE_DUO' => upper.contains('OUTER')
         ? l.shotsDuoOuter
         : upper.contains('INNER')
@@ -996,19 +1194,6 @@ String appleGroupLabel(AppLocalizations l, AppleShotGroup? g, String id) {
         _ => id.replaceAll('_PROFILE', '').replaceAll('_', ' ').toLowerCase(),
       },
   };
-  // Solo las verticales cuando las hay: las horizontales son las mismas
-  // giradas (en Mac y TV solo hay horizontales).
-  final specs = g?.specs ?? const <AppleImageSpec>[];
-  final portrait = specs.where((s) => s.minHeight >= s.minWidth).toList();
-  final sizes = (portrait.isEmpty ? specs : portrait)
-      .map((s) => s.sizeLabel)
-      .toSet()
-      .join(', ');
-  return [
-    name,
-    if (g?.required ?? false) l.shotsRequired,
-    if (sizes.isNotEmpty) sizes,
-  ].join(' · ');
 }
 
 String googleShotTypeLabel(AppLocalizations l, String type) => switch (type) {

@@ -2572,5 +2572,73 @@
   },
   "scopeTagListing": "Toda la ficha",
   "pendingBarTitle": "Pendiente de aplicar:",
-  "pendingDiscard": "Descartar"
+  "pendingDiscard": "Descartar",
+  "shotsKindGoogle": "{type} (Google Play)",
+  "@shotsKindGoogle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSearchLabel": "Buscar idioma",
+  "shotsSearchHint": "es, ja, pt-BR…",
+  "shotsFilterAll": "Todos",
+  "shotsFilterChanged": "Con cambios",
+  "shotsFilterIncomplete": "Incompletos",
+  "shotsFilterProblems": "Con problemas",
+  "shotsMainDevicesOnly": "Solo dispositivos principales",
+  "shotsShown": "Se ven {shown} de {total} idiomas",
+  "@shotsShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsNoMatch": "Ningún idioma coincide con la búsqueda o el filtro.",
+  "shotsLegend": "Leyenda:",
+  "shotsLegendSame": "igual que en la tienda",
+  "shotsLegendChanged": "borrador sin aplicar",
+  "shotsLegendMissing": "obligatoria vacía",
+  "shotsLegendProblem": "una imagen no sirve",
+  "shotsLegendAbsent": "el idioma no existe en esa tienda",
+  "shotsCellMissing": "Falta",
+  "shotsCellProblem": "Problema",
+  "shotsOpenLocale": "Abrir {locale}",
+  "@shotsOpenLocale": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsAllLocales": "Todos los idiomas",
+  "shotsPendingLocales": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@shotsPendingLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPendingSlots": "{count, plural, =1{1 ranura} other{{count} ranuras}}",
+  "@shotsPendingSlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPendingImages": "{count, plural, =1{1 imagen} other{{count} imágenes}}",
+  "@shotsPendingImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

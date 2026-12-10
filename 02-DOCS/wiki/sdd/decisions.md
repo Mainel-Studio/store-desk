@@ -180,3 +180,19 @@ topic: sdd
   con `noLocale`). Sin lectura de la tienda, un borrador se ve como cambio sin número de origen.
 - **Piezas de diseño con estados propios** (`DeskCellState`), no con el enum del dominio: así sirven
   también para Textos en fases posteriores.
+
+## 2026-12-10 — Rediseño de pantallas, fase 1: matriz de capturas
+
+- **La matriz es la entrada del panel Capturas** y el editor de siempre pasa a ser el detalle de una
+  casilla, con «Todos los idiomas» para volver. La barra de pendientes (Descartar, Simular, Aplicar)
+  queda fija abajo en las dos vistas, con las mismas claves y acciones de antes.
+- **Un solo selector de tipo** para las dos tiendas: «Capturas» enseña App Store y Google; cabecera y
+  búsqueda solo App Store; los tipos promocionales de Google solo Google. El editor conserva sus
+  selectores por tienda.
+- **«Solo dispositivos principales» vale también para Google**: TV y Wear se esconden salvo que
+  tengan capturas o borrador, como los tamaños antiguos de App Store.
+- **La matriz lee las dos tiendas al abrir** (antes Google solo se leía al elegir su pestaña). Es una
+  lectura: abre y borra una edición de Google, como la pestaña.
+- **Idiomas por su código**: no hay nombres de idioma en la app; la búsqueda filtra por código.
+- **Pendiente**: «N imágenes» son las imágenes distintas del borrador, no las que de verdad se suben
+  (eso depende de lo leído y lo dice Simular).
