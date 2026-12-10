@@ -32,8 +32,12 @@ Los golden de macOS no se ejecutan en Linux (como en CI).
 | CA-3 | `process_test.dart` grupo «versiones»: CLI = MCP, Google de la caché con su fecha, sin cliente de Google, catálogo sin tocar; error de App Store sin filtrar el mensaje. |
 | CA-6 | `releases_test.dart` (`kVersionScope`) y `versions_page_test.dart` (tabla «Qué cambia con cada versión»). |
 
+## Prueba con cuentas reales
+
+- 2026-12-10: Manel abre «Versiones» en su Mac con sus cuentas reales y ve bien sus versiones
+  («Lo veo bien»).
+
 ## Sin comprobar todavía
 
-- Lectura con las cuentas reales de Manel (App Store y Google Play) desde su Mac.
 - Que `include=build,appStoreVersionPhasedRelease` devuelve build y despliegue en una versión real
   con despliegue en 7 días activo.
