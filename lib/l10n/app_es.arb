@@ -1960,5 +1960,204 @@
   "versionsDatumScreenshots": "Capturas y vídeos",
   "versionsDatumReviewDetails": "Datos para la revisión",
   "versionsDatumRollout": "Publicación y despliegue gradual",
-  "versionsReadOnly": "Solo lectura: preparar, enviar y publicar versiones llegará en las próximas fases."
+  "versionsReadOnly": "Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.",
+  "versionsPrepare": "Preparar versión",
+  "releaseTitle": "Preparar versión de {app}",
+  "@releaseTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseIntro": "Prepara la versión en las tiendas sin enviarla a revisión ni publicarla. Lo que escribes se guarda en este Mac hasta Aplicar.",
+  "releaseBack": "Volver a Versiones",
+  "releaseVersionLabel": "Número de versión",
+  "releaseAppleToggle": "Preparar en App Store",
+  "releaseGoogleToggle": "Preparar en Google Play",
+  "releasePlatform": "Plataforma",
+  "releaseBuild": "Build",
+  "releaseBuildNone": "Sin elegir",
+  "releaseBuildEmpty": "No hay builds procesadas de la {version}. Súbela con Xcode o Transporter y vuelve aquí.",
+  "@releaseBuildEmpty": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBuildError": "No se pudieron leer las builds: {error}",
+  "@releaseBuildError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseType": "Publicación",
+  "releaseKeep": "Sin cambiar",
+  "releaseTypeManual": "Manual",
+  "releaseTypeAfterApproval": "Al aprobarse",
+  "releaseTypeScheduled": "Programada",
+  "releasePickDate": "Elegir fecha",
+  "releasePhased": "Despliegue en 7 días",
+  "releasePhasedOn": "Activar",
+  "releasePhasedOff": "Quitar",
+  "releaseVersionCodes": "versionCodes",
+  "releaseVersionCodesHint": "Separados por comas",
+  "releaseGoogleName": "Nombre del lanzamiento",
+  "releaseNotesTitle": "Novedades",
+  "releaseCopyFromApple": "Copiar de App Store",
+  "releaseNoLocales": "No hay idiomas: lee la ficha de App Store o escribe las notas de Google en Textos.",
+  "releaseDiscard": "Descartar borrador",
+  "releaseDiscardTitle": "¿Descartar el borrador de versión?",
+  "releaseDiscardBody": "Se borra lo que has preparado en este Mac. Las novedades de App Store siguen en Textos. No se envía nada a las tiendas.",
+  "releaseReading": "Leyendo las tiendas…",
+  "releaseApplying": "Preparando la versión…",
+  "releaseSimulateTitle": "Simulación",
+  "releaseNothing": "No hay nada que preparar.",
+  "releaseBlocked": "No se puede aplicar hasta corregir esto:",
+  "releaseNotSent": "No se envía:",
+  "releaseRequests": "Peticiones",
+  "releaseConfirmTitle": "¿Preparar la {version} de {app}?",
+  "@releaseConfirmTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseConfirmNote": "No se envía a revisión ni se publica. En Google Play queda un borrador en producción que publicas tú desde la consola.",
+  "releaseStoreChanged": "Las tiendas cambiaron mientras confirmabas. No se ha enviado nada: vuelve a simular.",
+  "releaseResultTitle": "Resultado",
+  "releaseStepCreateVersion": "Crear la versión {version} ({platform})",
+  "@releaseStepCreateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepWhatsNew": "Novedades de App Store ({locale})",
+  "@releaseStepWhatsNew": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepReleaseType": "Publicación: {value}",
+  "@releaseStepReleaseType": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepBuild": "Build: {value}",
+  "@releaseStepBuild": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepPhasedOn": "Activar el despliegue en 7 días",
+  "releaseStepPhasedOff": "Quitar el despliegue en 7 días",
+  "releaseStepGoogleEdit": "Abrir una edición",
+  "releaseStepGoogleDraft": "Borrador en producción: {name}",
+  "@releaseStepGoogleDraft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepGoogleReplaces": "Sustituye el borrador {name}",
+  "@releaseStepGoogleReplaces": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepGoogleCommit": "Confirmar la edición (sin publicar)",
+  "releaseBlockNoVersionString": "Falta el número de versión.",
+  "releaseBlockOtherEditable": "App Store ya tiene la {version} en preparación y solo cabe una. Usa ese número o cámbialo en App Store Connect.",
+  "@releaseBlockOtherEditable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockTextsPending": "En Textos hay preparada otra versión ({version}).",
+  "@releaseBlockTextsPending": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockVersionExists": "La {version} ya existe en App Store.",
+  "@releaseBlockVersionExists": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockScheduledNoDate": "Una publicación programada necesita fecha.",
+  "releaseBlockNoVersionCodes": "Elige al menos un versionCode.",
+  "releaseBlockBadVersionCode": "«{code}» no es un versionCode.",
+  "@releaseBlockBadVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockUnknownVersionCode": "El versionCode {code} no está subido a Google Play.",
+  "@releaseBlockUnknownVersionCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockAlreadyInProduction": "El versionCode {code} ya está en producción.",
+  "@releaseBlockAlreadyInProduction": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockNotesTooLong": "Las novedades de Google en {locale} pasan de 500 caracteres.",
+  "@releaseBlockNotesTooLong": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockReadingOutdated": "Vuelve a leer Google Play (Actualizar) antes de preparar.",
+  "releaseSkipUnchanged": "Ya está así en la tienda.",
+  "releaseSkipPhasedStarted": "El despliegue ya empezó; no se quita.",
+  "releaseSkipNewVersionNotFound": "No se encontró la versión nueva al releer App Store.",
+  "releaseSkipTrackChanged": "La pista de producción cambió en Google Play; no se envió nada.",
+  "releaseHistoryName": "Versión de {app}",
+  "@releaseHistoryName": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  }
 }

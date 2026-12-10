@@ -1,4 +1,5 @@
 import '../core/listing_text.dart';
+import '../core/local_data.dart';
 import '../core/models.dart';
 import '../core/releases.dart';
 import '../data/api_exception.dart';
@@ -664,4 +665,68 @@ ReleaseDraft? releaseDraftAfterApply(ReleaseDraft d, ReleaseApplyResult r) {
         googleNotes: const {});
   }
   return next.apple || next.google ? next : null;
+}
+
+/// Guarda (o quita, con null) el borrador de versión de [appId].
+LocalData withReleaseDraft(LocalData d, String appId, ReleaseDraft? draft) =>
+    d.copyWith(
+        releaseDrafts: draft == null
+            ? (Map.of(d.releaseDrafts)..remove(appId))
+            : {...d.releaseDrafts, appId: draft});
+
+/// Una entrada de historial `versions` por tienda con pasos propios
+/// enviados o fallidos (el alta y las novedades van al historial de textos).
+/// Abrir la edición de Google no se cuenta: solo lo que cambia la tienda.
+List<HistoryEntry> releaseHistoryEntries(
+  LinkedApp app,
+  ReleasePlan plan,
+  ReleaseApplyResult r,
+  DateTime now, {
+  required String productName,
+  required String Function(String reason) describe,
+}) {
+  final out = <HistoryEntry>[];
+  for (final store in Store.values) {
+    final details = <Map<String, dynamic>>[];
+    for (final res in r.perStep) {
+      final s = res.step;
+      if (s.store != store || s.kind == ReleaseStepKind.googleInsertEdit) {
+        continue;
+      }
+      if (res.outcome == ReleaseStepOutcome.skipped &&
+          res.reason != 'editDiscarded' &&
+          res.reason != 'commitOutcomeUnknown') {
+        continue;
+      }
+      final unknown = res.reason == 'commitOutcomeUnknown';
+      final ok = res.outcome == ReleaseStepOutcome.ok;
+      details.add({
+        'store': store.name,
+        'step': s.kind.name,
+        'version': plan.draft.versionString,
+        'before': s.before ?? '',
+        'after': s.after ?? '',
+        'ok': unknown ? null : ok,
+        if (unknown) 'outcome': 'unknown',
+        'message': ok
+            ? ''
+            : res.error != null
+                ? '${res.error}'
+                : describe(res.reason ?? ''),
+      });
+    }
+    if (details.isEmpty) continue;
+    out.add(HistoryEntry(
+      date: now,
+      appId: app.id,
+      productKey: 'versions',
+      productName: productName,
+      store: store,
+      changed: details.where((d) => d['ok'] == true).length,
+      failed: details.where((d) => d['ok'] == false).length,
+      details: details,
+      kind: 'versions',
+    ));
+  }
+  return out;
 }

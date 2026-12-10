@@ -2625,5 +2625,252 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get versionsReadOnly =>
-      'Solo lectura: preparar, enviar y publicar versiones llegará en las próximas fases.';
+      'Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.';
+
+  @override
+  String get versionsPrepare => 'Preparar versión';
+
+  @override
+  String releaseTitle(String app) {
+    return 'Preparar versión de $app';
+  }
+
+  @override
+  String get releaseIntro =>
+      'Prepara la versión en las tiendas sin enviarla a revisión ni publicarla. Lo que escribes se guarda en este Mac hasta Aplicar.';
+
+  @override
+  String get releaseBack => 'Volver a Versiones';
+
+  @override
+  String get releaseVersionLabel => 'Número de versión';
+
+  @override
+  String get releaseAppleToggle => 'Preparar en App Store';
+
+  @override
+  String get releaseGoogleToggle => 'Preparar en Google Play';
+
+  @override
+  String get releasePlatform => 'Plataforma';
+
+  @override
+  String get releaseBuild => 'Build';
+
+  @override
+  String get releaseBuildNone => 'Sin elegir';
+
+  @override
+  String releaseBuildEmpty(String version) {
+    return 'No hay builds procesadas de la $version. Súbela con Xcode o Transporter y vuelve aquí.';
+  }
+
+  @override
+  String releaseBuildError(String error) {
+    return 'No se pudieron leer las builds: $error';
+  }
+
+  @override
+  String get releaseType => 'Publicación';
+
+  @override
+  String get releaseKeep => 'Sin cambiar';
+
+  @override
+  String get releaseTypeManual => 'Manual';
+
+  @override
+  String get releaseTypeAfterApproval => 'Al aprobarse';
+
+  @override
+  String get releaseTypeScheduled => 'Programada';
+
+  @override
+  String get releasePickDate => 'Elegir fecha';
+
+  @override
+  String get releasePhased => 'Despliegue en 7 días';
+
+  @override
+  String get releasePhasedOn => 'Activar';
+
+  @override
+  String get releasePhasedOff => 'Quitar';
+
+  @override
+  String get releaseVersionCodes => 'versionCodes';
+
+  @override
+  String get releaseVersionCodesHint => 'Separados por comas';
+
+  @override
+  String get releaseGoogleName => 'Nombre del lanzamiento';
+
+  @override
+  String get releaseNotesTitle => 'Novedades';
+
+  @override
+  String get releaseCopyFromApple => 'Copiar de App Store';
+
+  @override
+  String get releaseNoLocales =>
+      'No hay idiomas: lee la ficha de App Store o escribe las notas de Google en Textos.';
+
+  @override
+  String get releaseDiscard => 'Descartar borrador';
+
+  @override
+  String get releaseDiscardTitle => '¿Descartar el borrador de versión?';
+
+  @override
+  String get releaseDiscardBody =>
+      'Se borra lo que has preparado en este Mac. Las novedades de App Store siguen en Textos. No se envía nada a las tiendas.';
+
+  @override
+  String get releaseReading => 'Leyendo las tiendas…';
+
+  @override
+  String get releaseApplying => 'Preparando la versión…';
+
+  @override
+  String get releaseSimulateTitle => 'Simulación';
+
+  @override
+  String get releaseNothing => 'No hay nada que preparar.';
+
+  @override
+  String get releaseBlocked => 'No se puede aplicar hasta corregir esto:';
+
+  @override
+  String get releaseNotSent => 'No se envía:';
+
+  @override
+  String get releaseRequests => 'Peticiones';
+
+  @override
+  String releaseConfirmTitle(String version, String app) {
+    return '¿Preparar la $version de $app?';
+  }
+
+  @override
+  String get releaseConfirmNote =>
+      'No se envía a revisión ni se publica. En Google Play queda un borrador en producción que publicas tú desde la consola.';
+
+  @override
+  String get releaseStoreChanged =>
+      'Las tiendas cambiaron mientras confirmabas. No se ha enviado nada: vuelve a simular.';
+
+  @override
+  String get releaseResultTitle => 'Resultado';
+
+  @override
+  String releaseStepCreateVersion(String version, String platform) {
+    return 'Crear la versión $version ($platform)';
+  }
+
+  @override
+  String releaseStepWhatsNew(String locale) {
+    return 'Novedades de App Store ($locale)';
+  }
+
+  @override
+  String releaseStepReleaseType(String value) {
+    return 'Publicación: $value';
+  }
+
+  @override
+  String releaseStepBuild(String value) {
+    return 'Build: $value';
+  }
+
+  @override
+  String get releaseStepPhasedOn => 'Activar el despliegue en 7 días';
+
+  @override
+  String get releaseStepPhasedOff => 'Quitar el despliegue en 7 días';
+
+  @override
+  String get releaseStepGoogleEdit => 'Abrir una edición';
+
+  @override
+  String releaseStepGoogleDraft(String name) {
+    return 'Borrador en producción: $name';
+  }
+
+  @override
+  String releaseStepGoogleReplaces(String name) {
+    return 'Sustituye el borrador $name';
+  }
+
+  @override
+  String get releaseStepGoogleCommit => 'Confirmar la edición (sin publicar)';
+
+  @override
+  String get releaseBlockNoVersionString => 'Falta el número de versión.';
+
+  @override
+  String releaseBlockOtherEditable(String version) {
+    return 'App Store ya tiene la $version en preparación y solo cabe una. Usa ese número o cámbialo en App Store Connect.';
+  }
+
+  @override
+  String releaseBlockTextsPending(String version) {
+    return 'En Textos hay preparada otra versión ($version).';
+  }
+
+  @override
+  String releaseBlockVersionExists(String version) {
+    return 'La $version ya existe en App Store.';
+  }
+
+  @override
+  String get releaseBlockScheduledNoDate =>
+      'Una publicación programada necesita fecha.';
+
+  @override
+  String get releaseBlockNoVersionCodes => 'Elige al menos un versionCode.';
+
+  @override
+  String releaseBlockBadVersionCode(String code) {
+    return '«$code» no es un versionCode.';
+  }
+
+  @override
+  String releaseBlockUnknownVersionCode(String code) {
+    return 'El versionCode $code no está subido a Google Play.';
+  }
+
+  @override
+  String releaseBlockAlreadyInProduction(String code) {
+    return 'El versionCode $code ya está en producción.';
+  }
+
+  @override
+  String releaseBlockNotesTooLong(String locale) {
+    return 'Las novedades de Google en $locale pasan de 500 caracteres.';
+  }
+
+  @override
+  String get releaseBlockReadingOutdated =>
+      'Vuelve a leer Google Play (Actualizar) antes de preparar.';
+
+  @override
+  String get releaseSkipUnchanged => 'Ya está así en la tienda.';
+
+  @override
+  String get releaseSkipPhasedStarted =>
+      'El despliegue ya empezó; no se quita.';
+
+  @override
+  String get releaseSkipNewVersionNotFound =>
+      'No se encontró la versión nueva al releer App Store.';
+
+  @override
+  String get releaseSkipTrackChanged =>
+      'La pista de producción cambió en Google Play; no se envió nada.';
+
+  @override
+  String releaseHistoryName(String app) {
+    return 'Versión de $app';
+  }
 }

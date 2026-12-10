@@ -403,3 +403,38 @@ void selectAppAndProduct(WidgetRef ref, String? appId, String? productKey) {
       .rememberSelection(appId, productKey)
       .catchError((_) {}));
 }
+
+/// Lecturas y limpieza que usa «Preparar versión» (gestion-de-versiones,
+/// fase 2). Los tests lo sustituyen: nunca llega a una tienda.
+typedef ReleaseOps = ({
+  Future<List<AppleStoreVersion>> Function(String appId) appleVersions,
+  Future<List<AppleBuildRef>> Function(
+      String appId, String version, String platform) appleBuilds,
+  Future<List<GoogleTrackRelease>> Function(
+      String pkg, String editId) googleProduction,
+  Future<void> Function(String pkg, String editId) googleDeleteEdit,
+});
+
+final releaseOpsProvider = Provider<ReleaseOps>((ref) {
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  AscClient needAsc() =>
+      asc ?? (throw StateError('App Store sin cuenta conectada.'));
+  PlayClient needPlay() =>
+      play ?? (throw StateError('Google Play sin cuenta conectada.'));
+  return (
+    appleVersions: (appId) => needAsc().listVersions(appId),
+    appleBuilds: (appId, version, platform) =>
+        needAsc().listBuilds(appId, version, platform),
+    googleProduction: (pkg, editId) =>
+        needPlay().readTrackInEdit(pkg, editId, 'production'),
+    googleDeleteEdit: (pkg, editId) => needPlay().deleteEdit(pkg, editId),
+  );
+});
+
+/// Builds válidas de una versión de App Store: (appId, número, plataforma).
+final appleBuildsProvider = FutureProvider.autoDispose
+    .family<List<AppleBuildRef>, (String, String, String)>((ref, k) {
+  final (appId, version, platform) = k;
+  return ref.watch(releaseOpsProvider).appleBuilds(appId, version, platform);
+});
