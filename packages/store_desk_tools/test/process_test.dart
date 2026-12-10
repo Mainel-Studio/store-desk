@@ -10,6 +10,16 @@ import 'texts_fixture.dart';
 
 final _package = Directory.current.absolute;
 late Directory _sandbox;
+
+/// Los tres programas que arrancan las pruebas, compilados a kernel una sola
+/// vez en `setUpAll`. Arrancar `dart programa.dart` compila todo el paquete en
+/// cada proceso (unos 4 s); con el `.dill` ya hecho arranca en una fracción.
+late Directory _snapshots;
+final _programs = {
+  'fixture': 'test/fixture_entry.dart',
+  'cli': 'bin/store_desk.dart',
+  'mcp': 'bin/store_desk_mcp.dart',
+};
 late File _catalog;
 late String _originalCatalog;
 
@@ -37,14 +47,30 @@ final _fixtures = LocalData(
 Map<String, String> get _environment => {
       'HOME': _sandbox.path,
       'STORE_DESK_TEST_CATALOG': _catalog.path,
+      'STORE_DESK_TEST_FIXTURES': '${_package.path}/../../test/fixtures',
     };
 
-String _entry(String path) => '${_package.path}/$path';
+String _entry(String program) => '${_snapshots.path}/$program.dill';
+
+Future<void> _compilePrograms() async {
+  _snapshots = await Directory.systemTemp.createTemp('store-desk-snapshots-');
+  await Future.wait(_programs.entries.map((program) async {
+    final result = await Process.run(Platform.resolvedExecutable, [
+      'compile',
+      'kernel',
+      '--output',
+      _entry(program.key),
+      '${_package.path}/${program.value}',
+    ]);
+    if (result.exitCode != 0) {
+      throw StateError('No compila ${program.value}:\n'
+          '${result.stdout}\n${result.stderr}');
+    }
+  }));
+}
 
 Future<ProcessResult> _cli(List<String> args, {bool fixture = true}) {
-  final entry = fixture
-      ? [_entry('test/fixture_entry.dart'), 'cli']
-      : [_entry('bin/store_desk.dart')];
+  final entry = fixture ? [_entry('fixture'), 'cli'] : [_entry('cli')];
   return Process.run(Platform.resolvedExecutable, [...entry, ...args],
       workingDirectory: _sandbox.path, environment: _environment);
 }
@@ -125,9 +151,7 @@ class _StdioClient {
 Future<_StdioClient> _mcp({bool fixture = true}) async {
   final process = await Process.start(
     Platform.resolvedExecutable,
-    fixture
-        ? [_entry('test/fixture_entry.dart'), 'mcp']
-        : [_entry('bin/store_desk_mcp.dart')],
+    fixture ? [_entry('fixture'), 'mcp'] : [_entry('mcp')],
     workingDirectory: _sandbox.path,
     environment: _environment,
   );
@@ -136,6 +160,8 @@ Future<_StdioClient> _mcp({bool fixture = true}) async {
 }
 
 void main() {
+  setUpAll(_compilePrograms);
+  tearDownAll(() => _snapshots.delete(recursive: true));
   setUp(() async {
     _sandbox = await Directory.systemTemp.createTemp('store-desk-tools-');
     _catalog = File(

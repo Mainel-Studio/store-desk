@@ -1,9 +1,25 @@
 name: Tests
 
+# Changes that cannot alter a test result on Linux do not start the suite:
+# docs, harness notes, and native code for platforms CI does not build
+# (Windows, iOS, the Swift widgets). macos/ stays in: a test reads its
+# entitlements.
 on:
   push:
     branches: [main]
+    paths-ignore: &skip
+      - '**/*.md'
+      - '02-DOCS/**'
+      - 'docs/**'
+      - '01-TOOLS/**'
+      - '.claude/**'
+      - '.rsc/**'
+      - 'widgets/**'
+      - 'windows/**'
+      - 'ios/**'
+      - '.github/workflows/windows-release.yml'
   pull_request:
+    paths-ignore: *skip
   workflow_dispatch:
 
 permissions:
@@ -19,8 +35,15 @@ jobs:
     # openssl), so it runs on Linux. Golden tests are tagged `golden` and
     # skipped here: their PNGs were rendered on macOS and fonts differ on Linux.
     # Run them locally on a Mac with `flutter test`.
+    #
+    # A pull request already ran the suite on its merge result, so the push
+    # its merge commit makes to main is skipped (a skipped job bills nothing).
+    # Direct pushes to main still run.
+    if: >-
+      github.event_name != 'push' ||
+      !startsWith(github.event.head_commit.message, 'Merge pull request #')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
