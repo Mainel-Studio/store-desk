@@ -366,15 +366,17 @@ Future<MetricsSync> syncAppleHistory({
         .difference(fetch.unpublished)
         .difference(fetch.expired);
     final pending = fetch.unpublished.difference(covered);
-    Rating? rating;
-    try {
-      final r = await asc.lookupRating(id);
-      if (r != null && r.count > 0) {
-        rating = Rating(average: r.average, count: r.count);
-      }
-    } catch (_) {
-      // La puntuación de hoy falta; la guardada sigue.
-    }
+    // Una vez al día, o al pulsar Actualizar: son muchas consultas.
+    final ratedToday =
+        before?.ratings.any((p) => p.day == today && p.rating.count != null) ??
+            false;
+    final rating = ratedToday && !force
+        ? null
+        : await appleRatingAcross(
+            asc,
+            id,
+            appleSalesCountries(
+                [for (final rows in fetch.loaded.values) ...rows], id));
     downloads.sort((a, b) => a.from.compareTo(b.from));
     revenue.sort((a, b) => a.from.compareTo(b.from));
     final fresh = ProductHistory(
@@ -394,6 +396,44 @@ Future<MetricsSync> syncAppleHistory({
         syncedAt: obsolete() ? previous?.syncedAt : now),
     error: fetch.error,
   );
+}
+
+/// Las tiendas (ISO2, minúsculas) donde [appId] tuvo descargas en [rows],
+/// de más a menos, siempre con EE. UU.
+List<String> appleSalesCountries(Iterable<AppleSalesRow> rows, String appId) {
+  final units = <String, int>{};
+  for (final r in rows) {
+    if (r.appleId != appId || r.units <= 0 || r.country.length != 2) continue;
+    final c = r.country.toLowerCase();
+    units.update(c, (v) => v + r.units, ifAbsent: () => r.units);
+  }
+  final out = units.keys.toList()
+    ..sort((a, b) => units[b]!.compareTo(units[a]!));
+  if (!out.contains('us')) out.add('us');
+  return out;
+}
+
+/// La puntuación de [appId] sumando las valoraciones con estrellas (con o
+/// sin reseña) de cada tienda de [countries]: Apple solo las da por país.
+/// La media se pondera por el número de valoraciones de cada país. Null si
+/// alguna consulta falla (una suma a medias se quedaría corta y sustituiría
+/// a la guardada) o si no hay ninguna valoración.
+Future<Rating?> appleRatingAcross(
+    AscClient asc, String appId, List<String> countries) async {
+  var count = 0;
+  var weighted = 0.0;
+  for (final country in countries) {
+    try {
+      final r = await asc.lookupRating(appId, country: country);
+      if (r == null || r.count <= 0) continue;
+      count += r.count;
+      weighted += r.average * r.count;
+    } catch (_) {
+      return null;
+    }
+  }
+  if (count == 0) return null;
+  return Rating(average: weighted / count, count: count);
 }
 
 // -------------------------------------------------------------- Google Play
@@ -565,7 +605,7 @@ Future<MetricsSync> syncGoogleHistory({
       }
       for (final r in rows ?? const <Map<String, String>>[]) {
         final day = _validDay(r['Date']);
-        final count = int.tryParse(r['Daily User Installs']?.trim() ?? '');
+        final count = int.tryParse(r[kGoogleInstallsColumn]?.trim() ?? '');
         if (day == null ||
             count == null ||
             r['Package Name'] != id ||

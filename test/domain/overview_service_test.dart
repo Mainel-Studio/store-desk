@@ -182,7 +182,7 @@ class _GoogleFake {
 }
 
 String _installs(Map<String, int> byDay) =>
-    'Date,Package Name,Daily User Installs\n'
+    'Date,Package Name,Daily Device Installs\n'
     '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
 
 String _ratings(Map<String, String> byDay) =>
@@ -341,7 +341,7 @@ void main() {
       () async {
     final objects = <String, List<int>>{
       'stats/installs/installs_${_pkg}_202611_device.csv': utf16(
-          'Date,Package Name,Device,Daily User Installs\n'
+          'Date,Package Name,Device,Daily Device Installs\n'
           '2026-11-20,$_pkg,device-a,40\n'
           '2026-11-20,$_pkg,device-b,50\n',
           le: true),
@@ -515,7 +515,7 @@ void main() {
       () async {
     final g = _GoogleFake(objects: {
       'stats/installs/installs_${_pkg}_202612_country.csv': utf16(
-          'Date,Package Name,Country,Daily User Installs\n'
+          'Date,Package Name,Country,Daily Device Installs\n'
           '2026-12-02,$_pkg,ES,2\n'
           '2026-12-02,$_pkg,US,3\n'
           '2026-12-02,$_pkg,US,3\n',
@@ -523,7 +523,7 @@ void main() {
       'stats/installs/installs_${_pkg}_202611_overview.csv':
           utf16(_installs({'2026-11-30': 7}), le: true),
       'stats/installs/installs_${_pkg}_202611_country.csv': utf16(
-          'Date,Package Name,Country,Daily User Installs\n'
+          'Date,Package Name,Country,Daily Device Installs\n'
           '2026-11-30,$_pkg,ES,7\n',
           le: true),
     });
@@ -846,7 +846,7 @@ void main() {
   test('Google: sin fichero overview usa el de países', () async {
     final g = _GoogleFake(objects: {
       'stats/installs/installs_${_pkg}_202612_country.csv': utf16(
-          'Date,Package Name,Country,Daily User Installs\n'
+          'Date,Package Name,Country,Daily Device Installs\n'
           '2026-12-01,$_pkg,ES,3\n2026-12-01,$_pkg,US,4\n',
           le: true),
     });
@@ -1096,7 +1096,7 @@ void main() {
         () async {
       final g = _GoogleFake(objects: {
         'stats/installs/installs_${_pkg}_202612_country.csv': utf16(
-            'Date,Package Name,Country,Daily User Installs\n'
+            'Date,Package Name,Country,Daily Device Installs\n'
             '2026-12-01,$_pkg,ES,300\n',
             le: true),
         'stats/installs/installs_${_pkg}_202612_overview.csv':
