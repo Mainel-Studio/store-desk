@@ -155,3 +155,11 @@ topic: sdd
   no es cierto en iOS.
 - **Swift sin tests unitarios**: se verifica con `swiftc -typecheck` (macOS e iOS simulador) y con los dos builds de
   Flutter, que compilan la extensión del widget. No se ha probado en un dispositivo: queda para la prueba manual (T7).
+
+## 2026-12-10 — Credencial de AdMob en el iPhone
+
+- **Ahora: botón «Exportar» en el Mac** (decisión de Manel): guarda un fichero que el iPhone importa con «Importar
+  desde el Mac». Avisa de que el fichero lleva el acceso a la cuenta y hay que borrarlo tras importarlo.
+- **Pendiente: enlazar directamente en iOS** (cliente OAuth de tipo iOS sin secreto, esquema de URL en
+  `Info.plist`, `ASWebAuthenticationSession`). Recomendado por seguridad y para no depender del Mac; Manel lo deja
+  para más adelante.
