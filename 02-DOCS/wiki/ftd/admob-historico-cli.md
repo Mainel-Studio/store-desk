@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: fix/admob-historico-cli
-status: review
+status: done
+merged: 2026-12-10
+pr: #21
 ---
 # La CLI y el MCP leen los datos de la app del Mac
 
@@ -38,4 +40,4 @@ viejo (7 de diciembre) y ningún histórico de AdMob.
 - [ ] Probado por Manel: con el permiso concedido, `ads revenue` muestra el histórico de AdMob.
 
 ## Next
-Manel concede el permiso y prueba la CLI; luego PR.
+Fusionado en main el 2026-12-10 (f662e49).
