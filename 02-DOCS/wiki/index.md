@@ -54,4 +54,4 @@
 | Overview global por periodo | [Especificación](sdd/specs/portfolio-overview.md), [plan](sdd/plans/portfolio-overview.md), [progreso](sdd/progress/portfolio-overview.md), [revisión](sdd/reviews/portfolio-overview.md) |
 | Copia local de informes de las tiendas | [Spec](sdd/specs/cache-informes-tiendas.md) · [Plan](sdd/plans/cache-informes-tiendas.md) · [Progreso](sdd/progress/cache-informes-tiendas.md) · [Verificación PASS](sdd/verifications/cache-informes-tiendas-2026-12-08.md) |
 | Histórico local de cifras y filtros sin red | [Spec](sdd/specs/historico-local-metricas.md) · [Verificación PASS](sdd/verifications/historico-local-metricas-2026-12-08.md) |
-| Gestión de versiones en App Store y Google Play (borrador, pendiente de aprobar) | [Spec](sdd/specs/gestion-de-versiones.md) |
+| Gestión de versiones en App Store y Google Play | [Spec aprobada](sdd/specs/gestion-de-versiones.md) · [Plan fase 1](sdd/plans/gestion-de-versiones.md) · [Progreso](sdd/progress/gestion-de-versiones.md) · [Verificación fase 1](sdd/verifications/gestion-de-versiones-fase-1-2026-12-10.md) |

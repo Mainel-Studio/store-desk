@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/listing_text.dart';
 import '../../core/models.dart';
+import '../../core/releases.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
 
@@ -304,6 +305,63 @@ class PlayClient {
     }
     if (readError != null) Error.throwWithStackTrace(readError, readStack!);
     return statuses!;
+  }
+
+  /// Lanzamientos de todas las pistas (spec gestion-de-versiones, fase 1).
+  /// Abre una edición temporal, lee `tracks` y la borra SIEMPRE (también si
+  /// la lectura falla): nunca se confirma nada.
+  Future<GoogleTracksSnapshot> readTracks(String packageName) async {
+    final pkg = Uri.encodeComponent(packageName);
+    final edit = await _req('POST', '/$pkg/edits', body: const {});
+    final editId = edit['id'];
+    if (editId is! String || editId.isEmpty) {
+      throw ApiException(0, 'Google no devolvió el id de la edición.');
+    }
+    final editPath = '/$pkg/edits/${Uri.encodeComponent(editId)}';
+    GoogleTracksSnapshot? snapshot;
+    Object? readError;
+    StackTrace? readStack;
+    try {
+      final j = await _req('GET', '$editPath/tracks');
+      final releases = <GoogleTrackRelease>[];
+      for (final t in ((j['tracks'] as List?) ?? const []).whereType<Map>()) {
+        final track = t['track'];
+        if (track is! String || track.isEmpty) continue;
+        for (final r
+            in ((t['releases'] as List?) ?? const []).whereType<Map>()) {
+          final status = r['status'];
+          if (status is! String) continue;
+          releases.add(GoogleTrackRelease(
+            track: track,
+            name: r['name'] as String?,
+            versionCodes: [
+              for (final c in (r['versionCodes'] as List?) ?? const []) '$c'
+            ],
+            status: status,
+            userFraction: (r['userFraction'] as num?)?.toDouble(),
+            releaseNotes: {
+              for (final n in ((r['releaseNotes'] as List?) ?? const [])
+                  .whereType<Map>())
+                if (n['language'] is String && n['text'] is String)
+                  n['language'] as String: n['text'] as String,
+            },
+          ));
+        }
+      }
+      snapshot = GoogleTracksSnapshot(releases);
+    } catch (e, st) {
+      readError = e;
+      readStack = st;
+    } finally {
+      try {
+        await _req('DELETE', editPath);
+      } catch (_) {
+        // El error de la lectura, si lo hubo, es el que importa.
+        if (readError == null) rethrow;
+      }
+    }
+    if (readError != null) Error.throwWithStackTrace(readError, readStack!);
+    return snapshot!;
   }
 
   // ---------------------------------------------------- Informes (storage)

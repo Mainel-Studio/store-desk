@@ -15,6 +15,8 @@ Uso: store-desk <comando> [opciones]
                                 Lista los textos de la ficha y su borrador.
   texts preview --app ID [--platform P]
                                 Simula el borrador de textos sin enviarlo.
+  versions list --app ID [--platform P]
+                                Lista las versiones de App Store y Google Play.
   --json                        Emite un resultado JSON.
   --help                        Muestra la ayuda.
 ''';
@@ -44,11 +46,14 @@ final _texts = ArgParser()
   ..addCommand('list', _textsOptions)
   ..addCommand('preview', _textsOptions);
 
+final _versions = ArgParser()..addCommand('list', _textsOptions);
+
 final _parser = _options
   ..addCommand('apps').addCommand('list')
   ..addCommand('products').addCommand('list', _productOptions)
   ..addCommand('prices').addCommand('preview', _previewOptions)
-  ..addCommand('texts', _texts);
+  ..addCommand('texts', _texts)
+  ..addCommand('versions', _versions);
 
 String _required(ArgResults args, String name) {
   final value = args[name] as String?;
@@ -103,7 +108,8 @@ Future<int> runCli(
   try {
     if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
       output.write(_usage);
-      if (args.isNotEmpty && args.first == 'texts') {
+      if (args.isNotEmpty &&
+          (args.first == 'texts' || args.first == 'versions')) {
         output.writeln(_textsOptions.usage);
       } else if (args.contains('preview')) {
         output.writeln(_previewOptions.usage);
@@ -127,6 +133,8 @@ Future<int> runCli(
           _required(command, 'app'),
           platform: command['platform'] as String?),
       'texts' => await queries.previewTexts(_required(command, 'app'),
+          platform: command['platform'] as String?),
+      'versions' => await queries.listVersions(_required(command, 'app'),
           platform: command['platform'] as String?),
       _ => throw const FormatException('Comando inválido. Consulta --help.'),
     };

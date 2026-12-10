@@ -3517,6 +3517,258 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.'**
   String get reportCopyHelp;
+
+  /// No description provided for @navVersions.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones'**
+  String get navVersions;
+
+  /// No description provided for @versionsReload.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get versionsReload;
+
+  /// No description provided for @versionsColVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get versionsColVersion;
+
+  /// No description provided for @versionsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app todavía no tiene versiones en las tiendas.'**
+  String get versionsEmpty;
+
+  /// No description provided for @versionsStoreError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las versiones de {store}: {error}'**
+  String versionsStoreError(String store, String error);
+
+  /// No description provided for @versionsCacheError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la última lectura de Google Play: {error}. Las versiones mostradas son válidas.'**
+  String versionsCacheError(String error);
+
+  /// No description provided for @versionsPlatformAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get versionsPlatformAll;
+
+  /// No description provided for @versionsBuild.
+  ///
+  /// In es, this message translates to:
+  /// **'Build {build}'**
+  String versionsBuild(String build);
+
+  /// No description provided for @versionsCodes.
+  ///
+  /// In es, this message translates to:
+  /// **'Código {codes}'**
+  String versionsCodes(String codes);
+
+  /// No description provided for @versionsRollout.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} %'**
+  String versionsRollout(int percent);
+
+  /// No description provided for @versionsPhasedDay.
+  ///
+  /// In es, this message translates to:
+  /// **'día {day} de 7'**
+  String versionsPhasedDay(int day);
+
+  /// No description provided for @versionsReleaseManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación manual'**
+  String get versionsReleaseManual;
+
+  /// No description provided for @versionsReleaseAfterApproval.
+  ///
+  /// In es, this message translates to:
+  /// **'Al aprobarse'**
+  String get versionsReleaseAfterApproval;
+
+  /// No description provided for @versionsReleaseScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Programada'**
+  String get versionsReleaseScheduled;
+
+  /// No description provided for @versionsNotesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Notas en 1 idioma} other{Notas en {count} idiomas}}'**
+  String versionsNotesCount(int count);
+
+  /// No description provided for @versionsNoName.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get versionsNoName;
+
+  /// No description provided for @versionsStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'En preparación'**
+  String get versionsStatusDraft;
+
+  /// No description provided for @versionsStatusInReview.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get versionsStatusInReview;
+
+  /// No description provided for @versionsStatusRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazada'**
+  String get versionsStatusRejected;
+
+  /// No description provided for @versionsStatusReadyToRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista para publicar'**
+  String get versionsStatusReadyToRelease;
+
+  /// No description provided for @versionsStatusReleasing.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicando'**
+  String get versionsStatusReleasing;
+
+  /// No description provided for @versionsStatusPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausada'**
+  String get versionsStatusPaused;
+
+  /// No description provided for @versionsStatusReleased.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicada'**
+  String get versionsStatusReleased;
+
+  /// No description provided for @versionsStatusReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'Sustituida'**
+  String get versionsStatusReplaced;
+
+  /// No description provided for @versionsTrackProduction.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción'**
+  String get versionsTrackProduction;
+
+  /// No description provided for @versionsTrackBeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas abiertas'**
+  String get versionsTrackBeta;
+
+  /// No description provided for @versionsTrackAlpha.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas cerradas'**
+  String get versionsTrackAlpha;
+
+  /// No description provided for @versionsTrackInternal.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas internas'**
+  String get versionsTrackInternal;
+
+  /// No description provided for @versionsScopeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué cambia con cada versión'**
+  String get versionsScopeTitle;
+
+  /// No description provided for @versionsScopeHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.'**
+  String get versionsScopeHelp;
+
+  /// No description provided for @versionsScopeVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'De la versión'**
+  String get versionsScopeVersion;
+
+  /// No description provided for @versionsScopeApp.
+  ///
+  /// In es, this message translates to:
+  /// **'De toda la app'**
+  String get versionsScopeApp;
+
+  /// No description provided for @versionsScopeNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No existe'**
+  String get versionsScopeNone;
+
+  /// No description provided for @versionsDatumBinary.
+  ///
+  /// In es, this message translates to:
+  /// **'Binario (build o versionCode)'**
+  String get versionsDatumBinary;
+
+  /// No description provided for @versionsDatumWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get versionsDatumWhatsNew;
+
+  /// No description provided for @versionsDatumDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get versionsDatumDescription;
+
+  /// No description provided for @versionsDatumKeywords.
+  ///
+  /// In es, this message translates to:
+  /// **'Keywords'**
+  String get versionsDatumKeywords;
+
+  /// No description provided for @versionsDatumNameAndSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y subtítulo'**
+  String get versionsDatumNameAndSubtitle;
+
+  /// No description provided for @versionsDatumScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas y vídeos'**
+  String get versionsDatumScreenshots;
+
+  /// No description provided for @versionsDatumReviewDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos para la revisión'**
+  String get versionsDatumReviewDetails;
+
+  /// No description provided for @versionsDatumRollout.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación y despliegue gradual'**
+  String get versionsDatumRollout;
+
+  /// No description provided for @versionsReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lectura: preparar, enviar y publicar versiones llegará en las próximas fases.'**
+  String get versionsReadOnly;
 }
 
 class _AppLocalizationsDelegate

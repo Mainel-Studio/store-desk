@@ -7,6 +7,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import 'package:test/test.dart';
 
 import 'texts_fixture.dart';
+import 'versions_fixture.dart';
 
 final _package = Directory.current.absolute;
 late Directory _sandbox;
@@ -29,9 +30,11 @@ final _fixtures = LocalData(
       googlePackage: 'com.ejemplo.juego',
     ),
     ...textsLocal.apps,
+    ...versionsApps,
   ],
   listingDrafts: textsLocal.listingDrafts,
   googleListingCache: textsLocal.googleListingCache,
+  googleTracksCache: versionsTracksCache,
 );
 
 Map<String, String> get _environment => {
@@ -214,6 +217,7 @@ void main() {
         'preview_prices',
         'list_texts',
         'preview_texts',
+        'list_versions',
       ],
     );
     await client.close();
@@ -729,5 +733,92 @@ void main() {
       {'jsonrpc': '2.0', 'id': 'two', 'result': <String, Object?>{}},
     ]);
     await client.close();
+  });
+  group('versiones', () {
+    File opened() => File('${_sandbox.path}/opened.log');
+    String openedLog() =>
+        opened().existsSync() ? opened().readAsStringSync() : '';
+
+    test('CLI y MCP devuelven lo mismo, sin tocar Google', () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      final cli =
+          await _cli(['versions', 'list', '--app', 'versions', '--json']);
+      expect(cli.exitCode, 0);
+      final json = _json(cli.stdout as String);
+      expect(json['status'], 'ok');
+      final data = json['data'] as Map<String, dynamic>;
+      expect(data['apple'], {
+        'platforms': ['IOS', 'MAC_OS']
+      });
+      expect(data['google'], {
+        'read': true,
+        'readAt': versionsGoogleReadAt.toIso8601String(),
+      });
+      final versions = data['versions'] as List;
+      expect(versions.map((v) => v['version']), ['2.3.0', '2.2.0']);
+      final latest = versions[0] as Map<String, dynamic>;
+      expect((latest['apple'] as List).single['status'], 'draft');
+      expect((latest['google'] as List).single['track'], 'internal');
+      final live = versions[1] as Map<String, dynamic>;
+      expect(
+          (live['apple'] as List).map((v) => v['platform']), ['IOS', 'MAC_OS']);
+      expect((live['apple'] as List).first['rolloutPercent'], 10);
+      final rolling = (live['google'] as List).single as Map<String, dynamic>;
+      expect(rolling['statusKind'], 'releasing');
+      expect(rolling['rolloutPercent'], 20);
+      expect(rolling['releaseNotes'], {'es-ES': 'Correcciones.'});
+
+      final mcp = await client.tool('list_versions', {'appId': 'versions'});
+      expect(mcp['structuredContent'], json);
+      expect(await _catalog.readAsString(), _originalCatalog);
+      expect(openedLog(), isNot(contains('google')));
+      await client.close();
+    });
+
+    test('con --platform solo salen las de esa plataforma', () async {
+      final cli = await _cli([
+        'versions',
+        'list',
+        '--app',
+        'versions',
+        '--platform',
+        'MAC_OS',
+        '--json'
+      ]);
+      expect(cli.exitCode, 0);
+      final versions = _json(cli.stdout as String)['data']['versions'] as List;
+      final live = versions.firstWhere((v) => v['version'] == '2.2.0');
+      expect((live['apple'] as List).single['platform'], 'MAC_OS');
+      final latest = versions.firstWhere((v) => v['version'] == '2.3.0');
+      expect(latest['apple'], isEmpty,
+          reason: 'la 2.3.0 de iOS no es de esa plataforma');
+
+      final bad = await _cli(
+          ['versions', 'list', '--app', 'versions', '--platform', 'TV_OS']);
+      expect(bad.exitCode, 2);
+    });
+
+    test('sin lectura de Google lo dice y no consulta a Google', () async {
+      final cli = await _cli(
+          ['versions', 'list', '--app', 'versionsnocache', '--json']);
+      expect(cli.exitCode, 0);
+      final data = _json(cli.stdout as String)['data'];
+      expect(data['google'], {'read': false, 'readAt': null});
+      expect(openedLog(), isNot(contains('google')));
+    });
+
+    test('si App Store falla, Google se sigue viendo y no se filtra el error',
+        () async {
+      final cli =
+          await _cli(['versions', 'list', '--app', 'versionsfail', '--json']);
+      expect(cli.exitCode, 3);
+      final json = _json(cli.stdout as String);
+      expect(json['status'], 'partial');
+      expect((json['issues'] as List).single['code'], 'store_unavailable');
+      expect(json['data'], isNot(contains('apple')));
+      expect((json['data']['versions'] as List).single['version'], '1.0');
+      expect(cli.stdout, isNot(contains('sentinel-sensitive-secret')));
+    });
   });
 }

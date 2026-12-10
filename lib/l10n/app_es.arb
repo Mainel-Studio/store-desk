@@ -1808,5 +1808,99 @@
   "reportCopyClearBody": "Store Desk volverá a descargar los informes de esta cuenta cuando los necesite. Los informes que la tienda ya no conserva (los diarios de Apple de hace más de un año) no se podrán recuperar.",
   "reportCopyCleared": "Copia local de informes borrada.",
   "reportCopyTitle": "Copia local de informes",
-  "reportCopyHelp": "Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan."
+  "reportCopyHelp": "Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.",
+  "navVersions": "Versiones",
+  "versionsReload": "Actualizar",
+  "versionsColVersion": "Versión",
+  "versionsEmpty": "Esta app todavía no tiene versiones en las tiendas.",
+  "versionsStoreError": "No se pudieron leer las versiones de {store}: {error}",
+  "@versionsStoreError": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsCacheError": "No se pudo guardar la última lectura de Google Play: {error}. Las versiones mostradas son válidas.",
+  "@versionsCacheError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsPlatformAll": "Todas",
+  "versionsBuild": "Build {build}",
+  "@versionsBuild": {
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsCodes": "Código {codes}",
+  "@versionsCodes": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsRollout": "{percent} %",
+  "@versionsRollout": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsPhasedDay": "día {day} de 7",
+  "@versionsPhasedDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsReleaseManual": "Publicación manual",
+  "versionsReleaseAfterApproval": "Al aprobarse",
+  "versionsReleaseScheduled": "Programada",
+  "versionsNotesCount": "{count, plural, =1{Notas en 1 idioma} other{Notas en {count} idiomas}}",
+  "@versionsNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsNoName": "Sin nombre",
+  "versionsStatusDraft": "En preparación",
+  "versionsStatusInReview": "En revisión",
+  "versionsStatusRejected": "Rechazada",
+  "versionsStatusReadyToRelease": "Lista para publicar",
+  "versionsStatusReleasing": "Publicando",
+  "versionsStatusPaused": "Pausada",
+  "versionsStatusReleased": "Publicada",
+  "versionsStatusReplaced": "Sustituida",
+  "versionsTrackProduction": "Producción",
+  "versionsTrackBeta": "Pruebas abiertas",
+  "versionsTrackAlpha": "Pruebas cerradas",
+  "versionsTrackInternal": "Pruebas internas",
+  "versionsScopeTitle": "Qué cambia con cada versión",
+  "versionsScopeHelp": "En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.",
+  "versionsScopeVersion": "De la versión",
+  "versionsScopeApp": "De toda la app",
+  "versionsScopeNone": "No existe",
+  "versionsDatumBinary": "Binario (build o versionCode)",
+  "versionsDatumWhatsNew": "Novedades",
+  "versionsDatumDescription": "Descripción",
+  "versionsDatumKeywords": "Keywords",
+  "versionsDatumNameAndSubtitle": "Nombre y subtítulo",
+  "versionsDatumScreenshots": "Capturas y vídeos",
+  "versionsDatumReviewDetails": "Datos para la revisión",
+  "versionsDatumRollout": "Publicación y despliegue gradual",
+  "versionsReadOnly": "Solo lectura: preparar, enviar y publicar versiones llegará en las próximas fases."
 }

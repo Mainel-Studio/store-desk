@@ -7,12 +7,12 @@ timestamp: 2026-12-10T10:30:00Z
 topic: sdd
 slug: gestion-de-versiones
 branch: claude/project-thread-32wwgh
-status: draft
+status: approved
 ---
 
 # Spec — Gestión de versiones
 
-> Slug: `gestion-de-versiones` · Status: draft (pendiente de aprobación de Manel) · Created: 2026-12-10
+> Slug: `gestion-de-versiones` · Status: approved (Manel, 2026-12-10: «Aprobar, orden propuesto») · Created: 2026-12-10
 > Inherits: [constitution](../constitution.md) · Relacionada: [textos-de-ficha](textos-de-ficha.md)
 > (deja como «decisión diferida» el módulo de versiones y como «área no formulable» cómo convive con
 > «Preparar versión»; esta spec responde a las dos).
@@ -251,10 +251,10 @@ de cada fase la hace Manel desde su Mac con una app y una versión que él elija
 
 ## Points to clarify
 
-1. **decisión de Manel** — ¿Store Desk sube binarios? *Recomendación:* no; usa lo que ya subió
+1. **resuelto (Manel, 2026-12-10): no** — ¿Store Desk sube binarios? *Recomendación:* no; usa lo que ya subió
    Xcode Cloud/CI. Subir AAB a Google es viable (`edits.bundles`) y Apple ya tiene `buildUploads`,
    pero añade ficheros grandes, firma y otra superficie de error. Se puede añadir como fase 6.
-2. **decisión de Manel** — orden de las fases, sobre todo si «Capturas» va antes que «Enviar y
+2. **resuelto (Manel, 2026-12-10): el propuesto** — orden de las fases, sobre todo si «Capturas» va antes que «Enviar y
    publicar».
 3. **suposición tomada** — en Google, la pista por defecto es producción y los versionCodes se
    eligen entre los ya subidos a cualquier pista (normalmente la interna). *Riesgo:* si Manel usa
@@ -279,3 +279,5 @@ de cada fase la hace Manel desde su Mac con una app y una versión que él elija
 ## Revisions
 
 - 2026-12-10 — borrador inicial a partir de la petición de Manel, para aprobar antes de implementar.
+- 2026-12-10 — Manel la aprueba con el orden de fases propuesto: capturas en la fase 5 y Store Desk
+  no sube binarios (puntos 1 y 2 resueltos con la recomendación).
