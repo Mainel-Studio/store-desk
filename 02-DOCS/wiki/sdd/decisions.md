@@ -119,3 +119,7 @@ topic: sdd
   no hubo que regenerar `gen-l10n`.
 - **Prueba de 200 px con credenciales de prueba**: la tarjeta ya consulta AdMob; sin la sustitución, la lectura de
   credenciales real dejaba un temporizador pendiente.
+- **Anuncios convertidos a US$** (decisión de Manel, 2026-12-10; sustituye «solo US$» del ciclo 2): los anuncios se
+  convierten con la misma tabla de cambio que las ventas (`sumUsd`): en el Resumen de una app, la tabla de la app; en
+  el de todas las apps y en el total, la predeterminada. Una moneda sin tipo va aparte («Sin convertir»). La CLI y el
+  MCP siguen dando los importes por moneda, sin convertir.
