@@ -39,6 +39,7 @@ export 'src/domain/listing_apply_rules.dart'
 export 'src/domain/listing_preview.dart'
     show ListingPreview, nextVersionString, previewListingPlan, pruneUnchanged;
 export 'src/domain/listing_queries.dart';
+export 'src/domain/listing_locale_status.dart';
 export 'src/domain/listing_service.dart';
 export 'src/domain/metrics_sync.dart';
 export 'src/domain/overview_service.dart';
