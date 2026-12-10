@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: feature/admob-exportar
-status: review
+status: done
+merged: 2026-12-10
+pr: #19
 ---
 # AdMob: exportar la credencial para el iPhone
 
@@ -28,3 +30,6 @@ Fuera: enlazar directamente en iOS (pendiente, ver `sdd/decisions.md`, 2026-12-1
 - `test/features/admob_card_test.dart`, grupo «Exportar para el iPhone»: el fichero se vuelve a leer con
   `AdMobCredentials.parse` y da la misma credencial; cancelar no exporta; no aparece en iOS ni sin cuenta.
 - `flutter test`: suite en verde. `flutter analyze`: sin avisos.
+
+## Next
+Fusionado en main el 2026-12-10 (2609830).
