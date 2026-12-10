@@ -1,12 +1,12 @@
-import 'package:flutter/widgets.dart' show Locale, Size;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
-import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/features/overview/overview_page.dart'
-    show previousSales;
+    show OverviewAdsRow, previousSales;
+import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -58,12 +58,15 @@ StoreOverview _store(Store s, Metric<Revenue> revenue,
     );
 
 /// Ventas de 456.78 (App Store) y 100 (Google Play): 556.78 US$.
-AppOverview _shot() => AppOverview(
+AppOverview _shot({Revenue? previousApple, Revenue? previousGoogle}) =>
+    AppOverview(
       appId: 'a',
       apple: _store(
-          Store.apple, const Value(Revenue(usd: 456.78, unconverted: {}))),
-      google:
-          _store(Store.google, const Value(Revenue(usd: 100, unconverted: {}))),
+          Store.apple, const Value(Revenue(usd: 456.78, unconverted: {})),
+          before: previousApple),
+      google: _store(
+          Store.google, const Value(Revenue(usd: 100, unconverted: {})),
+          before: previousGoogle),
       refreshedAt: _now.subtract(const Duration(minutes: 5)),
     );
 
@@ -76,6 +79,9 @@ AdHistory _history({DateTime? syncedAt}) => AdHistory(
           name: 'Orbit Ads',
           storeId: 'com.orbit',
           earnings: MetricSeries(spans: [
+            // 40 US$ en los 30 días anteriores (3 oct a 1 nov).
+            Span(DateTime.utc(2026, 10, 3), DateTime.utc(2026, 11, 1),
+                {'USD': 40.0}),
             Span(DateTime.utc(2026, 11, 2), DateTime.utc(2026, 12, 1),
                 {'USD': 60.0}),
           ]),
@@ -83,14 +89,15 @@ AdHistory _history({DateTime? syncedAt}) => AdHistory(
       },
     );
 
-Future<void> _open(WidgetTester tester, AdHistory? history) async {
+Future<void> _open(WidgetTester tester, AdHistory? history,
+    {AppOverview? shot}) async {
   tester.view.physicalSize = const Size(1280, 860);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final data = LocalData(
     apps: const [_app],
     lastAppId: 'a',
-    overviews: {'a': _shot()},
+    overviews: {'a': shot ?? _shot()},
   );
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -161,5 +168,52 @@ void main() {
     await _open(tester, _history(syncedAt: DateTime.utc(2026, 12, 3)));
 
     expect(find.text('estimado'), findsWidgets);
+  });
+
+  // Cambio: «+50 %» o «−20 %» (signo menos real) según el idioma.
+  Finder change(int p, {required bool up}) {
+    final sign = up ? '+' : '\u2212';
+    return find.byWidgetPredicate((w) =>
+        w is Text &&
+        RegExp('^\\$sign\\s?$p\\s?%\$').hasMatch(w.data?.trim() ?? ''));
+  }
+
+  testWidgets(
+      'Anuncios y Ventas + anuncios muestran su cambio frente al '
+      'periodo anterior', (tester) async {
+    await _open(tester, _history(),
+        shot: _shot(
+          previousApple: const Revenue(usd: 400, unconverted: {}),
+          previousGoogle: const Revenue(usd: 100, unconverted: {}),
+        ));
+
+    // Anuncios: 60 frente a 40, +50 %. Ventas + anuncios: 616,78 frente a
+    // 540 (500 de ventas + 40), +14 %.
+    final row = find.byType(OverviewAdsRow);
+    expect(find.descendant(of: row, matching: change(50, up: true)),
+        findsOneWidget);
+    expect(find.descendant(of: row, matching: change(14, up: true)),
+        findsOneWidget);
+  });
+
+  testWidgets(
+      'con ventas que bajan, el cambio de las ventas y de la suma '
+      'va hacia abajo', (tester) async {
+    await _open(tester, _history(),
+        shot: _shot(
+          previousApple: const Revenue(usd: 500, unconverted: {}),
+          previousGoogle: const Revenue(usd: 200, unconverted: {}),
+        ));
+
+    // Ventas: 556,78 frente a 700, -20 %. Suma: 616,78 frente a 740, -17 %.
+    final row = find.byType(OverviewAdsRow);
+    expect(find.descendant(of: row, matching: change(20, up: false)),
+        findsOneWidget);
+    expect(find.descendant(of: row, matching: change(17, up: false)),
+        findsOneWidget);
+    expect(
+        find.descendant(
+            of: row, matching: find.byIcon(Icons.arrow_downward_rounded)),
+        findsWidgets);
   });
 }

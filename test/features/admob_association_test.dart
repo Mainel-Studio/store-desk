@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
+import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
+import 'package:store_desk/src/features/accounts/admob_card.dart';
+import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -56,6 +61,39 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+class _WithAdMob extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials(
+      admob: AdMobCredentials(
+          clientId: 'c',
+          clientSecret: 's',
+          refreshToken: 'r',
+          publisherId: 'pub-1'));
+}
+
+Future<void> _pumpReal(WidgetTester tester,
+    {required LocalAdHistory local, required Widget child}) async {
+  tester.view.physicalSize = const Size(900, 1200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      localStoreProvider.overrideWithValue(_Store()),
+      credentialsProvider.overrideWith(_WithAdMob.new),
+      admobOnMacProvider.overrideWithValue(true),
+      admobLocalHistoryProvider.overrideWithValue(local),
+    ],
+    child: MaterialApp(
+      theme: storeTheme(Brightness.light),
+      locale: const Locale('es'),
+      localizationsDelegates: deskLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: child),
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets(
       'la lista muestra la coincidencia automática y guarda la '
@@ -87,5 +125,101 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Asociar apps de AdMob'), findsOneWidget);
     expect(find.text('Free App'), findsOneWidget);
+  });
+
+  // Con el histórico real en un almacén de memoria (sin llavero ni disco).
+  testWidgets(
+      'elegir una app guarda la asociación en el histórico y se '
+      'recuerda', (tester) async {
+    final store = MemoryReportCacheStore();
+    final local = LocalAdHistory(store, () async => 'pub-1');
+    await local.write(_history);
+    await _pumpReal(tester, local: local, child: const AdMobAssociationPanel());
+
+    await tester.tap(find.byKey(const ValueKey('link-ca-app-pub-1~free')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dos').last);
+    await tester.pumpAndSettle();
+
+    expect((await local.read())?.links, {'ca-app-pub-1~free': 'L2'});
+    final again = await LocalAdHistory(store, () async => 'pub-1').read();
+    expect(again?.links, {'ca-app-pub-1~free': 'L2'});
+  });
+
+  testWidgets('elegir «Sin asociar» quita la asociación a mano',
+      (tester) async {
+    final store = MemoryReportCacheStore();
+    final local = LocalAdHistory(store, () async => 'pub-1');
+    await local.write(_history.withLink('ca-app-pub-1~free', 'L2'));
+    await _pumpReal(tester, local: local, child: const AdMobAssociationPanel());
+
+    await tester.tap(find.byKey(const ValueKey('link-ca-app-pub-1~free')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sin asociar').last);
+    await tester.pumpAndSettle();
+
+    expect((await local.read())?.links, isEmpty);
+  });
+
+  testWidgets('el aviso cuenta en plural las apps sin asignar', (tester) async {
+    final two = AdHistory(publisherId: 'pub-1', apps: {
+      'x': const AdApp(name: 'X'),
+      'y': const AdApp(name: 'Y'),
+      'auto': const AdApp(name: 'Auto App', storeId: 'com.auto'),
+    });
+    final local = LocalAdHistory(MemoryReportCacheStore(), () async => 'pub-1');
+    await local.write(two);
+    await _pumpReal(tester, local: local, child: const AdMobUnassignedBanner());
+
+    expect(find.text('2 apps de AdMob sin asignar'), findsOneWidget);
+  });
+
+  testWidgets('sin cuenta o sin apps sin asignar, el aviso no muestra nada',
+      (tester) async {
+    final linked = _history.withLink('ca-app-pub-1~free', 'L2');
+    final local = LocalAdHistory(MemoryReportCacheStore(), () async => 'pub-1');
+    await local.write(linked.withLink('ca-app-pub-1~auto', 'L1'));
+    await _pumpReal(tester, local: local, child: const AdMobUnassignedBanner());
+    expect(find.textContaining('sin asignar'), findsNothing);
+
+    final none = LocalAdHistory(MemoryReportCacheStore(), () async => null);
+    await _pumpReal(tester, local: none, child: const AdMobUnassignedBanner());
+    expect(find.textContaining('sin asignar'), findsNothing);
+  });
+
+  testWidgets('el portafolio muestra el aviso de apps sin asignar',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final local = LocalAdHistory(MemoryReportCacheStore(), () async => 'pub-1');
+    await local.write(_history);
+    final never = Completer<AppOverview>();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        localStoreProvider.overrideWithValue(_Store()),
+        credentialsProvider.overrideWith(_WithAdMob.new),
+        admobOnMacProvider.overrideWithValue(true),
+        admobLocalHistoryProvider.overrideWithValue(local),
+        overviewRefresherProvider.overrideWithValue(({
+          required app,
+          required data,
+          required asc,
+          required play,
+          required now,
+          previous,
+        }) =>
+            never.future),
+        productsProvider.overrideWith((ref) async => const ProductsResult([])),
+      ],
+      child: const StoreDeskApp(),
+    ));
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+    }
+
+    expect(find.byType(AdMobUnassignedBanner), findsOneWidget);
+    expect(find.text('1 app de AdMob sin asignar'), findsOneWidget);
   });
 }

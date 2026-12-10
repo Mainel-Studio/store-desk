@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,12 +17,16 @@ class _FakeLoopback implements LoopbackReceiver {
   /// Lo que devuelve la espera: las consultas del retorno, o un error.
   final Future<Map<String, String>> Function() reply;
   bool closed = false;
+  Duration? waitedFor;
 
   @override
   Future<int> bind() async => 5555;
 
   @override
-  Future<Map<String, String>> next(Duration timeout) => reply();
+  Future<Map<String, String>> next(Duration timeout) {
+    waitedFor = timeout;
+    return reply();
+  }
 
   @override
   Future<void> close() async => closed = true;
@@ -30,15 +36,30 @@ http.Response _json(Object body, [int status = 200]) =>
     http.Response(jsonEncode(body), status,
         headers: {'content-type': 'application/json'});
 
+/// flutter_test cambia HttpClient por uno que responde 400. Aquí se quita ese
+/// cambio mientras dura la prueba, para hablar con el 127.0.0.1 de verdad.
+Future<T> _realNetwork<T>(Future<T> Function() body) async {
+  final previous = HttpOverrides.current;
+  HttpOverrides.global = null;
+  try {
+    return await body();
+  } finally {
+    HttpOverrides.global = previous;
+  }
+}
+
 void main() {
   late Uri opened;
 
-  AdMobOAuth flow(LoopbackReceiver loopback, http.Client client) => AdMobOAuth(
+  AdMobOAuth flow(LoopbackReceiver loopback, http.Client client,
+          {Duration? timeout}) =>
+      AdMobOAuth(
         clientId: 'cid.apps.googleusercontent.com',
         clientSecret: 'sec-123',
         openBrowser: (u) async => opened = u,
         loopback: loopback,
         httpClient: client,
+        timeout: timeout ?? const Duration(minutes: 5),
       );
 
   test(
@@ -56,7 +77,23 @@ void main() {
     expect(q['code_challenge_method'], 'S256');
     expect(q['code_challenge'], isNotEmpty);
     expect(q['access_type'], 'offline');
+    expect(q['response_type'], 'code');
+    expect(q['prompt'], 'consent');
     expect(q['state'], isNotEmpty);
+  });
+
+  test('por defecto espera 5 minutos la vuelta de Google', () async {
+    final loop = _FakeLoopback(() async => {'error': 'access_denied'});
+    await expectLater(
+        AdMobOAuth(
+          clientId: 'cid',
+          clientSecret: 'sec',
+          openBrowser: (u) async {},
+          loopback: loop,
+          httpClient: MockClient((r) async => _json({})),
+        ).link(),
+        throwsA(isA<AdMobLinkException>()));
+    expect(loop.waitedFor, const Duration(minutes: 5));
   });
 
   test(
@@ -87,6 +124,9 @@ void main() {
         .encode(sha256.convert(utf8.encode(tokenBody['code_verifier']!)).bytes)
         .replaceAll('=', '');
     expect(challenge, opened.queryParameters['code_challenge']);
+    expect(tokenBody['client_id'], 'cid.apps.googleusercontent.com');
+    expect(tokenBody['client_secret'], 'sec-123');
+    expect(tokenBody['code_verifier']!.length, greaterThanOrEqualTo(43));
     expect(creds.refreshToken, 'rt-9');
     expect(creds.publisherId, 'pub-7');
     expect(creds.clientId, 'cid.apps.googleusercontent.com');
@@ -158,5 +198,101 @@ void main() {
     expect(text, isNot(contains('SECRET-CODE')));
     expect(text, isNot(contains('sec-123')));
     expect(loop.closed, isTrue);
+  });
+
+  test('sin cuentas de AdMob en la respuesta, falla con noAccount', () async {
+    final loop = _FakeLoopback(() async => {
+          'code': 'c',
+          'state': opened.queryParameters['state']!,
+        });
+    final client = MockClient((r) async => r.url.host == 'oauth2.googleapis.com'
+        ? _json({'access_token': 'at', 'refresh_token': 'rt'})
+        : _json({'accounts': []}));
+    await expectLater(
+        flow(loop, client).link(),
+        throwsA(isA<AdMobLinkException>()
+            .having((e) => e.reason, 'reason', AdMobLinkReason.noAccount)));
+    expect(loop.closed, isTrue);
+  });
+
+  test('si la API de cuentas falla, es un error de intercambio sin cuerpo',
+      () async {
+    final loop = _FakeLoopback(() async => {
+          'code': 'c',
+          'state': opened.queryParameters['state']!,
+        });
+    final client = MockClient((r) async => r.url.host == 'oauth2.googleapis.com'
+        ? _json({'access_token': 'at', 'refresh_token': 'rt'})
+        : http.Response('{"error":"PERMISSION_DENIED","x":"at"}', 403));
+    Object? caught;
+    try {
+      await flow(loop, client).link();
+    } catch (e) {
+      caught = e;
+    }
+    expect(caught, isA<AdMobLinkException>());
+    expect((caught as AdMobLinkException).reason, AdMobLinkReason.exchange);
+    expect(caught.toString(), contains('403'));
+    expect(caught.toString(), isNot(contains('PERMISSION_DENIED')));
+  });
+
+  test(
+      'el retorno real en 127.0.0.1 atiende /callback, ignora otras rutas '
+      'y devuelve sus consultas',
+      () => _realNetwork(() async {
+            final rx = HttpLoopbackReceiver();
+            final port = await rx.bind();
+            final client = HttpClient();
+            addTearDown(() async {
+              await rx.close();
+              client.close(force: true);
+            });
+            // Una ruta ajena no debe completar la espera ni recibir la vuelta.
+            unawaited(() async {
+              try {
+                final r = await (await client
+                        .getUrl(Uri.parse('http://127.0.0.1:$port/otra')))
+                    .close();
+                await r.drain<void>();
+              } catch (_) {}
+            }());
+            final waiting = rx.next(const Duration(seconds: 5));
+            final req = await client.getUrl(Uri.parse(
+                'http://127.0.0.1:$port/callback?code=abc&state=xyz'));
+            final res = await req.close();
+            final body = await res.transform(utf8.decoder).join();
+            expect(res.statusCode, 200);
+            expect(body, contains('Listo'));
+            expect(await waiting, {'code': 'abc', 'state': 'xyz'});
+          }));
+
+  test(
+      'la página de retorno dice el error cuando Google lo devuelve',
+      () => _realNetwork(() async {
+            final rx = HttpLoopbackReceiver();
+            final port = await rx.bind();
+            final client = HttpClient();
+            addTearDown(() async {
+              await rx.close();
+              client.close(force: true);
+            });
+            final waiting = rx.next(const Duration(seconds: 5));
+            final req = await client.getUrl(Uri.parse(
+                'http://127.0.0.1:$port/callback?error=access_denied'));
+            final res = await req.close();
+            final body = await res.transform(utf8.decoder).join();
+            expect(body, contains('No se pudo enlazar AdMob'));
+            expect(body, isNot(contains('Listo')));
+            expect(await waiting, {'error': 'access_denied'});
+          }));
+
+  test('sin vuelta a tiempo, el retorno real lanza timeout', () async {
+    final rx = HttpLoopbackReceiver();
+    await rx.bind();
+    addTearDown(rx.close);
+    await expectLater(
+        rx.next(const Duration(milliseconds: 50)),
+        throwsA(isA<AdMobLinkException>()
+            .having((e) => e.reason, 'reason', AdMobLinkReason.timeout)));
   });
 }
