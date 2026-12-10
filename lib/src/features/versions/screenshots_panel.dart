@@ -33,6 +33,9 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   String? _locale;
   String? _slot;
 
+  /// Enseñar también los tamaños antiguos de App Store.
+  bool _allDevices = false;
+
   AppScreenshots _shots() =>
       ref.read(localDataProvider).valueOrNull?.screenshots[app.id] ??
       AppScreenshots();
@@ -595,9 +598,26 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         shots,
         store: Store.apple,
         locales: locales,
-        slots: [for (final g in groups) g.id],
+        slots: [
+          for (final g in sortAppleShotGroups(groups))
+            if (_allDevices ||
+                g.main ||
+                shots.draft.keys
+                    .any((k) => k.store == Store.apple && k.slot == g.id) ||
+                state.localeIds.keys
+                    .any((loc) => state.inSlot(loc, g.id).isNotEmpty))
+              g.id
+        ],
         slotLabel: (id) =>
-            appleGroupLabel(groups.where((g) => g.id == id).firstOrNull, id),
+            appleGroupLabel(l, groups.where((g) => g.id == id).firstOrNull, id),
+        extra: groups.any((g) => !g.main)
+            ? FilterChip(
+                key: const ValueKey('shots-all-devices'),
+                label: Text(l.shotsAllDevices),
+                selected: _allDevices,
+                onSelected: (v) => setState(() => _allDevices = v),
+              )
+            : null,
         current: (loc, slot) => [
           for (final p in state.inSlot(loc, slot))
             _StoreShot(p.thumbUrl(300, 600), p.fileName ?? p.id)
@@ -637,6 +657,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
             _StoreShot(s.url, s.id)
         ],
         issues: (img, _) => googleImageIssues(img),
+        hint: l.shotsGoogleRules,
         maxCount: (_) => kGoogleMaxShots,
         fromApple: [
           for (final s in shots.draft.keys)
@@ -656,6 +677,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     required List<String> Function(LibraryImage, String slot) issues,
     required int? Function(String slot) maxCount,
     List<ShotSlot> fromApple = const [],
+    Widget? extra,
+    String? hint,
   }) {
     final l = context.l10n;
     final theme = Theme.of(context);
@@ -690,15 +713,21 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         DropdownMenu<String>(
           key: ValueKey('shots-slot-$store'),
           label: Text(l.shotsDevice),
-          width: 360,
           initialSelection: slotId,
           onSelected: (v) => setState(() => _slot = v),
+          width: 520,
           dropdownMenuEntries: [
             for (final s in slots)
               DropdownMenuEntry(value: s, label: slotLabel(s)),
           ],
         ),
+        if (extra != null) extra,
       ]),
+      if (hint != null)
+        Padding(
+          padding: const EdgeInsets.only(top: DeskSpace.xs),
+          child: Text(hint, style: theme.textTheme.bodySmall),
+        ),
       const SizedBox(height: DeskSpace.md),
       Text(l.shotsInStore(now.length), style: theme.textTheme.labelLarge),
       const SizedBox(height: DeskSpace.xs),
@@ -844,15 +873,56 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
 
 // ------------------------------------------------------------ Textos
 
-/// Nombre legible de un grupo de capturas de App Store.
-String appleGroupLabel(AppleShotGroup? g, String id) {
-  final name = (g?.displayClass ?? id)
-      .replaceAll('_PROFILE', '')
-      .replaceAll('_', ' ')
-      .toLowerCase();
-  final pretty = name.isEmpty ? id : name[0].toUpperCase() + name.substring(1);
-  final sizes = g?.specs.map((s) => s.sizeLabel).toSet().join(', ') ?? '';
-  return sizes.isEmpty ? pretty : '$pretty ($sizes)';
+/// Nombre legible de un grupo de capturas de App Store: dispositivo y
+/// pulgadas, «obligatoria» si lo es y las medidas que admite.
+String appleGroupLabel(AppLocalizations l, AppleShotGroup? g, String id) {
+  String inch(String v) =>
+      l.localeName.startsWith('es') ? v.replaceAll('.', ',') : v;
+  final dc = g?.displayClass;
+  final upper = id.toUpperCase();
+  final name = switch (dc) {
+    'IPHONE_DUO' => upper.contains('OUTER')
+        ? l.shotsDuoOuter
+        : upper.contains('INNER')
+            ? l.shotsDuoInner
+            : 'iPhone Duo',
+    'IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY' =>
+      'iPhone ${inch('6.9')}" · ${l.shotsDynamicIslandLarge}',
+    'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY' =>
+      'iPhone ${inch('6.3')}" · ${l.shotsDynamicIslandMedium}',
+    'IPHONE_FACE_ID_LARGE_DISPLAY' =>
+      'iPhone ${inch('6.5')}" · ${l.shotsFaceIdLarge}',
+    'IPHONE_FACE_ID_MEDIUM_DISPLAY' =>
+      'iPhone ${inch('6.1')}" · ${l.shotsFaceIdMedium}',
+    'IPHONE_HOME_BUTTON_LARGE_DISPLAY' => 'iPhone ${inch('5.5')}"',
+    'IPHONE_HOME_BUTTON_MEDIUM_DISPLAY' => 'iPhone ${inch('4.7')}"',
+    'IPHONE_HOME_BUTTON_40_DISPLAY' => 'iPhone 4"',
+    'IPHONE_HOME_BUTTON_35_DISPLAY' => 'iPhone ${inch('3.5')}"',
+    'IPAD_13_DISPLAY' => 'iPad 13"',
+    'IPAD_129_DISPLAY' => 'iPad ${inch('12.9')}"',
+    'IPAD_11_DISPLAY' => 'iPad 11"',
+    'IPAD_105_DISPLAY' => 'iPad ${inch('10.5')}"',
+    'IPAD_97_DISPLAY' => 'iPad ${inch('9.7')}"',
+    _ => switch (g?.platform) {
+        'MAC_APP_STORE' => 'Mac',
+        'TV_APP_STORE' => 'Apple TV',
+        'VISION_PRO_APP_STORE' => 'Apple Vision Pro',
+        _ => id.replaceAll('_PROFILE', '').replaceAll('_', ' ').toLowerCase(),
+      },
+  };
+  // Solo las verticales cuando las hay: las horizontales son las mismas
+  // giradas (en Mac y TV solo hay horizontales).
+  final specs = g?.specs ?? const <AppleImageSpec>[];
+  final portrait = specs.where((s) => s.minHeight >= s.minWidth).toList();
+  final sizes = (portrait.isEmpty ? specs : portrait)
+      .map((s) => s.sizeLabel)
+      .toSet()
+      .join(', ');
+  return [
+    name,
+    if (g?.required ?? false) l.shotsRequired,
+    if (sizes.isNotEmpty) sizes,
+  ].join(' · ');
 }
 
 String googleShotTypeLabel(AppLocalizations l, String type) => switch (type) {

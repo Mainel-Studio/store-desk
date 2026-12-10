@@ -133,4 +133,27 @@ void main() {
       expect(d['n1']!.library, hasLength(2));
     });
   });
+
+  test('dispositivos de App Store: obligatorios primero, antiguos aparte', () {
+    AppleShotGroup g(String id, String platform, String? dc) => AppleShotGroup(
+        id: id, platform: platform, displayClass: dc, maxCount: 10, specs: []);
+    final old = g('HB', 'IPHONE_APP_STORE', 'IPHONE_HOME_BUTTON_LARGE_DISPLAY');
+    final large =
+        g('DIL', 'IPHONE_APP_STORE', 'IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY');
+    final ipad = g('IPAD', 'IPAD_APP_STORE', 'IPAD_13_DISPLAY');
+    final ipad11 = g('IPAD11', 'IPAD_APP_STORE', 'IPAD_11_DISPLAY');
+    final duo = g('DUO_OUTER', 'IPHONE_APP_STORE', 'IPHONE_DUO');
+    final medium =
+        g('DIM', 'IPHONE_APP_STORE', 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY');
+    final mac = g('MAC', 'MAC_APP_STORE', 'DEFAULT');
+
+    expect([medium, ipad, mac].every((x) => x.required), isTrue);
+    expect([large, duo, old, ipad11].any((x) => x.required), isFalse);
+    expect([old, ipad11].any((x) => x.main), isFalse);
+    expect([large, duo, mac].every((x) => x.main), isTrue);
+    expect(
+        sortAppleShotGroups([old, large, ipad11, ipad, duo, medium])
+            .map((x) => x.id),
+        ['DIM', 'IPAD', 'DIL', 'DUO_OUTER', 'HB', 'IPAD11']);
+  });
 }

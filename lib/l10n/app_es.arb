@@ -2397,5 +2397,14 @@
   "shotsIssueAssetProcessing": "App Store aún procesa las imágenes; vuelve a aplicar en unos minutos",
   "shotsIssuePartial": "quedó a medias: revisa la ranura y vuelve a aplicar",
   "shotsIssueEditDiscarded": "no se aplicó (otra ranura de Google falló)",
-  "shotsIssueGoogleEditFailed": "no se pudo abrir la edición de Google Play"
+  "shotsIssueGoogleEditFailed": "no se pudo abrir la edición de Google Play",
+  "shotsDuoOuter": "iPhone Duo · pantalla exterior",
+  "shotsDuoInner": "iPhone Duo · pantalla interior",
+  "shotsDynamicIslandLarge": "Dynamic Island grande",
+  "shotsDynamicIslandMedium": "Dynamic Island mediano",
+  "shotsFaceIdLarge": "Face ID grande",
+  "shotsFaceIdMedium": "Face ID mediano",
+  "shotsRequired": "obligatoria",
+  "shotsAllDevices": "Todos los tamaños",
+  "shotsGoogleRules": "Google: cada lado entre 320 y 3840 px, el largo como mucho el doble del corto, hasta 15 MB, sin transparencia; teléfono de 2 a 8."
 }

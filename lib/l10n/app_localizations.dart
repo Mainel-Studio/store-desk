@@ -4870,6 +4870,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'no se pudo abrir la edición de Google Play'**
   String get shotsIssueGoogleEditFailed;
+
+  /// No description provided for @shotsDuoOuter.
+  ///
+  /// In es, this message translates to:
+  /// **'iPhone Duo · pantalla exterior'**
+  String get shotsDuoOuter;
+
+  /// No description provided for @shotsDuoInner.
+  ///
+  /// In es, this message translates to:
+  /// **'iPhone Duo · pantalla interior'**
+  String get shotsDuoInner;
+
+  /// No description provided for @shotsDynamicIslandLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'Dynamic Island grande'**
+  String get shotsDynamicIslandLarge;
+
+  /// No description provided for @shotsDynamicIslandMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Dynamic Island mediano'**
+  String get shotsDynamicIslandMedium;
+
+  /// No description provided for @shotsFaceIdLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'Face ID grande'**
+  String get shotsFaceIdLarge;
+
+  /// No description provided for @shotsFaceIdMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Face ID mediano'**
+  String get shotsFaceIdMedium;
+
+  /// No description provided for @shotsRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'obligatoria'**
+  String get shotsRequired;
+
+  /// No description provided for @shotsAllDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los tamaños'**
+  String get shotsAllDevices;
+
+  /// No description provided for @shotsGoogleRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: cada lado entre 320 y 3840 px, el largo como mucho el doble del corto, hasta 15 MB, sin transparencia; teléfono de 2 a 8.'**
+  String get shotsGoogleRules;
 }
 
 class _AppLocalizationsDelegate

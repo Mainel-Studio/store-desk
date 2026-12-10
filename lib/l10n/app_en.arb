@@ -1078,5 +1078,14 @@
   "shotsIssueAssetProcessing": "the App Store is still processing the images; apply again in a few minutes",
   "shotsIssuePartial": "left half done: check the slot and apply again",
   "shotsIssueEditDiscarded": "not applied (another Google slot failed)",
-  "shotsIssueGoogleEditFailed": "the Google Play edit could not be opened"
+  "shotsIssueGoogleEditFailed": "the Google Play edit could not be opened",
+  "shotsDuoOuter": "iPhone Duo · outer display",
+  "shotsDuoInner": "iPhone Duo · inner display",
+  "shotsDynamicIslandLarge": "large Dynamic Island",
+  "shotsDynamicIslandMedium": "medium Dynamic Island",
+  "shotsFaceIdLarge": "large Face ID",
+  "shotsFaceIdMedium": "medium Face ID",
+  "shotsRequired": "required",
+  "shotsAllDevices": "All sizes",
+  "shotsGoogleRules": "Google: each side 320–3840 px, the long side at most twice the short one, up to 15 MB, no transparency; phone 2 to 8."
 }

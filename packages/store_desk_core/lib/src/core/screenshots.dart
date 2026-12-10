@@ -337,6 +337,48 @@ class AppleShotGroup {
   final String? displayClass;
   final int maxCount;
   final List<AppleImageSpec> specs;
+
+  /// Obligatoria según «Screenshot specifications» de Apple (2026-12):
+  /// iPhone con Dynamic Island mediano, iPad de 13" (si la app va en iPad)
+  /// y Mac. Las demás son opcionales: App Store escala las de otro tamaño.
+  /// https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications
+  bool get required =>
+      displayClass == 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY' ||
+      displayClass == 'IPAD_13_DISPLAY' ||
+      platform == 'MAC_APP_STORE';
+
+  /// Las que se enseñan sin pedir «todos los dispositivos»: las
+  /// obligatorias, las de los iPhone actuales y las de plataformas con un
+  /// solo tamaño (Mac, TV, Vision Pro).
+  bool get main =>
+      required ||
+      kAppleMainDisplayClasses.contains(displayClass) ||
+      displayClass == null ||
+      displayClass == 'DEFAULT';
+}
+
+/// Orden de los dispositivos en la pantalla: primero los habituales.
+const kAppleMainDisplayClasses = [
+  'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY',
+  'IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY',
+  'IPHONE_DUO',
+  'IPAD_13_DISPLAY',
+];
+
+/// Grupos ordenados: obligatorios, habituales, y luego el resto como vienen.
+List<AppleShotGroup> sortAppleShotGroups(List<AppleShotGroup> groups) {
+  int rank(AppleShotGroup g) {
+    final i = kAppleMainDisplayClasses.indexOf(g.displayClass ?? '');
+    if (g.required) return i < 0 ? 0 : i;
+    return i < 0 ? (g.main ? 50 : 100) : 10 + i;
+  }
+
+  final indexed = groups.indexed.toList()
+    ..sort((a, b) {
+      final r = rank(a.$2).compareTo(rank(b.$2));
+      return r != 0 ? r : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, g) in indexed) g];
 }
 
 /// Plataformas de colocación que corresponden a una plataforma de versión.

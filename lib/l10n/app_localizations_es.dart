@@ -3155,4 +3155,32 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get shotsIssueGoogleEditFailed =>
       'no se pudo abrir la edición de Google Play';
+
+  @override
+  String get shotsDuoOuter => 'iPhone Duo · pantalla exterior';
+
+  @override
+  String get shotsDuoInner => 'iPhone Duo · pantalla interior';
+
+  @override
+  String get shotsDynamicIslandLarge => 'Dynamic Island grande';
+
+  @override
+  String get shotsDynamicIslandMedium => 'Dynamic Island mediano';
+
+  @override
+  String get shotsFaceIdLarge => 'Face ID grande';
+
+  @override
+  String get shotsFaceIdMedium => 'Face ID mediano';
+
+  @override
+  String get shotsRequired => 'obligatoria';
+
+  @override
+  String get shotsAllDevices => 'Todos los tamaños';
+
+  @override
+  String get shotsGoogleRules =>
+      'Google: cada lado entre 320 y 3840 px, el largo como mucho el doble del corto, hasta 15 MB, sin transparencia; teléfono de 2 a 8.';
 }

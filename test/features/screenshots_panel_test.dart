@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/data/local/shot_library.dart';
@@ -86,6 +87,7 @@ class _Harness {
   var placed = const [
     AppleShotPlacement(id: 'pl-old', group: 'IPHONE_TEST', imageId: 'as-old'),
   ];
+  List<AppleShotGroup> groups = const [_group];
   final png1 = testPng(1080, 1920);
   final png2 = testPng(1080, 1920, pad: 10);
 
@@ -95,7 +97,7 @@ class _Harness {
         platform: 'IOS',
         editable: true,
         localeIds: const {'es-ES': 'vl-es'},
-        groups: const [_group],
+        groups: groups,
         placements: {'vl-es': placed},
       );
 
@@ -327,5 +329,55 @@ void main() {
     expect(find.byKey(const ValueKey('shots-plan-dialog')), findsOneWidget);
     expect(find.text('No se envía:'), findsOneWidget);
     expect(h.apple, isEmpty);
+  });
+
+  testWidgets('dispositivos: la obligatoria primero y los antiguos aparte',
+      (tester) async {
+    AppleShotGroup g(String id, String dc, int w, int h) => AppleShotGroup(
+          id: id,
+          platform: 'IPHONE_APP_STORE',
+          displayClass: dc,
+          maxCount: 10,
+          specs: [
+            AppleImageSpec(
+                specId: id,
+                minWidth: w,
+                maxWidth: w,
+                minHeight: h,
+                maxHeight: h),
+            AppleImageSpec(
+                specId: '$id-l',
+                minWidth: h,
+                maxWidth: h,
+                minHeight: w,
+                maxHeight: w),
+          ],
+        );
+    final h = _Harness()
+      ..placed = const []
+      ..groups = [
+        g('OLD_PROFILE', 'IPHONE_HOME_BUTTON_LARGE_DISPLAY', 1242, 2208),
+        g('DUO_OUTER_PROFILE', 'IPHONE_DUO', 1398, 2034),
+        g('DIL_PROFILE', 'IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY', 1320, 2868),
+        g('DIM_PROFILE', 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY', 1206, 2622),
+      ];
+    await h.open(tester);
+
+    // Se abre en la obligatoria, con su nombre y sus medidas (verticales).
+    expect(
+        find.text('iPhone 6,3" · Dynamic Island mediano · obligatoria · '
+            '1206×2622'),
+        findsWidgets);
+    await _tap(tester, find.byKey(const ValueKey('shots-slot-Store.apple')));
+    expect(
+        find.text('iPhone Duo · pantalla exterior · 1398×2034'), findsWidgets);
+    expect(find.textContaining('iPhone 5,5"'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    // «Todos los tamaños» enseña también los antiguos.
+    await _tap(tester, find.byKey(const ValueKey('shots-all-devices')));
+    await _tap(tester, find.byKey(const ValueKey('shots-slot-Store.apple')));
+    expect(find.textContaining('iPhone 5,5"'), findsWidgets);
   });
 }
