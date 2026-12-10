@@ -3271,4 +3271,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mcpClaudeDesktop =>
       'Claude Desktop (claude_desktop_config.json; needs Node)';
+
+  @override
+  String get draftImport => 'Import draft…';
+
+  @override
+  String get draftImportReading => 'Reading the folder and the store listings…';
+
+  @override
+  String get draftImportNoJson => 'The folder has no valid listings JSON.';
+
+  @override
+  String draftImportReadError(String error) {
+    return 'Couldn\'t read the folder: $error';
+  }
+
+  @override
+  String draftImportTitle(String app) {
+    return 'Import draft for $app';
+  }
+
+  @override
+  String draftImportSummary(
+      String source, int edits, int locales, int slots, int images) {
+    return 'From $source: $edits text fields, $locales new languages and $slots screenshot slots ($images images). Imported slots are replaced. Nothing is sent: review, simulate and apply afterwards. Apply the texts first so the new languages exist, then the screenshots.';
+  }
+
+  @override
+  String get draftImportNewLocales => 'New languages';
+
+  @override
+  String get draftImportSkipped => 'Warnings';
+
+  @override
+  String get draftImportConfirm => 'Save to draft';
+
+  @override
+  String draftImportDone(int edits, int slots) {
+    return 'Draft imported: $edits fields and $slots slots.';
+  }
 }

@@ -455,6 +455,10 @@ final shotFilePickerProvider = Provider<Future<List<XFile>> Function()>(
               uniformTypeIdentifiers: ['public.png', 'public.jpeg']),
         ]));
 
+/// Elige la carpeta de «Importar borrador». Los tests lo sustituyen.
+final importFolderPickerProvider =
+    Provider<Future<String?> Function()>((ref) => () => getDirectoryPath());
+
 /// Lecturas y escrituras de capturas. Los tests lo sustituyen: nunca llega
 /// a una tienda.
 typedef ScreenshotOps = ({

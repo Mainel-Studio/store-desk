@@ -1,0 +1,231 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+// «Importar borrador» (02-DOCS/wiki/ftd/importar-borrador.md): fichas y
+// capturas de una carpeta pasan al borrador local. Nada llega a una tienda.
+
+LibraryImage _img(String name, {int w = 1260, int h = 2736}) => LibraryImage(
+      id: 'sha-$name-$w',
+      fileName: name,
+      format: 'png',
+      width: w,
+      height: h,
+      fileSize: 1000,
+      hasAlpha: false,
+      addedAt: DateTime.utc(2026, 12, 10),
+    );
+
+AppleShotGroup _group(String id, String platform, int w, int h,
+        {String? displayClass}) =>
+    AppleShotGroup(
+      id: id,
+      platform: platform,
+      displayClass: displayClass,
+      maxCount: 10,
+      specs: [
+        AppleImageSpec(
+            specId: id, minWidth: w, maxWidth: w, minHeight: h, maxHeight: h),
+      ],
+    );
+
+final _groups = [
+  _group('IPHONE_MEDIUM', 'IPHONE_APP_STORE', 1206, 2622,
+      displayClass: 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY'),
+  _group('IPHONE_LARGE', 'IPHONE_APP_STORE', 1260, 2736,
+      displayClass: 'IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY'),
+  _group('IPAD_13', 'IPAD_APP_STORE', 2064, 2752,
+      displayClass: 'IPAD_13_DISPLAY'),
+];
+
+AppleListingSnapshot _apple({bool editable = true}) => AppleListingSnapshot(
+      editableVersion: editable
+          ? const AppleVersionRef(
+              id: 'v1',
+              platform: 'IOS',
+              versionString: '1.2.0',
+              state: 'PREPARE_FOR_SUBMISSION')
+          : null,
+      liveVersion: const AppleVersionRef(
+          id: 'v0', platform: 'IOS', versionString: '1.1.1'),
+      platforms: const ['IOS'],
+      platform: 'IOS',
+      locales: {
+        'es-ES': AppleLocaleTexts(values: {
+          ListingField.appleName: 'Sudokuly: Sudoku clásico',
+          ListingField.appleSubtitle: 'Viejo',
+        }),
+      },
+    );
+
+GoogleListingSnapshot _google() => GoogleListingSnapshot(
+      defaultLanguage: 'en-US',
+      locales: {
+        'es-ES': {ListingField.googleTitle: 'Viejo título'},
+      },
+    );
+
+final _json = {
+  'es': {
+    'ios_locale': 'es-ES',
+    'play_locale': 'es-ES',
+    'ios': {
+      'name': 'Sudokuly: Sudoku clásico',
+      'subtitle': 'Reto diario',
+      'keywords': '',
+    },
+    'play': {'title': 'Sudokuly: Sudoku diario', 'notes': 'no va'},
+  },
+  'ja': {
+    'ios_locale': 'ja',
+    'play_locale': 'ja-JP',
+    'ios': {'name': 'スドクリー'},
+    'play': {'title': 'スドクリー'},
+  },
+};
+
+void main() {
+  test('parse: lee idiomas y descarta vacíos y campos desconocidos', () {
+    final l = parseListingImport(_json);
+    expect(l.map((e) => e.lang), ['es', 'ja']);
+    expect(l.first.apple.keys,
+        [ListingField.appleName, ListingField.appleSubtitle]);
+    expect(l.first.google.keys, [ListingField.googleTitle]);
+  });
+
+  test('parse: rechaza lo que no es un JSON de fichas', () {
+    expect(() => parseListingImport([1]), throwsFormatException);
+    expect(() => parseListingImport({'es': 'x'}), throwsFormatException);
+    expect(() => parseListingImport({'es': <String, Object?>{}}),
+        throwsFormatException);
+  });
+
+  test('textos: base de la tienda, idioma nuevo y sin cambio si es igual', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+    );
+    final d = r.listing;
+    DraftKey k(Store s, String? p, String loc, ListingField f) =>
+        DraftKey(store: s, platform: p, locale: loc, field: f);
+    // Igual que la tienda: no es un cambio.
+    expect(
+        d.edits.containsKey(
+            k(Store.apple, 'IOS', 'es-ES', ListingField.appleName)),
+        isFalse);
+    final sub =
+        d.edits[k(Store.apple, 'IOS', 'es-ES', ListingField.appleSubtitle)]!;
+    expect(sub.base, 'Viejo');
+    expect(sub.value, 'Reto diario');
+    expect(
+        d.edits[k(Store.apple, 'IOS', 'ja', ListingField.appleName)]!.base, '');
+    expect(d.newLocales.keys,
+        containsAll([(Store.apple, 'ja'), (Store.google, 'ja-JP')]));
+    expect(
+        d.edits[k(Store.google, null, 'es-ES', ListingField.googleTitle)]!.base,
+        'Viejo título');
+    expect(r.textEdits, 4);
+    expect(r.newLocales, ['App Store: ja', 'Google Play: ja-JP']);
+  });
+
+  test('textos: sin versión editable no toca App Store y lo avisa', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(editable: false),
+      google: _google(),
+    );
+    expect(r.listing.edits.keys.where((k) => k.store == Store.apple), isEmpty);
+    expect(r.skipped.single, contains('versión editable'));
+  });
+
+  test('textos: conserva el resto del borrador y su base original', () {
+    final key = DraftKey(
+        store: Store.apple,
+        platform: 'IOS',
+        locale: 'es-ES',
+        field: ListingField.appleSubtitle);
+    final other = DraftKey(
+        store: Store.apple,
+        platform: 'IOS',
+        locale: 'es-ES',
+        field: ListingField.appleDescription);
+    final before = ListingDraft()
+        .withEdit(key, 'Más viejo', 'Mío', current: 'Viejo')
+        .withEdit(other, '', 'Desc');
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: before,
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+    );
+    expect(r.listing.edits[key]!.base, 'Más viejo');
+    expect(r.listing.edits[key]!.value, 'Reto diario');
+    expect(r.listing.edits[other]!.value, 'Desc');
+  });
+
+  test('carpetas: reconoce las tres rutas de capturas', () {
+    const langs = {'es', 'pt-BR'};
+    expect(shotKindOf(['todas', 'es', 'app-store', 'iphone', '01.png'], langs),
+        ('es', ImportShotKind.iphone));
+    expect(shotKindOf(['pt-BR', 'app-store', 'ipad-13', '1.JPG'], langs),
+        ('pt-BR', ImportShotKind.ipad));
+    expect(shotKindOf(['es', 'google-play', 'a.jpeg'], langs),
+        ('es', ImportShotKind.google));
+    expect(shotKindOf(['es', 'google-play', 'a.txt'], langs), isNull);
+    expect(shotKindOf(['fr', 'google-play', 'a.png'], langs), isNull);
+    expect(shotKindOf(['es', 'app-store', 'watch', 'a.png'], langs), isNull);
+  });
+
+  test('capturas: grupo de Apple por medidas, orden por nombre, Google', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      appleGroups: _groups,
+      images: [
+        ImportedShot('es', ImportShotKind.iphone, _img('02.png')),
+        ImportedShot('es', ImportShotKind.iphone, _img('01.png')),
+        ImportedShot(
+            'es', ImportShotKind.ipad, _img('01.png', w: 2064, h: 2752)),
+        ImportedShot(
+            'ja', ImportShotKind.google, _img('01.png', w: 1080, h: 1920)),
+      ],
+    );
+    final s = r.shots;
+    final iphone =
+        s.draft[const ShotSlot(Store.apple, 'es-ES', 'IPHONE_LARGE')]!;
+    expect(iphone.map((id) => s.image(id)!.fileName), ['01.png', '02.png']);
+    expect(
+        s.draft[const ShotSlot(Store.apple, 'es-ES', 'IPAD_13')], hasLength(1));
+    expect(s.draft[const ShotSlot(Store.google, 'ja-JP', 'phoneScreenshots')],
+        hasLength(1));
+    expect(s.library, hasLength(4));
+    expect(r.slots, hasLength(3));
+    expect(r.skipped, isEmpty);
+  });
+
+  test('capturas: medidas que no caben se importan con aviso', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      appleGroups: _groups,
+      images: [
+        ImportedShot('es', ImportShotKind.iphone, _img('x.png', w: 10, h: 10)),
+      ],
+    );
+    // Sin grupo que encaje: el primero (el obligatorio), con aviso.
+    expect(r.shots.draft.keys.single.slot, 'IPHONE_MEDIUM');
+    expect(r.skipped.first, contains('x.png: appleSize'));
+    expect(r.skipped, contains('ja: sin capturas en la carpeta.'));
+  });
+}

@@ -5095,6 +5095,67 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Claude Desktop (claude_desktop_config.json; necesita Node)'**
   String get mcpClaudeDesktop;
+
+  /// No description provided for @draftImport.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar borrador…'**
+  String get draftImport;
+
+  /// No description provided for @draftImportReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo la carpeta y las fichas de las tiendas…'**
+  String get draftImportReading;
+
+  /// No description provided for @draftImportNoJson.
+  ///
+  /// In es, this message translates to:
+  /// **'La carpeta no tiene un JSON de fichas válido.'**
+  String get draftImportNoJson;
+
+  /// No description provided for @draftImportReadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer la carpeta: {error}'**
+  String draftImportReadError(String error);
+
+  /// No description provided for @draftImportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar borrador de {app}'**
+  String draftImportTitle(String app);
+
+  /// No description provided for @draftImportSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'De {source}: {edits} campos de texto, {locales} idiomas nuevos y {slots} ranuras de capturas ({images} imágenes). Las ranuras importadas se sustituyen. No se envía nada: después revisa, simula y aplica. Aplica primero los textos para que existan los idiomas nuevos y luego las capturas.'**
+  String draftImportSummary(
+      String source, int edits, int locales, int slots, int images);
+
+  /// No description provided for @draftImportNewLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas nuevos'**
+  String get draftImportNewLocales;
+
+  /// No description provided for @draftImportSkipped.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get draftImportSkipped;
+
+  /// No description provided for @draftImportConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar en el borrador'**
+  String get draftImportConfirm;
+
+  /// No description provided for @draftImportDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador importado: {edits} campos y {slots} ranuras.'**
+  String draftImportDone(int edits, int slots);
 }
 
 class _AppLocalizationsDelegate
