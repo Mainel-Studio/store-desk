@@ -78,7 +78,7 @@ final admobSyncProvider =
     Provider<Future<Object?> Function(AdMobCredentials)>((ref) {
   return (creds) async {
     if (!ref.read(admobOnMacProvider)) return null;
-    final local = LocalAdHistory.macOS();
+    final local = ref.read(admobLocalHistoryProvider);
     final saved = await local.read();
     final r = await syncAds(AdMobClient(creds), saved,
         publisherId: creds.publisherId, now: DateTime.now());
@@ -87,10 +87,17 @@ final admobSyncProvider =
   };
 });
 
+/// El histórico de AdMob del Mac. Seam para los tests.
+final admobLocalHistoryProvider =
+    Provider<LocalAdHistory>((ref) => LocalAdHistory.macOS());
+
+/// Verdadero mientras se espera a que Google devuelva la vuelta del enlace.
+final admobLinkingProvider = StateProvider<bool>((ref) => false);
+
 final admobLastSyncProvider = FutureProvider<DateTime?>((ref) async {
   if (!ref.watch(admobOnMacProvider)) return null;
   if (ref.watch(admobCredentialsProvider).valueOrNull == null) return null;
-  return (await LocalAdHistory.macOS().read())?.syncedAt;
+  return (await ref.watch(admobLocalHistoryProvider).read())?.syncedAt;
 });
 
 class AdMobCard extends ConsumerWidget {
@@ -132,6 +139,7 @@ class _AdMobBody extends ConsumerWidget {
 
   Future<void> _link(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
+    ref.read(admobLinkingProvider.notifier).state = true;
     try {
       final fresh = await ref.read(admobLinkProvider)();
       await ref.read(admobVaultProvider).save(fresh);
@@ -142,21 +150,25 @@ class _AdMobBody extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) _snack(context, _errorFor(l, e, update: false));
+    } finally {
+      ref.read(admobLinkingProvider.notifier).state = false;
     }
     _refresh(ref);
   }
 
   Future<void> _importFromMac(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    final file = await ref.read(credentialFilePickerProvider)(
-        const XTypeGroup(label: 'JSON', extensions: ['json']));
-    if (file == null) return;
     try {
+      final file = await ref.read(credentialFilePickerProvider)(
+          const XTypeGroup(label: 'JSON', extensions: ['json']));
+      if (file == null) return;
       final parsed = AdMobCredentials.parse(await file.readAsString());
       await ref.read(admobVaultProvider).save(parsed);
     } on FormatException {
+      if (context.mounted) _snack(context, l.admobNoMacCredential);
+    } catch (e) {
       if (context.mounted) {
-        _snack(context, l.admobNoMacCredential);
+        _snack(context, l.admobLinkFailed(errorText(l, e)));
       }
     }
     _refresh(ref);
@@ -200,6 +212,7 @@ class _AdMobBody extends ConsumerWidget {
     final theme = Theme.of(context);
     final onMac = ref.watch(admobOnMacProvider);
     final last = ref.watch(admobLastSyncProvider);
+    final linking = ref.watch(admobLinkingProvider);
     final c = creds;
     return Container(
       padding: EdgeInsets.all(DeskSpace.md),
@@ -266,8 +279,11 @@ class _AdMobBody extends ConsumerWidget {
             ],
             if (c == null)
               FilledButton(
-                onPressed: () =>
-                    onMac ? _link(context, ref) : _importFromMac(context, ref),
+                onPressed: linking
+                    ? null
+                    : () => onMac
+                        ? _link(context, ref)
+                        : _importFromMac(context, ref),
                 child: Text(onMac ? l.admobLink : l.admobImportFromMac),
               ),
           ]),

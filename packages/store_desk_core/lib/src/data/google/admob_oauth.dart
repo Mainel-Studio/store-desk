@@ -79,11 +79,13 @@ class HttpLoopbackReceiver implements LoopbackReceiver {
           AdMobLinkReason.cancelled, 'El enlace se cerró antes de terminar.');
     }
     final params = Map<String, String>.of(req.uri.queryParameters);
+    // La página dice el error de Google en vez de «Listo» cuando lo hubo.
+    final failed = params.containsKey('error');
     req.response
       ..statusCode = 200
       ..headers.contentType = ContentType.html
       ..write('<!doctype html><meta charset="utf-8">'
-          '<p>Listo. Ya puedes cerrar esta ventana.</p>');
+          '<p>${failed ? 'No se pudo enlazar AdMob: Google devolvió un error. Puedes cerrar esta ventana y volver a intentarlo.' : 'Listo. Ya puedes cerrar esta ventana.'}</p>');
     await req.response.close();
     return params;
   }

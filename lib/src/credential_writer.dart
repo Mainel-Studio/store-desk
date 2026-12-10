@@ -30,11 +30,17 @@ class CredentialWriter {
     admobCredentials,
   ];
 
-  static Future<String?> read(String account) => Platform.isWindows
-      ? _windows.read(key: account, options: _windowsOptions)
-      : Platform.isIOS
-          ? readNative(account)
-          : Keychain.read(account);
+  /// Lectura alternativa para los tests (sustituye al llavero del sistema).
+  @visibleForTesting
+  static Future<String?> Function(String account)? readOverride;
+
+  static Future<String?> read(String account) => readOverride != null
+      ? readOverride!(account)
+      : Platform.isWindows
+          ? _windows.read(key: account, options: _windowsOptions)
+          : Platform.isIOS
+              ? readNative(account)
+              : Keychain.read(account);
 
   static Future<void> delete(String account) => Platform.isWindows
       ? _windows.delete(key: account, options: _windowsOptions)

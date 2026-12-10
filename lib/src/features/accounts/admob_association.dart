@@ -15,7 +15,7 @@ import 'admob_card.dart';
 final admobHistoryProvider = FutureProvider<AdHistory?>((ref) async {
   if (!ref.watch(admobOnMacProvider)) return null;
   if (ref.watch(admobCredentialsProvider).valueOrNull == null) return null;
-  return LocalAdHistory.macOS().read();
+  return ref.watch(admobLocalHistoryProvider).read();
 });
 
 /// Guarda la asociación a mano de una app de AdMob (null quita la
@@ -23,7 +23,7 @@ final admobHistoryProvider = FutureProvider<AdHistory?>((ref) async {
 final admobSaveLinkProvider =
     Provider<Future<void> Function(String adAppId, String? appId)>((ref) {
   return (adAppId, appId) async {
-    final local = LocalAdHistory.macOS();
+    final local = ref.read(admobLocalHistoryProvider);
     final h = await local.read();
     if (h == null) return;
     await local.write(h.withLink(adAppId, appId));
