@@ -23,3 +23,4 @@ branch: feature/widget-anuncios
 - [review-after] Q1 — referencia del widget escrita por el agente (mediano en fila, pequeño en columna), spec «What result they get», T6
 - [review-after] Q2 — sin marca «estimado» en el widget, spec «Points to clarify», T6
 - [review-after] Q3 — iOS también ofrece «Asociar apps»; sus asociaciones e ignoradas viven en el iPhone (no se copian del Mac), plan §3, T4
+- 2026-12-10 — revisión tier 1 (flutter-reviewer): 2 hallazgos corregidos. (1) iPhone bloqueado: el refresco de fondo ya no reescribe el widget sin poder leer el Llavero (test en `test/widget_bridge_test.dart`). (2) Swift: la cobertura del periodo anterior y «Datos hasta» solo cuentan tramos de tiendas; comprobado con un programa Swift aparte que falla con el fichero anterior y pasa con el arreglo. Pendiente visual: que el widget pequeño quepa con las tres cifras y el pie completo (prueba de Manel).
