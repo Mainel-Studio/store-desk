@@ -1869,7 +1869,6 @@
   "admobEstimated": "estimado",
   "navVersions": "Versiones",
   "versionsReload": "Actualizar",
-  "versionsColVersion": "Versión",
   "versionsEmpty": "Esta app todavía no tiene versiones en las tiendas.",
   "versionsStoreError": "No se pudieron leer las versiones de {store}: {error}",
   "@versionsStoreError": {
@@ -1947,21 +1946,8 @@
   "versionsTrackBeta": "Pruebas abiertas",
   "versionsTrackAlpha": "Pruebas cerradas",
   "versionsTrackInternal": "Pruebas internas",
-  "versionsScopeTitle": "Qué cambia con cada versión",
-  "versionsScopeHelp": "En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.",
   "versionsScopeVersion": "De la versión",
-  "versionsScopeApp": "De toda la app",
   "versionsScopeNone": "No existe",
-  "versionsDatumBinary": "Binario (build o versionCode)",
-  "versionsDatumWhatsNew": "Novedades",
-  "versionsDatumDescription": "Descripción",
-  "versionsDatumKeywords": "Keywords",
-  "versionsDatumNameAndSubtitle": "Nombre y subtítulo",
-  "versionsDatumScreenshots": "Capturas y vídeos",
-  "versionsDatumReviewDetails": "Datos para la revisión",
-  "versionsDatumRollout": "Publicación y despliegue gradual",
-  "versionsReadOnly": "Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.",
-  "versionsPrepare": "Preparar versión",
   "releaseTitle": "Preparar versión de {app}",
   "@releaseTitle": {
     "placeholders": {
@@ -2160,7 +2146,6 @@
       }
     }
   },
-  "versionsScreenshots": "Capturas",
   "shotsTitle": "Capturas de {app}",
   "@shotsTitle": {
     "placeholders": {
@@ -2824,5 +2809,121 @@
       }
     }
   },
-  "shotsSelLeaveNothing": "Los idiomas seleccionados no tienen borrador en las columnas que se ven."
+  "shotsSelLeaveNothing": "Los idiomas seleccionados no tienen borrador en las columnas que se ven.",
+  "versionsSubtitle": "Store Desk prepara la versión. Nunca la envía a revisión ni la publica.",
+  "versionsPrepareNew": "Preparar versión nueva",
+  "versionsListTitle": "Versiones",
+  "versionsShowOlder": "{count, plural, =1{Ver la anterior} other{Ver las {count} anteriores}}",
+  "@versionsShowOlder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsNotInStore": "No tiene esta versión",
+  "versionsPrepareStore": "Preparar",
+  "versionsContentTitle": "Contenido de la {version} por idioma",
+  "@versionsContentTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsContentTitleNone": "Contenido de la versión por idioma",
+  "versionsLegendVersion": "sale con esta versión",
+  "versionsLegendListing": "cambia para todos en cuanto se aprueba",
+  "versionsRowWhatsNew": "Novedades",
+  "versionsRowWhatsNewNote": "El texto de «Qué hay de nuevo»",
+  "versionsRowShots": "Capturas",
+  "versionsRowShotsNote": "Por idioma y dispositivo",
+  "versionsRowPromo": "Imágenes promocionales",
+  "versionsRowPromoNote": "Cabecera, búsqueda y gráfico destacado",
+  "versionsRowTexts": "Descripción y palabras clave",
+  "versionsRowTextsNote": "Se editan en Textos",
+  "versionsLocalesCount": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@versionsLocalesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryWithText": "{count} de {total} con texto",
+  "@versionsSummaryWithText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryDraftLocales": "{count, plural, =1{1 idioma con borrador} other{{count} idiomas con borrador}}",
+  "@versionsSummaryDraftLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryDraftFields": "{count, plural, =1{1 cambio pendiente} other{{count} cambios pendientes}}",
+  "@versionsSummaryDraftFields": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryNoDraft": "Sin cambios pendientes",
+  "versionsSummaryComplete": "{count} de {total} completos",
+  "@versionsSummaryComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryChanged": "{count} con cambios",
+  "@versionsSummaryChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryProblems": "{count} con problemas",
+  "@versionsSummaryProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsOpenShots": "Abrir capturas",
+  "versionsOpenPromo": "Abrir imágenes",
+  "versionsGoTexts": "Ir a Textos",
+  "versionsAttentionTitle": "Idiomas que piden atención",
+  "versionsAttentionMissing": "{count, plural, =1{falta 1 obligatoria} other{faltan {count} obligatorias}}",
+  "@versionsAttentionMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsAttentionProblems": "{count, plural, =1{1 ranura con problemas} other{{count} ranuras con problemas}}",
+  "@versionsAttentionProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsAttentionOpen": "Abrir"
 }

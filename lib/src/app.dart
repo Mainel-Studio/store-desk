@@ -126,6 +126,13 @@ class _ShellState extends ConsumerState<_Shell> {
         setState(() => _option = AppOption.overview);
       }
     });
+    // Versiones pide abrir Textos de la app abierta.
+    ref.listen(openTextsRequestProvider, (_, __) {
+      setState(() {
+        _enterWorkspace();
+        _option = AppOption.texts;
+      });
+    });
     // El Resumen pide abrir Ajustes › Cuentas cuando falta un acceso.
     ref.listen(openAccountsRequestProvider, (_, __) {
       setState(() {

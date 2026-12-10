@@ -3782,12 +3782,6 @@ abstract class AppLocalizations {
   /// **'Actualizar'**
   String get versionsReload;
 
-  /// No description provided for @versionsColVersion.
-  ///
-  /// In es, this message translates to:
-  /// **'Versión'**
-  String get versionsColVersion;
-
   /// No description provided for @versionsEmpty.
   ///
   /// In es, this message translates to:
@@ -3938,95 +3932,17 @@ abstract class AppLocalizations {
   /// **'Pruebas internas'**
   String get versionsTrackInternal;
 
-  /// No description provided for @versionsScopeTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Qué cambia con cada versión'**
-  String get versionsScopeTitle;
-
-  /// No description provided for @versionsScopeHelp.
-  ///
-  /// In es, this message translates to:
-  /// **'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.'**
-  String get versionsScopeHelp;
-
   /// No description provided for @versionsScopeVersion.
   ///
   /// In es, this message translates to:
   /// **'De la versión'**
   String get versionsScopeVersion;
 
-  /// No description provided for @versionsScopeApp.
-  ///
-  /// In es, this message translates to:
-  /// **'De toda la app'**
-  String get versionsScopeApp;
-
   /// No description provided for @versionsScopeNone.
   ///
   /// In es, this message translates to:
   /// **'No existe'**
   String get versionsScopeNone;
-
-  /// No description provided for @versionsDatumBinary.
-  ///
-  /// In es, this message translates to:
-  /// **'Binario (build o versionCode)'**
-  String get versionsDatumBinary;
-
-  /// No description provided for @versionsDatumWhatsNew.
-  ///
-  /// In es, this message translates to:
-  /// **'Novedades'**
-  String get versionsDatumWhatsNew;
-
-  /// No description provided for @versionsDatumDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Descripción'**
-  String get versionsDatumDescription;
-
-  /// No description provided for @versionsDatumKeywords.
-  ///
-  /// In es, this message translates to:
-  /// **'Keywords'**
-  String get versionsDatumKeywords;
-
-  /// No description provided for @versionsDatumNameAndSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre y subtítulo'**
-  String get versionsDatumNameAndSubtitle;
-
-  /// No description provided for @versionsDatumScreenshots.
-  ///
-  /// In es, this message translates to:
-  /// **'Capturas y vídeos'**
-  String get versionsDatumScreenshots;
-
-  /// No description provided for @versionsDatumReviewDetails.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos para la revisión'**
-  String get versionsDatumReviewDetails;
-
-  /// No description provided for @versionsDatumRollout.
-  ///
-  /// In es, this message translates to:
-  /// **'Publicación y despliegue gradual'**
-  String get versionsDatumRollout;
-
-  /// No description provided for @versionsReadOnly.
-  ///
-  /// In es, this message translates to:
-  /// **'Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.'**
-  String get versionsReadOnly;
-
-  /// No description provided for @versionsPrepare.
-  ///
-  /// In es, this message translates to:
-  /// **'Preparar versión'**
-  String get versionsPrepare;
 
   /// No description provided for @releaseTitle.
   ///
@@ -4423,12 +4339,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Versión de {app}'**
   String releaseHistoryName(String app);
-
-  /// No description provided for @versionsScreenshots.
-  ///
-  /// In es, this message translates to:
-  /// **'Capturas'**
-  String get versionsScreenshots;
 
   /// No description provided for @shotsTitle.
   ///
@@ -5852,6 +5762,204 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Los idiomas seleccionados no tienen borrador en las columnas que se ven.'**
   String get shotsSelLeaveNothing;
+
+  /// No description provided for @versionsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk prepara la versión. Nunca la envía a revisión ni la publica.'**
+  String get versionsSubtitle;
+
+  /// No description provided for @versionsPrepareNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión nueva'**
+  String get versionsPrepareNew;
+
+  /// No description provided for @versionsListTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones'**
+  String get versionsListTitle;
+
+  /// No description provided for @versionsShowOlder.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ver la anterior} other{Ver las {count} anteriores}}'**
+  String versionsShowOlder(int count);
+
+  /// No description provided for @versionsNotInStore.
+  ///
+  /// In es, this message translates to:
+  /// **'No tiene esta versión'**
+  String get versionsNotInStore;
+
+  /// No description provided for @versionsPrepareStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar'**
+  String get versionsPrepareStore;
+
+  /// No description provided for @versionsContentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido de la {version} por idioma'**
+  String versionsContentTitle(String version);
+
+  /// No description provided for @versionsContentTitleNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido de la versión por idioma'**
+  String get versionsContentTitleNone;
+
+  /// No description provided for @versionsLegendVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'sale con esta versión'**
+  String get versionsLegendVersion;
+
+  /// No description provided for @versionsLegendListing.
+  ///
+  /// In es, this message translates to:
+  /// **'cambia para todos en cuanto se aprueba'**
+  String get versionsLegendListing;
+
+  /// No description provided for @versionsRowWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get versionsRowWhatsNew;
+
+  /// No description provided for @versionsRowWhatsNewNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El texto de «Qué hay de nuevo»'**
+  String get versionsRowWhatsNewNote;
+
+  /// No description provided for @versionsRowShots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get versionsRowShots;
+
+  /// No description provided for @versionsRowShotsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Por idioma y dispositivo'**
+  String get versionsRowShotsNote;
+
+  /// No description provided for @versionsRowPromo.
+  ///
+  /// In es, this message translates to:
+  /// **'Imágenes promocionales'**
+  String get versionsRowPromo;
+
+  /// No description provided for @versionsRowPromoNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Cabecera, búsqueda y gráfico destacado'**
+  String get versionsRowPromoNote;
+
+  /// No description provided for @versionsRowTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción y palabras clave'**
+  String get versionsRowTexts;
+
+  /// No description provided for @versionsRowTextsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se editan en Textos'**
+  String get versionsRowTextsNote;
+
+  /// No description provided for @versionsLocalesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String versionsLocalesCount(int count);
+
+  /// No description provided for @versionsSummaryWithText.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} con texto'**
+  String versionsSummaryWithText(int count, int total);
+
+  /// No description provided for @versionsSummaryDraftLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma con borrador} other{{count} idiomas con borrador}}'**
+  String versionsSummaryDraftLocales(int count);
+
+  /// No description provided for @versionsSummaryDraftFields.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio pendiente} other{{count} cambios pendientes}}'**
+  String versionsSummaryDraftFields(int count);
+
+  /// No description provided for @versionsSummaryNoDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios pendientes'**
+  String get versionsSummaryNoDraft;
+
+  /// No description provided for @versionsSummaryComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} completos'**
+  String versionsSummaryComplete(int count, int total);
+
+  /// No description provided for @versionsSummaryChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con cambios'**
+  String versionsSummaryChanged(int count);
+
+  /// No description provided for @versionsSummaryProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con problemas'**
+  String versionsSummaryProblems(int count);
+
+  /// No description provided for @versionsOpenShots.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir capturas'**
+  String get versionsOpenShots;
+
+  /// No description provided for @versionsOpenPromo.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir imágenes'**
+  String get versionsOpenPromo;
+
+  /// No description provided for @versionsGoTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Textos'**
+  String get versionsGoTexts;
+
+  /// No description provided for @versionsAttentionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas que piden atención'**
+  String get versionsAttentionTitle;
+
+  /// No description provided for @versionsAttentionMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1 obligatoria} other{faltan {count} obligatorias}}'**
+  String versionsAttentionMissing(int count);
+
+  /// No description provided for @versionsAttentionProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ranura con problemas} other{{count} ranuras con problemas}}'**
+  String versionsAttentionProblems(int count);
+
+  /// No description provided for @versionsAttentionOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get versionsAttentionOpen;
 }
 
 class _AppLocalizationsDelegate

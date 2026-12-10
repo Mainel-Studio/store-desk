@@ -2481,9 +2481,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionsReload => 'Refresh';
 
   @override
-  String get versionsColVersion => 'Version';
-
-  @override
   String get versionsEmpty => 'This app has no versions in the stores yet.';
 
   @override
@@ -2579,51 +2576,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionsTrackInternal => 'Internal testing';
 
   @override
-  String get versionsScopeTitle => 'What changes with each version';
-
-  @override
-  String get versionsScopeHelp =>
-      'On the App Store almost everything goes with the version. On Google Play the listing and screenshots belong to the whole app and change for everyone as soon as they are approved.';
-
-  @override
   String get versionsScopeVersion => 'Per version';
 
   @override
-  String get versionsScopeApp => 'Whole app';
-
-  @override
   String get versionsScopeNone => 'Does not exist';
-
-  @override
-  String get versionsDatumBinary => 'Binary (build or versionCode)';
-
-  @override
-  String get versionsDatumWhatsNew => 'What\'s new';
-
-  @override
-  String get versionsDatumDescription => 'Description';
-
-  @override
-  String get versionsDatumKeywords => 'Keywords';
-
-  @override
-  String get versionsDatumNameAndSubtitle => 'Name and subtitle';
-
-  @override
-  String get versionsDatumScreenshots => 'Screenshots and videos';
-
-  @override
-  String get versionsDatumReviewDetails => 'App Review details';
-
-  @override
-  String get versionsDatumRollout => 'Release and phased rollout';
-
-  @override
-  String get versionsReadOnly =>
-      'Preparing a version does not submit it for review or release it: submitting and releasing will come in the next phase.';
-
-  @override
-  String get versionsPrepare => 'Prepare version';
 
   @override
   String releaseTitle(String app) {
@@ -2867,9 +2823,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String releaseHistoryName(String app) {
     return 'Version of $app';
   }
-
-  @override
-  String get versionsScreenshots => 'Screenshots';
 
   @override
   String shotsTitle(String app) {
@@ -3820,4 +3773,162 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shotsSelLeaveNothing =>
       'The selected languages have no draft in the columns shown.';
+
+  @override
+  String get versionsSubtitle =>
+      'Store Desk prepares the version. It never sends it to review or publishes it.';
+
+  @override
+  String get versionsPrepareNew => 'Prepare new version';
+
+  @override
+  String get versionsListTitle => 'Versions';
+
+  @override
+  String versionsShowOlder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show the $count previous ones',
+      one: 'Show the previous one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsNotInStore => 'Does not have this version';
+
+  @override
+  String get versionsPrepareStore => 'Prepare';
+
+  @override
+  String versionsContentTitle(String version) {
+    return 'Content of $version by language';
+  }
+
+  @override
+  String get versionsContentTitleNone => 'Version content by language';
+
+  @override
+  String get versionsLegendVersion => 'ships with this version';
+
+  @override
+  String get versionsLegendListing => 'changes for everyone once approved';
+
+  @override
+  String get versionsRowWhatsNew => 'What\'s new';
+
+  @override
+  String get versionsRowWhatsNewNote => 'The “What\'s new” text';
+
+  @override
+  String get versionsRowShots => 'Screenshots';
+
+  @override
+  String get versionsRowShotsNote => 'By language and device';
+
+  @override
+  String get versionsRowPromo => 'Promotional images';
+
+  @override
+  String get versionsRowPromoNote => 'Header, search and feature graphic';
+
+  @override
+  String get versionsRowTexts => 'Description and keywords';
+
+  @override
+  String get versionsRowTextsNote => 'Edited in Texts';
+
+  @override
+  String versionsLocalesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryWithText(int count, int total) {
+    return '$count of $total with text';
+  }
+
+  @override
+  String versionsSummaryDraftLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages with a draft',
+      one: '1 language with a draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryDraftFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending changes',
+      one: '1 pending change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsSummaryNoDraft => 'No pending changes';
+
+  @override
+  String versionsSummaryComplete(int count, int total) {
+    return '$count of $total complete';
+  }
+
+  @override
+  String versionsSummaryChanged(int count) {
+    return '$count with changes';
+  }
+
+  @override
+  String versionsSummaryProblems(int count) {
+    return '$count with problems';
+  }
+
+  @override
+  String get versionsOpenShots => 'Open screenshots';
+
+  @override
+  String get versionsOpenPromo => 'Open images';
+
+  @override
+  String get versionsGoTexts => 'Go to Texts';
+
+  @override
+  String get versionsAttentionTitle => 'Languages that need attention';
+
+  @override
+  String versionsAttentionMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count required sets missing',
+      one: '1 required set missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsAttentionProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots with problems',
+      one: '1 slot with problems',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsAttentionOpen => 'Open';
 }

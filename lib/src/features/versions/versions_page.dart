@@ -8,10 +8,15 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'prepare_release.dart';
 import 'screenshots_panel.dart';
+import 'versions_overview.dart';
 
-/// «Versiones» de una app (spec gestion-de-versiones, fase 1): las versiones
-/// de App Store y los lanzamientos de Google Play agrupados por número, con
-/// su estado, build y despliegue. Solo lee.
+export 'versions_overview.dart' show versionPlatformLabel;
+
+/// «Versiones» de una app (spec gestion-de-versiones, fase 1; rediseño de
+/// pantallas, fase 4): a la izquierda la lista de versiones de App Store y
+/// Google Play agrupadas por número; a la derecha, la versión elegida con una
+/// tarjeta por tienda, su contenido por idioma y los idiomas que piden
+/// atención. Prepara, pero nunca envía a revisión ni publica.
 class VersionsPage extends ConsumerStatefulWidget {
   const VersionsPage({super.key, required this.app});
   final LinkedApp app;
@@ -22,6 +27,8 @@ class VersionsPage extends ConsumerStatefulWidget {
 
 class _VersionsPageState extends ConsumerState<VersionsPage> {
   LinkedApp get app => widget.app;
+  bool get _hasApple => app.appleAppId != null;
+  bool get _hasGoogle => app.googlePackage?.isNotEmpty ?? false;
 
   /// Plataforma de App Store que se ve; null: todas.
   String? _platform;
@@ -29,13 +36,37 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
   /// Si se ve el panel «Preparar versión» (fase 2).
   bool _preparing = false;
 
-  /// Si se ve el panel «Capturas» (fase 5).
+  /// Si se ve el panel «Capturas» (fase 5) y con qué se abre.
   bool _shots = false;
+  String? _shotsKind;
+  String? _shotsLocale;
+  Store? _shotsStore;
+
+  /// Versión elegida en la lista; sin elegir, la que se prepara o la más
+  /// nueva.
+  bool _picked = false;
+  String? _pickedVersion;
+
+  /// Se ven también las versiones antiguas.
+  bool _showOlder = false;
 
   void _reload() {
     ref.invalidate(appleVersionsProvider(app.id));
     ref.invalidate(googleTracksProvider(app.id));
+    ref.invalidate(appleShotsProvider);
+    ref.invalidate(appleListingProvider);
   }
+
+  void _openShots({String? kind, String? locale, Store? store}) => setState(() {
+        _shots = true;
+        _shotsKind = kind;
+        _shotsLocale = locale;
+        _shotsStore = store;
+      });
+
+  void _prepare() => setState(() => _preparing = true);
+
+  void _goTexts() => ref.read(openTextsRequestProvider.notifier).state++;
 
   @override
   Widget build(BuildContext context) {
@@ -55,11 +86,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
 
     final notices = <Widget>[
       ..._storeNotices(Store.apple, apple, (s) => s.appleError,
-          linked: app.appleAppId != null,
-          connected: ref.watch(ascClientProvider) != null),
+          linked: _hasApple, connected: ref.watch(ascClientProvider) != null),
       ..._storeNotices(Store.google, google, (s) => s.googleError,
-          linked: app.googlePackage?.isNotEmpty ?? false,
-          connected: ref.watch(playClientProvider) != null),
+          linked: _hasGoogle, connected: ref.watch(playClientProvider) != null),
       if (g?.cacheError != null)
         _Notice(l.versionsCacheError(errorText(l, g!.cacheError!)),
             warning: true),
@@ -70,10 +99,13 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DeskPageHeader(title: l.navVersions, subtitle: l.versionsReadOnly),
+          DeskPageHeader(title: l.navVersions, subtitle: l.versionsSubtitle),
           Expanded(
             child: ScreenshotsPanel(
               app: app,
+              initialKind: _shotsKind,
+              initialLocale: _shotsLocale,
+              initialStore: _shotsStore,
               onClose: () => setState(() => _shots = false),
             ),
           ),
@@ -85,7 +117,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DeskPageHeader(title: l.navVersions, subtitle: l.versionsReadOnly),
+          DeskPageHeader(title: l.navVersions, subtitle: l.versionsSubtitle),
           Expanded(
             child: PrepareReleasePanel(
               app: app,
@@ -97,31 +129,32 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       );
     }
 
+    final defaultRow =
+        rows.where(versionInPreparation).firstOrNull ?? rows.firstOrNull;
+    final selected = _picked
+        ? rows.where((r) => r.version == _pickedVersion).firstOrNull ??
+            defaultRow
+        : defaultRow;
+    final suggested = _suggestedVersion(rows);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DeskPageHeader(
           title: l.navVersions,
-          subtitle: l.versionsReadOnly,
+          subtitle: l.versionsSubtitle,
           actions: [
-            FilledButton.icon(
-              key: const ValueKey('versions-prepare'),
-              onPressed: () => setState(() => _preparing = true),
-              icon: const Icon(Icons.edit_note, size: DeskSize.smallIcon),
-              label: Text(l.versionsPrepare),
-            ),
-            OutlinedButton.icon(
-              key: const ValueKey('versions-screenshots'),
-              onPressed: () => setState(() => _shots = true),
-              icon: const Icon(Icons.photo_library_outlined,
-                  size: DeskSize.smallIcon),
-              label: Text(l.versionsScreenshots),
-            ),
             TextButton.icon(
               key: const ValueKey('versions-reload'),
               onPressed: loading ? null : _reload,
               icon: const Icon(Icons.refresh, size: DeskSize.smallIcon),
               label: Text(l.versionsReload),
+            ),
+            FilledButton.icon(
+              key: const ValueKey('versions-prepare'),
+              onPressed: _prepare,
+              icon: const Icon(Icons.edit_note, size: DeskSize.smallIcon),
+              label: Text(l.versionsPrepareNew),
             ),
           ],
         ),
@@ -152,21 +185,240 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
                 const Padding(
                     padding: EdgeInsets.all(DeskSpace.xl),
                     child: Center(child: CircularProgressIndicator()))
-              else if (rows.isEmpty)
-                _Notice(l.versionsEmpty)
-              else
-                _VersionsTable(
+              else ...[
+                if (rows.isEmpty) _Notice(l.versionsEmpty),
+                _body(
                   rows: rows,
-                  showApple: app.appleAppId != null,
-                  showGoogle: app.googlePackage?.isNotEmpty ?? false,
+                  selected: selected,
+                  current: selected != null && identical(selected, defaultRow),
+                  suggested: suggested,
+                  applePlatform: platform ?? platforms.firstOrNull,
+                  appleRead: a != null,
                 ),
-              const SizedBox(height: DeskSpace.xl),
-              const _ScopeCard(),
+              ],
             ],
           ),
         ),
       ],
     );
+  }
+
+  /// Lista a la izquierda (arriba en un iPhone) y la versión elegida.
+  Widget _body({
+    required List<VersionRow> rows,
+    required VersionRow? selected,
+    required bool current,
+    required String suggested,
+    required String? applePlatform,
+    required bool appleRead,
+  }) {
+    final detail = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (selected != null) ...[
+          VersionStoreCards(
+            row: selected,
+            showApple: _hasApple,
+            showGoogle: _hasGoogle,
+            canPrepare:
+                selected.version != null && selected.version == suggested,
+            onPrepare: _prepare,
+          ),
+          const SizedBox(height: DeskSpace.lg),
+        ],
+        ..._content(selected, current,
+            applePlatform: applePlatform, appleRead: appleRead),
+      ],
+    );
+    if (rows.isEmpty) return detail;
+    final list = VersionList(
+      rows: rows,
+      selected: selected,
+      showApple: _hasApple,
+      showGoogle: _hasGoogle,
+      showOlder: _showOlder,
+      onSelect: (r) => setState(() {
+        _picked = true;
+        _pickedVersion = r.version;
+      }),
+      onShowOlder: () => setState(() => _showOlder = true),
+    );
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 760) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [list, const SizedBox(height: DeskSpace.lg), detail],
+        );
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 280, child: list),
+        const SizedBox(width: DeskSpace.lg),
+        Expanded(child: detail),
+      ]);
+    });
+  }
+
+  /// «Contenido de la versión por idioma» e «Idiomas que piden atención».
+  /// Las cifras solo salen en la versión que se prepara (o la más nueva) y
+  /// con lo ya leído: App Store se lee aquí (solo lectura); Google Play no,
+  /// porque leer sus capturas o su ficha abre una edición, así que de Google
+  /// solo se mira el borrador local y las notas del lanzamiento ya leídas.
+  List<Widget> _content(VersionRow? selected, bool current,
+      {required String? applePlatform, required bool appleRead}) {
+    if (!_hasApple && !_hasGoogle) return const [];
+    final l = context.l10n;
+    final version = selected?.version;
+    final local = ref.watch(localDataProvider).valueOrNull;
+    final shots = local?.screenshots[app.id] ?? AppScreenshots();
+    final texts = local?.listingDrafts[app.id] ?? ListingDraft();
+    final release = local?.releaseDrafts[app.id];
+
+    AppleShotsState? appleShots;
+    AppleListingSnapshot? appleListing;
+    if (_hasApple && appleRead) {
+      final s =
+          ref.watch(appleShotsProvider((app.id, applePlatform))).valueOrNull;
+      final t = ref
+          .watch(appleListingProvider((app.id, applePlatform)))
+          .valueOrNull
+          ?.apple;
+      // Solo valen si son de esta versión.
+      if (current && version != null && s?.versionString == version) {
+        appleShots = s;
+      }
+      final tv = t?.editableVersion ?? t?.liveVersion;
+      if (current && version != null && tv?.versionString == version) {
+        appleListing = t;
+      }
+    }
+    final appleLocales =
+        appleShots?.localeIds.length ?? appleListing?.locales.length;
+
+    String pending(VersionTextsSummary s) => s.draftFields == 0
+        ? l.versionsSummaryNoDraft
+        : l.versionsSummaryDraftFields(s.draftFields);
+
+    String shotsText(VersionShotsSummary s) => [
+          if (s.read) ...[
+            l.versionsSummaryComplete(s.complete, s.locales),
+            if (s.changed > 0) l.versionsSummaryChanged(s.changed),
+          ] else
+            s.withDraft == 0
+                ? l.versionsSummaryNoDraft
+                : l.versionsSummaryDraftLocales(s.withDraft),
+          if (s.problems > 0) l.versionsSummaryProblems(s.problems),
+        ].join(' · ');
+
+    VersionContentCell? appleCell(VersionDatum d, String? summary) => _hasApple
+        ? VersionContentCell(kVersionScope[d]!.$1, current ? summary : null,
+            locales: current ? appleLocales : null)
+        : null;
+    VersionContentCell? googleCell(VersionDatum d, String? summary) =>
+        _hasGoogle ? VersionContentCell(kVersionScope[d]!.$2, summary) : null;
+
+    // Novedades.
+    final whatsNew = versionTextsSummary(texts, {ListingField.appleWhatsNew},
+        apple: appleListing);
+    final appleWhatsNew = whatsNew.withText == null
+        ? pending(whatsNew)
+        : [
+            l.versionsSummaryWithText(whatsNew.withText!, whatsNew.locales!),
+            if (whatsNew.draftFields > 0) pending(whatsNew),
+          ].join(' · ');
+    final notes = selected?.google
+        .where((r) => r.releaseNotes.isNotEmpty)
+        .firstOrNull
+        ?.releaseNotes;
+    final draftNotes = current &&
+            release != null &&
+            release.google &&
+            release.versionString == version
+        ? release.googleNotes.length
+        : 0;
+    final googleWhatsNew = [
+      if (notes != null) l.versionsNotesCount(notes.length),
+      if (draftNotes > 0) l.versionsSummaryDraftLocales(draftNotes),
+    ].join(' · ');
+
+    String shotsSummary(Store store, VersionShotKind kind) =>
+        shotsText(versionShotsSummary(shots, store, kind,
+            apple: store == Store.apple ? appleShots : null));
+
+    final appleTexts = versionTextsSummary(
+        texts, {ListingField.appleDescription, ListingField.appleKeywords});
+    final googleTexts = versionTextsSummary(texts, {
+      ListingField.googleFullDescription,
+      ListingField.googleShortDescription,
+    });
+
+    final rows = [
+      VersionContentRow(
+        id: 'whatsNew',
+        title: l.versionsRowWhatsNew,
+        note: l.versionsRowWhatsNewNote,
+        apple: appleCell(VersionDatum.whatsNew, appleWhatsNew),
+        google: googleCell(VersionDatum.whatsNew,
+            googleWhatsNew.isEmpty ? null : googleWhatsNew),
+        action: (l.versionsGoTexts, 'versions-go-texts-whatsnew', _goTexts),
+      ),
+      VersionContentRow(
+        id: 'shots',
+        title: l.versionsRowShots,
+        note: l.versionsRowShotsNote,
+        apple: appleCell(VersionDatum.screenshots,
+            shotsSummary(Store.apple, VersionShotKind.screenshots)),
+        google: googleCell(
+            VersionDatum.screenshots,
+            current
+                ? shotsSummary(Store.google, VersionShotKind.screenshots)
+                : null),
+        action: (l.versionsOpenShots, 'versions-screenshots', _openShots),
+      ),
+      VersionContentRow(
+        id: 'promo',
+        title: l.versionsRowPromo,
+        note: l.versionsRowPromoNote,
+        apple: appleCell(VersionDatum.screenshots,
+            shotsSummary(Store.apple, VersionShotKind.promo)),
+        google: googleCell(VersionDatum.screenshots,
+            current ? shotsSummary(Store.google, VersionShotKind.promo) : null),
+        action: (
+          l.versionsOpenPromo,
+          'versions-promo',
+          () => _openShots(kind: _hasGoogle ? 'featureGraphic' : kAppleHeader),
+        ),
+      ),
+      VersionContentRow(
+        id: 'texts',
+        title: l.versionsRowTexts,
+        note: l.versionsRowTextsNote,
+        apple: appleCell(VersionDatum.description, pending(appleTexts)),
+        google: googleCell(
+            VersionDatum.description, current ? pending(googleTexts) : null),
+        action: (l.versionsGoTexts, 'versions-go-texts', _goTexts),
+      ),
+    ];
+
+    final attention = current
+        ? versionShotsAttention(
+            shots,
+            {
+              if (_hasApple) Store.apple,
+              if (_hasGoogle) Store.google,
+            },
+            apple: appleShots)
+        : const <VersionShotsAttention>[];
+
+    return [
+      VersionContentCard(version: version, rows: rows),
+      if (attention.isNotEmpty) ...[
+        const SizedBox(height: DeskSpace.lg),
+        VersionAttentionCard(
+          items: attention,
+          onOpen: (locale, store) => _openShots(locale: locale, store: store),
+        ),
+      ],
+    ];
   }
 
   List<Widget> _storeNotices(
@@ -203,270 +455,6 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     final local = at.toLocal();
     return _Notice(
         '${Store.google.label}: ${context.l10n.listingGoogleReadAt('${m.formatShortDate(local)} ${m.formatTimeOfDay(TimeOfDay.fromDateTime(local))}')}');
-  }
-}
-
-/// Nombre de una plataforma de App Store para la pantalla.
-String versionPlatformLabel(String p) => switch (p) {
-      'IOS' => 'iOS',
-      'MAC_OS' => 'macOS',
-      'TV_OS' => 'tvOS',
-      'VISION_OS' => 'visionOS',
-      _ => p,
-    };
-
-String _statusLabel(AppLocalizations l, ReleaseStatus s, String? raw) =>
-    switch (s) {
-      ReleaseStatus.draft => l.versionsStatusDraft,
-      ReleaseStatus.inReview => l.versionsStatusInReview,
-      ReleaseStatus.rejected => l.versionsStatusRejected,
-      ReleaseStatus.readyToRelease => l.versionsStatusReadyToRelease,
-      ReleaseStatus.releasing => l.versionsStatusReleasing,
-      ReleaseStatus.paused => l.versionsStatusPaused,
-      ReleaseStatus.released => l.versionsStatusReleased,
-      ReleaseStatus.replaced => l.versionsStatusReplaced,
-      ReleaseStatus.other => raw ?? '—',
-    };
-
-String _trackLabel(AppLocalizations l, String track) => switch (track) {
-      'production' => l.versionsTrackProduction,
-      'beta' => l.versionsTrackBeta,
-      'alpha' => l.versionsTrackAlpha,
-      'internal' => l.versionsTrackInternal,
-      _ => track,
-    };
-
-Color _statusColor(BuildContext context, ReleaseStatus s) {
-  final scheme = Theme.of(context).colorScheme;
-  final status = DeskStatus.of(context);
-  return switch (s) {
-    ReleaseStatus.released => status.success,
-    ReleaseStatus.releasing || ReleaseStatus.readyToRelease => status.info,
-    ReleaseStatus.inReview => status.warning,
-    ReleaseStatus.paused || ReleaseStatus.rejected => scheme.error,
-    _ => scheme.onSurfaceVariant,
-  };
-}
-
-/// Una fila por número de versión y una columna por tienda.
-class _VersionsTable extends StatelessWidget {
-  const _VersionsTable(
-      {required this.rows, required this.showApple, required this.showGoogle});
-  final List<VersionRow> rows;
-  final bool showApple;
-  final bool showGoogle;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    final head = Theme.of(context)
-        .textTheme
-        .labelMedium
-        ?.copyWith(color: scheme.onSurfaceVariant);
-    Widget cell(Widget child, {int flex = 3}) => Expanded(
-        flex: flex,
-        child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: DeskSpace.xs, vertical: DeskSpace.sm),
-            child: child));
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(DeskRadius.md),
-      ),
-      child: Column(children: [
-        Row(children: [
-          cell(Text(l.versionsColVersion, style: head), flex: 2),
-          if (showApple) cell(Text(Store.apple.label, style: head)),
-          if (showGoogle) cell(Text(Store.google.label, style: head)),
-        ]),
-        for (final r in rows) ...[
-          Divider(height: 1, color: scheme.outlineVariant),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            cell(
-                Text(r.version ?? l.versionsNoName,
-                    style: Theme.of(context).textTheme.titleSmall),
-                flex: 2),
-            if (showApple)
-              cell(Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [for (final v in r.apple) _AppleEntry(v)],
-              )),
-            if (showGoogle)
-              cell(Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [for (final g in r.google) _GoogleEntry(g)],
-              )),
-          ]),
-        ],
-      ]),
-    );
-  }
-}
-
-class _StatusLine extends StatelessWidget {
-  const _StatusLine(this.status, this.label, this.prefix);
-  final ReleaseStatus status;
-  final String label;
-  final String? prefix;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _statusColor(context, status);
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-      ),
-      const SizedBox(width: DeskSpace.xs),
-      Flexible(
-          child: Text(prefix == null ? label : '$prefix · $label',
-              style: const TextStyle(fontWeight: FontWeight.w600))),
-    ]);
-  }
-}
-
-class _AppleEntry extends StatelessWidget {
-  const _AppleEntry(this.v);
-  final AppleStoreVersion v;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final muted =
-        TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    final details = <String>[
-      if (v.build != null) l.versionsBuild(v.build!.version),
-      if (v.rolloutPercent != null && v.rolloutPercent! < 100)
-        l.versionsRollout(v.rolloutPercent!),
-      if (v.phasedRelease?.currentDayNumber != null &&
-          (v.status == ReleaseStatus.releasing ||
-              v.status == ReleaseStatus.paused))
-        l.versionsPhasedDay(v.phasedRelease!.currentDayNumber!),
-      if (v.status == ReleaseStatus.draft ||
-          v.status == ReleaseStatus.inReview ||
-          v.status == ReleaseStatus.readyToRelease)
-        ...switch (v.releaseType) {
-          'MANUAL' => [l.versionsReleaseManual],
-          'AFTER_APPROVAL' => [l.versionsReleaseAfterApproval],
-          'SCHEDULED' => [l.versionsReleaseScheduled],
-          _ => const <String>[],
-        },
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DeskSpace.xs),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _StatusLine(v.status, _statusLabel(l, v.status, v.state),
-            versionPlatformLabel(v.platform)),
-        if (details.isNotEmpty) Text(details.join(' · '), style: muted),
-      ]),
-    );
-  }
-}
-
-class _GoogleEntry extends StatelessWidget {
-  const _GoogleEntry(this.r);
-  final GoogleTrackRelease r;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final muted =
-        TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    final percent = r.rolloutPercent;
-    final details = <String>[
-      if (r.versionCodes.isNotEmpty) l.versionsCodes(r.versionCodes.join(', ')),
-      if (percent != null && percent < 100) l.versionsRollout(percent),
-      if (r.releaseNotes.isNotEmpty)
-        l.versionsNotesCount(r.releaseNotes.length),
-    ];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DeskSpace.xs),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _StatusLine(r.statusKind, _statusLabel(l, r.statusKind, r.status),
-            _trackLabel(l, r.track)),
-        if (details.isNotEmpty) Text(details.join(' · '), style: muted),
-      ]),
-    );
-  }
-}
-
-/// Tabla fija de qué es de la versión y qué es de toda la app (CA-6).
-class _ScopeCard extends StatelessWidget {
-  const _ScopeCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    String datum(VersionDatum d) => switch (d) {
-          VersionDatum.binary => l.versionsDatumBinary,
-          VersionDatum.whatsNew => l.versionsDatumWhatsNew,
-          VersionDatum.description => l.versionsDatumDescription,
-          VersionDatum.keywords => l.versionsDatumKeywords,
-          VersionDatum.nameAndSubtitle => l.versionsDatumNameAndSubtitle,
-          VersionDatum.screenshots => l.versionsDatumScreenshots,
-          VersionDatum.reviewDetails => l.versionsDatumReviewDetails,
-          VersionDatum.rollout => l.versionsDatumRollout,
-        };
-    Widget scope(VersionScope s) {
-      final (text, color) = switch (s) {
-        VersionScope.version => (l.versionsScopeVersion, scheme.primary),
-        VersionScope.app => (
-            l.versionsScopeApp,
-            DeskStatus.of(context).warning
-          ),
-        VersionScope.none => (l.versionsScopeNone, scheme.onSurfaceVariant),
-      };
-      return Text(text, style: TextStyle(color: color));
-    }
-
-    final head = Theme.of(context)
-        .textTheme
-        .labelMedium
-        ?.copyWith(color: scheme.onSurfaceVariant);
-    TableRow row(List<Widget> cells) => TableRow(children: [
-          for (final c in cells)
-            Padding(
-                padding: const EdgeInsets.symmetric(
-                    vertical: DeskSpace.xxs, horizontal: DeskSpace.xs),
-                child: c),
-        ]);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(DeskRadius.md),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(DeskSpace.md),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l.versionsScopeTitle,
-              style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: DeskSpace.xxs),
-          Text(l.versionsScopeHelp,
-              style: TextStyle(color: scheme.onSurfaceVariant)),
-          const SizedBox(height: DeskSpace.sm),
-          Table(
-            columnWidths: const {
-              0: FlexColumnWidth(2),
-              1: FlexColumnWidth(1.4),
-              2: FlexColumnWidth(1.4),
-            },
-            children: [
-              row([
-                const SizedBox.shrink(),
-                Text(Store.apple.label, style: head),
-                Text(Store.google.label, style: head),
-              ]),
-              for (final e in kVersionScope.entries)
-                row([Text(datum(e.key)), scope(e.value.$1), scope(e.value.$2)]),
-            ],
-          ),
-        ]),
-      ),
-    );
   }
 }
 

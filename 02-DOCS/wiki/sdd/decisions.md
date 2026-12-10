@@ -245,3 +245,33 @@ topic: sdd
 - **Desde la matriz** el diálogo deja elegir tienda (si hay dos) e idioma de origen entre los que
   tienen borrador; los destinos son los idiomas marcados que tiene esa tienda.
 
+## 2026-12-10 — Rediseño de pantallas, fase 4: Versiones como centro de la versión
+
+- **Los resúmenes viven en `store_desk_core/domain/version_overview.dart`** (`versionShotsSummary`,
+  `versionShotsAttention`, `versionTextsSummary`), junto a `screenshot_status.dart`, que reutilizan.
+  Solo cuentan con lo ya leído y el borrador local; no tocan el plan ni lo que se envía.
+- **App Store se lee al abrir Versiones; Google Play no.** Las capturas (`appleShotsProvider`) y la
+  ficha (`appleListingProvider`) de App Store son lecturas sin efectos, con la misma clave de
+  plataforma que usa el panel Capturas. Leer las capturas o la ficha de Google abre una edición,
+  así que de Google solo se usa el borrador local y las notas del lanzamiento, que ya se leían
+  aquí. Por eso Google dice «Sin cambios pendientes» o «N idiomas con borrador», nunca «N de M».
+- **Cifras solo en la versión que se prepara** (la editable en App Store o borrador en Google; si
+  no hay, la más nueva) y solo si lo leído es de esa versión (`versionString`). Al elegir una
+  anterior se ven el alcance y las acciones, sin cifras: el borrador es de la versión en
+  preparación. Las notas de Google de cada lanzamiento sí salen en cualquier versión.
+- **«Idiomas que piden atención» solo mira capturas** (obligatoria vacía o problema), que es lo
+  único que se sabe sin leer más. «Sin novedades» queda fuera: no se sabe si la tienda lo exige.
+- **Imágenes promocionales usan el alcance de las capturas** (`VersionDatum.screenshots`): en App
+  Store la cabecera y la búsqueda van con la versión; en Google el gráfico es de toda la ficha. No
+  se añade un dato nuevo a `kVersionScope`. «Abrir imágenes» abre la matriz con el gráfico
+  destacado (o la cabecera si la app solo está en App Store).
+- **Se quita el cuadro fijo «Qué cambia con cada versión»** y sus textos: la leyenda de la tarjeta
+  («Versión: sale con esta versión», «Toda la ficha: cambia para todos en cuanto se aprueba») y
+  las etiquetas por fila lo sustituyen. Binario y despliegue se ven en las tarjetas de cada
+  tienda; nombre y subtítulo, en Textos. «Datos para la revisión» ya no se nombra en esta pantalla.
+- **«Ir a Textos» pide el cambio al marco** con `openTextsRequestProvider`, igual que el Resumen
+  pide Cuentas con `openAccountsRequestProvider`.
+- **«Editar» o «Preparar» en una tarjeta** solo en la versión que abre «Preparar versión» (la
+  editable de App Store o la siguiente): editable en App Store, borrador en Google, o «Preparar»
+  si esa tienda aún no la tiene. Abre el mismo panel que «Preparar versión nueva».
+- **Se ven 5 versiones** y «Ver las N anteriores»; la elegida se ve siempre.

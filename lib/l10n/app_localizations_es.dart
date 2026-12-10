@@ -2485,9 +2485,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionsReload => 'Actualizar';
 
   @override
-  String get versionsColVersion => 'Versión';
-
-  @override
   String get versionsEmpty =>
       'Esta app todavía no tiene versiones en las tiendas.';
 
@@ -2584,51 +2581,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionsTrackInternal => 'Pruebas internas';
 
   @override
-  String get versionsScopeTitle => 'Qué cambia con cada versión';
-
-  @override
-  String get versionsScopeHelp =>
-      'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.';
-
-  @override
   String get versionsScopeVersion => 'De la versión';
 
   @override
-  String get versionsScopeApp => 'De toda la app';
-
-  @override
   String get versionsScopeNone => 'No existe';
-
-  @override
-  String get versionsDatumBinary => 'Binario (build o versionCode)';
-
-  @override
-  String get versionsDatumWhatsNew => 'Novedades';
-
-  @override
-  String get versionsDatumDescription => 'Descripción';
-
-  @override
-  String get versionsDatumKeywords => 'Keywords';
-
-  @override
-  String get versionsDatumNameAndSubtitle => 'Nombre y subtítulo';
-
-  @override
-  String get versionsDatumScreenshots => 'Capturas y vídeos';
-
-  @override
-  String get versionsDatumReviewDetails => 'Datos para la revisión';
-
-  @override
-  String get versionsDatumRollout => 'Publicación y despliegue gradual';
-
-  @override
-  String get versionsReadOnly =>
-      'Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.';
-
-  @override
-  String get versionsPrepare => 'Preparar versión';
 
   @override
   String releaseTitle(String app) {
@@ -2874,9 +2830,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String releaseHistoryName(String app) {
     return 'Versión de $app';
   }
-
-  @override
-  String get versionsScreenshots => 'Capturas';
 
   @override
   String shotsTitle(String app) {
@@ -3831,4 +3784,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get shotsSelLeaveNothing =>
       'Los idiomas seleccionados no tienen borrador en las columnas que se ven.';
+
+  @override
+  String get versionsSubtitle =>
+      'Store Desk prepara la versión. Nunca la envía a revisión ni la publica.';
+
+  @override
+  String get versionsPrepareNew => 'Preparar versión nueva';
+
+  @override
+  String get versionsListTitle => 'Versiones';
+
+  @override
+  String versionsShowOlder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver las $count anteriores',
+      one: 'Ver la anterior',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsNotInStore => 'No tiene esta versión';
+
+  @override
+  String get versionsPrepareStore => 'Preparar';
+
+  @override
+  String versionsContentTitle(String version) {
+    return 'Contenido de la $version por idioma';
+  }
+
+  @override
+  String get versionsContentTitleNone => 'Contenido de la versión por idioma';
+
+  @override
+  String get versionsLegendVersion => 'sale con esta versión';
+
+  @override
+  String get versionsLegendListing => 'cambia para todos en cuanto se aprueba';
+
+  @override
+  String get versionsRowWhatsNew => 'Novedades';
+
+  @override
+  String get versionsRowWhatsNewNote => 'El texto de «Qué hay de nuevo»';
+
+  @override
+  String get versionsRowShots => 'Capturas';
+
+  @override
+  String get versionsRowShotsNote => 'Por idioma y dispositivo';
+
+  @override
+  String get versionsRowPromo => 'Imágenes promocionales';
+
+  @override
+  String get versionsRowPromoNote => 'Cabecera, búsqueda y gráfico destacado';
+
+  @override
+  String get versionsRowTexts => 'Descripción y palabras clave';
+
+  @override
+  String get versionsRowTextsNote => 'Se editan en Textos';
+
+  @override
+  String versionsLocalesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryWithText(int count, int total) {
+    return '$count de $total con texto';
+  }
+
+  @override
+  String versionsSummaryDraftLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas con borrador',
+      one: '1 idioma con borrador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryDraftFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios pendientes',
+      one: '1 cambio pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsSummaryNoDraft => 'Sin cambios pendientes';
+
+  @override
+  String versionsSummaryComplete(int count, int total) {
+    return '$count de $total completos';
+  }
+
+  @override
+  String versionsSummaryChanged(int count) {
+    return '$count con cambios';
+  }
+
+  @override
+  String versionsSummaryProblems(int count) {
+    return '$count con problemas';
+  }
+
+  @override
+  String get versionsOpenShots => 'Abrir capturas';
+
+  @override
+  String get versionsOpenPromo => 'Abrir imágenes';
+
+  @override
+  String get versionsGoTexts => 'Ir a Textos';
+
+  @override
+  String get versionsAttentionTitle => 'Idiomas que piden atención';
+
+  @override
+  String versionsAttentionMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count obligatorias',
+      one: 'falta 1 obligatoria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsAttentionProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ranuras con problemas',
+      one: '1 ranura con problemas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsAttentionOpen => 'Abrir';
 }

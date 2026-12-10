@@ -203,6 +203,8 @@ class _Harness {
         googleTracksProvider
             .overrideWith((ref, _) async => const ReleaseSnapshots()),
         googleShotsProvider.overrideWith((ref, _) async => googleState()),
+        appleListingProvider
+            .overrideWith((ref, _) async => const ListingSnapshots()),
         screenshotOpsProvider.overrideWithValue(ops),
         shotLibraryProvider.overrideWithValue(library),
         shotFilePickerProvider.overrideWithValue(() async =>

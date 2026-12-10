@@ -23,9 +23,25 @@ import 'versions_page.dart' show versionPlatformLabel;
 /// Se abre en la matriz de todos los idiomas (rediseño, fase 1); una
 /// casilla abre su editor. La barra de lo pendiente se ve en las dos.
 class ScreenshotsPanel extends ConsumerStatefulWidget {
-  const ScreenshotsPanel({super.key, required this.app, required this.onClose});
+  const ScreenshotsPanel({
+    super.key,
+    required this.app,
+    required this.onClose,
+    this.initialKind,
+    this.initialLocale,
+    this.initialStore,
+  });
   final LinkedApp app;
   final VoidCallback onClose;
+
+  /// Tipo con el que se abre la matriz ('shots', cabecera o búsqueda de App
+  /// Store o un tipo promocional de Google); si no está, «Capturas».
+  final String? initialKind;
+
+  /// Con un idioma, se abre directamente su vista (desde «Idiomas que piden
+  /// atención» de Versiones), en [initialStore] si se da.
+  final String? initialLocale;
+  final Store? initialStore;
 
   @override
   ConsumerState<ScreenshotsPanel> createState() => _ScreenshotsPanelState();
@@ -36,9 +52,9 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   bool get _hasApple => app.appleAppId != null;
   bool get _hasGoogle => app.googlePackage?.isNotEmpty ?? false;
 
-  Store? _store;
+  late Store? _store = widget.initialStore;
   String? _platform;
-  String? _locale;
+  late String? _locale = widget.initialLocale;
 
   /// La casilla que se abrió desde la matriz.
   ShotSlot? _opened;
@@ -54,11 +70,11 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   bool _allDevices = false;
 
   /// Se ve el editor de una casilla; si no, la matriz.
-  bool _detail = false;
+  late bool _detail = widget.initialLocale != null;
 
   /// Tipo de la matriz: 'shots', cabecera o búsqueda de App Store, o un
   /// tipo promocional de Google.
-  String _matrixKind = 'shots';
+  late String _matrixKind = widget.initialKind ?? 'shots';
 
   AppScreenshots _shots() =>
       ref.read(localDataProvider).valueOrNull?.screenshots[app.id] ??

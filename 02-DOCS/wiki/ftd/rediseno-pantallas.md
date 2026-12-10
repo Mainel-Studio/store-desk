@@ -45,7 +45,10 @@ Fuera:
   test/domain/screenshot_copy_test.dart test/features/screenshots_panel_test.dart` (6 tests de la
   función pura y 19 de la pantalla, 4 nuevos del grupo «copiar a otros idiomas y selección»,
   también a 390 px).
-- [ ] Fase 4: «Versiones como centro de la versión».
+- [x] Fase 4: «Versiones como centro de la versión» — prueba: `flutter test
+  test/domain/version_overview_test.dart test/features/versions_page_test.dart
+  test/features/prepare_release_test.dart` (6 tests de las funciones puras; 12 de la pantalla,
+  también a 390 px y en la app con «Ir a Textos»; 2 nuevos de las tarjetas en Preparar).
 - [ ] Fase 5: «Textos».
 - [ ] Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».
 - [ ] Fase 7: «Precios».
@@ -80,6 +83,15 @@ Fuera:
 - Sin verificar: el diálogo y la barra de selección solo se han visto en tests de widget, no en
   una pantalla real.
 
+- Fase 4 (2026-12-10): `version_overview_test.dart` y `versions_page_test.dart` se escribieron
+  antes que el código y no compilaban sin él (faltaban `versionShotsSummary` y
+  `openTextsRequestProvider`); con él, «All tests passed!» (6 + 12). `prepare_release_test.dart`
+  (5) y `screenshots_panel_test.dart` (19) siguen en verde abriendo desde la pantalla nueva.
+  `flutter analyze`: «No issues found!». `dart format`: 0 cambiados.
+- Sin verificar: la pantalla nueva de Versiones solo se ha visto en tests de widget (1400 y 390 px
+  de ancho), no en una pantalla real; tampoco cuánto tarda leer las capturas de App Store al abrirla
+  en una app con muchos idiomas.
+
 ## Next
 
-Fase 4: «Versiones como centro de la versión».
+Fase 5: «Textos».

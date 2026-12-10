@@ -85,7 +85,8 @@ class _Harness {
   var created = false;
   late _MemoryStore store;
 
-  Future<void> open(WidgetTester tester, ReleaseDraft draft) async {
+  Future<void> open(WidgetTester tester, ReleaseDraft draft,
+      {String opener = 'versions-prepare'}) async {
     tester.view.physicalSize = const Size(1400, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -101,6 +102,7 @@ class _Harness {
             google: _tracks(), googleReadAt: DateTime.utc(2026, 12, 10))),
         appleListingProvider.overrideWith(
             (ref, _) async => ListingSnapshots(apple: _listing(created))),
+        appleShotsProvider.overrideWith((ref, _) async => null),
         listingSendersProvider.overrideWithValue((
           apple: (w) async {
             sent.add('${w.method} ${w.url}');
@@ -136,7 +138,7 @@ class _Harness {
       ),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('versions-prepare')));
+    await tester.tap(find.byKey(ValueKey(opener)));
     await tester.pumpAndSettle();
   }
 }
@@ -236,6 +238,24 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const ValueKey('release-confirm-dialog')), findsNothing);
     expect(h.sent, isEmpty);
+  });
+
+  testWidgets(
+      'la tarjeta de App Store de la versión en preparación abre '
+      'Preparar', (tester) async {
+    final h = _Harness()..created = true;
+    await h.open(tester, _seed, opener: 'versions-edit-apple-IOS');
+    expect(find.byKey(const ValueKey('prepare-release')), findsOneWidget);
+    expect(h.sent, isEmpty);
+  });
+
+  testWidgets('una versión publicada no se prepara desde su tarjeta',
+      (tester) async {
+    final h = _Harness();
+    await h.open(tester, _seed, opener: 'versions-item-2.2.0');
+    expect(find.byKey(const ValueKey('versions-edit-apple-IOS')), findsNothing);
+    expect(find.byKey(const ValueKey('versions-prepare-google')), findsNothing);
+    expect(find.byKey(const ValueKey('prepare-release')), findsNothing);
   });
 
   testWidgets('descartar borra el borrador de versión y vuelve',
