@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: claude/project-thread-8s502u
-status: in-progress
+status: done
+merged: 2026-12-10
+pr: #26
 ---
 # Importar borrador (textos y capturas desde una carpeta)
 
@@ -70,5 +72,4 @@ Fuera:
   completo, solo fallan los 4 goldens de base.
 
 ## Next
-
-Manel vuelve a importar `~/Downloads/sudokuly-1.2.0-borrador` con la app relanzada; después aplicar textos y luego imágenes, con su OK.
+Fusionado en main el 2026-12-10 (6733ce5).
