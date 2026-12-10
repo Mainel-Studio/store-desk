@@ -123,3 +123,5 @@ topic: sdd
   convierten con la misma tabla de cambio que las ventas (`sumUsd`): en el Resumen de una app, la tabla de la app; en
   el de todas las apps y en el total, la predeterminada. Una moneda sin tipo va aparte («Sin convertir»). La CLI y el
   MCP siguen dando los importes por moneda, sin convertir.
+- **Widget de iOS y macOS** (decisión de Manel, 2026-12-10; sustituye «Anuncios» y «Ventas + anuncios»): el widget
+  muestra tres cifras, **Descargas | Ventas | Anuncios**. Cambio propio por ASDD tras el PR de `feature/admob-ignorar-apps`.
