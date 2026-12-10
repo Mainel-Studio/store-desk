@@ -8,12 +8,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../providers.dart';
 import 'discount_panel.dart';
 import '../../l10n.dart';
 import '../settings/rate_tables_page.dart';
+
+/// Territorios con precio propuesto distinto del actual, por producto
+/// abierto en esta sesión (clave `appId|productKey`). Solo lo que ya se ha
+/// calculado al abrirlo: la lista de productos lo enseña y nunca lee la
+/// tienda para saberlo.
+final pricingChangesProvider =
+    StateProvider<Map<String, int>>((ref) => const {});
+
+/// Filtros de la tabla de precios regionales.
+enum _RegionFilter { all, changes, noRate, fallback }
 
 /// Precios de una app: sus productos a la izquierda y la tabla a la derecha.
 class PricingPage extends ConsumerStatefulWidget {
@@ -209,6 +220,7 @@ class _ProductListState extends ConsumerState<_ProductList> {
   @override
   Widget build(BuildContext context) {
     final app = ref.watch(selectedAppProvider);
+    final changes = ref.watch(pricingChangesProvider);
     final result = widget.result;
     final open = _openKind;
     final l = context.l10n;
@@ -266,6 +278,9 @@ class _ProductListState extends ConsumerState<_ProductList> {
                     [p.store.label, if (status != null) status, p.subtitle]
                         .join(' · '),
                     overflow: TextOverflow.ellipsis),
+                trailing: _ProductMarks(
+                    base: app?.basePrices[p.key],
+                    changes: changes['${app?.id}|${p.key}'] ?? 0),
                 onTap: p.editable
                     ? () {
                         selectAppAndProduct(
@@ -295,6 +310,36 @@ class _ProductListState extends ConsumerState<_ProductList> {
       ));
     }
     return ListView(children: children);
+  }
+}
+
+/// Precio base guardado y territorios con cambios de un producto de la
+/// lista; nada de lo que no se sabe sin abrirlo.
+class _ProductMarks extends StatelessWidget {
+  const _ProductMarks({required this.base, required this.changes});
+  final double? base;
+  final int changes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final price = base;
+    if (price == null && changes == 0) return const SizedBox.shrink();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (price != null)
+          Text(money(l, price, 'USD'),
+              style: theme.textTheme.bodySmall?.merge(DeskType.numeric)),
+        if (changes > 0)
+          DeskStatusPill(
+              state: DeskCellState.changed,
+              label: l.pricingProductChanges(changes)),
+      ],
+    );
   }
 }
 
@@ -420,7 +465,8 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
   final _maxF = TextEditingController();
   final _search = TextEditingController();
   final Set<String> _excluded = {};
-  bool _onlyChanges = true;
+  // Como antes con «Solo cambios», se empieza viendo lo que cambia.
+  _RegionFilter _filter = _RegionFilter.changes;
   Timer? _saveTimer;
 
   StoreProduct get p => widget.product;
@@ -545,8 +591,22 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         local: local,
         baseUsd: _baseUsd);
     final q = _search.text.trim().toLowerCase();
+    final theme = Theme.of(context);
+    final onFallback = rowsOnFallbackFx(rows, _data!, local,
+        rateTableId: _settings.rateTableId);
+    final fallback = {for (final r in onFallback) r.iso2};
+    bool inFilter(PriceRow r, _RegionFilter f) => switch (f) {
+          _RegionFilter.all => true,
+          _RegionFilter.changes => r.changes,
+          _RegionFilter.noRate => r.proposed == null,
+          _RegionFilter.fallback => fallback.contains(r.iso2),
+        };
+    final counts = {
+      for (final f in _RegionFilter.values)
+        f: rows.where((r) => inFilter(r, f)).length,
+    };
     final visible = rows.where((r) {
-      if (_onlyChanges && !r.changes) return false;
+      if (!inFilter(r, _filter)) return false;
       if (q.isEmpty) return true;
       // Both names, so a search works whatever the UI language.
       return '${r.country} ${countryName(context, r.iso2)} ${r.iso2} ${r.iso3} '
@@ -556,10 +616,9 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     }).toList();
     final selected =
         rows.where((r) => r.changes && !_excluded.contains(r.iso2)).toList();
-    final theme = Theme.of(context);
-    final onFallback = rowsOnFallbackFx(rows, _data!, local,
-        rateTableId: _settings.rateTableId);
     final l = context.l10n;
+    _publishChanges(counts[_RegionFilter.changes]!);
+    final productName = p.name.isEmpty ? p.productId : p.name;
 
     final controls = <Widget>[
       Padding(
@@ -568,8 +627,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(p.name.isEmpty ? p.productId : p.name,
-                  style: theme.textTheme.headlineMedium),
+              Text(productName, style: theme.textTheme.headlineMedium),
               Text('${p.store.label} · ${kindLabel(l, p.kind)} · ${p.subtitle}',
                   style: theme.textTheme.bodySmall),
             ]),
@@ -580,85 +638,15 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
               icon: const Icon(Icons.refresh)),
         ]),
       ),
+      // Todos los ajustes en una franja: los mismos controles de siempre.
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: LayoutBuilder(builder: (context, constraints) {
-          final cards = <Widget>[
-            _PricingSettingCard(
-              title: l.basePrice,
-              child: TextField(
-                controller: _base,
-                style: theme.textTheme.headlineMedium
-                    ?.merge(DeskType.numeric.copyWith(fontSize: 26)),
-                decoration: InputDecoration(
-                  hintText: l.basePriceUsd,
-                  suffixText: 'US\$',
-                  contentPadding: const EdgeInsets.symmetric(
-                      horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
-                ),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
-                ],
-                onChanged: (_) {
-                  setState(_excluded.clear);
-                  _scheduleSave();
-                },
-              ),
-            ),
-            _PricingSettingCard(
-              title: l.pppAdjustment,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${_settings.intensity} %',
-                      style: theme.textTheme.headlineMedium
-                          ?.merge(DeskType.numeric.copyWith(fontSize: 26))),
-                  const SizedBox(height: DeskSpace.xs),
-                  Slider(
-                    value: _settings.intensity.toDouble(),
-                    min: 0,
-                    max: 100,
-                    divisions: 20,
-                    label: '${_settings.intensity} %',
-                    onChanged: (v) =>
-                        _changed(_settings.copyWith(intensity: v.round())),
-                  ),
-                ],
-              ),
-            ),
-          ];
-          if (constraints.maxWidth < 480) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                cards.first,
-                const SizedBox(height: DeskSpace.sm),
-                cards.last
-              ],
-            );
-          }
-          return IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: cards.first),
-                const SizedBox(width: DeskSpace.md),
-                Expanded(child: cards.last),
-              ],
-            ),
-          );
-        }),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-            DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, 0),
+        padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
         child: Container(
+          key: const ValueKey('pricing-settings'),
           padding: const EdgeInsets.symmetric(
               horizontal: DeskSpace.md, vertical: DeskSpace.sm),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainer,
+            color: theme.colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(DeskRadius.lg),
           ),
           child: Wrap(
@@ -666,6 +654,53 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
               runSpacing: DeskSpace.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                _InlineField(
+                  label: l.basePrice,
+                  width: 112,
+                  child: TextField(
+                    controller: _base,
+                    style: DeskType.numeric,
+                    decoration: InputDecoration(
+                      hintText: l.basePriceUsd,
+                      suffixText: 'US\$',
+                    ),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
+                    ],
+                    onChanged: (_) {
+                      setState(_excluded.clear);
+                      _scheduleSave();
+                    },
+                  ),
+                ),
+                MergeSemantics(
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(
+                      child: Text(l.pppAdjustment,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13)),
+                    ),
+                    Flexible(
+                      flex: 2,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 160),
+                        child: Slider(
+                          value: _settings.intensity.toDouble(),
+                          min: 0,
+                          max: 100,
+                          divisions: 20,
+                          label: '${_settings.intensity} %',
+                          onChanged: (v) => _changed(
+                              _settings.copyWith(intensity: v.round())),
+                        ),
+                      ),
+                    ),
+                    Text('${_settings.intensity} %',
+                        style: DeskType.numeric.copyWith(fontSize: 13)),
+                  ]),
+                ),
                 _tableSelector(l, local),
                 _InlineField(
                   label: l.minFactor,
@@ -733,30 +768,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       Padding(
         padding: const EdgeInsets.fromLTRB(
             DeskSpace.xl, DeskSpace.xl, DeskSpace.xl, 0),
-        child: Wrap(
-          spacing: DeskSpace.xs,
-          runSpacing: DeskSpace.xs,
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(l.regionalPrices, style: theme.textTheme.headlineSmall),
-            Wrap(spacing: DeskSpace.xs, runSpacing: DeskSpace.xs, children: [
-              OutlinedButton.icon(
-                onPressed:
-                    selected.isEmpty ? null : () => _simulate(selected, local),
-                icon: const Icon(Icons.preview_outlined),
-                label: Text(l.simulateChanges(selected.length)),
-              ),
-              FilledButton.icon(
-                onPressed: demo || selected.isEmpty
-                    ? null
-                    : () => _apply(selected, local),
-                icon: const Icon(Icons.cloud_upload_outlined),
-                label: Text(l.applyChanges(selected.length)),
-              ),
-            ]),
-          ],
-        ),
+        child: Text(l.regionalPrices, style: theme.textTheme.headlineSmall),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
@@ -778,17 +790,28 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-              FilterChip(
-                label: Text(l.onlyChanges),
-                selected: _onlyChanges,
-                onSelected: (v) => setState(() => _onlyChanges = v),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                    l.regionsSummary(
-                        rows.length, rows.where((r) => r.changes).length),
-                    style: theme.textTheme.bodySmall),
+              DeskFilterChips<_RegionFilter>(
+                options: [
+                  for (final (f, key, label) in [
+                    (_RegionFilter.all, 'all', l.pricingFilterAll),
+                    (_RegionFilter.changes, 'changes', l.pricingFilterChanges),
+                    (_RegionFilter.noRate, 'no-rate', l.pricingFilterNoRate),
+                    (
+                      _RegionFilter.fallback,
+                      'fallback',
+                      l.pricingFilterFallback
+                    ),
+                  ])
+                    // Los de un problema, solo si lo hay (o si está elegido).
+                    if (counts[f]! > 0 ||
+                        f == _filter ||
+                        f == _RegionFilter.all ||
+                        f == _RegionFilter.changes)
+                      DeskFilterOption(f, label, counts[f]!,
+                          key: ValueKey('pricing-filter-$key')),
+                ],
+                selected: _filter,
+                onSelected: (f) => setState(() => _filter = f),
               ),
               TextButton(
                   onPressed: () => setState(_excluded.clear),
@@ -807,40 +830,83 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       ),
       if (onFallback.isNotEmpty) _FallbackFxBanner(rows: onFallback),
     ];
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: controls,
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-              DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
-          sliver: SliverToBoxAdapter(
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(DeskRadius.lg),
-                border: Border.all(color: theme.dividerColor),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(DeskRadius.lg),
-                child: _RegionalPriceTable(
-                  rows: visible,
-                  base: _baseUsd,
-                  excluded: _excluded,
-                  onChecked: (row, value) => setState(() => value
-                      ? _excluded.remove(row.iso2)
-                      : _excluded.add(row.iso2)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: controls,
                 ),
               ),
-            ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                    DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
+                sliver: SliverToBoxAdapter(
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(DeskRadius.lg),
+                      border: Border.all(color: theme.dividerColor),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(DeskRadius.lg),
+                      child: _RegionalPriceTable(
+                        rows: visible,
+                        base: _baseUsd,
+                        excluded: _excluded,
+                        onChecked: (row, value) => setState(() => value
+                            ? _excluded.remove(row.iso2)
+                            : _excluded.add(row.iso2)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
+        ),
+        // Simular y Aplicar de siempre, con los territorios marcados. Precios
+        // no guarda borrador: no hay Descartar.
+        DeskPendingBar(
+          summary: selected.isEmpty
+              ? null
+              : l.pricingPendingSummary(
+                  selected.length, productName, p.store.label),
+          emptyText: counts[_RegionFilter.changes]! > 0
+              ? l.pricingPendingNoneSelected
+              : l.pricingPendingNone,
+          showDiscard: false,
+          onDiscard: null,
+          onSimulate:
+              selected.isEmpty ? null : () => _simulate(selected, local),
+          onApply:
+              demo || selected.isEmpty ? null : () => _apply(selected, local),
+          simulateKey: const ValueKey('pricing-simulate'),
+          applyKey: const ValueKey('pricing-apply'),
+          // Los textos de siempre, con cuántos territorios se envían.
+          simulateLabel: l.simulateChanges(selected.length),
+          applyLabel: l.applyChanges(selected.length),
+          stackWidth: 760,
         ),
       ],
     );
+  }
+
+  /// Deja dicho en la lista cuántos territorios cambian en este producto.
+  /// Después del cuadro: no se cambia un provider mientras se construye.
+  void _publishChanges(int count) {
+    final key = '${widget.app.id}|${p.key}';
+    if (ref.read(pricingChangesProvider)[key] == count) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final notifier = ref.read(pricingChangesProvider.notifier);
+      if (notifier.state[key] == count) return;
+      notifier.state = {...notifier.state, key: count};
+    });
   }
 
   String _noteFor(AppLocalizations l, LocalData local) {
@@ -1172,29 +1238,6 @@ class _FallbackFxBanner extends StatelessWidget {
   }
 }
 
-class _PricingSettingCard extends StatelessWidget {
-  const _PricingSettingCard({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(DeskSpace.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: DeskSpace.sm),
-              child,
-            ],
-          ),
-        ),
-      );
-}
-
 List<String> _priceColumnLabels(AppLocalizations l) => [
       l.colPpp,
       l.colFactor,
@@ -1289,7 +1332,11 @@ class _RegionalPriceTableState extends State<_RegionalPriceTable> {
           ),
         );
         painter.layout();
-        if (painter.width > width) width = painter.width;
+        // El propuesto que cambia va en una píldora, con relleno a los lados.
+        final pill = i == _proposedColumn && widget.rows[j].changes
+            ? DeskStatusPill.horizontalPadding * 2
+            : 0.0;
+        if (painter.width + pill > width) width = painter.width + pill;
       }
       final unit = (width.ceil() + DeskSpace.xs) / _priceColumnFlex[i];
       if (unit > minFlexUnit) minFlexUnit = unit;
@@ -1436,23 +1483,28 @@ class _PriceRowView extends StatelessWidget {
         for (var i = 0; i < values.length; i++)
           Expanded(
             flex: _priceColumnFlex[i],
-            child: Text(
-              values[i],
-              semanticsLabel: i == _proposedColumn && r.changes
-                  ? strings.changedPrice(values[i])
-                  : null,
-              style: _priceNumberStyle(
-                theme,
-                changed: i == _proposedColumn && r.changes,
-              )?.copyWith(
-                color: i == _proposedColumn && r.changes && !checked
-                    ? theme.colorScheme.primary
-                    : null,
-              ),
-              maxLines: 1,
-              softWrap: false,
-              textAlign: TextAlign.right,
-            ),
+            child: i == _proposedColumn && r.changes
+                // Precio nuevo: la píldora de «cambio» de las pantallas de
+                // revisión, con la letra de las cifras.
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Semantics(
+                      label: strings.changedPrice(values[i]),
+                      excludeSemantics: true,
+                      child: DeskStatusPill(
+                        state: DeskCellState.changed,
+                        label: values[i],
+                        style: _priceNumberStyle(theme, changed: true),
+                      ),
+                    ),
+                  )
+                : Text(
+                    values[i],
+                    style: _priceNumberStyle(theme),
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.right,
+                  ),
           ),
       ]),
     );
@@ -1461,9 +1513,11 @@ class _PriceRowView extends StatelessWidget {
 
 /// A short label in front of a compact field, on one line.
 class _InlineField extends StatelessWidget {
-  const _InlineField({required this.label, required this.child});
+  const _InlineField(
+      {required this.label, required this.child, this.width = 64});
   final String label;
   final Widget child;
+  final double width;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -1474,7 +1528,7 @@ class _InlineField extends StatelessWidget {
                 style: const TextStyle(fontSize: 13)),
           ),
           const SizedBox(width: DeskSpace.xs),
-          SizedBox(width: 64, child: child),
+          SizedBox(width: width, child: child),
         ]),
       );
 }

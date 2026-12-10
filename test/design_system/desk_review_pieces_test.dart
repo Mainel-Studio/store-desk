@@ -117,6 +117,40 @@ void main() {
     expect(find.textContaining('Pendiente de aplicar:'), findsNothing);
   });
 
+  testWidgets(
+      'barra de pendientes sin borrador: sin Descartar y con sus textos',
+      (tester) async {
+    await _pump(
+        tester,
+        DeskPendingBar(
+          summary: '2 territorios',
+          emptyText: '',
+          onDiscard: null,
+          showDiscard: false,
+          onSimulate: () {},
+          onApply: () {},
+          simulateLabel: 'Simular 2 cambios',
+          applyLabel: 'Aplicar 2 cambios',
+        ));
+    expect(find.text('Descartar'), findsNothing);
+    expect(find.text('Simular 2 cambios'), findsOneWidget);
+    expect(find.text('Aplicar 2 cambios'), findsOneWidget);
+  });
+
+  testWidgets('estado de casilla con otro estilo de letra conserva su color',
+      (tester) async {
+    await _pump(
+        tester,
+        const DeskStatusPill(
+            state: DeskCellState.changed,
+            label: '4,49 EUR',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)));
+    final style = tester.widget<Text>(find.text('4,49 EUR')).style!;
+    expect(style.fontSize, 14);
+    expect(style.fontWeight, FontWeight.w700);
+    expect(style.color, storeTheme(Brightness.light).colorScheme.primary);
+  });
+
   testWidgets('barra de pendientes estrecha: botones debajo, sin salirse',
       (tester) async {
     await _pump(

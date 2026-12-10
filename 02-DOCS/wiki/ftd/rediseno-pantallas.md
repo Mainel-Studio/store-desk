@@ -58,7 +58,10 @@ Fuera:
   prueba: `flutter test test/domain/pending_drafts_test.dart
   test/features/pending_drafts_card_test.dart` (6 tests de la función pura y 9 de las pantallas,
   también a 390 px en iPhone).
-- [ ] Fase 7: «Precios».
+- [x] Fase 7: «Precios» — prueba: `flutter test test/features/pricing_page_test.dart
+  test/design_system/desk_review_pieces_test.dart test/features/mobile_pricing_test.dart
+  test/features/simulate_dialog_test.dart --exclude-tags golden` (6 tests nuevos de la pantalla,
+  también a 390 px; 2 nuevos de las piezas).
 - [ ] Fase 8: «Historial, Apps y Ajustes con Cuentas».
 - [ ] Fase 9: «Widgets de iOS y macOS».
 
@@ -121,6 +124,19 @@ Fuera:
 - Sin verificar: la tarjeta y el punto de la barra lateral solo se han visto en tests de widget
   (1280 y 390 px), no en una pantalla real.
 
+- Fase 7 (2026-12-10): con los tests nuevos y la pantalla de antes, los 6 de
+  `pricing_page_test.dart` fallan; con la nueva, «All tests passed!». Siguen en verde
+  `product_groups_test`, `mobile_pricing_test`, `simulate_dialog_test` (sin goldens),
+  `discounts_ui_test`, `rate_tables_ui_test`, `apply_history_test`, `demo_workspace_test` y
+  `mobile_demo_flow_test`. Suite completa (`flutter test --exclude-tags golden
+  test/all_tests_bundle.dart`): 1820 pasan, 2 omitidos, 0 fallan (antes 1812). `flutter analyze`:
+  «No issues found!». `dart format`: 0 cambiados.
+- Goldens que cambian (no se pueden generar en Linux): `pricing-light.png`, `pricing-dark.png`,
+  `pricing-narrow-light.png`, `pricing-narrow-dark.png` y `pricing-confirmation.png`, con `flutter
+  test --update-goldens --tags golden test/features/simulate_dialog_test.dart` en el Mac.
+- Sin verificar: Precios solo se ha visto en tests de widget (1400, 844 × 390, 390 y 217 px), no
+  en una pantalla real.
+
 ## Next
 
-Fase 7: «Precios».
+Fase 8: «Historial, Apps y Ajustes con Cuentas».

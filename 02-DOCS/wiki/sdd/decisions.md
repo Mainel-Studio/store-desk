@@ -333,3 +333,35 @@ topic: sdd
   la barra plegada, el punto va sobre el icono.
 - **Hueco cero sin borradores**: la tarjeta y su separación no se pintan si no hay nada, así los
   goldens del Resumen (sin borradores) no cambian.
+
+## 2026-12-10 — Rediseño de pantallas, fase 7: Precios
+
+- **Sin cambios en el cálculo ni en lo que se envía**: `computeRows`, `rowsOnFallbackFx`,
+  `preparePricePreview`, `planChanges` y `applyChanges` se llaman igual y con lo mismo. Simular y
+  Aplicar siguen enviando los territorios marcados.
+- **Filtros con su número en lugar de «Solo cambios»**: «Todos», «Con cambios» (el de inicio, como
+  «Solo cambios» encendido), «Sin tipo de cambio» (filas sin propuesto) y «Con cambio de respaldo»
+  (las de `rowsOnFallbackFx`, las mismas del aviso). Los dos últimos solo salen si hay alguna fila
+  o si están elegidos. Desaparece el texto «N territorios · M cambian»: lo dicen los filtros. No
+  hay filtro «fallaría»: la pantalla no lo calcula sin simular.
+- **Simular y Aplicar pasan a `DeskPendingBar`** con «Pendiente de aplicar: 2 territorios de Pro en
+  App Store» y los textos de siempre en los botones («Simular 2 cambios», «Aplicar 2 cambios»),
+  que usan las pruebas. La barra gana tres opciones: `showDiscard` (Precios no guarda borrador, no
+  hay nada que descartar), textos propios de los botones y `stackWidth` (con textos largos se
+  apila antes, a 760 px). Claves nuevas `pricing-simulate` y `pricing-apply`.
+- **Ajustes en una sola franja** (`pricing-settings`): precio base, ajuste por poder adquisitivo
+  (el mismo deslizador, más corto), tabla, factores y, en Google, terminación y límite. Son los
+  controles de siempre; el precio base sigue siendo el primer campo. «Mantener el precio a quien ya
+  está suscrito» no está en esta pantalla hoy (es de Ajustes) y no se añade: la nota de debajo lo
+  sigue diciendo.
+- **Precio propuesto que cambia en la píldora de «cambio»** (`DeskStatusPill`, con la letra de las
+  cifras gracias a su nuevo `style`). El cálculo del ancho de columnas suma el relleno de la
+  píldora. Se lee igual que antes: «Precio modificado: …».
+- **Lista de productos**: cada uno dice su precio base guardado (`basePrices`) y, si ya se abrió en
+  esta sesión, «N cambios» (`pricingChangesProvider`, en memoria). No se lee la tienda para los
+  que no se han abierto: no se sabe y no se dice. Los grupos App / Compras / Suscripciones y su
+  despliegue son los de antes.
+- **En el teléfono sigue la lista y la ficha con «Atrás»** en vez de un selector: ya existía, tiene
+  pruebas propias y funciona igual con la franja y la barra.
+- **`_cellColors` solo pide el color de aviso para «Falta»**: así la píldora de «cambio» sirve en
+  pantallas que se prueban sin el tema de Store Desk.

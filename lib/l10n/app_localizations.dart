@@ -1574,18 +1574,6 @@ abstract class AppLocalizations {
   /// **'Buscar país o moneda'**
   String get searchCountryOrCurrency;
 
-  /// No description provided for @onlyChanges.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo cambios'**
-  String get onlyChanges;
-
-  /// No description provided for @regionsSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'{total, plural, =1{1 territorio} other{{total} territorios}} · {changing, plural, =1{1 cambia} other{{changing} cambian}}'**
-  String regionsSummary(int total, int changing);
-
   /// No description provided for @exportCsv.
   ///
   /// In es, this message translates to:
@@ -6086,6 +6074,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir {kind}'**
   String pendingOpenKind(String kind);
+
+  /// No description provided for @pricingFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get pricingFilterAll;
+
+  /// No description provided for @pricingFilterChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambios'**
+  String get pricingFilterChanges;
+
+  /// No description provided for @pricingFilterNoRate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tipo de cambio'**
+  String get pricingFilterNoRate;
+
+  /// No description provided for @pricingFilterFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambio de respaldo'**
+  String get pricingFilterFallback;
+
+  /// No description provided for @pricingPendingSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}'**
+  String pricingPendingSummary(int count, String product, String store);
+
+  /// No description provided for @pricingPendingNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios: ningún territorio cambia de precio.'**
+  String get pricingPendingNone;
+
+  /// No description provided for @pricingPendingNoneSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún territorio marcado: marca en la tabla los que quieras aplicar.'**
+  String get pricingPendingNoneSelected;
+
+  /// No description provided for @pricingProductChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String pricingProductChanges(int count);
 }
 
 class _AppLocalizationsDelegate

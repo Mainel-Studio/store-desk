@@ -974,20 +974,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchCountryOrCurrency => 'Search country or currency';
 
   @override
-  String get onlyChanges => 'Only changes';
-
-  @override
-  String regionsSummary(int total, int changing) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total regions',
-      one: '1 region',
-    );
-    return '$_temp0 · $changing changing';
-  }
-
-  @override
   String get exportCsv => 'Export CSV';
 
   @override
@@ -4047,5 +4033,46 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pendingOpenKind(String kind) {
     return 'Open $kind';
+  }
+
+  @override
+  String get pricingFilterAll => 'All';
+
+  @override
+  String get pricingFilterChanges => 'With changes';
+
+  @override
+  String get pricingFilterNoRate => 'No exchange rate';
+
+  @override
+  String get pricingFilterFallback => 'Fallback exchange rate';
+
+  @override
+  String pricingPendingSummary(int count, String product, String store) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regions',
+      one: '1 region',
+    );
+    return '$_temp0 of $product on $store';
+  }
+
+  @override
+  String get pricingPendingNone => 'No changes: no region changes price.';
+
+  @override
+  String get pricingPendingNoneSelected =>
+      'No region ticked: tick in the table the ones you want to apply.';
+
+  @override
+  String pricingProductChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
   }
 }

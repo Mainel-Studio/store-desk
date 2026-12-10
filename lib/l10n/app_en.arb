@@ -246,8 +246,6 @@
   "googleExtendedLimit": "US$10,000 limit",
   "regionalPrices": "Regional prices",
   "searchCountryOrCurrency": "Search country or currency",
-  "onlyChanges": "Only changes",
-  "regionsSummary": "{total, plural, =1{1 region} other{{total} regions}} · {changing} changing",
   "exportCsv": "Export CSV",
   "selectAll": "All",
   "selectNone": "None",
@@ -1382,6 +1380,34 @@
     "placeholders": {
       "kind": {
         "type": "String"
+      }
+    }
+  },
+  "pricingFilterAll": "All",
+  "pricingFilterChanges": "With changes",
+  "pricingFilterNoRate": "No exchange rate",
+  "pricingFilterFallback": "Fallback exchange rate",
+  "pricingPendingSummary": "{count, plural, =1{1 region} other{{count} regions}} of {product} on {store}",
+  "@pricingPendingSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingPendingNone": "No changes: no region changes price.",
+  "pricingPendingNoneSelected": "No region ticked: tick in the table the ones you want to apply.",
+  "pricingProductChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@pricingProductChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

@@ -694,18 +694,6 @@
   "googleExtendedLimit": "Límite de 10.000 US$",
   "regionalPrices": "Precios regionales",
   "searchCountryOrCurrency": "Buscar país o moneda",
-  "onlyChanges": "Solo cambios",
-  "regionsSummary": "{total, plural, =1{1 territorio} other{{total} territorios}} · {changing, plural, =1{1 cambia} other{{changing} cambian}}",
-  "@regionsSummary": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      },
-      "changing": {
-        "type": "int"
-      }
-    }
-  },
   "exportCsv": "Exportar CSV",
   "selectAll": "Todos",
   "selectNone": "Ninguno",
@@ -3034,6 +3022,34 @@
     "placeholders": {
       "kind": {
         "type": "String"
+      }
+    }
+  },
+  "pricingFilterAll": "Todos",
+  "pricingFilterChanges": "Con cambios",
+  "pricingFilterNoRate": "Sin tipo de cambio",
+  "pricingFilterFallback": "Con cambio de respaldo",
+  "pricingPendingSummary": "{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}",
+  "@pricingPendingSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingPendingNone": "Sin cambios: ningún territorio cambia de precio.",
+  "pricingPendingNoneSelected": "Ningún territorio marcado: marca en la tabla los que quieras aplicar.",
+  "pricingProductChanges": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@pricingProductChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

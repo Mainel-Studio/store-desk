@@ -10,9 +10,13 @@ import 'store_theme.dart';
 
 /// Píldora de texto corto sobre un fondo suave.
 class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.color, this.background});
+  const _Pill(
+      {required this.text, required this.color, this.background, this.style});
   final String text;
   final Color color;
+
+  /// Letra propia (tamaño, peso); el color es siempre el del estado.
+  final TextStyle? style;
 
   /// Sin fondo, el texto va en peso normal.
   final Color? background;
@@ -33,10 +37,9 @@ class _Pill extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 12,
-            color: color,
             fontWeight: background != null ? FontWeight.w600 : FontWeight.w400,
             fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+          ).merge(style).copyWith(color: color),
         ),
       ),
     );
@@ -143,11 +146,12 @@ enum DeskCellState {
 (Color text, Color? background) _cellColors(
     BuildContext context, DeskCellState state) {
   final scheme = Theme.of(context).colorScheme;
-  final warning = DeskStatus.of(context).warning;
+  // Solo «Falta» usa el color de aviso del tema de Store Desk.
+  Color warning() => DeskStatus.of(context).warning;
   return switch (state) {
     DeskCellState.same => (scheme.onSurface, null),
     DeskCellState.changed => (scheme.primary, scheme.primaryContainer),
-    DeskCellState.missing => (warning, warning.withValues(alpha: .14)),
+    DeskCellState.missing => (warning(), warning().withValues(alpha: .14)),
     DeskCellState.problem => (
         scheme.error,
         scheme.error.withValues(alpha: .12)
@@ -158,15 +162,23 @@ enum DeskCellState {
 
 /// Texto de una casilla con el color de su estado: «6», «6 → 8», «Falta».
 class DeskStatusPill extends StatelessWidget {
-  const DeskStatusPill({super.key, required this.state, required this.label});
+  const DeskStatusPill(
+      {super.key, required this.state, required this.label, this.style});
 
   final DeskCellState state;
   final String label;
 
+  /// Letra propia, p. ej. la de las cifras de una tabla; el color no cambia.
+  final TextStyle? style;
+
+  /// Relleno a cada lado del texto, para medir columnas que la llevan.
+  static const horizontalPadding = DeskSpace.xs;
+
   @override
   Widget build(BuildContext context) {
     final (color, background) = _cellColors(context, state);
-    return _Pill(text: label, color: color, background: background);
+    return _Pill(
+        text: label, color: color, background: background, style: style);
   }
 }
 
@@ -208,6 +220,10 @@ class DeskPendingBar extends StatelessWidget {
     this.discardKey,
     this.simulateKey,
     this.applyKey,
+    this.showDiscard = true,
+    this.simulateLabel,
+    this.applyLabel,
+    this.stackWidth = stackBelow,
   });
 
   /// Qué falta por aplicar; null si no hay nada (se ve [emptyText]).
@@ -220,8 +236,20 @@ class DeskPendingBar extends StatelessWidget {
   final Key? simulateKey;
   final Key? applyKey;
 
+  /// false quita Descartar, para pantallas sin borrador que descartar.
+  final bool showDiscard;
+
+  /// Textos propios de Simular y Aplicar («Aplicar 2 cambios»); sin ellos,
+  /// «Simular» y «Aplicar».
+  final String? simulateLabel;
+  final String? applyLabel;
+
   /// Por debajo de este ancho los botones van bajo el texto.
   static const stackBelow = 560.0;
+
+  /// Ancho por debajo del que se apila; más que [stackBelow] si los botones
+  /// llevan textos largos.
+  final double stackWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -236,11 +264,19 @@ class DeskPendingBar extends StatelessWidget {
             TextSpan(text: summary),
           ]));
     final buttons = [
-      TextButton(
-          key: discardKey, onPressed: onDiscard, child: Text(l.pendingDiscard)),
+      if (showDiscard)
+        TextButton(
+            key: discardKey,
+            onPressed: onDiscard,
+            child: Text(l.pendingDiscard)),
       OutlinedButton(
-          key: simulateKey, onPressed: onSimulate, child: Text(l.simulate)),
-      FilledButton(key: applyKey, onPressed: onApply, child: Text(l.apply)),
+          key: simulateKey,
+          onPressed: onSimulate,
+          child: Text(simulateLabel ?? l.simulate)),
+      FilledButton(
+          key: applyKey,
+          onPressed: onApply,
+          child: Text(applyLabel ?? l.apply)),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -252,7 +288,7 @@ class DeskPendingBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(
             horizontal: DeskSpace.xl, vertical: DeskSpace.sm),
         child: LayoutBuilder(builder: (context, c) {
-          if (c.maxWidth < stackBelow) {
+          if (c.maxWidth < stackWidth) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
