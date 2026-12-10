@@ -131,3 +131,103 @@ status: approved
 | T9 | `planRelease`: pasos, límites (500 en Google), bloqueos | CA-4, CA-5 | 2 | tests de plan sin envío a revisión, límite y versión editable con otro número |
 | T10 | `applyRelease`: textos, pasos de App Store con relectura, Google con comprobación de la pista | CA-4, CA-8 | 2 | tests de éxito, fallo parcial, conflicto en Google y edición borrada |
 | T11 | Panel «Preparar versión», Simular, Aplicar, historial | CA-4, CA-5, CA-7 | 1 | test de widget del flujo; `flutter analyze` limpio |
+
+# Fase 5 — Capturas
+
+> Manel, 2026-12-10: elige la fase 5 después de fusionar la fase 2 (PR 22). La fase 3 (enviar y
+> publicar) sigue sin hacerse. Estado: **aprobado por Manel el 2026-12-10 («Aprobar, solo imágenes»)**;
+> T12–T18 hechas. Cambio de forma: «Capturas» es un panel propio en Versiones (botón junto a
+> «Preparar versión»), no una sección dentro de «Preparar versión», porque las capturas de Google
+> son de toda la ficha y no de una versión.
+
+## 7. Hechos de API verificados (principio 16, 2026-12-10)
+
+**App Store: App Asset Library** (los sets `appScreenshotSets` están obsoletos desde la API 4.5.1).
+Documentación: https://developer.apple.com/documentation/appstoreconnectapi/app-asset-library
+(artículos «Understanding…», «Uploading and managing image assets», «Placing assets…»,
+«Discovering asset specifications», «Migrating…»).
+
+- Biblioteca: `GET /v1/apps/{id}/assetLibrary` → id estable (una por app).
+- Especificaciones: `GET /v1/appAssetLibraryRefData` (un solo recurso con `features`,
+  `placementProfileGroups`, `imageSpecs`, `videoSpecs`, `placementTypes`, `displayClasses`). Los
+  grupos (`IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE`, `MAC_PROFILE`…) **no son un enum**: se leen en cada
+  sesión. Dimensiones exactas por especificación; límite por grupo en
+  `features[APP_STORE_VERSIONS].placementPolicies[].groupLimits[].maxCount` (hoy 10 capturas).
+- Subir: `POST /v1/appAssetLibraryImages` (fileName, fileSize, category
+  `APP_SCREENSHOTS_AND_PREVIEWS`, relación `assetLibrary`) → `uploadOperations`; `PUT` de los
+  bytes a esas URL (sin token); commit `PATCH …/{id}` con `uploaded: true` (sin checksum). Estados:
+  `AWAITING_UPLOAD` → `UPLOAD_COMPLETE` → `PREPARE_FOR_SUBMISSION` (lista para colocar) o `FAILED`.
+  El binario no cambia después: otra imagen es otro asset.
+- Colocar: `POST /v1/appAssetLibraryPlacements` (placementType `APP_SCREENSHOT`, placementGroup,
+  relación `image` y `appStoreVersionLocalization`). Solo con la versión **editable** (409 si no).
+  Una colocación no se modifica: se borra (`DELETE …/{id}`, 204) y se crea otra.
+- Orden: `POST /v1/appAssetLibraryPlacementOrderingRequests` (placementGroup, `orderedPlacements`,
+  relación `appStoreVersionLocalization`), un grupo cada vez.
+- Leer: `GET /v1/appStoreVersionLocalizations/{id}/placements?sort=placementGroupPosition&include=image`;
+  la miniatura sale de `imageAsset.templateUrl` ({w}x{h}bb.{f}).
+- Borrar un asset con colocaciones da 409 `STATE_ERROR.ASSET_HAS_PLACEMENTS`: primero las colocaciones.
+
+**Google Play: `edits.images`** (de la app, no de una versión; salen al aprobarse la edición).
+https://developers.google.com/android-publisher/api-ref/rest/v3/edits.images y el documento de
+descubrimiento (`$discovery/rest?version=v3`).
+
+- `GET …/edits/{editId}/listings/{language}/{imageType}` → `images[{id, url, sha1, sha256}]`.
+- `POST https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{pkg}/edits/{editId}/listings/{language}/{imageType}`
+  (subida simple, `image/*`, máx. 15 MB) → `{image}`.
+- `DELETE …/{imageType}/{imageId}` y `DELETE …/{imageType}` (deleteall).
+- `imageType`: `phoneScreenshots`, `sevenInchScreenshots`, `tenInchScreenshots`, `tvScreenshots`,
+  `wearScreenshots` (y `icon`, `featureGraphic`, `tvBanner`, fuera de esta fase).
+- No hay petición de orden: el orden es el de subida. Para reordenar se borra el tipo y se sube
+  todo otra vez, dentro de la misma edición.
+
+## 8. Alcance de la fase 5
+
+- **Sí:** capturas (imágenes) de App Store en la versión en preparación, por idioma y grupo de
+  dispositivo; capturas de Google por idioma y tipo (teléfono, tablet 7", tablet 10", TV, Wear).
+- **No (más adelante):** vídeos y app previews, icono, gráfico destacado, banners, páginas de
+  producto personalizadas, eventos. Ni enviar a revisión ni publicar (fase 3).
+
+## 9. Forma
+
+- **Biblioteca local de la app.** Manel elige PNG/JPEG en el Mac (`file_selector`, ya tiene el
+  permiso de ficheros elegidos por el usuario: **no cambian los entitlements**). Store Desk copia
+  cada fichero a su carpeta de soporte (no depende de que el original siga ahí) y guarda en
+  `LocalData` id, nombre, ancho, alto, tamaño y sha256. La misma imagen se puede usar en varias
+  tiendas, idiomas y dispositivos.
+- **Borrador de capturas** por app: (tienda, idioma, ranura) → lista ordenada de imágenes de la
+  biblioteca. Ranura = grupo de Apple (de la ref data) o `imageType` de Google. Sigue a la app al
+  quitarla, unirla y separarla, como los demás borradores.
+- **Comprobación local antes de simular:** cada imagen contra las especificaciones de su ranura
+  (Apple: dimensiones exactas de la ref data, sin alfa; Google: lado entre 320 y 3840 px, lado
+  largo ≤ 2× el corto, ≤ 15 MB, 2–8 por tipo de teléfono si se toca). Lo que no cumple bloquea esa
+  ranura con el motivo.
+- **Pantalla:** en el panel de «Preparar versión», sección «Capturas»: pestañas por tienda,
+  selector de idioma y de dispositivo, rejilla con lo que hay ahora en la tienda (miniaturas) y lo
+  del borrador; añadir de la biblioteca, quitar, mover, «copiar de otro idioma» y «usar las de
+  App Store en Google» cuando las medidas valen. Aviso fijo en Google: «son de la ficha de toda la
+  app: las verán todos en cuanto Google apruebe la edición».
+- **Plan (Simular):** por ranura cambiada, lo que se sube, se coloca, se quita y el orden final.
+  Apple: subir solo las imágenes que aún no tienen asset (Store Desk recuerda local→asset por app);
+  esperar a `PREPARE_FOR_SUBMISSION` (sondeo con espera creciente, tope 2 min, y si no, se para con
+  motivo); borrar las colocaciones viejas del grupo, crear las nuevas, ordenar. Google: una edición;
+  por tipo cambiado, `deleteall` y subir en orden; commit con `ERROR_IF_IN_REVIEW`.
+- **Aplicar:** relee lo actual; si cambió desde la simulación, no envía esa ranura (conflicto). En
+  Google cualquier fallo borra la edición (nada a medias). En Apple un fallo deja la ranura como
+  estaba si aún no se borró nada; si falla tras borrar, se informa qué quedó y se puede repetir
+  (los assets ya subidos se reutilizan). Historial `screenshots`.
+- **CLI/MCP:** solo leer (`screenshots list`), como en la fase 1. Nada de subir desde la CLI.
+
+## 10. Tareas
+
+| # | Tarea | CA | Tier | Done-check |
+|---|-------|----|------|------------|
+| T12 | Modelo: biblioteca local, borrador de capturas y JSON en `LocalData` (quitar, unir, separar) | CA-8 | 1 | tests de JSON y de mover borradores |
+| T13 | Lectura: ref data de Apple, colocaciones de una localización, imágenes de Google por idioma y tipo | CA-1 | 1 | tests con fixtures; solo GET (y edición de Google borrada) |
+| T14 | Comprobación local de medidas y límites contra la ref data y las reglas de Google | CA-5 | 1 | tests con imágenes de prueba de cada caso |
+| T15 | Peticiones y subida: reserva/PUT/commit de Apple, sondeo, colocaciones y orden; subida de Google | CA-4 | 2 | tests de cada petición con fixtures; la subida de bytes con cliente falso |
+| T16 | `planScreenshots` / `applyScreenshots` con conflictos y fallos parciales | CA-4, CA-5 | 2 | tests de éxito, conflicto, fallo antes y después de borrar, edición de Google borrada |
+| T17 | Pantalla: biblioteca, rejilla por idioma y dispositivo, Simular, Aplicar, historial | CA-4, CA-7 | 1 | test de widget del flujo; `flutter analyze` limpio |
+| T18 | CLI/MCP `screenshots list` | CA-3 | 1 | test de proceso |
+
+Riesgo: tier 2 (escribe en las tiendas y sube ficheros). Prueba real en el Mac de Manel antes de
+fusionar, empezando por una app y un idioma que no importen.

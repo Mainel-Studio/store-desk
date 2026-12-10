@@ -2875,6 +2875,316 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get versionsScreenshots => 'Capturas';
+
+  @override
+  String shotsTitle(String app) {
+    return 'Capturas de $app';
+  }
+
+  @override
+  String get shotsIntro =>
+      'Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. No se envía nada a revisión ni se publica.';
+
+  @override
+  String get shotsApplying =>
+      'Enviando las capturas… (App Store puede tardar un par de minutos en procesarlas)';
+
+  @override
+  String shotsConfirmTitle(String app) {
+    return '¿Aplicar las capturas de $app?';
+  }
+
+  @override
+  String get shotsConfirmNote =>
+      'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se ve en la ficha en cuanto se aplica.';
+
+  @override
+  String shotsHistoryName(String app) {
+    return 'Capturas de $app';
+  }
+
+  @override
+  String get shotsLibrary => 'Biblioteca de imágenes';
+
+  @override
+  String get shotsLibraryEmpty =>
+      'Aún no hay imágenes. Añade PNG o JPEG: se copian a Store Desk.';
+
+  @override
+  String get shotsAddImages => 'Añadir imágenes';
+
+  @override
+  String get shotsAddToSlot => 'Añadir a la ranura que se ve';
+
+  @override
+  String get shotsRemove => 'Quitar de la biblioteca';
+
+  @override
+  String shotsRemoveTitle(String name) {
+    return '¿Quitar $name?';
+  }
+
+  @override
+  String get shotsRemoveBody =>
+      'También se quita de las ranuras del borrador donde está. Lo que ya está en las tiendas no cambia.';
+
+  @override
+  String shotsNotImages(String names) {
+    return 'No son PNG ni JPEG: $names';
+  }
+
+  @override
+  String get shotsNoStore =>
+      'Vincula la app a App Store o Google Play para gestionar sus capturas.';
+
+  @override
+  String shotsReadError(String error) {
+    return 'No se pudieron leer las capturas: $error';
+  }
+
+  @override
+  String get shotsNoAppleVersion => 'No hay ninguna versión en App Store.';
+
+  @override
+  String shotsAppleEditable(String version) {
+    return 'Versión $version: se puede cambiar.';
+  }
+
+  @override
+  String shotsAppleNotEditable(String version) {
+    return 'Versión $version: no se puede cambiar ahora. Prepara una versión nueva para cambiar sus capturas.';
+  }
+
+  @override
+  String get shotsGoogleWholeListing =>
+      'En Google Play las capturas son de toda la ficha, no de una versión: se ven en cuanto se aplican.';
+
+  @override
+  String get shotsGooglePhone => 'Teléfono';
+
+  @override
+  String get shotsGoogleTablet7 => 'Tablet de 7\"';
+
+  @override
+  String get shotsGoogleTablet10 => 'Tablet de 10\"';
+
+  @override
+  String get shotsGoogleTv => 'TV';
+
+  @override
+  String get shotsGoogleWear => 'Wear OS';
+
+  @override
+  String get shotsNoLocales => 'No hay idiomas para elegir.';
+
+  @override
+  String get shotsLocale => 'Idioma';
+
+  @override
+  String get shotsDevice => 'Dispositivo';
+
+  @override
+  String shotsInStore(int count) {
+    return 'En la tienda ahora ($count)';
+  }
+
+  @override
+  String get shotsNone => 'Ninguna.';
+
+  @override
+  String get shotsDraftNone => 'Sin cambios: esta ranura se deja como está.';
+
+  @override
+  String shotsDraft(int count, int max) {
+    return 'Borrador: $count de $max';
+  }
+
+  @override
+  String get shotsStart => 'Cambiar esta ranura';
+
+  @override
+  String get shotsMore => 'Más';
+
+  @override
+  String get shotsCopyToAll => 'Usar estas en todos los idiomas';
+
+  @override
+  String shotsCopyFrom(String locale) {
+    return 'Copiar de $locale';
+  }
+
+  @override
+  String shotsUseApple(String locale, String slot) {
+    return 'Usar las de App Store ($locale · $slot)';
+  }
+
+  @override
+  String get shotsLeave => 'No cambiar esta ranura';
+
+  @override
+  String shotsWillRemoveAll(int count) {
+    return 'Si aplicas así, se quitan las $count que hay ahora.';
+  }
+
+  @override
+  String get shotsDraftEmpty => 'Vacía. Añade imágenes de la biblioteca.';
+
+  @override
+  String get shotsMoveLeft => 'Antes';
+
+  @override
+  String get shotsMoveRight => 'Después';
+
+  @override
+  String get shotsTakeOut => 'Sacar de la ranura';
+
+  @override
+  String get shotsPending => 'Cambios pendientes';
+
+  @override
+  String get shotsPendingNone => 'No hay cambios pendientes.';
+
+  @override
+  String shotsCount(int count) {
+    return '$count imágenes';
+  }
+
+  @override
+  String get shotsDiscard => 'Descartar cambios';
+
+  @override
+  String shotsPlanChanges(int count) {
+    return 'Ranuras que cambian: $count';
+  }
+
+  @override
+  String shotsPlanCounts(int before, int after) {
+    return '$before → $after imágenes';
+  }
+
+  @override
+  String shotsPlanUpload(int count) {
+    return 'Imágenes que se suben a App Store: $count';
+  }
+
+  @override
+  String shotsPlanUnchanged(int count) {
+    return 'Ranuras que ya están igual: $count';
+  }
+
+  @override
+  String shotsIssueTooMany(String max) {
+    return 'más de $max imágenes';
+  }
+
+  @override
+  String shotsIssueTooFew(String min) {
+    return 'hacen falta al menos $min capturas de teléfono';
+  }
+
+  @override
+  String shotsIssueAppleSize(String sizes) {
+    return 'medida no válida (admite $sizes)';
+  }
+
+  @override
+  String shotsIssueAssetFailed(String detail) {
+    return 'App Store rechazó la imagen ($detail)';
+  }
+
+  @override
+  String get shotsIssueNoAppleApp => 'la app no está en App Store';
+
+  @override
+  String get shotsIssueNoAppleReading => 'no se pudo leer App Store';
+
+  @override
+  String get shotsIssueNoEditableVersion =>
+      'no hay versión que se pueda cambiar';
+
+  @override
+  String get shotsIssueUnknownGroup => 'dispositivo que esta versión no admite';
+
+  @override
+  String get shotsIssueNoLocale => 'idioma que la versión no tiene';
+
+  @override
+  String get shotsIssueNotInLibrary => 'la imagen ya no está en la biblioteca';
+
+  @override
+  String get shotsIssueNoGoogleApp => 'la app no está en Google Play';
+
+  @override
+  String get shotsIssueNoGoogleReading => 'no se pudo leer Google Play';
+
+  @override
+  String get shotsIssueFormat => 'solo PNG o JPEG';
+
+  @override
+  String get shotsIssueAlpha => 'no puede tener transparencia';
+
+  @override
+  String get shotsIssueTooBig => 'archivo demasiado grande';
+
+  @override
+  String get shotsIssueGoogleSize => 'cada lado entre 320 y 3840 px';
+
+  @override
+  String get shotsIssueGoogleRatio =>
+      'el lado largo no puede pasar del doble del corto';
+
+  @override
+  String get shotsIssueStoreChanged => 'la tienda cambió desde la simulación';
+
+  @override
+  String get shotsIssueUploadFailed => 'no se pudo subir una imagen';
+
+  @override
+  String get shotsIssueAssetProcessing =>
+      'App Store aún procesa las imágenes; vuelve a aplicar en unos minutos';
+
+  @override
+  String get shotsIssuePartial =>
+      'quedó a medias: revisa la ranura y vuelve a aplicar';
+
+  @override
+  String get shotsIssueEditDiscarded =>
+      'no se aplicó (otra ranura de Google falló)';
+
+  @override
+  String get shotsIssueGoogleEditFailed =>
+      'no se pudo abrir la edición de Google Play';
+
+  @override
+  String get shotsDuoOuter => 'iPhone Duo · pantalla exterior';
+
+  @override
+  String get shotsDuoInner => 'iPhone Duo · pantalla interior';
+
+  @override
+  String get shotsDynamicIslandLarge => 'Dynamic Island grande';
+
+  @override
+  String get shotsDynamicIslandMedium => 'Dynamic Island mediano';
+
+  @override
+  String get shotsFaceIdLarge => 'Face ID grande';
+
+  @override
+  String get shotsFaceIdMedium => 'Face ID mediano';
+
+  @override
+  String get shotsRequired => 'obligatoria';
+
+  @override
+  String get shotsAllDevices => 'Todos los tamaños';
+
+  @override
+  String get shotsGoogleRules =>
+      'Google: cada lado entre 320 y 3840 px, el largo como mucho el doble del corto, hasta 15 MB, sin transparencia; teléfono de 2 a 8.';
+
+  @override
   String get mcpTitle => 'Servidor MCP';
 
   @override

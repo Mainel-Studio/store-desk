@@ -7,6 +7,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'prepare_release.dart';
+import 'screenshots_panel.dart';
 
 /// «Versiones» de una app (spec gestion-de-versiones, fase 1): las versiones
 /// de App Store y los lanzamientos de Google Play agrupados por número, con
@@ -27,6 +28,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
 
   /// Si se ve el panel «Preparar versión» (fase 2).
   bool _preparing = false;
+
+  /// Si se ve el panel «Capturas» (fase 5).
+  bool _shots = false;
 
   void _reload() {
     ref.invalidate(appleVersionsProvider(app.id));
@@ -62,6 +66,21 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       if (g?.googleReadAt != null) _readAt(g!.googleReadAt!),
     ];
 
+    if (_shots) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DeskPageHeader(title: l.navVersions, subtitle: l.versionsReadOnly),
+          Expanded(
+            child: ScreenshotsPanel(
+              app: app,
+              onClose: () => setState(() => _shots = false),
+            ),
+          ),
+        ],
+      );
+    }
+
     if (_preparing) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,6 +109,13 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
               onPressed: () => setState(() => _preparing = true),
               icon: const Icon(Icons.edit_note, size: DeskSize.smallIcon),
               label: Text(l.versionsPrepare),
+            ),
+            OutlinedButton.icon(
+              key: const ValueKey('versions-screenshots'),
+              onPressed: () => setState(() => _shots = true),
+              icon: const Icon(Icons.photo_library_outlined,
+                  size: DeskSize.smallIcon),
+              label: Text(l.versionsScreenshots),
             ),
             TextButton.icon(
               key: const ValueKey('versions-reload'),

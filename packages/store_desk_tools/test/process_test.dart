@@ -8,6 +8,7 @@ import 'package:test/test.dart';
 
 import 'texts_fixture.dart';
 import 'versions_fixture.dart';
+import 'screenshots_fixture.dart';
 
 final _package = Directory.current.absolute;
 late Directory _sandbox;
@@ -41,7 +42,9 @@ final _fixtures = LocalData(
     ),
     ...textsLocal.apps,
     ...versionsApps,
+    shotsApp,
   ],
+  screenshots: shotsLocal,
   listingDrafts: textsLocal.listingDrafts,
   googleListingCache: textsLocal.googleListingCache,
   googleTracksCache: versionsTracksCache,
@@ -244,6 +247,7 @@ void main() {
         'list_texts',
         'preview_texts',
         'list_versions',
+        'list_screenshots',
         'ads_revenue',
       ],
     );
@@ -846,6 +850,58 @@ void main() {
       expect(json['data'], isNot(contains('apple')));
       expect((json['data']['versions'] as List).single['version'], '1.0');
       expect(cli.stdout, isNot(contains('sentinel-sensitive-secret')));
+    });
+  });
+
+  group('capturas', () {
+    File opened() => File('${_sandbox.path}/opened.log');
+    String openedLog() =>
+        opened().existsSync() ? opened().readAsStringSync() : '';
+
+    test('CLI y MCP devuelven lo mismo y no tocan Google', () async {
+      final client = await _mcp();
+      await client.initialize('2025-11-25');
+      final cli =
+          await _cli(['screenshots', 'list', '--app', 'shots', '--json']);
+      expect(cli.exitCode, 0, reason: '${cli.stdout}${cli.stderr}');
+      final json = _json(cli.stdout as String);
+      expect(json['status'], 'ok');
+      final data = json['data'] as Map<String, dynamic>;
+      expect(data['apple'], {
+        'version': '2.3.0',
+        'platform': 'IOS',
+        'editable': true,
+        'slots': [
+          {
+            'locale': 'es-ES',
+            'slot': 'IPHONE_TEST',
+            'maxCount': 10,
+            'screenshots': ['vieja.png'],
+          },
+        ],
+      });
+      expect(data['google'], {'read': false});
+      expect((data['library'] as List).single['fileName'], 'nueva.png');
+      expect(data['draft'], [
+        {
+          'store': 'google',
+          'locale': 'es-ES',
+          'slot': 'phoneScreenshots',
+          'images': ['nueva.png'],
+        },
+      ]);
+
+      final mcp = await client.tool('list_screenshots', {'appId': 'shots'});
+      expect(mcp['structuredContent'], json);
+      expect(await _catalog.readAsString(), _originalCatalog);
+      expect(openedLog(), contains('readAppleShots shots'));
+      expect(openedLog(), isNot(contains('google')));
+      await client.close();
+    });
+
+    test('una app que no existe es un error de entrada', () async {
+      final cli = await _cli(['screenshots', 'list', '--app', 'nada']);
+      expect(cli.exitCode, 2);
     });
   });
 }

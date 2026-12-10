@@ -8,6 +8,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import 'texts_fixture.dart';
 import 'versions_fixture.dart';
+import 'screenshots_fixture.dart';
 
 /// Deja constancia de qué se abre y se lee, para probar que Google no.
 void _log(String line) => File('${Platform.environment['HOME']}/opened.log')
@@ -92,6 +93,13 @@ class _FixturePricing extends PricingReader {
       throw RangeError('sentinel-sensitive-secret');
     }
     return textsAppleFor(app.id, platform: platform);
+  }
+
+  @override
+  Future<AppleShotsState?> readAppleShots(LinkedApp app,
+      {String? platform}) async {
+    _log('readAppleShots ${app.id}');
+    return shotsAppleState;
   }
 
   @override

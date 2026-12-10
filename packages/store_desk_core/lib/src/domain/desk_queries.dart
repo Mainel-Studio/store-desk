@@ -7,6 +7,7 @@ import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/pricing_engine.dart';
 import '../core/releases.dart';
+import '../core/screenshots.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/admob_client.dart';
@@ -18,6 +19,7 @@ import 'ad_revenue.dart';
 import 'listing_preview.dart';
 import 'price_table.dart';
 import 'pricing_service.dart';
+import 'screenshot_service.dart';
 
 class QueryIssue {
   final String code;
@@ -131,6 +133,18 @@ class PricingReader {
     final client = asc;
     if (client == null) throw const MissingCredentials(Store.apple);
     return client.readListing(app.appleAppId!, platform: platform);
+  }
+
+  /// Capturas de App Store de la versión editable (o la publicada). Solo
+  /// lee: nunca abre nada en Google.
+  Future<AppleShotsState?> readAppleShots(LinkedApp app, {String? platform}) {
+    final client = asc;
+    if (client == null) throw const MissingCredentials(Store.apple);
+    return loadAppleShotsState(
+      listing: () => client.readListing(app.appleAppId!, platform: platform),
+      groups: client.readShotGroups,
+      placements: client.readPlacements,
+    );
   }
 
   Future<List<AppleStoreVersion>> readAppleVersions(LinkedApp app) {
@@ -638,6 +652,99 @@ class DeskQueries {
                 'readAt': cache?.readAt.toUtc().toIso8601String(),
               },
             'versions': [for (final r in rows) r.toJson()],
+          },
+        );
+      });
+
+  /// Capturas de una app (gestion-de-versiones, fase 5). App Store se lee
+  /// en vivo; de Google Play no se lee nada (haría falta abrir una edición):
+  /// solo sale lo guardado en este Mac (biblioteca y borrador).
+  Future<QueryResult> listScreenshots(String appId, {String? platform}) =>
+      _withCatalog((local) async {
+        final app = _findApp(local, appId);
+        if (app == null) return _invalid('La app no está vinculada.');
+        if (platform != null && app.appleAppId == null) {
+          return _invalid('La plataforma solo aplica a App Store.');
+        }
+        if (platform != null && platform.trim().isEmpty) {
+          return _invalid('La plataforma no es válida.');
+        }
+        final issues = <QueryIssue>[];
+        AppleShotsState? apple;
+        var appleRead = false;
+        if (app.appleAppId != null) {
+          final reader = await _openPricing({Store.apple});
+          try {
+            apple = await reader.readAppleShots(app, platform: platform);
+            appleRead = true;
+          } on MissingCredentials catch (error) {
+            issues.add(missingCredentials(error.store));
+          } catch (error) {
+            if (platform != null && error is ArgumentError) {
+              return _invalid('La app no tiene esa plataforma.');
+            }
+            issues.add(storeIssue(Store.apple, error));
+          } finally {
+            reader.close();
+          }
+        }
+        final shots = local.screenshots[app.id] ?? AppScreenshots();
+        String name(String id) => shots.image(id)?.fileName ?? id;
+        final draftKeys = shots.draft.keys.toList()
+          ..sort((a, b) => a.toKeyString().compareTo(b.toKeyString()));
+        final hasLocal = shots.library.isNotEmpty || shots.draft.isNotEmpty;
+        return QueryResult(
+          issues.isEmpty
+              ? 'ok'
+              : hasLocal || _hasGoogle(app)
+                  ? 'partial'
+                  : 'error',
+          issues: issues,
+          data: {
+            'appId': app.id,
+            if (appleRead)
+              'apple': apple == null
+                  ? null
+                  : {
+                      'version': apple.versionString,
+                      'platform': apple.platform,
+                      'editable': apple.editable,
+                      'slots': [
+                        for (final loc
+                            in (apple.localeIds.keys.toList()..sort()))
+                          for (final g in apple.groups)
+                            if (apple.inSlot(loc, g.id).isNotEmpty)
+                              {
+                                'locale': loc,
+                                'slot': g.id,
+                                'maxCount': g.maxCount,
+                                'screenshots': [
+                                  for (final p in apple.inSlot(loc, g.id))
+                                    p.fileName ?? p.id
+                                ],
+                              },
+                      ],
+                    },
+            if (_hasGoogle(app)) 'google': {'read': false},
+            'library': [
+              for (final i in shots.library)
+                {
+                  'fileName': i.fileName,
+                  'format': i.format,
+                  'width': i.width,
+                  'height': i.height,
+                  'fileSize': i.fileSize,
+                },
+            ],
+            'draft': [
+              for (final k in draftKeys)
+                {
+                  'store': k.store.name,
+                  'locale': k.locale,
+                  'slot': k.slot,
+                  'images': [for (final id in shots.draft[k]!) name(id)],
+                },
+            ],
           },
         );
       });

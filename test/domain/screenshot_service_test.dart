@@ -1,0 +1,402 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+// Capturas: comprobación, plan y aplicación (spec gestion-de-versiones,
+// fase 5, T14 y T16). Nada llega a una tienda.
+
+const _app =
+    LinkedApp(id: 'a1', name: 'App', appleAppId: '111', googlePackage: 'com.x');
+const _iphone = 'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE';
+
+LibraryImage _img(String id,
+        {int w = 1290,
+        int h = 2796,
+        bool alpha = false,
+        int size = 1000,
+        String format = 'png'}) =>
+    LibraryImage(
+      id: id,
+      fileName: '$id.png',
+      format: format,
+      width: w,
+      height: h,
+      fileSize: size,
+      hasAlpha: alpha,
+      addedAt: DateTime.utc(2026, 12, 10),
+    );
+
+const _group = AppleShotGroup(
+  id: _iphone,
+  platform: 'IPHONE_APP_STORE',
+  maxCount: 3,
+  specs: [
+    AppleImageSpec(
+        specId: 's',
+        minWidth: 1290,
+        maxWidth: 1290,
+        minHeight: 2796,
+        maxHeight: 2796,
+        maxFileSize: 5000),
+  ],
+);
+
+AppleShotsState _apple(
+        {bool editable = true, List<AppleShotPlacement>? placed}) =>
+    AppleShotsState(
+      versionId: 'v230',
+      versionString: '2.3.0',
+      platform: 'IOS',
+      editable: editable,
+      localeIds: const {'es-ES': 'vl-es'},
+      groups: const [_group],
+      placements: {
+        'vl-es': placed ??
+            const [
+              AppleShotPlacement(id: 'pl-old', group: _iphone, imageId: 'as-a'),
+            ],
+      },
+    );
+
+const _aSlot = ShotSlot(Store.apple, 'es-ES', _iphone);
+const _gSlot = ShotSlot(Store.google, 'es-ES', 'phoneScreenshots');
+
+AppScreenshots _shots({Map<ShotSlot, List<String>>? draft}) => AppScreenshots(
+      library: [
+        _img('a'),
+        _img('b'),
+        _img('g1', w: 1080, h: 1920),
+        _img('g2', w: 1080, h: 1920),
+      ],
+      draft: draft ??
+          {
+            _aSlot: ['a', 'b'],
+            _gSlot: ['g1', 'g2'],
+          },
+      appleAssets: const {'a': 'as-a'},
+    );
+
+GoogleShotsSnapshot _google([List<GoogleShot>? now]) => GoogleShotsSnapshot({
+      ('es-ES', 'phoneScreenshots'):
+          now ?? const [GoogleShot(id: 'gold', sha256: 'old')],
+    });
+
+void main() {
+  group('comprobación', () {
+    test('App Store: medidas exactas, alfa y tamaño', () {
+      expect(appleImageIssues(_img('a'), _group), isEmpty);
+      expect(appleImageIssues(_img('a', w: 1284, h: 2778), _group).single,
+          'appleSize: 1290×2796');
+      expect(appleImageIssues(_img('a', alpha: true), _group), ['alpha']);
+      expect(appleImageIssues(_img('a', size: 6000), _group), ['tooBig']);
+    });
+
+    test('Google: lados, proporción, alfa y 15 MB', () {
+      expect(googleImageIssues(_img('g', w: 1080, h: 1920)), isEmpty);
+      expect(googleImageIssues(_img('g', w: 300, h: 600)), ['googleSize']);
+      expect(googleImageIssues(_img('g', w: 1000, h: 2100)), ['googleRatio']);
+      expect(googleImageIssues(_img('g', w: 1080, h: 1920, alpha: true)),
+          ['alpha']);
+      expect(
+          googleImageIssues(
+              _img('g', w: 1080, h: 1920, size: kGoogleMaxFileSize + 1)),
+          ['tooBig']);
+    });
+  });
+
+  group('planScreenshots', () {
+    test('cambios en las dos tiendas; solo se sube lo que falta', () {
+      final p =
+          planScreenshots(_app, _shots(), apple: _apple(), google: _google());
+      expect(p.changes.map((s) => s.slot), [_aSlot, _gSlot]);
+      final a = p.changes.first;
+      expect(a.current, ['pl-old']);
+      expect(a.toUpload, ['b'],
+          reason: '«a» ya está en la biblioteca de Apple');
+    });
+
+    test('lo que ya está igual no se toca', () {
+      final p = planScreenshots(
+        _app,
+        _shots(draft: {
+          _aSlot: ['a'],
+          _gSlot: ['g1', 'g2']
+        }),
+        apple: _apple(),
+        google: _google(const [
+          GoogleShot(id: 'x1', sha256: 'g1'),
+          GoogleShot(id: 'x2', sha256: 'g2'),
+        ]),
+      );
+      expect(p.slots.map((s) => s.status),
+          [ShotSlotStatus.unchanged, ShotSlotStatus.unchanged]);
+      expect(p.canApply, isFalse);
+    });
+
+    test('sin versión editable, App Store queda bloqueado y Google sigue', () {
+      final p = planScreenshots(_app, _shots(),
+          apple: _apple(editable: false), google: _google());
+      expect(p.blocked.single.issues, ['noEditableVersion']);
+      expect(p.changes.single.slot, _gSlot);
+    });
+
+    test('demasiadas, medidas malas o pocas de teléfono bloquean la ranura',
+        () {
+      final p = planScreenshots(
+        _app,
+        AppScreenshots(
+          library: [
+            _img('a'),
+            _img('bad', w: 100, h: 100),
+            _img('g1', w: 1080, h: 1920)
+          ],
+          draft: {
+            _aSlot: ['a', 'a', 'a', 'bad'],
+            _gSlot: ['g1'],
+          },
+        ),
+        apple: _apple(),
+        google: _google(),
+      );
+      final a = p.slots.firstWhere((s) => s.slot == _aSlot);
+      expect(a.status, ShotSlotStatus.blocked);
+      expect(a.issues, ['tooMany: 3', 'bad: appleSize: 1290×2796']);
+      final g = p.slots.firstWhere((s) => s.slot == _gSlot);
+      expect(g.issues, ['tooFew: 2']);
+    });
+
+    test('quitar todas es un cambio (Google no exige 2 si queda vacío)', () {
+      final p =
+          planScreenshots(_app, _shots(draft: {_gSlot: []}), google: _google());
+      expect(p.changes.single.want, isEmpty);
+    });
+  });
+
+  group('applyScreenshots', () {
+    late List<String> sent;
+    late List<Duration> waits;
+    late List<String> googleCalls;
+    late List<AppleShotPlacement> applePlaced;
+    late List<String> assetStates;
+    late List<GoogleShot> googleNow;
+    late bool googleUploadFails;
+
+    setUp(() {
+      sent = [];
+      waits = [];
+      googleCalls = [];
+      applePlaced = const [
+        AppleShotPlacement(id: 'pl-old', group: _iphone, imageId: 'as-a'),
+      ];
+      assetStates = ['UPLOAD_COMPLETE', 'PREPARE_FOR_SUBMISSION'];
+      googleNow = const [GoogleShot(id: 'gold', sha256: 'old')];
+      googleUploadFails = false;
+    });
+
+    var n = 0;
+    AppleShotOps appleOps() => AppleShotOps(
+          libraryId: () async => 'lib-1',
+          send: (w) async {
+            sent.add('${w.method} ${w.url.split('/v1/').last}');
+            if (w.url.endsWith('/v1/appAssetLibraryImages')) {
+              return {
+                'data': {
+                  'id': 'as-b',
+                  'attributes': {
+                    'uploadOperations': [
+                      {
+                        'method': 'PUT',
+                        'url': 'https://x.apple.com/u',
+                        'offset': 0,
+                        'length': 1000
+                      }
+                    ],
+                  },
+                },
+              };
+            }
+            if (w.url.endsWith('/v1/appAssetLibraryPlacements')) {
+              return {
+                'data': {'id': 'pl-new-${n++}'}
+              };
+            }
+            return {};
+          },
+          upload: (ops, bytes) async => sent.add('UPLOAD ${bytes.length}'),
+          readAsset: (id) async => AppleLibraryAsset(
+              id: id,
+              state: assetStates.length > 1
+                  ? assetStates.removeAt(0)
+                  : assetStates.first,
+              stateDetail: 'IMAGE_INCORRECT_DIMENSIONS'),
+          readPlacements: (_) async => applePlaced,
+        );
+
+    GoogleShotOps googleOps() => GoogleShotOps(
+          send: (w) async {
+            googleCalls
+                .add('${w.method} ${w.url.split('/applications/').last}');
+            return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
+          },
+          list: (edit, loc, type) async {
+            googleCalls.add('LIST $loc $type');
+            return googleNow;
+          },
+          upload: (edit, loc, type, bytes, mime) async {
+            if (googleUploadFails) throw ApiException(400, 'imagen rechazada');
+            googleCalls.add('UPLOAD $type ${bytes.length} $mime');
+            return const GoogleShot(id: 'new');
+          },
+          deleteEdit: (id) async => googleCalls.add('DELETE-EDIT $id'),
+        );
+
+    Future<ShotApplyResult> apply(AppScreenshots s) {
+      n = 0;
+      final plan = planScreenshots(_app, s, apple: _apple(), google: _google());
+      return applyScreenshots(_app, s, plan,
+          apple: _apple(),
+          bytesOf: (img) async => Uint8List(img.fileSize),
+          appleOps: appleOps(),
+          googleOps: googleOps(),
+          wait: (d) async => waits.add(d));
+    }
+
+    test('todo bien en las dos tiendas', () async {
+      final r = await apply(_shots());
+      expect(r.slots.map((s) => s.outcome), [ShotOutcome.ok, ShotOutcome.ok]);
+      expect(sent, [
+        'POST appAssetLibraryImages',
+        'UPLOAD 1000',
+        'PATCH appAssetLibraryImages/as-b',
+        'DELETE appAssetLibraryPlacements/pl-old',
+        'POST appAssetLibraryPlacements',
+        'POST appAssetLibraryPlacements',
+        'POST appAssetLibraryPlacementOrderingRequests',
+      ]);
+      expect(waits, [const Duration(seconds: 2)],
+          reason: 'se espera a que App Store la procese antes de tocar nada');
+      expect(r.newAppleAssets, {'b': 'as-b'});
+      expect(googleCalls, [
+        'POST com.x/edits',
+        'LIST es-ES phoneScreenshots',
+        'DELETE com.x/edits/e1/listings/es-ES/phoneScreenshots',
+        'UPLOAD phoneScreenshots 1000 image/png',
+        'UPLOAD phoneScreenshots 1000 image/png',
+        'POST com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+      ]);
+      final after = screenshotsAfterApply(
+          _shots(),
+          planScreenshots(_app, _shots(), apple: _apple(), google: _google()),
+          r);
+      expect(after.draft, isEmpty);
+      expect(after.appleAssets, {'a': 'as-a', 'b': 'as-b'});
+    });
+
+    test('si App Store cambió desde la simulación, esa ranura no se toca',
+        () async {
+      applePlaced = const [];
+      final r = await apply(_shots(draft: {
+        _aSlot: ['a', 'b']
+      }));
+      expect(r.slots.single.outcome, ShotOutcome.conflict);
+      expect(sent, isEmpty);
+    });
+
+    test('si App Store rechaza la imagen al procesarla, no se borra nada',
+        () async {
+      assetStates = ['FAILED'];
+      final r = await apply(_shots(draft: {
+        _aSlot: ['a', 'b']
+      }));
+      expect(r.slots.single.outcome, ShotOutcome.failed);
+      expect(r.slots.single.reason, 'assetFailed: IMAGE_INCORRECT_DIMENSIONS');
+      expect(sent.where((s) => s.startsWith('DELETE')), isEmpty);
+      expect(r.newAppleAssets, {'b': 'as-b'},
+          reason: 'se recuerda para no volver a subirla');
+    });
+
+    test('si tarda demasiado en procesarse, la ranura se deja para luego',
+        () async {
+      assetStates = ['UPLOAD_COMPLETE'];
+      final r = await apply(_shots(draft: {
+        _aSlot: ['a', 'b']
+      }));
+      expect(r.slots.single.outcome, ShotOutcome.skipped);
+      expect(r.slots.single.reason, 'assetProcessing');
+      expect(waits.length, kAssetPollDelays.length);
+      expect(sent.where((s) => s.startsWith('DELETE')), isEmpty);
+    });
+
+    test('si Google cambió, se borra la edición y no se confirma nada',
+        () async {
+      googleNow = const [GoogleShot(id: 'other')];
+      final r = await apply(_shots(draft: {
+        _gSlot: ['g1', 'g2']
+      }));
+      expect(r.slots.single.outcome, ShotOutcome.conflict);
+      expect(googleCalls.where((c) => c.contains(':commit')), isEmpty);
+      expect(googleCalls.last, 'DELETE-EDIT e1');
+    });
+
+    test('si una subida a Google falla, se borra la edición', () async {
+      googleUploadFails = true;
+      final r = await apply(_shots(draft: {
+        _gSlot: ['g1', 'g2']
+      }));
+      expect(r.slots.single.outcome, ShotOutcome.failed);
+      expect(googleCalls.last, 'DELETE-EDIT e1');
+      expect(googleCalls.where((c) => c.contains(':commit')), isEmpty);
+    });
+
+    test('el historial lleva una entrada por tienda', () async {
+      final r = await apply(_shots());
+      final h = screenshotHistoryEntries(_app, r, DateTime.utc(2026),
+          productName: 'Capturas', describe: (x) => x);
+      expect(h.map((e) => '${e.store.name}:${e.kind}:${e.changed}'),
+          ['apple:screenshots:1', 'google:screenshots:1']);
+      expect(h.first.details.single['after'], 2);
+    });
+  });
+
+  test(
+      'loadAppleShotsState: versión editable, grupos de su plataforma y '
+      'colocadas por idioma', () async {
+    final asked = <String>[];
+    final mac = const AppleShotGroup(
+        id: 'DESKTOP', platform: 'MAC_APP_STORE', maxCount: 10, specs: []);
+    final s = await loadAppleShotsState(
+      listing: () async => AppleListingSnapshot(
+        liveVersion: const AppleVersionRef(
+            id: 'v220', platform: 'IOS', versionString: '2.2.0'),
+        editableVersion: const AppleVersionRef(
+            id: 'v230',
+            platform: 'IOS',
+            versionString: '2.3.0',
+            state: 'PREPARE_FOR_SUBMISSION'),
+        platform: 'IOS',
+        locales: {
+          'es-ES': AppleLocaleTexts(values: const {}, versionLocId: 'vl-es'),
+          'en-US': AppleLocaleTexts(values: const {}),
+        },
+      ),
+      groups: () async => [_group, mac],
+      placements: (id) async {
+        asked.add(id);
+        return const [AppleShotPlacement(id: 'p1', group: _iphone)];
+      },
+    );
+    expect(s!.versionId, 'v230');
+    expect(s.editable, isTrue);
+    expect(s.localeIds, {'es-ES': 'vl-es'});
+    expect(s.groups.map((g) => g.id), [_iphone]);
+    expect(asked, ['vl-es']);
+    expect(s.inSlot('es-ES', _iphone).map((p) => p.id), ['p1']);
+
+    final none = await loadAppleShotsState(
+        listing: () async => AppleListingSnapshot(),
+        groups: () async => [],
+        placements: (_) async => []);
+    expect(none, isNull);
+  });
+}

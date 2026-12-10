@@ -4424,6 +4424,510 @@ abstract class AppLocalizations {
   /// **'Versión de {app}'**
   String releaseHistoryName(String app);
 
+  /// No description provided for @versionsScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get versionsScreenshots;
+
+  /// No description provided for @shotsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas de {app}'**
+  String shotsTitle(String app);
+
+  /// No description provided for @shotsIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. No se envía nada a revisión ni se publica.'**
+  String get shotsIntro;
+
+  /// No description provided for @shotsApplying.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando las capturas… (App Store puede tardar un par de minutos en procesarlas)'**
+  String get shotsApplying;
+
+  /// No description provided for @shotsConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aplicar las capturas de {app}?'**
+  String shotsConfirmTitle(String app);
+
+  /// No description provided for @shotsConfirmNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se ve en la ficha en cuanto se aplica.'**
+  String get shotsConfirmNote;
+
+  /// No description provided for @shotsHistoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas de {app}'**
+  String shotsHistoryName(String app);
+
+  /// No description provided for @shotsLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Biblioteca de imágenes'**
+  String get shotsLibrary;
+
+  /// No description provided for @shotsLibraryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay imágenes. Añade PNG o JPEG: se copian a Store Desk.'**
+  String get shotsLibraryEmpty;
+
+  /// No description provided for @shotsAddImages.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir imágenes'**
+  String get shotsAddImages;
+
+  /// No description provided for @shotsAddToSlot.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a la ranura que se ve'**
+  String get shotsAddToSlot;
+
+  /// No description provided for @shotsRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de la biblioteca'**
+  String get shotsRemove;
+
+  /// No description provided for @shotsRemoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar {name}?'**
+  String shotsRemoveTitle(String name);
+
+  /// No description provided for @shotsRemoveBody.
+  ///
+  /// In es, this message translates to:
+  /// **'También se quita de las ranuras del borrador donde está. Lo que ya está en las tiendas no cambia.'**
+  String get shotsRemoveBody;
+
+  /// No description provided for @shotsNotImages.
+  ///
+  /// In es, this message translates to:
+  /// **'No son PNG ni JPEG: {names}'**
+  String shotsNotImages(String names);
+
+  /// No description provided for @shotsNoStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincula la app a App Store o Google Play para gestionar sus capturas.'**
+  String get shotsNoStore;
+
+  /// No description provided for @shotsReadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las capturas: {error}'**
+  String shotsReadError(String error);
+
+  /// No description provided for @shotsNoAppleVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ninguna versión en App Store.'**
+  String get shotsNoAppleVersion;
+
+  /// No description provided for @shotsAppleEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}: se puede cambiar.'**
+  String shotsAppleEditable(String version);
+
+  /// No description provided for @shotsAppleNotEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}: no se puede cambiar ahora. Prepara una versión nueva para cambiar sus capturas.'**
+  String shotsAppleNotEditable(String version);
+
+  /// No description provided for @shotsGoogleWholeListing.
+  ///
+  /// In es, this message translates to:
+  /// **'En Google Play las capturas son de toda la ficha, no de una versión: se ven en cuanto se aplican.'**
+  String get shotsGoogleWholeListing;
+
+  /// No description provided for @shotsGooglePhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get shotsGooglePhone;
+
+  /// No description provided for @shotsGoogleTablet7.
+  ///
+  /// In es, this message translates to:
+  /// **'Tablet de 7\"'**
+  String get shotsGoogleTablet7;
+
+  /// No description provided for @shotsGoogleTablet10.
+  ///
+  /// In es, this message translates to:
+  /// **'Tablet de 10\"'**
+  String get shotsGoogleTablet10;
+
+  /// No description provided for @shotsGoogleTv.
+  ///
+  /// In es, this message translates to:
+  /// **'TV'**
+  String get shotsGoogleTv;
+
+  /// No description provided for @shotsGoogleWear.
+  ///
+  /// In es, this message translates to:
+  /// **'Wear OS'**
+  String get shotsGoogleWear;
+
+  /// No description provided for @shotsNoLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay idiomas para elegir.'**
+  String get shotsNoLocales;
+
+  /// No description provided for @shotsLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get shotsLocale;
+
+  /// No description provided for @shotsDevice.
+  ///
+  /// In es, this message translates to:
+  /// **'Dispositivo'**
+  String get shotsDevice;
+
+  /// No description provided for @shotsInStore.
+  ///
+  /// In es, this message translates to:
+  /// **'En la tienda ahora ({count})'**
+  String shotsInStore(int count);
+
+  /// No description provided for @shotsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna.'**
+  String get shotsNone;
+
+  /// No description provided for @shotsDraftNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios: esta ranura se deja como está.'**
+  String get shotsDraftNone;
+
+  /// No description provided for @shotsDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador: {count} de {max}'**
+  String shotsDraft(int count, int max);
+
+  /// No description provided for @shotsStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar esta ranura'**
+  String get shotsStart;
+
+  /// No description provided for @shotsMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más'**
+  String get shotsMore;
+
+  /// No description provided for @shotsCopyToAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar estas en todos los idiomas'**
+  String get shotsCopyToAll;
+
+  /// No description provided for @shotsCopyFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar de {locale}'**
+  String shotsCopyFrom(String locale);
+
+  /// No description provided for @shotsUseApple.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar las de App Store ({locale} · {slot})'**
+  String shotsUseApple(String locale, String slot);
+
+  /// No description provided for @shotsLeave.
+  ///
+  /// In es, this message translates to:
+  /// **'No cambiar esta ranura'**
+  String get shotsLeave;
+
+  /// No description provided for @shotsWillRemoveAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Si aplicas así, se quitan las {count} que hay ahora.'**
+  String shotsWillRemoveAll(int count);
+
+  /// No description provided for @shotsDraftEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Vacía. Añade imágenes de la biblioteca.'**
+  String get shotsDraftEmpty;
+
+  /// No description provided for @shotsMoveLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes'**
+  String get shotsMoveLeft;
+
+  /// No description provided for @shotsMoveRight.
+  ///
+  /// In es, this message translates to:
+  /// **'Después'**
+  String get shotsMoveRight;
+
+  /// No description provided for @shotsTakeOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Sacar de la ranura'**
+  String get shotsTakeOut;
+
+  /// No description provided for @shotsPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios pendientes'**
+  String get shotsPending;
+
+  /// No description provided for @shotsPendingNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay cambios pendientes.'**
+  String get shotsPendingNone;
+
+  /// No description provided for @shotsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} imágenes'**
+  String shotsCount(int count);
+
+  /// No description provided for @shotsDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar cambios'**
+  String get shotsDiscard;
+
+  /// No description provided for @shotsPlanChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Ranuras que cambian: {count}'**
+  String shotsPlanChanges(int count);
+
+  /// No description provided for @shotsPlanCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'{before} → {after} imágenes'**
+  String shotsPlanCounts(int before, int after);
+
+  /// No description provided for @shotsPlanUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Imágenes que se suben a App Store: {count}'**
+  String shotsPlanUpload(int count);
+
+  /// No description provided for @shotsPlanUnchanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Ranuras que ya están igual: {count}'**
+  String shotsPlanUnchanged(int count);
+
+  /// No description provided for @shotsIssueTooMany.
+  ///
+  /// In es, this message translates to:
+  /// **'más de {max} imágenes'**
+  String shotsIssueTooMany(String max);
+
+  /// No description provided for @shotsIssueTooFew.
+  ///
+  /// In es, this message translates to:
+  /// **'hacen falta al menos {min} capturas de teléfono'**
+  String shotsIssueTooFew(String min);
+
+  /// No description provided for @shotsIssueAppleSize.
+  ///
+  /// In es, this message translates to:
+  /// **'medida no válida (admite {sizes})'**
+  String shotsIssueAppleSize(String sizes);
+
+  /// No description provided for @shotsIssueAssetFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store rechazó la imagen ({detail})'**
+  String shotsIssueAssetFailed(String detail);
+
+  /// No description provided for @shotsIssueNoAppleApp.
+  ///
+  /// In es, this message translates to:
+  /// **'la app no está en App Store'**
+  String get shotsIssueNoAppleApp;
+
+  /// No description provided for @shotsIssueNoAppleReading.
+  ///
+  /// In es, this message translates to:
+  /// **'no se pudo leer App Store'**
+  String get shotsIssueNoAppleReading;
+
+  /// No description provided for @shotsIssueNoEditableVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'no hay versión que se pueda cambiar'**
+  String get shotsIssueNoEditableVersion;
+
+  /// No description provided for @shotsIssueUnknownGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'dispositivo que esta versión no admite'**
+  String get shotsIssueUnknownGroup;
+
+  /// No description provided for @shotsIssueNoLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'idioma que la versión no tiene'**
+  String get shotsIssueNoLocale;
+
+  /// No description provided for @shotsIssueNotInLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'la imagen ya no está en la biblioteca'**
+  String get shotsIssueNotInLibrary;
+
+  /// No description provided for @shotsIssueNoGoogleApp.
+  ///
+  /// In es, this message translates to:
+  /// **'la app no está en Google Play'**
+  String get shotsIssueNoGoogleApp;
+
+  /// No description provided for @shotsIssueNoGoogleReading.
+  ///
+  /// In es, this message translates to:
+  /// **'no se pudo leer Google Play'**
+  String get shotsIssueNoGoogleReading;
+
+  /// No description provided for @shotsIssueFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'solo PNG o JPEG'**
+  String get shotsIssueFormat;
+
+  /// No description provided for @shotsIssueAlpha.
+  ///
+  /// In es, this message translates to:
+  /// **'no puede tener transparencia'**
+  String get shotsIssueAlpha;
+
+  /// No description provided for @shotsIssueTooBig.
+  ///
+  /// In es, this message translates to:
+  /// **'archivo demasiado grande'**
+  String get shotsIssueTooBig;
+
+  /// No description provided for @shotsIssueGoogleSize.
+  ///
+  /// In es, this message translates to:
+  /// **'cada lado entre 320 y 3840 px'**
+  String get shotsIssueGoogleSize;
+
+  /// No description provided for @shotsIssueGoogleRatio.
+  ///
+  /// In es, this message translates to:
+  /// **'el lado largo no puede pasar del doble del corto'**
+  String get shotsIssueGoogleRatio;
+
+  /// No description provided for @shotsIssueStoreChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'la tienda cambió desde la simulación'**
+  String get shotsIssueStoreChanged;
+
+  /// No description provided for @shotsIssueUploadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'no se pudo subir una imagen'**
+  String get shotsIssueUploadFailed;
+
+  /// No description provided for @shotsIssueAssetProcessing.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store aún procesa las imágenes; vuelve a aplicar en unos minutos'**
+  String get shotsIssueAssetProcessing;
+
+  /// No description provided for @shotsIssuePartial.
+  ///
+  /// In es, this message translates to:
+  /// **'quedó a medias: revisa la ranura y vuelve a aplicar'**
+  String get shotsIssuePartial;
+
+  /// No description provided for @shotsIssueEditDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'no se aplicó (otra ranura de Google falló)'**
+  String get shotsIssueEditDiscarded;
+
+  /// No description provided for @shotsIssueGoogleEditFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'no se pudo abrir la edición de Google Play'**
+  String get shotsIssueGoogleEditFailed;
+
+  /// No description provided for @shotsDuoOuter.
+  ///
+  /// In es, this message translates to:
+  /// **'iPhone Duo · pantalla exterior'**
+  String get shotsDuoOuter;
+
+  /// No description provided for @shotsDuoInner.
+  ///
+  /// In es, this message translates to:
+  /// **'iPhone Duo · pantalla interior'**
+  String get shotsDuoInner;
+
+  /// No description provided for @shotsDynamicIslandLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'Dynamic Island grande'**
+  String get shotsDynamicIslandLarge;
+
+  /// No description provided for @shotsDynamicIslandMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Dynamic Island mediano'**
+  String get shotsDynamicIslandMedium;
+
+  /// No description provided for @shotsFaceIdLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'Face ID grande'**
+  String get shotsFaceIdLarge;
+
+  /// No description provided for @shotsFaceIdMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Face ID mediano'**
+  String get shotsFaceIdMedium;
+
+  /// No description provided for @shotsRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'obligatoria'**
+  String get shotsRequired;
+
+  /// No description provided for @shotsAllDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los tamaños'**
+  String get shotsAllDevices;
+
+  /// No description provided for @shotsGoogleRules.
+  ///
+  /// In es, this message translates to:
+  /// **'Google: cada lado entre 320 y 3840 px, el largo como mucho el doble del corto, hasta 15 MB, sin transparencia; teléfono de 2 a 8.'**
+  String get shotsGoogleRules;
+
   /// No description provided for @mcpTitle.
   ///
   /// In es, this message translates to:
