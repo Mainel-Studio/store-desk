@@ -1,0 +1,7 @@
+{
+  "data": [
+    {"type": "builds", "id": "build-77", "attributes": {"version": "77", "uploadedDate": "2026-12-09T10:00:00-08:00", "processingState": "VALID", "expired": false}},
+    {"type": "builds", "id": "build-76", "attributes": {"version": "76", "uploadedDate": "2026-12-08T09:00:00-08:00", "processingState": "VALID", "expired": false}}
+  ],
+  "links": {"self": "https://api.appstoreconnect.apple.com/v1/builds"}
+}

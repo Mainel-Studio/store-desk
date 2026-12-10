@@ -1,0 +1,253 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/design_system/store_theme.dart';
+import 'package:store_desk/src/features/versions/versions_page.dart';
+import 'package:store_desk/src/l10n.dart';
+import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+// «Preparar versión» (gestion-de-versiones, fase 2: CA-4, CA-5, CA-7, CA-8).
+// Nada llega a una tienda: los envíos se apuntan en una lista.
+
+class _MemoryStore extends LocalStore {
+  _MemoryStore(this.data);
+  LocalData data;
+  @override
+  Future<LocalData> load() async => data;
+  @override
+  Future<void> save(LocalData d) async => data = d;
+}
+
+class _Connected extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials(
+      apple: AppleCredentials('i', 'k', 'pem'),
+      google: GoogleCredentials('svc@x', 'pem', 'https://oauth2.test/token'));
+}
+
+const _app = LinkedApp(
+    id: 'a1',
+    name: 'Orbit Notes',
+    appleAppId: '111',
+    googlePackage: 'com.example.orbit');
+
+const _live = AppleStoreVersion(
+    id: 'v220',
+    platform: 'IOS',
+    versionString: '2.2.0',
+    state: 'READY_FOR_DISTRIBUTION');
+const _created = AppleStoreVersion(
+    id: 'v230',
+    platform: 'IOS',
+    versionString: '2.3.0',
+    state: 'PREPARE_FOR_SUBMISSION');
+
+AppleListingSnapshot _listing(bool created) => AppleListingSnapshot(
+      liveVersion: const AppleVersionRef(
+          id: 'v220',
+          platform: 'IOS',
+          versionString: '2.2.0',
+          state: 'READY_FOR_DISTRIBUTION'),
+      editableVersion: created
+          ? const AppleVersionRef(
+              id: 'v230',
+              platform: 'IOS',
+              versionString: '2.3.0',
+              state: 'PREPARE_FOR_SUBMISSION')
+          : null,
+      platforms: const ['IOS'],
+      platform: 'IOS',
+      locales: {
+        'es-ES': AppleLocaleTexts(
+            values: const {ListingField.appleWhatsNew: 'Correcciones.'},
+            versionLocId: created ? 'vl-230' : 'vl-220'),
+      },
+    );
+
+GoogleTracksSnapshot _tracks() => GoogleTracksSnapshot(
+      PlayClient.trackReleasesFromJson('production', {
+        'releases': [
+          {
+            'name': '41 (2.2.0)',
+            'versionCodes': ['41'],
+            'status': 'completed',
+          },
+        ],
+      }),
+      bundleVersionCodes: const ['41', '43'],
+    );
+
+class _Harness {
+  final sent = <String>[];
+  final deleted = <String>[];
+  var created = false;
+  late _MemoryStore store;
+
+  Future<void> open(WidgetTester tester, ReleaseDraft draft) async {
+    tester.view.physicalSize = const Size(1400, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    store = _MemoryStore(
+        LocalData(apps: const [_app], releaseDrafts: {'a1': draft}));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        localStoreProvider.overrideWithValue(store),
+        credentialsProvider.overrideWith(_Connected.new),
+        appleVersionsProvider.overrideWith((ref, _) async =>
+            ReleaseSnapshots(apple: [if (created) _created, _live])),
+        googleTracksProvider.overrideWith((ref, _) async => ReleaseSnapshots(
+            google: _tracks(), googleReadAt: DateTime.utc(2026, 12, 10))),
+        appleListingProvider.overrideWith(
+            (ref, _) async => ListingSnapshots(apple: _listing(created))),
+        listingSendersProvider.overrideWithValue((
+          apple: (w) async {
+            sent.add('${w.method} ${w.url}');
+            if (w.method == 'POST' && w.url.endsWith('/v1/appStoreVersions')) {
+              created = true;
+              return {
+                'data': {'id': 'v230'}
+              };
+            }
+            return {};
+          },
+          google: (w) async {
+            sent.add('${w.method} ${w.url}');
+            return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
+          },
+        )),
+        releaseOpsProvider.overrideWithValue((
+          appleVersions: (_) async => [if (created) _created, _live],
+          appleBuilds: (appId, version, platform) async => const [
+                AppleBuildRef(id: 'build-77', version: '77'),
+              ],
+          googleProduction: (pkg, editId) async =>
+              _tracks().inTrack('production'),
+          googleDeleteEdit: (pkg, editId) async => deleted.add(editId),
+        )),
+      ],
+      child: MaterialApp(
+        theme: storeTheme(Brightness.light),
+        localizationsDelegates: deskLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: const Scaffold(body: VersionsPage(app: _app)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('versions-prepare')));
+    await tester.pumpAndSettle();
+  }
+}
+
+final _seed = ReleaseDraft(
+  versionString: '2.3.0',
+  applePlatform: 'IOS',
+  appleBuildId: 'build-77',
+  appleBuildVersion: '77',
+  appleReleaseType: 'AFTER_APPROVAL',
+  google: true,
+);
+
+void main() {
+  testWidgets('prepara la versión en las dos tiendas sin enviarla a revisión',
+      (tester) async {
+    final h = _Harness();
+    await h.open(tester, _seed);
+    expect(find.byKey(const ValueKey('prepare-release')), findsOneWidget);
+
+    // versionCode subido y aún no publicado; el nombre se propone solo.
+    expect(find.byKey(const ValueKey('release-code-41')), findsNothing,
+        reason: 'el 41 ya está en producción');
+    await tester.tap(find.byKey(const ValueKey('release-code-43')));
+    await tester.pumpAndSettle();
+    expect(h.store.data.releaseDrafts['a1']!.googleVersionCodes, ['43']);
+    expect(h.store.data.releaseDrafts['a1']!.googleName, '43 (2.3.0)');
+
+    // Novedades de App Store en el borrador de Textos; Google las copia.
+    await tester.enterText(
+        find.descendant(
+            of: find.byKey(const ValueKey('release-apple-notes-es-ES')),
+            matching: find.byType(TextField)),
+        'Modo oscuro.');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('release-copy-es-ES')));
+    await tester.pumpAndSettle();
+    expect(h.store.data.releaseDrafts['a1']!.googleNotes,
+        {'es-ES': 'Modo oscuro.'});
+    expect(h.store.data.listingDrafts['a1']!.edits.values.single.value,
+        'Modo oscuro.');
+
+    await tester.tap(find.byKey(const ValueKey('release-simulate')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('release-plan-dialog')), findsOneWidget);
+    expect(
+        find.text('App Store · Crear la versión 2.3.0 (iOS)'), findsOneWidget);
+    expect(find.text('App Store · Novedades de App Store (es-ES)'),
+        findsOneWidget);
+    expect(find.text('App Store · Build: 77'), findsOneWidget);
+    expect(find.text('Google Play · Borrador en producción: 43 (2.3.0)'),
+        findsOneWidget);
+    expect(h.sent, isEmpty, reason: 'Simular no envía nada');
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('release-apply')));
+    await tester.pumpAndSettle();
+    expect(
+        find.byKey(const ValueKey('release-confirm-dialog')), findsOneWidget);
+    expect(h.sent, isEmpty, reason: 'nada antes de confirmar');
+    await tester.tap(find.byKey(const ValueKey('release-confirm-apply')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('release-result-dialog')), findsOneWidget);
+
+    expect(h.sent, [
+      'POST https://api.appstoreconnect.apple.com/v1/appStoreVersions',
+      'PATCH https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/vl-230',
+      'PATCH https://api.appstoreconnect.apple.com/v1/appStoreVersions/v230',
+      'PATCH https://api.appstoreconnect.apple.com/v1/appStoreVersions/v230/relationships/build',
+      'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits',
+      'PUT https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1/tracks/production',
+      'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+    ]);
+    expect(h.sent.where((s) => s.contains('reviewSubmission')), isEmpty);
+    expect(h.deleted, isEmpty);
+    expect(h.store.data.releaseDrafts, isEmpty,
+        reason: 'todo aplicado: no queda borrador');
+    expect(
+        h.store.data.history.map((e) => e.kind).toSet(), {'texts', 'versions'});
+  });
+
+  testWidgets('con un bloqueo, Aplicar enseña el motivo y no envía nada',
+      (tester) async {
+    final h = _Harness();
+    await h.open(
+        tester,
+        _seed.copyWith(
+            googleVersionCodes: ['43'],
+            googleNotes: {'es-ES': 'a' * (kGoogleReleaseNotesLimit + 1)}));
+    await tester.tap(find.byKey(const ValueKey('release-apply')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('release-plan-dialog')), findsOneWidget);
+    expect(
+        find.text(
+            'Google Play · Las novedades de Google en es-ES pasan de 500 caracteres.'),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('release-confirm-dialog')), findsNothing);
+    expect(h.sent, isEmpty);
+  });
+
+  testWidgets('descartar borra el borrador de versión y vuelve',
+      (tester) async {
+    final h = _Harness();
+    await h.open(tester, _seed);
+    await tester.tap(find.byKey(const ValueKey('release-discard')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('release-discard-confirm')));
+    await tester.pumpAndSettle();
+    expect(h.store.data.releaseDrafts, isEmpty);
+    expect(find.byKey(const ValueKey('prepare-release')), findsNothing);
+    expect(h.sent, isEmpty);
+  });
+}

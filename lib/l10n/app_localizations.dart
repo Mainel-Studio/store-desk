@@ -3770,6 +3770,660 @@ abstract class AppLocalizations {
   /// **'estimado'**
   String get admobEstimated;
 
+  /// No description provided for @navVersions.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones'**
+  String get navVersions;
+
+  /// No description provided for @versionsReload.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get versionsReload;
+
+  /// No description provided for @versionsColVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get versionsColVersion;
+
+  /// No description provided for @versionsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app todavía no tiene versiones en las tiendas.'**
+  String get versionsEmpty;
+
+  /// No description provided for @versionsStoreError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las versiones de {store}: {error}'**
+  String versionsStoreError(String store, String error);
+
+  /// No description provided for @versionsCacheError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar la última lectura de Google Play: {error}. Las versiones mostradas son válidas.'**
+  String versionsCacheError(String error);
+
+  /// No description provided for @versionsPlatformAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get versionsPlatformAll;
+
+  /// No description provided for @versionsBuild.
+  ///
+  /// In es, this message translates to:
+  /// **'Build {build}'**
+  String versionsBuild(String build);
+
+  /// No description provided for @versionsCodes.
+  ///
+  /// In es, this message translates to:
+  /// **'Código {codes}'**
+  String versionsCodes(String codes);
+
+  /// No description provided for @versionsRollout.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} %'**
+  String versionsRollout(int percent);
+
+  /// No description provided for @versionsPhasedDay.
+  ///
+  /// In es, this message translates to:
+  /// **'día {day} de 7'**
+  String versionsPhasedDay(int day);
+
+  /// No description provided for @versionsReleaseManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación manual'**
+  String get versionsReleaseManual;
+
+  /// No description provided for @versionsReleaseAfterApproval.
+  ///
+  /// In es, this message translates to:
+  /// **'Al aprobarse'**
+  String get versionsReleaseAfterApproval;
+
+  /// No description provided for @versionsReleaseScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Programada'**
+  String get versionsReleaseScheduled;
+
+  /// No description provided for @versionsNotesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Notas en 1 idioma} other{Notas en {count} idiomas}}'**
+  String versionsNotesCount(int count);
+
+  /// No description provided for @versionsNoName.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get versionsNoName;
+
+  /// No description provided for @versionsStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'En preparación'**
+  String get versionsStatusDraft;
+
+  /// No description provided for @versionsStatusInReview.
+  ///
+  /// In es, this message translates to:
+  /// **'En revisión'**
+  String get versionsStatusInReview;
+
+  /// No description provided for @versionsStatusRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazada'**
+  String get versionsStatusRejected;
+
+  /// No description provided for @versionsStatusReadyToRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista para publicar'**
+  String get versionsStatusReadyToRelease;
+
+  /// No description provided for @versionsStatusReleasing.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicando'**
+  String get versionsStatusReleasing;
+
+  /// No description provided for @versionsStatusPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausada'**
+  String get versionsStatusPaused;
+
+  /// No description provided for @versionsStatusReleased.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicada'**
+  String get versionsStatusReleased;
+
+  /// No description provided for @versionsStatusReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'Sustituida'**
+  String get versionsStatusReplaced;
+
+  /// No description provided for @versionsTrackProduction.
+  ///
+  /// In es, this message translates to:
+  /// **'Producción'**
+  String get versionsTrackProduction;
+
+  /// No description provided for @versionsTrackBeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas abiertas'**
+  String get versionsTrackBeta;
+
+  /// No description provided for @versionsTrackAlpha.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas cerradas'**
+  String get versionsTrackAlpha;
+
+  /// No description provided for @versionsTrackInternal.
+  ///
+  /// In es, this message translates to:
+  /// **'Pruebas internas'**
+  String get versionsTrackInternal;
+
+  /// No description provided for @versionsScopeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué cambia con cada versión'**
+  String get versionsScopeTitle;
+
+  /// No description provided for @versionsScopeHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.'**
+  String get versionsScopeHelp;
+
+  /// No description provided for @versionsScopeVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'De la versión'**
+  String get versionsScopeVersion;
+
+  /// No description provided for @versionsScopeApp.
+  ///
+  /// In es, this message translates to:
+  /// **'De toda la app'**
+  String get versionsScopeApp;
+
+  /// No description provided for @versionsScopeNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No existe'**
+  String get versionsScopeNone;
+
+  /// No description provided for @versionsDatumBinary.
+  ///
+  /// In es, this message translates to:
+  /// **'Binario (build o versionCode)'**
+  String get versionsDatumBinary;
+
+  /// No description provided for @versionsDatumWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get versionsDatumWhatsNew;
+
+  /// No description provided for @versionsDatumDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get versionsDatumDescription;
+
+  /// No description provided for @versionsDatumKeywords.
+  ///
+  /// In es, this message translates to:
+  /// **'Keywords'**
+  String get versionsDatumKeywords;
+
+  /// No description provided for @versionsDatumNameAndSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y subtítulo'**
+  String get versionsDatumNameAndSubtitle;
+
+  /// No description provided for @versionsDatumScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas y vídeos'**
+  String get versionsDatumScreenshots;
+
+  /// No description provided for @versionsDatumReviewDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos para la revisión'**
+  String get versionsDatumReviewDetails;
+
+  /// No description provided for @versionsDatumRollout.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación y despliegue gradual'**
+  String get versionsDatumRollout;
+
+  /// No description provided for @versionsReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.'**
+  String get versionsReadOnly;
+
+  /// No description provided for @versionsPrepare.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión'**
+  String get versionsPrepare;
+
+  /// No description provided for @releaseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión de {app}'**
+  String releaseTitle(String app);
+
+  /// No description provided for @releaseIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Prepara la versión en las tiendas sin enviarla a revisión ni publicarla. Lo que escribes se guarda en este Mac hasta Aplicar.'**
+  String get releaseIntro;
+
+  /// No description provided for @releaseBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a Versiones'**
+  String get releaseBack;
+
+  /// No description provided for @releaseVersionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de versión'**
+  String get releaseVersionLabel;
+
+  /// No description provided for @releaseAppleToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar en App Store'**
+  String get releaseAppleToggle;
+
+  /// No description provided for @releaseGoogleToggle.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar en Google Play'**
+  String get releaseGoogleToggle;
+
+  /// No description provided for @releasePlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataforma'**
+  String get releasePlatform;
+
+  /// No description provided for @releaseBuild.
+  ///
+  /// In es, this message translates to:
+  /// **'Build'**
+  String get releaseBuild;
+
+  /// No description provided for @releaseBuildNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin elegir'**
+  String get releaseBuildNone;
+
+  /// No description provided for @releaseBuildEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay builds procesadas de la {version}. Súbela con Xcode o Transporter y vuelve aquí.'**
+  String releaseBuildEmpty(String version);
+
+  /// No description provided for @releaseBuildError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las builds: {error}'**
+  String releaseBuildError(String error);
+
+  /// No description provided for @releaseType.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación'**
+  String get releaseType;
+
+  /// No description provided for @releaseKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambiar'**
+  String get releaseKeep;
+
+  /// No description provided for @releaseTypeManual.
+  ///
+  /// In es, this message translates to:
+  /// **'Manual'**
+  String get releaseTypeManual;
+
+  /// No description provided for @releaseTypeAfterApproval.
+  ///
+  /// In es, this message translates to:
+  /// **'Al aprobarse'**
+  String get releaseTypeAfterApproval;
+
+  /// No description provided for @releaseTypeScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Programada'**
+  String get releaseTypeScheduled;
+
+  /// No description provided for @releasePickDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fecha'**
+  String get releasePickDate;
+
+  /// No description provided for @releasePhased.
+  ///
+  /// In es, this message translates to:
+  /// **'Despliegue en 7 días'**
+  String get releasePhased;
+
+  /// No description provided for @releasePhasedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get releasePhasedOn;
+
+  /// No description provided for @releasePhasedOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get releasePhasedOff;
+
+  /// No description provided for @releaseVersionCodes.
+  ///
+  /// In es, this message translates to:
+  /// **'versionCodes'**
+  String get releaseVersionCodes;
+
+  /// No description provided for @releaseVersionCodesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Separados por comas'**
+  String get releaseVersionCodesHint;
+
+  /// No description provided for @releaseGoogleName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del lanzamiento'**
+  String get releaseGoogleName;
+
+  /// No description provided for @releaseNotesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get releaseNotesTitle;
+
+  /// No description provided for @releaseCopyFromApple.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar de App Store'**
+  String get releaseCopyFromApple;
+
+  /// No description provided for @releaseNoLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay idiomas: lee la ficha de App Store o escribe las notas de Google en Textos.'**
+  String get releaseNoLocales;
+
+  /// No description provided for @releaseDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar borrador'**
+  String get releaseDiscard;
+
+  /// No description provided for @releaseDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar el borrador de versión?'**
+  String get releaseDiscardTitle;
+
+  /// No description provided for @releaseDiscardBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra lo que has preparado en este Mac. Las novedades de App Store siguen en Textos. No se envía nada a las tiendas.'**
+  String get releaseDiscardBody;
+
+  /// No description provided for @releaseReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo las tiendas…'**
+  String get releaseReading;
+
+  /// No description provided for @releaseApplying.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando la versión…'**
+  String get releaseApplying;
+
+  /// No description provided for @releaseSimulateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Simulación'**
+  String get releaseSimulateTitle;
+
+  /// No description provided for @releaseNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada que preparar.'**
+  String get releaseNothing;
+
+  /// No description provided for @releaseBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede aplicar hasta corregir esto:'**
+  String get releaseBlocked;
+
+  /// No description provided for @releaseNotSent.
+  ///
+  /// In es, this message translates to:
+  /// **'No se envía:'**
+  String get releaseNotSent;
+
+  /// No description provided for @releaseRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'Peticiones'**
+  String get releaseRequests;
+
+  /// No description provided for @releaseConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Preparar la {version} de {app}?'**
+  String releaseConfirmTitle(String version, String app);
+
+  /// No description provided for @releaseConfirmNote.
+  ///
+  /// In es, this message translates to:
+  /// **'No se envía a revisión ni se publica. En Google Play queda un borrador en producción que publicas tú desde la consola.'**
+  String get releaseConfirmNote;
+
+  /// No description provided for @releaseStoreChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Las tiendas cambiaron mientras confirmabas. No se ha enviado nada: vuelve a simular.'**
+  String get releaseStoreChanged;
+
+  /// No description provided for @releaseResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado'**
+  String get releaseResultTitle;
+
+  /// No description provided for @releaseStepCreateVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear la versión {version} ({platform})'**
+  String releaseStepCreateVersion(String version, String platform);
+
+  /// No description provided for @releaseStepWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades de App Store ({locale})'**
+  String releaseStepWhatsNew(String locale);
+
+  /// No description provided for @releaseStepReleaseType.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación: {value}'**
+  String releaseStepReleaseType(String value);
+
+  /// No description provided for @releaseStepBuild.
+  ///
+  /// In es, this message translates to:
+  /// **'Build: {value}'**
+  String releaseStepBuild(String value);
+
+  /// No description provided for @releaseStepPhasedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar el despliegue en 7 días'**
+  String get releaseStepPhasedOn;
+
+  /// No description provided for @releaseStepPhasedOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el despliegue en 7 días'**
+  String get releaseStepPhasedOff;
+
+  /// No description provided for @releaseStepGoogleEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir una edición'**
+  String get releaseStepGoogleEdit;
+
+  /// No description provided for @releaseStepGoogleDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador en producción: {name}'**
+  String releaseStepGoogleDraft(String name);
+
+  /// No description provided for @releaseStepGoogleReplaces.
+  ///
+  /// In es, this message translates to:
+  /// **'Sustituye el borrador {name}'**
+  String releaseStepGoogleReplaces(String name);
+
+  /// No description provided for @releaseStepGoogleCommit.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar la edición (sin publicar)'**
+  String get releaseStepGoogleCommit;
+
+  /// No description provided for @releaseBlockNoVersionString.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el número de versión.'**
+  String get releaseBlockNoVersionString;
+
+  /// No description provided for @releaseBlockOtherEditable.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store ya tiene la {version} en preparación y solo cabe una. Usa ese número o cámbialo en App Store Connect.'**
+  String releaseBlockOtherEditable(String version);
+
+  /// No description provided for @releaseBlockTextsPending.
+  ///
+  /// In es, this message translates to:
+  /// **'En Textos hay preparada otra versión ({version}).'**
+  String releaseBlockTextsPending(String version);
+
+  /// No description provided for @releaseBlockVersionExists.
+  ///
+  /// In es, this message translates to:
+  /// **'La {version} ya existe en App Store.'**
+  String releaseBlockVersionExists(String version);
+
+  /// No description provided for @releaseBlockScheduledNoDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Una publicación programada necesita fecha.'**
+  String get releaseBlockScheduledNoDate;
+
+  /// No description provided for @releaseBlockNoVersionCodes.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un versionCode.'**
+  String get releaseBlockNoVersionCodes;
+
+  /// No description provided for @releaseBlockBadVersionCode.
+  ///
+  /// In es, this message translates to:
+  /// **'«{code}» no es un versionCode.'**
+  String releaseBlockBadVersionCode(String code);
+
+  /// No description provided for @releaseBlockUnknownVersionCode.
+  ///
+  /// In es, this message translates to:
+  /// **'El versionCode {code} no está subido a Google Play.'**
+  String releaseBlockUnknownVersionCode(String code);
+
+  /// No description provided for @releaseBlockAlreadyInProduction.
+  ///
+  /// In es, this message translates to:
+  /// **'El versionCode {code} ya está en producción.'**
+  String releaseBlockAlreadyInProduction(String code);
+
+  /// No description provided for @releaseBlockNotesTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Las novedades de Google en {locale} pasan de 500 caracteres.'**
+  String releaseBlockNotesTooLong(String locale);
+
+  /// No description provided for @releaseBlockReadingOutdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a leer Google Play (Actualizar) antes de preparar.'**
+  String get releaseBlockReadingOutdated;
+
+  /// No description provided for @releaseSkipUnchanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está así en la tienda.'**
+  String get releaseSkipUnchanged;
+
+  /// No description provided for @releaseSkipPhasedStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'El despliegue ya empezó; no se quita.'**
+  String get releaseSkipPhasedStarted;
+
+  /// No description provided for @releaseSkipNewVersionNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró la versión nueva al releer App Store.'**
+  String get releaseSkipNewVersionNotFound;
+
+  /// No description provided for @releaseSkipTrackChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'La pista de producción cambió en Google Play; no se envió nada.'**
+  String get releaseSkipTrackChanged;
+
+  /// No description provided for @releaseHistoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión de {app}'**
+  String releaseHistoryName(String app);
+
   /// No description provided for @mcpTitle.
   ///
   /// In es, this message translates to:

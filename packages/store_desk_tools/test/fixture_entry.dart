@@ -7,6 +7,7 @@ import 'package:store_desk_tools/src/mcp.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import 'texts_fixture.dart';
+import 'versions_fixture.dart';
 
 /// Deja constancia de qué se abre y se lee, para probar que Google no.
 void _log(String line) => File('${Platform.environment['HOME']}/opened.log')
@@ -91,6 +92,15 @@ class _FixturePricing extends PricingReader {
       throw RangeError('sentinel-sensitive-secret');
     }
     return textsAppleFor(app.id, platform: platform);
+  }
+
+  @override
+  Future<List<AppleStoreVersion>> readAppleVersions(LinkedApp app) async {
+    _log('readAppleVersions ${app.id}');
+    if (app.id == 'versionsfail') {
+      throw ApiException(403, 'sentinel-sensitive-secret');
+    }
+    return versionsAppleFor(app.id);
   }
 
   @override

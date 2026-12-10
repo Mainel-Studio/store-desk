@@ -10,6 +10,7 @@ import '../../core/countries.dart';
 import '../../core/discount_engine.dart';
 import '../../core/listing_text.dart';
 import '../../core/models.dart';
+import '../../core/releases.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
 
@@ -373,6 +374,65 @@ class AscClient {
       for (final v in r.data)
         ((v['attributes'] as Map?)?['appVersionState'] ??
             (v['attributes'] as Map?)?['appStoreState']) as String?,
+    ];
+  }
+
+  /// Todas las versiones de la app en todas las plataformas, con su build y
+  /// su despliegue en 7 días (spec gestion-de-versiones, fase 1). Solo lee.
+  Future<List<AppleStoreVersion>> listVersions(String appId) async {
+    final id = Uri.encodeComponent(appId);
+    final r = await _getAll('/v1/apps/$id/appStoreVersions'
+        '?include=build,appStoreVersionPhasedRelease&limit=200');
+    final included = <String, Map<String, dynamic>>{
+      for (final i in r.included)
+        if (i['type'] is String && i['id'] is String)
+          '${i['type']}/${i['id']}': i,
+    };
+    Map<String, dynamic>? related(
+        Map<String, dynamic> v, String rel, String type) {
+      final relId = _relId(v, rel);
+      return relId == null ? null : included['$type/$relId'];
+    }
+
+    DateTime? date(Object? v) =>
+        v is String ? DateTime.tryParse(v)?.toUtc() : null;
+
+    return [
+      for (final v in r.data)
+        () {
+          final at = _attrs(v);
+          final b = related(v, 'build', 'builds');
+          final p = related(v, 'appStoreVersionPhasedRelease',
+              'appStoreVersionPhasedReleases');
+          final bAt = b == null ? null : _attrs(b);
+          final pAt = p == null ? null : _attrs(p);
+          return AppleStoreVersion(
+            id: v['id'] as String,
+            platform: (at['platform'] as String?) ?? '',
+            versionString: (at['versionString'] as String?) ?? '',
+            state: (at['appVersionState'] ?? at['appStoreState']) as String?,
+            releaseType: at['releaseType'] as String?,
+            earliestReleaseDate: date(at['earliestReleaseDate']),
+            createdDate: date(at['createdDate']),
+            build: b == null
+                ? null
+                : AppleBuildRef(
+                    id: b['id'] as String,
+                    version: '${bAt!['version'] ?? ''}',
+                    uploadedDate: date(bAt['uploadedDate']),
+                    processingState: bAt['processingState'] as String?,
+                  ),
+            phasedRelease: p == null || pAt!['phasedReleaseState'] is! String
+                ? null
+                : ApplePhasedRelease(
+                    id: p['id'] as String,
+                    state: pAt['phasedReleaseState'] as String,
+                    currentDayNumber:
+                        (pAt['currentDayNumber'] as num?)?.toInt(),
+                    startDate: date(pAt['startDate']),
+                  ),
+          );
+        }(),
     ];
   }
 
@@ -1068,6 +1128,105 @@ class AscClient {
         'attributes': attrs,
       },
     });
+  }
+
+  // -------------------------------------------- Versiones (fase 2)
+
+  static const _releaseTypes = {'MANUAL', 'AFTER_APPROVAL', 'SCHEDULED'};
+
+  /// Tipo de publicación de una versión ([versionId] puede ser
+  /// [kNewVersionId]). Con SCHEDULED hace falta [earliestReleaseDate].
+  static WriteRequest releaseTypeRequest(String versionId, String releaseType,
+      {DateTime? earliestReleaseDate}) {
+    if (!_releaseTypes.contains(releaseType)) {
+      throw ArgumentError.value(releaseType, 'releaseType');
+    }
+    if (releaseType == 'SCHEDULED' && earliestReleaseDate == null) {
+      throw ArgumentError.value(null, 'earliestReleaseDate',
+          'una publicación programada necesita fecha');
+    }
+    return WriteRequest(
+        'PATCH', '$_host/v1/appStoreVersions/${_pathId(versionId)}', {
+      'data': {
+        'type': 'appStoreVersions',
+        'id': versionId,
+        'attributes': {
+          'releaseType': releaseType,
+          if (releaseType == 'SCHEDULED')
+            'earliestReleaseDate': earliestReleaseDate!
+                .toUtc()
+                .toIso8601String()
+                .replaceFirst(RegExp(r'\.\d+Z$'), 'Z'),
+        },
+      },
+    });
+  }
+
+  /// Enlaza [buildId] a la versión ([versionId] puede ser [kNewVersionId]).
+  static WriteRequest attachBuildRequest(String versionId, String buildId) {
+    if (isListingPlaceholder(buildId)) {
+      throw ArgumentError.value(buildId, 'buildId');
+    }
+    return WriteRequest(
+        'PATCH',
+        '$_host/v1/appStoreVersions/${_pathId(versionId)}/relationships/build',
+        {
+          'data': {'type': 'builds', 'id': buildId},
+        });
+  }
+
+  /// Activa el despliegue en 7 días de la versión; empieza al publicarla.
+  static WriteRequest enablePhasedReleaseRequest(String versionId) =>
+      WriteRequest('POST', '$_host/v1/appStoreVersionPhasedReleases', {
+        'data': {
+          'type': 'appStoreVersionPhasedReleases',
+          'attributes': {'phasedReleaseState': 'INACTIVE'},
+          'relationships': {
+            'appStoreVersion': {
+              'data': {'type': 'appStoreVersions', 'id': versionId}
+            },
+          },
+        },
+      });
+
+  /// Quita un despliegue en 7 días que aún no ha empezado.
+  static WriteRequest disablePhasedReleaseRequest(String phasedReleaseId) =>
+      WriteRequest(
+          'DELETE',
+          '$_host/v1/appStoreVersionPhasedReleases/'
+              '${encodeListingSegment(phasedReleaseId)}',
+          const {});
+
+  /// Builds procesadas y sin caducar de ese número y plataforma, la más
+  /// reciente primero. Solo lee.
+  Future<List<AppleBuildRef>> listBuilds(
+      String appId, String versionString, String platform) async {
+    final q = {
+      'filter[app]': appId,
+      'filter[preReleaseVersion.version]': versionString,
+      'filter[preReleaseVersion.platform]': platform,
+      'filter[processingState]': 'VALID',
+      'filter[expired]': 'false',
+      'sort': '-uploadedDate',
+      'limit': '50',
+    };
+    final query = q.entries
+        .map((e) =>
+            '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+        .join('&');
+    final r = await _get('/v1/builds?$query');
+    return [
+      for (final b
+          in ((r['data'] as List?) ?? const []).cast<Map<String, dynamic>>())
+        AppleBuildRef(
+          id: b['id'] as String,
+          version: '${_attrs(b)['version'] ?? ''}',
+          uploadedDate: _attrs(b)['uploadedDate'] is String
+              ? DateTime.tryParse(_attrs(b)['uploadedDate'] as String)?.toUtc()
+              : null,
+          processingState: _attrs(b)['processingState'] as String?,
+        ),
+    ];
   }
 
   // ------------------------------------------------------------ Conveniencia

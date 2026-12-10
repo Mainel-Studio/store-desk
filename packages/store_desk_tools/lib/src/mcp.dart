@@ -97,6 +97,14 @@ const _tools = [
     'inputSchema': _textsSchema,
   },
   {
+    'name': 'list_versions',
+    'description': 'Lista las versiones de una app agrupadas por número: '
+        'estado, build y despliegue en App Store (en vivo) y lanzamientos '
+        'de Google Play (de la última lectura de la app de escritorio, con '
+        'su fecha). Solo lee.',
+    'inputSchema': _textsSchema,
+  },
+  {
     'name': 'ads_revenue',
     'description': 'Ingresos de AdMob guardados por la app de escritorio, por '
         'app enlazada y por día, en la moneda de AdMob. No pide nada a la red. '
@@ -294,7 +302,8 @@ class McpSession {
           ),
         'ads_revenue' => await _adsRevenue(arguments),
         'list_texts' ||
-        'preview_texts' =>
+        'preview_texts' ||
+        'list_versions' =>
           await _texts(params['name'] as String, arguments),
         _ => await queries.preview(_previewInput(arguments)),
       };
@@ -337,9 +346,12 @@ class McpSession {
     if (args.containsKey('platform') && platform is! String) {
       throw const FormatException('platform no es válida.');
     }
-    return tool == 'list_texts'
-        ? queries.listTexts(appId, platform: platform as String?)
-        : queries.previewTexts(appId, platform: platform as String?);
+    return switch (tool) {
+      'list_texts' => queries.listTexts(appId, platform: platform as String?),
+      'list_versions' =>
+        queries.listVersions(appId, platform: platform as String?),
+      _ => queries.previewTexts(appId, platform: platform as String?),
+    };
   }
 
   Future<QueryResult> _listApps(Object? arguments) {

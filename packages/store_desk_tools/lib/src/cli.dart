@@ -15,6 +15,8 @@ Uso: store-desk <comando> [opciones]
                                 Lista los textos de la ficha y su borrador.
   texts preview --app ID [--platform P]
                                 Simula el borrador de textos sin enviarlo.
+  versions list --app ID [--platform P]
+                                Lista las versiones de App Store y Google Play.
   ads revenue --from AAAA-MM-DD --to AAAA-MM-DD [--app ID]
                                 Ingresos de AdMob guardados, por app y día.
   ads sync                      Trae de AdMob los días nuevos y los guarda.
@@ -50,6 +52,8 @@ final _texts = ArgParser()
   ..addCommand('list', _textsOptions)
   ..addCommand('preview', _textsOptions);
 
+final _versions = ArgParser()..addCommand('list', _textsOptions);
+
 final _adsRevenueOptions = ArgParser()
   ..addOption('app', valueHelp: 'ID')
   ..addOption('from', valueHelp: 'AAAA-MM-DD')
@@ -81,6 +85,7 @@ final _parser = _options
   ..addCommand('products').addCommand('list', _productOptions)
   ..addCommand('prices').addCommand('preview', _previewOptions)
   ..addCommand('texts', _texts)
+  ..addCommand('versions', _versions)
   ..addCommand('ads', _ads);
 
 String _required(ArgResults args, String name) {
@@ -136,7 +141,8 @@ Future<int> runCli(
   try {
     if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
       output.write(_usage);
-      if (args.isNotEmpty && args.first == 'texts') {
+      if (args.isNotEmpty &&
+          (args.first == 'texts' || args.first == 'versions')) {
         output.writeln(_textsOptions.usage);
       } else if (args.contains('preview')) {
         output.writeln(_previewOptions.usage);
@@ -167,6 +173,8 @@ Future<int> runCli(
       'ads' => await queries.linkAd(
           _required(command, 'ad-app'), command['app'] as String?),
       'texts' => await queries.previewTexts(_required(command, 'app'),
+          platform: command['platform'] as String?),
+      'versions' => await queries.listVersions(_required(command, 'app'),
           platform: command['platform'] as String?),
       _ => throw const FormatException('Comando inválido. Consulta --help.'),
     };

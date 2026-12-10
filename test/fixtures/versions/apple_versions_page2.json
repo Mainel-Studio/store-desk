@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "type": "appStoreVersions",
+      "id": "mac-220",
+      "attributes": {
+        "platform": "MAC_OS",
+        "versionString": "2.2.0",
+        "appStoreState": "REPLACED_WITH_NEW_VERSION",
+        "releaseType": "MANUAL"
+      },
+      "relationships": {
+        "build": {"data": {"type": "builds", "id": "build-missing"}}
+      }
+    }
+  ],
+  "links": {}
+}

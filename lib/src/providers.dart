@@ -297,6 +297,42 @@ final googleListingProvider = FutureProvider.autoDispose
   return r;
 });
 
+/// Versiones de App Store de una app (gestion-de-versiones, fase 1). Solo
+/// rellena `apple` y `appleError`.
+final appleVersionsProvider = FutureProvider.autoDispose
+    .family<ReleaseSnapshots, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  if (app == null) return const ReleaseSnapshots();
+  return loadReleaseSnapshots(app, asc: ref.watch(ascClientProvider));
+});
+
+/// Lanzamientos de Google Play de una app. Una lectura correcta se guarda en
+/// la caché local para la CLI y el MCP; si no se puede guardar, se devuelve
+/// igual con `cacheError`. Solo rellena los campos de Google.
+final googleTracksProvider = FutureProvider.autoDispose
+    .family<ReleaseSnapshots, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  if (app == null) return const ReleaseSnapshots();
+  final r =
+      await loadReleaseSnapshots(app, play: ref.watch(playClientProvider));
+  final google = r.google;
+  final readAt = r.googleReadAt;
+  if (google != null && readAt != null) {
+    try {
+      await ref.read(localDataProvider.notifier).mutateOrRevert(
+          (d) => withGoogleTracksCache(d, appId, google, readAt));
+    } on Exception catch (e) {
+      return ReleaseSnapshots(
+        google: r.google,
+        googleError: r.googleError,
+        googleReadAt: r.googleReadAt,
+        cacheError: e,
+      );
+    }
+  }
+  return r;
+});
+
 /// Con qué envía «Textos» sus cambios. Los tests lo sustituyen: nunca llega
 /// a una tienda. Cada envío va a su propia tienda (`send` rechaza otras URLs).
 typedef ListingSenders = ({ListingSender apple, ListingSender google});
@@ -367,3 +403,38 @@ void selectAppAndProduct(WidgetRef ref, String? appId, String? productKey) {
       .rememberSelection(appId, productKey)
       .catchError((_) {}));
 }
+
+/// Lecturas y limpieza que usa «Preparar versión» (gestion-de-versiones,
+/// fase 2). Los tests lo sustituyen: nunca llega a una tienda.
+typedef ReleaseOps = ({
+  Future<List<AppleStoreVersion>> Function(String appId) appleVersions,
+  Future<List<AppleBuildRef>> Function(
+      String appId, String version, String platform) appleBuilds,
+  Future<List<GoogleTrackRelease>> Function(
+      String pkg, String editId) googleProduction,
+  Future<void> Function(String pkg, String editId) googleDeleteEdit,
+});
+
+final releaseOpsProvider = Provider<ReleaseOps>((ref) {
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  AscClient needAsc() =>
+      asc ?? (throw StateError('App Store sin cuenta conectada.'));
+  PlayClient needPlay() =>
+      play ?? (throw StateError('Google Play sin cuenta conectada.'));
+  return (
+    appleVersions: (appId) => needAsc().listVersions(appId),
+    appleBuilds: (appId, version, platform) =>
+        needAsc().listBuilds(appId, version, platform),
+    googleProduction: (pkg, editId) =>
+        needPlay().readTrackInEdit(pkg, editId, 'production'),
+    googleDeleteEdit: (pkg, editId) => needPlay().deleteEdit(pkg, editId),
+  );
+});
+
+/// Builds válidas de una versión de App Store: (appId, número, plataforma).
+final appleBuildsProvider = FutureProvider.autoDispose
+    .family<List<AppleBuildRef>, (String, String, String)>((ref, k) {
+  final (appId, version, platform) = k;
+  return ref.watch(releaseOpsProvider).appleBuilds(appId, version, platform);
+});
