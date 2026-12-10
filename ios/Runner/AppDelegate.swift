@@ -176,7 +176,7 @@ import WidgetKit
 
   static func handleCredential(_ call: FlutterMethodCall, result: FlutterResult,
                                service: String = "com.mainelstudio.storedesk") {
-      let credentialAccounts = ["apple.issuer", "apple.keyId", "apple.p8", "google.serviceAccount", "admob.credentials"]
+      let credentialAccounts = ["apple.issuer", "apple.keyId", "apple.p8", "google.serviceAccount", "admob.credentials", "mcp.key"]
       guard let args = call.arguments as? [String: String],
         let account = args["account"], credentialAccounts.contains(account)
       else {

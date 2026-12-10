@@ -2873,4 +2873,98 @@ class AppLocalizationsEs extends AppLocalizations {
   String releaseHistoryName(String app) {
     return 'Versión de $app';
   }
+
+  @override
+  String get mcpTitle => 'Servidor MCP';
+
+  @override
+  String get mcpHelp =>
+      'Deja que los agentes de IA de este ordenador (Claude, Cursor…) consulten tus apps, productos, precios, textos y anuncios. Solo lectura.';
+
+  @override
+  String get mcpOn => 'Encendido';
+
+  @override
+  String get mcpOff => 'Apagado';
+
+  @override
+  String get mcpSwitch => 'Atender a los agentes de IA';
+
+  @override
+  String get mcpOnlyOpen =>
+      'Solo funciona con Store Desk abierto y solo desde este ordenador.';
+
+  @override
+  String get mcpDemo =>
+      'En la demo el servidor no atiende: no hay datos reales que servir.';
+
+  @override
+  String get mcpStarting => 'Encendiendo…';
+
+  @override
+  String mcpPortBusy(int port) {
+    return 'No se pudo encender: otro programa usa el puerto $port. Ciérralo y pulsa Reintentar.';
+  }
+
+  @override
+  String get mcpKeychainFailed =>
+      'No se pudo leer ni guardar la clave en el llavero.';
+
+  @override
+  String get mcpOtherFailed => 'No se pudo encender el servidor.';
+
+  @override
+  String get mcpSaveFailed => 'No se pudo guardar el cambio.';
+
+  @override
+  String get mcpRetry => 'Reintentar';
+
+  @override
+  String get mcpAddress => 'Dirección';
+
+  @override
+  String get mcpKey => 'Clave';
+
+  @override
+  String get mcpShowKey => 'Mostrar';
+
+  @override
+  String get mcpHideKey => 'Ocultar';
+
+  @override
+  String get mcpCopy => 'Copiar';
+
+  @override
+  String get mcpCopied => 'Copiado.';
+
+  @override
+  String get mcpNewKey => 'Nueva clave';
+
+  @override
+  String get mcpNewKeyTitle => '¿Generar una clave nueva?';
+
+  @override
+  String get mcpNewKeyBody =>
+      'La clave actual dejará de valer al momento. Tendrás que poner la nueva en cada agente.';
+
+  @override
+  String get mcpNewKeyDone => 'Clave nueva lista. Actualízala en tus agentes.';
+
+  @override
+  String get mcpConnectTitle => 'Cómo conectar un agente';
+
+  @override
+  String get mcpConnectHelp =>
+      'Copia el bloque de tu agente. Ya lleva la dirección y la clave. No lo compartas: da acceso a tus datos.';
+
+  @override
+  String get mcpClaudeCode => 'Claude Code (en una terminal)';
+
+  @override
+  String get mcpUrlClients =>
+      'Cursor y otros clientes con dirección y cabeceras';
+
+  @override
+  String get mcpClaudeDesktop =>
+      'Claude Desktop (claude_desktop_config.json; necesita Node)';
 }

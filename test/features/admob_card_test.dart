@@ -10,6 +10,8 @@ import 'package:store_desk/src/design_system/desk_layout.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/features/accounts/accounts_page.dart';
 import 'package:store_desk/src/features/accounts/admob_card.dart';
+import 'package:store_desk/src/features/accounts/mcp_server.dart'
+    show mcpSupportedProvider;
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -395,6 +397,8 @@ void main() {
         admobVaultProvider.overrideWithValue(vault),
         admobOnMacProvider.overrideWithValue(true),
         admobLastSyncProvider.overrideWith((ref) async => null),
+        // Solo las cuentas: la tarjeta del MCP tiene su propio test.
+        mcpSupportedProvider.overrideWithValue(false),
       ],
       child: MaterialApp(
         theme: storeTheme(Brightness.light),

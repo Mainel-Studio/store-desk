@@ -561,6 +561,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  store_desk_tools:
+    dependency: "direct main"
+    description:
+      path: "packages/store_desk_tools"
+      relative: true
+    source: path
+    version: "0.1.0"
   stream_channel:
     dependency: transitive
     description:
