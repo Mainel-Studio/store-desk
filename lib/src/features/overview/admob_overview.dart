@@ -6,8 +6,8 @@ import '../accounts/admob_association.dart';
 
 // Ingresos por anuncios en el Resumen (spec admob-ciclo2, CA2; FTD
 // admob-ignorar-apps): cada tarjeta de tienda lleva los anuncios de su
-// plataforma, y el Resumen de todas las apps, el total de la app (iOS y
-// Android). Solo lee lo guardado en el histórico de AdMob; sin cuenta
+// plataforma: en el Resumen de una app, en los 30 días de la tienda; en el de
+// todas las apps, en el periodo elegido. Solo lee lo guardado en el histórico de AdMob; sin cuenta
 // enlazada, no hay cifra.
 
 /// Lo que AdMob dice de una app en US\$ (y otras monedas sin convertir, igual
@@ -31,9 +31,6 @@ class AdsFigure {
   final bool estimated;
 }
 
-/// Las plataformas de AdMob que tienen una tienda en el Resumen.
-const _storePlatforms = [AdPlatform.ios, AdPlatform.android];
-
 DateTime _back(DateTime through, int days) =>
     DateTime.utc(through.year, through.month, through.day - days);
 
@@ -52,29 +49,22 @@ AdsFigure? adsForStore(AdHistory history, List<LinkedApp> apps, String appId,
   return _figure([now], before == null ? const [] : [before]);
 }
 
-/// El total de anuncios de iOS y Android de [appId] en [window], y en
-/// [previous] si se pide. Null si la app no tiene ninguna app de AdMob de
-/// esas plataformas enlazada.
-AdsFigure? adsTotalFor(
-    AdHistory history, List<LinkedApp> apps, String appId, DayWindow window,
-    {DayWindow? previous}) {
-  final now = _storeFigures(history, apps, appId, window);
-  if (now.isEmpty) return null;
-  return _figure(
-      now,
-      previous == null
-          ? const []
-          : _storeFigures(history, apps, appId, previous));
-}
+/// Un periodo del Resumen de todas las apps y el anterior, para comparar.
+typedef AdsWindow = ({DayWindow current, DayWindow? previous});
 
-List<AdFigure> _storeFigures(
-    AdHistory history, List<LinkedApp> apps, String appId, DayWindow window) {
-  final byPlatform = adRevenueByAppPlatform(history, apps, window)[appId] ??
-      const <AdPlatform, AdFigure>{};
-  return [
-    for (final p in _storePlatforms)
-      if (byPlatform[p] case final f?) f,
-  ];
+/// Los anuncios de [appId] de la plataforma [platform] en [window] (y en su
+/// periodo anterior, si lo hay). Null si la app no tiene una app de AdMob de
+/// esa plataforma con datos en el periodo.
+AdsFigure? adsForStoreIn(AdHistory history, List<LinkedApp> apps, String appId,
+    AdPlatform platform, AdsWindow window) {
+  final now =
+      adRevenueByAppPlatform(history, apps, window.current)[appId]?[platform];
+  if (now == null) return null;
+  final previous = window.previous;
+  final before = previous == null
+      ? null
+      : adRevenueByAppPlatform(history, apps, previous)[appId]?[platform];
+  return _figure([now], before == null ? const [] : [before]);
 }
 
 /// Suma las cifras de [parts] (y las de [before], para el periodo anterior).
@@ -117,12 +107,12 @@ final adsForStoreProvider =
   return adsForStore(history, apps, key.$1, key.$2, key.$3);
 });
 
-/// Anuncios de iOS y Android de una app en un periodo del Resumen de todas
-/// las apps, y en el periodo [previous] si lo hay.
-final adsTotalForAppProvider =
-    Provider.family<AdsFigure?, (String, DayWindow, DayWindow?)>((ref, key) {
+/// Anuncios de una tienda de una app en un periodo del Resumen de todas las
+/// apps. Null sin cuenta de AdMob o sin app enlazada de esa plataforma.
+final adsForStoreInProvider =
+    Provider.family<AdsFigure?, (String, AdPlatform, AdsWindow)>((ref, key) {
   final history = ref.watch(admobHistoryProvider).valueOrNull;
   if (history == null) return null;
   final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
-  return adsTotalFor(history, apps, key.$1, key.$2, previous: key.$3);
+  return adsForStoreIn(history, apps, key.$1, key.$2, key.$3);
 });

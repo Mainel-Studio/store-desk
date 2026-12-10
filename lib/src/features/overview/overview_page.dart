@@ -134,8 +134,15 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
 /// puntuación y fecha quedan a la misma altura aunque una lleve avisos.
 class OverviewCards extends StatelessWidget {
   const OverviewCards(
-      {super.key, required this.overview, this.portfolioMetrics});
+      {super.key,
+      required this.overview,
+      this.portfolioMetrics,
+      this.adsWindow});
   final Map<Store, PortfolioMetrics>? portfolioMetrics;
+
+  /// En el Resumen de todas las apps, el periodo de los anuncios; null mientras
+  /// no hay periodo. En el de una app no se usa: van los 30 días de la tienda.
+  final AdsWindow? adsWindow;
   final AppOverview overview;
 
   static const _gap = DeskSpace.md;
@@ -146,9 +153,11 @@ class OverviewCards extends StatelessWidget {
           (store: overview.apple, title: 'App Store'),
           (store: overview.google, title: 'Google Play'),
         ];
-        // Los anuncios de cada tienda salen del Resumen de la app; en el de
-        // todas las apps, el total de la app va en su entrada.
-        final adsAppId = portfolioMetrics == null ? overview.appId : null;
+        // Los anuncios de cada tienda: en el Resumen de la app, siempre; en
+        // el de todas las apps, cuando ya hay periodo.
+        final adsAppId = portfolioMetrics == null || adsWindow != null
+            ? overview.appId
+            : null;
         if (c.maxWidth < 640) {
           return Column(children: [
             for (final (i, card) in cards.indexed) ...[
@@ -157,7 +166,8 @@ class OverviewCards extends StatelessWidget {
                   store: card.store,
                   title: card.title,
                   portfolio: portfolioMetrics,
-                  adsAppId: adsAppId),
+                  adsAppId: adsAppId,
+                  adsWindow: adsWindow),
             ],
           ]);
         }
@@ -187,7 +197,8 @@ class OverviewCards extends StatelessWidget {
                                 store: card.store,
                                 title: card.title,
                                 portfolio: portfolioMetrics,
-                                adsAppId: adsAppId),
+                                adsAppId: adsAppId,
+                                adsWindow: adsWindow),
                           ),
                         ),
                       ],
@@ -207,11 +218,13 @@ class _StoreCard extends StatelessWidget {
       {required this.store,
       required this.title,
       this.portfolio,
-      this.adsAppId});
+      this.adsAppId,
+      this.adsWindow});
   final Map<Store, PortfolioMetrics>? portfolio;
   final StoreOverview store;
   final String title;
   final String? adsAppId;
+  final AdsWindow? adsWindow;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -221,6 +234,7 @@ class _StoreCard extends StatelessWidget {
           children: [
             for (final band in _Band.values)
               _CardBand(
+                  adsWindow: adsWindow,
                   band: band,
                   store: store,
                   title: title,
@@ -239,7 +253,8 @@ class _CardBand extends ConsumerWidget {
       required this.store,
       required this.title,
       this.portfolio,
-      this.adsAppId});
+      this.adsAppId,
+      this.adsWindow});
   final Map<Store, PortfolioMetrics>? portfolio;
   final _Band band;
   final StoreOverview store;
@@ -247,6 +262,7 @@ class _CardBand extends ConsumerWidget {
 
   /// La app cuyos anuncios de esta tienda se muestran; null sin anuncios.
   final String? adsAppId;
+  final AdsWindow? adsWindow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -307,13 +323,16 @@ class _CardBand extends ConsumerWidget {
     // la tienda, que acaban en su último día con datos).
     final adsApp = adsAppId;
     final until = store.dataUntil;
-    final ads = adsApp == null || until == null
+    final platform =
+        store.store == Store.apple ? AdPlatform.ios : AdPlatform.android;
+    final adsIn = adsWindow;
+    final ads = adsApp == null
         ? null
-        : ref.watch(adsForStoreProvider((
-            adsApp,
-            store.store == Store.apple ? AdPlatform.ios : AdPlatform.android,
-            until,
-          )));
+        : adsIn != null
+            ? ref.watch(adsForStoreInProvider((adsApp, platform, adsIn)))
+            : until == null
+                ? null
+                : ref.watch(adsForStoreProvider((adsApp, platform, until)));
     return [
       Row(children: [
         ExcludeSemantics(

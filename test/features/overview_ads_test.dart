@@ -248,22 +248,23 @@ void main() {
   });
 
   testWidgets(
-      'en el Resumen de todas las apps, cada app muestra sus ventas y el '
-      'total de sus anuncios (iOS y Android)', (tester) async {
+      'en el Resumen de todas las apps, cada tarjeta de tienda de la app '
+      'muestra los anuncios de su plataforma, sin fila aparte', (tester) async {
     await _openPortfolio(tester, _history());
 
     final orbit = find.byKey(const ValueKey('overview-app-a'));
-    // 60 (iOS) + 25 (Android) en el mes; las ventas de 200 US\$ de la app.
-    expect(find.descendant(of: orbit, matching: find.text(await _usd(85))),
-        findsOneWidget);
-    // Las ventas salen junto a los anuncios y también en la tarjeta de App
-    // Store.
-    expect(find.descendant(of: orbit, matching: find.text(await _usd(200))),
-        findsNWidgets(2));
-    expect(find.descendant(of: orbit, matching: find.text('Ventas')),
-        findsOneWidget);
-    expect(find.descendant(of: orbit, matching: find.text('Anuncios')),
-        findsOneWidget);
+    Finder inOrbit(Finder f) => find.descendant(of: orbit, matching: f);
+    // App Store: iOS (60). Google Play: Android (25). Ningún total aparte.
+    expect(inOrbit(find.text(await _usd(60))), findsOneWidget);
+    expect(inOrbit(find.text(await _usd(25))), findsOneWidget);
+    expect(inOrbit(find.text(await _usd(85))), findsNothing);
+    expect(inOrbit(find.text('Anuncios')), findsNWidgets(2));
+    expect(inOrbit(find.text('Ventas')), findsNothing);
+    // Las ventas de 200 US\$ solo en la tarjeta de App Store.
+    expect(inOrbit(find.text(await _usd(200))), findsOneWidget);
+    // Cambio frente al periodo anterior: iOS +50 %, Android +150 %.
+    expect(inOrbit(_change(50, up: true)), findsOneWidget);
+    expect(inOrbit(_change(150, up: true)), findsOneWidget);
     // Tiles no tiene AdMob: no muestra nada de anuncios.
     final tiles = find.byKey(const ValueKey('overview-app-b'));
     expect(find.descendant(of: tiles, matching: find.text('Anuncios')),
