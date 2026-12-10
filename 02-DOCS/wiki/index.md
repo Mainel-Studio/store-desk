@@ -55,3 +55,4 @@
 | Copia local de informes de las tiendas | [Spec](sdd/specs/cache-informes-tiendas.md) · [Plan](sdd/plans/cache-informes-tiendas.md) · [Progreso](sdd/progress/cache-informes-tiendas.md) · [Verificación PASS](sdd/verifications/cache-informes-tiendas-2026-12-08.md) |
 | Histórico local de cifras y filtros sin red | [Spec](sdd/specs/historico-local-metricas.md) · [Verificación PASS](sdd/verifications/historico-local-metricas-2026-12-08.md) |
 | Ingresos de AdMob por app y día | [Spec](sdd/specs/ingresos-admob.md) · [Plan](sdd/plans/ingresos-admob.md) · [Progreso](sdd/progress/ingresos-admob.md) |
+| Ingresos de AdMob, ciclo 2 (interfaz, enlace y credencial) | [Spec](sdd/specs/admob-ciclo2.md) · [Progreso](sdd/progress/admob-ciclo2.md) |
