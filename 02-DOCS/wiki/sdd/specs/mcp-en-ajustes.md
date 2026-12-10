@@ -1,7 +1,7 @@
 ---
 type: spec
 title: Spec — Servidor MCP que se enciende desde Ajustes
-description: QUÉ y POR QUÉ de que la app del Mac sirva el MCP a los agentes de IA, con un interruptor y las instrucciones de conexión en Ajustes, y su estado en la barra lateral junto a las cuentas.
+description: QUÉ y POR QUÉ de que la app de escritorio (macOS y Windows) sirva el MCP a los agentes de IA, con un interruptor y las instrucciones de conexión en Ajustes, y su estado en la barra lateral junto a las cuentas.
 tags: [sdd, spec, mcp, ajustes, agentes]
 timestamp: 2026-12-10T18:00:00Z
 topic: sdd
@@ -41,8 +41,8 @@ estado real que enseñar. Manel eligió que la app sirva el MCP (decisión 1).
 
 ## Goals
 
-- Con el interruptor encendido, la app del Mac atiende a los agentes de IA de este Mac mientras está
-  abierta. Apagado, ninguno conecta.
+- Con el interruptor encendido, la app de escritorio (macOS y Windows) atiende a los agentes de IA de ese
+  mismo ordenador mientras está abierta. Apagado, ninguno conecta.
 - Ajustes explica cómo conectar un agente, con lo necesario para copiar y pegar.
 - La barra lateral enseña el MCP en el grupo de cuentas cuando está encendido, con el mismo código de
   colores: verde si atiende, rojo si está encendido pero no puede atender.
@@ -55,7 +55,8 @@ estado real que enseñar. Manel eligió que la app sirva el MCP (decisión 1).
   lectura y simulación.
 - Acceso desde otro ordenador o desde Internet. Solo agentes de este mismo Mac.
 - Atender con la app cerrada, o arrancar la app al pedirlo un agente.
-- Windows e iOS en este ciclo (ver *Points to clarify*).
+- iOS: el MCP y la CLI solo existen en escritorio (decisión 3).
+- La CLI y el MCP aparte en Windows (siguen siendo solo de macOS; ver *Points to clarify*).
 - Quitar el programa MCP aparte o la CLI: siguen funcionando como hoy.
 - Un registro de qué agente pidió qué, contadores de peticiones o avisos por cada conexión.
 - Varias claves, una por agente, o permisos por herramienta.
@@ -68,7 +69,7 @@ cliente MCP) al que quiere preguntar por sus apps, productos, precios, textos o 
 
 ## What the user can do
 
-- En Ajustes (solo en macOS), encender y apagar el servidor MCP. Por defecto está apagado.
+- En Ajustes (solo en macOS y Windows), encender y apagar el servidor MCP. Por defecto está apagado.
 - Ver la dirección del servidor y la clave de acceso, copiarlas, y generar una clave nueva (la anterior deja
   de valer).
 - Copiar la configuración para conectar un agente: una orden para Claude Code y un bloque para clientes que
@@ -148,14 +149,14 @@ Referencia escrita por el agente en autopilot (revisión después, Q1 en la cola
   resultado es igual al del MCP aparte.
 - CA9. Dado el modo demo activo, cuando un agente conecta, entonces no recibe datos reales.
 - CA10. La clave no aparece en `store_desk.json`, en los logs ni en los mensajes de error.
-- CA11. En iOS y Windows, Ajustes no enseña la tarjeta.
+- CA11. En iOS, Ajustes no enseña la tarjeta. En macOS y Windows, sí.
 - CA12. Las instrucciones de la tarjeta incluyen, listas para copiar, una orden de Claude Code y un bloque
   para clientes con dirección y cabeceras, ambos con la dirección y la clave actuales.
 
 ## Points to clarify
 
-- **suposición tomada** — Solo macOS en este ciclo. *Base:* el MCP aparte solo existe para macOS; iOS no
-  puede atender con la app en segundo plano. *Riesgo:* si Manel lo quiere en Windows, hace falta otro ciclo.
+- **suposición tomada** — macOS y Windows, y nunca iOS. *Base:* decisión 3 de Manel (sustituye a «solo
+  macOS»). *Riesgo:* Windows solo se prueba con tests; nadie lo ha probado en una máquina Windows.
 - **suposición tomada** — Dirección local fija (mismo puerto siempre), para que la configuración del agente
   no cambie. *Base:* las instrucciones se copian una vez. *Riesgo:* si el puerto está ocupado, falla (CA7).
 - **suposición tomada** — Una sola clave, guardada en el llavero, que se puede renovar. *Base:* un servidor
@@ -166,14 +167,21 @@ Referencia escrita por el agente en autopilot (revisión después, Q1 en la cola
 - **suposición tomada** — Las instrucciones cubren Claude Code y clientes con dirección y cabeceras (Cursor,
   etc.). Para Claude Desktop, el texto indica cómo conectarlo a un servidor local. *Base:* son los clientes
   que Manel usa. *Riesgo:* algún cliente pide otro formato.
-- **decisión diferida** — Windows.
+- **decisión diferida** — La CLI y el MCP aparte (stdio) en Windows: leer los datos y las credenciales
+  cifradas de la app de Windows desde fuera de ella.
 - **área no formulable** — Avisar cuando un agente conecta por primera vez.
 
 ## Decisiones de Manel (2026-12-10)
 
 1. El interruptor enciende un servidor dentro de la app (frente a solo permitir o bloquear el MCP aparte).
 2. Cadena en autopilot: spec → plan → código → verificación; la fusión del PR sigue pidiendo su sí.
+3. «El MCP y la CLI solo estarán disponibles en las versiones de escritorio (macOS y Windows por ahora)»
+   (10 dic 2026, durante la construcción). El servidor de la app usa los datos y las credenciales de la
+   propia app, así funciona igual en los dos.
 
 ## Revisions
 
 - 2026-12-10 — Creada en autopilot.
+- 2026-12-10 — Windows entra en el alcance (decisión 3); CA11 pasa a ser solo iOS.
+- 2026-12-10 — Revisión del panel: la clave solo se crea si no existe (un fallo al leer el llavero ya no
+  la cambia), y los arranques y paradas van en fila.
