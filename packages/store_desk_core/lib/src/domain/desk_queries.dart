@@ -6,6 +6,7 @@ import '../core/local_data.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/pricing_engine.dart';
+import '../core/releases.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/admob_client.dart';
@@ -129,6 +130,12 @@ class PricingReader {
     final client = asc;
     if (client == null) throw const MissingCredentials(Store.apple);
     return client.readListing(app.appleAppId!, platform: platform);
+  }
+
+  Future<List<AppleStoreVersion>> readAppleVersions(LinkedApp app) {
+    final client = asc;
+    if (client == null) throw const MissingCredentials(Store.apple);
+    return client.listVersions(app.appleAppId!);
   }
 
   Future<ProductPricingData> loadPricing(LinkedApp app, StoreProduct product,
@@ -547,6 +554,68 @@ class DeskQueries {
               },
           ],
         });
+      });
+
+  /// Versiones de la app (gestion-de-versiones, CA-3). App Store se lee en
+  /// vivo; Google sale de la última lectura de la app de escritorio y nunca
+  /// se consulta (no se abre ninguna edición).
+  Future<QueryResult> listVersions(String appId, {String? platform}) =>
+      _withCatalog((local) async {
+        final app = _findApp(local, appId);
+        if (app == null) return _invalid('La app no está vinculada.');
+        if (platform != null && app.appleAppId == null) {
+          return _invalid('La plataforma solo aplica a App Store.');
+        }
+        if (platform != null && platform.trim().isEmpty) {
+          return _invalid('La plataforma no es válida.');
+        }
+        final issues = <QueryIssue>[];
+        List<AppleStoreVersion>? apple;
+        if (app.appleAppId != null) {
+          final reader = await _openPricing({Store.apple});
+          try {
+            apple = await reader.readAppleVersions(app);
+          } on MissingCredentials catch (error) {
+            issues.add(missingCredentials(error.store));
+          } catch (error) {
+            issues.add(storeIssue(Store.apple, error));
+          } finally {
+            reader.close();
+          }
+        }
+        if (platform != null &&
+            apple != null &&
+            !apple.any((v) => v.platform == platform)) {
+          return _invalid('La app no tiene esa plataforma.');
+        }
+        final cache = _hasGoogle(app) ? local.googleTracksCache[app.id] : null;
+        final google = cache?.snapshot.releases ?? const <GoogleTrackRelease>[];
+        final rows = buildVersionRows(
+            apple: apple ?? const [], google: google, applePlatform: platform);
+        // Si App Store falla, lo de Google (la última lectura) sigue valiendo.
+        return QueryResult(
+          issues.isEmpty
+              ? 'ok'
+              : _hasGoogle(app)
+                  ? 'partial'
+                  : 'error',
+          issues: issues,
+          data: {
+            'appId': app.id,
+            if (apple != null)
+              'apple': {
+                'platforms': [
+                  for (final p in {for (final v in apple) v.platform}) p
+                ],
+              },
+            if (_hasGoogle(app))
+              'google': {
+                'read': cache != null,
+                'readAt': cache?.readAt.toUtc().toIso8601String(),
+              },
+            'versions': [for (final r in rows) r.toJson()],
+          },
+        );
       });
 
   Future<QueryResult> _withTexts(

@@ -2477,4 +2477,153 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admobEstimated => 'estimado';
+
+  @override
+  String get navVersions => 'Versiones';
+
+  @override
+  String get versionsReload => 'Actualizar';
+
+  @override
+  String get versionsColVersion => 'Versión';
+
+  @override
+  String get versionsEmpty =>
+      'Esta app todavía no tiene versiones en las tiendas.';
+
+  @override
+  String versionsStoreError(String store, String error) {
+    return 'No se pudieron leer las versiones de $store: $error';
+  }
+
+  @override
+  String versionsCacheError(String error) {
+    return 'No se pudo guardar la última lectura de Google Play: $error. Las versiones mostradas son válidas.';
+  }
+
+  @override
+  String get versionsPlatformAll => 'Todas';
+
+  @override
+  String versionsBuild(String build) {
+    return 'Build $build';
+  }
+
+  @override
+  String versionsCodes(String codes) {
+    return 'Código $codes';
+  }
+
+  @override
+  String versionsRollout(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String versionsPhasedDay(int day) {
+    return 'día $day de 7';
+  }
+
+  @override
+  String get versionsReleaseManual => 'Publicación manual';
+
+  @override
+  String get versionsReleaseAfterApproval => 'Al aprobarse';
+
+  @override
+  String get versionsReleaseScheduled => 'Programada';
+
+  @override
+  String versionsNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notas en $count idiomas',
+      one: 'Notas en 1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsNoName => 'Sin nombre';
+
+  @override
+  String get versionsStatusDraft => 'En preparación';
+
+  @override
+  String get versionsStatusInReview => 'En revisión';
+
+  @override
+  String get versionsStatusRejected => 'Rechazada';
+
+  @override
+  String get versionsStatusReadyToRelease => 'Lista para publicar';
+
+  @override
+  String get versionsStatusReleasing => 'Publicando';
+
+  @override
+  String get versionsStatusPaused => 'Pausada';
+
+  @override
+  String get versionsStatusReleased => 'Publicada';
+
+  @override
+  String get versionsStatusReplaced => 'Sustituida';
+
+  @override
+  String get versionsTrackProduction => 'Producción';
+
+  @override
+  String get versionsTrackBeta => 'Pruebas abiertas';
+
+  @override
+  String get versionsTrackAlpha => 'Pruebas cerradas';
+
+  @override
+  String get versionsTrackInternal => 'Pruebas internas';
+
+  @override
+  String get versionsScopeTitle => 'Qué cambia con cada versión';
+
+  @override
+  String get versionsScopeHelp =>
+      'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.';
+
+  @override
+  String get versionsScopeVersion => 'De la versión';
+
+  @override
+  String get versionsScopeApp => 'De toda la app';
+
+  @override
+  String get versionsScopeNone => 'No existe';
+
+  @override
+  String get versionsDatumBinary => 'Binario (build o versionCode)';
+
+  @override
+  String get versionsDatumWhatsNew => 'Novedades';
+
+  @override
+  String get versionsDatumDescription => 'Descripción';
+
+  @override
+  String get versionsDatumKeywords => 'Keywords';
+
+  @override
+  String get versionsDatumNameAndSubtitle => 'Nombre y subtítulo';
+
+  @override
+  String get versionsDatumScreenshots => 'Capturas y vídeos';
+
+  @override
+  String get versionsDatumReviewDetails => 'Datos para la revisión';
+
+  @override
+  String get versionsDatumRollout => 'Publicación y despliegue gradual';
+
+  @override
+  String get versionsReadOnly =>
+      'Solo lectura: preparar, enviar y publicar versiones llegará en las próximas fases.';
 }

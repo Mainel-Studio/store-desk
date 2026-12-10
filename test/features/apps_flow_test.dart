@@ -121,7 +121,8 @@ void main() {
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
     final rail = find.byType(SideNav);
-    expect(tester.widget<SideNav>(rail).items, hasLength(4));
+    expect(tester.widget<SideNav>(rail).items, hasLength(5),
+        reason: 'la lista de apps y sus cuatro opciones, con «Versiones»');
     final status = tester.getBottomLeft(
         find.descendant(of: rail, matching: find.text('Google Play')));
     final settings = tester.getTopLeft(find.text('Ajustes'));

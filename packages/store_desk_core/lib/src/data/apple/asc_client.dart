@@ -10,6 +10,7 @@ import '../../core/countries.dart';
 import '../../core/discount_engine.dart';
 import '../../core/listing_text.dart';
 import '../../core/models.dart';
+import '../../core/releases.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
 
@@ -373,6 +374,65 @@ class AscClient {
       for (final v in r.data)
         ((v['attributes'] as Map?)?['appVersionState'] ??
             (v['attributes'] as Map?)?['appStoreState']) as String?,
+    ];
+  }
+
+  /// Todas las versiones de la app en todas las plataformas, con su build y
+  /// su despliegue en 7 días (spec gestion-de-versiones, fase 1). Solo lee.
+  Future<List<AppleStoreVersion>> listVersions(String appId) async {
+    final id = Uri.encodeComponent(appId);
+    final r = await _getAll('/v1/apps/$id/appStoreVersions'
+        '?include=build,appStoreVersionPhasedRelease&limit=200');
+    final included = <String, Map<String, dynamic>>{
+      for (final i in r.included)
+        if (i['type'] is String && i['id'] is String)
+          '${i['type']}/${i['id']}': i,
+    };
+    Map<String, dynamic>? related(
+        Map<String, dynamic> v, String rel, String type) {
+      final relId = _relId(v, rel);
+      return relId == null ? null : included['$type/$relId'];
+    }
+
+    DateTime? date(Object? v) =>
+        v is String ? DateTime.tryParse(v)?.toUtc() : null;
+
+    return [
+      for (final v in r.data)
+        () {
+          final at = _attrs(v);
+          final b = related(v, 'build', 'builds');
+          final p = related(v, 'appStoreVersionPhasedRelease',
+              'appStoreVersionPhasedReleases');
+          final bAt = b == null ? null : _attrs(b);
+          final pAt = p == null ? null : _attrs(p);
+          return AppleStoreVersion(
+            id: v['id'] as String,
+            platform: (at['platform'] as String?) ?? '',
+            versionString: (at['versionString'] as String?) ?? '',
+            state: (at['appVersionState'] ?? at['appStoreState']) as String?,
+            releaseType: at['releaseType'] as String?,
+            earliestReleaseDate: date(at['earliestReleaseDate']),
+            createdDate: date(at['createdDate']),
+            build: b == null
+                ? null
+                : AppleBuildRef(
+                    id: b['id'] as String,
+                    version: '${bAt!['version'] ?? ''}',
+                    uploadedDate: date(bAt['uploadedDate']),
+                    processingState: bAt['processingState'] as String?,
+                  ),
+            phasedRelease: p == null || pAt!['phasedReleaseState'] is! String
+                ? null
+                : ApplePhasedRelease(
+                    id: p['id'] as String,
+                    state: pAt['phasedReleaseState'] as String,
+                    currentDayNumber:
+                        (pAt['currentDayNumber'] as num?)?.toInt(),
+                    startDate: date(pAt['startDate']),
+                  ),
+          );
+        }(),
     ];
   }
 

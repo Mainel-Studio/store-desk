@@ -1,0 +1,35 @@
+{
+  "kind": "androidpublisher#tracksListResponse",
+  "tracks": [
+    {
+      "track": "production",
+      "releases": [
+        {
+          "name": "41 (2.2.0)",
+          "versionCodes": ["41"],
+          "status": "inProgress",
+          "userFraction": 0.2,
+          "releaseNotes": [
+            {"language": "en-US", "text": "Bug fixes."},
+            {"language": "es-ES", "text": "Correcciones."}
+          ]
+        },
+        {
+          "name": "40 (2.1.0)",
+          "versionCodes": ["40"],
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "track": "internal",
+      "releases": [
+        {"name": "43 (2.3.0)", "versionCodes": ["43"], "status": "completed"},
+        {"versionCodes": [42], "status": "draft"},
+        {"name": "sin estado"}
+      ]
+    },
+    {"track": "beta"},
+    {"releases": [{"name": "pista sin nombre", "status": "completed"}]}
+  ]
+}
