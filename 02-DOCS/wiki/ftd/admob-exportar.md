@@ -21,7 +21,7 @@ Fuera: enlazar directamente en iOS (pendiente, ver `sdd/decisions.md`, 2026-12-1
 - [x] Textos en español e inglés.
 - [x] Sin entitlements nuevos (el Mac ya tiene `files.user-selected.read-write`).
 - [x] Revisión de seguridad: fichero con permisos 600 (antes de escribir el secreto, también si ya existía); aviso de que va sin cifrar; la importación rechaza ficheros de más de 64 KB. Tests en `admob_export_file_test.dart` y `admob_card_test.dart`.
-- [ ] Probado por Manel: exportar en el Mac, importar en el iPhone.
+- [x] Probado por Manel en el Mac (2026-12-10): «Exportar» funciona. Importar en el iPhone: pendiente de su prueba en el dispositivo.
 
 ## Evidence
 - `test/features/admob_card_test.dart`, grupo «Exportar para el iPhone»: el fichero se vuelve a leer con
