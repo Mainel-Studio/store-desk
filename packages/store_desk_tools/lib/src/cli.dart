@@ -17,6 +17,8 @@ Uso: store-desk <comando> [opciones]
                                 Simula el borrador de textos sin enviarlo.
   versions list --app ID [--platform P]
                                 Lista las versiones de App Store y Google Play.
+  screenshots list --app ID [--platform P]
+                                Capturas de App Store y el borrador guardado.
   ads revenue --from AAAA-MM-DD --to AAAA-MM-DD [--app ID]
                                 Ingresos de AdMob guardados, por app y día.
   ads sync                      Trae de AdMob los días nuevos y los guarda.
@@ -54,6 +56,8 @@ final _texts = ArgParser()
 
 final _versions = ArgParser()..addCommand('list', _textsOptions);
 
+final _screenshots = ArgParser()..addCommand('list', _textsOptions);
+
 final _adsRevenueOptions = ArgParser()
   ..addOption('app', valueHelp: 'ID')
   ..addOption('from', valueHelp: 'AAAA-MM-DD')
@@ -86,6 +90,7 @@ final _parser = _options
   ..addCommand('prices').addCommand('preview', _previewOptions)
   ..addCommand('texts', _texts)
   ..addCommand('versions', _versions)
+  ..addCommand('screenshots', _screenshots)
   ..addCommand('ads', _ads);
 
 String _required(ArgResults args, String name) {
@@ -142,7 +147,9 @@ Future<int> runCli(
     if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
       output.write(_usage);
       if (args.isNotEmpty &&
-          (args.first == 'texts' || args.first == 'versions')) {
+          (args.first == 'texts' ||
+              args.first == 'versions' ||
+              args.first == 'screenshots')) {
         output.writeln(_textsOptions.usage);
       } else if (args.contains('preview')) {
         output.writeln(_previewOptions.usage);
@@ -175,6 +182,8 @@ Future<int> runCli(
       'texts' => await queries.previewTexts(_required(command, 'app'),
           platform: command['platform'] as String?),
       'versions' => await queries.listVersions(_required(command, 'app'),
+          platform: command['platform'] as String?),
+      'screenshots' => await queries.listScreenshots(_required(command, 'app'),
           platform: command['platform'] as String?),
       _ => throw const FormatException('Comando inválido. Consulta --help.'),
     };

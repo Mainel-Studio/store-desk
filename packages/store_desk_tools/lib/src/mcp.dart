@@ -105,6 +105,13 @@ const _tools = [
     'inputSchema': _textsSchema,
   },
   {
+    'name': 'list_screenshots',
+    'description': 'Capturas de una app: las de la versión de App Store '
+        '(en vivo), la biblioteca de imágenes y el borrador guardados en '
+        'Store Desk. De Google Play no lee nada. Solo lee.',
+    'inputSchema': _textsSchema,
+  },
+  {
     'name': 'ads_revenue',
     'description': 'Ingresos de AdMob guardados por la app de escritorio, por '
         'app enlazada y por día, en la moneda de AdMob. No pide nada a la red. '
@@ -300,7 +307,8 @@ class _McpSession {
         'ads_revenue' => await _adsRevenue(arguments),
         'list_texts' ||
         'preview_texts' ||
-        'list_versions' =>
+        'list_versions' ||
+        'list_screenshots' =>
           await _texts(params['name'] as String, arguments),
         _ => await queries.preview(_previewInput(arguments)),
       };
@@ -347,6 +355,8 @@ class _McpSession {
       'list_texts' => queries.listTexts(appId, platform: platform as String?),
       'list_versions' =>
         queries.listVersions(appId, platform: platform as String?),
+      'list_screenshots' =>
+        queries.listScreenshots(appId, platform: platform as String?),
       _ => queries.previewTexts(appId, platform: platform as String?),
     };
   }
