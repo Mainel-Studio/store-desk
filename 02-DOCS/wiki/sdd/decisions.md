@@ -90,3 +90,8 @@ topic: sdd
 - **Errores del enlace sin cuerpo de respuesta.** El intercambio de token solo muestra el estado HTTP, para
   que un secreto que el servidor devuelva no llegue a la pantalla ni a los logs.
 - **Cuenta de AdMob = la primera de la API de cuentas** (D2).
+- **Resumen de app: tarjetas de anuncios solo en US$.** Ventas y anuncios en otras monedas no se convierten en
+  esta tarjeta (el histórico de AdMob guarda importes sin convertir). Opciones: convertir con las tablas de
+  cambio del usuario, o mostrar solo US$. Elegida la segunda: la conversión de anuncios queda para cuando
+  Manel la pida. «estimado» es una nota de texto bajo la cifra, no una insignia (diferencia con el boceto,
+  que dice «badge»; se revisa con Manel al ver la captura).
