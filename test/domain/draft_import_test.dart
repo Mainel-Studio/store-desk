@@ -348,7 +348,8 @@ void main() {
     });
     expect(r.skipped, [
       'es/app-store/search-results: App Store no admite 3840×2560 en ningún '
-          'dispositivo; no se importa.',
+          'dispositivo; no se importa. App Store no ofrece este tipo de '
+          'imagen.',
       'ja/google-play: 1 imágenes, mínimo 2.',
     ]);
   });

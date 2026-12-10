@@ -363,6 +363,7 @@ DraftImportResult importDraft({
       _ => _devicePlatforms,
     };
     var placed = false;
+    final why = <String>[];
     for (final platform in platforms) {
       final candidates = sortAppleShotGroups([
         for (final g in appleGroups)
@@ -371,7 +372,15 @@ DraftImportResult importDraft({
       final fitting = candidates.where(fits).firstOrNull;
       if (placement != kAppleScreenshot) {
         // Una imagen promocional que no cabe en un dispositivo no se pone.
-        if (fitting == null) continue;
+        if (fitting == null) {
+          for (final g in candidates) {
+            final issues = {
+              for (final i in imgs) ...appleImageIssues(i, g),
+            };
+            why.add('${g.id}: ${issues.join('; ')}');
+          }
+          continue;
+        }
         if (imgs.length > fitting.maxCount) {
           skipped.add('$where: ${imgs.length} imágenes, máximo '
               '${fitting.maxCount}.');
@@ -399,7 +408,8 @@ DraftImportResult importDraft({
     if (!placed) {
       final sizes = imgs.map((i) => '${i.width}×${i.height}').toSet();
       skipped.add('$where: App Store no admite ${sizes.join(', ')} en '
-          'ningún dispositivo; no se importa.');
+          'ningún dispositivo; no se importa.'
+          '${why.isEmpty ? ' App Store no ofrece este tipo de imagen.' : ' ${why.join(' · ')}'}');
     }
   }
   if (images.isNotEmpty) {
