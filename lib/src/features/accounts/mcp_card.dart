@@ -6,12 +6,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:store_desk_tools/store_desk_tools.dart' show kMcpPort;
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'accounts_page.dart' show AccountHeaderRow;
+
 import 'mcp_server.dart';
 
 const _mask = '••••••••';
@@ -114,7 +116,7 @@ class _McpCardState extends ConsumerState<McpCard> {
     final key = mcp.key;
     final shownKey = key == null ? null : (_showKey ? key : _mask);
     final problem = switch (mcp.failure) {
-      McpFailure.portBusy => l.mcpPortBusy(mcp.port ?? 37650),
+      McpFailure.portBusy => l.mcpPortBusy(mcp.port ?? kMcpPort),
       McpFailure.keychain => l.mcpKeychainFailed,
       McpFailure.other => l.mcpOtherFailed,
       null => null,

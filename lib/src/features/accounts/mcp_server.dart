@@ -1,7 +1,7 @@
 // El servidor MCP de la app (spec mcp-en-ajustes): se enciende desde Ajustes,
-// solo en macOS, fuera de la demo. La clave vive en el llavero.
+// solo en escritorio (macOS y Windows), fuera de la demo. La clave vive en el
+// almacén de credenciales de cada sistema.
 
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +10,7 @@ import 'package:store_desk_tools/store_desk_tools.dart';
 
 import '../../credential_writer.dart';
 import '../../providers.dart';
+import 'admob_card.dart' show admobLocalHistoryProvider;
 
 enum McpStatus { off, starting, listening, failed, demo }
 
@@ -27,27 +28,51 @@ class McpState {
   String get url => mcpUrl(port ?? kMcpPort);
 }
 
-/// Solo la app del Mac sirve el MCP en este ciclo.
-final mcpSupportedProvider = Provider<bool>((ref) => Platform.isMacOS);
+/// El MCP (y la CLI) solo existen en escritorio: macOS y Windows (Manel,
+/// 10 dic 2026).
+bool mcpSupportedOn({required bool macOS, required bool windows}) =>
+    macOS || windows;
+
+final mcpSupportedProvider = Provider<bool>((ref) =>
+    mcpSupportedOn(macOS: Platform.isMacOS, windows: Platform.isWindows));
 
 /// Lee y guarda la clave (el llavero; sustituible en tests).
 final mcpKeyStoreProvider = Provider<
         ({Future<String?> Function() read, Future<void> Function(String) write})>(
     (ref) => (
-          read: () => CredentialWriter.read(CredentialWriter.mcpKey),
+          // Solo «no existe» da null: un fallo al leer no debe crear una
+          // clave nueva y dejar fuera a los agentes ya configurados.
+          // En Windows, el almacén cifrado ya lanza si no puede leer.
+          read: () => Platform.isWindows
+              ? CredentialWriter.read(CredentialWriter.mcpKey)
+              : Keychain.readOrThrow(CredentialWriter.mcpKey),
           write: (key) => CredentialWriter.write(CredentialWriter.mcpKey, key),
+        ));
+
+/// Las consultas del MCP con los datos y las credenciales de la propia app:
+/// su catálogo, su histórico de AdMob y su almacén de credenciales.
+final mcpQueriesProvider =
+    Provider<DeskQueries Function()>((ref) => () => DeskQueries.withSecrets(
+          readCatalog: () => ref.read(localStoreProvider).load(),
+          readSecret: CredentialWriter.read,
+          ads: ref.read(admobLocalHistoryProvider),
         ));
 
 /// Crea el servidor con una clave (sustituible en tests: puerto libre).
 final mcpServerFactoryProvider = Provider<McpHttpServer Function(String key)>(
-    (ref) => (key) => McpHttpServer(queries: DeskQueries.local, key: key));
+    (ref) => (key) =>
+        McpHttpServer(queries: ref.read(mcpQueriesProvider), key: key));
 
 final mcpServerProvider =
     NotifierProvider<McpServerController, McpState>(McpServerController.new);
 
 class McpServerController extends Notifier<McpState> {
   McpHttpServer? _server;
-  Future<void> _stopping = Future.value();
+
+  /// Arranques y paradas van en fila: un arranque viejo termina (y suelta el
+  /// puerto) antes de que empiece el siguiente, y dos arranques nunca crean
+  /// la clave a la vez.
+  Future<void> _queue = Future.value();
   int _generation = 0;
 
   @override
@@ -60,22 +85,24 @@ class McpServerController extends Notifier<McpState> {
     if (!supported || !enabled) return const McpState(McpStatus.off);
     if (demo) return const McpState(McpStatus.demo);
     final gen = _generation;
-    scheduleMicrotask(() => _start(gen));
+    _enqueue(() => _start(gen));
     return const McpState(McpStatus.starting);
+  }
+
+  void _enqueue(Future<void> Function() step) {
+    _queue = _queue.then((_) => step()).catchError((Object _) {});
   }
 
   void _stop() {
     _generation++;
-    final server = _server;
-    _server = null;
-    if (server != null) {
-      final previous = _stopping;
-      _stopping = previous.then((_) => server.stop()).catchError((_) {});
-    }
+    _enqueue(() async {
+      final server = _server;
+      _server = null;
+      await server?.stop();
+    });
   }
 
   Future<void> _start(int gen) async {
-    await _stopping;
     if (gen != _generation) return;
     final String key;
     try {

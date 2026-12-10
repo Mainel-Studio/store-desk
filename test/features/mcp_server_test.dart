@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/credential_writer.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/features/accounts/admob_card.dart'
+    show admobLocalHistoryProvider;
 import 'package:store_desk/src/features/accounts/mcp_server.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -69,7 +73,8 @@ void main() {
       {bool enabled = false,
       bool demo = false,
       bool supported = true,
-      bool lockedKeychain = false}) {
+      bool lockedKeychain = false,
+      Future<void>? keyGate}) {
     store.data = store.data.copyWith(mcpServerEnabled: enabled);
     final c = ProviderContainer(overrides: [
       localStoreProvider.overrideWithValue(store),
@@ -199,5 +204,62 @@ void main() {
     final c = container(enabled: true);
     final key = (await settled(c)).key!;
     expect(jsonEncode(store.data.toJson()), isNot(contains(key)));
+  });
+
+  test('encender y apagar rápido: no queda nada escuchando', () async {
+    final gate = Completer<void>();
+    final c = container(enabled: true, keyGate: gate.future);
+    await c.read(localDataProvider.future);
+    expect(c.read(mcpServerProvider).status, McpStatus.starting);
+    await c.read(mcpServerProvider.notifier).setEnabled(false);
+    gate.complete();
+    expect((await settled(c)).status, McpStatus.off);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(c.read(mcpServerProvider).status, McpStatus.off);
+    expect(await _knock(port, keys.saved ?? 'x'), isNull);
+  });
+
+  test('apagar y volver a encender rápido: atiende, sin «puerto ocupado»',
+      () async {
+    final gate = Completer<void>();
+    final c = container(enabled: true, keyGate: gate.future);
+    await c.read(localDataProvider.future);
+    await c.read(mcpServerProvider.notifier).setEnabled(false);
+    await c.read(mcpServerProvider.notifier).setEnabled(true);
+    gate.complete();
+    final s = await settled(c);
+    expect(s.status, McpStatus.listening);
+    expect(await _knock(port, s.key!), 200);
+    expect(keys.writes, 1, reason: 'una sola clave aunque arranque dos veces');
+  });
+
+  test('solo en escritorio: macOS y Windows sí; iOS y el resto, no', () {
+    expect(mcpSupportedOn(macOS: true, windows: false), isTrue);
+    expect(mcpSupportedOn(macOS: false, windows: true), isTrue);
+    expect(mcpSupportedOn(macOS: false, windows: false), isFalse);
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    expect(
+        c.read(mcpSupportedProvider), Platform.isMacOS || Platform.isWindows);
+  });
+
+  test('las consultas usan el catálogo y las credenciales de la app', () async {
+    store.data = const LocalData(apps: [LinkedApp(id: 'L9', name: 'Nueve')]);
+    final asked = <String>[];
+    CredentialWriter.readOverride = (account) async {
+      asked.add(account);
+      return null;
+    };
+    addTearDown(() => CredentialWriter.readOverride = null);
+    final c = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(store),
+      admobLocalHistoryProvider.overrideWithValue(
+          LocalAdHistory(MemoryReportCacheStore(), () async => null)),
+    ]);
+    addTearDown(c.dispose);
+    final q = c.read(mcpQueriesProvider)();
+    expect(jsonEncode((await q.listApps()).toJson()), contains('L9'));
+    expect((await q.adSync()).issues.single.code, 'admob_not_linked');
+    expect(asked, contains('admob.credentials'));
   });
 }

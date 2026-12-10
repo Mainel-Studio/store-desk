@@ -2479,7 +2479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpHelp =>
-      'Let AI agents on this Mac (Claude, Cursor…) read your apps, products, prices, texts and ads. Read only.';
+      'Let AI agents on this computer (Claude, Cursor…) read your apps, products, prices, texts and ads. Read only.';
 
   @override
   String get mcpOn => 'On';
@@ -2492,7 +2492,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpOnlyOpen =>
-      'Works only while Store Desk is open, and only from this Mac.';
+      'Works only while Store Desk is open, and only from this computer.';
 
   @override
   String get mcpDemo =>

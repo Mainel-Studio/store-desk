@@ -57,6 +57,9 @@ class McpHttpServer {
   /// El puerto en el que escucha, o null si está parado.
   int? get boundPort => _server?.port;
 
+  /// La dirección en la que escucha (siempre la de este equipo).
+  InternetAddress? get boundAddress => _server?.address;
+
   bool get running => _server != null;
 
   /// Cambia la clave: la anterior deja de valer al momento, y las sesiones

@@ -3779,7 +3779,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpHelp.
   ///
   /// In es, this message translates to:
-  /// **'Deja que los agentes de IA de este Mac (Claude, Cursor…) consulten tus apps, productos, precios, textos y anuncios. Solo lectura.'**
+  /// **'Deja que los agentes de IA de este ordenador (Claude, Cursor…) consulten tus apps, productos, precios, textos y anuncios. Solo lectura.'**
   String get mcpHelp;
 
   /// No description provided for @mcpOn.
@@ -3803,7 +3803,7 @@ abstract class AppLocalizations {
   /// No description provided for @mcpOnlyOpen.
   ///
   /// In es, this message translates to:
-  /// **'Solo funciona con Store Desk abierto y solo desde este Mac.'**
+  /// **'Solo funciona con Store Desk abierto y solo desde este ordenador.'**
   String get mcpOnlyOpen;
 
   /// No description provided for @mcpDemo.

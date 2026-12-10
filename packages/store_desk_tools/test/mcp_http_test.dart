@@ -104,15 +104,45 @@ void main() {
     await stdio.handle(jsonEncode(_init));
     await stdio.handle(jsonEncode(_initialized));
     expect(http, await stdio.handle(jsonEncode(_listApps)));
+
+    const list = {'jsonrpc': '2.0', 'id': 4, 'method': 'tools/list'};
+    expect((await send('POST', list, session: session)).json,
+        await stdio.handle(jsonEncode(list)));
   });
 
   test('sin clave o con una clave mala: 401 y ningún dato', () async {
-    for (final key in [null, 'mala', '${_key}x', '']) {
+    // Incluye una clave del mismo largo que la buena.
+    for (final key in [null, 'mala', '${_key}x', '', 'clave-de-pruebb']) {
       final r = await send('POST', _init, key: key);
       expect(r.status, 401, reason: 'clave $key');
       expect(r.body, isEmpty);
       expect(r.session, isNull);
     }
+  });
+
+  test('401 dice cómo autenticarse; dos cabeceras Authorization: 401',
+      () async {
+    final req = await client.openUrl(
+        'POST', Uri.parse('http://127.0.0.1:${server.boundPort}$kMcpPath'));
+    req.headers.add('authorization', 'Bearer $_key');
+    req.headers.add('authorization', 'Bearer $_key');
+    req.write(jsonEncode(_init));
+    final res = await req.close();
+    await res.drain<void>();
+    expect(res.statusCode, 401);
+    expect(res.headers.value('www-authenticate'), 'Bearer');
+  });
+
+  test('un initialize inválido no abre sesión', () async {
+    final r = await send('POST', {
+      'jsonrpc': '2.0',
+      'id': 1,
+      'method': 'initialize',
+      'params': {},
+    });
+    expect(r.status, 200);
+    expect((r.json as Map)['error'], isNotNull);
+    expect(r.session, isNull);
   });
 
   test('una clave nueva invalida la anterior y sus sesiones', () async {
@@ -158,6 +188,7 @@ void main() {
   });
 
   test('solo escucha en 127.0.0.1 y, parado, no conecta', () async {
+    expect(server.boundAddress, InternetAddress.loopbackIPv4);
     final port = server.boundPort!;
     await server.stop();
     expect(server.running, isFalse);

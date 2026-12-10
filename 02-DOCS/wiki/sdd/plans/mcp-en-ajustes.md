@@ -34,8 +34,8 @@ Spec: [mcp-en-ajustes](../specs/mcp-en-ajustes.md). Modo: autopilot.
    - Clave en el llavero (cuenta `mcp.key`), 32 bytes aleatorios en base64url; se crea al encender la primera vez
      y con «Nueva clave».
    - `mcpServerProvider`: estado `off | listening | failed(motivo) | demo`; arranca y para el servidor según el
-     interruptor, el modo demo y la plataforma (solo macOS). Consultas: `DeskQueries.local()` (mismo llavero y
-     misma carpeta que la app).
+     interruptor, el modo demo y la plataforma (macOS y Windows). Consultas: `DeskQueries.withSecrets` con el catálogo,
+     el histórico de AdMob y el almacén de credenciales de la propia app (macOS y Windows, decisión 3).
    - Tarjeta `McpCard` en Ajustes (patrón de las tarjetas de cuentas): interruptor, dirección, clave (oculta, ver,
      copiar), «Nueva clave» con confirmación, instrucciones para copiar (Claude Code; JSON con url y cabeceras;
      Claude Desktop vía `mcp-remote`).
