@@ -87,6 +87,8 @@ String _fnv64(String value) {
 
 String appleReportSpace(String vendor) => 'apple-${_fnv64(vendor.trim())}';
 String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
+String admobReportSpace(String publisher) =>
+    'admob-${_fnv64(publisher.trim())}';
 
 /// Format of a saved Apple copy. 2 keeps each row's country (the ratings
 /// are asked for in every country with sales). A version 1 copy is still

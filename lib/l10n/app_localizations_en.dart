@@ -1181,6 +1181,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The JSON is not a service account (client_email or private_key is missing).';
 
   @override
+  String get coreAdMobRelink =>
+      'AdMob no longer accepts the link. Link AdMob again.';
+
+  @override
   String coreKeychainSaveFailed(String error) {
     return 'Could not save to the keychain: $error';
   }
@@ -2327,4 +2331,110 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportCopyHelp =>
       'Reports already downloaded for this account are kept on this device; only missing ones are requested.';
+
+  @override
+  String get admobTitle => 'AdMob';
+
+  @override
+  String get admobHelp =>
+      'Ad earnings from your apps. Read-only, with your Google account.';
+
+  @override
+  String admobPublisher(Object id) {
+    return 'Publisher account: $id';
+  }
+
+  @override
+  String get admobNever => 'Never';
+
+  @override
+  String admobLastUpdate(Object when) {
+    return 'Last update: $when';
+  }
+
+  @override
+  String get admobLink => 'Link AdMob';
+
+  @override
+  String get admobImportFromMac => 'Import from Mac';
+
+  @override
+  String get admobUpdate => 'Update';
+
+  @override
+  String get admobUnlink => 'Unlink';
+
+  @override
+  String get admobUnlinkTitle => 'Unlink AdMob?';
+
+  @override
+  String get admobUnlinkBody =>
+      'The credential is removed from this device. Earnings already saved are kept.';
+
+  @override
+  String get admobNoClient =>
+      'This build does not include the AdMob OAuth client settings.';
+
+  @override
+  String get admobRelink =>
+      'Link AdMob again: the authorization no longer works. Saved data stays here.';
+
+  @override
+  String admobLinkFailed(Object error) {
+    return 'Could not link AdMob: $error';
+  }
+
+  @override
+  String get admobNoMacCredential => 'There is no AdMob credential on the Mac.';
+
+  @override
+  String admobUpdateFailed(Object error) {
+    return 'Could not update AdMob: $error';
+  }
+
+  @override
+  String get admobDataOnMac => 'AdMob earnings are fetched from the Mac.';
+
+  @override
+  String get admobNoLinkedApps => 'There are no AdMob apps in the history yet.';
+
+  @override
+  String admobAutoMatch(Object app) {
+    return 'Matched automatically to $app';
+  }
+
+  @override
+  String get admobNoLink => 'Not linked';
+
+  @override
+  String admobUnassignedBanner(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count AdMob apps not assigned',
+      one: '1 AdMob app not assigned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admobAssign => 'Assign';
+
+  @override
+  String get admobAssociateTitle => 'Link AdMob apps';
+
+  @override
+  String get admobAssociate => 'Link apps';
+
+  @override
+  String get admobSales => 'Sales';
+
+  @override
+  String get admobAds => 'Ads';
+
+  @override
+  String get admobSalesAndAds => 'Sales + ads';
+
+  @override
+  String get admobEstimated => 'estimated';
 }

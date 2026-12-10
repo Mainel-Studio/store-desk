@@ -8,6 +8,7 @@ import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'admob_overview.dart';
 import 'overview_provider.dart';
 
 /// Resumen de una app: una tarjeta por tienda con estado, descargas,
@@ -113,7 +114,13 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
         else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
-            child: OverviewCards(overview: overview),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OverviewAdsRow(overview: overview),
+                OverviewCards(overview: overview),
+              ],
+            ),
           ),
       ],
     );
@@ -786,4 +793,119 @@ String _dateTime(AppLocalizations l, DateTime t) =>
 
 extension on String {
   String? get nullIfEmpty => isEmpty ? null : this;
+}
+
+/// Ventas, anuncios y su suma del Resumen de una app, en US$ y con el cambio
+/// frente a los 30 días anteriores (spec admob-ciclo2, CA2). Sin cuenta de
+/// AdMob o sin app enlazada no se muestra nada (CA7).
+class OverviewAdsRow extends ConsumerWidget {
+  const OverviewAdsRow({super.key, required this.overview});
+
+  final AppOverview overview;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clock = ref.watch(overviewClockProvider)();
+    final through = _lastDay(overview, clock);
+    final ads = ref.watch(adsForAppProvider((overview.appId, through)));
+    if (ads == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final sales = _salesNow(overview);
+    final salesBefore = previousSales(overview);
+    final total = sales == null || ads.usd == null ? null : sales + ads.usd!;
+    final totalBefore = salesBefore == null || ads.previousUsd == null
+        ? null
+        : salesBefore + ads.previousUsd!;
+    String usd(num v) => money(l, v.toDouble(), 'USD', decimals: 2);
+    Metric<double> metric(double? v) => v == null
+        ? const Unavailable<double>(UnavailableReason.noPeriodData)
+        : Value(v);
+    PeriodChange? change(double? now, double? before) =>
+        now == null || before == null
+            ? null
+            : PeriodChange.between(now, before);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: DeskSpace.md),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _Kpi<double>(
+                label: l.admobSales,
+                metric: metric(sales),
+                show: usd,
+                difference: usd,
+                change: change(sales, salesBefore),
+              ),
+            ),
+            VerticalDivider(
+                width: DeskSpace.xl,
+                thickness: 1,
+                color: Theme.of(context).dividerColor),
+            Expanded(
+              child: _Kpi<double>(
+                label: l.admobAds,
+                metric: metric(ads.usd),
+                show: usd,
+                difference: usd,
+                change: change(ads.usd, ads.previousUsd),
+                note: (_) => ads.estimated ? l.admobEstimated : null,
+              ),
+            ),
+            VerticalDivider(
+                width: DeskSpace.xl,
+                thickness: 1,
+                color: Theme.of(context).dividerColor),
+            Expanded(
+              child: _Kpi<double>(
+                label: l.admobSalesAndAds,
+                metric: metric(total),
+                show: usd,
+                difference: usd,
+                change: change(total, totalBefore),
+                note: (_) => ads.estimated ? l.admobEstimated : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Último día con datos de las dos tiendas, o hoy si ninguna lo tiene.
+DateTime _lastDay(AppOverview o, DateTime today) {
+  final dates = [o.apple.dataUntil, o.google.dataUntil].whereType<DateTime>();
+  final d =
+      dates.isEmpty ? today : dates.reduce((a, b) => a.isAfter(b) ? a : b);
+  return DateTime.utc(d.year, d.month, d.day);
+}
+
+/// Ventas de los 30 días de las tiendas con cifra; null si ninguna la tiene.
+double? _salesNow(AppOverview o) {
+  final values = [o.apple.revenue, o.google.revenue]
+      .whereType<Value<Revenue>>()
+      .map((v) => v.value.usd)
+      .toList();
+  return values.isEmpty ? null : values.reduce((a, b) => a + b);
+}
+
+/// Ventas de los 30 días anteriores, deducidas del cambio de cada tienda.
+/// Null si una tienda con cifra no tiene cambio que la compare.
+/// Ventas del periodo anterior sumando las dos tiendas, o null si una tienda
+/// con ventas no tiene cifra anterior.
+double? previousSales(AppOverview o) {
+  var total = 0.0;
+  var any = false;
+  for (final s in [o.apple, o.google]) {
+    final r = s.revenue;
+    if (r is! Value<Revenue>) continue;
+    final before = s.previousRevenue;
+    if (before == null) return null;
+    total += before.usd;
+    any = true;
+  }
+  return any ? total : null;
 }

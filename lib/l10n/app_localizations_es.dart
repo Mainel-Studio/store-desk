@@ -1195,6 +1195,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El JSON no es de una cuenta de servicio (falta client_email o private_key).';
 
   @override
+  String get coreAdMobRelink =>
+      'AdMob ya no acepta el enlace. Vuelve a enlazar AdMob.';
+
+  @override
   String coreKeychainSaveFailed(String error) {
     return 'No se pudo guardar en el llavero: $error';
   }
@@ -2331,4 +2335,110 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reportCopyHelp =>
       'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.';
+
+  @override
+  String get admobTitle => 'AdMob';
+
+  @override
+  String get admobHelp =>
+      'Ingresos por anuncios de tus apps. Solo lectura, con tu cuenta de Google.';
+
+  @override
+  String admobPublisher(Object id) {
+    return 'Cuenta de editor: $id';
+  }
+
+  @override
+  String get admobNever => 'Nunca';
+
+  @override
+  String admobLastUpdate(Object when) {
+    return 'Última actualización: $when';
+  }
+
+  @override
+  String get admobLink => 'Enlazar AdMob';
+
+  @override
+  String get admobImportFromMac => 'Importar desde el Mac';
+
+  @override
+  String get admobUpdate => 'Actualizar';
+
+  @override
+  String get admobUnlink => 'Desenlazar';
+
+  @override
+  String get admobUnlinkTitle => '¿Desenlazar AdMob?';
+
+  @override
+  String get admobUnlinkBody =>
+      'Se borra la credencial de este dispositivo. Los ingresos ya guardados se conservan.';
+
+  @override
+  String get admobNoClient =>
+      'Esta compilación no trae la configuración del cliente OAuth de AdMob.';
+
+  @override
+  String get admobRelink =>
+      'Vuelve a enlazar AdMob: la autorización ya no vale. Los datos guardados siguen aquí.';
+
+  @override
+  String admobLinkFailed(Object error) {
+    return 'No se pudo enlazar AdMob: $error';
+  }
+
+  @override
+  String get admobNoMacCredential => 'No hay credencial de AdMob en el Mac.';
+
+  @override
+  String admobUpdateFailed(Object error) {
+    return 'No se pudo actualizar AdMob: $error';
+  }
+
+  @override
+  String get admobDataOnMac => 'Los ingresos de AdMob se traen desde el Mac.';
+
+  @override
+  String get admobNoLinkedApps => 'Aún no hay apps de AdMob en el histórico.';
+
+  @override
+  String admobAutoMatch(Object app) {
+    return 'Coincide automáticamente con $app';
+  }
+
+  @override
+  String get admobNoLink => 'Sin asociar';
+
+  @override
+  String admobUnassignedBanner(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count apps de AdMob sin asignar',
+      one: '1 app de AdMob sin asignar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admobAssign => 'Asignar';
+
+  @override
+  String get admobAssociateTitle => 'Asociar apps de AdMob';
+
+  @override
+  String get admobAssociate => 'Asociar apps';
+
+  @override
+  String get admobSales => 'Ventas';
+
+  @override
+  String get admobAds => 'Anuncios';
+
+  @override
+  String get admobSalesAndAds => 'Ventas + anuncios';
+
+  @override
+  String get admobEstimated => 'estimado';
 }

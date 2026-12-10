@@ -387,3 +387,16 @@ Map<String, double> addAmounts(Map<String, double> a, Map<String, double> b) {
   b.forEach((k, v) => out.update(k, (x) => x + v, ifAbsent: () => v));
   return out;
 }
+
+/// JSON de una serie de importes por moneda, en el formato del histórico.
+Map<String, Object?> amountSeriesToJson(MetricSeries<Map<String, double>> s) =>
+    _seriesJson<Map<String, double>>(s, (v) => v);
+
+/// Lee una serie escrita con [amountSeriesToJson].
+MetricSeries<Map<String, double>> amountSeriesFromJson(Object? json) =>
+    _seriesFromJson<Map<String, double>>(
+        json,
+        (v) => {
+              for (final MapEntry(:key, :value) in (v! as Map).entries)
+                key as String: (value as num).toDouble(),
+            });
