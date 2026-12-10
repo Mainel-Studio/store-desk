@@ -629,7 +629,11 @@ void main() {
         }
       }
       await client.close();
-    });
+    },
+        // Lanza seis procesos de la CLI seguidos: en CI tardó 17 s en una
+        // ejecución y más de 30 s (el límite por defecto) en otra, con el
+        // mismo código.
+        timeout: const Timeout(Duration(minutes: 2)));
 
     test('list enseña el borrador de la plataforma del plan, no el primero',
         () async {
