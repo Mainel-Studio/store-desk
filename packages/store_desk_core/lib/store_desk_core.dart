@@ -32,6 +32,7 @@ export 'src/domain/apple_discount_plan.dart';
 export 'src/domain/desk_queries.dart';
 export 'src/domain/discount_apply.dart';
 export 'src/domain/draft_import.dart';
+export 'src/domain/history_view.dart';
 export 'src/domain/discount_preparation.dart';
 export 'src/domain/discount_service.dart';
 export 'src/domain/listing_apply_rules.dart'
