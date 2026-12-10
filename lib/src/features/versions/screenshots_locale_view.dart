@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../design_system/desk_locale_list.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
@@ -114,6 +115,12 @@ class ShotsLocaleView extends StatefulWidget {
 class _ShotsLocaleViewState extends State<ShotsLocaleView> {
   final _search = TextEditingController();
 
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
   /// Grupo activo: el último que se abrió o se tocó. Se guarda la ranura y
   /// la tienda, para seguir en el mismo dispositivo al cambiar de idioma.
   late Store? _activeStore = widget.initialSlot?.store;
@@ -123,12 +130,6 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
   String get locale => widget.locale;
   AppleShotsState? get _apple => widget.apple?.valueOrNull;
   GoogleShotsSnapshot? get _google => widget.google?.valueOrNull;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
 
   void _activate(Store store, String slot) {
     if (_activeStore == store && _activeSlot == slot) return;
@@ -425,72 +426,21 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
     );
   }
 
-  Widget _localeList() {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final query = _search.text.trim().toLowerCase();
-    final shown = [
-      for (final loc in widget.locales)
-        if (loc.toLowerCase().contains(query)) loc
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(DeskSpace.xs),
-          child: TextField(
-            key: const ValueKey('shots-locales-search'),
-            controller: _search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: l.shotsSearchLabel,
-              prefixIcon: const Icon(Icons.search, size: DeskSize.smallIcon),
-            ),
-          ),
-        ),
-        for (final loc in shown)
-          Builder(builder: (context) {
-            final (state, note) = _localeNote(loc);
-            final current = loc == locale;
-            return Material(
-              color: current
-                  ? theme.colorScheme.primaryContainer
-                  : Colors.transparent,
-              child: InkWell(
-                key: ValueKey('shots-locale-$loc'),
-                onTap: current ? null : () => widget.onLocale(loc),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
-                  child: Row(children: [
-                    DeskStatusDot(state: state),
-                    const SizedBox(width: DeskSpace.xs),
-                    Flexible(
-                      child: Text(loc,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall),
-                    ),
-                    if (note != null) ...[
-                      const SizedBox(width: DeskSpace.xs),
-                      Expanded(
-                        child: Text(note,
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
-                      ),
-                    ],
-                  ]),
-                ),
-              ),
-            );
-          }),
-      ],
-    );
-  }
+  Widget _localeList() => DeskLocaleList(
+        items: [
+          for (final loc in widget.locales)
+            switch (_localeNote(loc)) {
+              (final state, final note) =>
+                DeskLocaleItem(loc, state, note: note)
+            },
+        ],
+        selected: locale,
+        onSelected: widget.onLocale,
+        searchHint: context.l10n.shotsSearchLabel,
+        searchKey: const ValueKey('shots-locales-search'),
+        controller: _search,
+        itemKey: (loc) => ValueKey('shots-locale-$loc'),
+      );
 
   Widget _centre(List<Store> stores, Store store, List<_Group> groups,
       _Group? active, bool Function(_Group) open) {

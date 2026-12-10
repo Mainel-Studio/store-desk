@@ -11,6 +11,7 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'draft_import_flow.dart';
 import 'listing_flow.dart';
+import 'listing_widgets.dart';
 
 /// «Textos» de una app: la ficha de cada tienda, por idioma y campo. Se lee
 /// de la tienda; lo que se escribe es un borrador local que no se envía.
@@ -306,7 +307,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     }
     final picked = await showDialog<({String locale, String? copyFrom})>(
       context: context,
-      builder: (_) => _AddLocaleDialog(
+      builder: (_) => ListingAddLocaleDialog(
           store: store, options: options, sources: [...inStore]..sort()),
     );
     if (picked == null) return;
@@ -351,7 +352,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         nextVersionString(apple.liveVersion?.versionString ?? '');
     final v = await showDialog<String>(
       context: context,
-      builder: (_) => _PrepareVersionDialog(initial: initial),
+      builder: (_) => ListingPrepareVersionDialog(initial: initial),
     );
     if (v == null) return;
     final platform = pending?.platform ??
@@ -446,7 +447,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                               s, google.valueOrNull?.google, draft))
                     else ...[
                       if (google.valueOrNull?.cacheError != null)
-                        _Notice(
+                        ListingNotice(
                             l.listingCacheError(
                                 errorText(l, google.valueOrNull!.cacheError!)),
                             warning: true),
@@ -571,13 +572,13 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final pending = draft.pendingVersion != null;
     final children = <Widget>[];
     if (app.appleAppId == null) {
-      children.add(_Notice(l.listingNotLinked));
+      children.add(ListingNotice(l.listingNotLinked));
     } else if (s.appleError != null) {
-      children.add(_Notice(
+      children.add(ListingNotice(
           l.listingStoreError(Store.apple.label, errorText(l, s.appleError!)),
           error: true));
     } else if (apple == null) {
-      children.add(_Notice(l.listingNotConnected));
+      children.add(ListingNotice(l.listingNotConnected));
     } else {
       if (apple.platforms.length > 1) {
         children.add(Align(
@@ -591,7 +592,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                 showSelectedIcon: false,
                 segments: [
                   for (final p in apple.platforms)
-                    ButtonSegment(value: p, label: Text(_platformName(p))),
+                    ButtonSegment(
+                        value: p, label: Text(listingPlatformName(p))),
                 ],
                 selected: {apple.platform ?? apple.platforms.first},
                 onSelectionChanged: (v) => setState(() => _platform = v.first),
@@ -630,10 +632,10 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         ));
       }
       if (!pending && !apple.infoEditable) {
-        children.add(_Notice(l.listingReadOnlyInfo));
+        children.add(ListingNotice(l.listingReadOnlyInfo));
       }
       if (!pending && !apple.versionEditable) {
-        children.add(_Notice(l.listingReadOnlyVersion));
+        children.add(ListingNotice(l.listingReadOnlyVersion));
         children.add(Align(
           alignment: AlignmentDirectional.centerStart,
           child: Padding(
@@ -664,7 +666,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             ),
           ),
       ]));
-      if (locales.isEmpty) children.add(_Notice(l.listingNoLocales));
+      if (locales.isEmpty) children.add(ListingNotice(l.listingNoLocales));
       for (final loc in locales) {
         children.add(_localeBlock(
           store: Store.apple,
@@ -697,15 +699,15 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final children = <Widget>[];
     final linked = app.googlePackage?.isNotEmpty == true;
     if (!linked) {
-      children.add(_Notice(l.listingNotLinked));
+      children.add(ListingNotice(l.listingNotLinked));
     } else if (s.googleError != null) {
-      children.add(_Notice(
+      children.add(ListingNotice(
           l.listingStoreError(Store.google.label, errorText(l, s.googleError!)),
           error: true));
     } else if (google == null) {
-      children.add(_Notice(l.listingNotConnected));
+      children.add(ListingNotice(l.listingNotConnected));
     } else {
-      children.add(_Notice(l.listingGoogleNote));
+      children.add(ListingNotice(l.listingGoogleNote));
       final readAt = s.googleReadAt?.toLocal();
       if (readAt != null) {
         final m = MaterialLocalizations.of(context);
@@ -728,7 +730,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           if (b == google.defaultLanguage) return 1;
           return a.compareTo(b);
         });
-      if (locales.isEmpty) children.add(_Notice(l.listingNoLocales));
+      if (locales.isEmpty) children.add(ListingNotice(l.listingNoLocales));
       for (final loc in locales) {
         children.add(_localeBlock(
           store: Store.google,
@@ -777,7 +779,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     }
     final picked = await showDialog<({String from, bool all})>(
       context: context,
-      builder: (_) => _CopyUrlsDialog(
+      builder: (_) => ListingCopyUrlsDialog(
         sources: sources,
         preview: (loc) => [for (final f in fields) value(loc, f)],
       ),
@@ -929,7 +931,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final f in ListingField.forStore(store))
-                    _FieldCell(
+                    ListingFieldCell(
                       key: ValueKey('cell-${store.name}-$locale-${f.name}'),
                       label: listingFieldLabel(l, f),
                       limit: f.limit,
@@ -949,380 +951,6 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             ),
         ],
       ),
-    );
-  }
-}
-
-String _platformName(String p) => switch (p) {
-      'IOS' => 'iOS',
-      'MAC_OS' => 'macOS',
-      'TV_OS' => 'tvOS',
-      'VISION_OS' => 'visionOS',
-      _ => p,
-    };
-
-String _issueText(AppLocalizations l, ListingIssue i) {
-  final d = i.detail ?? '';
-  return switch (i.kind) {
-    ListingIssueKind.overLimit => l.listingOverLimit(d),
-    ListingIssueKind.missingRequired => l.listingMissingRequired(d),
-    ListingIssueKind.duplicateKeyword => l.listingDuplicateKeyword(d),
-    ListingIssueKind.keywordInNameOrSubtitle => l.listingKeywordInTitle(d),
-    ListingIssueKind.spaceAfterComma => l.listingSpaceAfterComma,
-    ListingIssueKind.missingUrl => l.listingMissingUrl,
-  };
-}
-
-/// Aviso en línea; `error` lo pinta como fallo, `warning` como aviso.
-class _Notice extends StatelessWidget {
-  const _Notice(this.text, {this.error = false, this.warning = false});
-  final String text;
-  final bool error;
-  final bool warning;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = error
-        ? scheme.error
-        : warning
-            ? DeskStatus.of(context).warning
-            : scheme.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-      child: Text(text, style: TextStyle(color: color)),
-    );
-  }
-}
-
-/// Un campo de un idioma: valor, contador, marca de borrador y avisos.
-class _FieldCell extends StatefulWidget {
-  const _FieldCell({
-    super.key,
-    required this.label,
-    required this.limit,
-    required this.storeValue,
-    required this.draftValue,
-    required this.editable,
-    required this.issues,
-    required this.onChanged,
-    required this.onDiscard,
-  });
-  final String label;
-  final int limit;
-  final String storeValue;
-  final String? draftValue;
-  final bool editable;
-  final List<ListingIssue> issues;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onDiscard;
-
-  @override
-  State<_FieldCell> createState() => _FieldCellState();
-}
-
-class _FieldCellState extends State<_FieldCell> {
-  late final TextEditingController _controller =
-      TextEditingController(text: _value);
-
-  String get _value => widget.draftValue ?? widget.storeValue;
-
-  @override
-  void didUpdateWidget(_FieldCell old) {
-    super.didUpdateWidget(old);
-    // Cambió por fuera (descartar, recargar, guardado revertido).
-    if (_controller.text != _value) {
-      _controller.value = TextEditingValue(
-          text: _value,
-          selection: TextSelection.collapsed(offset: _value.length));
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    // Borrador: lo escrito difiere de lo que la tienda tiene ahora.
-    final isDraft =
-        widget.draftValue != null && widget.draftValue != widget.storeValue;
-    final length = listingLength(_value);
-    return Padding(
-      padding: const EdgeInsets.only(top: DeskSpace.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [
-            Flexible(
-              child: Text(widget.label,
-                  style: theme.textTheme.labelLarge,
-                  overflow: TextOverflow.ellipsis),
-            ),
-            const SizedBox(width: DeskSpace.xs),
-            if (isDraft)
-              Text(l.listingDraftMark,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: DeskStatus.of(context).warning)),
-            if (!widget.editable)
-              Padding(
-                padding: const EdgeInsets.only(left: DeskSpace.xs),
-                child: Text(l.listingReadOnly,
-                    style:
-                        TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-              ),
-            const Spacer(),
-            Text('$length/${widget.limit}',
-                style: DeskType.numeric.copyWith(
-                    color: length > widget.limit
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.onSurfaceVariant)),
-            if (isDraft)
-              IconButton(
-                tooltip: l.listingDiscardField,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.undo, size: DeskSize.smallIcon),
-                onPressed: widget.onDiscard,
-              ),
-          ]),
-          const SizedBox(height: DeskSpace.xxs),
-          if (widget.editable)
-            TextField(
-              controller: _controller,
-              minLines: 1,
-              maxLines: 6,
-              onChanged: widget.onChanged,
-            )
-          else
-            SelectableText(_value),
-          for (final i in widget.issues)
-            Padding(
-              padding: const EdgeInsets.only(top: DeskSpace.xxs),
-              child: Text(_issueText(l, i),
-                  style: TextStyle(
-                      color: i.kind.blocking
-                          ? theme.colorScheme.error
-                          : DeskStatus.of(context).warning)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Elegir el idioma nuevo y, si se quiere, de cuál copiar los textos.
-class _AddLocaleDialog extends StatefulWidget {
-  const _AddLocaleDialog(
-      {required this.store, required this.options, required this.sources});
-  final Store store;
-  final List<String> options;
-  final List<String> sources;
-
-  @override
-  State<_AddLocaleDialog> createState() => _AddLocaleDialogState();
-}
-
-class _AddLocaleDialogState extends State<_AddLocaleDialog> {
-  late String _locale = widget.options.first;
-  String _copy = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.listingAddLocaleTitle(widget.store.label)),
-      content: SizedBox(
-        width: 360,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.listingAddLocaleLabel),
-            const SizedBox(height: DeskSpace.xs),
-            DeskSelect<String>(
-              key: const ValueKey('add-locale-pick'),
-              width: 220,
-              value: _locale,
-              options: {for (final o in widget.options) o: o},
-              onChanged: (v) => setState(() => _locale = v),
-            ),
-            if (widget.sources.isNotEmpty) ...[
-              const SizedBox(height: DeskSpace.md),
-              Text(l.listingAddLocaleCopy),
-              const SizedBox(height: DeskSpace.xs),
-              DeskSelect<String>(
-                key: const ValueKey('add-locale-copy'),
-                width: 220,
-                value: _copy,
-                options: {
-                  '': l.listingAddLocaleCopyNone,
-                  for (final s in widget.sources) s: s,
-                },
-                onChanged: (v) => setState(() => _copy = v),
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
-        FilledButton(
-          key: const ValueKey('add-locale-confirm'),
-          onPressed: () => Navigator.pop(context,
-              (locale: _locale, copyFrom: _copy.isEmpty ? null : _copy)),
-          child: Text(l.listingAddLocaleAction),
-        ),
-      ],
-    );
-  }
-}
-
-/// Elige de qué idioma se copian las URL y a cuáles.
-class _CopyUrlsDialog extends StatefulWidget {
-  const _CopyUrlsDialog({required this.sources, required this.preview});
-  final List<String> sources;
-  final List<String> Function(String locale) preview;
-
-  @override
-  State<_CopyUrlsDialog> createState() => _CopyUrlsDialogState();
-}
-
-class _CopyUrlsDialogState extends State<_CopyUrlsDialog> {
-  late String _from = widget.sources.first;
-  bool _all = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final muted =
-        TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    final urls = widget.preview(_from);
-    return AlertDialog(
-      title: Text(l.listingCopyUrlsTitle),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.listingCopyUrlsFrom),
-            const SizedBox(height: DeskSpace.xs),
-            DeskSelect<String>(
-              key: const ValueKey('copy-urls-from'),
-              width: 220,
-              value: _from,
-              options: {for (final s in widget.sources) s: s},
-              onChanged: (v) => setState(() => _from = v),
-            ),
-            const SizedBox(height: DeskSpace.sm),
-            Text(
-                '${l.listingFieldApplePrivacyUrl}: '
-                '${urls[0].isEmpty ? '—' : urls[0]}',
-                style: muted),
-            Text(
-                '${l.listingFieldAppleSupportUrl}: '
-                '${urls[1].isEmpty ? '—' : urls[1]}',
-                style: muted),
-            const SizedBox(height: DeskSpace.md),
-            RadioGroup<bool>(
-              groupValue: _all,
-              onChanged: (v) => setState(() => _all = v ?? false),
-              child: Column(children: [
-                RadioListTile<bool>(
-                  key: const ValueKey('copy-urls-missing'),
-                  contentPadding: EdgeInsets.zero,
-                  value: false,
-                  title: Text(l.listingCopyUrlsMissing),
-                ),
-                RadioListTile<bool>(
-                  key: const ValueKey('copy-urls-all'),
-                  contentPadding: EdgeInsets.zero,
-                  value: true,
-                  title: Text(l.listingCopyUrlsAll),
-                ),
-              ]),
-            ),
-            Text(l.listingCopyUrlsNote, style: muted),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
-        FilledButton(
-          key: const ValueKey('copy-urls-confirm'),
-          onPressed: () => Navigator.pop(context, (from: _from, all: _all)),
-          child: Text(l.listingCopyUrlsAction),
-        ),
-      ],
-    );
-  }
-}
-
-/// Número de la versión de App Store que se crea al aplicar.
-class _PrepareVersionDialog extends StatefulWidget {
-  const _PrepareVersionDialog({required this.initial});
-  final String initial;
-
-  @override
-  State<_PrepareVersionDialog> createState() => _PrepareVersionDialogState();
-}
-
-class _PrepareVersionDialogState extends State<_PrepareVersionDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.listingPrepareTitle),
-      content: SizedBox(
-        width: 420,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.listingPrepareBody),
-            const SizedBox(height: DeskSpace.md),
-            TextField(
-              key: const ValueKey('prepare-version-field'),
-              controller: _controller,
-              autofocus: true,
-              decoration: InputDecoration(labelText: l.listingPrepareField),
-              onSubmitted: (v) {
-                if (v.trim().isNotEmpty) Navigator.pop(context, v);
-              },
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _controller,
-          builder: (_, v, __) => FilledButton(
-            key: const ValueKey('prepare-version-confirm'),
-            onPressed: v.text.trim().isEmpty
-                ? null
-                : () => Navigator.pop(context, v.text),
-            child: Text(l.listingPrepareAction),
-          ),
-        ),
-      ],
     );
   }
 }
