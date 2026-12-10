@@ -2994,5 +2994,47 @@
         "type": "String"
       }
     }
+  },
+  "pendingDraftsTitle": "Pendiente de aplicar",
+  "pendingDraftsCount": "{count, plural, =1{1 borrador guardado en este equipo} other{{count} borradores guardados en este equipo}}",
+  "@pendingDraftsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingAppTitle": "Pendiente en esta app",
+  "pendingKindTexts": "Textos",
+  "pendingKindScreenshots": "Capturas",
+  "pendingKindRelease": "Versión",
+  "pendingReleaseSummary": "Versión {version} en preparación",
+  "@pendingReleaseSummary": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingOpen": "Abrir",
+  "pendingOpenLabel": "Abrir {kind} de {app}",
+  "@pendingOpenLabel": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingNavMark": "Con borrador sin aplicar",
+  "pendingOpenKind": "Abrir {kind}",
+  "@pendingOpenKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
   }
 }

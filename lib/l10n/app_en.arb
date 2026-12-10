@@ -1342,5 +1342,47 @@
   "listingGroupDrafts": "{count, plural, =1{1 field with a draft} other{{count} fields with a draft}}",
   "listingPendingLocales": "{count, plural, =1{1 language} other{{count} languages}}",
   "listingPendingFields": "{count, plural, =1{1 field} other{{count} fields}}",
-  "listingPendingVersion": "new version {version}"
+  "listingPendingVersion": "new version {version}",
+  "pendingDraftsTitle": "Not applied yet",
+  "pendingDraftsCount": "{count, plural, =1{1 draft saved on this device} other{{count} drafts saved on this device}}",
+  "@pendingDraftsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingAppTitle": "Not applied yet in this app",
+  "pendingKindTexts": "Texts",
+  "pendingKindScreenshots": "Screenshots",
+  "pendingKindRelease": "Version",
+  "pendingReleaseSummary": "Version {version} in preparation",
+  "@pendingReleaseSummary": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingOpen": "Open",
+  "pendingOpenLabel": "Open {kind} of {app}",
+  "@pendingOpenLabel": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingNavMark": "Has a draft not applied yet",
+  "pendingOpenKind": "Open {kind}",
+  "@pendingOpenKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  }
 }

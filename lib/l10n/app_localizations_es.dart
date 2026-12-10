@@ -4018,4 +4018,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String listingPendingVersion(String version) {
     return 'versión $version nueva';
   }
+
+  @override
+  String get pendingDraftsTitle => 'Pendiente de aplicar';
+
+  @override
+  String pendingDraftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borradores guardados en este equipo',
+      one: '1 borrador guardado en este equipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingAppTitle => 'Pendiente en esta app';
+
+  @override
+  String get pendingKindTexts => 'Textos';
+
+  @override
+  String get pendingKindScreenshots => 'Capturas';
+
+  @override
+  String get pendingKindRelease => 'Versión';
+
+  @override
+  String pendingReleaseSummary(String version) {
+    return 'Versión $version en preparación';
+  }
+
+  @override
+  String get pendingOpen => 'Abrir';
+
+  @override
+  String pendingOpenLabel(String kind, String app) {
+    return 'Abrir $kind de $app';
+  }
+
+  @override
+  String get pendingNavMark => 'Con borrador sin aplicar';
+
+  @override
+  String pendingOpenKind(String kind) {
+    return 'Abrir $kind';
+  }
 }

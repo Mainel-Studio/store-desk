@@ -309,3 +309,27 @@ topic: sdd
 - **Se quitan cuatro textos sin uso** (`listingToggleLocale`, `listingDiscardApp`, `listingSimulate`,
   `listingApply`) y «Añadir idioma» y «Copiar URL a otros idiomas» llevan «…» porque abren un
   diálogo.
+
+## 2026-12-10 — Rediseño de pantallas, fase 6: marco de la app y «Pendiente de aplicar»
+
+- **Lo pendiente vive en `store_desk_core/domain/pending_drafts.dart`** (`pendingDrafts`), junto a
+  los demás cálculos del rediseño. Solo lee `LocalData`: borrador de textos, de capturas (con
+  `shotPendingSummary`) y versión en preparación (`ReleaseDraft`). Los borradores de apps que ya no
+  están en la lista no cuentan.
+- **Precios no sale en lo pendiente**: no guarda borrador. Lo propuesto se calcula al abrir el
+  producto con sus ajustes (que sí se guardan, pero son una configuración, no un cambio por
+  aplicar). Inventar un borrador de precios cambiaría el modelo de datos; queda fuera.
+- **Textos cuenta como la barra de Textos** («2 idiomas, 3 campos · versión 2.4.0 nueva»), pero
+  con todo el borrador: sin leer la tienda no se sabe si un campo ya la iguala.
+- **«Abrir» lleva a la sección donde se aplica**: textos a Textos (`openTextsRequestProvider`);
+  capturas y versión a Versiones (nuevo `openVersionsRequestProvider`, hermano del de Textos).
+  Desde el Resumen de todas las apps elige antes la app. Capturas abre Versiones y no el panel de
+  capturas: no hay petición para abrirlo desde fuera y no se añade una.
+- **Sin línea de estado de la versión en la tienda**: el Resumen de una app no lee versiones de
+  las tiendas y la fase no añade lecturas. Solo se ve la versión en preparación del borrador local
+  («Versión 2.4.0 en preparación: App Store, Google Play»).
+- **Navegación sin cambios**: la barra lateral ya cambia entre Resumen, Precios, Textos y Versiones.
+  Solo gana un punto azul (`nav-pending-<sección>`) en Textos y Versiones cuando hay borrador; con
+  la barra plegada, el punto va sobre el icono.
+- **Hueco cero sin borradores**: la tarjeta y su separación no se pintan si no hay nada, así los
+  goldens del Resumen (sin borradores) no cambian.

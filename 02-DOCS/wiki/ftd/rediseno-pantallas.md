@@ -54,7 +54,10 @@ Fuera:
   test/features/draft_import_flow_test.dart test/features/mobile_listing_test.dart
   test/features/mobile_demo_flow_test.dart` (6 tests de las funciones puras; 40 de la pantalla, 7
   nuevos del grupo «tiendas, lista de idiomas e idioma elegido»; uno nuevo a 390 px).
-- [ ] Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».
+- [x] Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen» —
+  prueba: `flutter test test/domain/pending_drafts_test.dart
+  test/features/pending_drafts_card_test.dart` (6 tests de la función pura y 9 de las pantallas,
+  también a 390 px en iPhone).
 - [ ] Fase 7: «Precios».
 - [ ] Fase 8: «Historial, Apps y Ajustes con Cuentas».
 - [ ] Fase 9: «Widgets de iOS y macOS».
@@ -107,6 +110,17 @@ Fuera:
 - Sin verificar: Textos solo se ha visto en tests de widget (1400, 390 y 320 px), no en una pantalla
   real.
 
+- Fase 6 (2026-12-10): `pending_drafts_test.dart` no compilaba sin `pendingDrafts` y pasa con ella
+  (6). Sin los cambios de `app.dart`, los dos Resúmenes y `providers.dart` (comprobado con
+  `git stash`), 6 de los 9 tests de `pending_drafts_card_test.dart` fallan; con ellos, «All tests
+  passed!». `overview_page_test`, `all_apps_overview_test`, `apps_flow_test`, `versions_page_test`
+  y los de navegación móvil siguen en verde (88). Suite completa (`flutter test --exclude-tags
+  golden test/all_tests_bundle.dart`): 1812 pasan, 2 omitidos, 0 fallan (antes 1797). `flutter
+  analyze`: «No issues found!». `dart format`: 0 cambiados. Los goldens del Resumen no cambian:
+  sus datos no tienen borradores y sin ellos no se pinta nada nuevo.
+- Sin verificar: la tarjeta y el punto de la barra lateral solo se han visto en tests de widget
+  (1280 y 390 px), no en una pantalla real.
+
 ## Next
 
-Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».
+Fase 7: «Precios».

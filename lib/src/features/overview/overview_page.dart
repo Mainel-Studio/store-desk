@@ -10,6 +10,7 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'admob_overview.dart';
 import 'overview_provider.dart';
+import 'pending_drafts_card.dart';
 
 /// Resumen de una app: una tarjeta por tienda con estado, descargas,
 /// ingresos y puntuación (CA-1..CA-7, CA-10, CA-13).
@@ -118,6 +119,11 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 OverviewCards(overview: overview),
+                // Sin borradores no ocupa nada, ni el hueco.
+                if (_hasPending(ref, id)) ...[
+                  const SizedBox(height: DeskSpace.xl),
+                  PendingDraftsCard(appId: id),
+                ],
               ],
             ),
           ),
@@ -125,6 +131,12 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     );
   }
 }
+
+bool _hasPending(WidgetRef ref, String appId) =>
+    ref.watch(localDataProvider.select((d) {
+      final data = d.valueOrNull;
+      return data != null && pendingDrafts(data, appId: appId).isNotEmpty;
+    }));
 
 /// Las tarjetas App Store y Google Play de una foto del Resumen; también las
 /// usa el Resumen de todas las apps.

@@ -6020,6 +6020,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'versión {version} nueva'**
   String listingPendingVersion(String version);
+
+  /// No description provided for @pendingDraftsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de aplicar'**
+  String get pendingDraftsTitle;
+
+  /// No description provided for @pendingDraftsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 borrador guardado en este equipo} other{{count} borradores guardados en este equipo}}'**
+  String pendingDraftsCount(int count);
+
+  /// No description provided for @pendingAppTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente en esta app'**
+  String get pendingAppTitle;
+
+  /// No description provided for @pendingKindTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos'**
+  String get pendingKindTexts;
+
+  /// No description provided for @pendingKindScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get pendingKindScreenshots;
+
+  /// No description provided for @pendingKindRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get pendingKindRelease;
+
+  /// No description provided for @pendingReleaseSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} en preparación'**
+  String pendingReleaseSummary(String version);
+
+  /// No description provided for @pendingOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get pendingOpen;
+
+  /// No description provided for @pendingOpenLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {kind} de {app}'**
+  String pendingOpenLabel(String kind, String app);
+
+  /// No description provided for @pendingNavMark.
+  ///
+  /// In es, this message translates to:
+  /// **'Con borrador sin aplicar'**
+  String get pendingNavMark;
+
+  /// No description provided for @pendingOpenKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {kind}'**
+  String pendingOpenKind(String kind);
 }
 
 class _AppLocalizationsDelegate

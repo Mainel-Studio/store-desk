@@ -4001,4 +4001,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String listingPendingVersion(String version) {
     return 'new version $version';
   }
+
+  @override
+  String get pendingDraftsTitle => 'Not applied yet';
+
+  @override
+  String pendingDraftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts saved on this device',
+      one: '1 draft saved on this device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingAppTitle => 'Not applied yet in this app';
+
+  @override
+  String get pendingKindTexts => 'Texts';
+
+  @override
+  String get pendingKindScreenshots => 'Screenshots';
+
+  @override
+  String get pendingKindRelease => 'Version';
+
+  @override
+  String pendingReleaseSummary(String version) {
+    return 'Version $version in preparation';
+  }
+
+  @override
+  String get pendingOpen => 'Open';
+
+  @override
+  String pendingOpenLabel(String kind, String app) {
+    return 'Open $kind of $app';
+  }
+
+  @override
+  String get pendingNavMark => 'Has a draft not applied yet';
+
+  @override
+  String pendingOpenKind(String kind) {
+    return 'Open $kind';
+  }
 }
