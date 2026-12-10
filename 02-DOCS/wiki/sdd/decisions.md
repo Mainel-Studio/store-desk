@@ -105,3 +105,17 @@ topic: sdd
   con «Ignorar esta app» en la lista de asociación; una app ignorada no cuenta para nada.
 - **Widgets de iOS y macOS** (pendiente, cambio propio por ASDD): mostrarán «Anuncios» y «Ventas + anuncios»
   (decisión de Manel). Afecta al contrato `WidgetSnapshot` Dart↔Swift; spec `widgets-metricas` aún en borrador.
+
+## 2026-12-10 — Anuncios por tienda y total del portafolio (implementación)
+
+- **Anuncios por plataforma con `adRevenueByAppPlatform`**, junto a `adRevenueByApp` (que se queda: la CLI y el aviso de
+  apps sin asignar la usan). Las apps de AdMob de plataforma «otra» no entran en ninguna tienda ni en el total: AdMob
+  siempre da iOS o Android; si llegara una sin plataforma, no tendría dónde mostrarse.
+- **Ventana de la tienda = su `dataUntil`**, como el resto de sus cifras; el periodo anterior, los 30 días previos.
+  En el portafolio, los anuncios siguen el periodo elegido y su periodo anterior de igual longitud.
+- **Portafolio: «Ventas» junto a «Anuncios» en la entrada de cada app.** La petición dice «junto a sus ventas»; las
+  ventas son la suma de las tiendas de la app, igual que el total del portafolio (`PortfolioMetrics.combine`).
+- **Sin textos nuevos**: se reutilizan «Anuncios», «Ventas», «estimado» y la nota de monedas sin convertir. Por eso
+  no hubo que regenerar `gen-l10n`.
+- **Prueba de 200 px con credenciales de prueba**: la tarjeta ya consulta AdMob; sin la sustitución, la lectura de
+  credenciales real dejaba un temporizador pendiente.
