@@ -34,6 +34,9 @@ if [[ -n "${ADMOB_OAUTH_CLIENT_ID:-}" && -n "${ADMOB_OAUTH_CLIENT_SECRET:-}" ]];
     --dart-define=ADMOB_OAUTH_CLIENT_ID="$ADMOB_OAUTH_CLIENT_ID"
     --dart-define=ADMOB_OAUTH_CLIENT_SECRET="$ADMOB_OAUTH_CLIENT_SECRET"
   )
+elif [[ -n "${ADMOB_OAUTH_CLIENT_ID:-}${ADMOB_OAUTH_CLIENT_SECRET:-}" ]]; then
+  echo "Set both ADMOB_OAUTH_CLIENT_ID and ADMOB_OAUTH_CLIENT_SECRET, or neither" >&2
+  exit 1
 fi
 flutter build ios --release --config-only --no-codesign --no-pub ${admob_defines[@]+"${admob_defines[@]}"}
 for generated in \
