@@ -2436,6 +2436,20 @@
   "mcpClaudeCode": "Claude Code (en una terminal)",
   "mcpUrlClients": "Cursor y otros clientes con dirección y cabeceras",
   "mcpClaudeDesktop": "Claude Desktop (claude_desktop_config.json; necesita Node)",
+  "draftImport": "Importar borrador…",
+  "draftImportReading": "Leyendo la carpeta y las fichas de las tiendas…",
+  "draftImportNoJson": "La carpeta no tiene un JSON de fichas válido.",
+  "draftImportReadError": "No se pudo leer la carpeta: {error}",
+  "@draftImportReadError": {"placeholders": {"error": {"type": "String"}}},
+  "draftImportTitle": "Importar borrador de {app}",
+  "@draftImportTitle": {"placeholders": {"app": {"type": "String"}}},
+  "draftImportSummary": "De {source}: {edits} campos de texto, {locales} idiomas nuevos y {slots} ranuras de capturas ({images} imágenes). Las ranuras importadas se sustituyen. No se envía nada: después revisa, simula y aplica. Aplica primero los textos para que existan los idiomas nuevos y luego las capturas.",
+  "@draftImportSummary": {"placeholders": {"source": {"type": "String"}, "edits": {"type": "int"}, "locales": {"type": "int"}, "slots": {"type": "int"}, "images": {"type": "int"}}},
+  "draftImportNewLocales": "Idiomas nuevos",
+  "draftImportSkipped": "Avisos",
+  "draftImportConfirm": "Guardar en el borrador",
+  "draftImportDone": "Borrador importado: {edits} campos y {slots} ranuras.",
+  "@draftImportDone": {"placeholders": {"edits": {"type": "int"}, "slots": {"type": "int"}}},
   "shotsKindScreenshots": "Capturas",
   "shotsKindHeader": "Cabecera",
   "shotsKindSearch": "Búsqueda",
@@ -2462,5 +2476,6 @@
       }
     }
   },
-  "shotsIssuePngOnly": "solo PNG"
+  "shotsIssuePngOnly": "solo PNG",
+  "shotsAnyDevice": "Todos los dispositivos"
 }

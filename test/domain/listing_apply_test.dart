@@ -893,4 +893,159 @@ void main() {
       expect(_outs(r), [_ok, _ok, _ok]);
     });
   });
+
+  test(
+      '409 al crear la localización de versión: rellena la que App Store creó sola',
+      () async {
+    final plan = planListingChanges(_app,
+        apple: _snap(),
+        draft: ListingDraft(
+          edits: {
+            _a(ListingField.appleName, 'de-DE'):
+                const DraftValue(base: '', value: 'Name'),
+            _a(ListingField.appleDescription, 'de-DE'):
+                const DraftValue(base: '', value: 'Text'),
+          },
+          newLocales: {(Store.apple, 'de-DE'): null},
+        ));
+    expect(plan.steps.map((s) => s.kind),
+        [ListingStepKind.createInfoLoc, ListingStepKind.createVersionLoc]);
+    final f = _Fake()
+      ..onApple = ((w) =>
+          w.method == 'POST' && w.url.endsWith('/appStoreVersionLocalizations')
+              ? ApiException(409, 'Entity with locale: de-DE already exists.')
+              : null)
+      ..rereadResult = AppleListingSnapshot(
+        editableInfo:
+            const AppleInfoRef(id: 'info1', state: 'PREPARE_FOR_SUBMISSION'),
+        editableVersion: const AppleVersionRef(
+            id: 'ver1',
+            platform: 'IOS',
+            versionString: '1.1',
+            state: 'PREPARE_FOR_SUBMISSION'),
+        platform: 'IOS',
+        platforms: const ['IOS'],
+        locales: {
+          'de-DE': _loc(const {ListingField.appleName: 'Name'},
+              i: 'il-de', v2: 'vl-de'),
+        },
+      );
+    final r = await f.run(plan);
+    expect(_outs(r), [_ok, _ok]);
+    final patch = f.sent.last.request;
+    expect(patch.method, 'PATCH');
+    expect(patch.url, endsWith('/appStoreVersionLocalizations/vl-de'));
+    expect(((patch.body['data'] as Map)['attributes'] as Map),
+        {'description': 'Text'});
+  });
+
+  test('409 y la localización ya tiene texto: no se pisa, queda el fallo',
+      () async {
+    final plan = planListingChanges(_app,
+        apple: _snap(),
+        draft: ListingDraft(
+          edits: {
+            _a(ListingField.appleName, 'de-DE'):
+                const DraftValue(base: '', value: 'Name'),
+            _a(ListingField.appleDescription, 'de-DE'):
+                const DraftValue(base: '', value: 'Text'),
+          },
+          newLocales: {(Store.apple, 'de-DE'): null},
+        ));
+    final f = _Fake()
+      ..onApple = ((w) =>
+          w.method == 'POST' && w.url.endsWith('/appStoreVersionLocalizations')
+              ? ApiException(409, 'already exists')
+              : null)
+      ..rereadResult = AppleListingSnapshot(
+        editableInfo:
+            const AppleInfoRef(id: 'info1', state: 'PREPARE_FOR_SUBMISSION'),
+        editableVersion: const AppleVersionRef(
+            id: 'ver1',
+            platform: 'IOS',
+            versionString: '1.1',
+            state: 'PREPARE_FOR_SUBMISSION'),
+        platform: 'IOS',
+        platforms: const ['IOS'],
+        locales: {
+          'de-DE': _loc(const {ListingField.appleDescription: 'Otro'},
+              i: 'il-de', v2: 'vl-de'),
+        },
+      );
+    final r = await f.run(plan);
+    expect(_outs(r), [_ok, _failed]);
+    expect(r.perStep[1].error!.status, 409);
+    expect(f.sent.where((s) => s.request.method == 'PATCH'), isEmpty);
+  });
+
+  group('409 al crear la localización de versión: casos que no rellenan', () {
+    ListingPlan plan() => planListingChanges(_app,
+        apple: _snap(),
+        draft: ListingDraft(
+          edits: {
+            _a(ListingField.appleName, 'de-DE'):
+                const DraftValue(base: '', value: 'Name'),
+            _a(ListingField.appleDescription, 'de-DE'):
+                const DraftValue(base: '', value: 'Text'),
+            _a(ListingField.appleWhatsNew, 'de-DE'):
+                const DraftValue(base: '', value: 'Neu'),
+          },
+          newLocales: {(Store.apple, 'de-DE'): null},
+        ));
+    AppleListingSnapshot fresh(Map<ListingField, String> values,
+            {String id = 'ver1', String state = 'PREPARE_FOR_SUBMISSION'}) =>
+        AppleListingSnapshot(
+          editableInfo:
+              const AppleInfoRef(id: 'info1', state: 'PREPARE_FOR_SUBMISSION'),
+          editableVersion: AppleVersionRef(
+              id: id, platform: 'IOS', versionString: '1.1', state: state),
+          platform: 'IOS',
+          platforms: const ['IOS'],
+          locales: {'de-DE': _loc(values, i: 'il-de', v2: 'vl-de')},
+        );
+    Future<(ListingApplyResult, _Fake)> run(Object reread,
+        {int status = 409}) async {
+      final f = _Fake()
+        ..onApple = ((w) => w.method == 'POST' &&
+                w.url.endsWith('/appStoreVersionLocalizations')
+            ? ApiException(status, 'already exists')
+            : null)
+        ..rereadResult = reread;
+      return (await f.run(plan()), f);
+    }
+
+    void noPatch(ListingApplyResult r, _Fake f, int status) {
+      expect(_outs(r), [_ok, _failed]);
+      expect(r.perStep[1].error!.status, status);
+      expect(f.sent.where((s) => s.request.method == 'PATCH'), isEmpty);
+    }
+
+    test('un campo vacío y otro con texto: no pisa ninguno', () async {
+      final (r, f) = await run(fresh(const {ListingField.appleWhatsNew: 'x'}));
+      noPatch(r, f, 409);
+    });
+
+    test('texto solo con espacios cuenta como vacío', () async {
+      final (r, f) =
+          await run(fresh(const {ListingField.appleDescription: '  '}));
+      expect(_outs(r), [_ok, _ok]);
+      expect(f.sent.last.request.method, 'PATCH');
+    });
+
+    test('la versión releída es otra: no se toca', () async {
+      final (r, f) = await run(fresh(const {}, id: 'ver2'));
+      noPatch(r, f, 409);
+    });
+
+    test('la versión releída ya no es editable: no se toca', () async {
+      final (r, f) = await run(fresh(const {}, state: 'WAITING_FOR_REVIEW'));
+      noPatch(r, f, 409);
+    });
+
+    test('otro error que no es 409: no se relee ni se rellena', () async {
+      final (r, f) = await run(fresh(const {}), status: 500);
+      noPatch(r, f, 500);
+      expect(f.rereads, 0);
+    });
+  });
 }

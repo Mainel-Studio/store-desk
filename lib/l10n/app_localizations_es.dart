@@ -3279,6 +3279,47 @@ class AppLocalizationsEs extends AppLocalizations {
       'Claude Desktop (claude_desktop_config.json; necesita Node)';
 
   @override
+  String get draftImport => 'Importar borrador…';
+
+  @override
+  String get draftImportReading =>
+      'Leyendo la carpeta y las fichas de las tiendas…';
+
+  @override
+  String get draftImportNoJson =>
+      'La carpeta no tiene un JSON de fichas válido.';
+
+  @override
+  String draftImportReadError(String error) {
+    return 'No se pudo leer la carpeta: $error';
+  }
+
+  @override
+  String draftImportTitle(String app) {
+    return 'Importar borrador de $app';
+  }
+
+  @override
+  String draftImportSummary(
+      String source, int edits, int locales, int slots, int images) {
+    return 'De $source: $edits campos de texto, $locales idiomas nuevos y $slots ranuras de capturas ($images imágenes). Las ranuras importadas se sustituyen. No se envía nada: después revisa, simula y aplica. Aplica primero los textos para que existan los idiomas nuevos y luego las capturas.';
+  }
+
+  @override
+  String get draftImportNewLocales => 'Idiomas nuevos';
+
+  @override
+  String get draftImportSkipped => 'Avisos';
+
+  @override
+  String get draftImportConfirm => 'Guardar en el borrador';
+
+  @override
+  String draftImportDone(int edits, int slots) {
+    return 'Borrador importado: $edits campos y $slots ranuras.';
+  }
+
+  @override
   String get shotsKindScreenshots => 'Capturas';
 
   @override
@@ -3324,4 +3365,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsIssuePngOnly => 'solo PNG';
+
+  @override
+  String get shotsAnyDevice => 'Todos los dispositivos';
 }

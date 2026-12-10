@@ -441,13 +441,20 @@ const kAppleShotPlatforms = {
   'VISION_OS': ['VISION_PRO_APP_STORE'],
 };
 
-/// Grupos de capturas de versión que admite [versionPlatform].
+/// Plataforma de los grupos que valen para cualquier dispositivo. En la ref
+/// data real (2026-12-10) la cabecera y la búsqueda solo tienen
+/// `DEFAULT_PROFILE`, con esta plataforma.
+const kAppleAnyPlatform = 'ANY';
+
+/// Grupos de capturas de versión que admite [versionPlatform], más los que
+/// valen para cualquier dispositivo.
 List<AppleShotGroup> appleShotGroupsFor(
         List<AppleShotGroup> all, String versionPlatform) =>
     [
       for (final g in all)
-        if ((kAppleShotPlatforms[versionPlatform] ?? const [])
-            .contains(g.platform))
+        if (g.platform == kAppleAnyPlatform ||
+            (kAppleShotPlatforms[versionPlatform] ?? const [])
+                .contains(g.platform))
           g
     ];
 

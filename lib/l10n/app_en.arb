@@ -1116,6 +1116,16 @@
   "mcpClaudeCode": "Claude Code (in a terminal)",
   "mcpUrlClients": "Cursor and other clients with address and headers",
   "mcpClaudeDesktop": "Claude Desktop (claude_desktop_config.json; needs Node)",
+  "draftImport": "Import draft…",
+  "draftImportReading": "Reading the folder and the store listings…",
+  "draftImportNoJson": "The folder has no valid listings JSON.",
+  "draftImportReadError": "Couldn't read the folder: {error}",
+  "draftImportTitle": "Import draft for {app}",
+  "draftImportSummary": "From {source}: {edits} text fields, {locales} new languages and {slots} screenshot slots ({images} images). Imported slots are replaced. Nothing is sent: review, simulate and apply afterwards. Apply the texts first so the new languages exist, then the screenshots.",
+  "draftImportNewLocales": "New languages",
+  "draftImportSkipped": "Warnings",
+  "draftImportConfirm": "Save to draft",
+  "draftImportDone": "Draft imported: {edits} fields and {slots} slots.",
   "shotsKindScreenshots": "Screenshots",
   "shotsKindHeader": "Header",
   "shotsKindSearch": "Search",
@@ -1128,5 +1138,6 @@
   "shotsGoogleIconRules": "Google: 512×512 px, PNG (may have transparency), up to 1 MB, one per language.",
   "shotsGoogleTvBannerRules": "Google: 1280×720 px, JPEG or PNG without transparency, one per language (Android TV apps only).",
   "shotsIssueExactSize": "must be {size}",
-  "shotsIssuePngOnly": "PNG only"
+  "shotsIssuePngOnly": "PNG only",
+  "shotsAnyDevice": "All devices"
 }

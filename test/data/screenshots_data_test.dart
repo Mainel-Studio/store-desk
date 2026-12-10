@@ -276,4 +276,104 @@ void main() {
           'https://androidpublisher.googleapis.com$_app/edits/$kGoogleEditId/listings/es-ES/phoneScreenshots');
     });
   });
+
+  test('ref data real: cabecera y búsqueda en DEFAULT_PROFILE (plataforma ANY)',
+      () {
+    // Forma de la ref data de App Store leída el 2026-12-10.
+    final groups = AscClient.parseShotGroups({
+      'features': [
+        {
+          'featureId': 'APP_STORE_VERSIONS',
+          'placementPolicies': [
+            {
+              'placementType': 'APP_SCREENSHOT',
+              'groupLimits': [
+                {
+                  'groupIds': ['IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE'],
+                  'maxCount': 10
+                }
+              ]
+            },
+            for (final t in [
+              'PRODUCT_PAGE_HEADER_ASSET',
+              'APP_STORE_SEARCH_RESULTS_ASSET'
+            ])
+              {
+                'placementType': t,
+                'groupLimits': [
+                  {
+                    'groupIds': ['DEFAULT_PROFILE'],
+                    'maxCount': 1
+                  }
+                ]
+              },
+          ],
+        },
+      ],
+      'placementProfileGroups': [
+        {
+          'placementProfileGroupId': 'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE',
+          'platform': 'IPHONE_APP_STORE',
+        },
+        {
+          'placementProfileGroupId': 'DEFAULT_PROFILE',
+          'platform': 'ANY',
+          'displayClassId': 'DEFAULT',
+        },
+      ],
+      'imageSpecs': [
+        {
+          'specId': 'h',
+          'dimensions': {
+            'minWidth': 3840,
+            'maxWidth': 3840,
+            'minHeight': 1646,
+            'maxHeight': 1646
+          },
+          'alphaAllowed': false,
+          'maxFileSize': 524288000,
+        },
+        {
+          'specId': 's',
+          'dimensions': {
+            'minWidth': 1920,
+            'maxWidth': 3840,
+            'minHeight': 1280,
+            'maxHeight': 2560
+          },
+        },
+      ],
+      'placementTypes': [
+        {
+          'placementTypeId': 'PRODUCT_PAGE_HEADER_ASSET',
+          'specMappings': [
+            {
+              'placementGroupId': 'DEFAULT_PROFILE',
+              'specs': ['h']
+            }
+          ],
+        },
+        {
+          'placementTypeId': 'APP_STORE_SEARCH_RESULTS_ASSET',
+          'specMappings': [
+            {
+              'placementGroupId': 'DEFAULT_PROFILE',
+              'specs': ['s']
+            }
+          ],
+        },
+      ],
+    });
+    final ios = appleShotGroupsFor(groups, 'IOS');
+    expect(ios.map((g) => g.slotId), [
+      'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE',
+      'HEADER:DEFAULT_PROFILE',
+      'SEARCH:DEFAULT_PROFILE',
+    ]);
+    final header = ios[1];
+    expect(header.platform, kAppleAnyPlatform);
+    expect(header.specs.single.fits(3840, 1646), isTrue);
+    expect(appleShotGroupsFor(groups, 'MAC_OS').map((g) => g.slotId),
+        ['HEADER:DEFAULT_PROFILE', 'SEARCH:DEFAULT_PROFILE']);
+  });
 }
