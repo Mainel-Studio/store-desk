@@ -42,6 +42,7 @@ export 'src/domain/listing_queries.dart';
 export 'src/domain/listing_locale_status.dart';
 export 'src/domain/listing_service.dart';
 export 'src/domain/metrics_sync.dart';
+export 'src/domain/pending_drafts.dart';
 export 'src/domain/overview_service.dart';
 export 'src/domain/price_table.dart';
 export 'src/domain/pricing_service.dart';
