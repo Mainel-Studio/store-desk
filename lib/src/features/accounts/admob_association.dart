@@ -9,12 +9,12 @@ import '../../providers.dart';
 import 'admob_card.dart';
 
 // Asociación de apps de AdMob con las apps de la tienda (spec admob-ciclo2,
-// CA5): la lista de Ajustes y el banner del portafolio. Solo se lee y se
-// guarda en el Mac; sin enlace no hay nada que mostrar.
+// CA5): la lista de Ajustes y el banner del portafolio. Se lee y se guarda en
+// este equipo (macOS, Windows o iOS); sin enlace no hay nada que mostrar.
 
 /// El histórico guardado, o null si no hay cuenta enlazada. Sin red.
 final admobHistoryProvider = FutureProvider<AdHistory?>((ref) async {
-  if (!ref.watch(admobOnMacProvider)) return null;
+  if (!ref.watch(admobCanSyncProvider)) return null;
   if (ref.watch(admobCredentialsProvider).valueOrNull == null) return null;
   return ref.watch(admobLocalHistoryProvider).read();
 });

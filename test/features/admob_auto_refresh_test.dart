@@ -26,7 +26,8 @@ Future<(ProviderContainer, List<AdMobCredentials>)> _start(
     {AdMobCredentials? admob = _creds,
     AdHistory? saved,
     Object? error,
-    bool onMac = true}) async {
+    bool onMac = true,
+    bool? canSync}) async {
   final store = MemoryReportCacheStore();
   final local = LocalAdHistory(store, () async => 'pub-1');
   if (saved != null) await local.write(saved);
@@ -34,6 +35,7 @@ Future<(ProviderContainer, List<AdMobCredentials>)> _start(
   final c = ProviderContainer(overrides: [
     credentialsProvider.overrideWith(() => _Linked(admob)),
     admobOnMacProvider.overrideWithValue(onMac),
+    admobCanSyncProvider.overrideWithValue(canSync ?? onMac),
     admobLocalHistoryProvider.overrideWithValue(local),
     overviewClockProvider.overrideWithValue(() => _now),
     admobSyncProvider.overrideWithValue((cr) async {
@@ -53,6 +55,16 @@ Future<(ProviderContainer, List<AdMobCredentials>)> _start(
 void main() {
   test('sin AdMob conectada no pide nada', () async {
     final (_, calls) = await _start(admob: null);
+    expect(calls, isEmpty);
+  });
+
+  test('en iOS, con la credencial importada, se actualiza al abrir', () async {
+    final (_, calls) = await _start(onMac: false, canSync: true);
+    expect(calls, [_creds]);
+  });
+
+  test('en iOS sin credencial importada no pide nada', () async {
+    final (_, calls) = await _start(admob: null, onMac: false, canSync: true);
     expect(calls, isEmpty);
   });
 

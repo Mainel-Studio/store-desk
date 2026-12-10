@@ -2403,9 +2403,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get admobDataOnMac => 'Los ingresos de AdMob se traen desde el Mac.';
-
-  @override
   String get admobNoLinkedApps => 'Aún no hay apps de AdMob en el histórico.';
 
   @override

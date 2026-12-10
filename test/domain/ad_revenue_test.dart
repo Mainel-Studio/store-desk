@@ -351,4 +351,80 @@ void main() {
       expect(r['L2']![AdPlatform.android]!.figure.value, {'USD': 6.0});
     });
   });
+
+  group('adEarningsBySpan', () {
+    const apps = [
+      LinkedApp(
+          id: 'L1', name: 'Uno', appleAppId: '111', googlePackage: 'com.uno'),
+    ];
+    Span<Map<String, double>> day(int d, Map<String, double> v) =>
+        Span(_d(12, d), _d(12, d), v);
+
+    test('suma iOS y Android de las apps enlazadas por tramo, en su moneda',
+        () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': AdApp(
+            name: 'Uno iOS',
+            platform: AdPlatform.ios,
+            storeId: '111',
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 4}),
+              day(2, {'EUR': 1}),
+            ])),
+        'and-1': AdApp(
+            name: 'Uno Android',
+            platform: AdPlatform.android,
+            storeId: 'com.uno',
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 2, 'EUR': 3})
+            ])),
+      });
+      final r = adEarningsBySpan(h, apps);
+      expect(r[(_d(12, 1), _d(12, 1))], {'USD': 6.0, 'EUR': 3.0});
+      expect(r[(_d(12, 2), _d(12, 2))], {'EUR': 1.0});
+      expect(r.length, 2);
+    });
+
+    test(
+        'ignoradas, sin asignar y plataformas distintas de iOS y Android no cuentan',
+        () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': AdApp(
+            name: 'Uno',
+            platform: AdPlatform.ios,
+            storeId: '111',
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 4})
+            ])),
+        'loose': AdApp(
+            name: 'Suelta',
+            platform: AdPlatform.ios,
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 8})
+            ])),
+        'other': AdApp(
+            name: 'Otra',
+            platform: AdPlatform.other,
+            storeId: '111',
+            earnings: MetricSeries(spans: [
+              day(2, {'USD': 16})
+            ])),
+      }).withIgnored('ios-1', true);
+      expect(adEarningsBySpan(h, apps), isEmpty);
+    });
+
+    test('un día de AdMob sin ganancias es un tramo a 0, no un tramo ausente',
+        () {
+      final h = AdHistory(publisherId: 'p', apps: {
+        'ios-1': AdApp(
+            name: 'Uno',
+            platform: AdPlatform.ios,
+            storeId: '111',
+            earnings: MetricSeries(spans: [day(1, const {})])),
+      });
+      final r = adEarningsBySpan(h, apps);
+      expect(r.containsKey((_d(12, 1), _d(12, 1))), isTrue);
+      expect(r[(_d(12, 1), _d(12, 1))], isEmpty);
+    });
+  });
 }

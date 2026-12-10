@@ -3650,12 +3650,6 @@ abstract class AppLocalizations {
   /// **'No se pudo actualizar AdMob: {error}'**
   String admobUpdateFailed(Object error);
 
-  /// No description provided for @admobDataOnMac.
-  ///
-  /// In es, this message translates to:
-  /// **'Los ingresos de AdMob se traen desde el Mac.'**
-  String get admobDataOnMac;
-
   /// No description provided for @admobNoLinkedApps.
   ///
   /// In es, this message translates to:

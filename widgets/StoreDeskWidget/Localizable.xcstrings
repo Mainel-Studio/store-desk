@@ -234,6 +234,16 @@
           }
         }
       }
+    },
+    "Ads": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuncios"
+          }
+        }
+      }
     }
   }
 }
