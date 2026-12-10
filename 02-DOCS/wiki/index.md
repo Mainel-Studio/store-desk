@@ -56,3 +56,4 @@
 | Histórico local de cifras y filtros sin red | [Spec](sdd/specs/historico-local-metricas.md) · [Verificación PASS](sdd/verifications/historico-local-metricas-2026-12-08.md) |
 | Ingresos de AdMob por app y día | [Spec](sdd/specs/ingresos-admob.md) · [Plan](sdd/plans/ingresos-admob.md) · [Progreso](sdd/progress/ingresos-admob.md) |
 | Ingresos de AdMob, ciclo 2 (interfaz, enlace y credencial) | [Spec](sdd/specs/admob-ciclo2.md) · [Progreso](sdd/progress/admob-ciclo2.md) |
+| Anuncios en los widgets de iOS y macOS (Descargas · Ventas · Anuncios; iOS descarga AdMob) | [Spec](sdd/specs/widgets-anuncios.md) · [Plan](sdd/plans/widgets-anuncios.md) · [Progreso](sdd/progress/widgets-anuncios.md) |
