@@ -5378,6 +5378,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Idiomas nuevos de App Store sin URL de privacidad o de soporte: {locales}'**
   String listingConfirmMissingUrls(String locales);
+
+  /// No description provided for @scopeTagVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String scopeTagVersion(String version);
+
+  /// No description provided for @scopeTagListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la ficha'**
+  String get scopeTagListing;
+
+  /// No description provided for @pendingBarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de aplicar:'**
+  String get pendingBarTitle;
+
+  /// No description provided for @pendingDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get pendingDiscard;
 }
 
 class _AppLocalizationsDelegate

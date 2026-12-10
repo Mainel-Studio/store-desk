@@ -47,5 +47,6 @@ export 'src/domain/pricing_service.dart';
 export 'src/domain/release_queries.dart';
 export 'src/domain/release_service.dart';
 export 'src/domain/screenshot_service.dart';
+export 'src/domain/screenshot_status.dart';
 export 'src/domain/portfolio_overview.dart';
 export 'src/domain/widget_snapshot.dart';

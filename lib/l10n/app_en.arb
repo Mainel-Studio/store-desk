@@ -1162,5 +1162,9 @@
   "listingCopyUrlsAction": "Copy",
   "listingCopyUrlsNone": "No language has a privacy or support URL yet. Write them in one and copy them to the others.",
   "listingMissingUrl": "Missing: the App Store asks for it at review. Use «Copy URLs to other languages» or type it.",
-  "listingConfirmMissingUrls": "New App Store languages without a privacy or support URL: {locales}"
+  "listingConfirmMissingUrls": "New App Store languages without a privacy or support URL: {locales}",
+  "scopeTagVersion": "Version {version}",
+  "scopeTagListing": "Whole listing",
+  "pendingBarTitle": "Not applied yet:",
+  "pendingDiscard": "Discard"
 }

@@ -3450,4 +3450,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String listingConfirmMissingUrls(String locales) {
     return 'New App Store languages without a privacy or support URL: $locales';
   }
+
+  @override
+  String scopeTagVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get scopeTagListing => 'Whole listing';
+
+  @override
+  String get pendingBarTitle => 'Not applied yet:';
+
+  @override
+  String get pendingDiscard => 'Discard';
 }

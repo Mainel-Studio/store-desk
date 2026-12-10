@@ -2561,5 +2561,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scopeTagVersion": "Versión {version}",
+  "@scopeTagVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeTagListing": "Toda la ficha",
+  "pendingBarTitle": "Pendiente de aplicar:",
+  "pendingDiscard": "Descartar"
 }

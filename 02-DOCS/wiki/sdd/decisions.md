@@ -164,3 +164,19 @@ topic: sdd
 - **Pendiente: enlazar directamente en iOS** (cliente OAuth de tipo iOS sin secreto, esquema de URL en
   `Info.plist`, `ASWebAuthenticationSession`). Recomendado por seguridad y para no depender del Mac; Manel lo deja
   para más adelante.
+
+## 2026-12-10 — Rediseño de pantallas, fase 0: estado de las capturas
+
+- **Las funciones de estado viven en `store_desk_core/domain/screenshot_status.dart`**, junto a
+  `appleImageIssues` y `googleImageIssues`, que reutilizan. Solo leen lo ya leído y guardado; lo que se
+  envía lo sigue decidiendo `planScreenshots`, que no se toca.
+- **Igual o distinto se compara como el plan**: en App Store por `appleAssets` (id local de cada asset
+  colocado) y en Google por sha256. Un mismo número en otro orden es un cambio.
+- **Obligatorias solo en App Store** (`AppleShotGroup.required`). En Google no se marca «Falta»: la app
+  no sabe qué exige Google a cada idioma; el mínimo de 2 de teléfono se ve como «Problema» si el
+  borrador deja una sola.
+- **Orden de los estados**: problema > igual > falta > cambio. Un borrador que vacía una obligatoria
+  se ve como «Falta». Un borrador en un idioma que la tienda no tiene es «Problema» (el plan lo bloquea
+  con `noLocale`). Sin lectura de la tienda, un borrador se ve como cambio sin número de origen.
+- **Piezas de diseño con estados propios** (`DeskCellState`), no con el enum del dominio: así sirven
+  también para Textos en fases posteriores.
