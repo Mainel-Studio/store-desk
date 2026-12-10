@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import 'features/accounts/admob_association.dart';
 import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 import 'widget_bridge.dart';
@@ -41,7 +42,8 @@ Future<bool> refreshForWidgets(Reader read,
         data: data,
         apple: histories.apple,
         google: histories.google,
-        now: read(overviewClockProvider)()));
+        now: read(overviewClockProvider)(),
+        adHistory: await read(admobHistoryProvider.future)));
     return read(metricsSyncErrorProvider).isEmpty;
   } catch (e) {
     debugPrint('background refresh: $e');

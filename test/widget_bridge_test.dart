@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/background_refresh.dart';
+import 'package:store_desk/src/features/accounts/admob_association.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk/src/widget_bridge.dart';
@@ -156,8 +157,83 @@ void main() {
         {'from': '2026-12-07', 'through': '2026-12-07', 'downloads': 4}
       ]);
     });
+
+    test('con AdMob conectado, el resumen del refresco lleva los anuncios',
+        () async {
+      String? json;
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        json = (call.arguments as Map)['json'] as String;
+        return null;
+      });
+      final container = ProviderContainer(overrides: [
+        metricsHistoryProvider.overrideWith(_CountingHistory.new),
+        localDataProvider.overrideWith(_FixedData.new),
+        admobHistoryProvider.overrideWith((ref) async => _adHistory),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(container.dispose);
+      expect(await refreshForWidgets(container.read), true);
+      final sent = jsonDecode(json!) as Map<String, Object?>;
+      expect(sent['ads'], true);
+      expect(sent['spans'], [
+        {'from': '2026-12-07', 'through': '2026-12-07', 'ads': 2.5}
+      ]);
+    });
+  });
+
+  group('anuncios de AdMob en el resumen (spec widgets-anuncios)', () {
+    /// Lo último que se guarda con [history] como AdMob (null: sin cuenta).
+    Future<Map<String, Object?>> savedWith(AdHistory? history) async {
+      final saved = <String>[];
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        saved.add((call.arguments as Map)['json'] as String);
+        return null;
+      });
+      final container = ProviderContainer(overrides: [
+        widgetsSupportedProvider.overrideWithValue(true),
+        demoControlsProvider.overrideWithValue((active: false, change: (_) {})),
+        metricsHistoryProvider.overrideWith(_CountingHistory.new),
+        localDataProvider.overrideWith(_FixedData.new),
+        admobHistoryProvider.overrideWith((ref) async => history),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(container.dispose);
+      await container.read(localDataProvider.future);
+      await container.read(metricsHistoryProvider.future);
+      container.read(widgetSyncProvider);
+      // Al resolverse el histórico de AdMob, el resumen se vuelve a guardar.
+      await container.read(admobHistoryProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      return jsonDecode(saved.last) as Map<String, Object?>;
+    }
+
+    test('con AdMob conectado, cada cambio guarda el resumen con anuncios',
+        () async {
+      final json = await savedWith(_adHistory);
+      expect(json['ads'], true);
+      expect(json['spans'], [
+        {'from': '2026-12-07', 'through': '2026-12-07', 'ads': 2.5}
+      ]);
+    });
+
+    test('sin cuenta de AdMob el resumen no lleva anuncios', () async {
+      final json = await savedWith(null);
+      expect(json.containsKey('ads'), isFalse);
+      expect(json['spans'], isEmpty);
+    });
   });
 }
+
+final _adHistory = AdHistory(publisherId: 'p', apps: {
+  'ios-1': AdApp(
+      name: 'Uno iOS',
+      platform: AdPlatform.ios,
+      storeId: '1',
+      earnings: MetricSeries(spans: [
+        Span(DateTime.utc(2026, 12, 7), DateTime.utc(2026, 12, 7),
+            const {'USD': 2.5}),
+      ])),
+});
 
 class _FixedData extends LocalDataNotifier {
   @override

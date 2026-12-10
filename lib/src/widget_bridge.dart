@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import 'background_refresh.dart';
+import 'features/accounts/admob_association.dart';
 import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 
@@ -31,6 +32,18 @@ class WidgetBridge {
       // Una plataforma sin widgets.
     }
   }
+}
+
+/// Guarda el resumen con el histórico de las tiendas, los datos y, si hay
+/// cuenta de AdMob, sus anuncios.
+Future<void> _saveSnapshot(
+    Reader read, MetricsHistories histories, LocalData data) {
+  return WidgetBridge.save(buildWidgetSnapshot(
+      data: data,
+      apple: histories.apple,
+      google: histories.google,
+      now: read(overviewClockProvider)(),
+      adHistory: read(admobHistoryProvider).valueOrNull));
 }
 
 /// Si esta plataforma tiene widgets.
@@ -57,13 +70,20 @@ final widgetSyncProvider = Provider<void>((ref) {
     if (histories == null) return;
     final data = ref.read(localDataProvider).valueOrNull;
     if (data == null) return;
-    final now = ref.read(overviewClockProvider)();
-    await WidgetBridge.save(buildWidgetSnapshot(
-        data: data,
-        apple: histories.apple,
-        google: histories.google,
-        now: now));
+    await _saveSnapshot(ref.read, histories, data);
   }, fireImmediately: true);
+  // Los anuncios llegan cuando se lee el histórico de AdMob: entonces el
+  // resumen se vuelve a guardar con ellos.
+  ref.listen<AsyncValue<AdHistory?>>(admobHistoryProvider, (prev, next) async {
+    // Sin cuenta, el histórico es null antes y después: nada que guardar.
+    if (next.isLoading || identical(next.valueOrNull, prev?.valueOrNull)) {
+      return;
+    }
+    final histories = ref.read(metricsHistoryProvider).valueOrNull;
+    final data = ref.read(localDataProvider).valueOrNull;
+    if (histories == null || data == null) return;
+    await _saveSnapshot(ref.read, histories, data);
+  });
 });
 
 /// Cada cuánto se refresca el histórico solo mientras la app está abierta,
