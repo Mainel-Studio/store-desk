@@ -317,6 +317,17 @@ DraftImportResult importDraft({
     final imgs = groups[k]!..sort((a, b) => a.fileName.compareTo(b.fileName));
     final loc = byLang[lang];
     final where = '$lang/${_dirOf(kind)}';
+    var cappedWarned = false;
+    // Más imágenes que las que admite la ranura: se avisa y van las primeras.
+    List<LibraryImage> capped(int max) {
+      if (imgs.length <= max) return imgs;
+      if (!cappedWarned) {
+        cappedWarned = true;
+        skipped.add('$where: ${imgs.length} imágenes, máximo $max; se '
+            'importan las $max primeras.');
+      }
+      return imgs.take(max).toList();
+    }
 
     if (kind == ImportShotKind.google || kind == ImportShotKind.googleFeature) {
       final gLoc = loc?.googleLocale;
@@ -333,13 +344,14 @@ DraftImportResult importDraft({
       if (bad.isNotEmpty) skipped.add('$where: ${bad.join(', ')}');
       final max = googleMaxImages(type);
       if (imgs.length > max) {
-        skipped.add('$where: ${imgs.length} imágenes, máximo $max.');
+        skipped.add('$where: ${imgs.length} imágenes, máximo $max; se '
+            'importan las $max primeras.');
       }
       if (type == 'phoneScreenshots' && imgs.length < kGoogleMinPhoneShots) {
         skipped.add('$where: ${imgs.length} imágenes, mínimo '
             '$kGoogleMinPhoneShots.');
       }
-      place(ShotSlot(Store.google, gLoc, type), imgs);
+      place(ShotSlot(Store.google, gLoc, type), imgs.take(max).toList());
       continue;
     }
 
@@ -382,11 +394,8 @@ DraftImportResult importDraft({
           }
           continue;
         }
-        if (imgs.length > fitting.maxCount) {
-          skipped.add('$where: ${imgs.length} imágenes, máximo '
-              '${fitting.maxCount}.');
-        }
-        place(ShotSlot(Store.apple, aLoc, fitting.slotId), imgs);
+        place(ShotSlot(Store.apple, aLoc, fitting.slotId),
+            capped(fitting.maxCount));
         placed = true;
         continue;
       }
@@ -399,11 +408,7 @@ DraftImportResult importDraft({
       if (bad.isNotEmpty) {
         skipped.add('$where (${group.id}): ${bad.join(', ')}');
       }
-      if (imgs.length > group.maxCount) {
-        skipped.add('$where: ${imgs.length} imágenes, máximo '
-            '${group.maxCount}.');
-      }
-      place(ShotSlot(Store.apple, aLoc, group.slotId), imgs);
+      place(ShotSlot(Store.apple, aLoc, group.slotId), capped(group.maxCount));
       placed = true;
     }
     if (!placed) {

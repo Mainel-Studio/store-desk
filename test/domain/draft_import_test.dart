@@ -396,4 +396,82 @@ void main() {
     });
     expect(r.skipped, ['ja: sin imágenes en la carpeta.']);
   });
+
+  test('textos: dos idiomas con el mismo locale de Google, gana el primero',
+      () {
+    final r = importDraft(
+      locales: parseListingImport({
+        ..._json,
+        'es-copia': {
+          'play_locale': 'es-ES',
+          'play': {'title': 'Otro'},
+        },
+      }),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+    );
+    expect(
+        r
+            .listing
+            .edits[const DraftKey(
+                store: Store.google,
+                locale: 'es-ES',
+                field: ListingField.googleTitle)]!
+            .value,
+        'Sudokuly: Sudoku diario');
+    expect(r.skipped.single, contains('ya viene de es'));
+  });
+
+  test('capturas: más imágenes que la ranura admite, van las primeras', () {
+    final header = AppleShotGroup(
+      id: 'DEFAULT_PROFILE',
+      platform: kAppleAnyPlatform,
+      displayClass: 'DEFAULT',
+      placementType: kAppleHeader,
+      maxCount: 1,
+      specs: const [
+        AppleImageSpec(
+            specId: 'h',
+            minWidth: 3840,
+            maxWidth: 3840,
+            minHeight: 1646,
+            maxHeight: 1646),
+      ],
+    );
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      appleGroups: [..._groups, header],
+      images: [
+        ImportedShot('es', ImportShotKind.appleHeader,
+            _img('header.png', w: 3840, h: 1646)),
+        ImportedShot('es', ImportShotKind.appleHeader,
+            _img('header.jpg', w: 3840, h: 1646)),
+        for (var i = 1; i <= 9; i++)
+          ImportedShot(
+              'es', ImportShotKind.google, _img('0$i.png', w: 1080, h: 1920)),
+      ],
+    );
+    final draft = {
+      for (final e in r.shots.draft.entries) e.key.toKeyString(): e.value
+    };
+    expect(draft['apple|es-ES|HEADER:DEFAULT_PROFILE'], hasLength(1));
+    expect(draft['google|es-ES|phoneScreenshots'], hasLength(8));
+    final names = {for (final i in r.shots.library) i.id: i.fileName};
+    expect(names[draft['google|es-ES|phoneScreenshots']!.last], '08.png');
+    expect(names[draft['apple|es-ES|HEADER:DEFAULT_PROFILE']!.single],
+        'header.jpg');
+    expect(
+        r.skipped,
+        containsAll([
+          'es/app-store/header: 2 imágenes, máximo 1; se importan las 1 '
+              'primeras.',
+          'es/google-play: 9 imágenes, máximo 8; se importan las 8 primeras.',
+        ]));
+  });
 }
