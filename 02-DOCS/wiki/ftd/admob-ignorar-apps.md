@@ -16,6 +16,9 @@ La API de AdMob no dice qué apps están ocultas (v1 y v1beta, campos de App rev
 - [x] `adRevenueByApp` salta las ignoradas.
 - [x] Lista: opción «Ignorar esta app», ignoradas al final y atenuadas con «Ignorada».
 - [x] Diálogo con `DeskGroup`/`DeskRow`/`DeskSelect` y un único botón «Cerrar» (las elecciones se guardan al momento).
+- [x] AdMob en las cuentas de la barra lateral: solo si está conectada; verde si va, rojo si la última actualización falló.
+- [x] AdMob se actualiza sola: al abrir la app si lo guardado tiene más de una hora, y cada 3 horas (como las tiendas).
+- [x] Tarjeta de AdMob en Ajustes con el mismo formato que Apple y Google (`AccountHeaderRow` + `DeskGroup` + `AccountCardActions`).
 - [ ] Probado por Manel en su Mac.
 
 ## Evidence

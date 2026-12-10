@@ -6,6 +6,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:store_desk/src/design_system/desk_layout.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/features/accounts/accounts_page.dart';
 import 'package:store_desk/src/features/accounts/admob_card.dart';
@@ -362,5 +363,13 @@ void main() {
 
     expect(find.byType(AdMobCard), findsOneWidget);
     expect(find.textContaining('pub-42'), findsOneWidget);
+    // Mismo formato que las tarjetas de Apple y Google: un grupo con la
+    // cabecera de cuenta, y debajo la fila de acciones.
+    Finder inAdMob(Type t) =>
+        find.descendant(of: find.byType(AdMobCard), matching: find.byType(t));
+    expect(inAdMob(DeskGroup), findsOneWidget);
+    expect(inAdMob(AccountHeaderRow), findsOneWidget);
+    expect(inAdMob(AccountCardActions), findsOneWidget);
+    expect(find.byType(AccountHeaderRow), findsNWidgets(3));
   });
 }

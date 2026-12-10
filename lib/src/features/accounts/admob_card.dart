@@ -17,7 +17,8 @@ import '../../data/local/report_cache.dart';
 import '../../widget_bridge.dart' show kMetricsAutoRefresh;
 import '../overview/overview_provider.dart'
     show kMetricsHistoryLife, overviewClockProvider;
-import 'accounts_page.dart' show credentialFilePickerProvider;
+import 'accounts_page.dart'
+    show AccountCardActions, AccountHeaderRow, credentialFilePickerProvider;
 import 'admob_association.dart';
 
 // Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2). El enlace de
@@ -325,85 +326,75 @@ class _AdMobBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final theme = Theme.of(context);
     final onMac = ref.watch(admobOnMacProvider);
     final last = ref.watch(admobLastSyncProvider);
     final linking = ref.watch(admobLinkingProvider);
     final c = creds;
-    return Container(
-      padding: EdgeInsets.all(DeskSpace.md),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(DeskRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(
-                child: Text(l.admobTitle, style: theme.textTheme.titleMedium)),
-            DeskStatusLabel(
-                on: c != null, text: c != null ? l.connected : l.notConnected),
-          ]),
-          SizedBox(height: DeskSpace.xxs),
-          Text(l.admobHelp, style: theme.textTheme.bodySmall),
-          if (c != null) ...[
-            SizedBox(height: DeskSpace.xs),
-            Text(l.admobPublisher(c.publisherId)),
-            Text(l.admobLastUpdate(last.valueOrNull == null
-                ? l.admobNever
-                : DateFormat.yMd(l.localeName)
-                    .add_Hm()
-                    .format(last.valueOrNull!.toLocal()))),
-            if (!onMac) Text(l.admobDataOnMac),
-          ],
-          if (c == null && linking) ...[
-            SizedBox(height: DeskSpace.xs),
-            Row(children: [
-              Expanded(
-                child: Text(l.admobWaitingGoogle,
-                    style: theme.textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis),
+    final when = last.valueOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeskGroup(
+          children: [
+            AccountHeaderRow(
+              icon: Icons.campaign_outlined,
+              title: l.admobTitle,
+              help: l.admobHelp,
+              connected: c != null,
+            ),
+            if (c != null) ...[
+              DeskRow(title: l.admobPublisher(c.publisherId)),
+              DeskRow(
+                title: l.admobLastUpdate(when == null
+                    ? l.admobNever
+                    : DateFormat.yMd(l.localeName)
+                        .add_Hm()
+                        .format(when.toLocal())),
+                subtitle: onMac ? null : l.admobDataOnMac,
               ),
-              TextButton(
-                onPressed: () =>
-                    ref.read(admobLinkSessionProvider).cancel?.call(),
-                child: Text(l.cancel),
-              ),
-            ]),
-          ],
-          SizedBox(height: DeskSpace.md),
-          Row(children: [
-            if (c != null)
-              TextButton(
-                style: TextButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error),
-                onPressed: () => _unlink(context, ref),
-                child: Text(l.admobUnlink),
-              ),
-            const Spacer(),
-            if (c != null && onMac) ...[
-              TextButton(
-                onPressed: () => showAdMobAssociationDialog(context),
-                child: Text(l.admobAssociate),
-              ),
-              OutlinedButton(
-                onPressed: () => _update(context, ref),
-                child: Text(l.admobUpdate),
-              ),
+              if (onMac)
+                DeskRow(
+                  title: l.admobAssociateTitle,
+                  trailing: TextButton(
+                    onPressed: () => showAdMobAssociationDialog(context),
+                    child: Text(l.admobAssociate),
+                  ),
+                ),
             ],
-            if (c == null)
-              FilledButton(
-                onPressed: linking
-                    ? null
-                    : () => onMac
-                        ? _link(context, ref)
-                        : _importFromMac(context, ref),
-                child: Text(onMac ? l.admobLink : l.admobImportFromMac),
+            if (c == null && linking)
+              DeskRow(
+                title: l.admobWaitingGoogle,
+                trailing: TextButton(
+                  onPressed: () =>
+                      ref.read(admobLinkSessionProvider).cancel?.call(),
+                  child: Text(l.cancel),
+                ),
               ),
-          ]),
-        ],
-      ),
+          ],
+        ),
+        SizedBox(height: DeskSpace.sm),
+        AccountCardActions(
+          onRemove: c != null ? () => _unlink(context, ref) : null,
+          removeLabel: l.admobUnlink,
+          primary: c == null
+              ? FilledButton.icon(
+                  onPressed: linking
+                      ? null
+                      : () => onMac
+                          ? _link(context, ref)
+                          : _importFromMac(context, ref),
+                  icon: Icon(onMac ? Icons.link : Icons.download_outlined),
+                  label: Text(onMac ? l.admobLink : l.admobImportFromMac),
+                )
+              : onMac
+                  ? FilledButton.icon(
+                      onPressed: () => _update(context, ref),
+                      icon: const Icon(Icons.refresh),
+                      label: Text(l.admobUpdate),
+                    )
+                  : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 }
