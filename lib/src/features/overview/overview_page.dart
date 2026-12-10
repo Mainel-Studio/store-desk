@@ -811,7 +811,7 @@ class OverviewAdsRow extends ConsumerWidget {
     if (ads == null) return const SizedBox.shrink();
     final l = context.l10n;
     final sales = _salesNow(overview);
-    final salesBefore = _salesBefore(overview);
+    final salesBefore = previousSales(overview);
     final total = sales == null || ads.usd == null ? null : sales + ads.usd!;
     final totalBefore = salesBefore == null || ads.previousUsd == null
         ? null
@@ -894,15 +894,17 @@ double? _salesNow(AppOverview o) {
 
 /// Ventas de los 30 días anteriores, deducidas del cambio de cada tienda.
 /// Null si una tienda con cifra no tiene cambio que la compare.
-double? _salesBefore(AppOverview o) {
+/// Ventas del periodo anterior sumando las dos tiendas, o null si una tienda
+/// con ventas no tiene cifra anterior.
+double? previousSales(AppOverview o) {
   var total = 0.0;
   var any = false;
   for (final s in [o.apple, o.google]) {
     final r = s.revenue;
     if (r is! Value<Revenue>) continue;
-    final change = s.revenueChange;
-    if (change == null) return null;
-    total += r.value.usd - change.difference;
+    final before = s.previousRevenue;
+    if (before == null) return null;
+    total += before.usd;
     any = true;
   }
   return any ? total : null;

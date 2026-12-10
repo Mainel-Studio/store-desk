@@ -5,6 +5,8 @@ import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/features/overview/overview_page.dart'
+    show previousSales;
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -42,7 +44,8 @@ class _Refresher {
       Future.value(_shot());
 }
 
-StoreOverview _store(Store s, Metric<Revenue> revenue, {DateTime? until}) =>
+StoreOverview _store(Store s, Metric<Revenue> revenue,
+        {DateTime? until, Revenue? before}) =>
     StoreOverview(
       store: s,
       linked: true,
@@ -51,6 +54,7 @@ StoreOverview _store(Store s, Metric<Revenue> revenue, {DateTime? until}) =>
       revenue: revenue,
       rating: const Unavailable<Rating>(UnavailableReason.noRatings),
       dataUntil: until ?? DateTime.utc(2026, 12, 1),
+      previousRevenue: before,
     );
 
 /// Ventas de 456.78 (App Store) y 100 (Google Play): 556.78 US$.
@@ -110,6 +114,23 @@ Future<String> _usd(double v) async =>
         decimals: 2);
 
 void main() {
+  test('las ventas anteriores salen de previousRevenue también cuando bajan',
+      () {
+    final o = AppOverview(
+      appId: 'a',
+      apple: _store(
+          Store.apple, const Value(Revenue(usd: 500, unconverted: {})),
+          before: const Revenue(usd: 1000, unconverted: {})),
+      google: _store(
+          Store.google, const Value(Revenue(usd: 100, unconverted: {})),
+          before: const Revenue(usd: 80, unconverted: {})),
+      refreshedAt: _now,
+    );
+    expect(previousSales(o), 1080);
+    final drop = PeriodChange.between(600, previousSales(o)!)!;
+    expect(drop.trend, ChangeTrend.down);
+  });
+
   testWidgets(
       'con AdMob enlazada, el Resumen muestra Ventas, Anuncios y '
       'Ventas + anuncios en US\$', (tester) async {
