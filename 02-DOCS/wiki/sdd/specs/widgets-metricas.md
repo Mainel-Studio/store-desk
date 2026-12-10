@@ -36,6 +36,9 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
   permiso de datos financieros), el widget lo avisa: «Sin ingresos de Google Play».
 - Días sin publicar: «Datos hasta el X». Días fallidos o meses de Apple que el periodo corta: «Faltan
   algunos días».
+- El mediano dice también cuántos borradores locales hay por aplicar en todas las apps («3 borradores
+  por aplicar»), si hay alguno (rediseño de pantallas, fase 9). El resumen lo lleva en la clave
+  opcional `pendingDrafts`, solo cuando es mayor que 0.
 
 ## Qué debe respetar
 
@@ -54,8 +57,10 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 
 - `test/domain/widget_snapshot_test.dart`: suma por día de las dos tiendas, sin contar dos veces una
   ficha compartida, ingresos que faltan, recorte a 182 días (90 + los 90 anteriores, para comparar), JSON.
+  También el número de borradores por aplicar (`pendingDrafts`).
 - `test/widget_bridge_test.dart`: envío por el canal `store_desk/widgets`, fallo nativo silencioso,
-  refresco cada 3 horas, refresco en segundo plano (guarda aunque no dé tiempo a descargar).
+  refresco cada 3 horas, refresco en segundo plano (guarda aunque no dé tiempo a descargar), y
+  vuelve a guardar cuando cambia el número de borradores por aplicar.
 - Prueba manual en el Mac y en un iPhone/iPad: añadir el widget, cambiar el periodo, comparar con el
   Resumen de la app.
 

@@ -44,6 +44,11 @@ void main() {
     await tester.tap(find.descendant(
         of: find.byType(SideNav), matching: find.text('Texts')));
     await tester.pumpAndSettle();
+    // En el teléfono la lista de idiomas va plegada encima del idioma.
+    await tester.tap(find.descendant(
+        of: find.byKey(const ValueKey('listing-locales-group-apple')),
+        matching: find.text('Languages')));
+    await tester.pumpAndSettle();
     final locale = find.byKey(const ValueKey('locale-header-apple-en-US'));
     await tester.ensureVisible(locale);
     await tester.tap(locale);

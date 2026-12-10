@@ -982,26 +982,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchCountryOrCurrency => 'Buscar país o moneda';
 
   @override
-  String get onlyChanges => 'Solo cambios';
-
-  @override
-  String regionsSummary(int total, int changing) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total territorios',
-      one: '1 territorio',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      changing,
-      locale: localeName,
-      other: '$changing cambian',
-      one: '1 cambia',
-    );
-    return '$_temp0 · $_temp1';
-  }
-
-  @override
   String get exportCsv => 'Exportar CSV';
 
   @override
@@ -1624,9 +1604,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingDiscardLocale => 'Descartar idioma';
 
   @override
-  String get listingDiscardApp => 'Descartar borrador';
-
-  @override
   String get listingDiscardAction => 'Descartar';
 
   @override
@@ -1755,17 +1732,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingFieldGoogleFullDescription => 'Descripción completa';
 
   @override
-  String get listingSimulate => 'Simular';
-
-  @override
-  String get listingApply => 'Aplicar';
-
-  @override
   String get listingNoChangesHint =>
       'Sin cambios: no hay nada que simular ni aplicar.';
 
   @override
-  String get listingAddLocale => 'Añadir idioma';
+  String get listingAddLocale => 'Añadir idioma…';
 
   @override
   String get listingPrepareVersion => 'Preparar versión';
@@ -1801,9 +1772,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get listingToggleLocale => 'Abrir o cerrar el idioma';
 
   @override
   String listingVersionPending(String version) {
@@ -2485,9 +2453,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionsReload => 'Actualizar';
 
   @override
-  String get versionsColVersion => 'Versión';
-
-  @override
   String get versionsEmpty =>
       'Esta app todavía no tiene versiones en las tiendas.';
 
@@ -2584,51 +2549,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionsTrackInternal => 'Pruebas internas';
 
   @override
-  String get versionsScopeTitle => 'Qué cambia con cada versión';
-
-  @override
-  String get versionsScopeHelp =>
-      'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.';
-
-  @override
   String get versionsScopeVersion => 'De la versión';
 
   @override
-  String get versionsScopeApp => 'De toda la app';
-
-  @override
   String get versionsScopeNone => 'No existe';
-
-  @override
-  String get versionsDatumBinary => 'Binario (build o versionCode)';
-
-  @override
-  String get versionsDatumWhatsNew => 'Novedades';
-
-  @override
-  String get versionsDatumDescription => 'Descripción';
-
-  @override
-  String get versionsDatumKeywords => 'Keywords';
-
-  @override
-  String get versionsDatumNameAndSubtitle => 'Nombre y subtítulo';
-
-  @override
-  String get versionsDatumScreenshots => 'Capturas y vídeos';
-
-  @override
-  String get versionsDatumReviewDetails => 'Datos para la revisión';
-
-  @override
-  String get versionsDatumRollout => 'Publicación y despliegue gradual';
-
-  @override
-  String get versionsReadOnly =>
-      'Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.';
-
-  @override
-  String get versionsPrepare => 'Preparar versión';
 
   @override
   String releaseTitle(String app) {
@@ -2874,9 +2798,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String releaseHistoryName(String app) {
     return 'Versión de $app';
   }
-
-  @override
-  String get versionsScreenshots => 'Capturas';
 
   @override
   String shotsTitle(String app) {
@@ -3425,7 +3346,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingFieldAppleSupportUrl => 'URL de soporte';
 
   @override
-  String get listingCopyUrls => 'Copiar URL a otros idiomas';
+  String get listingCopyUrls => 'Copiar URL a otros idiomas…';
 
   @override
   String get listingCopyUrlsTitle => 'Copiar las URL de privacidad y soporte';
@@ -3459,4 +3380,775 @@ class AppLocalizationsEs extends AppLocalizations {
   String listingConfirmMissingUrls(String locales) {
     return 'Idiomas nuevos de App Store sin URL de privacidad o de soporte: $locales';
   }
+
+  @override
+  String scopeTagVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get scopeTagListing => 'Toda la ficha';
+
+  @override
+  String get pendingBarTitle => 'Pendiente de aplicar:';
+
+  @override
+  String get pendingDiscard => 'Descartar';
+
+  @override
+  String shotsKindGoogle(String type) {
+    return '$type (Google Play)';
+  }
+
+  @override
+  String get shotsSearchLabel => 'Buscar idioma';
+
+  @override
+  String get shotsSearchHint => 'es, ja, pt-BR…';
+
+  @override
+  String get shotsFilterAll => 'Todos';
+
+  @override
+  String get shotsFilterChanged => 'Con cambios';
+
+  @override
+  String get shotsFilterIncomplete => 'Incompletos';
+
+  @override
+  String get shotsFilterProblems => 'Con problemas';
+
+  @override
+  String get shotsMainDevicesOnly => 'Solo dispositivos principales';
+
+  @override
+  String shotsShown(int shown, int total) {
+    return 'Se ven $shown de $total idiomas';
+  }
+
+  @override
+  String get shotsNoMatch =>
+      'Ningún idioma coincide con la búsqueda o el filtro.';
+
+  @override
+  String get shotsLegend => 'Leyenda:';
+
+  @override
+  String get shotsLegendSame => 'igual que en la tienda';
+
+  @override
+  String get shotsLegendChanged => 'borrador sin aplicar';
+
+  @override
+  String get shotsLegendMissing => 'obligatoria vacía';
+
+  @override
+  String get shotsLegendProblem => 'una imagen no sirve';
+
+  @override
+  String get shotsLegendAbsent => 'el idioma no existe en esa tienda';
+
+  @override
+  String get shotsCellMissing => 'Falta';
+
+  @override
+  String get shotsCellProblem => 'Problema';
+
+  @override
+  String shotsOpenLocale(String locale) {
+    return 'Abrir $locale';
+  }
+
+  @override
+  String get shotsAllLocales => 'Todos los idiomas';
+
+  @override
+  String shotsPendingLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsPendingSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ranuras',
+      one: '1 ranura',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsPendingImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imágenes',
+      one: '1 imagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsPrevLocale => 'Anterior';
+
+  @override
+  String get shotsNextLocale => 'Siguiente';
+
+  @override
+  String get shotsLocalesTitle => 'Idiomas';
+
+  @override
+  String shotsLocaleProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problemas',
+      one: '1 problema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count',
+      one: 'falta 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsStorePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsStoreUpToDate => 'al día';
+
+  @override
+  String get shotsOldSizes => 'Tamaños antiguos';
+
+  @override
+  String shotsOldSizesNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tamaños',
+      one: '1 tamaño',
+    );
+    return '$_temp0 · App Store escala las de otro tamaño';
+  }
+
+  @override
+  String get shotsBringFrom => 'Traer de…';
+
+  @override
+  String get shotsLeaveAsStore => 'Dejar como en la tienda';
+
+  @override
+  String shotsUseFrom(String locale) {
+    return 'Usar las de $locale';
+  }
+
+  @override
+  String get shotsEmptyGroup =>
+      'No hay capturas en la tienda ni en el borrador.';
+
+  @override
+  String shotsAddsTo(String group) {
+    return 'Se añaden a: $group';
+  }
+
+  @override
+  String get shotsActiveGroup => 'Aquí se añaden';
+
+  @override
+  String get shotsNoActiveGroup => 'Abre un grupo para añadirle imágenes.';
+
+  @override
+  String shotsLibraryFits(String group) {
+    return 'Solo las que sirven para $group';
+  }
+
+  @override
+  String shotsLibraryShown(int shown, int total) {
+    return 'Se ven $shown de $total';
+  }
+
+  @override
+  String get shotsLibraryNoFit =>
+      'Ninguna imagen de la biblioteca sirve para este grupo.';
+
+  @override
+  String shotsAddTo(String group) {
+    return 'Añadir a $group';
+  }
+
+  @override
+  String get shotsInDraftAlready => 'Ya en el borrador';
+
+  @override
+  String get shotsCopyToOthers => 'Copiar a otros idiomas…';
+
+  @override
+  String shotsCopyTitle(String locale) {
+    return 'Copiar las capturas de $locale a otros idiomas';
+  }
+
+  @override
+  String get shotsCopyNote =>
+      'Solo cambia el borrador. No se envía nada hasta Aplicar.';
+
+  @override
+  String get shotsCopySource => 'Copiar desde';
+
+  @override
+  String get shotsCopyNoSource =>
+      'Ningún idioma tiene borrador en esta tienda para copiar.';
+
+  @override
+  String get shotsCopyWhat => 'Qué se copia';
+
+  @override
+  String get shotsCopySlotEmpty => 'vacío, no hay nada que copiar';
+
+  @override
+  String get shotsCopyTo => 'A qué idiomas';
+
+  @override
+  String get shotsCopyPickAll => 'Todos';
+
+  @override
+  String get shotsCopyPickEmpty => 'Solo los vacíos';
+
+  @override
+  String get shotsCopyPickNoDraft => 'Los que no tienen borrador';
+
+  @override
+  String get shotsCopyPickNone => 'Ninguno';
+
+  @override
+  String shotsCopyCountNote(String slot) {
+    return 'El número es cuántas imágenes tiene ahora cada idioma en $slot, contando el borrador.';
+  }
+
+  @override
+  String get shotsCopyNoTargets => 'Esta tienda no tiene otros idiomas.';
+
+  @override
+  String get shotsCopyIfHas => 'Si el idioma ya tiene capturas';
+
+  @override
+  String get shotsCopyFill => 'No tocarlo, rellenar solo los vacíos';
+
+  @override
+  String get shotsCopyReplace => 'Sustituir las suyas por estas';
+
+  @override
+  String shotsCopySummaryLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambiará $count idiomas',
+      one: 'Cambiará 1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imágenes al borrador',
+      one: '1 imagen al borrador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryReplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'se sustituyen $count ranuras',
+      one: 'se sustituye 1 ranura',
+      zero: 'ninguna se sustituye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsCopyNothing => 'Con esta selección no cambia nada.';
+
+  @override
+  String get shotsCopyConfirm => 'Copiar al borrador';
+
+  @override
+  String shotsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionados',
+      one: '1 seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsSelCopy => 'Copiar capturas desde otro idioma…';
+
+  @override
+  String get shotsSelClear => 'Quitar la selección';
+
+  @override
+  String get shotsSelectAll => 'Seleccionar todos los que se ven';
+
+  @override
+  String shotsSelectLocale(String locale) {
+    return 'Seleccionar $locale';
+  }
+
+  @override
+  String get shotsSelLeaveTitle => '¿Dejar como en la tienda?';
+
+  @override
+  String shotsSelLeaveBody(int count, String locales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se quitan del borrador $count ranuras',
+      one: 'Se quita del borrador 1 ranura',
+    );
+    return '$_temp0 de $locales, en las columnas que se ven. Lo que hay en las tiendas no cambia.';
+  }
+
+  @override
+  String get shotsSelLeaveNothing =>
+      'Los idiomas seleccionados no tienen borrador en las columnas que se ven.';
+
+  @override
+  String get versionsSubtitle =>
+      'Store Desk prepara la versión. Nunca la envía a revisión ni la publica.';
+
+  @override
+  String get versionsPrepareNew => 'Preparar versión nueva';
+
+  @override
+  String get versionsListTitle => 'Versiones';
+
+  @override
+  String versionsShowOlder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver las $count anteriores',
+      one: 'Ver la anterior',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsNotInStore => 'No tiene esta versión';
+
+  @override
+  String get versionsPrepareStore => 'Preparar';
+
+  @override
+  String versionsContentTitle(String version) {
+    return 'Contenido de la $version por idioma';
+  }
+
+  @override
+  String get versionsContentTitleNone => 'Contenido de la versión por idioma';
+
+  @override
+  String get versionsLegendVersion => 'sale con esta versión';
+
+  @override
+  String get versionsLegendListing => 'cambia para todos en cuanto se aprueba';
+
+  @override
+  String get versionsRowWhatsNew => 'Novedades';
+
+  @override
+  String get versionsRowWhatsNewNote => 'El texto de «Qué hay de nuevo»';
+
+  @override
+  String get versionsRowShots => 'Capturas';
+
+  @override
+  String get versionsRowShotsNote => 'Por idioma y dispositivo';
+
+  @override
+  String get versionsRowPromo => 'Imágenes promocionales';
+
+  @override
+  String get versionsRowPromoNote => 'Cabecera, búsqueda y gráfico destacado';
+
+  @override
+  String get versionsRowTexts => 'Descripción y palabras clave';
+
+  @override
+  String get versionsRowTextsNote => 'Se editan en Textos';
+
+  @override
+  String versionsLocalesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryWithText(int count, int total) {
+    return '$count de $total con texto';
+  }
+
+  @override
+  String versionsSummaryDraftLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas con borrador',
+      one: '1 idioma con borrador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryDraftFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios pendientes',
+      one: '1 cambio pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsSummaryNoDraft => 'Sin cambios pendientes';
+
+  @override
+  String versionsSummaryComplete(int count, int total) {
+    return '$count de $total completos';
+  }
+
+  @override
+  String versionsSummaryChanged(int count) {
+    return '$count con cambios';
+  }
+
+  @override
+  String versionsSummaryProblems(int count) {
+    return '$count con problemas';
+  }
+
+  @override
+  String get versionsOpenShots => 'Abrir capturas';
+
+  @override
+  String get versionsOpenPromo => 'Abrir imágenes';
+
+  @override
+  String get versionsGoTexts => 'Ir a Textos';
+
+  @override
+  String get versionsAttentionTitle => 'Idiomas que piden atención';
+
+  @override
+  String versionsAttentionMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'faltan $count obligatorias',
+      one: 'falta 1 obligatoria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsAttentionProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ranuras con problemas',
+      one: '1 ranura con problemas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsAttentionOpen => 'Abrir';
+
+  @override
+  String listingStoreUpToDate(String store) {
+    return '$store · al día';
+  }
+
+  @override
+  String listingStorePendingCount(String store, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$store · $_temp0';
+  }
+
+  @override
+  String get listingFilterAll => 'Todos';
+
+  @override
+  String get listingFilterChanged => 'Con cambios';
+
+  @override
+  String get listingFilterIssues => 'Con avisos';
+
+  @override
+  String listingLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listingLocaleNoteNew => 'nuevo';
+
+  @override
+  String listingGroupVersion(String version) {
+    return 'De la versión $version';
+  }
+
+  @override
+  String get listingGroupVersionNone => 'De la versión';
+
+  @override
+  String get listingGroupListing => 'De toda la ficha';
+
+  @override
+  String listingGroupDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos con borrador',
+      one: '1 campo con borrador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos',
+      one: '1 campo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingVersion(String version) {
+    return 'versión $version nueva';
+  }
+
+  @override
+  String get pendingDraftsTitle => 'Pendiente de aplicar';
+
+  @override
+  String pendingDraftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borradores guardados en este equipo',
+      one: '1 borrador guardado en este equipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingAppTitle => 'Pendiente en esta app';
+
+  @override
+  String get pendingKindTexts => 'Textos';
+
+  @override
+  String get pendingKindScreenshots => 'Capturas';
+
+  @override
+  String get pendingKindRelease => 'Versión';
+
+  @override
+  String pendingReleaseSummary(String version) {
+    return 'Versión $version en preparación';
+  }
+
+  @override
+  String get pendingOpen => 'Abrir';
+
+  @override
+  String pendingOpenLabel(String kind, String app) {
+    return 'Abrir $kind de $app';
+  }
+
+  @override
+  String get pendingNavMark => 'Con borrador sin aplicar';
+
+  @override
+  String pendingOpenKind(String kind) {
+    return 'Abrir $kind';
+  }
+
+  @override
+  String get pricingFilterAll => 'Todos';
+
+  @override
+  String get pricingFilterChanges => 'Con cambios';
+
+  @override
+  String get pricingFilterNoRate => 'Sin tipo de cambio';
+
+  @override
+  String get pricingFilterFallback => 'Con cambio de respaldo';
+
+  @override
+  String pricingPendingSummary(int count, String product, String store) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count territorios',
+      one: '1 territorio',
+    );
+    return '$_temp0 de $product en $store';
+  }
+
+  @override
+  String get pricingPendingNone =>
+      'Sin cambios: ningún territorio cambia de precio.';
+
+  @override
+  String get pricingPendingNoneSelected =>
+      'Ningún territorio marcado: marca en la tabla los que quieras aplicar.';
+
+  @override
+  String pricingProductChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyFilterAll => 'Todo';
+
+  @override
+  String get historyKindPrices => 'Precios';
+
+  @override
+  String get historyKindDiscounts => 'Descuentos';
+
+  @override
+  String get historyKindTexts => 'Textos';
+
+  @override
+  String get historyKindVersions => 'Versiones';
+
+  @override
+  String get historyKindScreenshots => 'Capturas';
+
+  @override
+  String get historyOnlyFailed => 'Solo con fallos';
+
+  @override
+  String get historySearch => 'Buscar app o detalle';
+
+  @override
+  String get historyToday => 'Hoy';
+
+  @override
+  String get historyYesterday => 'Ayer';
+
+  @override
+  String get historyApplied => 'Aplicado';
+
+  @override
+  String get historyPartial => 'Parcial';
+
+  @override
+  String get historyFailedOutcome => 'Falló';
+
+  @override
+  String get historyNoMatches => 'Ningún envío coincide con el filtro.';
+
+  @override
+  String appsPendingDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count borradores sin aplicar',
+      one: '1 borrador sin aplicar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsUpToDate => 'Al día';
+
+  @override
+  String appsStoreNotLinked(String store) {
+    return '$store: sin vincular';
+  }
+
+  @override
+  String get accountWarning => 'Conectada, con un aviso';
 }

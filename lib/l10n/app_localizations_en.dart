@@ -974,20 +974,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchCountryOrCurrency => 'Search country or currency';
 
   @override
-  String get onlyChanges => 'Only changes';
-
-  @override
-  String regionsSummary(int total, int changing) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total regions',
-      one: '1 region',
-    );
-    return '$_temp0 · $changing changing';
-  }
-
-  @override
   String get exportCsv => 'Export CSV';
 
   @override
@@ -1620,9 +1606,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingDiscardLocale => 'Discard language';
 
   @override
-  String get listingDiscardApp => 'Discard draft';
-
-  @override
   String get listingDiscardAction => 'Discard';
 
   @override
@@ -1751,17 +1734,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingFieldGoogleFullDescription => 'Full description';
 
   @override
-  String get listingSimulate => 'Simulate';
-
-  @override
-  String get listingApply => 'Apply';
-
-  @override
   String get listingNoChangesHint =>
       'No changes: there is nothing to simulate or apply.';
 
   @override
-  String get listingAddLocale => 'Add language';
+  String get listingAddLocale => 'Add language…';
 
   @override
   String get listingPrepareVersion => 'Prepare version';
@@ -1797,9 +1774,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get listingToggleLocale => 'Open or close the language';
 
   @override
   String listingVersionPending(String version) {
@@ -2481,9 +2455,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionsReload => 'Refresh';
 
   @override
-  String get versionsColVersion => 'Version';
-
-  @override
   String get versionsEmpty => 'This app has no versions in the stores yet.';
 
   @override
@@ -2579,51 +2550,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionsTrackInternal => 'Internal testing';
 
   @override
-  String get versionsScopeTitle => 'What changes with each version';
-
-  @override
-  String get versionsScopeHelp =>
-      'On the App Store almost everything goes with the version. On Google Play the listing and screenshots belong to the whole app and change for everyone as soon as they are approved.';
-
-  @override
   String get versionsScopeVersion => 'Per version';
 
   @override
-  String get versionsScopeApp => 'Whole app';
-
-  @override
   String get versionsScopeNone => 'Does not exist';
-
-  @override
-  String get versionsDatumBinary => 'Binary (build or versionCode)';
-
-  @override
-  String get versionsDatumWhatsNew => 'What\'s new';
-
-  @override
-  String get versionsDatumDescription => 'Description';
-
-  @override
-  String get versionsDatumKeywords => 'Keywords';
-
-  @override
-  String get versionsDatumNameAndSubtitle => 'Name and subtitle';
-
-  @override
-  String get versionsDatumScreenshots => 'Screenshots and videos';
-
-  @override
-  String get versionsDatumReviewDetails => 'App Review details';
-
-  @override
-  String get versionsDatumRollout => 'Release and phased rollout';
-
-  @override
-  String get versionsReadOnly =>
-      'Preparing a version does not submit it for review or release it: submitting and releasing will come in the next phase.';
-
-  @override
-  String get versionsPrepare => 'Prepare version';
 
   @override
   String releaseTitle(String app) {
@@ -2867,9 +2797,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String releaseHistoryName(String app) {
     return 'Version of $app';
   }
-
-  @override
-  String get versionsScreenshots => 'Screenshots';
 
   @override
   String shotsTitle(String app) {
@@ -3416,7 +3343,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingFieldAppleSupportUrl => 'Support URL';
 
   @override
-  String get listingCopyUrls => 'Copy URLs to other languages';
+  String get listingCopyUrls => 'Copy URLs to other languages…';
 
   @override
   String get listingCopyUrlsTitle => 'Copy the privacy and support URLs';
@@ -3450,4 +3377,766 @@ class AppLocalizationsEn extends AppLocalizations {
   String listingConfirmMissingUrls(String locales) {
     return 'New App Store languages without a privacy or support URL: $locales';
   }
+
+  @override
+  String scopeTagVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get scopeTagListing => 'Whole listing';
+
+  @override
+  String get pendingBarTitle => 'Not applied yet:';
+
+  @override
+  String get pendingDiscard => 'Discard';
+
+  @override
+  String shotsKindGoogle(String type) {
+    return '$type (Google Play)';
+  }
+
+  @override
+  String get shotsSearchLabel => 'Search language';
+
+  @override
+  String get shotsSearchHint => 'es, ja, pt-BR…';
+
+  @override
+  String get shotsFilterAll => 'All';
+
+  @override
+  String get shotsFilterChanged => 'With changes';
+
+  @override
+  String get shotsFilterIncomplete => 'Incomplete';
+
+  @override
+  String get shotsFilterProblems => 'With problems';
+
+  @override
+  String get shotsMainDevicesOnly => 'Main devices only';
+
+  @override
+  String shotsShown(int shown, int total) {
+    return 'Showing $shown of $total languages';
+  }
+
+  @override
+  String get shotsNoMatch => 'No language matches the search or the filter.';
+
+  @override
+  String get shotsLegend => 'Legend:';
+
+  @override
+  String get shotsLegendSame => 'same as in the store';
+
+  @override
+  String get shotsLegendChanged => 'draft not applied';
+
+  @override
+  String get shotsLegendMissing => 'required and empty';
+
+  @override
+  String get shotsLegendProblem => 'an image is not valid';
+
+  @override
+  String get shotsLegendAbsent => 'the language is not in that store';
+
+  @override
+  String get shotsCellMissing => 'Missing';
+
+  @override
+  String get shotsCellProblem => 'Problem';
+
+  @override
+  String shotsOpenLocale(String locale) {
+    return 'Open $locale';
+  }
+
+  @override
+  String get shotsAllLocales => 'All languages';
+
+  @override
+  String shotsPendingLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsPendingSlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots',
+      one: '1 slot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsPendingImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images',
+      one: '1 image',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsPrevLocale => 'Previous';
+
+  @override
+  String get shotsNextLocale => 'Next';
+
+  @override
+  String get shotsLocalesTitle => 'Languages';
+
+  @override
+  String shotsLocaleProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missing',
+      one: '1 missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsStorePending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending',
+      one: '1 pending',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsStoreUpToDate => 'up to date';
+
+  @override
+  String get shotsOldSizes => 'Older sizes';
+
+  @override
+  String shotsOldSizesNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sizes',
+      one: '1 size',
+    );
+    return '$_temp0 · App Store scales the ones from another size';
+  }
+
+  @override
+  String get shotsBringFrom => 'Bring from…';
+
+  @override
+  String get shotsLeaveAsStore => 'Leave as in the store';
+
+  @override
+  String shotsUseFrom(String locale) {
+    return 'Use the ones from $locale';
+  }
+
+  @override
+  String get shotsEmptyGroup =>
+      'There are no screenshots in the store or in the draft.';
+
+  @override
+  String shotsAddsTo(String group) {
+    return 'Adding to: $group';
+  }
+
+  @override
+  String get shotsActiveGroup => 'Images go here';
+
+  @override
+  String get shotsNoActiveGroup => 'Open a group to add images to it.';
+
+  @override
+  String shotsLibraryFits(String group) {
+    return 'Only the ones that fit $group';
+  }
+
+  @override
+  String shotsLibraryShown(int shown, int total) {
+    return 'Showing $shown of $total';
+  }
+
+  @override
+  String get shotsLibraryNoFit => 'No image in the library fits this group.';
+
+  @override
+  String shotsAddTo(String group) {
+    return 'Add to $group';
+  }
+
+  @override
+  String get shotsInDraftAlready => 'Already in the draft';
+
+  @override
+  String get shotsCopyToOthers => 'Copy to other languages…';
+
+  @override
+  String shotsCopyTitle(String locale) {
+    return 'Copy the screenshots of $locale to other languages';
+  }
+
+  @override
+  String get shotsCopyNote =>
+      'Only the draft changes. Nothing is sent until Apply.';
+
+  @override
+  String get shotsCopySource => 'Copy from';
+
+  @override
+  String get shotsCopyNoSource =>
+      'No language has a draft in this store to copy.';
+
+  @override
+  String get shotsCopyWhat => 'What is copied';
+
+  @override
+  String get shotsCopySlotEmpty => 'empty, nothing to copy';
+
+  @override
+  String get shotsCopyTo => 'To which languages';
+
+  @override
+  String get shotsCopyPickAll => 'All';
+
+  @override
+  String get shotsCopyPickEmpty => 'Only the empty ones';
+
+  @override
+  String get shotsCopyPickNoDraft => 'The ones without a draft';
+
+  @override
+  String get shotsCopyPickNone => 'None';
+
+  @override
+  String shotsCopyCountNote(String slot) {
+    return 'The number is how many images each language has now in $slot, counting the draft.';
+  }
+
+  @override
+  String get shotsCopyNoTargets => 'This store has no other languages.';
+
+  @override
+  String get shotsCopyIfHas => 'If the language already has screenshots';
+
+  @override
+  String get shotsCopyFill => 'Leave it, fill only the empty ones';
+
+  @override
+  String get shotsCopyReplace => 'Replace its screenshots with these';
+
+  @override
+  String shotsCopySummaryLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages will change',
+      one: '1 language will change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images to the draft',
+      one: '1 image to the draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryReplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots are replaced',
+      one: '1 slot is replaced',
+      zero: 'nothing is replaced',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsCopyNothing => 'Nothing changes with this selection.';
+
+  @override
+  String get shotsCopyConfirm => 'Copy to the draft';
+
+  @override
+  String shotsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsSelCopy => 'Copy screenshots from another language…';
+
+  @override
+  String get shotsSelClear => 'Clear selection';
+
+  @override
+  String get shotsSelectAll => 'Select all shown';
+
+  @override
+  String shotsSelectLocale(String locale) {
+    return 'Select $locale';
+  }
+
+  @override
+  String get shotsSelLeaveTitle => 'Leave as in the store?';
+
+  @override
+  String shotsSelLeaveBody(int count, String locales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots are removed from the draft',
+      one: '1 slot is removed from the draft',
+    );
+    return '$_temp0 for $locales, in the columns shown. What is in the stores does not change.';
+  }
+
+  @override
+  String get shotsSelLeaveNothing =>
+      'The selected languages have no draft in the columns shown.';
+
+  @override
+  String get versionsSubtitle =>
+      'Store Desk prepares the version. It never sends it to review or publishes it.';
+
+  @override
+  String get versionsPrepareNew => 'Prepare new version';
+
+  @override
+  String get versionsListTitle => 'Versions';
+
+  @override
+  String versionsShowOlder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show the $count previous ones',
+      one: 'Show the previous one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsNotInStore => 'Does not have this version';
+
+  @override
+  String get versionsPrepareStore => 'Prepare';
+
+  @override
+  String versionsContentTitle(String version) {
+    return 'Content of $version by language';
+  }
+
+  @override
+  String get versionsContentTitleNone => 'Version content by language';
+
+  @override
+  String get versionsLegendVersion => 'ships with this version';
+
+  @override
+  String get versionsLegendListing => 'changes for everyone once approved';
+
+  @override
+  String get versionsRowWhatsNew => 'What\'s new';
+
+  @override
+  String get versionsRowWhatsNewNote => 'The “What\'s new” text';
+
+  @override
+  String get versionsRowShots => 'Screenshots';
+
+  @override
+  String get versionsRowShotsNote => 'By language and device';
+
+  @override
+  String get versionsRowPromo => 'Promotional images';
+
+  @override
+  String get versionsRowPromoNote => 'Header, search and feature graphic';
+
+  @override
+  String get versionsRowTexts => 'Description and keywords';
+
+  @override
+  String get versionsRowTextsNote => 'Edited in Texts';
+
+  @override
+  String versionsLocalesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryWithText(int count, int total) {
+    return '$count of $total with text';
+  }
+
+  @override
+  String versionsSummaryDraftLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages with a draft',
+      one: '1 language with a draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsSummaryDraftFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pending changes',
+      one: '1 pending change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsSummaryNoDraft => 'No pending changes';
+
+  @override
+  String versionsSummaryComplete(int count, int total) {
+    return '$count of $total complete';
+  }
+
+  @override
+  String versionsSummaryChanged(int count) {
+    return '$count with changes';
+  }
+
+  @override
+  String versionsSummaryProblems(int count) {
+    return '$count with problems';
+  }
+
+  @override
+  String get versionsOpenShots => 'Open screenshots';
+
+  @override
+  String get versionsOpenPromo => 'Open images';
+
+  @override
+  String get versionsGoTexts => 'Go to Texts';
+
+  @override
+  String get versionsAttentionTitle => 'Languages that need attention';
+
+  @override
+  String versionsAttentionMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count required sets missing',
+      one: '1 required set missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String versionsAttentionProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots with problems',
+      one: '1 slot with problems',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get versionsAttentionOpen => 'Open';
+
+  @override
+  String listingStoreUpToDate(String store) {
+    return '$store · up to date';
+  }
+
+  @override
+  String listingStorePendingCount(String store, int count) {
+    return '$store · $count pending';
+  }
+
+  @override
+  String get listingFilterAll => 'All';
+
+  @override
+  String get listingFilterChanged => 'With changes';
+
+  @override
+  String get listingFilterIssues => 'With warnings';
+
+  @override
+  String listingLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listingLocaleNoteNew => 'new';
+
+  @override
+  String listingGroupVersion(String version) {
+    return 'From version $version';
+  }
+
+  @override
+  String get listingGroupVersionNone => 'From the version';
+
+  @override
+  String get listingGroupListing => 'From the whole listing';
+
+  @override
+  String listingGroupDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields with a draft',
+      one: '1 field with a draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fields',
+      one: '1 field',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingVersion(String version) {
+    return 'new version $version';
+  }
+
+  @override
+  String get pendingDraftsTitle => 'Not applied yet';
+
+  @override
+  String pendingDraftsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts saved on this device',
+      one: '1 draft saved on this device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pendingAppTitle => 'Not applied yet in this app';
+
+  @override
+  String get pendingKindTexts => 'Texts';
+
+  @override
+  String get pendingKindScreenshots => 'Screenshots';
+
+  @override
+  String get pendingKindRelease => 'Version';
+
+  @override
+  String pendingReleaseSummary(String version) {
+    return 'Version $version in preparation';
+  }
+
+  @override
+  String get pendingOpen => 'Open';
+
+  @override
+  String pendingOpenLabel(String kind, String app) {
+    return 'Open $kind of $app';
+  }
+
+  @override
+  String get pendingNavMark => 'Has a draft not applied yet';
+
+  @override
+  String pendingOpenKind(String kind) {
+    return 'Open $kind';
+  }
+
+  @override
+  String get pricingFilterAll => 'All';
+
+  @override
+  String get pricingFilterChanges => 'With changes';
+
+  @override
+  String get pricingFilterNoRate => 'No exchange rate';
+
+  @override
+  String get pricingFilterFallback => 'Fallback exchange rate';
+
+  @override
+  String pricingPendingSummary(int count, String product, String store) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regions',
+      one: '1 region',
+    );
+    return '$_temp0 of $product on $store';
+  }
+
+  @override
+  String get pricingPendingNone => 'No changes: no region changes price.';
+
+  @override
+  String get pricingPendingNoneSelected =>
+      'No region ticked: tick in the table the ones you want to apply.';
+
+  @override
+  String pricingProductChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyFilterAll => 'All';
+
+  @override
+  String get historyKindPrices => 'Prices';
+
+  @override
+  String get historyKindDiscounts => 'Discounts';
+
+  @override
+  String get historyKindTexts => 'Texts';
+
+  @override
+  String get historyKindVersions => 'Versions';
+
+  @override
+  String get historyKindScreenshots => 'Screenshots';
+
+  @override
+  String get historyOnlyFailed => 'Only with failures';
+
+  @override
+  String get historySearch => 'Search app or detail';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyApplied => 'Applied';
+
+  @override
+  String get historyPartial => 'Partial';
+
+  @override
+  String get historyFailedOutcome => 'Failed';
+
+  @override
+  String get historyNoMatches => 'No change matches the filter.';
+
+  @override
+  String appsPendingDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count drafts not applied',
+      one: '1 draft not applied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get appsUpToDate => 'Up to date';
+
+  @override
+  String appsStoreNotLinked(String store) {
+    return '$store: not linked';
+  }
+
+  @override
+  String get accountWarning => 'Connected, with a warning';
 }

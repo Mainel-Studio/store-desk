@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import 'admob_card.dart';
 import 'mcp_card.dart';
 import 'mcp_server.dart' show mcpSupportedProvider;
+import '../overview/overview_provider.dart' show metricsSyncErrorProvider;
 import 'report_access_row.dart';
 
 /// Opens the platform file picker for a single credentials file.
@@ -188,6 +190,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
               title: 'App Store Connect',
               help: l.appleKeyHelp,
               connected: connected,
+              warning: accountHasWarning(ref, Store.apple),
             ),
             DeskRow(
               title: 'Issuer ID',
@@ -235,6 +238,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
                 return (v) => checkAppleSalesAccess(asc, v, DateTime.now());
               },
               clearCopy: (library, vendor) => library.clearApple(vendor),
+              accessKey: Store.apple.name,
             ),
           ],
         ),
@@ -337,6 +341,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
               title: 'Google Play Console',
               help: l.googleKeyHelp,
               connected: current != null,
+              warning: accountHasWarning(ref, Store.google),
             ),
             if (current != null)
               DeskRow(
@@ -359,6 +364,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
                 return (v) => checkGoogleReportsAccess(play, v);
               },
               clearCopy: (library, bucket) => library.clearGoogle(bucket),
+              accessKey: Store.google.name,
             ),
           ],
         ),
@@ -397,6 +403,14 @@ Future<void> _removeCredentials(
   }
 }
 
+/// Si la cuenta de [store] tiene un aviso que la app ya conoce: los informes
+/// no se pudieron descargar la última vez, o «Guardar y comprobar» dijo que
+/// no hay permiso. No pregunta nada a la tienda.
+bool accountHasWarning(WidgetRef ref, Store store) =>
+    ref.watch(metricsSyncErrorProvider.select((e) => e.containsKey(store))) ||
+    ref.watch(reportAccessResultProvider.select((r) => r[store.name])) ==
+        ReportAccess.noPermission;
+
 /// First row of an account group (App Store, Google Play, AdMob): the
 /// account, what its key is, and whether it is connected.
 class AccountHeaderRow extends StatelessWidget {
@@ -408,11 +422,19 @@ class AccountHeaderRow extends StatelessWidget {
     required this.connected,
     this.connectedText,
     this.disconnectedText,
+    this.warning = false,
+    this.failing = false,
   });
 
   final IconData icon;
   final String title, help;
   final bool connected;
+
+  /// Conectada, pero con un aviso (informes sin permiso o sin descargar).
+  final bool warning;
+
+  /// Conectada, pero lo último que hizo falló.
+  final bool failing;
 
   /// El texto del estado, si no es «Conectado» / «No conectado».
   final String? connectedText, disconnectedText;
@@ -434,13 +456,41 @@ class AccountHeaderRow extends StatelessWidget {
       title: title,
       titleStyle: theme.textTheme.titleMedium,
       subtitle: help,
-      trailing: DeskStatusLabel(
-        on: connected,
-        text: connected
-            ? connectedText ?? context.l10n.connected
-            : disconnectedText ?? context.l10n.notConnected,
-      ),
+      trailing: _AccountStatus(
+          state: !connected
+              ? DeskCellState.absent
+              : failing
+                  ? DeskCellState.problem
+                  : warning
+                      ? DeskCellState.missing
+                      : DeskCellState.same,
+          text: !connected
+              ? disconnectedText ?? context.l10n.notConnected
+              : failing
+                  ? context.l10n.accountFailing
+                  : warning
+                      ? context.l10n.accountWarning
+                      : connectedText ?? context.l10n.connected),
     );
+  }
+}
+
+/// Estado de una cuenta: punto y píldora con los colores de las pantallas
+/// de revisión.
+class _AccountStatus extends StatelessWidget {
+  const _AccountStatus({required this.state, required this.text});
+  final DeskCellState state;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      if (state != DeskCellState.absent) ...[
+        DeskStatusDot(state: state),
+        const SizedBox(width: DeskSpace.xxs),
+      ],
+      Flexible(child: DeskStatusPill(state: state, label: text)),
+    ]);
   }
 }
 

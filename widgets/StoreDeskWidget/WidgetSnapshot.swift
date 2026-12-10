@@ -47,6 +47,9 @@ struct WidgetSnapshot: Decodable {
   let ads: Bool?
   /// Algún importe de anuncios no tenía tipo de cambio y quedó fuera.
   let adsUnconverted: Bool?
+  /// Borradores locales por aplicar en todas las apps. Solo viene si hay
+  /// alguno; un resumen anterior no lo trae: nil.
+  let pendingDrafts: Int?
 
   static func load(from url: URL? = StoreDeskGroup.fileURL) -> WidgetSnapshot? {
     guard let url, let data = try? Data(contentsOf: url) else { return nil }

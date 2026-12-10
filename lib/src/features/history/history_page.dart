@@ -1,121 +1,242 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../listing/listing_flow.dart' show listingFieldLabel;
+import '../overview/overview_provider.dart' show overviewClockProvider;
 import '../versions/prepare_release.dart' show releaseHistoryLine;
 import '../versions/screenshots_panel.dart' show shotSlotLine;
 
-class HistoryPage extends ConsumerWidget {
+/// Historial: lo enviado a las tiendas, por día, con filtros por tipo,
+/// «Solo con fallos» y búsqueda (rediseño de pantallas, fase 8). Cada
+/// entrada se abre para ver su detalle, como siempre.
+class HistoryPage extends ConsumerStatefulWidget {
   const HistoryPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends ConsumerState<HistoryPage> {
+  final _search = TextEditingController();
+
+  /// Tipo elegido; null, todos.
+  HistoryKind? _kind;
+  bool _onlyFailed = false;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  static String _kindLabel(AppLocalizations l, HistoryKind k) => switch (k) {
+        HistoryKind.prices => l.historyKindPrices,
+        HistoryKind.discounts => l.historyKindDiscounts,
+        HistoryKind.texts => l.historyKindTexts,
+        HistoryKind.versions => l.historyKindVersions,
+        HistoryKind.screenshots => l.historyKindScreenshots,
+      };
+
+  String _dayLabel(AppLocalizations l, DateTime day) {
+    final now = ref.read(overviewClockProvider)();
+    final today = DateTime(now.year, now.month, now.day);
+    if (day == today) return l.historyToday;
+    if (day == DateTime(today.year, today.month, today.day - 1)) {
+      return l.historyYesterday;
+    }
+    return DateFormat.yMMMd(l.localeName).format(day);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
     final history = ref.watch(localDataProvider).valueOrNull?.history ??
         const <HistoryEntry>[];
+    // Posición contada desde la más vieja: no cambia al llegar entradas
+    // nuevas (van delante), así cada entrada conserva si estaba abierta.
+    final index = {
+      for (final (i, h) in history.indexed) h: history.length - 1 - i
+    };
+    final kinds = {for (final h in history) h: historyKind(h)};
+    final counts = <HistoryKind, int>{};
+    for (final k in kinds.values) {
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    final failedCount = history.where((h) => h.failed > 0).length;
+    final shown = [
+      for (final h in history)
+        if ((_kind == null || kinds[h] == _kind) &&
+            (!_onlyFailed || h.failed > 0) &&
+            historyMatches(h, _search.text))
+          h,
+    ];
+    final toolbar = Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.md),
+      child: Wrap(
+        spacing: DeskSpace.sm,
+        runSpacing: DeskSpace.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 240),
+            child: TextField(
+              key: const ValueKey('history-search'),
+              controller: _search,
+              style: const TextStyle(fontSize: 13),
+              decoration: InputDecoration(
+                  prefixIcon:
+                      const Icon(Icons.search, size: DeskSize.smallIcon),
+                  hintText: l.historySearch,
+                  isDense: true),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          DeskFilterChips<HistoryKind?>(
+            options: [
+              DeskFilterOption(null, l.historyFilterAll, history.length,
+                  key: const ValueKey('history-filter-all')),
+              for (final k in HistoryKind.values)
+                // Solo los tipos que hay (o el elegido).
+                if ((counts[k] ?? 0) > 0 || k == _kind)
+                  DeskFilterOption(k, _kindLabel(l, k), counts[k] ?? 0,
+                      key: ValueKey('history-filter-${k.name}')),
+            ],
+            selected: _kind,
+            onSelected: (k) => setState(() => _kind = k),
+          ),
+          FilterChip(
+            key: const ValueKey('history-only-failed'),
+            label: Text('${l.historyOnlyFailed} · $failedCount'),
+            selected: _onlyFailed,
+            onSelected: (v) => setState(() => _onlyFailed = v),
+          ),
+        ],
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DeskPageHeader(title: context.l10n.historyTitle),
+        DeskPageHeader(title: l.historyTitle),
+        if (history.isNotEmpty) toolbar,
         Expanded(
           child: history.isEmpty
-              ? DeskEmptyState(message: context.l10n.historyEmpty)
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                      DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
-                  children: [
-                    DeskGroup(children: [
-                      for (var i = 0; i < history.length; i++)
-                        Builder(builder: (context) {
-                          final h = history[i];
-                          final labels = MaterialLocalizations.of(context);
-                          final day = labels.formatShortDate(h.date);
-                          final time = labels
-                              .formatTimeOfDay(TimeOfDay.fromDateTime(h.date));
-                          final date = '$day $time';
-                          final theme = Theme.of(context);
-                          final status = DeskStatus.of(context);
-                          return ExpansionTile(
-                            leading: Icon(
-                                h.store == Store.apple
-                                    ? Icons.apple
-                                    : Icons.android,
-                                size: DeskSize.icon),
-                            title: Text(h.productName),
-                            subtitle: Text([
-                              date,
-                              context.l10n.historyChanged(h.changed),
-                              if (h.failed > 0)
-                                context.l10n.historyFailed(h.failed),
-                              if ((h.kind == 'texts' ||
-                                      h.kind == 'versions' ||
-                                      h.kind == 'screenshots') &&
-                                  h.details
-                                      .any((d) => d['outcome'] == 'unknown'))
-                                context.l10n.historyUnknownOutcome,
-                              if (h.rateTableName != null &&
-                                  h.rateTableVersion != null)
-                                h.rateTableVersion == 0
-                                    ? context.l10n
-                                        .historyTableFactory(h.rateTableName!)
-                                    : context.l10n.historyTable(
-                                        h.rateTableName!, h.rateTableVersion!),
-                            ].join(' · ')),
+              ? DeskEmptyState(message: l.historyEmpty)
+              : shown.isEmpty
+                  ? DeskEmptyState(message: l.historyNoMatches)
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(
+                          DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
+                      children: [
+                        for (final (i, day) in historyByDay(shown).indexed) ...[
+                          if (i > 0) const SizedBox(height: DeskSpace.lg),
+                          DeskGroup(
+                            header: _dayLabel(l, day.day),
                             children: [
-                              if (h.kind == 'texts')
-                                for (final d in h.details)
-                                  _TextsDetail(detail: d)
-                              else if (h.kind == 'versions')
-                                for (final d in h.details)
-                                  _VersionsDetail(detail: d)
-                              else if (h.kind == 'screenshots')
-                                for (final d in h.details)
-                                  _ScreenshotsDetail(detail: d)
-                              else
-                                for (final d in h.details)
-                                  ListTile(
-                                    dense: true,
-                                    contentPadding:
-                                        const EdgeInsetsDirectional.only(
-                                            start: DeskSpace.xl + DeskSpace.sm,
-                                            end: DeskSpace.md),
-                                    leading: Icon(
-                                        d['ok'] == true
-                                            ? Icons.check_circle
-                                            : Icons.error,
-                                        color: d['ok'] == true
-                                            ? status.success
-                                            : theme.colorScheme.error,
-                                        size: DeskSize.smallIcon),
-                                    title: Text(d['type'] == 'discount'
-                                        ? (d['action'] == 'remove'
-                                                ? context.l10n.discountRemoved
-                                                : context
-                                                    .l10n.discountCreated) +
-                                            (d['percent'] != null
-                                                ? ' −${d['percent']} %'
-                                                : '')
-                                        : countryName(context, '${d['iso2']}')),
-                                    subtitle: d['error'] != null
-                                        ? Text('${d['error']}')
-                                        : null,
-                                    trailing: Text(
-                                        style: DeskType.numeric,
-                                        d['type'] == 'discount'
-                                            ? '${d['start'] ?? '—'} → ${d['end'] ?? '—'}'
-                                            : '${d['from'] ?? '—'} → ${d['to'] ?? '—'} ${d['currency'] ?? ''}'),
-                                  ),
+                              for (final h in day.entries)
+                                _HistoryTile(
+                                    key: ValueKey('history-entry-${index[h]}'),
+                                    entry: h,
+                                    kind: _kindLabel(l, kinds[h]!)),
                             ],
-                          );
-                        }),
-                    ]),
-                  ],
-                ),
+                          ),
+                        ],
+                      ],
+                    ),
         ),
+      ],
+    );
+  }
+}
+
+/// Una entrada: tienda, tipo, nombre y resultado; se abre para ver el
+/// detalle de siempre.
+class _HistoryTile extends StatelessWidget {
+  const _HistoryTile({super.key, required this.entry, required this.kind});
+  final HistoryEntry entry;
+  final String kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = entry;
+    final l = context.l10n;
+    final labels = MaterialLocalizations.of(context);
+    final time = labels.formatTimeOfDay(TimeOfDay.fromDateTime(h.date));
+    final theme = Theme.of(context);
+    final status = DeskStatus.of(context);
+    final (state, outcome) = switch (historyOutcome(h)) {
+      HistoryOutcome.applied => (DeskCellState.same, l.historyApplied),
+      HistoryOutcome.partial => (DeskCellState.missing, l.historyPartial),
+      HistoryOutcome.failed => (DeskCellState.problem, l.historyFailedOutcome),
+    };
+    return ExpansionTile(
+      leading: Icon(h.store == Store.apple ? Icons.apple : Icons.android,
+          size: DeskSize.icon),
+      // En un teléfono las píldoras se recortan antes que desbordar.
+      title: Row(children: [
+        Flexible(
+            child: DeskStatusPill(state: DeskCellState.absent, label: kind)),
+        const SizedBox(width: DeskSpace.xs),
+        Expanded(
+            flex: 3,
+            child: Text(h.productName, overflow: TextOverflow.ellipsis)),
+        const SizedBox(width: DeskSpace.xs),
+        DeskStatusDot(state: state),
+        const SizedBox(width: DeskSpace.xxs),
+        Flexible(child: DeskStatusPill(state: state, label: outcome)),
+      ]),
+      subtitle: Text([
+        time,
+        l.historyChanged(h.changed),
+        if (h.failed > 0) l.historyFailed(h.failed),
+        if ((h.kind == 'texts' ||
+                h.kind == 'versions' ||
+                h.kind == 'screenshots') &&
+            h.details.any((d) => d['outcome'] == 'unknown'))
+          l.historyUnknownOutcome,
+        if (h.rateTableName != null && h.rateTableVersion != null)
+          h.rateTableVersion == 0
+              ? l.historyTableFactory(h.rateTableName!)
+              : l.historyTable(h.rateTableName!, h.rateTableVersion!),
+      ].join(' · ')),
+      children: [
+        if (h.kind == 'texts')
+          for (final d in h.details) _TextsDetail(detail: d)
+        else if (h.kind == 'versions')
+          for (final d in h.details) _VersionsDetail(detail: d)
+        else if (h.kind == 'screenshots')
+          for (final d in h.details) _ScreenshotsDetail(detail: d)
+        else
+          for (final d in h.details)
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsetsDirectional.only(
+                  start: DeskSpace.xl + DeskSpace.sm, end: DeskSpace.md),
+              leading: Icon(d['ok'] == true ? Icons.check_circle : Icons.error,
+                  color: d['ok'] == true
+                      ? status.success
+                      : theme.colorScheme.error,
+                  size: DeskSize.smallIcon),
+              title: Text(d['type'] == 'discount'
+                  ? (d['action'] == 'remove'
+                          ? l.discountRemoved
+                          : l.discountCreated) +
+                      (d['percent'] != null ? ' −${d['percent']} %' : '')
+                  : countryName(context, '${d['iso2']}')),
+              subtitle: d['error'] != null ? Text('${d['error']}') : null,
+              trailing: Text(
+                  style: DeskType.numeric,
+                  d['type'] == 'discount'
+                      ? '${d['start'] ?? '—'} → ${d['end'] ?? '—'}'
+                      : '${d['from'] ?? '—'} → ${d['to'] ?? '—'} ${d['currency'] ?? ''}'),
+            ),
       ],
     );
   }

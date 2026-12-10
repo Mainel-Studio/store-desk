@@ -694,18 +694,6 @@
   "googleExtendedLimit": "Límite de 10.000 US$",
   "regionalPrices": "Precios regionales",
   "searchCountryOrCurrency": "Buscar país o moneda",
-  "onlyChanges": "Solo cambios",
-  "regionsSummary": "{total, plural, =1{1 territorio} other{{total} territorios}} · {changing, plural, =1{1 cambia} other{{changing} cambian}}",
-  "@regionsSummary": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      },
-      "changing": {
-        "type": "int"
-      }
-    }
-  },
   "exportCsv": "Exportar CSV",
   "selectAll": "Todos",
   "selectNone": "Ninguno",
@@ -1308,7 +1296,6 @@
   "listingDraftMark": "Borrador",
   "listingDiscardField": "Descartar este cambio",
   "listingDiscardLocale": "Descartar idioma",
-  "listingDiscardApp": "Descartar borrador",
   "listingDiscardAction": "Descartar",
   "listingDiscardLocaleTitle": "¿Descartar los cambios de {locale}?",
   "@listingDiscardLocaleTitle": {
@@ -1435,10 +1422,8 @@
   "listingFieldGoogleTitle": "Título",
   "listingFieldGoogleShortDescription": "Descripción corta",
   "listingFieldGoogleFullDescription": "Descripción completa",
-  "listingSimulate": "Simular",
-  "listingApply": "Aplicar",
   "listingNoChangesHint": "Sin cambios: no hay nada que simular ni aplicar.",
-  "listingAddLocale": "Añadir idioma",
+  "listingAddLocale": "Añadir idioma…",
   "listingPrepareVersion": "Preparar versión",
   "listingEditPendingVersion": "Editar versión",
   "listingRemovePendingVersion": "Quitar versión",
@@ -1455,7 +1440,6 @@
       }
     }
   },
-  "listingToggleLocale": "Abrir o cerrar el idioma",
   "listingVersionPending": "Versión {version} · se creará al aplicar · Editable",
   "@listingVersionPending": {
     "placeholders": {
@@ -1869,7 +1853,6 @@
   "admobEstimated": "estimado",
   "navVersions": "Versiones",
   "versionsReload": "Actualizar",
-  "versionsColVersion": "Versión",
   "versionsEmpty": "Esta app todavía no tiene versiones en las tiendas.",
   "versionsStoreError": "No se pudieron leer las versiones de {store}: {error}",
   "@versionsStoreError": {
@@ -1947,21 +1930,8 @@
   "versionsTrackBeta": "Pruebas abiertas",
   "versionsTrackAlpha": "Pruebas cerradas",
   "versionsTrackInternal": "Pruebas internas",
-  "versionsScopeTitle": "Qué cambia con cada versión",
-  "versionsScopeHelp": "En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.",
   "versionsScopeVersion": "De la versión",
-  "versionsScopeApp": "De toda la app",
   "versionsScopeNone": "No existe",
-  "versionsDatumBinary": "Binario (build o versionCode)",
-  "versionsDatumWhatsNew": "Novedades",
-  "versionsDatumDescription": "Descripción",
-  "versionsDatumKeywords": "Keywords",
-  "versionsDatumNameAndSubtitle": "Nombre y subtítulo",
-  "versionsDatumScreenshots": "Capturas y vídeos",
-  "versionsDatumReviewDetails": "Datos para la revisión",
-  "versionsDatumRollout": "Publicación y despliegue gradual",
-  "versionsReadOnly": "Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.",
-  "versionsPrepare": "Preparar versión",
   "releaseTitle": "Preparar versión de {app}",
   "@releaseTitle": {
     "placeholders": {
@@ -2160,7 +2130,6 @@
       }
     }
   },
-  "versionsScreenshots": "Capturas",
   "shotsTitle": "Capturas de {app}",
   "@shotsTitle": {
     "placeholders": {
@@ -2545,7 +2514,7 @@
   "coreGoogleAutoReview": "Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.",
   "listingFieldApplePrivacyUrl": "URL de la política de privacidad",
   "listingFieldAppleSupportUrl": "URL de soporte",
-  "listingCopyUrls": "Copiar URL a otros idiomas",
+  "listingCopyUrls": "Copiar URL a otros idiomas…",
   "listingCopyUrlsTitle": "Copiar las URL de privacidad y soporte",
   "listingCopyUrlsFrom": "Copiar de",
   "listingCopyUrlsMissing": "Solo a los idiomas que no las tienen",
@@ -2561,5 +2530,559 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scopeTagVersion": "Versión {version}",
+  "@scopeTagVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeTagListing": "Toda la ficha",
+  "pendingBarTitle": "Pendiente de aplicar:",
+  "pendingDiscard": "Descartar",
+  "shotsKindGoogle": "{type} (Google Play)",
+  "@shotsKindGoogle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSearchLabel": "Buscar idioma",
+  "shotsSearchHint": "es, ja, pt-BR…",
+  "shotsFilterAll": "Todos",
+  "shotsFilterChanged": "Con cambios",
+  "shotsFilterIncomplete": "Incompletos",
+  "shotsFilterProblems": "Con problemas",
+  "shotsMainDevicesOnly": "Solo dispositivos principales",
+  "shotsShown": "Se ven {shown} de {total} idiomas",
+  "@shotsShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsNoMatch": "Ningún idioma coincide con la búsqueda o el filtro.",
+  "shotsLegend": "Leyenda:",
+  "shotsLegendSame": "igual que en la tienda",
+  "shotsLegendChanged": "borrador sin aplicar",
+  "shotsLegendMissing": "obligatoria vacía",
+  "shotsLegendProblem": "una imagen no sirve",
+  "shotsLegendAbsent": "el idioma no existe en esa tienda",
+  "shotsCellMissing": "Falta",
+  "shotsCellProblem": "Problema",
+  "shotsOpenLocale": "Abrir {locale}",
+  "@shotsOpenLocale": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsAllLocales": "Todos los idiomas",
+  "shotsPendingLocales": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@shotsPendingLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPendingSlots": "{count, plural, =1{1 ranura} other{{count} ranuras}}",
+  "@shotsPendingSlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPendingImages": "{count, plural, =1{1 imagen} other{{count} imágenes}}",
+  "@shotsPendingImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPrevLocale": "Anterior",
+  "shotsNextLocale": "Siguiente",
+  "shotsLocalesTitle": "Idiomas",
+  "shotsLocaleProblems": "{count, plural, =1{1 problema} other{{count} problemas}}",
+  "@shotsLocaleProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleMissing": "{count, plural, =1{falta 1} other{faltan {count}}}",
+  "@shotsLocaleMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleChanges": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@shotsLocaleChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStorePending": "{count, plural, =1{1 pendiente} other{{count} pendientes}}",
+  "@shotsStorePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStoreUpToDate": "al día",
+  "shotsOldSizes": "Tamaños antiguos",
+  "shotsOldSizesNote": "{count, plural, =1{1 tamaño} other{{count} tamaños}} · App Store escala las de otro tamaño",
+  "@shotsOldSizesNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsBringFrom": "Traer de…",
+  "shotsLeaveAsStore": "Dejar como en la tienda",
+  "shotsUseFrom": "Usar las de {locale}",
+  "@shotsUseFrom": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsEmptyGroup": "No hay capturas en la tienda ni en el borrador.",
+  "shotsAddsTo": "Se añaden a: {group}",
+  "@shotsAddsTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsActiveGroup": "Aquí se añaden",
+  "shotsNoActiveGroup": "Abre un grupo para añadirle imágenes.",
+  "shotsLibraryFits": "Solo las que sirven para {group}",
+  "@shotsLibraryFits": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsLibraryShown": "Se ven {shown} de {total}",
+  "@shotsLibraryShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLibraryNoFit": "Ninguna imagen de la biblioteca sirve para este grupo.",
+  "shotsAddTo": "Añadir a {group}",
+  "@shotsAddTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsInDraftAlready": "Ya en el borrador",
+  "shotsCopyToOthers": "Copiar a otros idiomas…",
+  "shotsCopyTitle": "Copiar las capturas de {locale} a otros idiomas",
+  "@shotsCopyTitle": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsCopyNote": "Solo cambia el borrador. No se envía nada hasta Aplicar.",
+  "shotsCopySource": "Copiar desde",
+  "shotsCopyNoSource": "Ningún idioma tiene borrador en esta tienda para copiar.",
+  "shotsCopyWhat": "Qué se copia",
+  "shotsCopySlotEmpty": "vacío, no hay nada que copiar",
+  "shotsCopyTo": "A qué idiomas",
+  "shotsCopyPickAll": "Todos",
+  "shotsCopyPickEmpty": "Solo los vacíos",
+  "shotsCopyPickNoDraft": "Los que no tienen borrador",
+  "shotsCopyPickNone": "Ninguno",
+  "shotsCopyCountNote": "El número es cuántas imágenes tiene ahora cada idioma en {slot}, contando el borrador.",
+  "@shotsCopyCountNote": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsCopyNoTargets": "Esta tienda no tiene otros idiomas.",
+  "shotsCopyIfHas": "Si el idioma ya tiene capturas",
+  "shotsCopyFill": "No tocarlo, rellenar solo los vacíos",
+  "shotsCopyReplace": "Sustituir las suyas por estas",
+  "shotsCopySummaryLocales": "{count, plural, =1{Cambiará 1 idioma} other{Cambiará {count} idiomas}}",
+  "@shotsCopySummaryLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsCopySummaryImages": "{count, plural, =1{1 imagen al borrador} other{{count} imágenes al borrador}}",
+  "@shotsCopySummaryImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsCopySummaryReplaced": "{count, plural, =0{ninguna se sustituye} =1{se sustituye 1 ranura} other{se sustituyen {count} ranuras}}",
+  "@shotsCopySummaryReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsCopyNothing": "Con esta selección no cambia nada.",
+  "shotsCopyConfirm": "Copiar al borrador",
+  "shotsSelected": "{count, plural, =1{1 seleccionado} other{{count} seleccionados}}",
+  "@shotsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsSelCopy": "Copiar capturas desde otro idioma…",
+  "shotsSelClear": "Quitar la selección",
+  "shotsSelectAll": "Seleccionar todos los que se ven",
+  "shotsSelectLocale": "Seleccionar {locale}",
+  "@shotsSelectLocale": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSelLeaveTitle": "¿Dejar como en la tienda?",
+  "shotsSelLeaveBody": "{count, plural, =1{Se quita del borrador 1 ranura} other{Se quitan del borrador {count} ranuras}} de {locales}, en las columnas que se ven. Lo que hay en las tiendas no cambia.",
+  "@shotsSelLeaveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSelLeaveNothing": "Los idiomas seleccionados no tienen borrador en las columnas que se ven.",
+  "versionsSubtitle": "Store Desk prepara la versión. Nunca la envía a revisión ni la publica.",
+  "versionsPrepareNew": "Preparar versión nueva",
+  "versionsListTitle": "Versiones",
+  "versionsShowOlder": "{count, plural, =1{Ver la anterior} other{Ver las {count} anteriores}}",
+  "@versionsShowOlder": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsNotInStore": "No tiene esta versión",
+  "versionsPrepareStore": "Preparar",
+  "versionsContentTitle": "Contenido de la {version} por idioma",
+  "@versionsContentTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsContentTitleNone": "Contenido de la versión por idioma",
+  "versionsLegendVersion": "sale con esta versión",
+  "versionsLegendListing": "cambia para todos en cuanto se aprueba",
+  "versionsRowWhatsNew": "Novedades",
+  "versionsRowWhatsNewNote": "El texto de «Qué hay de nuevo»",
+  "versionsRowShots": "Capturas",
+  "versionsRowShotsNote": "Por idioma y dispositivo",
+  "versionsRowPromo": "Imágenes promocionales",
+  "versionsRowPromoNote": "Cabecera, búsqueda y gráfico destacado",
+  "versionsRowTexts": "Descripción y palabras clave",
+  "versionsRowTextsNote": "Se editan en Textos",
+  "versionsLocalesCount": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@versionsLocalesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryWithText": "{count} de {total} con texto",
+  "@versionsSummaryWithText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryDraftLocales": "{count, plural, =1{1 idioma con borrador} other{{count} idiomas con borrador}}",
+  "@versionsSummaryDraftLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryDraftFields": "{count, plural, =1{1 cambio pendiente} other{{count} cambios pendientes}}",
+  "@versionsSummaryDraftFields": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryNoDraft": "Sin cambios pendientes",
+  "versionsSummaryComplete": "{count} de {total} completos",
+  "@versionsSummaryComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryChanged": "{count} con cambios",
+  "@versionsSummaryChanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsSummaryProblems": "{count} con problemas",
+  "@versionsSummaryProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsOpenShots": "Abrir capturas",
+  "versionsOpenPromo": "Abrir imágenes",
+  "versionsGoTexts": "Ir a Textos",
+  "versionsAttentionTitle": "Idiomas que piden atención",
+  "versionsAttentionMissing": "{count, plural, =1{falta 1 obligatoria} other{faltan {count} obligatorias}}",
+  "@versionsAttentionMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsAttentionProblems": "{count, plural, =1{1 ranura con problemas} other{{count} ranuras con problemas}}",
+  "@versionsAttentionProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "versionsAttentionOpen": "Abrir",
+  "listingStoreUpToDate": "{store} · al día",
+  "@listingStoreUpToDate": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "listingStorePendingCount": "{store} · {count, plural, =1{1 pendiente} other{{count} pendientes}}",
+  "@listingStorePendingCount": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingFilterAll": "Todos",
+  "listingFilterChanged": "Con cambios",
+  "listingFilterIssues": "Con avisos",
+  "listingLocaleChanges": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@listingLocaleChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingLocaleNoteNew": "nuevo",
+  "listingGroupVersion": "De la versión {version}",
+  "@listingGroupVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "listingGroupVersionNone": "De la versión",
+  "listingGroupListing": "De toda la ficha",
+  "listingGroupDrafts": "{count, plural, =1{1 campo con borrador} other{{count} campos con borrador}}",
+  "@listingGroupDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPendingLocales": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@listingPendingLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPendingFields": "{count, plural, =1{1 campo} other{{count} campos}}",
+  "@listingPendingFields": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPendingVersion": "versión {version} nueva",
+  "@listingPendingVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingDraftsTitle": "Pendiente de aplicar",
+  "pendingDraftsCount": "{count, plural, =1{1 borrador guardado en este equipo} other{{count} borradores guardados en este equipo}}",
+  "@pendingDraftsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingAppTitle": "Pendiente en esta app",
+  "pendingKindTexts": "Textos",
+  "pendingKindScreenshots": "Capturas",
+  "pendingKindRelease": "Versión",
+  "pendingReleaseSummary": "Versión {version} en preparación",
+  "@pendingReleaseSummary": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingOpen": "Abrir",
+  "pendingOpenLabel": "Abrir {kind} de {app}",
+  "@pendingOpenLabel": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingNavMark": "Con borrador sin aplicar",
+  "pendingOpenKind": "Abrir {kind}",
+  "@pendingOpenKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingFilterAll": "Todos",
+  "pricingFilterChanges": "Con cambios",
+  "pricingFilterNoRate": "Sin tipo de cambio",
+  "pricingFilterFallback": "Con cambio de respaldo",
+  "pricingPendingSummary": "{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}",
+  "@pricingPendingSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingPendingNone": "Sin cambios: ningún territorio cambia de precio.",
+  "pricingPendingNoneSelected": "Ningún territorio marcado: marca en la tabla los que quieras aplicar.",
+  "pricingProductChanges": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@pricingProductChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyFilterAll": "Todo",
+  "historyKindPrices": "Precios",
+  "historyKindDiscounts": "Descuentos",
+  "historyKindTexts": "Textos",
+  "historyKindVersions": "Versiones",
+  "historyKindScreenshots": "Capturas",
+  "historyOnlyFailed": "Solo con fallos",
+  "historySearch": "Buscar app o detalle",
+  "historyToday": "Hoy",
+  "historyYesterday": "Ayer",
+  "historyApplied": "Aplicado",
+  "historyPartial": "Parcial",
+  "historyFailedOutcome": "Falló",
+  "historyNoMatches": "Ningún envío coincide con el filtro.",
+  "appsPendingDrafts": "{count, plural, =1{1 borrador sin aplicar} other{{count} borradores sin aplicar}}",
+  "@appsPendingDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsUpToDate": "Al día",
+  "appsStoreNotLinked": "{store}: sin vincular",
+  "@appsStoreNotLinked": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWarning": "Conectada, con un aviso"
 }

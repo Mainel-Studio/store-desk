@@ -826,7 +826,7 @@ void main() {
 
       expect(h.store.data.listingDrafts['a1']!.pendingVersion!.versionString,
           '1.5.0');
-      expect(find.textContaining('Versión 1.5.0'), findsOneWidget);
+      expect(find.textContaining('Versión 1.5.0 '), findsOneWidget);
       expect(find.textContaining('se creará al aplicar'), findsOneWidget);
       expect(_input(Store.apple, 'es-ES', ListingField.appleDescription),
           findsOneWidget);
@@ -1060,7 +1060,7 @@ void main() {
       final infoOnly = _Harness(_MemoryStore(const LocalData(apps: [_app])))
         ..read = (_) => _snaps(_apple(versionEditable: false));
       await _open(tester, harness: infoOnly);
-      final header = find.textContaining('Versión 1.4.2');
+      final header = find.textContaining('Versión 1.4.2 ·');
       expect(header, findsOneWidget);
       expect(tester.widget<Text>(header).data, contains('Solo lectura'));
       expect(tester.widget<Text>(header).data, isNot(contains('Editable')));
@@ -1071,7 +1071,7 @@ void main() {
       final versionOnly = _Harness(_MemoryStore(const LocalData(apps: [_app])))
         ..read = (_) => _snaps(_apple(infoEditable: false));
       await _open(tester, harness: versionOnly);
-      final header = find.textContaining('Versión 1.4.3');
+      final header = find.textContaining('Versión 1.4.3 ·');
       expect(tester.widget<Text>(header).data, contains('Editable'));
     });
   });

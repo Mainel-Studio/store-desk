@@ -14,6 +14,7 @@ import 'admob_overview.dart';
 import 'overview_page.dart'
     show OverviewCards, OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
 import 'overview_provider.dart';
+import 'pending_drafts_card.dart';
 
 // Do not show cached numbers from a different account during reload/errors.
 PortfolioOverview? _visiblePortfolio(AsyncValue<PortfolioOverview>? value) =>
@@ -91,6 +92,12 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
     final historyError = ref.watch(metricsSyncErrorProvider);
     final portfolio =
         apps.isEmpty ? null : ref.watch(portfolioOverviewProvider(_period));
+    // «Pendiente de aplicar» va entre los totales y la primera app.
+    final pending = ref.watch(localDataProvider.select((d) {
+      final data = d.valueOrNull;
+      return data != null && pendingDrafts(data).isNotEmpty;
+    }));
+    final firstApp = pending ? 2 : 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -133,7 +140,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(
                       DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.xl),
-                  itemCount: apps.length + 1,
+                  itemCount: apps.length + firstApp,
                   separatorBuilder: (_, __) =>
                       const SizedBox(height: DeskSpace.xl),
                   itemBuilder: (_, i) {
@@ -151,7 +158,8 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                                       _period, shown.window)
                                 ));
                     }
-                    final app = apps[i - 1];
+                    if (i < firstApp) return const PendingDraftsCard();
+                    final app = apps[i - firstApp];
                     final shown = _visiblePortfolio(portfolio);
                     return _AppEntry(
                         key: ValueKey('overview-app-${app.id}'),

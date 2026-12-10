@@ -4,6 +4,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../providers.dart';
 import '../overview/all_apps_overview_page.dart';
 import '../pricing/app_editor.dart';
@@ -67,6 +68,13 @@ class _AppList extends ConsumerWidget {
     final creds = ref.watch(credentialsProvider).valueOrNull;
     final connected = creds?.apple != null || creds?.google != null;
     final strings = context.l10n;
+    // Borradores sin aplicar por app: lo mismo que «Pendiente de aplicar».
+    final data = ref.watch(localDataProvider).valueOrNull;
+    final pending = <String, int>{};
+    for (final d
+        in data == null ? const <PendingDraft>[] : pendingDrafts(data)) {
+      pending[d.appId] = (pending[d.appId] ?? 0) + 1;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -96,29 +104,98 @@ class _AppList extends ConsumerWidget {
                   children: [
                     DeskGroup(children: [
                       for (final a in apps)
-                        DeskRow(
-                          key: ValueKey('app-row-${a.id}'),
-                          leading: AppIconView(app: a, size: DeskSize.button),
-                          title: a.name,
-                          titleStyle: DeskType.semibold(14),
-                          subtitle: storeIds(a).join(' · '),
-                          trailing:
-                              Row(mainAxisSize: MainAxisSize.min, children: [
-                            StoreIcons(app: a),
-                            const SizedBox(width: DeskSpace.xs),
-                            Icon(Icons.chevron_right,
-                                size: DeskSize.icon,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant),
-                          ]),
-                          onTap: () => selectAppAndProduct(ref, a.id, null),
-                        ),
+                        _AppRow(
+                            key: ValueKey('app-row-${a.id}'),
+                            app: a,
+                            pending: pending[a.id] ?? 0),
                     ]),
                   ],
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Una app de la lista: icono, nombre, identificadores, borradores sin
+/// aplicar y en qué tiendas está vinculada. Pulsarla la abre.
+class _AppRow extends ConsumerWidget {
+  const _AppRow({super.key, required this.app, required this.pending});
+  final LinkedApp app;
+  final int pending;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final linked = {
+      Store.apple: app.appleAppId != null,
+      Store.google: (app.googlePackage ?? '').isNotEmpty,
+    };
+    final ids = storeIds(app).join(' · ');
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => selectAppAndProduct(ref, app.id, null),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: DeskSpace.md, vertical: DeskSpace.sm),
+          child: Row(children: [
+            AppIconView(app: app, size: DeskSize.button),
+            const SizedBox(width: DeskSpace.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(app.name,
+                      style: DeskType.semibold(14),
+                      overflow: TextOverflow.ellipsis),
+                  if (ids.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(ids,
+                          style: theme.textTheme.bodySmall,
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                  const SizedBox(height: DeskSpace.xs),
+                  Wrap(
+                    spacing: DeskSpace.xs,
+                    runSpacing: DeskSpace.xxs,
+                    children: [
+                      pending > 0
+                          ? DeskStatusPill(
+                              state: DeskCellState.changed,
+                              label: l.appsPendingDrafts(pending))
+                          : DeskStatusPill(
+                              state: DeskCellState.same, label: l.appsUpToDate),
+                      for (final MapEntry(key: store, value: on)
+                          in linked.entries)
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (on) ...[
+                            const DeskStatusDot(state: DeskCellState.same),
+                            const SizedBox(width: DeskSpace.xxs),
+                          ],
+                          Flexible(
+                            child: DeskStatusPill(
+                                state: on
+                                    ? DeskCellState.same
+                                    : DeskCellState.absent,
+                                label: on
+                                    ? store.label
+                                    : l.appsStoreNotLinked(store.label)),
+                          ),
+                        ]),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: DeskSpace.xs),
+            Icon(Icons.chevron_right,
+                size: DeskSize.icon, color: theme.colorScheme.onSurfaceVariant),
+          ]),
+        ),
+      ),
     );
   }
 }

@@ -79,6 +79,8 @@ const _group = AppleShotGroup(
 );
 
 class _Harness {
+  _Harness({this.app = _app});
+  final LinkedApp app;
   final apple = <String>[];
   final google = <String>[];
   final library = _MemoryLibrary();
@@ -87,6 +89,12 @@ class _Harness {
     AppleShotPlacement(id: 'pl-old', group: 'IPHONE_TEST', imageId: 'as-old'),
   ];
   List<AppleShotGroup> groups = const [_group];
+  Map<String, String> localeIds = const {'es-ES': 'vl-es'};
+  Map<String, List<AppleShotPlacement>>? placements;
+  GoogleShotsSnapshot? googleSnap;
+
+  /// Lo que hay guardado al abrir (biblioteca y borrador).
+  AppScreenshots? saved;
   final png1 = testPng(1080, 1920);
   final png2 = testPng(1080, 1920, pad: 10);
 
@@ -95,12 +103,14 @@ class _Harness {
         versionString: '2.3.0',
         platform: 'IOS',
         editable: true,
-        localeIds: const {'es-ES': 'vl-es'},
+        localeIds: localeIds,
         groups: groups,
-        placements: {'vl-es': placed},
+        placements: placements ?? {'vl-es': placed},
       );
 
-  GoogleShotsSnapshot googleState() => GoogleShotsSnapshot({
+  GoogleShotsSnapshot googleState() =>
+      googleSnap ??
+      GoogleShotsSnapshot({
         ('es-ES', 'phoneScreenshots'): const [
           GoogleShot(id: 'g-old', sha256: 'old')
         ],
@@ -170,11 +180,14 @@ class _Harness {
     },
   );
 
-  Future<void> open(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1400, 3200);
+  Future<void> open(WidgetTester tester,
+      {Size size = const Size(1400, 3200)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    store = _MemoryStore(LocalData(apps: const [_app]));
+    final data = LocalData(apps: [app]);
+    store = _MemoryStore(
+        saved == null ? data : withScreenshots(data, app.id, saved!));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         localStoreProvider.overrideWithValue(store),
@@ -190,6 +203,8 @@ class _Harness {
         googleTracksProvider
             .overrideWith((ref, _) async => const ReleaseSnapshots()),
         googleShotsProvider.overrideWith((ref, _) async => googleState()),
+        appleListingProvider
+            .overrideWith((ref, _) async => const ListingSnapshots()),
         screenshotOpsProvider.overrideWithValue(ops),
         shotLibraryProvider.overrideWithValue(library),
         shotFilePickerProvider.overrideWithValue(() async =>
@@ -206,7 +221,7 @@ class _Harness {
         localizationsDelegates: deskLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
-        home: const Scaffold(body: VersionsPage(app: _app)),
+        home: Scaffold(body: VersionsPage(app: app)),
       ),
     ));
     await tester.pumpAndSettle();
@@ -224,6 +239,25 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// Un grupo (tienda, idioma, ranura) de la vista de un idioma.
+Finder _groupOf(Store store, String locale, String slot) =>
+    find.byKey(ValueKey('shots-group-${store.name}-$locale-$slot'));
+
+/// [f] dentro del grupo de esa ranura.
+Finder _inGroup(Store store, String locale, String slot, Finder f) =>
+    find.descendant(of: _groupOf(store, locale, slot), matching: f);
+
+/// Abre (o cierra) un grupo tocando su título.
+Future<void> _toggleGroup(WidgetTester tester, Store store, String locale,
+        String slot, String title) =>
+    _tap(tester, _inGroup(store, locale, slot, find.text(title)).first);
+
+/// Abre el editor de una casilla de la matriz.
+Future<void> _openCell(
+        WidgetTester tester, Store store, String locale, String slot) =>
+    _tap(
+        tester, find.byKey(ValueKey('shots-cell-${store.name}-$locale-$slot')));
+
 void main() {
   testWidgets(
       'biblioteca, borrador en las dos tiendas, simular y aplicar con '
@@ -234,6 +268,9 @@ void main() {
     expect(
         find.textContaining('Versión 2.3.0: se puede cambiar'), findsOneWidget);
 
+    // De la matriz al editor de la casilla.
+    await _openCell(tester, Store.apple, 'es-ES', 'IPHONE_TEST');
+
     // Biblioteca: se copian las dos imágenes; el .txt se rechaza y se avisa.
     await _tap(tester, find.byKey(const ValueKey('shots-add-images')));
     expect(h.shots.library.map((i) => i.fileName), ['uno.png', 'dos.png']);
@@ -241,7 +278,10 @@ void main() {
     final [a, b] = h.shots.library.map((i) => i.id).toList();
 
     // App Store: empezar la ranura y añadir las dos en orden.
-    await _tap(tester, find.byKey(const ValueKey('shots-start')));
+    await _tap(
+        tester,
+        _inGroup(Store.apple, 'es-ES', 'IPHONE_TEST',
+            find.byKey(const ValueKey('shots-start'))));
     expect(find.textContaining('se quitan las 1'), findsOneWidget);
     await _tap(tester, find.byKey(ValueKey('shots-lib-add-$b')));
     await _tap(tester, find.byKey(ValueKey('shots-lib-add-$a')));
@@ -252,15 +292,16 @@ void main() {
     await _tap(tester, find.byTooltip('Antes').at(1));
     expect(h.shots.draft[aSlot], [a, b]);
 
-    // Google Play: aviso de ficha entera y «Usar las de App Store».
+    // Google Play: aviso de ficha entera y «Usar las de App Store», que se
+    // trae desde el grupo del teléfono.
+    await _tap(tester, find.byKey(const ValueKey('shots-store-google')));
+    expect(find.textContaining('son de toda la ficha'), findsOneWidget);
+    await _toggleGroup(
+        tester, Store.google, 'es-ES', 'phoneScreenshots', 'Teléfono');
     await _tap(
         tester,
-        find.descendant(
-            of: find.byKey(const ValueKey('shots-store')),
-            matching: find.text('Google Play')));
-    expect(find.textContaining('son de toda la ficha'), findsOneWidget);
-    await _tap(tester, find.byKey(const ValueKey('shots-start')));
-    await _tap(tester, find.byKey(const ValueKey('shots-more')));
+        _inGroup(Store.google, 'es-ES', 'phoneScreenshots',
+            find.byKey(const ValueKey('shots-bring'))));
     await _tap(tester, find.textContaining('Usar las de App Store'));
     const gSlot = ShotSlot(Store.google, 'es-ES', 'phoneScreenshots');
     expect(h.shots.draft[gSlot], [a, b]);
@@ -333,6 +374,14 @@ void main() {
         tester.element(find.byKey(const ValueKey('screenshots-panel'))));
     container.invalidate(localDataProvider);
     await tester.pumpAndSettle();
+    // En la matriz la casilla sale como problema; en el editor, el motivo.
+    expect(
+        find.descendant(
+            of: find
+                .byKey(const ValueKey('shots-cell-apple-es-ES-IPHONE_TEST')),
+            matching: find.text('Problema')),
+        findsOneWidget);
+    await _openCell(tester, Store.apple, 'es-ES', 'IPHONE_TEST');
     expect(find.textContaining('medida no válida (admite 1080×1920)'),
         findsOneWidget);
 
@@ -375,21 +424,49 @@ void main() {
       ];
     await h.open(tester);
 
-    // Se abre en la obligatoria, con su nombre y sus medidas (verticales).
-    expect(
-        find.text('iPhone 6,3" · Dynamic Island mediano · obligatoria · '
-            '1206×2622'),
-        findsWidgets);
-    await _tap(tester, find.byKey(const ValueKey('shots-slot-Store.apple')));
-    expect(
-        find.text('iPhone Duo · pantalla exterior · 1398×2034'), findsWidgets);
-    expect(find.textContaining('iPhone 5,5"'), findsNothing);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    // Matriz: columnas de los principales, la obligatoria primero; los
+    // antiguos solo sin «Solo dispositivos principales».
+    final dim = tester
+        .getTopLeft(find.byKey(const ValueKey('shots-col-apple-DIM_PROFILE')));
+    final dil = tester
+        .getTopLeft(find.byKey(const ValueKey('shots-col-apple-DIL_PROFILE')));
+    expect(dim.dx, lessThan(dil.dx));
+    expect(find.byKey(const ValueKey('shots-col-apple-OLD_PROFILE')),
+        findsNothing);
+    await _tap(tester, find.byKey(const ValueKey('shots-main-only')));
+    expect(find.byKey(const ValueKey('shots-col-apple-OLD_PROFILE')),
+        findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('shots-main-only')));
 
-    // «Todos los tamaños» enseña también los antiguos.
-    await _tap(tester, find.byKey(const ValueKey('shots-all-devices')));
-    await _tap(tester, find.byKey(const ValueKey('shots-slot-Store.apple')));
+    // Un grupo por dispositivo: la obligatoria primero, con su nombre y sus
+    // medidas (verticales); los antiguos, juntos y plegados.
+    await _tap(tester, find.byKey(const ValueKey('shots-open-es-ES')));
+    double top(String slot) =>
+        tester.getTopLeft(_groupOf(Store.apple, 'es-ES', slot)).dy;
+    expect(top('DIM_PROFILE'), lessThan(top('DIL_PROFILE')));
+    expect(top('DIL_PROFILE'), lessThan(top('DUO_OUTER_PROFILE')));
+    expect(
+        _inGroup(Store.apple, 'es-ES', 'DIM_PROFILE',
+            find.text('iPhone 6,3" · Dynamic Island mediano')),
+        findsOneWidget);
+    expect(
+        _inGroup(Store.apple, 'es-ES', 'DIM_PROFILE',
+            find.text('obligatoria · 1206×2622')),
+        findsOneWidget);
+    expect(
+        _inGroup(
+            Store.apple, 'es-ES', 'DUO_OUTER_PROFILE', find.text('1398×2034')),
+        findsOneWidget);
+    expect(find.textContaining('iPhone 5,5"'), findsNothing);
+    expect(find.byKey(const ValueKey('shots-all-devices')), findsNothing);
+
+    // «Tamaños antiguos» enseña los demás.
+    await _tap(
+        tester,
+        find.descendant(
+            of: find.byKey(const ValueKey('shots-old-sizes')),
+            matching: find.text('Tamaños antiguos')));
+    expect(_groupOf(Store.apple, 'es-ES', 'OLD_PROFILE'), findsOneWidget);
     expect(find.textContaining('iPhone 5,5"'), findsWidgets);
   });
 
@@ -421,37 +498,42 @@ void main() {
         XFile.fromData(feature, name: 'destacado.png', path: 'destacado.png'),
       ];
     await h.open(tester);
+    await _openCell(tester, Store.apple, 'es-ES', 'IPHONE_TEST');
     await _tap(tester, find.byKey(const ValueKey('shots-add-images')));
     final [hd, ft] = h.shots.library.map((i) => i.id).toList();
 
-    // App Store: tipo «Cabecera».
+    // App Store: la cabecera es un grupo más, después de las capturas.
+    const headerSlot = 'HEADER:IPHONE_TEST';
+    expect(
+        tester.getTopLeft(_groupOf(Store.apple, 'es-ES', 'IPHONE_TEST')).dy,
+        lessThan(
+            tester.getTopLeft(_groupOf(Store.apple, 'es-ES', headerSlot)).dy));
+    await _toggleGroup(
+        tester, Store.apple, 'es-ES', headerSlot, 'Cabecera · iphone test');
+    expect(find.textContaining('iOS y iPadOS 27'), findsOneWidget);
     await _tap(
         tester,
-        find.descendant(
-            of: find.byKey(const ValueKey('shots-kind-apple')),
-            matching: find.text('Cabecera')));
-    expect(find.textContaining('iOS y iPadOS 27'), findsOneWidget);
-    await _tap(tester, find.byKey(const ValueKey('shots-start')));
+        _inGroup(Store.apple, 'es-ES', headerSlot,
+            find.byKey(const ValueKey('shots-start'))));
+    // Solo se ven las que sirven para la cabecera.
+    expect(find.byKey(ValueKey('shots-lib-$ft')), findsNothing);
     await _tap(tester, find.byKey(ValueKey('shots-lib-add-$hd')));
-    const hSlot = ShotSlot(Store.apple, 'es-ES', 'HEADER:IPHONE_TEST');
+    const hSlot = ShotSlot(Store.apple, 'es-ES', headerSlot);
     expect(h.shots.draft[hSlot], [hd]);
     expect(find.text('Borrador: 1 de 1'), findsOneWidget);
 
-    // Google: tipo «Gráfico destacado», sin selector de dispositivo.
-    await _tap(
-        tester,
-        find.descendant(
-            of: find.byKey(const ValueKey('shots-store')),
-            matching: find.text('Google Play')));
-    await _tap(
-        tester,
-        find.descendant(
-            of: find.byKey(const ValueKey('shots-kind-google')),
-            matching: find.text('Gráfico destacado')));
-    expect(find.byKey(const ValueKey('shots-slot-Store.google')), findsNothing);
+    // Google: el gráfico destacado es otro grupo, después de las capturas.
+    await _tap(tester, find.byKey(const ValueKey('shots-store-google')));
+    await _toggleGroup(
+        tester, Store.google, 'es-ES', 'featureGraphic', 'Gráfico destacado');
     expect(find.textContaining('1024×500 px'), findsOneWidget);
-    await _tap(tester, find.byKey(const ValueKey('shots-start')));
-    // La cabecera no mide 1024×500: se marca.
+    await _tap(
+        tester,
+        _inGroup(Store.google, 'es-ES', 'featureGraphic',
+            find.byKey(const ValueKey('shots-start'))));
+    // La cabecera no mide 1024×500: sin el filtro se puede añadir y se marca.
+    expect(find.byKey(ValueKey('shots-lib-$hd')), findsNothing);
+    await _tap(tester, find.byKey(const ValueKey('shots-lib-fits')));
     await _tap(tester, find.byKey(ValueKey('shots-lib-add-$hd')));
     expect(find.textContaining('tiene que medir 1024×500'), findsOneWidget);
     await _tap(tester, find.byKey(const ValueKey('shots-draft-remove-0')));
@@ -472,5 +554,645 @@ void main() {
         ['UPLOAD featureGraphic ${feature.length}']);
     expect(h.shots.appleAssets, {'creative:$hd': 'as-0'});
     expect(h.shots.draft, isEmpty);
+  });
+
+  group('matriz de todos los idiomas', () {
+    const dim = 'DIM_PROFILE';
+    const dimGroup = AppleShotGroup(
+      id: dim,
+      platform: 'IPHONE_APP_STORE',
+      displayClass: 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY',
+      maxCount: 10,
+      specs: [
+        AppleImageSpec(
+            specId: 's',
+            minWidth: 1080,
+            maxWidth: 1080,
+            minHeight: 1920,
+            maxHeight: 1920),
+      ],
+    );
+    final good = ShotLibrary.describe(
+        'buena.png', testPng(1080, 1920), DateTime.utc(2026, 12, 10));
+    final bad = ShotLibrary.describe(
+        'mala.png', testPng(100, 100), DateTime.utc(2026, 12, 10));
+
+    /// es-ES con 2 en App Store, ja vacío y fr-FR vacío; Google solo en
+    /// es-ES. Borrador: ja con una buena y el teléfono de es-ES con una mala.
+    _Harness harness({LinkedApp app = _app}) => _Harness(app: app)
+      ..groups = const [dimGroup]
+      ..localeIds = const {'es-ES': 'vl-es', 'ja': 'vl-ja', 'fr-FR': 'vl-fr'}
+      ..placements = const {
+        'vl-es': [
+          AppleShotPlacement(id: 'p1', group: dim, imageId: 'as-1'),
+          AppleShotPlacement(id: 'p2', group: dim, imageId: 'as-2'),
+        ],
+      }
+      ..googleSnap = GoogleShotsSnapshot({
+        for (final t in kGoogleImageTypes)
+          ('es-ES', t): t == 'phoneScreenshots'
+              ? const [GoogleShot(id: 'g1', sha256: 'x')]
+              : const <GoogleShot>[],
+      })
+      ..saved = AppScreenshots(library: [
+        good,
+        bad
+      ], draft: {
+        ShotSlot(Store.apple, 'ja', dim): [good.id],
+        ShotSlot(Store.google, 'es-ES', 'phoneScreenshots'): [bad.id],
+      });
+
+    String cellText(
+            WidgetTester tester, Store store, String locale, String slot) =>
+        tester
+            .widgetList<Text>(find.descendant(
+                of: find
+                    .byKey(ValueKey('shots-cell-${store.name}-$locale-$slot')),
+                matching: find.byType(Text)))
+            .map((t) => t.data)
+            .join();
+
+    testWidgets('un idioma por fila y el estado de cada casilla',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+
+      // Una fila por idioma de las dos tiendas, en orden.
+      double y(String loc) =>
+          tester.getTopLeft(find.byKey(ValueKey('shots-row-$loc'))).dy;
+      expect(y('es-ES'), lessThan(y('fr-FR')));
+      expect(y('fr-FR'), lessThan(y('ja')));
+
+      // Tiendas con su alcance.
+      expect(find.text('Versión 2.3.0'), findsOneWidget);
+      expect(find.text('Toda la ficha'), findsOneWidget);
+
+      expect(cellText(tester, Store.apple, 'es-ES', dim), '2');
+      expect(cellText(tester, Store.apple, 'ja', dim), '0 → 1');
+      expect(cellText(tester, Store.apple, 'fr-FR', dim), 'Falta');
+      expect(cellText(tester, Store.google, 'es-ES', 'phoneScreenshots'),
+          'Problema');
+      expect(
+          cellText(tester, Store.google, 'es-ES', 'sevenInchScreenshots'), '0');
+      expect(cellText(tester, Store.google, 'ja', 'phoneScreenshots'), '—');
+      // TV y Wear no son principales.
+      expect(find.byKey(const ValueKey('shots-col-google-tvScreenshots')),
+          findsNothing);
+
+      // Lo pendiente, abajo.
+      expect(find.textContaining('2 idiomas · 2 ranuras · 2 imágenes'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('filtros con su número y búsqueda de idioma', (tester) async {
+      final h = harness();
+      await h.open(tester);
+      expect(find.text('Todos · 3'), findsOneWidget);
+      expect(find.text('Con cambios · 1'), findsOneWidget);
+      expect(find.text('Incompletos · 1'), findsOneWidget);
+      expect(find.text('Con problemas · 1'), findsOneWidget);
+      expect(find.textContaining('Se ven 3 de 3 idiomas'), findsOneWidget);
+
+      await _tap(tester, find.text('Con problemas · 1'));
+      expect(find.byKey(const ValueKey('shots-row-es-ES')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shots-row-ja')), findsNothing);
+      expect(find.textContaining('Se ven 1 de 3 idiomas'), findsOneWidget);
+
+      await _tap(tester, find.text('Incompletos · 1'));
+      expect(find.byKey(const ValueKey('shots-row-fr-FR')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shots-row-es-ES')), findsNothing);
+
+      await _tap(tester, find.text('Todos · 3'));
+      await tester.enterText(find.byKey(const ValueKey('shots-search')), 'JA');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shots-row-ja')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shots-row-es-ES')), findsNothing);
+
+      await tester.enterText(find.byKey(const ValueKey('shots-search')), 'zz');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Ningún idioma coincide'), findsOneWidget);
+    });
+
+    testWidgets('una casilla abre su editor y «Todos los idiomas» vuelve',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _openCell(tester, Store.apple, 'ja', dim);
+      expect(find.text('Borrador: 1 de 10'), findsOneWidget);
+      expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey('shots-locale-title')))
+              .data,
+          'ja');
+      // La barra de pendientes sigue a la vista en el detalle.
+      expect(find.byKey(const ValueKey('shots-apply')), findsOneWidget);
+
+      await _tap(tester, find.byKey(const ValueKey('shots-to-matrix')));
+      expect(find.byKey(const ValueKey('shots-row-ja')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shots-add-images')), findsNothing);
+
+      // Descartar desde la matriz vacía el borrador.
+      await _tap(tester, find.byKey(const ValueKey('shots-discard')));
+      expect(h.shots.draft, isEmpty);
+      expect(cellText(tester, Store.apple, 'ja', dim), 'Falta');
+    });
+
+    testWidgets('el tipo cambia las columnas: gráfico destacado solo Google',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _tap(
+          tester, find.byKey(const ValueKey('shots-kind-featureGraphic')));
+      expect(find.byKey(const ValueKey('shots-col-google-featureGraphic')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('shots-col-apple-$dim')), findsNothing);
+      expect(find.text('Versión 2.3.0'), findsNothing);
+      expect(cellText(tester, Store.google, 'es-ES', 'featureGraphic'), '0');
+    });
+
+    testWidgets('app solo en App Store: solo sus columnas', (tester) async {
+      final h = harness(
+          app: const LinkedApp(id: 'a1', name: 'Orbit', appleAppId: '111'));
+      await h.open(tester);
+      expect(find.text('Versión 2.3.0'), findsOneWidget);
+      expect(find.text('Toda la ficha'), findsNothing);
+      expect(find.byKey(const ValueKey('shots-col-google-phoneScreenshots')),
+          findsNothing);
+      // El borrador de Google no cuenta como fila de esta app.
+      expect(find.text('Todos · 3'), findsOneWidget);
+    });
+
+    testWidgets('ancho de iPhone: sin desbordes y la tabla se desplaza',
+        (tester) async {
+      final h = harness();
+      await h.open(tester, size: const Size(390, 2400));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('shots-row-ja')), findsOneWidget);
+      final scroll = tester.widget<SingleChildScrollView>(
+          find.byKey(const ValueKey('shots-matrix-scroll')));
+      expect(scroll.scrollDirection, Axis.horizontal);
+      await _openCell(tester, Store.apple, 'es-ES', dim);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('un idioma', () {
+    const dim = 'DIM_PROFILE';
+    const dimGroup = AppleShotGroup(
+      id: dim,
+      platform: 'IPHONE_APP_STORE',
+      displayClass: 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY',
+      maxCount: 10,
+      specs: [
+        AppleImageSpec(
+            specId: 's',
+            minWidth: 1080,
+            maxWidth: 1080,
+            minHeight: 1920,
+            maxHeight: 1920),
+      ],
+    );
+    final good = ShotLibrary.describe(
+        'buena.png', testPng(1080, 1920), DateTime.utc(2026, 12, 10));
+    final bad = ShotLibrary.describe(
+        'mala.png', testPng(100, 100), DateTime.utc(2026, 12, 10));
+
+    /// Lo mismo que la matriz: es-ES con 2 en App Store, ja y fr-FR vacíos;
+    /// Google solo en es-ES. Borrador: ja con una buena y el teléfono de
+    /// es-ES con una mala.
+    _Harness harness() => _Harness()
+      ..groups = const [dimGroup]
+      ..localeIds = const {'es-ES': 'vl-es', 'ja': 'vl-ja', 'fr-FR': 'vl-fr'}
+      ..placements = const {
+        'vl-es': [
+          AppleShotPlacement(id: 'p1', group: dim, imageId: 'as-1'),
+          AppleShotPlacement(id: 'p2', group: dim, imageId: 'as-2'),
+        ],
+      }
+      ..googleSnap = GoogleShotsSnapshot({
+        for (final t in kGoogleImageTypes)
+          ('es-ES', t): t == 'phoneScreenshots'
+              ? const [GoogleShot(id: 'g1', sha256: 'x')]
+              : const <GoogleShot>[],
+      })
+      ..saved = AppScreenshots(library: [
+        good,
+        bad
+      ], draft: {
+        ShotSlot(Store.apple, 'ja', dim): [good.id],
+        ShotSlot(Store.google, 'es-ES', 'phoneScreenshots'): [bad.id],
+      });
+
+    String title(WidgetTester tester) => tester
+        .widget<Text>(find.byKey(const ValueKey('shots-locale-title')))
+        .data!;
+
+    String rowText(WidgetTester tester, String loc) => tester
+        .widgetList<Text>(find.descendant(
+            of: find.byKey(ValueKey('shots-locale-$loc')),
+            matching: find.byType(Text)))
+        .map((t) => t.data)
+        .join(' ');
+
+    testWidgets('cabecera, anterior y siguiente, y la lista de idiomas',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _openCell(tester, Store.apple, 'ja', dim);
+      expect(title(tester), 'ja');
+
+      // Cada idioma con una nota corta de su estado.
+      expect(rowText(tester, 'es-ES'), 'es-ES 1 problema');
+      expect(rowText(tester, 'fr-FR'), 'fr-FR falta 1');
+      expect(rowText(tester, 'ja'), 'ja 1 cambio');
+
+      // En el orden de la matriz: ja es el último.
+      expect(
+          tester
+              .widget<OutlinedButton>(find.byKey(const ValueKey('shots-next')))
+              .onPressed,
+          isNull);
+      await _tap(tester, find.byKey(const ValueKey('shots-prev')));
+      expect(title(tester), 'fr-FR');
+      await _tap(tester, find.byKey(const ValueKey('shots-locale-es-ES')));
+      expect(title(tester), 'es-ES');
+      expect(
+          tester
+              .widget<OutlinedButton>(find.byKey(const ValueKey('shots-prev')))
+              .onPressed,
+          isNull);
+
+      // Buscar en la lista.
+      await tester.enterText(
+          find.byKey(const ValueKey('shots-locales-search')), 'fr');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shots-locale-fr-FR')), findsOneWidget);
+      expect(find.byKey(const ValueKey('shots-locale-ja')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tiendas con su pendiente y grupos abiertos según su estado',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _openCell(tester, Store.apple, 'es-ES', dim);
+
+      expect(find.text('App Store · al día'), findsOneWidget);
+      expect(find.text('Google Play · 1 pendiente'), findsOneWidget);
+      expect(find.text('Versión 2.3.0'), findsOneWidget);
+      // es-ES igual que en la tienda: el grupo se abrió desde la matriz.
+      expect(
+          _inGroup(Store.apple, 'es-ES', dim, find.text('2')), findsOneWidget);
+      expect(
+          _inGroup(
+              Store.apple, 'es-ES', dim, find.text('En la tienda ahora (2)')),
+          findsOneWidget);
+
+      // Google: el teléfono tiene un problema y se abre; el resto, plegado.
+      await _tap(tester, find.byKey(const ValueKey('shots-store-google')));
+      expect(find.text('Toda la ficha'), findsOneWidget);
+      expect(
+          _inGroup(Store.google, 'es-ES', 'phoneScreenshots',
+              find.text('Borrador: 1 de 8')),
+          findsOneWidget);
+      expect(
+          _inGroup(Store.google, 'es-ES', 'phoneScreenshots',
+              find.text('cada lado entre 320 y 3840 px')),
+          findsOneWidget);
+      expect(
+          _inGroup(Store.google, 'es-ES', 'sevenInchScreenshots',
+              find.byKey(const ValueKey('shots-start'))),
+          findsNothing);
+
+      // fr-FR: solo App Store (Google no tiene ese idioma) y la obligatoria
+      // vacía se abre con «Usar las de ja».
+      await _tap(tester, find.byKey(const ValueKey('shots-locale-fr-FR')));
+      expect(find.byKey(const ValueKey('shots-store-google')), findsNothing);
+      expect(
+          _inGroup(Store.apple, 'fr-FR', dim,
+              find.text('No hay capturas en la tienda ni en el borrador.')),
+          findsOneWidget);
+      await _tap(
+          tester,
+          _inGroup(Store.apple, 'fr-FR', dim,
+              find.byKey(const ValueKey('shots-use-ja'))));
+      expect(
+          h.shots.draft[const ShotSlot(Store.apple, 'fr-FR', dim)], [good.id]);
+    });
+
+    testWidgets('biblioteca: solo las que sirven y se añade al grupo activo',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _openCell(tester, Store.apple, 'ja', dim);
+
+      // Grupo activo: el abierto desde la matriz.
+      expect(find.text('Se añaden a: iPhone 6,3" · Dynamic Island mediano'),
+          findsOneWidget);
+      expect(find.byKey(ValueKey('shots-lib-${good.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('shots-lib-${bad.id}')), findsNothing);
+      expect(find.text('Se ven 1 de 2'), findsOneWidget);
+      // La buena ya está en el borrador.
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('shots-lib-${good.id}')),
+              matching: find.text('Ya en el borrador')),
+          findsOneWidget);
+      expect(
+          tester
+              .widget<IconButton>(
+                  find.byKey(ValueKey('shots-lib-add-${good.id}')))
+              .onPressed,
+          isNull);
+      await _tap(tester, find.byKey(const ValueKey('shots-lib-fits')));
+      expect(find.byKey(ValueKey('shots-lib-${bad.id}')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-lib-fits')));
+
+      // Al abrir otro grupo, pasa a ser el activo.
+      await _tap(tester, find.byKey(const ValueKey('shots-locale-es-ES')));
+      await _tap(tester, find.byKey(const ValueKey('shots-store-google')));
+      await _toggleGroup(tester, Store.google, 'es-ES', 'sevenInchScreenshots',
+          'Tablet de 7"');
+      expect(find.text('Se añaden a: Tablet de 7"'), findsOneWidget);
+      await _tap(tester, find.byKey(ValueKey('shots-lib-add-${good.id}')));
+      expect(
+          h.shots.draft[
+              const ShotSlot(Store.google, 'es-ES', 'sevenInchScreenshots')],
+          [good.id]);
+    });
+
+    testWidgets(
+        'acciones del grupo: traer de otro idioma, dejar como está y '
+        'quitar de la biblioteca', (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _openCell(tester, Store.apple, 'es-ES', dim);
+      const es = ShotSlot(Store.apple, 'es-ES', dim);
+      const ja = ShotSlot(Store.apple, 'ja', dim);
+
+      await _tap(
+          tester,
+          _inGroup(Store.apple, 'es-ES', dim,
+              find.byKey(const ValueKey('shots-bring'))));
+      await _tap(tester, find.text('Copiar de ja'));
+      expect(h.shots.draft[es], [good.id]);
+      expect(_inGroup(Store.apple, 'es-ES', dim, find.text('2 → 1')),
+          findsOneWidget);
+
+      await _tap(
+          tester,
+          _inGroup(Store.apple, 'es-ES', dim,
+              find.byKey(const ValueKey('shots-leave'))));
+      expect(h.shots.draft.containsKey(es), isFalse);
+
+      // Quitar de la biblioteca pide confirmación si está en el borrador.
+      await _tap(tester, find.byKey(ValueKey('shots-lib-remove-${good.id}')));
+      await _tap(tester, find.byKey(const ValueKey('shots-remove-confirm')));
+      expect(h.shots.library.map((i) => i.id), [bad.id]);
+      expect(h.shots.draft[ja], isEmpty);
+    });
+
+    testWidgets('ancho de iPhone: una sola columna, sin desbordes',
+        (tester) async {
+      final h = harness();
+      await h.open(tester, size: const Size(390, 3200));
+      await _openCell(tester, Store.apple, 'ja', dim);
+      expect(tester.takeException(), isNull);
+      // Idiomas plegados arriba, el grupo y la biblioteca debajo.
+      final groupTop = tester.getTopLeft(_groupOf(Store.apple, 'ja', dim)).dy;
+      final libTop =
+          tester.getTopLeft(find.byKey(const ValueKey('shots-library'))).dy;
+      expect(groupTop, lessThan(libTop));
+      expect(find.byKey(const ValueKey('shots-locale-es-ES')), findsNothing);
+      await _tap(tester, find.text('Idiomas'));
+      expect(find.byKey(const ValueKey('shots-locale-es-ES')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-locale-es-ES')));
+      expect(title(tester), 'es-ES');
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('copiar a otros idiomas y selección', () {
+    const dim = 'DIM_PROFILE';
+    const dil = 'DIL_PROFILE';
+    AppleShotGroup g(String id, String dc) => AppleShotGroup(
+          id: id,
+          platform: 'IPHONE_APP_STORE',
+          displayClass: dc,
+          maxCount: 10,
+          specs: const [
+            AppleImageSpec(
+                specId: 's',
+                minWidth: 1080,
+                maxWidth: 1080,
+                minHeight: 1920,
+                maxHeight: 1920),
+          ],
+        );
+    final good = ShotLibrary.describe(
+        'buena.png', testPng(1080, 1920), DateTime.utc(2026, 12, 10));
+
+    /// App Store: es-ES con 2, ja, fr-FR y de-DE vacíos; borrador de ja con
+    /// una. Google: es-ES con borrador del teléfono y del gráfico destacado.
+    _Harness harness() => _Harness()
+      ..groups = [
+        g(dim, 'IPHONE_DYNAMIC_ISLAND_MEDIUM_DISPLAY'),
+        g(dil, 'IPHONE_DYNAMIC_ISLAND_LARGE_DISPLAY'),
+      ]
+      ..localeIds = const {
+        'es-ES': 'vl-es',
+        'ja': 'vl-ja',
+        'fr-FR': 'vl-fr',
+        'de-DE': 'vl-de',
+      }
+      ..placements = const {
+        'vl-es': [
+          AppleShotPlacement(id: 'p1', group: dim, imageId: 'as-1'),
+          AppleShotPlacement(id: 'p2', group: dim, imageId: 'as-2'),
+        ],
+      }
+      ..googleSnap = GoogleShotsSnapshot({
+        for (final t in kGoogleImageTypes) ('es-ES', t): const <GoogleShot>[],
+      })
+      ..saved = AppScreenshots(library: [
+        good
+      ], draft: {
+        ShotSlot(Store.apple, 'ja', dim): [good.id],
+        ShotSlot(Store.google, 'es-ES', 'phoneScreenshots'): [good.id, good.id],
+        ShotSlot(Store.google, 'es-ES', 'featureGraphic'): [good.id],
+      });
+
+    Finder inDialog(Finder f) => find.descendant(
+        of: find.byKey(const ValueKey('shots-copy-dialog')), matching: f);
+
+    bool checked(WidgetTester tester, String key) =>
+        tester
+            .widget<Checkbox>(find.descendant(
+                of: find.byKey(ValueKey(key)), matching: find.byType(Checkbox)))
+            .value ==
+        true;
+
+    testWidgets('desde un grupo: rellenar los vacíos y después sustituir',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _openCell(tester, Store.apple, 'ja', dim);
+      await _tap(
+          tester,
+          _inGroup(Store.apple, 'ja', dim,
+              find.byKey(const ValueKey('shots-copy'))));
+      expect(inDialog(find.text('Copiar las capturas de ja a otros idiomas')),
+          findsOneWidget);
+
+      // Qué se copia: la del grupo; la que no tiene borrador, desactivada.
+      expect(checked(tester, 'shots-copy-slot-$dim'), isTrue);
+      expect(inDialog(find.textContaining('vacío, no hay nada que copiar')),
+          findsOneWidget);
+      expect(
+          tester
+              .widget<Checkbox>(find.descendant(
+                  of: find.byKey(const ValueKey('shots-copy-slot-$dil')),
+                  matching: find.byType(Checkbox)))
+              .onChanged,
+          isNull);
+
+      // A qué idiomas: atajos con su número; por defecto, los vacíos.
+      expect(inDialog(find.text('Todos · 3')), findsOneWidget);
+      expect(inDialog(find.text('Solo los vacíos · 2')), findsOneWidget);
+      expect(inDialog(find.text('Los que no tienen borrador · 3')),
+          findsOneWidget);
+      expect(checked(tester, 'shots-copy-to-fr-FR'), isTrue);
+      expect(checked(tester, 'shots-copy-to-de-DE'), isTrue);
+      expect(checked(tester, 'shots-copy-to-es-ES'), isFalse);
+      expect(inDialog(find.text('es-ES · 2')), findsOneWidget);
+      expect(
+          inDialog(find.text(
+              'Cambiará 2 idiomas · 2 imágenes al borrador · ninguna se sustituye')),
+          findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-copy-confirm')));
+      expect(find.byKey(const ValueKey('shots-copy-dialog')), findsNothing);
+      expect(
+          h.shots.draft[const ShotSlot(Store.apple, 'fr-FR', dim)], [good.id]);
+      expect(
+          h.shots.draft[const ShotSlot(Store.apple, 'de-DE', dim)], [good.id]);
+      expect(
+          h.shots.draft.containsKey(const ShotSlot(Store.apple, 'es-ES', dim)),
+          isFalse);
+
+      // Todos y sustituir: solo cambia es-ES, que tenía 2 en la tienda.
+      await _tap(
+          tester,
+          _inGroup(Store.apple, 'ja', dim,
+              find.byKey(const ValueKey('shots-copy'))));
+      await _tap(tester, find.byKey(const ValueKey('shots-copy-pick-all')));
+      expect(inDialog(find.text('Con esta selección no cambia nada.')),
+          findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-copy-replace')));
+      expect(
+          inDialog(find.text(
+              'Cambiará 1 idioma · 1 imagen al borrador · se sustituye 1 ranura')),
+          findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-copy-confirm')));
+      expect(
+          h.shots.draft[const ShotSlot(Store.apple, 'es-ES', dim)], [good.id]);
+
+      // Ninguno: no se puede copiar.
+      await _tap(
+          tester,
+          _inGroup(Store.apple, 'ja', dim,
+              find.byKey(const ValueKey('shots-copy'))));
+      await _tap(tester, find.byKey(const ValueKey('shots-copy-pick-none')));
+      expect(
+          tester
+              .widget<FilledButton>(
+                  find.byKey(const ValueKey('shots-copy-confirm')))
+              .onPressed,
+          isNull);
+      await _tap(tester, find.text('Cancelar'));
+      expect(h.apple, isEmpty);
+    });
+
+    testWidgets('matriz: seleccionar filas y copiar desde otro idioma',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+
+      // Seleccionar todos los que se ven y quitarlos.
+      await _tap(tester, find.byKey(const ValueKey('shots-select-all')));
+      expect(find.text('4 seleccionados'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-select-all')));
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+
+      await _tap(tester, find.byKey(const ValueKey('shots-select-fr-FR')));
+      await _tap(tester, find.byKey(const ValueKey('shots-select-de-DE')));
+      expect(find.text('2 seleccionados'), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-copy')));
+
+      // Origen: el primer idioma con borrador en App Store; destino: los
+      // seleccionados.
+      expect(inDialog(find.text('Copiar las capturas de ja a otros idiomas')),
+          findsOneWidget);
+      expect(checked(tester, 'shots-copy-to-fr-FR'), isTrue);
+      expect(checked(tester, 'shots-copy-to-de-DE'), isTrue);
+      expect(checked(tester, 'shots-copy-to-es-ES'), isFalse);
+      await _tap(tester, find.byKey(const ValueKey('shots-copy-confirm')));
+      expect(
+          h.shots.draft[const ShotSlot(Store.apple, 'fr-FR', dim)], [good.id]);
+      expect(
+          h.shots.draft[const ShotSlot(Store.apple, 'de-DE', dim)], [good.id]);
+      // La selección se vacía.
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+
+      // Google Play: desde es-ES, que es el único con borrador.
+      await _tap(tester, find.byKey(const ValueKey('shots-select-ja')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-copy')));
+      await _tap(
+          tester,
+          find.descendant(
+              of: find.byKey(const ValueKey('shots-copy-store')),
+              matching: find.text('Google Play')));
+      expect(
+          inDialog(find.text('Copiar las capturas de es-ES a otros idiomas')),
+          findsOneWidget);
+      // ja no está en Google: no hay a qué idiomas copiar.
+      expect(find.byKey(const ValueKey('shots-copy-to-ja')), findsNothing);
+      await _tap(tester, find.text('Cancelar'));
+    });
+
+    testWidgets('matriz: dejar como en la tienda lo de las columnas que se ven',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      await _tap(tester, find.byKey(const ValueKey('shots-select-ja')));
+      await _tap(tester, find.byKey(const ValueKey('shots-select-es-ES')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-leave')));
+      expect(find.textContaining('Se quitan del borrador 2 ranuras'),
+          findsOneWidget);
+      await _tap(tester, find.text('Cancelar'));
+      expect(h.shots.draft, hasLength(3));
+
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-leave')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-leave-confirm')));
+      // El gráfico destacado no se ve con «Capturas»: no se toca.
+      expect(h.shots.draft.keys, [
+        const ShotSlot(Store.google, 'es-ES', 'featureGraphic'),
+      ]);
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+    });
+
+    testWidgets('ancho de iPhone: barra y diálogo sin desbordes',
+        (tester) async {
+      final h = harness();
+      await h.open(tester, size: const Size(390, 2400));
+      await _tap(tester, find.byKey(const ValueKey('shots-select-fr-FR')));
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsOneWidget);
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-copy')));
+      expect(find.byKey(const ValueKey('shots-copy-dialog')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _tap(tester, find.text('Cancelar'));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -84,6 +84,18 @@ final widgetSyncProvider = Provider<void>((ref) {
     if (histories == null || data == null) return;
     await _saveSnapshot(ref.read, histories, data);
   });
+  // Los borradores por aplicar viven en los datos locales: si cambia cuántos
+  // hay, el resumen se vuelve a guardar. Otros cambios no lo tocan.
+  ref.listen<AsyncValue<LocalData>>(localDataProvider, (prev, next) async {
+    final data = next.valueOrNull;
+    if (data == null) return;
+    final before = prev?.valueOrNull;
+    final count = pendingDrafts(data).length;
+    if (before != null && pendingDrafts(before).length == count) return;
+    final histories = ref.read(metricsHistoryProvider).valueOrNull;
+    if (histories == null) return;
+    await _saveSnapshot(ref.read, histories, data);
+  });
 });
 
 /// Cada cuánto se refresca el histórico solo mientras la app está abierta,

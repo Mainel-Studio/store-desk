@@ -1574,18 +1574,6 @@ abstract class AppLocalizations {
   /// **'Buscar país o moneda'**
   String get searchCountryOrCurrency;
 
-  /// No description provided for @onlyChanges.
-  ///
-  /// In es, this message translates to:
-  /// **'Solo cambios'**
-  String get onlyChanges;
-
-  /// No description provided for @regionsSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'{total, plural, =1{1 territorio} other{{total} territorios}} · {changing, plural, =1{1 cambia} other{{changing} cambian}}'**
-  String regionsSummary(int total, int changing);
-
   /// No description provided for @exportCsv.
   ///
   /// In es, this message translates to:
@@ -2408,12 +2396,6 @@ abstract class AppLocalizations {
   /// **'Descartar idioma'**
   String get listingDiscardLocale;
 
-  /// No description provided for @listingDiscardApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Descartar borrador'**
-  String get listingDiscardApp;
-
   /// No description provided for @listingDiscardAction.
   ///
   /// In es, this message translates to:
@@ -2612,18 +2594,6 @@ abstract class AppLocalizations {
   /// **'Descripción completa'**
   String get listingFieldGoogleFullDescription;
 
-  /// No description provided for @listingSimulate.
-  ///
-  /// In es, this message translates to:
-  /// **'Simular'**
-  String get listingSimulate;
-
-  /// No description provided for @listingApply.
-  ///
-  /// In es, this message translates to:
-  /// **'Aplicar'**
-  String get listingApply;
-
   /// No description provided for @listingNoChangesHint.
   ///
   /// In es, this message translates to:
@@ -2633,7 +2603,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingAddLocale.
   ///
   /// In es, this message translates to:
-  /// **'Añadir idioma'**
+  /// **'Añadir idioma…'**
   String get listingAddLocale;
 
   /// No description provided for @listingPrepareVersion.
@@ -2689,12 +2659,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 aviso} other{{count} avisos}}'**
   String listingLocaleIssues(int count);
-
-  /// No description provided for @listingToggleLocale.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir o cerrar el idioma'**
-  String get listingToggleLocale;
 
   /// No description provided for @listingVersionPending.
   ///
@@ -3782,12 +3746,6 @@ abstract class AppLocalizations {
   /// **'Actualizar'**
   String get versionsReload;
 
-  /// No description provided for @versionsColVersion.
-  ///
-  /// In es, this message translates to:
-  /// **'Versión'**
-  String get versionsColVersion;
-
   /// No description provided for @versionsEmpty.
   ///
   /// In es, this message translates to:
@@ -3938,95 +3896,17 @@ abstract class AppLocalizations {
   /// **'Pruebas internas'**
   String get versionsTrackInternal;
 
-  /// No description provided for @versionsScopeTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Qué cambia con cada versión'**
-  String get versionsScopeTitle;
-
-  /// No description provided for @versionsScopeHelp.
-  ///
-  /// In es, this message translates to:
-  /// **'En App Store casi todo va con la versión. En Google Play la ficha y las capturas son de toda la app y cambian para todos en cuanto se aprueban.'**
-  String get versionsScopeHelp;
-
   /// No description provided for @versionsScopeVersion.
   ///
   /// In es, this message translates to:
   /// **'De la versión'**
   String get versionsScopeVersion;
 
-  /// No description provided for @versionsScopeApp.
-  ///
-  /// In es, this message translates to:
-  /// **'De toda la app'**
-  String get versionsScopeApp;
-
   /// No description provided for @versionsScopeNone.
   ///
   /// In es, this message translates to:
   /// **'No existe'**
   String get versionsScopeNone;
-
-  /// No description provided for @versionsDatumBinary.
-  ///
-  /// In es, this message translates to:
-  /// **'Binario (build o versionCode)'**
-  String get versionsDatumBinary;
-
-  /// No description provided for @versionsDatumWhatsNew.
-  ///
-  /// In es, this message translates to:
-  /// **'Novedades'**
-  String get versionsDatumWhatsNew;
-
-  /// No description provided for @versionsDatumDescription.
-  ///
-  /// In es, this message translates to:
-  /// **'Descripción'**
-  String get versionsDatumDescription;
-
-  /// No description provided for @versionsDatumKeywords.
-  ///
-  /// In es, this message translates to:
-  /// **'Keywords'**
-  String get versionsDatumKeywords;
-
-  /// No description provided for @versionsDatumNameAndSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre y subtítulo'**
-  String get versionsDatumNameAndSubtitle;
-
-  /// No description provided for @versionsDatumScreenshots.
-  ///
-  /// In es, this message translates to:
-  /// **'Capturas y vídeos'**
-  String get versionsDatumScreenshots;
-
-  /// No description provided for @versionsDatumReviewDetails.
-  ///
-  /// In es, this message translates to:
-  /// **'Datos para la revisión'**
-  String get versionsDatumReviewDetails;
-
-  /// No description provided for @versionsDatumRollout.
-  ///
-  /// In es, this message translates to:
-  /// **'Publicación y despliegue gradual'**
-  String get versionsDatumRollout;
-
-  /// No description provided for @versionsReadOnly.
-  ///
-  /// In es, this message translates to:
-  /// **'Preparar una versión no la envía a revisión ni la publica: enviar y publicar llegará en la próxima fase.'**
-  String get versionsReadOnly;
-
-  /// No description provided for @versionsPrepare.
-  ///
-  /// In es, this message translates to:
-  /// **'Preparar versión'**
-  String get versionsPrepare;
 
   /// No description provided for @releaseTitle.
   ///
@@ -4423,12 +4303,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Versión de {app}'**
   String releaseHistoryName(String app);
-
-  /// No description provided for @versionsScreenshots.
-  ///
-  /// In es, this message translates to:
-  /// **'Capturas'**
-  String get versionsScreenshots;
 
   /// No description provided for @shotsTitle.
   ///
@@ -5322,7 +5196,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingCopyUrls.
   ///
   /// In es, this message translates to:
-  /// **'Copiar URL a otros idiomas'**
+  /// **'Copiar URL a otros idiomas…'**
   String get listingCopyUrls;
 
   /// No description provided for @listingCopyUrlsTitle.
@@ -5378,6 +5252,984 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Idiomas nuevos de App Store sin URL de privacidad o de soporte: {locales}'**
   String listingConfirmMissingUrls(String locales);
+
+  /// No description provided for @scopeTagVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String scopeTagVersion(String version);
+
+  /// No description provided for @scopeTagListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la ficha'**
+  String get scopeTagListing;
+
+  /// No description provided for @pendingBarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de aplicar:'**
+  String get pendingBarTitle;
+
+  /// No description provided for @pendingDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get pendingDiscard;
+
+  /// No description provided for @shotsKindGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'{type} (Google Play)'**
+  String shotsKindGoogle(String type);
+
+  /// No description provided for @shotsSearchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar idioma'**
+  String get shotsSearchLabel;
+
+  /// No description provided for @shotsSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'es, ja, pt-BR…'**
+  String get shotsSearchHint;
+
+  /// No description provided for @shotsFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get shotsFilterAll;
+
+  /// No description provided for @shotsFilterChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambios'**
+  String get shotsFilterChanged;
+
+  /// No description provided for @shotsFilterIncomplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Incompletos'**
+  String get shotsFilterIncomplete;
+
+  /// No description provided for @shotsFilterProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'Con problemas'**
+  String get shotsFilterProblems;
+
+  /// No description provided for @shotsMainDevicesOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo dispositivos principales'**
+  String get shotsMainDevicesOnly;
+
+  /// No description provided for @shotsShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ven {shown} de {total} idiomas'**
+  String shotsShown(int shown, int total);
+
+  /// No description provided for @shotsNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún idioma coincide con la búsqueda o el filtro.'**
+  String get shotsNoMatch;
+
+  /// No description provided for @shotsLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyenda:'**
+  String get shotsLegend;
+
+  /// No description provided for @shotsLegendSame.
+  ///
+  /// In es, this message translates to:
+  /// **'igual que en la tienda'**
+  String get shotsLegendSame;
+
+  /// No description provided for @shotsLegendChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'borrador sin aplicar'**
+  String get shotsLegendChanged;
+
+  /// No description provided for @shotsLegendMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'obligatoria vacía'**
+  String get shotsLegendMissing;
+
+  /// No description provided for @shotsLegendProblem.
+  ///
+  /// In es, this message translates to:
+  /// **'una imagen no sirve'**
+  String get shotsLegendProblem;
+
+  /// No description provided for @shotsLegendAbsent.
+  ///
+  /// In es, this message translates to:
+  /// **'el idioma no existe en esa tienda'**
+  String get shotsLegendAbsent;
+
+  /// No description provided for @shotsCellMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta'**
+  String get shotsCellMissing;
+
+  /// No description provided for @shotsCellProblem.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema'**
+  String get shotsCellProblem;
+
+  /// No description provided for @shotsOpenLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {locale}'**
+  String shotsOpenLocale(String locale);
+
+  /// No description provided for @shotsAllLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los idiomas'**
+  String get shotsAllLocales;
+
+  /// No description provided for @shotsPendingLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String shotsPendingLocales(int count);
+
+  /// No description provided for @shotsPendingSlots.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ranura} other{{count} ranuras}}'**
+  String shotsPendingSlots(int count);
+
+  /// No description provided for @shotsPendingImages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 imagen} other{{count} imágenes}}'**
+  String shotsPendingImages(int count);
+
+  /// No description provided for @shotsPrevLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Anterior'**
+  String get shotsPrevLocale;
+
+  /// No description provided for @shotsNextLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get shotsNextLocale;
+
+  /// No description provided for @shotsLocalesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas'**
+  String get shotsLocalesTitle;
+
+  /// No description provided for @shotsLocaleProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 problema} other{{count} problemas}}'**
+  String shotsLocaleProblems(int count);
+
+  /// No description provided for @shotsLocaleMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1} other{faltan {count}}}'**
+  String shotsLocaleMissing(int count);
+
+  /// No description provided for @shotsLocaleChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String shotsLocaleChanges(int count);
+
+  /// No description provided for @shotsStorePending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pendiente} other{{count} pendientes}}'**
+  String shotsStorePending(int count);
+
+  /// No description provided for @shotsStoreUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'al día'**
+  String get shotsStoreUpToDate;
+
+  /// No description provided for @shotsOldSizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Tamaños antiguos'**
+  String get shotsOldSizes;
+
+  /// No description provided for @shotsOldSizesNote.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tamaño} other{{count} tamaños}} · App Store escala las de otro tamaño'**
+  String shotsOldSizesNote(int count);
+
+  /// No description provided for @shotsBringFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer de…'**
+  String get shotsBringFrom;
+
+  /// No description provided for @shotsLeaveAsStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar como en la tienda'**
+  String get shotsLeaveAsStore;
+
+  /// No description provided for @shotsUseFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar las de {locale}'**
+  String shotsUseFrom(String locale);
+
+  /// No description provided for @shotsEmptyGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay capturas en la tienda ni en el borrador.'**
+  String get shotsEmptyGroup;
+
+  /// No description provided for @shotsAddsTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añaden a: {group}'**
+  String shotsAddsTo(String group);
+
+  /// No description provided for @shotsActiveGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí se añaden'**
+  String get shotsActiveGroup;
+
+  /// No description provided for @shotsNoActiveGroup.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre un grupo para añadirle imágenes.'**
+  String get shotsNoActiveGroup;
+
+  /// No description provided for @shotsLibraryFits.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo las que sirven para {group}'**
+  String shotsLibraryFits(String group);
+
+  /// No description provided for @shotsLibraryShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ven {shown} de {total}'**
+  String shotsLibraryShown(int shown, int total);
+
+  /// No description provided for @shotsLibraryNoFit.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna imagen de la biblioteca sirve para este grupo.'**
+  String get shotsLibraryNoFit;
+
+  /// No description provided for @shotsAddTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a {group}'**
+  String shotsAddTo(String group);
+
+  /// No description provided for @shotsInDraftAlready.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya en el borrador'**
+  String get shotsInDraftAlready;
+
+  /// No description provided for @shotsCopyToOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar a otros idiomas…'**
+  String get shotsCopyToOthers;
+
+  /// No description provided for @shotsCopyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar las capturas de {locale} a otros idiomas'**
+  String shotsCopyTitle(String locale);
+
+  /// No description provided for @shotsCopyNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo cambia el borrador. No se envía nada hasta Aplicar.'**
+  String get shotsCopyNote;
+
+  /// No description provided for @shotsCopySource.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar desde'**
+  String get shotsCopySource;
+
+  /// No description provided for @shotsCopyNoSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún idioma tiene borrador en esta tienda para copiar.'**
+  String get shotsCopyNoSource;
+
+  /// No description provided for @shotsCopyWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se copia'**
+  String get shotsCopyWhat;
+
+  /// No description provided for @shotsCopySlotEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'vacío, no hay nada que copiar'**
+  String get shotsCopySlotEmpty;
+
+  /// No description provided for @shotsCopyTo.
+  ///
+  /// In es, this message translates to:
+  /// **'A qué idiomas'**
+  String get shotsCopyTo;
+
+  /// No description provided for @shotsCopyPickAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get shotsCopyPickAll;
+
+  /// No description provided for @shotsCopyPickEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo los vacíos'**
+  String get shotsCopyPickEmpty;
+
+  /// No description provided for @shotsCopyPickNoDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que no tienen borrador'**
+  String get shotsCopyPickNoDraft;
+
+  /// No description provided for @shotsCopyPickNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get shotsCopyPickNone;
+
+  /// No description provided for @shotsCopyCountNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El número es cuántas imágenes tiene ahora cada idioma en {slot}, contando el borrador.'**
+  String shotsCopyCountNote(String slot);
+
+  /// No description provided for @shotsCopyNoTargets.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta tienda no tiene otros idiomas.'**
+  String get shotsCopyNoTargets;
+
+  /// No description provided for @shotsCopyIfHas.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el idioma ya tiene capturas'**
+  String get shotsCopyIfHas;
+
+  /// No description provided for @shotsCopyFill.
+  ///
+  /// In es, this message translates to:
+  /// **'No tocarlo, rellenar solo los vacíos'**
+  String get shotsCopyFill;
+
+  /// No description provided for @shotsCopyReplace.
+  ///
+  /// In es, this message translates to:
+  /// **'Sustituir las suyas por estas'**
+  String get shotsCopyReplace;
+
+  /// No description provided for @shotsCopySummaryLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Cambiará 1 idioma} other{Cambiará {count} idiomas}}'**
+  String shotsCopySummaryLocales(int count);
+
+  /// No description provided for @shotsCopySummaryImages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 imagen al borrador} other{{count} imágenes al borrador}}'**
+  String shotsCopySummaryImages(int count);
+
+  /// No description provided for @shotsCopySummaryReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{ninguna se sustituye} =1{se sustituye 1 ranura} other{se sustituyen {count} ranuras}}'**
+  String shotsCopySummaryReplaced(int count);
+
+  /// No description provided for @shotsCopyNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con esta selección no cambia nada.'**
+  String get shotsCopyNothing;
+
+  /// No description provided for @shotsCopyConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar al borrador'**
+  String get shotsCopyConfirm;
+
+  /// No description provided for @shotsSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 seleccionado} other{{count} seleccionados}}'**
+  String shotsSelected(int count);
+
+  /// No description provided for @shotsSelCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar capturas desde otro idioma…'**
+  String get shotsSelCopy;
+
+  /// No description provided for @shotsSelClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la selección'**
+  String get shotsSelClear;
+
+  /// No description provided for @shotsSelectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar todos los que se ven'**
+  String get shotsSelectAll;
+
+  /// No description provided for @shotsSelectLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar {locale}'**
+  String shotsSelectLocale(String locale);
+
+  /// No description provided for @shotsSelLeaveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar como en la tienda?'**
+  String get shotsSelLeaveTitle;
+
+  /// No description provided for @shotsSelLeaveBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Se quita del borrador 1 ranura} other{Se quitan del borrador {count} ranuras}} de {locales}, en las columnas que se ven. Lo que hay en las tiendas no cambia.'**
+  String shotsSelLeaveBody(int count, String locales);
+
+  /// No description provided for @shotsSelLeaveNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Los idiomas seleccionados no tienen borrador en las columnas que se ven.'**
+  String get shotsSelLeaveNothing;
+
+  /// No description provided for @versionsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk prepara la versión. Nunca la envía a revisión ni la publica.'**
+  String get versionsSubtitle;
+
+  /// No description provided for @versionsPrepareNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión nueva'**
+  String get versionsPrepareNew;
+
+  /// No description provided for @versionsListTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones'**
+  String get versionsListTitle;
+
+  /// No description provided for @versionsShowOlder.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Ver la anterior} other{Ver las {count} anteriores}}'**
+  String versionsShowOlder(int count);
+
+  /// No description provided for @versionsNotInStore.
+  ///
+  /// In es, this message translates to:
+  /// **'No tiene esta versión'**
+  String get versionsNotInStore;
+
+  /// No description provided for @versionsPrepareStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar'**
+  String get versionsPrepareStore;
+
+  /// No description provided for @versionsContentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido de la {version} por idioma'**
+  String versionsContentTitle(String version);
+
+  /// No description provided for @versionsContentTitleNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido de la versión por idioma'**
+  String get versionsContentTitleNone;
+
+  /// No description provided for @versionsLegendVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'sale con esta versión'**
+  String get versionsLegendVersion;
+
+  /// No description provided for @versionsLegendListing.
+  ///
+  /// In es, this message translates to:
+  /// **'cambia para todos en cuanto se aprueba'**
+  String get versionsLegendListing;
+
+  /// No description provided for @versionsRowWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades'**
+  String get versionsRowWhatsNew;
+
+  /// No description provided for @versionsRowWhatsNewNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El texto de «Qué hay de nuevo»'**
+  String get versionsRowWhatsNewNote;
+
+  /// No description provided for @versionsRowShots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get versionsRowShots;
+
+  /// No description provided for @versionsRowShotsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Por idioma y dispositivo'**
+  String get versionsRowShotsNote;
+
+  /// No description provided for @versionsRowPromo.
+  ///
+  /// In es, this message translates to:
+  /// **'Imágenes promocionales'**
+  String get versionsRowPromo;
+
+  /// No description provided for @versionsRowPromoNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Cabecera, búsqueda y gráfico destacado'**
+  String get versionsRowPromoNote;
+
+  /// No description provided for @versionsRowTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción y palabras clave'**
+  String get versionsRowTexts;
+
+  /// No description provided for @versionsRowTextsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se editan en Textos'**
+  String get versionsRowTextsNote;
+
+  /// No description provided for @versionsLocalesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String versionsLocalesCount(int count);
+
+  /// No description provided for @versionsSummaryWithText.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} con texto'**
+  String versionsSummaryWithText(int count, int total);
+
+  /// No description provided for @versionsSummaryDraftLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma con borrador} other{{count} idiomas con borrador}}'**
+  String versionsSummaryDraftLocales(int count);
+
+  /// No description provided for @versionsSummaryDraftFields.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio pendiente} other{{count} cambios pendientes}}'**
+  String versionsSummaryDraftFields(int count);
+
+  /// No description provided for @versionsSummaryNoDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios pendientes'**
+  String get versionsSummaryNoDraft;
+
+  /// No description provided for @versionsSummaryComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {total} completos'**
+  String versionsSummaryComplete(int count, int total);
+
+  /// No description provided for @versionsSummaryChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con cambios'**
+  String versionsSummaryChanged(int count);
+
+  /// No description provided for @versionsSummaryProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con problemas'**
+  String versionsSummaryProblems(int count);
+
+  /// No description provided for @versionsOpenShots.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir capturas'**
+  String get versionsOpenShots;
+
+  /// No description provided for @versionsOpenPromo.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir imágenes'**
+  String get versionsOpenPromo;
+
+  /// No description provided for @versionsGoTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a Textos'**
+  String get versionsGoTexts;
+
+  /// No description provided for @versionsAttentionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas que piden atención'**
+  String get versionsAttentionTitle;
+
+  /// No description provided for @versionsAttentionMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{falta 1 obligatoria} other{faltan {count} obligatorias}}'**
+  String versionsAttentionMissing(int count);
+
+  /// No description provided for @versionsAttentionProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 ranura con problemas} other{{count} ranuras con problemas}}'**
+  String versionsAttentionProblems(int count);
+
+  /// No description provided for @versionsAttentionOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get versionsAttentionOpen;
+
+  /// No description provided for @listingStoreUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'{store} · al día'**
+  String listingStoreUpToDate(String store);
+
+  /// No description provided for @listingStorePendingCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{store} · {count, plural, =1{1 pendiente} other{{count} pendientes}}'**
+  String listingStorePendingCount(String store, int count);
+
+  /// No description provided for @listingFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get listingFilterAll;
+
+  /// No description provided for @listingFilterChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambios'**
+  String get listingFilterChanged;
+
+  /// No description provided for @listingFilterIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Con avisos'**
+  String get listingFilterIssues;
+
+  /// No description provided for @listingLocaleChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String listingLocaleChanges(int count);
+
+  /// No description provided for @listingLocaleNoteNew.
+  ///
+  /// In es, this message translates to:
+  /// **'nuevo'**
+  String get listingLocaleNoteNew;
+
+  /// No description provided for @listingGroupVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'De la versión {version}'**
+  String listingGroupVersion(String version);
+
+  /// No description provided for @listingGroupVersionNone.
+  ///
+  /// In es, this message translates to:
+  /// **'De la versión'**
+  String get listingGroupVersionNone;
+
+  /// No description provided for @listingGroupListing.
+  ///
+  /// In es, this message translates to:
+  /// **'De toda la ficha'**
+  String get listingGroupListing;
+
+  /// No description provided for @listingGroupDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 campo con borrador} other{{count} campos con borrador}}'**
+  String listingGroupDrafts(int count);
+
+  /// No description provided for @listingPendingLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String listingPendingLocales(int count);
+
+  /// No description provided for @listingPendingFields.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 campo} other{{count} campos}}'**
+  String listingPendingFields(int count);
+
+  /// No description provided for @listingPendingVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'versión {version} nueva'**
+  String listingPendingVersion(String version);
+
+  /// No description provided for @pendingDraftsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de aplicar'**
+  String get pendingDraftsTitle;
+
+  /// No description provided for @pendingDraftsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 borrador guardado en este equipo} other{{count} borradores guardados en este equipo}}'**
+  String pendingDraftsCount(int count);
+
+  /// No description provided for @pendingAppTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente en esta app'**
+  String get pendingAppTitle;
+
+  /// No description provided for @pendingKindTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos'**
+  String get pendingKindTexts;
+
+  /// No description provided for @pendingKindScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get pendingKindScreenshots;
+
+  /// No description provided for @pendingKindRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión'**
+  String get pendingKindRelease;
+
+  /// No description provided for @pendingReleaseSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} en preparación'**
+  String pendingReleaseSummary(String version);
+
+  /// No description provided for @pendingOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get pendingOpen;
+
+  /// No description provided for @pendingOpenLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {kind} de {app}'**
+  String pendingOpenLabel(String kind, String app);
+
+  /// No description provided for @pendingNavMark.
+  ///
+  /// In es, this message translates to:
+  /// **'Con borrador sin aplicar'**
+  String get pendingNavMark;
+
+  /// No description provided for @pendingOpenKind.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {kind}'**
+  String pendingOpenKind(String kind);
+
+  /// No description provided for @pricingFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get pricingFilterAll;
+
+  /// No description provided for @pricingFilterChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambios'**
+  String get pricingFilterChanges;
+
+  /// No description provided for @pricingFilterNoRate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tipo de cambio'**
+  String get pricingFilterNoRate;
+
+  /// No description provided for @pricingFilterFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambio de respaldo'**
+  String get pricingFilterFallback;
+
+  /// No description provided for @pricingPendingSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}'**
+  String pricingPendingSummary(int count, String product, String store);
+
+  /// No description provided for @pricingPendingNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cambios: ningún territorio cambia de precio.'**
+  String get pricingPendingNone;
+
+  /// No description provided for @pricingPendingNoneSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún territorio marcado: marca en la tabla los que quieras aplicar.'**
+  String get pricingPendingNoneSelected;
+
+  /// No description provided for @pricingProductChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String pricingProductChanges(int count);
+
+  /// No description provided for @historyFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get historyFilterAll;
+
+  /// No description provided for @historyKindPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios'**
+  String get historyKindPrices;
+
+  /// No description provided for @historyKindDiscounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Descuentos'**
+  String get historyKindDiscounts;
+
+  /// No description provided for @historyKindTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos'**
+  String get historyKindTexts;
+
+  /// No description provided for @historyKindVersions.
+  ///
+  /// In es, this message translates to:
+  /// **'Versiones'**
+  String get historyKindVersions;
+
+  /// No description provided for @historyKindScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get historyKindScreenshots;
+
+  /// No description provided for @historyOnlyFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con fallos'**
+  String get historyOnlyFailed;
+
+  /// No description provided for @historySearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar app o detalle'**
+  String get historySearch;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get historyYesterday;
+
+  /// No description provided for @historyApplied.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicado'**
+  String get historyApplied;
+
+  /// No description provided for @historyPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Parcial'**
+  String get historyPartial;
+
+  /// No description provided for @historyFailedOutcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Falló'**
+  String get historyFailedOutcome;
+
+  /// No description provided for @historyNoMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún envío coincide con el filtro.'**
+  String get historyNoMatches;
+
+  /// No description provided for @appsPendingDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 borrador sin aplicar} other{{count} borradores sin aplicar}}'**
+  String appsPendingDrafts(int count);
+
+  /// No description provided for @appsUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get appsUpToDate;
+
+  /// No description provided for @appsStoreNotLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: sin vincular'**
+  String appsStoreNotLinked(String store);
+
+  /// No description provided for @accountWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectada, con un aviso'**
+  String get accountWarning;
 }
 
 class _AppLocalizationsDelegate

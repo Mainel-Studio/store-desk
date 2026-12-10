@@ -228,6 +228,14 @@ final selectedAppIdProvider = StateProvider<String?>((ref) => null);
 /// Cada incremento pide al shell abrir Ajustes › Cuentas (desde el Resumen).
 final openAccountsRequestProvider = StateProvider<int>((ref) => 0);
 
+/// Otra pantalla pide abrir «Textos» de la app abierta (p. ej. «Ir a Textos»
+/// en Versiones). Cada petición suma uno; el marco de la app lo escucha.
+final openTextsRequestProvider = StateProvider<int>((ref) => 0);
+
+/// Otra pantalla pide abrir «Versiones» de la app abierta (p. ej. «Abrir» en
+/// lo pendiente del Resumen). Cada petición suma uno, como la de Textos.
+final openVersionsRequestProvider = StateProvider<int>((ref) => 0);
+
 /// Cada incremento dice que se vuelve al espacio de la app (desde Ajustes o
 /// Historial): el Resumen, que sigue montado, cuenta como abierto otra vez.
 final workspaceVisitProvider = StateProvider<int>((ref) => 0);

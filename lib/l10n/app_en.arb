@@ -246,8 +246,6 @@
   "googleExtendedLimit": "US$10,000 limit",
   "regionalPrices": "Regional prices",
   "searchCountryOrCurrency": "Search country or currency",
-  "onlyChanges": "Only changes",
-  "regionsSummary": "{total, plural, =1{1 region} other{{total} regions}} · {changing} changing",
   "exportCsv": "Export CSV",
   "selectAll": "All",
   "selectNone": "None",
@@ -385,7 +383,6 @@
   "listingDraftMark": "Draft",
   "listingDiscardField": "Discard this change",
   "listingDiscardLocale": "Discard language",
-  "listingDiscardApp": "Discard draft",
   "listingDiscardAction": "Discard",
   "listingDiscardLocaleTitle": "Discard the changes for {locale}?",
   "@listingDiscardLocaleTitle": {
@@ -512,10 +509,8 @@
   "listingFieldGoogleTitle": "Title",
   "listingFieldGoogleShortDescription": "Short description",
   "listingFieldGoogleFullDescription": "Full description",
-  "listingSimulate": "Simulate",
-  "listingApply": "Apply",
   "listingNoChangesHint": "No changes: there is nothing to simulate or apply.",
-  "listingAddLocale": "Add language",
+  "listingAddLocale": "Add language…",
   "listingPrepareVersion": "Prepare version",
   "listingEditPendingVersion": "Edit version",
   "listingRemovePendingVersion": "Remove version",
@@ -532,7 +527,6 @@
       }
     }
   },
-  "listingToggleLocale": "Open or close the language",
   "listingVersionPending": "Version {version} · will be created on apply · Editable",
   "@listingVersionPending": {
     "placeholders": {
@@ -897,7 +891,6 @@
   "admobEstimated": "estimated",
   "navVersions": "Versions",
   "versionsReload": "Refresh",
-  "versionsColVersion": "Version",
   "versionsEmpty": "This app has no versions in the stores yet.",
   "versionsStoreError": "Could not read the {store} versions: {error}",
   "versionsCacheError": "Could not save the last Google Play read: {error}. The versions shown are valid.",
@@ -923,21 +916,8 @@
   "versionsTrackBeta": "Open testing",
   "versionsTrackAlpha": "Closed testing",
   "versionsTrackInternal": "Internal testing",
-  "versionsScopeTitle": "What changes with each version",
-  "versionsScopeHelp": "On the App Store almost everything goes with the version. On Google Play the listing and screenshots belong to the whole app and change for everyone as soon as they are approved.",
   "versionsScopeVersion": "Per version",
-  "versionsScopeApp": "Whole app",
   "versionsScopeNone": "Does not exist",
-  "versionsDatumBinary": "Binary (build or versionCode)",
-  "versionsDatumWhatsNew": "What's new",
-  "versionsDatumDescription": "Description",
-  "versionsDatumKeywords": "Keywords",
-  "versionsDatumNameAndSubtitle": "Name and subtitle",
-  "versionsDatumScreenshots": "Screenshots and videos",
-  "versionsDatumReviewDetails": "App Review details",
-  "versionsDatumRollout": "Release and phased rollout",
-  "versionsReadOnly": "Preparing a version does not submit it for review or release it: submitting and releasing will come in the next phase.",
-  "versionsPrepare": "Prepare version",
   "releaseTitle": "Prepare a version of {app}",
   "releaseIntro": "Prepares the version in the stores without submitting it for review or releasing it. What you type is saved on this Mac until Apply.",
   "releaseBack": "Back to Versions",
@@ -1004,7 +984,6 @@
   "releaseSkipNewVersionNotFound": "The new version was not found when reading the App Store again.",
   "releaseSkipTrackChanged": "The production track changed on Google Play; nothing was sent.",
   "releaseHistoryName": "Version of {app}",
-  "versionsScreenshots": "Screenshots",
   "shotsTitle": "Screenshots of {app}",
   "shotsIntro": "Choose the images for each language and device. They are saved on this Mac until Apply. Nothing is submitted for review or released.",
   "shotsApplying": "Sending the screenshots… (the App Store can take a couple of minutes to process them)",
@@ -1153,7 +1132,7 @@
   "coreGoogleAutoReview": "Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play.",
   "listingFieldApplePrivacyUrl": "Privacy policy URL",
   "listingFieldAppleSupportUrl": "Support URL",
-  "listingCopyUrls": "Copy URLs to other languages",
+  "listingCopyUrls": "Copy URLs to other languages…",
   "listingCopyUrlsTitle": "Copy the privacy and support URLs",
   "listingCopyUrlsFrom": "Copy from",
   "listingCopyUrlsMissing": "Only to languages that lack them",
@@ -1162,5 +1141,306 @@
   "listingCopyUrlsAction": "Copy",
   "listingCopyUrlsNone": "No language has a privacy or support URL yet. Write them in one and copy them to the others.",
   "listingMissingUrl": "Missing: the App Store asks for it at review. Use «Copy URLs to other languages» or type it.",
-  "listingConfirmMissingUrls": "New App Store languages without a privacy or support URL: {locales}"
+  "listingConfirmMissingUrls": "New App Store languages without a privacy or support URL: {locales}",
+  "scopeTagVersion": "Version {version}",
+  "scopeTagListing": "Whole listing",
+  "pendingBarTitle": "Not applied yet:",
+  "pendingDiscard": "Discard",
+  "shotsKindGoogle": "{type} (Google Play)",
+  "shotsSearchLabel": "Search language",
+  "shotsSearchHint": "es, ja, pt-BR…",
+  "shotsFilterAll": "All",
+  "shotsFilterChanged": "With changes",
+  "shotsFilterIncomplete": "Incomplete",
+  "shotsFilterProblems": "With problems",
+  "shotsMainDevicesOnly": "Main devices only",
+  "shotsShown": "Showing {shown} of {total} languages",
+  "shotsNoMatch": "No language matches the search or the filter.",
+  "shotsLegend": "Legend:",
+  "shotsLegendSame": "same as in the store",
+  "shotsLegendChanged": "draft not applied",
+  "shotsLegendMissing": "required and empty",
+  "shotsLegendProblem": "an image is not valid",
+  "shotsLegendAbsent": "the language is not in that store",
+  "shotsCellMissing": "Missing",
+  "shotsCellProblem": "Problem",
+  "shotsOpenLocale": "Open {locale}",
+  "shotsAllLocales": "All languages",
+  "shotsPendingLocales": "{count, plural, =1{1 language} other{{count} languages}}",
+  "shotsPendingSlots": "{count, plural, =1{1 slot} other{{count} slots}}",
+  "shotsPendingImages": "{count, plural, =1{1 image} other{{count} images}}",
+  "shotsPrevLocale": "Previous",
+  "shotsNextLocale": "Next",
+  "shotsLocalesTitle": "Languages",
+  "shotsLocaleProblems": "{count, plural, =1{1 problem} other{{count} problems}}",
+  "@shotsLocaleProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleMissing": "{count, plural, =1{1 missing} other{{count} missing}}",
+  "@shotsLocaleMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLocaleChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@shotsLocaleChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStorePending": "{count, plural, =1{1 pending} other{{count} pending}}",
+  "@shotsStorePending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStoreUpToDate": "up to date",
+  "shotsOldSizes": "Older sizes",
+  "shotsOldSizesNote": "{count, plural, =1{1 size} other{{count} sizes}} · App Store scales the ones from another size",
+  "@shotsOldSizesNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsBringFrom": "Bring from…",
+  "shotsLeaveAsStore": "Leave as in the store",
+  "shotsUseFrom": "Use the ones from {locale}",
+  "@shotsUseFrom": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsEmptyGroup": "There are no screenshots in the store or in the draft.",
+  "shotsAddsTo": "Adding to: {group}",
+  "@shotsAddsTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsActiveGroup": "Images go here",
+  "shotsNoActiveGroup": "Open a group to add images to it.",
+  "shotsLibraryFits": "Only the ones that fit {group}",
+  "@shotsLibraryFits": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsLibraryShown": "Showing {shown} of {total}",
+  "@shotsLibraryShown": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsLibraryNoFit": "No image in the library fits this group.",
+  "shotsAddTo": "Add to {group}",
+  "@shotsAddTo": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsInDraftAlready": "Already in the draft",
+  "shotsCopyToOthers": "Copy to other languages…",
+  "shotsCopyTitle": "Copy the screenshots of {locale} to other languages",
+  "shotsCopyNote": "Only the draft changes. Nothing is sent until Apply.",
+  "shotsCopySource": "Copy from",
+  "shotsCopyNoSource": "No language has a draft in this store to copy.",
+  "shotsCopyWhat": "What is copied",
+  "shotsCopySlotEmpty": "empty, nothing to copy",
+  "shotsCopyTo": "To which languages",
+  "shotsCopyPickAll": "All",
+  "shotsCopyPickEmpty": "Only the empty ones",
+  "shotsCopyPickNoDraft": "The ones without a draft",
+  "shotsCopyPickNone": "None",
+  "shotsCopyCountNote": "The number is how many images each language has now in {slot}, counting the draft.",
+  "shotsCopyNoTargets": "This store has no other languages.",
+  "shotsCopyIfHas": "If the language already has screenshots",
+  "shotsCopyFill": "Leave it, fill only the empty ones",
+  "shotsCopyReplace": "Replace its screenshots with these",
+  "shotsCopySummaryLocales": "{count, plural, =1{1 language will change} other{{count} languages will change}}",
+  "shotsCopySummaryImages": "{count, plural, =1{1 image to the draft} other{{count} images to the draft}}",
+  "shotsCopySummaryReplaced": "{count, plural, =0{nothing is replaced} =1{1 slot is replaced} other{{count} slots are replaced}}",
+  "shotsCopyNothing": "Nothing changes with this selection.",
+  "shotsCopyConfirm": "Copy to the draft",
+  "shotsSelected": "{count, plural, =1{1 selected} other{{count} selected}}",
+  "shotsSelCopy": "Copy screenshots from another language…",
+  "shotsSelClear": "Clear selection",
+  "shotsSelectAll": "Select all shown",
+  "shotsSelectLocale": "Select {locale}",
+  "shotsSelLeaveTitle": "Leave as in the store?",
+  "shotsSelLeaveBody": "{count, plural, =1{1 slot is removed from the draft} other{{count} slots are removed from the draft}} for {locales}, in the columns shown. What is in the stores does not change.",
+  "shotsSelLeaveNothing": "The selected languages have no draft in the columns shown.",
+  "versionsSubtitle": "Store Desk prepares the version. It never sends it to review or publishes it.",
+  "versionsPrepareNew": "Prepare new version",
+  "versionsListTitle": "Versions",
+  "versionsShowOlder": "{count, plural, =1{Show the previous one} other{Show the {count} previous ones}}",
+  "versionsNotInStore": "Does not have this version",
+  "versionsPrepareStore": "Prepare",
+  "versionsContentTitle": "Content of {version} by language",
+  "versionsContentTitleNone": "Version content by language",
+  "versionsLegendVersion": "ships with this version",
+  "versionsLegendListing": "changes for everyone once approved",
+  "versionsRowWhatsNew": "What's new",
+  "versionsRowWhatsNewNote": "The “What's new” text",
+  "versionsRowShots": "Screenshots",
+  "versionsRowShotsNote": "By language and device",
+  "versionsRowPromo": "Promotional images",
+  "versionsRowPromoNote": "Header, search and feature graphic",
+  "versionsRowTexts": "Description and keywords",
+  "versionsRowTextsNote": "Edited in Texts",
+  "versionsLocalesCount": "{count, plural, =1{1 language} other{{count} languages}}",
+  "versionsSummaryWithText": "{count} of {total} with text",
+  "versionsSummaryDraftLocales": "{count, plural, =1{1 language with a draft} other{{count} languages with a draft}}",
+  "versionsSummaryDraftFields": "{count, plural, =1{1 pending change} other{{count} pending changes}}",
+  "versionsSummaryNoDraft": "No pending changes",
+  "versionsSummaryComplete": "{count} of {total} complete",
+  "versionsSummaryChanged": "{count} with changes",
+  "versionsSummaryProblems": "{count} with problems",
+  "versionsOpenShots": "Open screenshots",
+  "versionsOpenPromo": "Open images",
+  "versionsGoTexts": "Go to Texts",
+  "versionsAttentionTitle": "Languages that need attention",
+  "versionsAttentionMissing": "{count, plural, =1{1 required set missing} other{{count} required sets missing}}",
+  "versionsAttentionProblems": "{count, plural, =1{1 slot with problems} other{{count} slots with problems}}",
+  "versionsAttentionOpen": "Open",
+  "listingStoreUpToDate": "{store} · up to date",
+  "listingStorePendingCount": "{store} · {count} pending",
+  "listingFilterAll": "All",
+  "listingFilterChanged": "With changes",
+  "listingFilterIssues": "With warnings",
+  "listingLocaleChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+  "listingLocaleNoteNew": "new",
+  "listingGroupVersion": "From version {version}",
+  "listingGroupVersionNone": "From the version",
+  "listingGroupListing": "From the whole listing",
+  "listingGroupDrafts": "{count, plural, =1{1 field with a draft} other{{count} fields with a draft}}",
+  "listingPendingLocales": "{count, plural, =1{1 language} other{{count} languages}}",
+  "listingPendingFields": "{count, plural, =1{1 field} other{{count} fields}}",
+  "listingPendingVersion": "new version {version}",
+  "pendingDraftsTitle": "Not applied yet",
+  "pendingDraftsCount": "{count, plural, =1{1 draft saved on this device} other{{count} drafts saved on this device}}",
+  "@pendingDraftsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingAppTitle": "Not applied yet in this app",
+  "pendingKindTexts": "Texts",
+  "pendingKindScreenshots": "Screenshots",
+  "pendingKindRelease": "Version",
+  "pendingReleaseSummary": "Version {version} in preparation",
+  "@pendingReleaseSummary": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingOpen": "Open",
+  "pendingOpenLabel": "Open {kind} of {app}",
+  "@pendingOpenLabel": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingNavMark": "Has a draft not applied yet",
+  "pendingOpenKind": "Open {kind}",
+  "@pendingOpenKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingFilterAll": "All",
+  "pricingFilterChanges": "With changes",
+  "pricingFilterNoRate": "No exchange rate",
+  "pricingFilterFallback": "Fallback exchange rate",
+  "pricingPendingSummary": "{count, plural, =1{1 region} other{{count} regions}} of {product} on {store}",
+  "@pricingPendingSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingPendingNone": "No changes: no region changes price.",
+  "pricingPendingNoneSelected": "No region ticked: tick in the table the ones you want to apply.",
+  "pricingProductChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+  "@pricingProductChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyFilterAll": "All",
+  "historyKindPrices": "Prices",
+  "historyKindDiscounts": "Discounts",
+  "historyKindTexts": "Texts",
+  "historyKindVersions": "Versions",
+  "historyKindScreenshots": "Screenshots",
+  "historyOnlyFailed": "Only with failures",
+  "historySearch": "Search app or detail",
+  "historyToday": "Today",
+  "historyYesterday": "Yesterday",
+  "historyApplied": "Applied",
+  "historyPartial": "Partial",
+  "historyFailedOutcome": "Failed",
+  "historyNoMatches": "No change matches the filter.",
+  "appsPendingDrafts": "{count, plural, =1{1 draft not applied} other{{count} drafts not applied}}",
+  "@appsPendingDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appsUpToDate": "Up to date",
+  "appsStoreNotLinked": "{store}: not linked",
+  "@appsStoreNotLinked": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWarning": "Connected, with a warning"
 }

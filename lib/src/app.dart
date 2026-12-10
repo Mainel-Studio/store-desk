@@ -126,6 +126,20 @@ class _ShellState extends ConsumerState<_Shell> {
         setState(() => _option = AppOption.overview);
       }
     });
+    // Versiones o lo pendiente del Resumen piden abrir Textos de la app.
+    ref.listen(openTextsRequestProvider, (_, __) {
+      setState(() {
+        _enterWorkspace();
+        _option = AppOption.texts;
+      });
+    });
+    // Lo pendiente del Resumen pide abrir Versiones de una app.
+    ref.listen(openVersionsRequestProvider, (_, __) {
+      setState(() {
+        _enterWorkspace();
+        _option = AppOption.versions;
+      });
+    });
     // El Resumen pide abrir Ajustes › Cuentas cuando falta un acceso.
     ref.listen(openAccountsRequestProvider, (_, __) {
       setState(() {
@@ -140,6 +154,26 @@ class _ShellState extends ConsumerState<_Shell> {
     final app = ref.watch(selectedAppProvider);
     // Under the switcher: the open app's options, or the app list.
     final appOptions = app == null ? const <AppOption>[] : AppOption.values;
+    // Secciones de la app abierta con algún borrador sin aplicar. Un
+    // registro (no un Set) para que select solo reconstruya si cambia.
+    final (textsPending, versionsPending) = app == null
+        ? (false, false)
+        : ref.watch(localDataProvider.select((d) {
+            final data = d.valueOrNull;
+            final kinds = {
+              if (data != null)
+                for (final p in pendingDrafts(data, appId: app.id)) p.kind,
+            };
+            return (
+              kinds.contains(PendingDraftKind.texts),
+              kinds.contains(PendingDraftKind.screenshots) ||
+                  kinds.contains(PendingDraftKind.release),
+            );
+          }));
+    final pendingSections = {
+      if (textsPending) AppOption.texts,
+      if (versionsPending) AppOption.versions,
+    };
     // Sin apps no hay nada que resumir: solo Apps, para crearlas o traerlas.
     final noApps = ref.watch(
         localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty ?? true));
@@ -245,8 +279,9 @@ class _ShellState extends ConsumerState<_Shell> {
             SideNavItem(option.icon, option.selectedIcon, option.label(strings))
         else
           for (final option in appOptions)
-            SideNavItem(
-                option.icon, option.selectedIcon, option.label(strings)),
+            SideNavItem(option.icon, option.selectedIcon, option.label(strings),
+                pending: pendingSections.contains(option),
+                pendingKey: ValueKey('nav-pending-${option.name}')),
         SideNavItem(Icons.history, Icons.history, strings.navHistory),
       ],
     );
@@ -567,9 +602,14 @@ class _ConnectionStatus extends ConsumerWidget {
 
 /// One destination of the sidebar list.
 class SideNavItem {
-  const SideNavItem(this.icon, this.selectedIcon, this.label);
+  const SideNavItem(this.icon, this.selectedIcon, this.label,
+      {this.pending = false, this.pendingKey});
   final IconData icon, selectedIcon;
   final String label;
+
+  /// La sección tiene un borrador sin aplicar: lleva un punto azul.
+  final bool pending;
+  final Key? pendingKey;
 }
 
 /// The source-list sidebar: [header], the [items] and a [footer] pinned to
@@ -611,6 +651,8 @@ class SideNav extends StatelessWidget {
                         icon: item.icon,
                         selectedIcon: item.selectedIcon,
                         label: item.label,
+                        pending: item.pending,
+                        pendingKey: item.pendingKey,
                         onTap: () => onSelected(i),
                       ),
                     ),
@@ -636,9 +678,15 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
     this.tooltip,
     this.badge,
+    this.pending = false,
+    this.pendingKey,
   });
 
   final bool expanded, selected;
+
+  /// Punto azul de «con borrador sin aplicar» (rediseño, fase 6).
+  final bool pending;
+  final Key? pendingKey;
   final IconData icon, selectedIcon;
   final String label;
   final String? tooltip;
@@ -652,8 +700,24 @@ class _NavItem extends StatelessWidget {
     final glyph = Icon(selected ? selectedIcon : icon,
         size: DeskSize.icon,
         color: selected ? primary : theme.colorScheme.onSurfaceVariant);
-    final mark =
+    final badged =
         badge == null ? glyph : Badge(isLabelVisible: badge!, child: glyph);
+    final pendingDot = Semantics(
+      key: pendingKey,
+      label: context.l10n.pendingNavMark,
+      child: Container(
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: primary),
+      ),
+    );
+    // Plegada, el punto va sobre el icono; abierta, al final de la fila.
+    final mark = pending && !expanded
+        ? Stack(clipBehavior: Clip.none, children: [
+            badged,
+            PositionedDirectional(top: -2, end: -2, child: pendingDot),
+          ])
+        : badged;
     final radius = BorderRadius.circular(DeskRadius.md);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xs),
@@ -689,6 +753,10 @@ class _NavItem extends StatelessWidget {
                                       fontSize: 14,
                                       color: theme.colorScheme.onSurface)),
                         ),
+                        if (pending) ...[
+                          const SizedBox(width: DeskSpace.xs),
+                          pendingDot,
+                        ],
                       ])
                     : Center(child: mark),
               ),

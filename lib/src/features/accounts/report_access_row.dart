@@ -9,6 +9,12 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import '../overview/overview_provider.dart';
 
+/// Lo último que dijo «Guardar y comprobar» en esta sesión, por cuenta
+/// (`apple` o `google`). Solo para la píldora de la cabecera de la cuenta:
+/// no se guarda ni se vuelve a comprobar solo.
+final reportAccessResultProvider =
+    StateProvider<Map<String, ReportAccess>>((ref) => const {});
+
 /// Campo de un acceso a informes del Resumen (número de vendedor o bucket)
 /// con «Guardar y comprobar» (CA-12). No es un secreto: va a los datos
 /// locales, no al llavero.
@@ -25,6 +31,7 @@ class ReportAccessRow extends ConsumerStatefulWidget {
     required this.invalidMessage,
     required this.check,
     this.clearCopy,
+    this.accessKey,
   });
 
   final String title, help;
@@ -53,6 +60,9 @@ class ReportAccessRow extends ConsumerStatefulWidget {
   /// cache-informes-tiendas). Null hides the button.
   final Future<void> Function(ReportLibrary library, String value)? clearCopy;
 
+  /// Cuenta de este acceso en [reportAccessResultProvider]; null no lo anota.
+  final String? accessKey;
+
   @override
   ConsumerState<ReportAccessRow> createState() => _ReportAccessRowState();
 }
@@ -72,6 +82,20 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   void dispose() {
     _field.dispose();
     super.dispose();
+  }
+
+  /// Anota (o borra, con null) el resultado para la cabecera de la cuenta.
+  void _remember(ReportAccess? result) {
+    final key = widget.accessKey;
+    if (key == null) return;
+    final notifier = ref.read(reportAccessResultProvider.notifier);
+    final next = {...notifier.state};
+    if (result == null) {
+      next.remove(key);
+    } else {
+      next[key] = result;
+    }
+    notifier.state = next;
   }
 
   Future<void> _saveAndCheck() async {
@@ -108,6 +132,7 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
         if (mounted) ref.invalidate(metricsHistoryProvider);
       }
       if (!mounted) return;
+      _remember(null);
       if (value == null) {
         setState(() => _status = (l) => l.reportsCleared);
         return;
@@ -119,6 +144,7 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       }
       final result = await check(value);
       if (!mounted) return;
+      _remember(result);
       setState(() => _status = switch (result) {
             ReportAccess.ok => (l) => l.reportsOk,
             ReportAccess.noRecentReports => (l) => l.reportsNoRecent,

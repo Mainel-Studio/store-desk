@@ -52,6 +52,8 @@ struct MetricsEntry: TimelineEntry {
   /// AdMob conectado: se enseña la columna Anuncios («—» sin dato).
   var adsShown = false
   let syncedAt: Date?
+  /// Borradores por aplicar en todas las apps; el mediano los enseña.
+  var pendingDrafts = 0
 }
 
 struct MetricsProvider: AppIntentTimelineProvider {
@@ -88,7 +90,8 @@ struct MetricsProvider: AppIntentTimelineProvider {
       revenueChange: compared?.revenueChange,
       adsChange: compared?.adsChange,
       adsShown: snapshot?.ads == true,
-      syncedAt: snapshot?.syncedAt ?? snapshot?.generatedAt)
+      syncedAt: snapshot?.syncedAt ?? snapshot?.generatedAt,
+      pendingDrafts: snapshot?.pendingDrafts ?? 0)
   }
 }
 
@@ -147,7 +150,15 @@ struct MetricsWidgetView: View {
         }
       }
       Spacer(minLength: 0)
-      footer(f)
+      if family != .systemSmall, entry.pendingDrafts > 0 {
+        HStack(alignment: .bottom, spacing: 6) {
+          DraftsPill(count: entry.pendingDrafts)
+          Spacer(minLength: 0)
+          footer(f)
+        }
+      } else {
+        footer(f)
+      }
     }
   }
 
@@ -193,8 +204,24 @@ struct MetricsWidgetView: View {
     return Text(v, format: .currency(code: "USD").precision(.fractionLength(v >= 1000 ? 0 : 2)))
   }
 
-  @ViewBuilder
+  /// Falta algo: una tienda sin ingresos o días sin datos. El punto del pie
+  /// sale naranja; si no, verde.
+  private func warning(_ f: PeriodFigures) -> Bool {
+    !f.revenueMissing.isEmpty || f.partial
+  }
+
   private func footer(_ f: PeriodFigures) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Circle()
+        .fill(warning(f) ? Color.orange : Color.green)
+        .frame(width: 6, height: 6)
+        .accessibilityHidden(true)
+      footerLines(f)
+    }
+  }
+
+  @ViewBuilder
+  private func footerLines(_ f: PeriodFigures) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       if f.revenueMissing.contains("google") {
         Text("No revenue from Google Play").lineLimit(1)
@@ -217,9 +244,9 @@ struct MetricsWidgetView: View {
   }
 }
 
-/// El cambio frente al periodo anterior, en pequeño: flecha verde hacia
-/// arriba con la mejora, roja hacia abajo con el empeoramiento, o una flecha
-/// gris sin texto si se mantiene (igual que en la app).
+/// El cambio frente al periodo anterior, en pequeño: píldora verde con flecha
+/// hacia arriba con la mejora, roja hacia abajo con el empeoramiento, o una
+/// flecha gris sin texto ni píldora si se mantiene (igual que en la app).
 struct ChangeBadge: View {
   let change: PeriodChange
   let money: Bool
@@ -240,11 +267,17 @@ struct ChangeBadge: View {
       Label("+\(amount)", systemImage: "arrow.up")
         .labelStyle(BadgeLabelStyle())
         .foregroundStyle(.green)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 1)
+        .background(Color.green.opacity(0.15), in: Capsule())
         .accessibilityLabel(Text("Up \(amount) on the previous period"))
     case .down:
       Label("−\(amount)", systemImage: "arrow.down")
         .labelStyle(BadgeLabelStyle())
         .foregroundStyle(.red)
+        .padding(.horizontal, 5)
+        .padding(.vertical, 1)
+        .background(Color.red.opacity(0.15), in: Capsule())
         .accessibilityLabel(Text("Down \(amount) on the previous period"))
     case .stable:
       Image(systemName: "arrow.right")
@@ -252,6 +285,22 @@ struct ChangeBadge: View {
         .foregroundStyle(.secondary)
         .accessibilityLabel(Text("Stable on the previous period"))
     }
+  }
+}
+
+/// Los borradores por aplicar, en una píldora azul (solo el mediano).
+struct DraftsPill: View {
+  let count: Int
+
+  var body: some View {
+    Text("\(count) drafts to apply")
+      .font(.caption2.weight(.semibold))
+      .lineLimit(1)
+      .foregroundStyle(.blue)
+      .padding(.horizontal, 6)
+      .padding(.vertical, 2)
+      .background(Color.blue.opacity(0.15), in: Capsule())
+      .layoutPriority(1)
   }
 }
 

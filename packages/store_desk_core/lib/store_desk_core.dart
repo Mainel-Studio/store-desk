@@ -32,6 +32,7 @@ export 'src/domain/apple_discount_plan.dart';
 export 'src/domain/desk_queries.dart';
 export 'src/domain/discount_apply.dart';
 export 'src/domain/draft_import.dart';
+export 'src/domain/history_view.dart';
 export 'src/domain/discount_preparation.dart';
 export 'src/domain/discount_service.dart';
 export 'src/domain/listing_apply_rules.dart'
@@ -39,13 +40,18 @@ export 'src/domain/listing_apply_rules.dart'
 export 'src/domain/listing_preview.dart'
     show ListingPreview, nextVersionString, previewListingPlan, pruneUnchanged;
 export 'src/domain/listing_queries.dart';
+export 'src/domain/listing_locale_status.dart';
 export 'src/domain/listing_service.dart';
 export 'src/domain/metrics_sync.dart';
+export 'src/domain/pending_drafts.dart';
 export 'src/domain/overview_service.dart';
 export 'src/domain/price_table.dart';
 export 'src/domain/pricing_service.dart';
 export 'src/domain/release_queries.dart';
 export 'src/domain/release_service.dart';
 export 'src/domain/screenshot_service.dart';
+export 'src/domain/screenshot_copy.dart';
+export 'src/domain/screenshot_status.dart';
+export 'src/domain/version_overview.dart';
 export 'src/domain/portfolio_overview.dart';
 export 'src/domain/widget_snapshot.dart';

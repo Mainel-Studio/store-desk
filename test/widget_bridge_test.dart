@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/background_refresh.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
 import 'package:store_desk/src/features/accounts/admob_card.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
@@ -293,6 +294,55 @@ void main() {
     });
   });
 
+  group('borradores por aplicar en el resumen (rediseño, fase 9)', () {
+    test('al cambiar los borradores se vuelve a guardar con su número',
+        () async {
+      final saved = <Map<String, Object?>>[];
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        saved.add(jsonDecode((call.arguments as Map)['json'] as String)
+            as Map<String, Object?>);
+        return null;
+      });
+      final container = ProviderContainer(overrides: [
+        _noRealAdMob(),
+        widgetsSupportedProvider.overrideWithValue(true),
+        demoControlsProvider.overrideWithValue((active: false, change: (_) {})),
+        metricsHistoryProvider.overrideWith(_CountingHistory.new),
+        localDataProvider.overrideWith(_FixedData.new),
+        localStoreProvider.overrideWithValue(_NoDiskStore()),
+        admobHistoryProvider.overrideWith((ref) async => null),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(container.dispose);
+      await container.read(localDataProvider.future);
+      await container.read(metricsHistoryProvider.future);
+      container.read(widgetSyncProvider);
+      await container.read(admobHistoryProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      expect(saved, isNotEmpty);
+      expect(saved.last.containsKey('pendingDrafts'), isFalse);
+      final before = saved.length;
+
+      final notifier = container.read(localDataProvider.notifier);
+      await notifier.mutate((d) => d.copyWith(releaseDrafts: {
+            'a': ReleaseDraft(versionString: '2.4.0', applePlatform: 'IOS'),
+          }));
+      await Future<void>.delayed(Duration.zero);
+      expect(saved.length, before + 1);
+      expect(saved.last['pendingDrafts'], 1);
+
+      // Un cambio que no toca los borradores no vuelve a guardar.
+      await notifier.mutate((d) => d.copyWith(useStoreFx: true));
+      await Future<void>.delayed(Duration.zero);
+      expect(saved.length, before + 1);
+
+      await notifier.mutate((d) => d.copyWith(releaseDrafts: const {}));
+      await Future<void>.delayed(Duration.zero);
+      expect(saved.length, before + 2);
+      expect(saved.last.containsKey('pendingDrafts'), isFalse);
+    });
+  });
+
   group('anuncios de AdMob en el resumen (spec widgets-anuncios)', () {
     /// Lo último que se guarda con [history] como AdMob (null: sin cuenta).
     Future<Map<String, Object?>> savedWith(AdHistory? history) async {
@@ -391,4 +441,10 @@ class _CountingHistory extends MetricsHistoryNotifier {
 class _LockedKeychain extends CredentialsNotifier {
   @override
   Future<Credentials> build() async => throw StateError('llavero cerrado');
+}
+
+/// Guardar los datos locales no toca el disco.
+class _NoDiskStore extends LocalStore {
+  @override
+  Future<void> save(LocalData data) async {}
 }

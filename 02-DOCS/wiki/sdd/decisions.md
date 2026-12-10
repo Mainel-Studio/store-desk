@@ -164,3 +164,264 @@ topic: sdd
 - **Pendiente: enlazar directamente en iOS** (cliente OAuth de tipo iOS sin secreto, esquema de URL en
   `Info.plist`, `ASWebAuthenticationSession`). Recomendado por seguridad y para no depender del Mac; Manel lo deja
   para más adelante.
+
+## 2026-12-10 — Rediseño de pantallas, fase 0: estado de las capturas
+
+- **Las funciones de estado viven en `store_desk_core/domain/screenshot_status.dart`**, junto a
+  `appleImageIssues` y `googleImageIssues`, que reutilizan. Solo leen lo ya leído y guardado; lo que se
+  envía lo sigue decidiendo `planScreenshots`, que no se toca.
+- **Igual o distinto se compara como el plan**: en App Store por `appleAssets` (id local de cada asset
+  colocado) y en Google por sha256. Un mismo número en otro orden es un cambio.
+- **Obligatorias solo en App Store** (`AppleShotGroup.required`). En Google no se marca «Falta»: la app
+  no sabe qué exige Google a cada idioma; el mínimo de 2 de teléfono se ve como «Problema» si el
+  borrador deja una sola.
+- **Orden de los estados**: problema > igual > falta > cambio. Un borrador que vacía una obligatoria
+  se ve como «Falta». Un borrador en un idioma que la tienda no tiene es «Problema» (el plan lo bloquea
+  con `noLocale`). Sin lectura de la tienda, un borrador se ve como cambio sin número de origen.
+- **Piezas de diseño con estados propios** (`DeskCellState`), no con el enum del dominio: así sirven
+  también para Textos en fases posteriores.
+
+## 2026-12-10 — Rediseño de pantallas, fase 1: matriz de capturas
+
+- **La matriz es la entrada del panel Capturas** y el editor de siempre pasa a ser el detalle de una
+  casilla, con «Todos los idiomas» para volver. La barra de pendientes (Descartar, Simular, Aplicar)
+  queda fija abajo en las dos vistas, con las mismas claves y acciones de antes.
+- **Un solo selector de tipo** para las dos tiendas: «Capturas» enseña App Store y Google; cabecera y
+  búsqueda solo App Store; los tipos promocionales de Google solo Google. El editor conserva sus
+  selectores por tienda.
+- **«Solo dispositivos principales» vale también para Google**: TV y Wear se esconden salvo que
+  tengan capturas o borrador, como los tamaños antiguos de App Store.
+- **La matriz lee las dos tiendas al abrir** (antes Google solo se leía al elegir su pestaña). Es una
+  lectura: abre y borra una edición de Google, como la pestaña.
+- **Idiomas por su código**: no hay nombres de idioma en la app; la búsqueda filtra por código.
+- **Pendiente**: «N imágenes» son las imágenes distintas del borrador, no las que de verdad se suben
+  (eso depende de lo leído y lo dice Simular).
+
+## 2026-12-10 — Rediseño de pantallas, fase 2: un idioma
+
+- **Un grupo plegable por ranura de la tienda elegida**, en lugar de los desplegables de idioma,
+  dispositivo y tipo: App Store enseña capturas, después cabecera y búsqueda; Google, los tipos de
+  captura y después los promocionales. Empiezan abiertos los que tienen borrador, un problema o una
+  obligatoria vacía, y el que se abrió desde la matriz.
+- **«Tamaños antiguos»**: los tamaños de App Store que no son principales y no tienen nada en ese
+  idioma (ni en la tienda ni en el borrador) van juntos en un grupo plegado. Sustituye a «Todos los
+  tamaños» en esta vista; la matriz conserva «Solo dispositivos principales».
+- **Grupo activo**: el último que se abrió o se tocó (un toque en cualquier parte del grupo). Se
+  marca con borde y «Aquí se añaden», y la biblioteca dice «Se añaden a: …». Al cambiar de idioma se
+  queda en el mismo dispositivo si existe. Si no hay ninguno, el primero de los abiertos.
+- **«Solo las que sirven» activado por defecto**, como en la maqueta, con «Se ven N de M» para que
+  no parezca que faltan imágenes. Solo cuentan los problemas de medida (`appleSize`, `exactSize`,
+  `googleSize`, `googleRatio`); formato, peso o transparencia se siguen viendo en el borrador.
+- **Anterior y Siguiente recorren todos los idiomas en el orden de la matriz** (alfabético), sin
+  el filtro de la matriz: con un filtro, el idioma que se arregla saldría de la lista mientras se
+  edita.
+- **Sin arrastrar y soltar**: botones de siempre (añadir, mover, sacar). No hay texto «Suelta aquí».
+- **Tiendas por idioma**: se ven las vinculadas que tienen ese idioma, tienen borrador para él o aún
+  no se han leído; si ninguna cumple, todas las vinculadas (para ver sus avisos).
+- **«Traer de…»** junta «Copiar de <idioma>», «Usar las de App Store» y «Usar la cabecera»; se
+  puede usar también sin borrador. En una obligatoria vacía, «Usar las de <idioma>» si otro idioma
+  tiene borrador para esa ranura.
+
+## 2026-12-10 — Rediseño de pantallas, fase 3: copiar a otros idiomas y selección
+
+- **El cálculo vive en `store_desk_core/domain/screenshot_copy.dart`** (`copyShotsToLocales`,
+  `shotSlotEmpty`), junto a `screenshot_status.dart`, sin Flutter y con tests propios. Solo cambia
+  el borrador con `withSlot`; lo que se envía lo sigue decidiendo `planScreenshots`.
+- **Solo se copia el borrador** del idioma de origen. Las ranuras sin borrador salen desactivadas
+  («vacío, no hay nada que copiar»); se listan las principales y las que el origen tiene en el
+  borrador.
+- **«Vacía» = sin capturas en la tienda y sin borrador.** Un borrador vacío (quitar todas) cuenta
+  como decisión tomada: no se rellena. Sin lectura de la tienda, cuenta como 0.
+- **«Solo los vacíos»** marca los idiomas con alguna de las ranuras elegidas vacía (los que
+  «rellenar solo los vacíos» cambiaría). «Los que no tienen borrador»: ninguna de las ranuras
+  elegidas tiene borrador. Un destino que ya es igual no cuenta como cambio.
+- **«Cuántas se sustituyen» cuenta ranuras**, no imágenes: «se sustituyen 2 ranuras».
+- **«Usar estas en todos los idiomas» desaparece del grupo**: lo hace el diálogo con «Todos» y
+  «Sustituir las suyas por estas».
+- **Selección de la matriz**: la barra va fija encima de «Pendiente de aplicar» para que se vea con
+  muchas filas. Al cambiar el filtro o la búsqueda se desmarcan las filas que dejan de verse: las
+  acciones nunca tocan filas ocultas. «Dejar como en la tienda» quita del borrador solo las ranuras
+  de las columnas que se ven (tipo elegido y «Solo dispositivos principales»), con confirmación.
+- **Desde la matriz** el diálogo deja elegir tienda (si hay dos) e idioma de origen entre los que
+  tienen borrador; los destinos son los idiomas marcados que tiene esa tienda.
+
+## 2026-12-10 — Rediseño de pantallas, fase 4: Versiones como centro de la versión
+
+- **Los resúmenes viven en `store_desk_core/domain/version_overview.dart`** (`versionShotsSummary`,
+  `versionShotsAttention`, `versionTextsSummary`), junto a `screenshot_status.dart`, que reutilizan.
+  Solo cuentan con lo ya leído y el borrador local; no tocan el plan ni lo que se envía.
+- **App Store se lee al abrir Versiones; Google Play no.** Las capturas (`appleShotsProvider`) y la
+  ficha (`appleListingProvider`) de App Store son lecturas sin efectos, con la misma clave de
+  plataforma que usa el panel Capturas. Leer las capturas o la ficha de Google abre una edición,
+  así que de Google solo se usa el borrador local y las notas del lanzamiento, que ya se leían
+  aquí. Por eso Google dice «Sin cambios pendientes» o «N idiomas con borrador», nunca «N de M».
+- **Cifras solo en la versión que se prepara** (la editable en App Store o borrador en Google; si
+  no hay, la más nueva) y solo si lo leído es de esa versión (`versionString`). Al elegir una
+  anterior se ven el alcance y las acciones, sin cifras: el borrador es de la versión en
+  preparación. Las notas de Google de cada lanzamiento sí salen en cualquier versión.
+- **«Idiomas que piden atención» solo mira capturas** (obligatoria vacía o problema), que es lo
+  único que se sabe sin leer más. «Sin novedades» queda fuera: no se sabe si la tienda lo exige.
+- **Imágenes promocionales usan el alcance de las capturas** (`VersionDatum.screenshots`): en App
+  Store la cabecera y la búsqueda van con la versión; en Google el gráfico es de toda la ficha. No
+  se añade un dato nuevo a `kVersionScope`. «Abrir imágenes» abre la matriz con el gráfico
+  destacado (o la cabecera si la app solo está en App Store).
+- **Se quita el cuadro fijo «Qué cambia con cada versión»** y sus textos: la leyenda de la tarjeta
+  («Versión: sale con esta versión», «Toda la ficha: cambia para todos en cuanto se aprueba») y
+  las etiquetas por fila lo sustituyen. Binario y despliegue se ven en las tarjetas de cada
+  tienda; nombre y subtítulo, en Textos. «Datos para la revisión» ya no se nombra en esta pantalla.
+- **«Ir a Textos» pide el cambio al marco** con `openTextsRequestProvider`, igual que el Resumen
+  pide Cuentas con `openAccountsRequestProvider`.
+- **«Editar» o «Preparar» en una tarjeta** solo en la versión que abre «Preparar versión» (la
+  editable de App Store o la siguiente): editable en App Store, borrador en Google, o «Preparar»
+  si esa tienda aún no la tiene. Abre el mismo panel que «Preparar versión nueva».
+- **Se ven 5 versiones** y «Ver las N anteriores»; la elegida se ve siempre.
+
+## 2026-12-10 — Rediseño de pantallas, fase 5: Textos
+
+- **El estado de cada idioma y lo pendiente por tienda viven en
+  `store_desk_core/domain/listing_locale_status.dart`** (`listingLocaleStatus`,
+  `listingStorePending`, `listingFieldOfVersion`), sin Flutter y con tests propios. Cuentan como la
+  pantalla de antes: solo la plataforma que se ve y solo lo que difiere de la tienda.
+- **Un idioma a la vez en el centro** en lugar del acordeón: se elige en la lista de la izquierda
+  (las filas conservan la clave `locale-header-<tienda>-<idioma>`) o con Anterior y Siguiente, que
+  recorren todos los idiomas sin el filtro, como en Capturas. Empieza elegido el primero (en Google,
+  el idioma por defecto). Al añadir un idioma, se elige.
+- **Lista de idiomas común**: `DeskLocaleList` (sistema de diseño) sirve a Capturas y a Textos. La
+  nota de cada idioma dice «nuevo», «N cambios» y «N avisos»; el punto es rojo si un aviso bloquea,
+  naranja con avisos, azul con cambios y verde si está al día. Los avisos son los de
+  `validateListing` (límite, obligatorio, URL que falta, palabras clave).
+- **Grupos por alcance**: en App Store, «De la versión» lleva descripción, palabras clave, texto
+  promocional, novedades y URL de soporte (`ListingScope.version` y `always`: el texto promocional
+  vive en la versión aunque se cambia siempre); «De toda la ficha», nombre, subtítulo y URL de
+  privacidad. En Google Play todo va en «De toda la ficha». La etiqueta de alcance es la de
+  `DeskScopeTag`, con el número de la versión pendiente o de la que se ve.
+- **El nombre ya no sale en la cabecera del idioma**: en el acordeón servía para reconocer un idioma
+  cerrado; ahora el campo Nombre está siempre a la vista. Se quita el test de «sin nombre, —».
+- **Selector de tienda con su pendiente** («App Store · 3 pendientes», «Google Play · al día»): cuenta
+  campos cambiados, idiomas nuevos y la versión por crear. Conserva los iconos «Con avisos» y «No se
+  pudo leer». Sustituye a la marca «Con borrador».
+- **Descartar, Simular y Aplicar pasan a `DeskPendingBar`** con «Pendiente de aplicar: App Store: 2
+  idiomas, 3 campos · Google Play: 1 idioma, 1 campo · versión 1.1 nueva». Claves
+  `listing-simulate` y `listing-apply` de siempre; Descartar estrena `listing-discard`. Sin borrador,
+  la barra dice el texto de antes («Sin cambios: no hay nada que simular ni aplicar»).
+- **En iPhone**, una columna: la lista de idiomas va plegada en «Idiomas» encima del idioma elegido
+  (como en Capturas) y la barra de lo pendiente apila sus botones. Su buscador se vacía al plegarla.
+- **Se quitan cuatro textos sin uso** (`listingToggleLocale`, `listingDiscardApp`, `listingSimulate`,
+  `listingApply`) y «Añadir idioma» y «Copiar URL a otros idiomas» llevan «…» porque abren un
+  diálogo.
+
+## 2026-12-10 — Rediseño de pantallas, fase 6: marco de la app y «Pendiente de aplicar»
+
+- **Lo pendiente vive en `store_desk_core/domain/pending_drafts.dart`** (`pendingDrafts`), junto a
+  los demás cálculos del rediseño. Solo lee `LocalData`: borrador de textos, de capturas (con
+  `shotPendingSummary`) y versión en preparación (`ReleaseDraft`). Los borradores de apps que ya no
+  están en la lista no cuentan.
+- **Precios no sale en lo pendiente**: no guarda borrador. Lo propuesto se calcula al abrir el
+  producto con sus ajustes (que sí se guardan, pero son una configuración, no un cambio por
+  aplicar). Inventar un borrador de precios cambiaría el modelo de datos; queda fuera.
+- **Textos cuenta como la barra de Textos** («2 idiomas, 3 campos · versión 2.4.0 nueva»), pero
+  con todo el borrador: sin leer la tienda no se sabe si un campo ya la iguala.
+- **«Abrir» lleva a la sección donde se aplica**: textos a Textos (`openTextsRequestProvider`);
+  capturas y versión a Versiones (nuevo `openVersionsRequestProvider`, hermano del de Textos).
+  Desde el Resumen de todas las apps elige antes la app. Capturas abre Versiones y no el panel de
+  capturas: no hay petición para abrirlo desde fuera y no se añade una.
+- **Sin línea de estado de la versión en la tienda**: el Resumen de una app no lee versiones de
+  las tiendas y la fase no añade lecturas. Solo se ve la versión en preparación del borrador local
+  («Versión 2.4.0 en preparación: App Store, Google Play»).
+- **Navegación sin cambios**: la barra lateral ya cambia entre Resumen, Precios, Textos y Versiones.
+  Solo gana un punto azul (`nav-pending-<sección>`) en Textos y Versiones cuando hay borrador; con
+  la barra plegada, el punto va sobre el icono.
+- **Hueco cero sin borradores**: la tarjeta y su separación no se pintan si no hay nada, así los
+  goldens del Resumen (sin borradores) no cambian.
+
+## 2026-12-10 — Rediseño de pantallas, fase 7: Precios
+
+- **Sin cambios en el cálculo ni en lo que se envía**: `computeRows`, `rowsOnFallbackFx`,
+  `preparePricePreview`, `planChanges` y `applyChanges` se llaman igual y con lo mismo. Simular y
+  Aplicar siguen enviando los territorios marcados.
+- **Filtros con su número en lugar de «Solo cambios»**: «Todos», «Con cambios» (el de inicio, como
+  «Solo cambios» encendido), «Sin tipo de cambio» (filas sin propuesto) y «Con cambio de respaldo»
+  (las de `rowsOnFallbackFx`, las mismas del aviso). Los dos últimos solo salen si hay alguna fila
+  o si están elegidos. Desaparece el texto «N territorios · M cambian»: lo dicen los filtros. No
+  hay filtro «fallaría»: la pantalla no lo calcula sin simular.
+- **Simular y Aplicar pasan a `DeskPendingBar`** con «Pendiente de aplicar: 2 territorios de Pro en
+  App Store» y los textos de siempre en los botones («Simular 2 cambios», «Aplicar 2 cambios»),
+  que usan las pruebas. La barra gana tres opciones: `showDiscard` (Precios no guarda borrador, no
+  hay nada que descartar), textos propios de los botones y `stackWidth` (con textos largos se
+  apila antes, a 760 px). Claves nuevas `pricing-simulate` y `pricing-apply`.
+- **Ajustes en una sola franja** (`pricing-settings`): precio base, ajuste por poder adquisitivo
+  (el mismo deslizador, más corto), tabla, factores y, en Google, terminación y límite. Son los
+  controles de siempre; el precio base sigue siendo el primer campo. «Mantener el precio a quien ya
+  está suscrito» no está en esta pantalla hoy (es de Ajustes) y no se añade: la nota de debajo lo
+  sigue diciendo.
+- **Precio propuesto que cambia en la píldora de «cambio»** (`DeskStatusPill`, con la letra de las
+  cifras gracias a su nuevo `style`). El cálculo del ancho de columnas suma el relleno de la
+  píldora. Se lee igual que antes: «Precio modificado: …».
+- **Lista de productos**: cada uno dice su precio base guardado (`basePrices`) y, si ya se abrió en
+  esta sesión, «N cambios» (`pricingChangesProvider`, en memoria). No se lee la tienda para los
+  que no se han abierto: no se sabe y no se dice. Los grupos App / Compras / Suscripciones y su
+  despliegue son los de antes.
+- **En el teléfono sigue la lista y la ficha con «Atrás»** en vez de un selector: ya existía, tiene
+  pruebas propias y funciona igual con la franja y la barra.
+- **`_cellColors` solo pide el color de aviso para «Falta»**: así la píldora de «cambio» sirve en
+  pantallas que se prueban sin el tema de Store Desk.
+
+## 2026-12-10 — Rediseño de pantallas, fase 8: Historial, Apps y Ajustes con Cuentas
+
+- **La vista del historial vive en `store_desk_core/domain/history_view.dart`** (`historyKind`,
+  `historyOutcome`, `historyMatches`, `historyByDay`), sin Flutter y con tests propios. Solo leen
+  las entradas guardadas; no cambia cómo se escriben.
+- **Tipos del historial**: los que ya existen. `kind` dice textos, versiones o capturas; sin `kind`,
+  descuentos si el detalle lleva `type: discount` y si no, precios. Los filtros solo enseñan los
+  tipos que hay (y «Todo»).
+- **Resultado**: sin fallos, «Aplicado» (punto verde); con fallos y algún cambio, «Parcial»
+  (naranja); solo fallos, «Falló» (rojo). Los números de siempre siguen en la línea de debajo,
+  que ahora lleva la hora y no la fecha: la fecha es la del grupo («Hoy», «Ayer» o «30 nov 2026»,
+  con el reloj de `overviewClockProvider` para poder probarlo).
+- **Búsqueda** en el nombre guardado (app y producto) y en cualquier valor del detalle (país,
+  idioma, mensaje de la tienda). Los números de los filtros cuentan todo el historial, no lo
+  filtrado.
+- **Apps**: cada fila dice «N borradores sin aplicar» (los de `pendingDrafts`, fase 6) o «Al día»
+  y una píldora por tienda («App Store», «Google Play: sin vincular»). La fila pasa de `DeskRow` a
+  una propia para que las píldoras bajen de línea en el teléfono; conserva `app-row-<id>` y abrir
+  al pulsar. La cabecera de una app abierta (`app_detail.dart`) no cambia: sale en los goldens del
+  Resumen y sus acciones (importar, unir, separar, icono) quedan igual.
+- **Cuentas**: la cabecera de cada cuenta lleva punto y píldora: «Conectada», «Sin conectar»,
+  «Con error» (AdMob con la última lectura fallida, `admobSyncFailedProvider`) o «Conectada, con un
+  aviso» (App Store o Google Play con informes que no se pudieron descargar,
+  `metricsSyncErrorProvider`, o con «Guardar y comprobar» diciendo que no hay permiso). Para lo
+  último, la fila de acceso a informes anota su resultado en `reportAccessResultProvider` (memoria
+  de la sesión). Ninguna comprobación nueva, nada cambia en el llavero.
+- **Servidor MCP y tablas**: el MCP usa la misma cabecera, así que cambia solo de estilo (píldora
+  en lugar de etiqueta); su lógica y la de las tablas no se tocan.
+
+## 2026-12-10 — Rediseño de pantallas, fase 9: Widgets de iOS y macOS (parte Dart)
+
+- **El resumen del widget lleva `pendingDrafts`**: cuántos borradores locales hay por aplicar en
+  todas las apps (`pendingDrafts(data).length`, los mismos que el Resumen de la fase 6). Solo se
+  escribe si es mayor que 0, como `ads`. Sale de los datos locales: ni tiendas ni credenciales.
+- **`kWidgetSnapshotVersion` sigue en 1**: la clave es opcional. Un widget anterior la ignora
+  (`JSONDecoder` no falla con claves de más) y el nuevo lee un resumen anterior como «0
+  borradores». Es la misma regla que se siguió con `ads` (plan widgets-anuncios).
+- **Se vuelve a guardar el resumen cuando cambia el número de borradores**: `widgetSyncProvider`
+  escucha también `localDataProvider` y solo guarda si el número cambia (o al llegar los datos por
+  primera vez), con el histórico que ya hay. Otros cambios de los datos locales (ajustes, cachés)
+  no reescriben el widget. Si aún no hay histórico, el número llega con el siguiente guardado.
+
+## 2026-12-10 — Rediseño de pantallas, fase 9: Widgets de iOS y macOS (parte Swift, sin compilar)
+
+- **Cambio en píldora**: subida y bajada llevan el mismo texto y color de antes sobre un fondo del
+  mismo color al 15 % (`Capsule`). Estable sigue siendo la flecha gris sin fondo. Las etiquetas de
+  accesibilidad no cambian.
+- **Punto de estado en el pie**: naranja si falta el ingreso de una tienda o el periodo es parcial
+  (faltan días); verde en el resto, también con «Datos hasta el X», que es lo normal (como en el
+  mockup). Los textos del pie y su orden no cambian; el punto se oculta a VoiceOver porque el texto
+  ya dice el aviso.
+- **«N borradores por aplicar» solo en el mediano** y solo si hay alguno, abajo a la izquierda con
+  el pie a la derecha. Se traduce en `Localizable.xcstrings` con plural (`%lld`, one/other) en
+  inglés y español, como el resto de textos del widget.
+- **Solo APIs que el widget ya usaba o de SwiftUI básico** (`Capsule`, `Circle`,
+  `background(_:in:)`, `layoutPriority`); no cambian el tipo del widget, su intent, los tamaños,
+  los App Groups ni el proyecto de Xcode. Va en un commit aparte del de Dart: si no compila en el
+  Mac, se revierte solo.
+

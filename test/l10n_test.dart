@@ -104,12 +104,16 @@ void main() {
     expect(money(en, 0.99, 'USD'), '0.99 USD');
   });
 
-  test('regions summary agrees in number', () {
+  test('pricing pending summary agrees in number', () {
     final es = lookupAppLocalizations(const Locale('es'));
-    expect(es.regionsSummary(1, 1), '1 territorio · 1 cambia');
-    expect(es.regionsSummary(3, 2), '3 territorios · 2 cambian');
-    expect(lookupAppLocalizations(const Locale('en')).regionsSummary(3, 2),
-        '3 regions · 2 changing');
+    expect(es.pricingPendingSummary(1, 'Pro', 'App Store'),
+        '1 territorio de Pro en App Store');
+    expect(es.pricingPendingSummary(3, 'Pro', 'App Store'),
+        '3 territorios de Pro en App Store');
+    expect(
+        lookupAppLocalizations(const Locale('en'))
+            .pricingPendingSummary(3, 'Pro', 'Google Play'),
+        '3 regions of Pro on Google Play');
   });
 
   group('app language', () {

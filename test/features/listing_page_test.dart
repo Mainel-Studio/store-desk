@@ -157,6 +157,9 @@ Future<void> _reveal(WidgetTester tester, Store s, List<String> locales) async {
   }
 }
 
+/// «Descartar» de la barra de lo pendiente: todo el borrador de la app.
+final _discardAll = find.byKey(const ValueKey('listing-discard'));
+
 DraftKey _key(String locale, ListingField f, {String platform = 'IOS'}) =>
     DraftKey(store: Store.apple, platform: platform, locale: locale, field: f);
 
@@ -180,13 +183,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('store-apple')), findsOneWidget);
-    expect(find.text('es-ES'), findsOneWidget);
-    expect(find.text('en-US'), findsOneWidget);
+    expect(find.byKey(const ValueKey('locale-header-apple-es-ES')),
+        findsOneWidget);
+    expect(find.byKey(const ValueKey('locale-header-apple-en-US')),
+        findsOneWidget);
     await _reveal(tester, Store.apple, ['es-ES']);
     expect(find.text('Descripción vigente'), findsOneWidget);
     await _reveal(tester, Store.google, []);
     expect(find.byKey(const ValueKey('store-google')), findsOneWidget);
-    expect(find.text('es-ES'), findsOneWidget);
+    expect(find.byKey(const ValueKey('locale-header-google-es-ES')),
+        findsOneWidget);
     expect(find.text('Orbit Google'), findsOneWidget);
   });
 
@@ -301,8 +307,8 @@ void main() {
         .withEdit(_key('es-ES', ListingField.appleSubtitle), 'Notas', 'B')
         .withEdit(_key('en-US', ListingField.appleName), 'Orbit EN', 'C');
     final h = await _open(tester, data: _withDraft(draft));
-    await _reveal(tester, Store.apple, ['es-ES', 'en-US']);
-    expect(find.text('Borrador'), findsNWidgets(3));
+    await _reveal(tester, Store.apple, ['es-ES']);
+    expect(find.text('Borrador'), findsNWidgets(2));
 
     await tester.tap(find.descendant(
         of: find.byKey(const ValueKey('locale-apple-es-ES')),
@@ -311,9 +317,11 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Descartar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Borrador'), findsOneWidget);
+    expect(find.text('Borrador'), findsNothing);
     expect(h.store.data.listingDrafts['a1']!.edits.keys,
         [_key('en-US', ListingField.appleName)]);
+    await _reveal(tester, Store.apple, ['en-US']);
+    expect(find.text('Borrador'), findsOneWidget);
   });
 
   testWidgets('descartar todo el borrador de la app pide confirmar',
@@ -322,15 +330,15 @@ void main() {
         .withEdit(_key('es-ES', ListingField.appleName), 'Orbit', 'A')
         .withEdit(_key('en-US', ListingField.appleName), 'Orbit EN', 'C');
     final h = await _open(tester, data: _withDraft(draft));
-    await _reveal(tester, Store.apple, ['es-ES', 'en-US']);
+    await _reveal(tester, Store.apple, ['es-ES']);
 
-    await tester.tap(find.text('Descartar borrador'));
+    await tester.tap(_discardAll);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
-    expect(find.text('Borrador'), findsNWidgets(2));
+    expect(find.text('Borrador'), findsOneWidget);
 
-    await tester.tap(find.text('Descartar borrador'));
+    await tester.tap(_discardAll);
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Descartar'));
     await tester.pumpAndSettle();
@@ -425,6 +433,7 @@ void main() {
           .withEdit(_key('es-ES', ListingField.appleName), 'Orbit', 'Solo iOS');
       final h = _Harness(_MemoryStore(_withDraft(draft)))..snaps = multi;
       await _open(tester, harness: h);
+      await _reveal(tester, Store.apple, ['es-ES']);
       expect(discardLocale, findsOneWidget);
 
       await tester.tap(find.text('macOS'));
@@ -442,6 +451,7 @@ void main() {
           .withEdit(mac, 'Orbit', 'Borrador mac');
       final h = _Harness(_MemoryStore(_withDraft(draft)))..snaps = multi;
       await _open(tester, harness: h);
+      await _reveal(tester, Store.apple, ['es-ES']);
 
       await tester.tap(find.text('macOS'));
       await tester.pumpAndSettle();
@@ -569,16 +579,15 @@ void main() {
     await _open(tester, harness: h);
     await _reveal(tester, Store.google, []);
     double top(String loc) =>
-        tester.getTopLeft(find.byKey(ValueKey('locale-google-$loc'))).dy;
+        tester.getTopLeft(find.byKey(ValueKey('locale-header-google-$loc'))).dy;
     expect(top('es-ES'), lessThan(top('de-DE')));
     expect(top('de-DE'), lessThan(top('en-US')));
   });
 
-  testWidgets('T011-10: «Descartar borrador» está desactivado sin borrador',
+  testWidgets('T011-10: «Descartar» está desactivado sin borrador',
       (tester) async {
     await _open(tester);
-    final b = tester.widget<TextButton>(
-        find.widgetWithText(TextButton, 'Descartar borrador'));
+    final b = tester.widget<TextButton>(_discardAll);
     expect(b.onPressed, isNull);
   });
 
@@ -616,13 +625,15 @@ void main() {
     expect(h.store.data.listingDrafts['a1']!.edits.keys, [a]);
   });
 
-  group('menú de tienda y acordeón por idioma', () {
+  group('tiendas, lista de idiomas e idioma elegido', () {
     Finder storeItem(Store s) =>
         find.byKey(ValueKey('listing-store-${s.name}'));
-    Finder header(Store s, String loc) =>
+    Finder row(Store s, String loc) =>
         find.byKey(ValueKey('locale-header-${s.name}-$loc'));
+    Finder inRow(Store s, String loc, String text) =>
+        find.descendant(of: row(s, loc), matching: find.text(text));
 
-    testWidgets('se ve una tienda a la vez y se cambia desde el menú',
+    testWidgets('se ve una tienda a la vez y se cambia desde el selector',
         (tester) async {
       await _open(tester);
       expect(storeItem(Store.apple), findsOneWidget);
@@ -656,53 +667,133 @@ void main() {
       expect(find.byKey(const ValueKey('store-apple')), findsNothing);
     });
 
-    testWidgets('cerrado enseña idioma y nombre; al abrirlo, los campos',
+    testWidgets('la lista enseña cada idioma; al elegirlo, sus campos',
         (tester) async {
       await _open(tester);
-      expect(
-          find.descendant(
-              of: header(Store.apple, 'es-ES'), matching: find.text('es-ES')),
-          findsOneWidget);
-      expect(
-          find.descendant(
-              of: header(Store.apple, 'es-ES'), matching: find.text('Orbit')),
+      expect(row(Store.apple, 'es-ES'), findsOneWidget);
+      expect(row(Store.apple, 'en-US'), findsOneWidget);
+      // Empieza elegido el primero (en-US): solo se ven sus campos.
+      expect(_cell(Store.apple, 'en-US', ListingField.appleDescription),
           findsOneWidget);
       expect(_cell(Store.apple, 'es-ES', ListingField.appleDescription),
           findsNothing);
-      await tester.tap(header(Store.apple, 'es-ES'));
+      await tester.tap(row(Store.apple, 'es-ES'));
       await tester.pumpAndSettle();
       expect(_cell(Store.apple, 'es-ES', ListingField.appleDescription),
           findsOneWidget);
-      // Solo se abre ese idioma.
       expect(_cell(Store.apple, 'en-US', ListingField.appleDescription),
           findsNothing);
-      await tester.tap(header(Store.apple, 'es-ES'));
+      expect(
+          tester
+              .widget<Text>(find.byKey(const ValueKey('listing-locale-title')))
+              .data,
+          'es-ES');
+    });
+
+    testWidgets('Anterior y Siguiente recorren los idiomas', (tester) async {
+      await _open(tester);
+      final prev = find.byKey(const ValueKey('listing-prev'));
+      final next = find.byKey(const ValueKey('listing-next'));
+      expect(tester.widget<ButtonStyleButton>(prev).onPressed, isNull);
+      await tester.tap(next);
       await tester.pumpAndSettle();
-      expect(_cell(Store.apple, 'es-ES', ListingField.appleDescription),
-          findsNothing);
+      expect(
+          _cell(Store.apple, 'es-ES', ListingField.appleName), findsOneWidget);
+      expect(tester.widget<ButtonStyleButton>(next).onPressed, isNull);
+      await tester.tap(prev);
+      await tester.pumpAndSettle();
+      expect(
+          _cell(Store.apple, 'en-US', ListingField.appleName), findsOneWidget);
     });
 
     testWidgets(
-        'la cabecera cerrada enseña el nombre del borrador, la marca '
-        'y los avisos', (tester) async {
+        'campos en dos grupos: de la versión y de toda la ficha, con su '
+        'alcance', (tester) async {
+      await _open(tester);
+      final version = find.byKey(const ValueKey('listing-group-version-apple'));
+      final listing = find.byKey(const ValueKey('listing-group-listing-apple'));
+      expect(
+          find.descendant(
+              of: version, matching: find.text('De la versión 1.0')),
+          findsOneWidget);
+      expect(find.descendant(of: version, matching: find.text('Versión 1.0')),
+          findsOneWidget);
+      expect(find.descendant(of: listing, matching: find.text('Toda la ficha')),
+          findsOneWidget);
+      for (final f in [
+        ListingField.appleDescription,
+        ListingField.appleKeywords,
+        ListingField.applePromotionalText,
+        ListingField.appleWhatsNew,
+        ListingField.appleSupportUrl,
+      ]) {
+        expect(
+            find.descendant(
+                of: version, matching: _cell(Store.apple, 'en-US', f)),
+            findsOneWidget,
+            reason: f.name);
+      }
+      for (final f in [
+        ListingField.appleName,
+        ListingField.appleSubtitle,
+        ListingField.applePrivacyPolicyUrl,
+      ]) {
+        expect(
+            find.descendant(
+                of: listing, matching: _cell(Store.apple, 'en-US', f)),
+            findsOneWidget,
+            reason: f.name);
+      }
+
+      // Google Play: todo es de toda la ficha.
+      await _reveal(tester, Store.google, []);
+      expect(find.byKey(const ValueKey('listing-group-version-google')),
+          findsNothing);
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('listing-group-listing-google')),
+              matching: _cell(Store.google, 'es-ES', ListingField.googleTitle)),
+          findsOneWidget);
+    });
+
+    testWidgets('la nota de cada idioma: cambios y avisos', (tester) async {
       final draft = ListingDraft()
           .withEdit(_key('es-ES', ListingField.appleName), 'Orbit', 'Orbit Pro')
           .withEdit(_key('es-ES', ListingField.appleKeywords), 'notas,diario',
               'diario,diario');
       await _open(tester, data: _withDraft(draft));
-      final es = header(Store.apple, 'es-ES');
-      expect(find.descendant(of: es, matching: find.text('Orbit Pro')),
-          findsOneWidget);
-      expect(find.descendant(of: es, matching: find.text('Borrador')),
-          findsOneWidget);
-      expect(find.descendant(of: es, matching: find.text('1 aviso')),
-          findsOneWidget);
-      final en = header(Store.apple, 'en-US');
-      expect(find.descendant(of: en, matching: find.text('Borrador')),
+      expect(
+          inRow(Store.apple, 'es-ES', '2 cambios · 1 aviso'), findsOneWidget);
+      expect(
+          find.descendant(
+              of: row(Store.apple, 'en-US'),
+              matching: find.textContaining('cambio')),
           findsNothing);
     });
 
-    testWidgets('el menú marca la tienda que tiene borrador', (tester) async {
+    testWidgets('filtros con su número y buscador de idioma', (tester) async {
+      final draft = ListingDraft().withEdit(
+          _key('es-ES', ListingField.appleKeywords),
+          'notas,diario',
+          'diario,diario');
+      await _open(tester, data: _withDraft(draft));
+      expect(find.text('Todos · 2'), findsOneWidget);
+      expect(find.text('Con cambios · 1'), findsOneWidget);
+      expect(find.text('Con avisos · 1'), findsOneWidget);
+      await tester.tap(find.text('Con avisos · 1'));
+      await tester.pumpAndSettle();
+      expect(row(Store.apple, 'es-ES'), findsOneWidget);
+      expect(row(Store.apple, 'en-US'), findsNothing);
+      await tester.tap(find.text('Todos · 2'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byKey(const ValueKey('listing-locales-search-apple')), 'en');
+      await tester.pumpAndSettle();
+      expect(row(Store.apple, 'en-US'), findsOneWidget);
+      expect(row(Store.apple, 'es-ES'), findsNothing);
+    });
+
+    testWidgets('el selector dice lo pendiente de cada tienda', (tester) async {
       final g = DraftKey(
           store: Store.google,
           platform: null,
@@ -712,12 +803,14 @@ void main() {
           data: _withDraft(ListingDraft().withEdit(g, 'Orbit Google', 'G2')));
       expect(
           find.descendant(
-              of: storeItem(Store.google), matching: find.text('Con borrador')),
+              of: storeItem(Store.google),
+              matching: find.text('Google Play · 1 pendiente')),
           findsOneWidget);
       expect(
           find.descendant(
-              of: storeItem(Store.apple), matching: find.text('Con borrador')),
-          findsNothing);
+              of: storeItem(Store.apple),
+              matching: find.text('App Store · al día')),
+          findsOneWidget);
     });
 
     Finder menuMark(Store s, String text) =>
@@ -725,7 +818,7 @@ void main() {
     Finder menuIcon(Store s, String tooltip) =>
         find.descendant(of: storeItem(s), matching: find.byTooltip(tooltip));
 
-    testWidgets('el menú marca la tienda con avisos, y solo esa',
+    testWidgets('el selector marca la tienda con avisos, y solo esa',
         (tester) async {
       final draft = ListingDraft().withEdit(
           _key('es-ES', ListingField.appleKeywords),
@@ -736,18 +829,20 @@ void main() {
       expect(menuIcon(Store.google, 'Con avisos'), findsNothing);
     });
 
-    testWidgets('el menú marca un idioma nuevo o una versión pendiente',
+    testWidgets('un idioma nuevo o una versión pendiente cuentan',
         (tester) async {
       final draft = ListingDraft()
           .withNewLocale(Store.google, 'fr-FR', null)
           .withPendingVersion(
               const PendingVersion(platform: 'IOS', versionString: '1.1'));
       await _open(tester, data: _withDraft(draft));
-      expect(menuMark(Store.google, 'Con borrador'), findsOneWidget);
-      expect(menuMark(Store.apple, 'Con borrador'), findsOneWidget);
+      expect(
+          menuMark(Store.google, 'Google Play · 1 pendiente'), findsOneWidget);
+      expect(menuMark(Store.apple, 'App Store · 1 pendiente'), findsOneWidget);
     });
 
-    testWidgets('el menú no marca lo que ningún panel marca', (tester) async {
+    testWidgets('el selector no cuenta lo que ningún panel marca',
+        (tester) async {
       // Igual a lo que la tienda ya tiene, y un borrador de otra plataforma.
       final g = DraftKey(
           store: Store.google,
@@ -764,12 +859,13 @@ void main() {
             apple: _apple(platforms: const ['IOS', 'MAC_OS']),
             google: _google());
       await _open(tester, harness: h);
-      expect(menuMark(Store.google, 'Con borrador'), findsNothing);
-      expect(menuMark(Store.apple, 'Con borrador'), findsNothing);
+      expect(menuMark(Store.google, 'Google Play · al día'), findsOneWidget);
+      expect(menuMark(Store.apple, 'App Store · al día'), findsOneWidget);
       expect(menuIcon(Store.apple, 'Con avisos'), findsNothing);
     });
 
-    testWidgets('el menú marca la tienda que no se pudo leer', (tester) async {
+    testWidgets('el selector marca la tienda que no se pudo leer',
+        (tester) async {
       final h = _Harness(_MemoryStore(const LocalData(apps: [_app])))
         ..snaps = (_) => ListingSnapshots(
             apple: _apple(), googleError: ApiException(500, 'caída'));
@@ -778,30 +874,35 @@ void main() {
       expect(menuIcon(Store.apple, 'No se pudo leer'), findsNothing);
     });
 
-    testWidgets('abierto, la cabecera no repite los avisos; sin nombre, «—»',
+    testWidgets('el idioma elegido se recuerda al cambiar de tienda',
         (tester) async {
-      final draft = ListingDraft()
-          .withEdit(_key('es-ES', ListingField.appleName), 'Orbit', '')
-          .withEdit(_key('es-ES', ListingField.appleKeywords), 'notas,diario',
-              'diario,diario');
-      await _open(tester, data: _withDraft(draft));
-      final es = header(Store.apple, 'es-ES');
-      expect(find.descendant(of: es, matching: find.text('—')), findsOneWidget);
-      await tester.tap(es);
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: es, matching: find.textContaining('aviso')),
-          findsNothing);
-    });
-
-    testWidgets('lo abierto se recuerda al cambiar de tienda', (tester) async {
       await _open(tester);
-      await tester.tap(header(Store.apple, 'es-ES'));
+      await tester.tap(row(Store.apple, 'es-ES'));
       await tester.pumpAndSettle();
       await tester.tap(storeItem(Store.google));
       await tester.pumpAndSettle();
       await tester.tap(storeItem(Store.apple));
       await tester.pumpAndSettle();
       expect(_cell(Store.apple, 'es-ES', ListingField.appleDescription),
+          findsOneWidget);
+    });
+
+    testWidgets('lo pendiente se resume en la barra de abajo', (tester) async {
+      final draft = ListingDraft()
+          .withEdit(_key('es-ES', ListingField.appleName), 'Orbit', 'A')
+          .withEdit(_key('es-ES', ListingField.appleSubtitle), 'Notas', 'B')
+          .withEdit(
+              DraftKey(
+                  store: Store.google,
+                  locale: 'es-ES',
+                  field: ListingField.googleTitle),
+              'Orbit Google',
+              'G');
+      await _open(tester, data: _withDraft(draft));
+      expect(
+          find.textContaining(
+              'App Store: 1 idioma, 2 campos · Google Play: 1 idioma, 1 campo',
+              findRichText: true),
           findsOneWidget);
     });
   });

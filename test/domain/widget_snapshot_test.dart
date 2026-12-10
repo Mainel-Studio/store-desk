@@ -194,4 +194,42 @@ void main() {
       expect(inPeriod, isEmpty);
     });
   });
+
+  group('borradores por aplicar (rediseño, fase 9)', () {
+    final draft = ListingDraft().withEdit(
+        const DraftKey(
+            store: Store.apple,
+            locale: 'es-ES',
+            field: ListingField.appleDescription),
+        'x',
+        'y');
+
+    test('sin borradores el resumen no lleva la clave', () {
+      final s = buildWidgetSnapshot(
+          data: data, apple: apple, google: google, now: now);
+      expect(s.pendingDraftCount, 0);
+      expect(s.toJson().containsKey('pendingDrafts'), isFalse);
+    });
+
+    test('cuenta los borradores de todas las apps', () {
+      final withDrafts = LocalData(
+        apps: data.apps,
+        listingDrafts: {'a': draft, 'b': draft},
+        releaseDrafts: {
+          'a': ReleaseDraft(versionString: '2.4.0', applePlatform: 'IOS'),
+        },
+      );
+      final s = buildWidgetSnapshot(
+          data: withDrafts, apple: apple, google: google, now: now);
+      expect(s.pendingDraftCount, 3);
+      expect(s.toJson()['pendingDrafts'], 3);
+    });
+
+    test('los borradores de una app que ya no está no cuentan', () {
+      final orphan = LocalData(apps: data.apps, listingDrafts: {'z': draft});
+      final s = buildWidgetSnapshot(
+          data: orphan, apple: null, google: null, now: now);
+      expect(s.toJson().containsKey('pendingDrafts'), isFalse);
+    });
+  });
 }
