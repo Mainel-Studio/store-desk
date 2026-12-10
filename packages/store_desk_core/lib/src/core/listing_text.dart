@@ -12,6 +12,13 @@ enum ListingField {
   applePromotionalText(
       Store.apple, 170, ListingScope.always, 'promotionalText'),
   appleWhatsNew(Store.apple, 4000, ListingScope.version, 'whatsNew'),
+
+  /// URL de la política de privacidad (localización de la info de la app).
+  applePrivacyPolicyUrl(
+      Store.apple, 255, ListingScope.appInfo, 'privacyPolicyUrl'),
+
+  /// URL de soporte (localización de la versión).
+  appleSupportUrl(Store.apple, 255, ListingScope.version, 'supportUrl'),
   googleTitle(Store.google, 30, ListingScope.google, 'title'),
   googleShortDescription(
       Store.google, 80, ListingScope.google, 'shortDescription'),
@@ -424,7 +431,10 @@ enum ListingIssueKind {
   missingRequired(true),
   duplicateKeyword(false),
   keywordInNameOrSubtitle(false),
-  spaceAfterComma(false);
+  spaceAfterComma(false),
+
+  /// Idioma nuevo de App Store sin URL de privacidad o de soporte.
+  missingUrl(false);
 
   const ListingIssueKind(this.blocking);
 
@@ -451,6 +461,14 @@ class ListingIssue {
 const _appleRequired = [
   ListingField.appleName,
   ListingField.appleDescription,
+];
+
+/// URL que un idioma nuevo de App Store debería llevar: App Store no las
+/// copia de otro idioma y las pide al enviar a revisión (Manel,
+/// 2026-12-10). Es un aviso: el idioma se puede crear sin ellas.
+const _appleUrls = [
+  ListingField.applePrivacyPolicyUrl,
+  ListingField.appleSupportUrl,
 ];
 const _googleRequired = [
   ListingField.googleTitle,
@@ -550,6 +568,18 @@ Map<DraftKey, List<ListingIssue>> validateListing({
       final v = draft.edits[key]?.value ?? '';
       if (v.trim().isEmpty) {
         add(key, ListingIssue(ListingIssueKind.missingRequired, f.name));
+      }
+    }
+    if (store != Store.apple) continue;
+    for (final f in _appleUrls) {
+      final key = DraftKey(
+        store: store,
+        platform: draft.pendingVersion?.platform ?? apple?.platform,
+        locale: locale,
+        field: f,
+      );
+      if ((draft.edits[key]?.value ?? '').trim().isEmpty) {
+        add(key, ListingIssue(ListingIssueKind.missingUrl, f.name));
       }
     }
   }

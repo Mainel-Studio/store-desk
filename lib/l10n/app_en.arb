@@ -1150,5 +1150,17 @@
   "shotsSendingTitle": "Sending the screenshots",
   "shotsSendingNote": "The App Store takes a moment to process each image before placing it.",
   "shotsAnyDevice": "All devices",
-  "coreGoogleAutoReview": "Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play."
+  "coreGoogleAutoReview": "Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play.",
+  "listingFieldApplePrivacyUrl": "Privacy policy URL",
+  "listingFieldAppleSupportUrl": "Support URL",
+  "listingCopyUrls": "Copy URLs to other languages",
+  "listingCopyUrlsTitle": "Copy the privacy and support URLs",
+  "listingCopyUrlsFrom": "Copy from",
+  "listingCopyUrlsMissing": "Only to languages that lack them",
+  "listingCopyUrlsAll": "To every language (replaces the current ones)",
+  "listingCopyUrlsNote": "They go into the draft: you can customise them in each language before applying.",
+  "listingCopyUrlsAction": "Copy",
+  "listingCopyUrlsNone": "No language has a privacy or support URL yet. Write them in one and copy them to the others.",
+  "listingMissingUrl": "Missing: the App Store asks for it at review. Use «Copy URLs to other languages» or type it.",
+  "listingConfirmMissingUrls": "New App Store languages without a privacy or support URL: {locales}"
 }

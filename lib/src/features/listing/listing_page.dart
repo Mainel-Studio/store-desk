@@ -646,12 +646,24 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           ),
         ));
       }
-      children.add(_addLocaleButton(Store.apple));
       final fresh = <String>{
         for (final k in draft.newLocales.keys)
           if (k.$1 == Store.apple && !apple.locales.containsKey(k.$2)) k.$2,
       };
       final locales = <String>[...apple.locales.keys, ...fresh]..sort();
+      children.add(Wrap(spacing: DeskSpace.sm, children: [
+        _addLocaleButton(Store.apple),
+        if (locales.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: DeskSpace.sm),
+            child: TextButton.icon(
+              key: const ValueKey('copy-urls'),
+              onPressed: () => _copyUrls(apple, draft, locales),
+              icon: const Icon(Icons.link, size: DeskSize.smallIcon),
+              label: Text(l.listingCopyUrls),
+            ),
+          ),
+      ]));
       if (locales.isEmpty) children.add(_Notice(l.listingNoLocales));
       for (final loc in locales) {
         children.add(_localeBlock(
@@ -738,6 +750,55 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       ),
     );
+  }
+
+  /// Copia la URL de privacidad y la de soporte de un idioma a otros: a los
+  /// que no tienen o a todos. Solo toca lo editable; luego se puede cambiar
+  /// a mano en cada idioma.
+  Future<void> _copyUrls(AppleListingSnapshot apple, ListingDraft draft,
+      List<String> locales) async {
+    final platform = draft.pendingVersion?.platform ?? apple.platform;
+    DraftKey key(String loc, ListingField f) =>
+        DraftKey(store: Store.apple, platform: platform, locale: loc, field: f);
+    String value(String loc, ListingField f) =>
+        draft.edits[key(loc, f)]?.value ?? apple.locales[loc]?.values[f] ?? '';
+    const fields = [
+      ListingField.applePrivacyPolicyUrl,
+      ListingField.appleSupportUrl,
+    ];
+    final sources = [
+      for (final loc in locales)
+        if (fields.any((f) => value(loc, f).trim().isNotEmpty)) loc
+    ];
+    if (sources.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.listingCopyUrlsNone)));
+      return;
+    }
+    final picked = await showDialog<({String from, bool all})>(
+      context: context,
+      builder: (_) => _CopyUrlsDialog(
+        sources: sources,
+        preview: (loc) => [for (final f in fields) value(loc, f)],
+      ),
+    );
+    if (picked == null) return;
+    await _update((d) {
+      var next = d;
+      for (final loc in locales) {
+        if (loc == picked.from) continue;
+        for (final f in fields) {
+          final v = value(picked.from, f);
+          if (v.trim().isEmpty || !fieldEditable(f, apple, d)) continue;
+          if (!picked.all && value(loc, f).trim().isNotEmpty) continue;
+          final store = apple.locales[loc]?.values[f] ?? '';
+          next = next.withEdit(
+              key(loc, f), d.edits[key(loc, f)]?.base ?? store, v,
+              current: store);
+        }
+      }
+      return next;
+    });
   }
 
   Widget _addLocaleButton(Store store) => Align(
@@ -908,6 +969,7 @@ String _issueText(AppLocalizations l, ListingIssue i) {
     ListingIssueKind.duplicateKeyword => l.listingDuplicateKeyword(d),
     ListingIssueKind.keywordInNameOrSubtitle => l.listingKeywordInTitle(d),
     ListingIssueKind.spaceAfterComma => l.listingSpaceAfterComma,
+    ListingIssueKind.missingUrl => l.listingMissingUrl,
   };
 }
 
@@ -996,7 +1058,11 @@ class _FieldCellState extends State<_FieldCell> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Text(widget.label, style: theme.textTheme.labelLarge),
+            Flexible(
+              child: Text(widget.label,
+                  style: theme.textTheme.labelLarge,
+                  overflow: TextOverflow.ellipsis),
+            ),
             const SizedBox(width: DeskSpace.xs),
             if (isDraft)
               Text(l.listingDraftMark,
@@ -1111,6 +1177,88 @@ class _AddLocaleDialogState extends State<_AddLocaleDialog> {
           onPressed: () => Navigator.pop(context,
               (locale: _locale, copyFrom: _copy.isEmpty ? null : _copy)),
           child: Text(l.listingAddLocaleAction),
+        ),
+      ],
+    );
+  }
+}
+
+/// Elige de qué idioma se copian las URL y a cuáles.
+class _CopyUrlsDialog extends StatefulWidget {
+  const _CopyUrlsDialog({required this.sources, required this.preview});
+  final List<String> sources;
+  final List<String> Function(String locale) preview;
+
+  @override
+  State<_CopyUrlsDialog> createState() => _CopyUrlsDialogState();
+}
+
+class _CopyUrlsDialogState extends State<_CopyUrlsDialog> {
+  late String _from = widget.sources.first;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted =
+        TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final urls = widget.preview(_from);
+    return AlertDialog(
+      title: Text(l.listingCopyUrlsTitle),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.listingCopyUrlsFrom),
+            const SizedBox(height: DeskSpace.xs),
+            DeskSelect<String>(
+              key: const ValueKey('copy-urls-from'),
+              width: 220,
+              value: _from,
+              options: {for (final s in widget.sources) s: s},
+              onChanged: (v) => setState(() => _from = v),
+            ),
+            const SizedBox(height: DeskSpace.sm),
+            Text(
+                '${l.listingFieldApplePrivacyUrl}: '
+                '${urls[0].isEmpty ? '—' : urls[0]}',
+                style: muted),
+            Text(
+                '${l.listingFieldAppleSupportUrl}: '
+                '${urls[1].isEmpty ? '—' : urls[1]}',
+                style: muted),
+            const SizedBox(height: DeskSpace.md),
+            RadioGroup<bool>(
+              groupValue: _all,
+              onChanged: (v) => setState(() => _all = v ?? false),
+              child: Column(children: [
+                RadioListTile<bool>(
+                  key: const ValueKey('copy-urls-missing'),
+                  contentPadding: EdgeInsets.zero,
+                  value: false,
+                  title: Text(l.listingCopyUrlsMissing),
+                ),
+                RadioListTile<bool>(
+                  key: const ValueKey('copy-urls-all'),
+                  contentPadding: EdgeInsets.zero,
+                  value: true,
+                  title: Text(l.listingCopyUrlsAll),
+                ),
+              ]),
+            ),
+            Text(l.listingCopyUrlsNote, style: muted),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        FilledButton(
+          key: const ValueKey('copy-urls-confirm'),
+          onPressed: () => Navigator.pop(context, (from: _from, all: _all)),
+          child: Text(l.listingCopyUrlsAction),
         ),
       ],
     );

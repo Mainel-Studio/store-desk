@@ -2542,5 +2542,24 @@
   "shotsSendingTitle": "Enviando las capturas",
   "shotsSendingNote": "App Store tarda un poco en procesar cada imagen antes de colocarla.",
   "shotsAnyDevice": "Todos los dispositivos",
-  "coreGoogleAutoReview": "Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación."
+  "coreGoogleAutoReview": "Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.",
+  "listingFieldApplePrivacyUrl": "URL de la política de privacidad",
+  "listingFieldAppleSupportUrl": "URL de soporte",
+  "listingCopyUrls": "Copiar URL a otros idiomas",
+  "listingCopyUrlsTitle": "Copiar las URL de privacidad y soporte",
+  "listingCopyUrlsFrom": "Copiar de",
+  "listingCopyUrlsMissing": "Solo a los idiomas que no las tienen",
+  "listingCopyUrlsAll": "A todos los idiomas (sustituye las que hay)",
+  "listingCopyUrlsNote": "Quedan en el borrador: puedes personalizarlas en cada idioma antes de aplicar.",
+  "listingCopyUrlsAction": "Copiar",
+  "listingCopyUrlsNone": "Ningún idioma tiene todavía URL de privacidad ni de soporte. Escríbelas en uno y cópialas a los demás.",
+  "listingMissingUrl": "Falta: App Store la pide al enviar a revisión. Usa «Copiar URL a otros idiomas» o escríbela.",
+  "listingConfirmMissingUrls": "Idiomas nuevos de App Store sin URL de privacidad o de soporte: {locales}",
+  "@listingConfirmMissingUrls": {
+    "placeholders": {
+      "locales": {
+        "type": "String"
+      }
+    }
+  }
 }

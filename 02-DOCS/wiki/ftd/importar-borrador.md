@@ -20,7 +20,7 @@ aplica como siempre.
 
 Dentro:
 - Textos desde un JSON de fichas: `{idioma: {ios_locale, play_locale, ios: {name, subtitle,
-  keywords, promo, description, whats_new}, play: {title, short, full}}}`. Los idiomas que la
+  keywords, promo, description, whats_new, privacy_url, support_url}, play: {title, short, full}}}`. Los idiomas que la
   tienda aún no tiene se añaden como idiomas nuevos. La base de cada edición es el valor actual de
   la tienda, igual que al escribir a mano.
 - Capturas desde `<idioma>/app-store/iphone/`, `<idioma>/app-store/ipad-13/` y
@@ -73,3 +73,9 @@ Fuera:
 
 ## Next
 Fusionado en main el 2026-12-10 (6733ce5).
+
+## Después (2026-12-10)
+
+- `ios.privacy_url` y `ios.support_url` se importan a las URL de privacidad y de soporte de App
+  Store (campos nuevos de Textos). Si faltan en un idioma nuevo, Textos lo avisa y el botón «Copiar
+  URL a otros idiomas» las rellena desde otro idioma.

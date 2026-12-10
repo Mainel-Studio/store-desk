@@ -5306,6 +5306,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.'**
   String get coreGoogleAutoReview;
+
+  /// No description provided for @listingFieldApplePrivacyUrl.
+  ///
+  /// In es, this message translates to:
+  /// **'URL de la política de privacidad'**
+  String get listingFieldApplePrivacyUrl;
+
+  /// No description provided for @listingFieldAppleSupportUrl.
+  ///
+  /// In es, this message translates to:
+  /// **'URL de soporte'**
+  String get listingFieldAppleSupportUrl;
+
+  /// No description provided for @listingCopyUrls.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar URL a otros idiomas'**
+  String get listingCopyUrls;
+
+  /// No description provided for @listingCopyUrlsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar las URL de privacidad y soporte'**
+  String get listingCopyUrlsTitle;
+
+  /// No description provided for @listingCopyUrlsFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar de'**
+  String get listingCopyUrlsFrom;
+
+  /// No description provided for @listingCopyUrlsMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo a los idiomas que no las tienen'**
+  String get listingCopyUrlsMissing;
+
+  /// No description provided for @listingCopyUrlsAll.
+  ///
+  /// In es, this message translates to:
+  /// **'A todos los idiomas (sustituye las que hay)'**
+  String get listingCopyUrlsAll;
+
+  /// No description provided for @listingCopyUrlsNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan en el borrador: puedes personalizarlas en cada idioma antes de aplicar.'**
+  String get listingCopyUrlsNote;
+
+  /// No description provided for @listingCopyUrlsAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get listingCopyUrlsAction;
+
+  /// No description provided for @listingCopyUrlsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún idioma tiene todavía URL de privacidad ni de soporte. Escríbelas en uno y cópialas a los demás.'**
+  String get listingCopyUrlsNone;
+
+  /// No description provided for @listingMissingUrl.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta: App Store la pide al enviar a revisión. Usa «Copiar URL a otros idiomas» o escríbela.'**
+  String get listingMissingUrl;
+
+  /// No description provided for @listingConfirmMissingUrls.
+  ///
+  /// In es, this message translates to:
+  /// **'Idiomas nuevos de App Store sin URL de privacidad o de soporte: {locales}'**
+  String listingConfirmMissingUrls(String locales);
 }
 
 class _AppLocalizationsDelegate

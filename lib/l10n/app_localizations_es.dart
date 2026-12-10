@@ -3417,4 +3417,46 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get coreGoogleAutoReview =>
       'Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.';
+
+  @override
+  String get listingFieldApplePrivacyUrl => 'URL de la política de privacidad';
+
+  @override
+  String get listingFieldAppleSupportUrl => 'URL de soporte';
+
+  @override
+  String get listingCopyUrls => 'Copiar URL a otros idiomas';
+
+  @override
+  String get listingCopyUrlsTitle => 'Copiar las URL de privacidad y soporte';
+
+  @override
+  String get listingCopyUrlsFrom => 'Copiar de';
+
+  @override
+  String get listingCopyUrlsMissing => 'Solo a los idiomas que no las tienen';
+
+  @override
+  String get listingCopyUrlsAll =>
+      'A todos los idiomas (sustituye las que hay)';
+
+  @override
+  String get listingCopyUrlsNote =>
+      'Quedan en el borrador: puedes personalizarlas en cada idioma antes de aplicar.';
+
+  @override
+  String get listingCopyUrlsAction => 'Copiar';
+
+  @override
+  String get listingCopyUrlsNone =>
+      'Ningún idioma tiene todavía URL de privacidad ni de soporte. Escríbelas en uno y cópialas a los demás.';
+
+  @override
+  String get listingMissingUrl =>
+      'Falta: App Store la pide al enviar a revisión. Usa «Copiar URL a otros idiomas» o escríbela.';
+
+  @override
+  String listingConfirmMissingUrls(String locales) {
+    return 'Idiomas nuevos de App Store sin URL de privacidad o de soporte: $locales';
+  }
 }

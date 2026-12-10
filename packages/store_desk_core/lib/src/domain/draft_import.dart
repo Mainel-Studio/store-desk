@@ -38,6 +38,8 @@ const _appleKeys = {
   'promo': ListingField.applePromotionalText,
   'description': ListingField.appleDescription,
   'whats_new': ListingField.appleWhatsNew,
+  'privacy_url': ListingField.applePrivacyPolicyUrl,
+  'support_url': ListingField.appleSupportUrl,
 };
 
 const _googleKeys = {
