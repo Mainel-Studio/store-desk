@@ -37,7 +37,11 @@ final _groups = [
       displayClass: 'IPAD_13_DISPLAY'),
 ];
 
-AppleListingSnapshot _apple({bool editable = true}) => AppleListingSnapshot(
+AppleListingSnapshot _apple({bool editable = true, bool info = true}) =>
+    AppleListingSnapshot(
+      editableInfo: editable && info
+          ? const AppleInfoRef(id: 'i', state: 'PREPARE_FOR_SUBMISSION')
+          : null,
       editableVersion: editable
           ? const AppleVersionRef(
               id: 'v1',
@@ -168,6 +172,65 @@ void main() {
     expect(r.listing.edits[other]!.value, 'Desc');
   });
 
+  test('textos: nombre y subtítulo solo si la información es editable', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(info: false),
+      google: _google(),
+    );
+    expect(
+        r.listing.edits.keys.where((k) =>
+            k.store == Store.apple &&
+            (k.field == ListingField.appleName ||
+                k.field == ListingField.appleSubtitle)),
+        isEmpty);
+    expect(r.skipped.single, contains('no se pueden editar ahora'));
+  });
+
+  test('textos: sin ficha leída dice por qué', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      appleError: 'clave caducada',
+      googleError: 'sin red',
+    );
+    expect(r.skipped, [
+      'App Store: no se pudo leer la ficha (clave caducada); textos sin '
+          'importar.',
+      'Google Play: no se pudo leer la ficha (sin red); textos sin importar.',
+    ]);
+  });
+
+  test('textos: dos idiomas con el mismo locale, gana el primero', () {
+    final r = importDraft(
+      locales: parseListingImport({
+        ..._json,
+        'es-copia': {
+          'ios_locale': 'es-ES',
+          'ios': {'subtitle': 'Otro'},
+        },
+      }),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+    );
+    expect(
+        r
+            .listing
+            .edits[const DraftKey(
+                store: Store.apple,
+                platform: 'IOS',
+                locale: 'es-ES',
+                field: ListingField.appleSubtitle)]!
+            .value,
+        'Reto diario');
+    expect(r.skipped.single, contains('ya viene de es'));
+  });
+
   test('carpetas: reconoce las tres rutas de capturas', () {
     const langs = {'es', 'pt-BR'};
     expect(shotKindOf(['todas', 'es', 'app-store', 'iphone', '01.png'], langs),
@@ -179,6 +242,13 @@ void main() {
     expect(shotKindOf(['es', 'google-play', 'a.txt'], langs), isNull);
     expect(shotKindOf(['fr', 'google-play', 'a.png'], langs), isNull);
     expect(shotKindOf(['es', 'app-store', 'watch', 'a.png'], langs), isNull);
+    expect(shotKindOf(['es', 'app-store', 'header.png'], langs),
+        ('es', ImportShotKind.appleHeader));
+    expect(shotKindOf(['b', 'es', 'app-store', 'search-results.jpg'], langs),
+        ('es', ImportShotKind.appleSearch));
+    expect(shotKindOf(['es', 'google-play', 'feature-graphic.png'], langs),
+        ('es', ImportShotKind.googleFeature));
+    expect(shotKindOf(['es', 'app-store', 'otra.png'], langs), isNull);
   });
 
   test('capturas: grupo de Apple por medidas, orden por nombre, Google', () {
@@ -208,7 +278,7 @@ void main() {
         hasLength(1));
     expect(s.library, hasLength(4));
     expect(r.slots, hasLength(3));
-    expect(r.skipped, isEmpty);
+    expect(r.skipped, ['ja/google-play: 1 imágenes, mínimo 2.']);
   });
 
   test('capturas: medidas que no caben se importan con aviso', () {
@@ -226,6 +296,60 @@ void main() {
     // Sin grupo que encaje: el primero (el obligatorio), con aviso.
     expect(r.shots.draft.keys.single.slot, 'IPHONE_MEDIUM');
     expect(r.skipped.first, contains('x.png: appleSize'));
-    expect(r.skipped, contains('ja: sin capturas en la carpeta.'));
+    expect(r.skipped, contains('ja: sin imágenes en la carpeta.'));
+  });
+
+  test(
+      'promocionales: cabecera en cada dispositivo que la admite, gráfico '
+      'destacado de Google', () {
+    AppleShotGroup creative(String id, String platform, String type) =>
+        AppleShotGroup(
+          id: id,
+          platform: platform,
+          placementType: type,
+          maxCount: 1,
+          specs: const [
+            AppleImageSpec(
+                specId: 'c',
+                minWidth: 3840,
+                maxWidth: 3840,
+                minHeight: 1646,
+                maxHeight: 1646),
+          ],
+        );
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      appleGroups: [
+        ..._groups,
+        creative('IPHONE_LARGE', 'IPHONE_APP_STORE', kAppleHeader),
+        creative('IPAD_13', 'IPAD_APP_STORE', kAppleHeader),
+      ],
+      images: [
+        ImportedShot('es', ImportShotKind.appleHeader,
+            _img('header.png', w: 3840, h: 1646)),
+        ImportedShot('es', ImportShotKind.appleSearch,
+            _img('search-results.png', w: 3840, h: 2560)),
+        ImportedShot('es', ImportShotKind.googleFeature,
+            _img('feature-graphic.png', w: 1024, h: 500)),
+        ImportedShot(
+            'ja', ImportShotKind.google, _img('01.png', w: 1080, h: 1920)),
+      ],
+    );
+    final keys = r.shots.draft.keys.map((k) => k.toKeyString()).toSet();
+    expect(keys, {
+      'apple|es-ES|HEADER:IPHONE_LARGE',
+      'apple|es-ES|HEADER:IPAD_13',
+      'google|es-ES|featureGraphic',
+      'google|ja-JP|phoneScreenshots',
+    });
+    expect(r.skipped, [
+      'es/app-store/search-results: App Store no admite 3840×2560 en ningún '
+          'dispositivo; no se importa.',
+      'ja/google-play: 1 imágenes, mínimo 2.',
+    ]);
   });
 }

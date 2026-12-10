@@ -19,16 +19,30 @@ import '../../providers.dart';
 /// JSON de fichas más grande que se intenta leer.
 const _maxJsonBytes = 5 * 1024 * 1024;
 
+/// Imagen más grande que se lee: ninguna tienda admite más.
+const _maxImageBytes = 50 * 1024 * 1024;
+
 /// Lo leído de la carpeta: fichas, capturas descritas y sus bytes.
 class _Folder {
-  _Folder(this.source, this.locales, this.shots, this.bytes);
+  _Folder(this.source, this.locales, this.shots, this.bytes,
+      {this.tooBig = const []});
   final String source;
   final List<ImportedLocale> locales;
   final List<ImportedShot> shots;
   final Map<String, (String, Uint8List)> bytes;
+
+  /// Imágenes que no se leyeron por tamaño.
+  final List<String> tooBig;
 }
 
-Future<_Folder?> _readFolder(String root) async {
+/// La carpeta no tiene un JSON de fichas válido; [reason]: por qué falló
+/// el último que lo parecía.
+class _NoListings implements Exception {
+  const _NoListings(this.reason);
+  final String? reason;
+}
+
+Future<_Folder> _readFolder(String root) async {
   final dir = Directory(root);
   final files = await dir
       .list(recursive: true, followLinks: false)
@@ -46,6 +60,7 @@ Future<_Folder?> _readFolder(String root) async {
       .toList()
     ..sort((a, b) => a.path.compareTo(b.path));
   String? source;
+  String? reason;
   List<ImportedLocale>? locales;
   for (final f in jsons) {
     if (await f.length() > _maxJsonBytes) continue;
@@ -53,20 +68,26 @@ Future<_Folder?> _readFolder(String root) async {
       locales = parseListingImport(jsonDecode(await f.readAsString()));
       source = rel(f).join('/');
       break;
-    } on FormatException {
+    } on FormatException catch (e) {
+      reason = '${rel(f).join('/')}: ${e.message}';
       continue;
     }
   }
-  if (locales == null) return null;
+  if (locales == null) throw _NoListings(reason);
 
   final langs = {for (final l in locales) l.lang};
   final now = DateTime.now();
   final shots = <ImportedShot>[];
   final bytes = <String, (String, Uint8List)>{};
+  final tooBig = <String>[];
   for (final f in files) {
     final segments = rel(f);
     final kind = shotKindOf(segments, langs);
     if (kind == null) continue;
+    if (await f.length() > _maxImageBytes) {
+      tooBig.add(segments.join('/'));
+      continue;
+    }
     final data = await f.readAsBytes();
     final LibraryImage img;
     try {
@@ -77,7 +98,7 @@ Future<_Folder?> _readFolder(String root) async {
     shots.add(ImportedShot(kind.$1, kind.$2, img));
     bytes[img.id] = (segments.last, data);
   }
-  return _Folder(source!, locales, shots, bytes);
+  return _Folder(source!, locales, shots, bytes, tooBig: tooBig);
 }
 
 /// Pide la carpeta, lee las fichas de las tiendas y guarda el borrador si
@@ -111,6 +132,8 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
   ));
 
   _Folder? folder;
+  String? noListings;
+  Object? groupsError;
   ListingSnapshots? appleListing;
   ListingSnapshots? googleListing;
   var groups = const <AppleShotGroup>[];
@@ -122,25 +145,29 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
     ref.listenManual(appleShotsProvider(key), (_, __) {}),
   ];
   try {
-    folder = await _readFolder(path);
-    if (folder != null) {
+    final read = folder = await _readFolder(path);
+    {
       if (app.appleAppId != null) {
         appleListing = await ref.read(appleListingProvider(key).future);
       }
       if (app.googlePackage?.isNotEmpty ?? false) {
         googleListing = await ref.read(googleListingProvider(app.id).future);
       }
-      final wantsApple =
-          folder.shots.any((s) => s.kind != ImportShotKind.google);
+      final wantsApple = read.shots.any((s) =>
+          s.kind != ImportShotKind.google &&
+          s.kind != ImportShotKind.googleFeature);
       if (wantsApple && app.appleAppId != null) {
         try {
           groups = (await ref.read(appleShotsProvider(key).future))?.groups ??
               const [];
-        } catch (_) {
+        } catch (e) {
           // Sin grupos: importDraft avisa de cada carpeta de App Store.
+          groupsError = e;
         }
       }
     }
+  } on _NoListings catch (e) {
+    noListings = e.reason ?? '';
   } catch (e) {
     error = e;
   } finally {
@@ -154,11 +181,14 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
     snack(l.draftImportReadError(errorText(l, error)));
     return;
   }
-  if (folder == null) {
-    snack(l.draftImportNoJson);
+  if (noListings != null || folder == null) {
+    snack(noListings == null || noListings.isEmpty
+        ? l.draftImportNoJson
+        : '${l.draftImportNoJson} $noListings');
     return;
   }
   final f = folder;
+  String? why(Object? e) => e == null ? null : errorText(l, e);
 
   DraftImportResult compute(LocalData d) => importDraft(
         locales: f.locales,
@@ -166,6 +196,8 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
         shots: d.screenshots[app.id] ?? AppScreenshots(),
         apple: appleListing?.apple,
         google: googleListing?.google,
+        appleError: why(appleListing?.appleError),
+        googleError: why(googleListing?.googleError),
         images: f.shots,
         appleGroups: groups,
         hasApple: app.appleAppId != null,
@@ -174,7 +206,22 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
 
   final local = ref.read(localDataProvider).valueOrNull;
   if (local == null) return;
-  final preview = compute(local);
+  final base = compute(local);
+  final preview = DraftImportResult(
+    listing: base.listing,
+    shots: base.shots,
+    textEdits: base.textEdits,
+    newLocales: base.newLocales,
+    slots: base.slots,
+    images: base.images,
+    skipped: [
+      if (groupsError != null)
+        'App Store: no se leyeron los dispositivos '
+            '(${errorText(l, groupsError)}); imágenes sin importar.',
+      ...base.skipped,
+      for (final p in f.tooBig) '$p: más de 50 MB; no se lee.',
+    ],
+  );
   final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
@@ -224,7 +271,7 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
         ),
       ) ??
       false;
-  if (!ok) return;
+  if (!ok || !context.mounted) return;
 
   try {
     final library = ref.read(shotLibraryProvider);

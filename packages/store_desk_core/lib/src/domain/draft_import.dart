@@ -6,7 +6,12 @@
 import '../core/listing_text.dart';
 import '../core/models.dart';
 import '../core/screenshots.dart';
-import 'screenshot_service.dart' show appleImageIssues, googleImageIssues;
+import 'screenshot_service.dart'
+    show
+        appleImageIssues,
+        googleImageIssues,
+        googleMaxImages,
+        kGoogleMinPhoneShots;
 
 /// Textos de un idioma del JSON de fichas.
 class ImportedLocale {
@@ -77,10 +82,23 @@ List<ImportedLocale> parseListingImport(Object? json) {
   return out;
 }
 
-/// Tipo de captura según su carpeta.
-enum ImportShotKind { iphone, ipad, google }
+/// Tipo de imagen según su carpeta y nombre.
+enum ImportShotKind {
+  iphone,
+  ipad,
+  google,
 
-/// Una imagen ya copiada a la biblioteca, con su idioma y tipo.
+  /// `<idioma>/app-store/header.*`: cabecera de la página del producto.
+  appleHeader,
+
+  /// `<idioma>/app-store/search-results.*`: resultado de búsqueda.
+  appleSearch,
+
+  /// `<idioma>/google-play/feature-graphic.*`: gráfico destacado.
+  googleFeature,
+}
+
+/// Una imagen ya descrita, con su idioma y tipo.
 class ImportedShot {
   const ImportedShot(this.lang, this.kind, this.image);
   final String lang;
@@ -88,26 +106,32 @@ class ImportedShot {
   final LibraryImage image;
 }
 
-/// Tipo de captura de una ruta relativa a la carpeta elegida, si está en
-/// `<idioma>/app-store/iphone/`, `<idioma>/app-store/ipad-13/` o
-/// `<idioma>/google-play/` y es PNG o JPEG. null: no es una captura.
+/// Tipo de imagen de una ruta relativa a la carpeta elegida. Capturas en
+/// `<idioma>/app-store/iphone/`, `<idioma>/app-store/ipad-13/` y
+/// `<idioma>/google-play/`; imágenes promocionales en
+/// `<idioma>/app-store/header.*`, `<idioma>/app-store/search-results.*` y
+/// `<idioma>/google-play/feature-graphic.*`. Solo PNG o JPEG. null: no es
+/// una imagen que se importe.
 (String lang, ImportShotKind kind)? shotKindOf(
     List<String> segments, Set<String> langs) {
   if (segments.length < 3) return null;
   final name = segments.last.toLowerCase();
-  if (!(name.endsWith('.png') ||
-      name.endsWith('.jpg') ||
-      name.endsWith('.jpeg'))) {
-    return null;
-  }
+  final dot = name.lastIndexOf('.');
+  if (dot < 0) return null;
+  final ext = name.substring(dot + 1);
+  if (!const {'png', 'jpg', 'jpeg'}.contains(ext)) return null;
+  final stem = name.substring(0, dot);
   final dirs = segments.sublist(0, segments.length - 1);
   for (var i = dirs.length - 1; i >= 0; i--) {
     if (!langs.contains(dirs[i])) continue;
     final rest = dirs.sublist(i + 1).join('/');
-    final kind = switch (rest) {
-      'app-store/iphone' => ImportShotKind.iphone,
-      'app-store/ipad-13' => ImportShotKind.ipad,
-      'google-play' => ImportShotKind.google,
+    final kind = switch ((rest, stem)) {
+      ('app-store/iphone', _) => ImportShotKind.iphone,
+      ('app-store/ipad-13', _) => ImportShotKind.ipad,
+      ('app-store', 'header') => ImportShotKind.appleHeader,
+      ('app-store', 'search-results') => ImportShotKind.appleSearch,
+      ('google-play', 'feature-graphic') => ImportShotKind.googleFeature,
+      ('google-play', _) => ImportShotKind.google,
       _ => null,
     };
     if (kind != null) return (dirs[i], kind);
@@ -133,10 +157,10 @@ class DraftImportResult {
   /// Campos de texto que cambian respecto a la tienda.
   final int textEdits;
 
-  /// Idiomas que la tienda no tenía (`apple:it`, `google:ja-JP`…).
+  /// Idiomas que la tienda no tenía (`App Store: it`, `Google Play: ja-JP`…).
   final List<String> newLocales;
 
-  /// Ranuras de capturas que se sustituyen.
+  /// Ranuras de imágenes que se sustituyen.
   final List<ShotSlot> slots;
   final int images;
 
@@ -144,24 +168,32 @@ class DraftImportResult {
   final List<String> skipped;
 }
 
-const _devicePlatform = {
-  ImportShotKind.iphone: 'IPHONE_APP_STORE',
-  ImportShotKind.ipad: 'IPAD_APP_STORE',
-};
+const _devicePlatforms = ['IPHONE_APP_STORE', 'IPAD_APP_STORE'];
 
-/// Une las fichas y las capturas al borrador de la app.
+String _dirOf(ImportShotKind k) => switch (k) {
+      ImportShotKind.iphone => 'app-store/iphone',
+      ImportShotKind.ipad => 'app-store/ipad-13',
+      ImportShotKind.appleHeader => 'app-store/header',
+      ImportShotKind.appleSearch => 'app-store/search-results',
+      ImportShotKind.google => 'google-play',
+      ImportShotKind.googleFeature => 'google-play/feature-graphic',
+    };
+
+/// Une las fichas y las imágenes al borrador de la app.
 ///
 /// [apple] y [google] son las fichas leídas ahora de cada tienda (null: la
 /// app no está en esa tienda o no se pudo leer; entonces esa tienda se
-/// salta). [appleGroups] son los grupos de capturas de App Store. El
-/// borrador que ya hubiera se conserva salvo en los campos y ranuras que
-/// se importan.
+/// salta y se avisa con [appleError] o [googleError] si se sabe por qué).
+/// [appleGroups] son los grupos de imágenes de App Store. El borrador que
+/// ya hubiera se conserva salvo en los campos y ranuras que se importan.
 DraftImportResult importDraft({
   required List<ImportedLocale> locales,
   required ListingDraft draft,
   required AppScreenshots shots,
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  String? appleError,
+  String? googleError,
   List<ImportedShot> images = const [],
   List<AppleShotGroup> appleGroups = const [],
   bool hasApple = true,
@@ -179,10 +211,15 @@ DraftImportResult importDraft({
   final appleReady = apple != null &&
       (apple.editableVersion != null || draft.pendingVersion != null);
   if (hasApple && apple == null) {
-    skipped.add('App Store: no se pudo leer la ficha; textos sin importar.');
+    skipped.add('App Store: no se pudo leer la ficha'
+        '${appleError == null ? '' : ' ($appleError)'}; textos sin importar.');
   } else if (hasApple && !appleReady) {
     skipped.add('App Store: no hay versión editable; prepara una versión '
         'antes de importar los textos.');
+  }
+  if (hasGoogle && google == null) {
+    skipped.add('Google Play: no se pudo leer la ficha'
+        '${googleError == null ? '' : ' ($googleError)'}; textos sin importar.');
   }
 
   ListingDraft put(Store store, String? platform, String locale, ListingField f,
@@ -200,21 +237,48 @@ DraftImportResult importDraft({
     return result;
   }
 
+  final seen = <(Store, String), String>{};
+  bool firstFor(Store store, String locale, String lang) {
+    final other = seen[(store, locale)];
+    if (other == null) {
+      seen[(store, locale)] = lang;
+      return true;
+    }
+    skipped.add('$lang: ${store == Store.apple ? 'App Store' : 'Google Play'} '
+        '$locale ya viene de $other; se ignora.');
+    return false;
+  }
+
+  final notEditable = <ListingField>{};
   for (final loc in locales) {
     final aLoc = loc.appleLocale;
-    if (hasApple && appleReady && aLoc != null && loc.apple.isNotEmpty) {
+    if (hasApple &&
+        appleReady &&
+        aLoc != null &&
+        loc.apple.isNotEmpty &&
+        firstFor(Store.apple, aLoc, loc.lang)) {
       final now = apple.locales[aLoc]?.values;
       if (now == null && !next.newLocales.containsKey((Store.apple, aLoc))) {
         next = next.withNewLocale(Store.apple, aLoc, null);
         added.add('App Store: $aLoc');
       }
       for (final e in loc.apple.entries) {
+        // Lo mismo que la pantalla deja escribir (nombre y subtítulo
+        // necesitan la información de la app editable).
+        if (!fieldEditable(e.key, apple, next)) {
+          notEditable.add(e.key);
+          continue;
+        }
         next = put(Store.apple, applePlatform, aLoc, e.key, e.value,
             now?[e.key] ?? '');
       }
     }
     final gLoc = loc.googleLocale;
-    if (hasGoogle && google != null && gLoc != null && loc.google.isNotEmpty) {
+    if (hasGoogle &&
+        google != null &&
+        gLoc != null &&
+        loc.google.isNotEmpty &&
+        firstFor(Store.google, gLoc, loc.lang)) {
       final now = google.locales[gLoc];
       if (now == null && !next.newLocales.containsKey((Store.google, gLoc))) {
         next = next.withNewLocale(Store.google, gLoc, null);
@@ -225,11 +289,12 @@ DraftImportResult importDraft({
       }
     }
   }
-  if (hasGoogle && google == null) {
-    skipped.add('Google Play: no se pudo leer la ficha; textos sin importar.');
+  if (notEditable.isNotEmpty) {
+    skipped.add('App Store: ${notEditable.map((f) => f.apiKey).join(', ')} '
+        'no se pueden editar ahora; no se importan.');
   }
 
-  // ------------------------------------------------------------ Capturas
+  // ------------------------------------------------------------ Imágenes
   final byLang = {for (final l in locales) l.lang: l};
   final groups = <(String, ImportShotKind), List<LibraryImage>>{};
   for (final s in images) {
@@ -240,65 +305,108 @@ DraftImportResult importDraft({
       final c = a.$1.compareTo(b.$1);
       return c != 0 ? c : a.$2.index.compareTo(b.$2.index);
     });
+
+  void place(ShotSlot slot, List<LibraryImage> imgs) {
+    out = imgs.fold(out, (a, i) => a.withImage(i));
+    out = out.withSlot(slot, [for (final i in imgs) i.id]);
+    slots.add(slot);
+  }
+
   for (final k in keys) {
     final (lang, kind) = k;
     final imgs = groups[k]!..sort((a, b) => a.fileName.compareTo(b.fileName));
     final loc = byLang[lang];
-    final ShotSlot slot;
-    if (kind == ImportShotKind.google) {
+    final where = '$lang/${_dirOf(kind)}';
+
+    if (kind == ImportShotKind.google || kind == ImportShotKind.googleFeature) {
       final gLoc = loc?.googleLocale;
       if (!hasGoogle || gLoc == null) {
-        skipped.add('$lang/google-play: sin idioma de Google Play.');
+        skipped.add('$where: sin idioma de Google Play.');
         continue;
       }
+      final type =
+          kind == ImportShotKind.google ? 'phoneScreenshots' : 'featureGraphic';
       final bad = [
         for (final i in imgs)
-          for (final p in googleImageIssues(i)) '${i.fileName}: $p'
+          for (final p in googleImageIssues(i, type)) '${i.fileName}: $p'
       ];
-      if (bad.isNotEmpty) {
-        skipped.add('$lang/google-play: ${bad.join(', ')}');
+      if (bad.isNotEmpty) skipped.add('$where: ${bad.join(', ')}');
+      final max = googleMaxImages(type);
+      if (imgs.length > max) {
+        skipped.add('$where: ${imgs.length} imágenes, máximo $max.');
       }
-      slot = ShotSlot(Store.google, gLoc, 'phoneScreenshots');
-    } else {
-      final aLoc = loc?.appleLocale;
-      final dir = kind == ImportShotKind.iphone ? 'iphone' : 'ipad-13';
-      if (!hasApple || aLoc == null) {
-        skipped.add('$lang/app-store/$dir: sin idioma de App Store.');
-        continue;
+      if (type == 'phoneScreenshots' && imgs.length < kGoogleMinPhoneShots) {
+        skipped.add('$where: ${imgs.length} imágenes, mínimo '
+            '$kGoogleMinPhoneShots.');
       }
+      place(ShotSlot(Store.google, gLoc, type), imgs);
+      continue;
+    }
+
+    final aLoc = loc?.appleLocale;
+    if (!hasApple || aLoc == null) {
+      skipped.add('$where: sin idioma de App Store.');
+      continue;
+    }
+    final placement = switch (kind) {
+      ImportShotKind.appleHeader => kAppleHeader,
+      ImportShotKind.appleSearch => kAppleSearch,
+      _ => kAppleScreenshot,
+    };
+    bool fits(AppleShotGroup g) =>
+        imgs.every((i) => appleImageIssues(i, g).isEmpty);
+    // Capturas: un dispositivo, el de la carpeta. Cabecera y búsqueda: la
+    // misma imagen en cada dispositivo que la admita.
+    final platforms = switch (kind) {
+      ImportShotKind.iphone => const ['IPHONE_APP_STORE'],
+      ImportShotKind.ipad => const ['IPAD_APP_STORE'],
+      _ => _devicePlatforms,
+    };
+    var placed = false;
+    for (final platform in platforms) {
       final candidates = sortAppleShotGroups([
         for (final g in appleGroups)
-          if (g.platform == _devicePlatform[kind]) g
+          if (g.platform == platform && g.placementType == placement) g
       ]);
-      final group = candidates
-              .where((g) => imgs.every((i) => appleImageIssues(i, g).isEmpty))
-              .firstOrNull ??
-          candidates.firstOrNull;
-      if (group == null) {
-        skipped.add('$lang/app-store/$dir: App Store no ofrece ese '
-            'dispositivo.');
+      final fitting = candidates.where(fits).firstOrNull;
+      if (placement != kAppleScreenshot) {
+        // Una imagen promocional que no cabe en un dispositivo no se pone.
+        if (fitting == null) continue;
+        if (imgs.length > fitting.maxCount) {
+          skipped.add('$where: ${imgs.length} imágenes, máximo '
+              '${fitting.maxCount}.');
+        }
+        place(ShotSlot(Store.apple, aLoc, fitting.slotId), imgs);
+        placed = true;
         continue;
       }
+      final group = fitting ?? candidates.firstOrNull;
+      if (group == null) continue;
       final bad = [
         for (final i in imgs)
           for (final p in appleImageIssues(i, group)) '${i.fileName}: $p'
       ];
       if (bad.isNotEmpty) {
-        skipped.add('$lang/app-store/$dir (${group.id}): ${bad.join(', ')}');
+        skipped.add('$where (${group.id}): ${bad.join(', ')}');
       }
       if (imgs.length > group.maxCount) {
-        skipped.add('$lang/app-store/$dir: ${imgs.length} imágenes, '
-            'máximo ${group.maxCount}.');
+        skipped.add('$where: ${imgs.length} imágenes, máximo '
+            '${group.maxCount}.');
       }
-      slot = ShotSlot(Store.apple, aLoc, group.id);
+      place(ShotSlot(Store.apple, aLoc, group.slotId), imgs);
+      placed = true;
     }
-    out = imgs.fold(out, (a, i) => a.withImage(i));
-    out = out.withSlot(slot, [for (final i in imgs) i.id]);
-    slots.add(slot);
+    if (!placed) {
+      final sizes = imgs.map((i) => '${i.width}×${i.height}').toSet();
+      skipped.add('$where: App Store no admite ${sizes.join(', ')} en '
+          'ningún dispositivo; no se importa.');
+    }
   }
-  for (final l in locales) {
-    if (!groups.keys.any((k) => k.$1 == l.lang) && images.isNotEmpty) {
-      skipped.add('${l.lang}: sin capturas en la carpeta.');
+  if (images.isNotEmpty) {
+    for (final l in locales) {
+      if (!groups.keys.any((k) => k.$1 == l.lang)) {
+        skipped.add('${l.lang}: sin imágenes en la carpeta.');
+      }
     }
   }
 
