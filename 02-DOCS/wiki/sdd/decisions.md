@@ -129,3 +129,29 @@ topic: sdd
   columna, mediano en fila; sin AdMob, dos cifras como hoy; iOS descarga AdMob con la credencial importada (al
   abrir, cada 3 h y en segundo plano). Spec aparte de `widgets-metricas` (borrador de otra rama) para no mezclar
   su aprobación con este ciclo.
+
+## 2026-12-10 — Anuncios en los widgets: decisiones de la implementación (widgets-anuncios)
+
+- **Tramo sin ganancias es 0, no ausente** (`adEarningsBySpan`): `filterSeries` ya suma los tramos vacíos como 0, así que
+  el resumen hace lo mismo. Solo así la suma del widget cuadra con `adsPortfolioTotal` (CA1); «—» queda para «ningún
+  tramo de AdMob en el periodo».
+- **`ads: true` solo cuando AdMob está conectado**: con cuenta sin datos el widget enseña «—»; sin cuenta no enseña la
+  columna. Las claves nuevas son opcionales y la versión del formato se queda en 1: un widget viejo las ignora y uno
+  nuevo lee un resumen viejo como «sin AdMob».
+- **`admobOnMacProvider` sigue siendo «puede enlazar» (macOS y Windows)**; el nuevo `admobCanSyncProvider` es «puede
+  traer el histórico» (lo anterior más iOS). Así los tests que simulan macOS siguen valiendo y el enlace no se abre en
+  iOS. La descarga de iOS reutiliza la credencial importada (cliente OAuth dentro de la credencial, no el de la
+  compilación).
+- **Histórico de iOS en la carpeta de la app** (`admobLocalHistoryFor(ios: true)`): `LocalAdHistory.macOS()` lee el
+  llavero del Mac y no sirve en iPhone. Las asociaciones e ignoradas de AdMob viven en el iPhone (Q3 en review-after).
+- **AdMob en el refresco en segundo plano** va con `Future.wait` a la vez que las tiendas, dentro del mismo presupuesto de
+  25 s. Un fallo de AdMob se queda en su tarjeta y no toca el resumen de tiendas; si no le da tiempo, se guarda lo que
+  hay.
+- **`admobSyncProvider` invalida el histórico y la última sincronización tras guardar**: así la app y el widget ven los
+  datos nuevos también cuando el refresco se lanza desde el canal (app abierta), sin pasar por la tarjeta.
+- **El widget solo se vuelve a escribir cuando AdMob cambia de valor** (`identical(prev, next)`): sin cuenta, pasar de
+  «cargando» a «sin cuenta» no escribe otra vez el mismo resumen.
+- **Se quita la clave `admobDataOnMac`** de los dos ARB y se regenera `gen-l10n`: el texto «se traen desde el Mac» ya
+  no es cierto en iOS.
+- **Swift sin tests unitarios**: se verifica con `swiftc -typecheck` (macOS e iOS simulador) y con los dos builds de
+  Flutter, que compilan la extensión del widget. No se ha probado en un dispositivo: queda para la prueba manual (T7).
