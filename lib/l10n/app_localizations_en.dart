@@ -2394,4 +2394,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admobDataOnMac => 'AdMob earnings are fetched from the Mac.';
+
+  @override
+  String get admobNoLinkedApps => 'There are no AdMob apps in the history yet.';
+
+  @override
+  String admobAutoMatch(Object app) {
+    return 'Matched automatically to $app';
+  }
+
+  @override
+  String get admobNoLink => 'Not linked';
+
+  @override
+  String admobUnassignedBanner(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count AdMob apps not assigned',
+      one: '1 AdMob app not assigned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admobAssign => 'Assign';
+
+  @override
+  String get admobAssociateTitle => 'Link AdMob apps';
+
+  @override
+  String get admobAssociate => 'Link apps';
 }

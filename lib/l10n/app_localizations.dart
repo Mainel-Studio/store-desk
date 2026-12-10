@@ -3643,6 +3643,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Los ingresos de AdMob se traen desde el Mac.'**
   String get admobDataOnMac;
+
+  /// No description provided for @admobNoLinkedApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay apps de AdMob en el histórico.'**
+  String get admobNoLinkedApps;
+
+  /// No description provided for @admobAutoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Coincide automáticamente con {app}'**
+  String admobAutoMatch(Object app);
+
+  /// No description provided for @admobNoLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin asociar'**
+  String get admobNoLink;
+
+  /// No description provided for @admobUnassignedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 app de AdMob sin asignar} other{{count} apps de AdMob sin asignar}}'**
+  String admobUnassignedBanner(num count);
+
+  /// No description provided for @admobAssign.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get admobAssign;
+
+  /// No description provided for @admobAssociateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Asociar apps de AdMob'**
+  String get admobAssociateTitle;
+
+  /// No description provided for @admobAssociate.
+  ///
+  /// In es, this message translates to:
+  /// **'Asociar apps'**
+  String get admobAssociate;
 }
 
 class _AppLocalizationsDelegate

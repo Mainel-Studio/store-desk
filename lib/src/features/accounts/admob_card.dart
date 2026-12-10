@@ -13,6 +13,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'accounts_page.dart' show credentialFilePickerProvider;
+import 'admob_association.dart';
 
 // Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2). El enlace de
 // macOS abre Google en el navegador; iOS importa la credencial del Mac. La
@@ -237,11 +238,32 @@ class _AdMobBody extends ConsumerWidget {
                 child: Text(l.admobUnlink),
               ),
             const Spacer(),
-            if (c != null && onMac)
+            if (c != null && onMac) ...[
+              TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: Text(l.admobAssociateTitle),
+                    content: const SizedBox(
+                      width: 560,
+                      child:
+                          SingleChildScrollView(child: AdMobAssociationPanel()),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(l.cancel),
+                      ),
+                    ],
+                  ),
+                ),
+                child: Text(l.admobAssociate),
+              ),
               OutlinedButton(
                 onPressed: () => _update(context, ref),
                 child: Text(l.admobUpdate),
               ),
+            ],
             if (c == null)
               FilledButton(
                 onPressed: () =>

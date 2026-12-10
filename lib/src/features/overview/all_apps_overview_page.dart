@@ -8,6 +8,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import '../apps/app_icon.dart';
+import '../accounts/admob_association.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
 import 'overview_page.dart' show OverviewCards, OverviewMetricPair;
 import 'overview_provider.dart';
@@ -112,6 +113,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
               ),
           ],
         ),
+        const AdMobUnassignedBanner(),
         if (portfolio != null)
           _PortfolioFilter(
             period: _period,
