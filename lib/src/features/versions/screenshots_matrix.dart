@@ -60,6 +60,8 @@ class ShotsMatrix extends StatefulWidget {
     required this.onOpen,
     this.mainOnly,
     this.onMainOnly,
+    this.selected,
+    this.onSelected,
   });
 
   final List<ShotMatrixStore> stores;
@@ -73,6 +75,10 @@ class ShotsMatrix extends StatefulWidget {
   final bool? mainOnly;
   final ValueChanged<bool>? onMainOnly;
 
+  /// Filas marcadas; null si la matriz no deja seleccionar.
+  final Set<String>? selected;
+  final ValueChanged<Set<String>>? onSelected;
+
   @override
   State<ShotsMatrix> createState() => _ShotsMatrixState();
 }
@@ -85,6 +91,22 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  /// Filas que se ven ahora (las del último build).
+  var _shown = const <String>[];
+
+  /// Cambia el filtro o la búsqueda y deja marcadas solo las filas que se
+  /// siguen viendo: las acciones de la selección nunca tocan filas ocultas.
+  void _changed(VoidCallback change) {
+    setState(change);
+    final sel = widget.selected;
+    if (sel == null || sel.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final keep = sel.where(_shown.contains).toSet();
+      if (keep.length != sel.length) widget.onSelected?.call(keep);
+    });
   }
 
   @override
@@ -114,6 +136,7 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
       for (final loc in widget.locales)
         if (keep(loc, _filter) && loc.toLowerCase().contains(query)) loc
     ];
+    _shown = shown;
 
     final mainOnly = widget.mainOnly;
     return Column(
@@ -126,7 +149,7 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
             child: TextField(
               key: const ValueKey('shots-search'),
               controller: _search,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => _changed(() {}),
               decoration: InputDecoration(
                 labelText: l.shotsSearchLabel,
                 hintText: l.shotsSearchHint,
@@ -143,7 +166,7 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
           children: [
             DeskFilterChips<ShotMatrixFilter>(
               selected: _filter,
-              onSelected: (f) => setState(() => _filter = f),
+              onSelected: (f) => _changed(() => _filter = f),
               options: [
                 for (final (f, label) in [
                   (ShotMatrixFilter.all, l.shotsFilterAll),
@@ -238,10 +261,21 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(DeskRadius.md),
         child: LayoutBuilder(builder: (context, c) {
+          final sel = widget.selected;
+          final selectW = sel == null ? 0.0 : DeskSpace.s40;
           final localeW = c.maxWidth < 600 ? 104.0 : 170.0;
-          final cellW = math.max(
-              minCell, (c.maxWidth - localeW - chevronW) / columns.length);
-          final width = localeW + chevronW + cellW * columns.length;
+          final cellW = math.max(minCell,
+              (c.maxWidth - selectW - localeW - chevronW) / columns.length);
+          final width = selectW + localeW + chevronW + cellW * columns.length;
+
+          void select(String loc, bool on) => widget.onSelected
+              ?.call(on ? {...?sel, loc} : ({...?sel}..remove(loc)));
+          final marked = shown.where((loc) => sel?.contains(loc) ?? false);
+          final allValue = marked.isEmpty
+              ? false
+              : marked.length == shown.length
+                  ? true
+                  : null;
 
           Widget headCell(Widget child, {double? w, Key? key}) => Container(
                 key: key,
@@ -264,7 +298,7 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
             Container(
               decoration: BoxDecoration(border: Border(bottom: line)),
               child: Row(children: [
-                SizedBox(width: localeW),
+                SizedBox(width: selectW + localeW),
                 for (final s in widget.stores)
                   headCell(
                     w: cellW * s.columns.length,
@@ -288,6 +322,24 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (sel != null)
+                        SizedBox(
+                          width: selectW,
+                          child: Checkbox(
+                            key: const ValueKey('shots-select-all'),
+                            tristate: true,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            value: allValue,
+                            semanticLabel: l.shotsSelectAll,
+                            onChanged: shown.isEmpty
+                                ? null
+                                : (_) => widget.onSelected?.call(
+                                    allValue == true
+                                        ? sel.difference(shown.toSet())
+                                        : {...sel, ...shown}),
+                          ),
+                        ),
                       Container(
                         width: localeW,
                         alignment: AlignmentDirectional.centerStart,
@@ -316,6 +368,17 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
                 key: ValueKey('shots-row-$loc'),
                 decoration: BoxDecoration(border: Border(bottom: line)),
                 child: Row(children: [
+                  if (sel != null)
+                    SizedBox(
+                      width: selectW,
+                      child: Checkbox(
+                        key: ValueKey('shots-select-$loc'),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        value: sel.contains(loc),
+                        semanticLabel: l.shotsSelectLocale(loc),
+                        onChanged: (v) => select(loc, v ?? false),
+                      ),
+                    ),
                   InkWell(
                     key: ValueKey('shots-open-$loc'),
                     onTap: () => openFirst(loc),

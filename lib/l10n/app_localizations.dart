@@ -5672,6 +5672,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ya en el borrador'**
   String get shotsInDraftAlready;
+
+  /// No description provided for @shotsCopyToOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar a otros idiomas…'**
+  String get shotsCopyToOthers;
+
+  /// No description provided for @shotsCopyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar las capturas de {locale} a otros idiomas'**
+  String shotsCopyTitle(String locale);
+
+  /// No description provided for @shotsCopyNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo cambia el borrador. No se envía nada hasta Aplicar.'**
+  String get shotsCopyNote;
+
+  /// No description provided for @shotsCopySource.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar desde'**
+  String get shotsCopySource;
+
+  /// No description provided for @shotsCopyNoSource.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún idioma tiene borrador en esta tienda para copiar.'**
+  String get shotsCopyNoSource;
+
+  /// No description provided for @shotsCopyWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué se copia'**
+  String get shotsCopyWhat;
+
+  /// No description provided for @shotsCopySlotEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'vacío, no hay nada que copiar'**
+  String get shotsCopySlotEmpty;
+
+  /// No description provided for @shotsCopyTo.
+  ///
+  /// In es, this message translates to:
+  /// **'A qué idiomas'**
+  String get shotsCopyTo;
+
+  /// No description provided for @shotsCopyPickAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get shotsCopyPickAll;
+
+  /// No description provided for @shotsCopyPickEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo los vacíos'**
+  String get shotsCopyPickEmpty;
+
+  /// No description provided for @shotsCopyPickNoDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Los que no tienen borrador'**
+  String get shotsCopyPickNoDraft;
+
+  /// No description provided for @shotsCopyPickNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno'**
+  String get shotsCopyPickNone;
+
+  /// No description provided for @shotsCopyCountNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El número es cuántas imágenes tiene ahora cada idioma en {slot}, contando el borrador.'**
+  String shotsCopyCountNote(String slot);
+
+  /// No description provided for @shotsCopyNoTargets.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta tienda no tiene otros idiomas.'**
+  String get shotsCopyNoTargets;
+
+  /// No description provided for @shotsCopyIfHas.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el idioma ya tiene capturas'**
+  String get shotsCopyIfHas;
+
+  /// No description provided for @shotsCopyFill.
+  ///
+  /// In es, this message translates to:
+  /// **'No tocarlo, rellenar solo los vacíos'**
+  String get shotsCopyFill;
+
+  /// No description provided for @shotsCopyReplace.
+  ///
+  /// In es, this message translates to:
+  /// **'Sustituir las suyas por estas'**
+  String get shotsCopyReplace;
+
+  /// No description provided for @shotsCopySummaryLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Cambiará 1 idioma} other{Cambiará {count} idiomas}}'**
+  String shotsCopySummaryLocales(int count);
+
+  /// No description provided for @shotsCopySummaryImages.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 imagen al borrador} other{{count} imágenes al borrador}}'**
+  String shotsCopySummaryImages(int count);
+
+  /// No description provided for @shotsCopySummaryReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{ninguna se sustituye} =1{se sustituye 1 ranura} other{se sustituyen {count} ranuras}}'**
+  String shotsCopySummaryReplaced(int count);
+
+  /// No description provided for @shotsCopyNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Con esta selección no cambia nada.'**
+  String get shotsCopyNothing;
+
+  /// No description provided for @shotsCopyConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar al borrador'**
+  String get shotsCopyConfirm;
+
+  /// No description provided for @shotsSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 seleccionado} other{{count} seleccionados}}'**
+  String shotsSelected(int count);
+
+  /// No description provided for @shotsSelCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar capturas desde otro idioma…'**
+  String get shotsSelCopy;
+
+  /// No description provided for @shotsSelClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la selección'**
+  String get shotsSelClear;
+
+  /// No description provided for @shotsSelectAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar todos los que se ven'**
+  String get shotsSelectAll;
+
+  /// No description provided for @shotsSelectLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar {locale}'**
+  String shotsSelectLocale(String locale);
+
+  /// No description provided for @shotsSelLeaveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar como en la tienda?'**
+  String get shotsSelLeaveTitle;
+
+  /// No description provided for @shotsSelLeaveBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Se quita del borrador 1 ranura} other{Se quitan del borrador {count} ranuras}} de {locales}, en las columnas que se ven. Lo que hay en las tiendas no cambia.'**
+  String shotsSelLeaveBody(int count, String locales);
+
+  /// No description provided for @shotsSelLeaveNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Los idiomas seleccionados no tienen borrador en las columnas que se ven.'**
+  String get shotsSelLeaveNothing;
 }
 
 class _AppLocalizationsDelegate

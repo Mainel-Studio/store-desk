@@ -10,6 +10,7 @@ import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'screenshots_copy_dialog.dart';
 import 'screenshots_locale_view.dart';
 import 'screenshots_matrix.dart';
 import 'screenshots_pieces.dart';
@@ -41,6 +42,12 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
 
   /// La casilla que se abrió desde la matriz.
   ShotSlot? _opened;
+
+  /// Filas marcadas en la matriz.
+  Set<String> _selected = const {};
+
+  /// Columnas que se ven en la matriz (para «Dejar como en la tienda»).
+  List<ShotMatrixColumn> _matrixColumns = const [];
 
   /// Enseñar también los tamaños antiguos de App Store (y TV y Wear de
   /// Google) en la matriz.
@@ -482,6 +489,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
             ],
           ),
         ),
+        if (!detail && _selected.isNotEmpty) _selectionBar(),
         DeskPendingBar(
           summary: empty
               ? null
@@ -546,6 +554,174 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       onUpdate: _update,
       onAddImages: _addImages,
       onRemoveImage: _removeImage,
+      onCopy: _copyFromGroup,
+    );
+  }
+
+  // ------------------------------------------------------------ Copiar
+
+  /// Lo que el diálogo de copiar necesita de cada tienda vinculada.
+  List<ShotCopyStore> _copyStores(AppScreenshots shots) {
+    final l = context.l10n;
+    List<String> drafts(Store s) => {
+          for (final k in shots.draft.keys)
+            if (k.store == s) k.locale
+        }.toList()
+          ..sort();
+    final apple = _hasApple
+        ? ref.read(appleShotsProvider((app.id, _currentPlatform()))).valueOrNull
+        : null;
+    final google =
+        _hasGoogle ? ref.read(googleShotsProvider(app.id)).valueOrNull : null;
+    return [
+      if (_hasApple)
+        ShotCopyStore(
+          store: Store.apple,
+          version: apple?.versionString,
+          locales: apple == null
+              ? drafts(Store.apple)
+              : (apple.localeIds.keys.toList()..sort()),
+          slots: [
+            if (apple != null)
+              for (final type in kApplePlacementTypes)
+                for (final g in sortAppleShotGroups([
+                  for (final g in apple.groups)
+                    if (g.placementType == type) g
+                ]))
+                  ShotCopySlot(g.slotId, appleGroupTitle(l, g),
+                      main: g.main && !g.creative),
+          ],
+          inStore: (loc, slot) => apple?.localeIds.containsKey(loc) ?? false
+              ? apple!.inSlot(loc, slot).length
+              : 0,
+        ),
+      if (_hasGoogle)
+        ShotCopyStore(
+          store: Store.google,
+          locales: google == null
+              ? drafts(Store.google)
+              : ({for (final k in google.shots.keys) k.$1}.toList()..sort()),
+          slots: [
+            for (final t in kGoogleImageTypes)
+              ShotCopySlot(t, googleShotTypeLabel(l, t),
+                  main: _kGoogleMainTypes.contains(t)),
+          ],
+          inStore: (loc, slot) => google?.of(loc, slot).length ?? 0,
+        ),
+    ];
+  }
+
+  Future<bool> _copy(ShotCopyRequest? request) async {
+    if (request == null) return false;
+    await _update((s) => request.apply(s).shots);
+    return true;
+  }
+
+  /// «Copiar a otros idiomas…» de un grupo de la vista de un idioma.
+  Future<void> _copyFromGroup(ShotSlot slot) async {
+    final shots = _shots();
+    await _copy(await showShotsCopyDialog(context,
+        shots: shots,
+        stores: _copyStores(shots),
+        store: slot.store,
+        from: slot.locale,
+        slots: {slot.slot}));
+  }
+
+  /// «Copiar capturas desde otro idioma…» de la selección de la matriz.
+  Future<void> _copyToSelection() async {
+    final shots = _shots();
+    final stores = _copyStores(shots);
+    if (stores.isEmpty) return;
+    final withDraft = stores
+        .where((s) => shots.draft.keys.any((k) => k.store == s.store))
+        .firstOrNull;
+    final done = await _copy(await showShotsCopyDialog(context,
+        shots: shots,
+        stores: stores,
+        store: (withDraft ?? stores.first).store,
+        targets: _selected,
+        pickSource: true));
+    if (done && mounted) setState(() => _selected = const {});
+  }
+
+  /// «Dejar como en la tienda» de la selección: quita del borrador lo de
+  /// los idiomas marcados en las columnas que se ven.
+  Future<void> _leaveSelection() async {
+    final l = context.l10n;
+    final columns = _matrixColumns;
+    final keys = [
+      for (final k in _shots().draft.keys)
+        if (_selected.contains(k.locale) &&
+            columns.any((c) => c.store == k.store && c.slot == k.slot))
+          k
+    ];
+    if (keys.isEmpty) {
+      _snack(l.shotsSelLeaveNothing);
+      return;
+    }
+    final locales = {for (final k in keys) k.locale}.toList()..sort();
+    final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l.shotsSelLeaveTitle),
+            content: Text(l.shotsSelLeaveBody(keys.length, locales.join(', '))),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(l.cancel)),
+              FilledButton(
+                  key: const ValueKey('shots-sel-leave-confirm'),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(l.shotsLeaveAsStore)),
+            ],
+          ),
+        ) ??
+        false;
+    if (!ok) return;
+    await _update((s) => keys.fold(s, (a, k) => a.withoutSlot(k)));
+    if (mounted) setState(() => _selected = const {});
+  }
+
+  Widget _selectionBar() {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      key: const ValueKey('shots-selection-bar'),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        border:
+            Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: DeskSpace.xl, vertical: DeskSpace.xs),
+        child: Wrap(
+          spacing: DeskSpace.xs,
+          runSpacing: DeskSpace.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l.shotsSelected(_selected.length),
+                style: theme.textTheme.titleSmall
+                    ?.copyWith(color: theme.colorScheme.onSecondaryContainer)),
+            OutlinedButton(
+              key: const ValueKey('shots-sel-copy'),
+              onPressed: _copyToSelection,
+              child: Text(l.shotsSelCopy),
+            ),
+            OutlinedButton(
+              key: const ValueKey('shots-sel-leave'),
+              onPressed: _leaveSelection,
+              child: Text(l.shotsLeaveAsStore),
+            ),
+            TextButton(
+              key: const ValueKey('shots-sel-clear'),
+              onPressed: () => setState(() => _selected = const {}),
+              child: Text(l.shotsSelClear),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -621,6 +797,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       }
     }
 
+    _matrixColumns = [...appleColumns, ...googleColumns];
     final matrixStores = [
       if (appleColumns.isNotEmpty)
         ShotMatrixStore(Store.apple, VersionScope.version, appleColumns,
@@ -662,6 +839,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         onOpen: _open,
         mainOnly: hidden || _allDevices ? !_allDevices : null,
         onMainOnly: (v) => setState(() => _allDevices = !v),
+        selected: _selected,
+        onSelected: (v) => setState(() => _selected = v),
       ),
     ]);
   }
@@ -742,6 +921,12 @@ String appleGroupDetail(AppLocalizations l, AppleShotGroup g) {
     if (sizes.isNotEmpty) sizes,
   ].join(' · ');
 }
+
+/// Título de un grupo de App Store: el dispositivo, con «Cabecera» o
+/// «Búsqueda» delante si lo es.
+String appleGroupTitle(AppLocalizations l, AppleShotGroup g) => g.creative
+    ? '${appleKindLabel(l, g.placementType)} · ${appleDeviceName(l, g, g.id)}'
+    : appleDeviceName(l, g, g.id);
 
 /// Solo el dispositivo de un grupo de App Store: «iPhone 6,3" · Dynamic
 /// Island mediano», sin «obligatoria» ni medidas.

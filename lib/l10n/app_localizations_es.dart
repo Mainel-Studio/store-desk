@@ -3691,4 +3691,144 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsInDraftAlready => 'Ya en el borrador';
+
+  @override
+  String get shotsCopyToOthers => 'Copiar a otros idiomas…';
+
+  @override
+  String shotsCopyTitle(String locale) {
+    return 'Copiar las capturas de $locale a otros idiomas';
+  }
+
+  @override
+  String get shotsCopyNote =>
+      'Solo cambia el borrador. No se envía nada hasta Aplicar.';
+
+  @override
+  String get shotsCopySource => 'Copiar desde';
+
+  @override
+  String get shotsCopyNoSource =>
+      'Ningún idioma tiene borrador en esta tienda para copiar.';
+
+  @override
+  String get shotsCopyWhat => 'Qué se copia';
+
+  @override
+  String get shotsCopySlotEmpty => 'vacío, no hay nada que copiar';
+
+  @override
+  String get shotsCopyTo => 'A qué idiomas';
+
+  @override
+  String get shotsCopyPickAll => 'Todos';
+
+  @override
+  String get shotsCopyPickEmpty => 'Solo los vacíos';
+
+  @override
+  String get shotsCopyPickNoDraft => 'Los que no tienen borrador';
+
+  @override
+  String get shotsCopyPickNone => 'Ninguno';
+
+  @override
+  String shotsCopyCountNote(String slot) {
+    return 'El número es cuántas imágenes tiene ahora cada idioma en $slot, contando el borrador.';
+  }
+
+  @override
+  String get shotsCopyNoTargets => 'Esta tienda no tiene otros idiomas.';
+
+  @override
+  String get shotsCopyIfHas => 'Si el idioma ya tiene capturas';
+
+  @override
+  String get shotsCopyFill => 'No tocarlo, rellenar solo los vacíos';
+
+  @override
+  String get shotsCopyReplace => 'Sustituir las suyas por estas';
+
+  @override
+  String shotsCopySummaryLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cambiará $count idiomas',
+      one: 'Cambiará 1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count imágenes al borrador',
+      one: '1 imagen al borrador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryReplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'se sustituyen $count ranuras',
+      one: 'se sustituye 1 ranura',
+      zero: 'ninguna se sustituye',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsCopyNothing => 'Con esta selección no cambia nada.';
+
+  @override
+  String get shotsCopyConfirm => 'Copiar al borrador';
+
+  @override
+  String shotsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seleccionados',
+      one: '1 seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsSelCopy => 'Copiar capturas desde otro idioma…';
+
+  @override
+  String get shotsSelClear => 'Quitar la selección';
+
+  @override
+  String get shotsSelectAll => 'Seleccionar todos los que se ven';
+
+  @override
+  String shotsSelectLocale(String locale) {
+    return 'Seleccionar $locale';
+  }
+
+  @override
+  String get shotsSelLeaveTitle => '¿Dejar como en la tienda?';
+
+  @override
+  String shotsSelLeaveBody(int count, String locales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se quitan del borrador $count ranuras',
+      one: 'Se quita del borrador 1 ranura',
+    );
+    return '$_temp0 de $locales, en las columnas que se ven. Lo que hay en las tiendas no cambia.';
+  }
+
+  @override
+  String get shotsSelLeaveNothing =>
+      'Los idiomas seleccionados no tienen borrador en las columnas que se ven.';
 }

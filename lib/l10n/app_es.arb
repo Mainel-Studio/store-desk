@@ -2735,5 +2735,94 @@
       }
     }
   },
-  "shotsInDraftAlready": "Ya en el borrador"
+  "shotsInDraftAlready": "Ya en el borrador",
+  "shotsCopyToOthers": "Copiar a otros idiomas…",
+  "shotsCopyTitle": "Copiar las capturas de {locale} a otros idiomas",
+  "@shotsCopyTitle": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsCopyNote": "Solo cambia el borrador. No se envía nada hasta Aplicar.",
+  "shotsCopySource": "Copiar desde",
+  "shotsCopyNoSource": "Ningún idioma tiene borrador en esta tienda para copiar.",
+  "shotsCopyWhat": "Qué se copia",
+  "shotsCopySlotEmpty": "vacío, no hay nada que copiar",
+  "shotsCopyTo": "A qué idiomas",
+  "shotsCopyPickAll": "Todos",
+  "shotsCopyPickEmpty": "Solo los vacíos",
+  "shotsCopyPickNoDraft": "Los que no tienen borrador",
+  "shotsCopyPickNone": "Ninguno",
+  "shotsCopyCountNote": "El número es cuántas imágenes tiene ahora cada idioma en {slot}, contando el borrador.",
+  "@shotsCopyCountNote": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsCopyNoTargets": "Esta tienda no tiene otros idiomas.",
+  "shotsCopyIfHas": "Si el idioma ya tiene capturas",
+  "shotsCopyFill": "No tocarlo, rellenar solo los vacíos",
+  "shotsCopyReplace": "Sustituir las suyas por estas",
+  "shotsCopySummaryLocales": "{count, plural, =1{Cambiará 1 idioma} other{Cambiará {count} idiomas}}",
+  "@shotsCopySummaryLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsCopySummaryImages": "{count, plural, =1{1 imagen al borrador} other{{count} imágenes al borrador}}",
+  "@shotsCopySummaryImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsCopySummaryReplaced": "{count, plural, =0{ninguna se sustituye} =1{se sustituye 1 ranura} other{se sustituyen {count} ranuras}}",
+  "@shotsCopySummaryReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsCopyNothing": "Con esta selección no cambia nada.",
+  "shotsCopyConfirm": "Copiar al borrador",
+  "shotsSelected": "{count, plural, =1{1 seleccionado} other{{count} seleccionados}}",
+  "@shotsSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsSelCopy": "Copiar capturas desde otro idioma…",
+  "shotsSelClear": "Quitar la selección",
+  "shotsSelectAll": "Seleccionar todos los que se ven",
+  "shotsSelectLocale": "Seleccionar {locale}",
+  "@shotsSelectLocale": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSelLeaveTitle": "¿Dejar como en la tienda?",
+  "shotsSelLeaveBody": "{count, plural, =1{Se quita del borrador 1 ranura} other{Se quitan del borrador {count} ranuras}} de {locales}, en las columnas que se ven. Lo que hay en las tiendas no cambia.",
+  "@shotsSelLeaveBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSelLeaveNothing": "Los idiomas seleccionados no tienen borrador en las columnas que se ven."
 }

@@ -3680,4 +3680,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsInDraftAlready => 'Already in the draft';
+
+  @override
+  String get shotsCopyToOthers => 'Copy to other languages…';
+
+  @override
+  String shotsCopyTitle(String locale) {
+    return 'Copy the screenshots of $locale to other languages';
+  }
+
+  @override
+  String get shotsCopyNote =>
+      'Only the draft changes. Nothing is sent until Apply.';
+
+  @override
+  String get shotsCopySource => 'Copy from';
+
+  @override
+  String get shotsCopyNoSource =>
+      'No language has a draft in this store to copy.';
+
+  @override
+  String get shotsCopyWhat => 'What is copied';
+
+  @override
+  String get shotsCopySlotEmpty => 'empty, nothing to copy';
+
+  @override
+  String get shotsCopyTo => 'To which languages';
+
+  @override
+  String get shotsCopyPickAll => 'All';
+
+  @override
+  String get shotsCopyPickEmpty => 'Only the empty ones';
+
+  @override
+  String get shotsCopyPickNoDraft => 'The ones without a draft';
+
+  @override
+  String get shotsCopyPickNone => 'None';
+
+  @override
+  String shotsCopyCountNote(String slot) {
+    return 'The number is how many images each language has now in $slot, counting the draft.';
+  }
+
+  @override
+  String get shotsCopyNoTargets => 'This store has no other languages.';
+
+  @override
+  String get shotsCopyIfHas => 'If the language already has screenshots';
+
+  @override
+  String get shotsCopyFill => 'Leave it, fill only the empty ones';
+
+  @override
+  String get shotsCopyReplace => 'Replace its screenshots with these';
+
+  @override
+  String shotsCopySummaryLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages will change',
+      one: '1 language will change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryImages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count images to the draft',
+      one: '1 image to the draft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shotsCopySummaryReplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots are replaced',
+      one: '1 slot is replaced',
+      zero: 'nothing is replaced',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsCopyNothing => 'Nothing changes with this selection.';
+
+  @override
+  String get shotsCopyConfirm => 'Copy to the draft';
+
+  @override
+  String shotsSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '1 selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shotsSelCopy => 'Copy screenshots from another language…';
+
+  @override
+  String get shotsSelClear => 'Clear selection';
+
+  @override
+  String get shotsSelectAll => 'Select all shown';
+
+  @override
+  String shotsSelectLocale(String locale) {
+    return 'Select $locale';
+  }
+
+  @override
+  String get shotsSelLeaveTitle => 'Leave as in the store?';
+
+  @override
+  String shotsSelLeaveBody(int count, String locales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count slots are removed from the draft',
+      one: '1 slot is removed from the draft',
+    );
+    return '$_temp0 for $locales, in the columns shown. What is in the stores does not change.';
+  }
+
+  @override
+  String get shotsSelLeaveNothing =>
+      'The selected languages have no draft in the columns shown.';
 }

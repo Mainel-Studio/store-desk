@@ -222,3 +222,26 @@ topic: sdd
   puede usar también sin borrador. En una obligatoria vacía, «Usar las de <idioma>» si otro idioma
   tiene borrador para esa ranura.
 
+## 2026-12-10 — Rediseño de pantallas, fase 3: copiar a otros idiomas y selección
+
+- **El cálculo vive en `store_desk_core/domain/screenshot_copy.dart`** (`copyShotsToLocales`,
+  `shotSlotEmpty`), junto a `screenshot_status.dart`, sin Flutter y con tests propios. Solo cambia
+  el borrador con `withSlot`; lo que se envía lo sigue decidiendo `planScreenshots`.
+- **Solo se copia el borrador** del idioma de origen. Las ranuras sin borrador salen desactivadas
+  («vacío, no hay nada que copiar»); se listan las principales y las que el origen tiene en el
+  borrador.
+- **«Vacía» = sin capturas en la tienda y sin borrador.** Un borrador vacío (quitar todas) cuenta
+  como decisión tomada: no se rellena. Sin lectura de la tienda, cuenta como 0.
+- **«Solo los vacíos»** marca los idiomas con alguna de las ranuras elegidas vacía (los que
+  «rellenar solo los vacíos» cambiaría). «Los que no tienen borrador»: ninguna de las ranuras
+  elegidas tiene borrador. Un destino que ya es igual no cuenta como cambio.
+- **«Cuántas se sustituyen» cuenta ranuras**, no imágenes: «se sustituyen 2 ranuras».
+- **«Usar estas en todos los idiomas» desaparece del grupo**: lo hace el diálogo con «Todos» y
+  «Sustituir las suyas por estas».
+- **Selección de la matriz**: la barra va fija encima de «Pendiente de aplicar» para que se vea con
+  muchas filas. Al cambiar el filtro o la búsqueda se desmarcan las filas que dejan de verse: las
+  acciones nunca tocan filas ocultas. «Dejar como en la tienda» quita del borrador solo las ranuras
+  de las columnas que se ven (tipo elegido y «Solo dispositivos principales»), con confirmación.
+- **Desde la matriz** el diálogo deja elegir tienda (si hay dos) e idioma de origen entre los que
+  tienen borrador; los destinos son los idiomas marcados que tiene esa tienda.
+

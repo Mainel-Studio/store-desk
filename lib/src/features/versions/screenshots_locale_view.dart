@@ -72,6 +72,7 @@ class ShotsLocaleView extends StatefulWidget {
     required this.onUpdate,
     required this.onAddImages,
     required this.onRemoveImage,
+    required this.onCopy,
     this.initialSlot,
   });
 
@@ -95,6 +96,9 @@ class ShotsLocaleView extends StatefulWidget {
   final ShotsUpdate onUpdate;
   final VoidCallback onAddImages;
   final ValueChanged<LibraryImage> onRemoveImage;
+
+  /// «Copiar a otros idiomas…» de un grupo.
+  final ValueChanged<ShotSlot> onCopy;
 
   /// La casilla que se abrió desde la matriz: su grupo empieza abierto y
   /// activo.
@@ -152,23 +156,7 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
         return s.withSlot(slot, ids);
       });
 
-  /// Pone la lista de [slot] en las mismas ranuras de los demás idiomas.
-  Future<void> _copyToLocales(ShotSlot slot, List<String> locales) =>
-      widget.onUpdate((s) {
-        final ids = s.draft[slot] ?? const <String>[];
-        var out = s;
-        for (final loc in locales) {
-          if (loc == slot.locale) continue;
-          out = out.withSlot(ShotSlot(slot.store, loc, slot.slot), ids);
-        }
-        return out;
-      });
-
   // ------------------------------------------------------------ Datos
-
-  /// Idiomas de [store]: los de su lectura y los del borrador.
-  List<String> _storeLocales(Store store) =>
-      shotLocales(shots, apple: _apple, google: _google, stores: {store});
 
   /// Tiendas que se ven para este idioma: las vinculadas que lo tienen, que
   /// tienen borrador para él o que aún no se han leído.
@@ -251,10 +239,7 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
       final used = now.isNotEmpty || shots.draft.containsKey(slot);
       return _Group(
         slot: slot,
-        title: g.creative
-            ? '${appleKindLabel(l, g.placementType)} · '
-                '${appleDeviceName(l, g, g.id)}'
-            : appleDeviceName(l, g, g.id),
+        title: appleGroupTitle(l, g),
         subtitle: appleGroupDetail(l, g),
         required: g.required,
         legacy: !g.creative && !g.main && !used,
@@ -700,10 +685,9 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
               ),
             ] else
               OutlinedButton(
-                key: const ValueKey('shots-copy-all'),
-                onPressed: () =>
-                    _copyToLocales(slot, _storeLocales(slot.store)),
-                child: Text(l.shotsCopyToAll),
+                key: const ValueKey('shots-copy'),
+                onPressed: () => widget.onCopy(slot),
+                child: Text(l.shotsCopyToOthers),
               ),
             if (bring.isNotEmpty)
               PopupMenuButton<String>(

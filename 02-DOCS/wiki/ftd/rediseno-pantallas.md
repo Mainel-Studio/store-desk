@@ -41,7 +41,10 @@ Fuera:
 - [x] Fase 2: «Capturas: un idioma» — prueba: `flutter test
   test/features/screenshots_panel_test.dart` (15 tests en verde: los 4 del flujo de siempre
   rehechos con los grupos y 5 nuevos del grupo «un idioma», también a 390 px de ancho).
-- [ ] Fase 3: «Copiar a otros idiomas y selección múltiple».
+- [x] Fase 3: «Copiar a otros idiomas y selección múltiple» — prueba: `flutter test
+  test/domain/screenshot_copy_test.dart test/features/screenshots_panel_test.dart` (6 tests de la
+  función pura y 19 de la pantalla, 4 nuevos del grupo «copiar a otros idiomas y selección»,
+  también a 390 px).
 - [ ] Fase 4: «Versiones como centro de la versión».
 - [ ] Fase 5: «Textos».
 - [ ] Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».
@@ -69,7 +72,14 @@ Fuera:
 - Sin verificar: la vista de un idioma solo se ha visto en tests de widget (1400 y 390 px de ancho),
   no en una pantalla real.
 
+- Fase 3 (2026-12-10): `screenshot_copy_test.dart` no compila sin `copyShotsToLocales` y pasa con
+  ella (6 tests). Los 4 tests nuevos de `screenshots_panel_test.dart` fallan sin el diálogo ni la
+  selección y pasan con ellos (19 en total). Suite completa (`flutter test --exclude-tags golden
+  test/all_tests_bundle.dart`): 1771 pasan, 2 omitidos, 0 fallan (antes 1756). `flutter analyze`:
+  «No issues found!». `dart format`: 0 cambiados.
+- Sin verificar: el diálogo y la barra de selección solo se han visto en tests de widget, no en
+  una pantalla real.
+
 ## Next
 
-Fase 3: diálogo «Copiar las capturas de <idioma> a otros idiomas» (`Copiar.dc.html`) y selección
-de filas en la matriz con su barra.
+Fase 4: «Versiones como centro de la versión».
