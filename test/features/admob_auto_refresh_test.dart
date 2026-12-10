@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/features/accounts/admob_card.dart';
@@ -83,5 +85,30 @@ void main() {
   test('en iOS no se pide nada: el histórico se trae desde el Mac', () async {
     final (_, calls) = await _start(onMac: false);
     expect(calls, isEmpty);
+  });
+
+  test('una actualización a mano mientras va la automática no pide dos veces',
+      () async {
+    var calls = 0;
+    final done = Completer<Object?>();
+    final c = ProviderContainer(overrides: [
+      admobSyncProvider.overrideWithValue((cr) {
+        calls++;
+        return done.future;
+      }),
+    ]);
+    addTearDown(c.dispose);
+    final once = c.read(admobSyncOnceProvider);
+
+    final a = once(_creds);
+    final b = once(_creds);
+    expect(calls, 1);
+    done.complete(null);
+    expect(await a, isNull);
+    expect(await b, isNull);
+
+    // Terminada la primera, la siguiente vuelve a pedir.
+    await once(_creds);
+    expect(calls, 2);
   });
 }

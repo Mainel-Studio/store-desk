@@ -122,6 +122,20 @@ final admobSyncProvider =
   };
 });
 
+/// Como [admobSyncProvider], pero una sola petición a la vez: si ya hay una
+/// en marcha (la automática y «Actualizar», o un enlace), se espera a esa.
+final admobSyncOnceProvider =
+    Provider<Future<Object?> Function(AdMobCredentials)>((ref) {
+  Future<Object?>? running;
+  return (creds) {
+    final current = running;
+    if (current != null) return current;
+    final started = ref.read(admobSyncProvider)(creds);
+    running = started;
+    return started.whenComplete(() => running = null);
+  };
+});
+
 /// El histórico de AdMob: en macOS, la copia que comparten la CLI y el MCP;
 /// en Windows, la carpeta de datos de la app.
 LocalAdHistory admobLocalHistoryFor({
@@ -175,7 +189,7 @@ final admobAutoRefreshProvider = Provider<void>((ref) {
     if (closed || !admobSyncDue(saved, ref.read(overviewClockProvider)())) {
       return;
     }
-    final err = await ref.read(admobSyncProvider)(creds);
+    final err = await ref.read(admobSyncOnceProvider)(creds);
     if (closed) return;
     if (err != null) {
       debugPrint('AdMob: la actualización falló: ${err.runtimeType}');
@@ -247,7 +261,7 @@ class _AdMobBody extends ConsumerWidget {
       final fresh = await ref.read(admobLinkProvider)();
       await ref.read(admobVaultProvider).save(fresh);
       _refresh(ref);
-      final err = await ref.read(admobSyncProvider)(fresh);
+      final err = await ref.read(admobSyncOnceProvider)(fresh);
       ref.read(admobSyncFailedProvider.notifier).state = err != null;
       if (err != null && context.mounted) {
         _snack(context, _errorFor(l, err, update: true));
@@ -293,7 +307,7 @@ class _AdMobBody extends ConsumerWidget {
   Future<void> _update(BuildContext context, WidgetRef ref) async {
     final c = creds;
     if (c == null) return;
-    final err = await ref.read(admobSyncProvider)(c);
+    final err = await ref.read(admobSyncOnceProvider)(c);
     ref.read(admobSyncFailedProvider.notifier).state = err != null;
     if (context.mounted && err != null) {
       _snack(context, _errorFor(context.l10n, err, update: true));
