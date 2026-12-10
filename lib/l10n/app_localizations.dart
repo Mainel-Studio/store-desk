@@ -3602,6 +3602,48 @@ abstract class AppLocalizations {
   /// **'Actualizar'**
   String get admobUpdate;
 
+  /// No description provided for @admobExportRow.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en el iPhone'**
+  String get admobExportRow;
+
+  /// No description provided for @admobExportHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda un fichero para «Importar desde el Mac» en el iPhone.'**
+  String get admobExportHelp;
+
+  /// No description provided for @admobExport.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar'**
+  String get admobExport;
+
+  /// No description provided for @admobExportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Exportar la credencial de AdMob?'**
+  String get admobExportTitle;
+
+  /// No description provided for @admobExportBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El fichero, sin cifrar, da acceso de lectura a tu cuenta de AdMob. No lo dejes en una carpeta compartida. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.'**
+  String get admobExportBody;
+
+  /// No description provided for @admobExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en {path}. Bórralo cuando lo hayas importado en el iPhone.'**
+  String admobExported(String path);
+
+  /// No description provided for @admobExportFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo exportar: {error}'**
+  String admobExportFailed(String error);
+
   /// No description provided for @admobUnlink.
   ///
   /// In es, this message translates to:

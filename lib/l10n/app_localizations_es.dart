@@ -2372,6 +2372,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get admobUpdate => 'Actualizar';
 
   @override
+  String get admobExportRow => 'Usar en el iPhone';
+
+  @override
+  String get admobExportHelp =>
+      'Guarda un fichero para «Importar desde el Mac» en el iPhone.';
+
+  @override
+  String get admobExport => 'Exportar';
+
+  @override
+  String get admobExportTitle => '¿Exportar la credencial de AdMob?';
+
+  @override
+  String get admobExportBody =>
+      'El fichero, sin cifrar, da acceso de lectura a tu cuenta de AdMob. No lo dejes en una carpeta compartida. Pásalo al iPhone (AirDrop o iCloud Drive), impórtalo en Ajustes → Cuentas → AdMob y bórralo después.';
+
+  @override
+  String admobExported(String path) {
+    return 'Guardado en $path. Bórralo cuando lo hayas importado en el iPhone.';
+  }
+
+  @override
+  String admobExportFailed(String error) {
+    return 'No se pudo exportar: $error';
+  }
+
+  @override
   String get admobUnlink => 'Desenlazar';
 
   @override

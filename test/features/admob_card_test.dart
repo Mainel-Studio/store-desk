@@ -53,6 +53,7 @@ Future<void> _pump(
   bool onMac = true,
   bool? canSync,
   Future<XFile?> Function(XTypeGroup)? picker,
+  Future<String?> Function(String json)? export,
   AdMobLinkSession? session,
   double width = 900,
 }) async {
@@ -71,6 +72,7 @@ Future<void> _pump(
       admobLinkProvider.overrideWithValue(link ?? () async => _creds),
       admobSyncProvider.overrideWithValue(sync ?? (c) async => null),
       if (session != null) admobLinkSessionProvider.overrideWithValue(session),
+      if (export != null) admobExportProvider.overrideWithValue(export),
     ],
     child: MaterialApp(
       theme: storeTheme(Brightness.light),
@@ -159,6 +161,37 @@ void main() {
 
     expect(vault.stored?.publisherId, 'pub-42');
     expect(vault.stored?.refreshToken, 'rt-secret');
+  });
+
+  testWidgets(
+      'en iOS, el selector pide el tipo JSON del sistema (sin él, iOS no abre '
+      'el selector)', (tester) async {
+    XTypeGroup? asked;
+    await _pump(tester, vault: _FakeVault(), onMac: false,
+        picker: (group) async {
+      asked = group;
+      return null;
+    });
+
+    await tester.tap(find.text('Importar desde el Mac'));
+    await tester.pumpAndSettle();
+
+    expect(asked?.uniformTypeIdentifiers, contains('public.json'));
+  });
+
+  testWidgets('en iOS, un archivo enorme no se lee: avisa y no guarda',
+      (tester) async {
+    final vault = _FakeVault();
+    final big = jsonEncode({..._creds.toJson(), 'relleno': 'x' * (70 * 1024)});
+    final file = XFile.fromData(utf8.encode(big), path: 'admob.json');
+    await _pump(tester,
+        vault: vault, onMac: false, picker: (group) async => file);
+
+    await tester.tap(find.text('Importar desde el Mac'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No hay credencial de AdMob en el Mac.'), findsOneWidget);
+    expect(vault.stored, isNull);
   });
 
   testWidgets('en iOS, un archivo sin credencial válida avisa y no guarda',
@@ -383,5 +416,57 @@ void main() {
     expect(inAdMob(AccountHeaderRow), findsOneWidget);
     expect(inAdMob(AccountCardActions), findsOneWidget);
     expect(find.byType(AccountHeaderRow), findsNWidgets(3));
+  });
+
+  group('Exportar para el iPhone', () {
+    testWidgets(
+        'exporta, tras confirmar, un fichero que el iPhone puede importar',
+        (tester) async {
+      final written = <String>[];
+      await _pump(tester, vault: _FakeVault(_creds), export: (json) async {
+        written.add(json);
+        return '/Users/x/Desktop/admob.json';
+      });
+
+      await tester.tap(find.text('Exportar'));
+      await tester.pumpAndSettle();
+      // Primero avisa de lo que lleva el fichero.
+      expect(find.text('¿Exportar la credencial de AdMob?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Exportar'));
+      await tester.pumpAndSettle();
+
+      expect(written, hasLength(1));
+      final back = AdMobCredentials.parse(written.single);
+      expect(back.publisherId, _creds.publisherId);
+      expect(back.refreshToken, _creds.refreshToken);
+      expect(back.clientId, _creds.clientId);
+      expect(back.clientSecret, _creds.clientSecret);
+      expect(
+          find.textContaining('/Users/x/Desktop/admob.json'), findsOneWidget);
+    });
+
+    testWidgets('cancelar el aviso no exporta nada', (tester) async {
+      var calls = 0;
+      await _pump(tester, vault: _FakeVault(_creds), export: (json) async {
+        calls++;
+        return null;
+      });
+      await tester.tap(find.text('Exportar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(calls, 0);
+    });
+
+    testWidgets('en el iPhone no hay botón de exportar', (tester) async {
+      await _pump(tester,
+          vault: _FakeVault(_creds), onMac: false, canSync: true);
+      expect(find.text('Exportar'), findsNothing);
+    });
+
+    testWidgets('sin cuenta enlazada no hay botón de exportar', (tester) async {
+      await _pump(tester, vault: _FakeVault());
+      expect(find.text('Exportar'), findsNothing);
+    });
   });
 }
