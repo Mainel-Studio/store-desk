@@ -33,26 +33,17 @@ Fuera:
 
 ## Checklist
 
-- [x] Lógica pura en `store_desk_core` (`draft_import.dart`) — prueba: tests de idioma nuevo,
+- [ ] Lógica pura en `store_desk_core` (`draft_import.dart`) — prueba: tests de idioma nuevo,
   base, campos vacíos, ranuras de Apple por medidas, Google, idioma sin ficha.
-- [x] Botón (icono con tooltip, para no desbordar la cabecera a 1050 px) y lectura de carpeta en
-  la página Textos — prueba: test de widget con carpeta temporal y selector falso.
-- [x] Textos en español e inglés (l10n) — prueba: `flutter gen-l10n` sin errores.
-- [x] `flutter analyze` y tests en verde — prueba: salida.
+- [ ] Botón y lectura de carpeta en la página Textos — prueba: test de widget con selector falso.
+- [ ] Textos en español e inglés (l10n) — prueba: `flutter gen-l10n` sin errores.
+- [ ] `flutter analyze` y tests en verde — prueba: salida.
 - [ ] `rsc risk` y revisión según el tier.
 
 ## Evidence
 
-- `flutter test test/domain/draft_import_test.dart test/features/draft_import_flow_test.dart`:
-  10 tests, «All tests passed!» (2026-12-10).
-- `flutter analyze lib test packages/store_desk_core`: «No issues found!».
-- `flutter test` completo: 1689 pasan, 4 fallan (goldens `overview_golden_test` y
-  `simulate_dialog_test`, 0,09 % de píxeles). Fallan igual en `origin/main` sin este cambio
-  (comprobado en un worktree aparte), así que no son de esta función.
-- Carpeta real de Sudokuly 1.2.0: 15 idiomas, 90 campos de App Store, 45 de Google Play, 105
-  capturas de iPhone, 105 de iPad y 105 de Google Play reconocidas.
-- `rsc risk`: tier 1, un revisor.
+(pendiente)
 
 ## Next
 
-Revisión de tier 1; después compilar e importar la carpeta de Sudokuly.
+Escribir `draft_import.dart` y sus tests.
