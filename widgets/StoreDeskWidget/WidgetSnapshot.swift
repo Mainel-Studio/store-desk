@@ -31,6 +31,8 @@ struct WidgetSnapshot: Decodable {
     let downloads: Int?
     /// Ingresos netos (ventas menos devoluciones) en US$.
     let revenue: Double?
+    /// Anuncios de AdMob en US$; nil si AdMob no tiene dato en este tramo.
+    let ads: Double?
   }
 
   let v: Int
@@ -41,6 +43,10 @@ struct WidgetSnapshot: Decodable {
   let revenueUnconverted: Bool
   let failed: [String]
   let spans: [Span]
+  /// AdMob conectado. Un resumen de la versión anterior no lo trae: nil.
+  let ads: Bool?
+  /// Algún importe de anuncios no tenía tipo de cambio y quedó fuera.
+  let adsUnconverted: Bool?
 
   static func load(from url: URL? = StoreDeskGroup.fileURL) -> WidgetSnapshot? {
     guard let url, let data = try? Data(contentsOf: url) else { return nil }
@@ -105,6 +111,8 @@ struct PeriodFigures: Equatable {
   /// Nil: ningún día del periodo tiene dato. Nunca se enseña como 0.
   var downloads: Int?
   var revenue: Double?
+  /// Anuncios de AdMob en US$; nil si ningún día del periodo tiene dato.
+  var ads: Double?
   /// Falta algún día, o un mes de Apple cae solo en parte en el periodo.
   var partial = false
   /// Último día con datos si no llega al final del periodo.
@@ -147,6 +155,7 @@ struct ComparedFigures: Equatable {
   /// periodos o no hay dato.
   var downloadsChange: PeriodChange?
   var revenueChange: PeriodChange?
+  var adsChange: PeriodChange?
 }
 
 extension WidgetSnapshot {
@@ -176,6 +185,9 @@ extension WidgetSnapshot {
     }
     if !revenueUnconverted, let now = current.revenue, let then = previous.revenue {
       out.revenueChange = PeriodChange.between(now, then)
+    }
+    if adsUnconverted != true, let now = current.ads, let then = previous.ads {
+      out.adsChange = PeriodChange.between(now, then)
     }
     return out
   }
@@ -210,6 +222,7 @@ extension WidgetSnapshot {
       }
       if let d = span.downloads { out.downloads = (out.downloads ?? 0) + d }
       if let r = span.revenue { out.revenue = (out.revenue ?? 0) + r }
+      if let a = span.ads { out.ads = (out.ads ?? 0) + a }
       if last == nil || span.through > last! { last = span.through }
     }
     if failed.contains(where: { $0 >= from && $0 <= through }) {
