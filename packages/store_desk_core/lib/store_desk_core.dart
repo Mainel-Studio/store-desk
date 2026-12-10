@@ -49,5 +49,6 @@ export 'src/domain/release_service.dart';
 export 'src/domain/screenshot_service.dart';
 export 'src/domain/screenshot_copy.dart';
 export 'src/domain/screenshot_status.dart';
+export 'src/domain/version_overview.dart';
 export 'src/domain/portfolio_overview.dart';
 export 'src/domain/widget_snapshot.dart';
