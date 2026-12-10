@@ -25,3 +25,8 @@
   herramientas; `list_apps` ok con las 8 apps del catálogo real; `ads_revenue` (1–9 dic) ok con 4 apps con
   anuncios (lee el histórico de dentro de la app, sin el permiso de macOS que necesita la CLI); `DELETE` 200.
   Sin probar: el bloque de Claude Desktop con `mcp-remote` (necesita descargar el paquete de npm).
+- 2026-12-10 Mezcla del PR #21 en esta rama (sin conflictos; 1570 + 45 tests en verde). Panel ronda 2 sobre
+  42b28b2..HEAD: correctness sin hallazgos; tests: dos huecos (el MCP de la app con el histórico y las
+  credenciales que se le dan) cubiertos en `test/domain/desk_queries_with_secrets_test.dart`, que mata los dos
+  mutantes. Aceptado: las fábricas `macOS()` de la CLI no tienen test propio (dependen de HOME); lo prueba la CLI
+  real, que llegó a la carpeta del contenedor (`mac_app_data_denied`, FTD admob-historico-cli).
