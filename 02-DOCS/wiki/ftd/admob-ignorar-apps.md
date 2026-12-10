@@ -23,6 +23,7 @@ La API de AdMob no dice qué apps están ocultas (v1 y v1beta, campos de App rev
 - [x] Resumen de todas las apps: cada app muestra sus ventas y el total de sus anuncios (iOS + Android) en el periodo elegido, con el mismo formato.
 - [x] Fuera la fila «Ventas / Anuncios / Ventas + anuncios» (`OverviewAdsRow`), `previousSales`, `adsFigureFor` y su provider. `adRevenueByApp` se queda: lo usan las consultas de la CLI y el aviso de apps sin asignar.
 - [x] Ingresos de anuncios solo en US$; otras monedas, con la nota ya existente.
+- [x] Resumen de todas las apps: anuncios dentro de cada tarjeta de tienda (periodo elegido, con cambio), sin fila aparte; el total de todas las apps suma los anuncios de las apps asociadas (30b04f6, 810208e). Suite: 1498 verdes.
 - [x] Probado por Manel en su Mac (2026-12-10): «Todo bien».
 
 ## Evidence
