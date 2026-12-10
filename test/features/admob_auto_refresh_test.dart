@@ -111,4 +111,31 @@ void main() {
     await once(_creds);
     expect(calls, 2);
   });
+
+  test('con otra cuenta no se aprovecha la petición en marcha: espera y pide',
+      () async {
+    final seen = <String>[];
+    final first = Completer<Object?>();
+    final c = ProviderContainer(overrides: [
+      admobSyncProvider.overrideWithValue((cr) {
+        seen.add(cr.publisherId);
+        return seen.length == 1 ? first.future : Future.value(null);
+      }),
+    ]);
+    addTearDown(c.dispose);
+    final once = c.read(admobSyncOnceProvider);
+    const other = AdMobCredentials(
+        clientId: 'c',
+        clientSecret: 's',
+        refreshToken: 'r2',
+        publisherId: 'pub-2');
+
+    final a = once(_creds);
+    final b = once(other);
+    expect(seen, ['pub-1']);
+    first.complete(null);
+    await a;
+    await b;
+    expect(seen, ['pub-1', 'pub-2']);
+  });
 }

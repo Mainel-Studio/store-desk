@@ -123,17 +123,35 @@ final admobSyncProvider =
 });
 
 /// Como [admobSyncProvider], pero una sola petición a la vez: si ya hay una
-/// en marcha (la automática y «Actualizar», o un enlace), se espera a esa.
+/// en marcha con la misma cuenta (la automática y «Actualizar»), se usa esa;
+/// con otra cuenta (un enlace nuevo), se espera a que acabe y se pide aparte.
 final admobSyncOnceProvider =
     Provider<Future<Object?> Function(AdMobCredentials)>((ref) {
-  Future<Object?>? running;
-  return (creds) {
-    final current = running;
-    if (current != null) return current;
+  ({AdMobCredentials creds, Future<Object?> done})? running;
+  bool same(AdMobCredentials a, AdMobCredentials b) =>
+      a.publisherId == b.publisherId && a.refreshToken == b.refreshToken;
+  Future<Object?> start(AdMobCredentials creds) {
     final started = ref.read(admobSyncProvider)(creds);
-    running = started;
-    return started.whenComplete(() => running = null);
-  };
+    final mine = (creds: creds, done: started);
+    running = mine;
+    return started.whenComplete(() {
+      if (identical(running, mine)) running = null;
+    });
+  }
+
+  Future<Object?> once(AdMobCredentials creds) async {
+    final current = running;
+    if (current == null) return start(creds);
+    if (same(current.creds, creds)) return current.done;
+    try {
+      await current.done;
+    } catch (_) {
+      // El fallo de la otra cuenta no es de esta.
+    }
+    return once(creds);
+  }
+
+  return once;
 });
 
 /// El histórico de AdMob: en macOS, la copia que comparten la CLI y el MCP;
