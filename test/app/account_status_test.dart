@@ -36,10 +36,10 @@ void main() {
   });
 
   group('servidor MCP (spec mcp-en-ajustes)', () {
-    List<String> labels(McpStatus s) => accountStatusRows(const Credentials(),
-            admobFailed: false, mcp: s)
-        .map((r) => r.label)
-        .toList();
+    List<String> labels(McpStatus s) =>
+        accountStatusRows(const Credentials(), admobFailed: false, mcp: s)
+            .map((r) => r.label)
+            .toList();
 
     test('apagado, en la demo o arrancando: no aparece', () {
       for (final s in [McpStatus.off, McpStatus.demo, McpStatus.starting]) {

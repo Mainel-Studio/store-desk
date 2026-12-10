@@ -180,8 +180,7 @@ void main() {
     expect(find.byType(McpCard), findsOneWidget);
   });
 
-  testWidgets('CA11: en iOS, Ajustes no enseña la tarjeta',
-      (tester) async {
+  testWidgets('CA11: en iOS, Ajustes no enseña la tarjeta', (tester) async {
     await _pump(tester, const McpState(McpStatus.off),
         enabled: false, supported: false, home: const AccountsPage());
     expect(find.byType(McpCard), findsNothing);
