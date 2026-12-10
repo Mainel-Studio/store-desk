@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -13,6 +14,9 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import '../../data/local/report_cache.dart';
+import '../../widget_bridge.dart' show kMetricsAutoRefresh;
+import '../overview/overview_provider.dart'
+    show kMetricsHistoryLife, overviewClockProvider;
 import 'accounts_page.dart' show credentialFilePickerProvider;
 import 'admob_association.dart';
 
@@ -148,6 +152,46 @@ final admobLocalHistoryProvider = Provider<LocalAdHistory>(
 /// Verdadero si la última sincronización de AdMob de esta sesión falló
 /// (la barra lateral la pinta en rojo).
 final admobSyncFailedProvider = StateProvider<bool>((ref) => false);
+
+/// Si toca pedir a AdMob: nunca se ha leído o lo guardado tiene más de
+/// [kMetricsHistoryLife], como las tiendas.
+bool admobSyncDue(AdHistory? saved, DateTime now) {
+  final at = saved?.syncedAt;
+  return at == null || now.difference(at) > kMetricsHistoryLife;
+}
+
+/// Mientras se escucha y hay cuenta de AdMob (macOS y Windows), la actualiza
+/// al empezar si toca y después cada [kMetricsAutoRefresh]. Un fallo deja
+/// [admobSyncFailedProvider] en verdadero.
+final admobAutoRefreshProvider = Provider<void>((ref) {
+  if (!ref.watch(admobOnMacProvider)) return;
+  final creds = ref.watch(admobCredentialsProvider).valueOrNull;
+  if (creds == null) return;
+  var closed = false;
+  Future<void> run() async {
+    if (closed || ref.read(admobLinkingProvider)) return;
+    final saved = await ref.read(admobLocalHistoryProvider).read();
+    if (closed || !admobSyncDue(saved, ref.read(overviewClockProvider)())) {
+      return;
+    }
+    final err = await ref.read(admobSyncProvider)(creds);
+    if (closed) return;
+    if (err != null) {
+      debugPrint('AdMob: la actualización falló: ${err.runtimeType}');
+    }
+    ref.read(admobSyncFailedProvider.notifier).state = err != null;
+    ref.invalidate(admobLastSyncProvider);
+    ref.invalidate(admobHistoryProvider);
+  }
+
+  final first = Timer(Duration.zero, run);
+  final every = Timer.periodic(kMetricsAutoRefresh, (_) => run());
+  ref.onDispose(() {
+    closed = true;
+    first.cancel();
+    every.cancel();
+  });
+});
 
 /// Verdadero mientras se espera a que Google devuelva la vuelta del enlace.
 final admobLinkingProvider = StateProvider<bool>((ref) => false);

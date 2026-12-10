@@ -9,7 +9,8 @@ import 'design_system/desk_layout.dart';
 import 'design_system/store_theme.dart';
 import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
-import 'features/accounts/admob_card.dart' show admobSyncFailedProvider;
+import 'features/accounts/admob_card.dart'
+    show admobAutoRefreshProvider, admobSyncFailedProvider;
 import 'features/apps/apps_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
@@ -118,6 +119,7 @@ class _ShellState extends ConsumerState<_Shell> {
     // Los widgets del escritorio siguen al histórico local.
     ref.watch(widgetSyncProvider);
     ref.watch(metricsAutoRefreshProvider);
+    ref.watch(admobAutoRefreshProvider);
     ref.listen(selectedAppIdProvider, (previous, next) {
       if (next != null && next != previous) {
         setState(() => _option = AppOption.overview);
