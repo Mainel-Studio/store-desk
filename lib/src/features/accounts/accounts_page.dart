@@ -11,6 +11,8 @@ import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import 'admob_card.dart';
+import 'mcp_card.dart';
+import 'mcp_server.dart' show mcpSupportedProvider;
 import 'report_access_row.dart';
 
 /// Opens the platform file picker for a single credentials file.
@@ -51,6 +53,10 @@ class AccountsPage extends ConsumerWidget {
                   _GoogleCard(current: c.google),
                   const SizedBox(height: DeskSpace.xl),
                   const AdMobCard(),
+                  if (ref.watch(mcpSupportedProvider)) ...[
+                    const SizedBox(height: DeskSpace.xl),
+                    const McpCard(),
+                  ],
                   const SizedBox(height: DeskSpace.md),
                   Row(children: [
                     Icon(Icons.lock_outline,
@@ -400,11 +406,16 @@ class AccountHeaderRow extends StatelessWidget {
     required this.title,
     required this.help,
     required this.connected,
+    this.connectedText,
+    this.disconnectedText,
   });
 
   final IconData icon;
   final String title, help;
   final bool connected;
+
+  /// El texto del estado, si no es «Conectado» / «No conectado».
+  final String? connectedText, disconnectedText;
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +436,9 @@ class AccountHeaderRow extends StatelessWidget {
       subtitle: help,
       trailing: DeskStatusLabel(
         on: connected,
-        text: connected ? context.l10n.connected : context.l10n.notConnected,
+        text: connected
+            ? connectedText ?? context.l10n.connected
+            : disconnectedText ?? context.l10n.notConnected,
       ),
     );
   }

@@ -9,6 +9,8 @@ environment:
 dependencies:
   store_desk_core:
     path: packages/store_desk_core
+  store_desk_tools:
+    path: packages/store_desk_tools
   flutter:
     sdk: flutter
   flutter_localizations:

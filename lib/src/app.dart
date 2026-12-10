@@ -9,6 +9,7 @@ import 'design_system/desk_layout.dart';
 import 'design_system/store_theme.dart';
 import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
+import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
 import 'features/accounts/admob_card.dart'
     show admobAutoRefreshProvider, admobSyncFailedProvider;
 import 'features/apps/apps_page.dart';
@@ -442,12 +443,14 @@ class _AppSwitcher extends ConsumerWidget {
   }
 }
 
-enum AccountState { connected, notConnected, failing }
+enum AccountState { connected, notConnected, failing, serving }
 
 /// The accounts listed at the foot of the sidebar. AdMob only appears once it
-/// is connected: green while it works, red when its last sync failed.
+/// is connected: green while it works, red when its last sync failed. The MCP
+/// server only appears while it is switched on: green while it serves, red
+/// when it could not start (spec mcp-en-ajustes).
 List<({String label, AccountState state})> accountStatusRows(Credentials? creds,
-        {required bool admobFailed}) =>
+        {required bool admobFailed, McpStatus mcp = McpStatus.off}) =>
     [
       (
         label: 'App Store',
@@ -466,6 +469,10 @@ List<({String label, AccountState state})> accountStatusRows(Credentials? creds,
           label: 'AdMob',
           state: admobFailed ? AccountState.failing : AccountState.connected
         ),
+      if (mcp == McpStatus.listening)
+        (label: 'MCP', state: AccountState.serving)
+      else if (mcp == McpStatus.failed)
+        (label: 'MCP', state: AccountState.failing),
     ];
 
 /// Store connection status at the foot of the sidebar.
@@ -484,11 +491,13 @@ class _ConnectionStatus extends ConsumerWidget {
     final off = theme.colorScheme.onSurfaceVariant;
     final bad = theme.colorScheme.error;
     final rows = accountStatusRows(creds,
-        admobFailed: ref.watch(admobSyncFailedProvider));
+        admobFailed: ref.watch(admobSyncFailedProvider),
+        mcp: ref.watch(mcpServerProvider).status);
     String word(AccountState s) => switch (s) {
           AccountState.connected => strings.connected,
           AccountState.notConnected => strings.notConnected,
           AccountState.failing => strings.accountFailing,
+          AccountState.serving => strings.mcpOn,
         };
     Widget dot(AccountState s) => Container(
           width: 8,
@@ -496,7 +505,7 @@ class _ConnectionStatus extends ConsumerWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: switch (s) {
-              AccountState.connected => ok,
+              AccountState.connected || AccountState.serving => ok,
               AccountState.failing => bad,
               AccountState.notConnected => null,
             },

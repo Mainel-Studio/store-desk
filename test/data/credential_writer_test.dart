@@ -41,6 +41,7 @@ void main() {
       'apple.p8',
       'google.serviceAccount',
       'admob.credentials',
+      'mcp.key',
     ]);
   });
 

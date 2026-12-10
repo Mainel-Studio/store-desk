@@ -42,6 +42,9 @@ class LocalData {
   final String googleRegionsVersion;
   final bool preserveCurrentSubscribers;
   final bool useStoreFx;
+
+  /// El servidor MCP de la app está encendido (spec mcp-en-ajustes).
+  final bool mcpServerEnabled;
   final Appearance appearance;
   final AppLanguage language;
   final List<HistoryEntry> history;
@@ -76,6 +79,7 @@ class LocalData {
     this.googleRegionsVersion = '2022/02',
     this.preserveCurrentSubscribers = true,
     this.useStoreFx = true,
+    this.mcpServerEnabled = false,
     this.appearance = Appearance.system,
     this.language = AppLanguage.system,
     this.history = const [],
@@ -96,6 +100,7 @@ class LocalData {
     String? googleRegionsVersion,
     bool? preserveCurrentSubscribers,
     bool? useStoreFx,
+    bool? mcpServerEnabled,
     Appearance? appearance,
     AppLanguage? language,
     List<HistoryEntry>? history,
@@ -112,6 +117,7 @@ class LocalData {
         preserveCurrentSubscribers:
             preserveCurrentSubscribers ?? this.preserveCurrentSubscribers,
         useStoreFx: useStoreFx ?? this.useStoreFx,
+        mcpServerEnabled: mcpServerEnabled ?? this.mcpServerEnabled,
         appearance: appearance ?? this.appearance,
         language: language ?? this.language,
         history: history ?? this.history,
@@ -172,6 +178,7 @@ class LocalData {
         googleRegionsVersion: googleRegionsVersion,
         preserveCurrentSubscribers: preserveCurrentSubscribers,
         useStoreFx: useStoreFx,
+        mcpServerEnabled: mcpServerEnabled,
         appearance: appearance,
         language: language,
         history: history,
@@ -193,6 +200,7 @@ class LocalData {
         googleRegionsVersion: googleRegionsVersion,
         preserveCurrentSubscribers: preserveCurrentSubscribers,
         useStoreFx: useStoreFx,
+        mcpServerEnabled: mcpServerEnabled,
         appearance: appearance,
         language: language,
         history: history,
@@ -428,6 +436,7 @@ class LocalData {
       'googleRegionsVersion': googleRegionsVersion,
       'preserveCurrentSubscribers': preserveCurrentSubscribers,
       'useStoreFx': useStoreFx,
+      'mcpServerEnabled': mcpServerEnabled,
       'appearance': appearance.name,
       'language': language.name,
       'history': history.map((h) => h.toJson()).toList(),
@@ -562,6 +571,7 @@ class LocalData {
       googleRegionsVersion: scalar('googleRegionsVersion', '2022/02'),
       preserveCurrentSubscribers: scalar('preserveCurrentSubscribers', true),
       useStoreFx: scalar('useStoreFx', true),
+      mcpServerEnabled: scalar('mcpServerEnabled', false),
       appearance: Appearance.fromJson(j['appearance']),
       language: AppLanguage.fromJson(j['language']),
       history: list('history', HistoryEntry.fromJson),
