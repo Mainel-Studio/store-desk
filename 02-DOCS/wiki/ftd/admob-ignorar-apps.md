@@ -19,11 +19,20 @@ La API de AdMob no dice qué apps están ocultas (v1 y v1beta, campos de App rev
 - [x] AdMob en las cuentas de la barra lateral: solo si está conectada; verde si va, rojo si la última actualización falló.
 - [x] AdMob se actualiza sola: al abrir la app si lo guardado tiene más de una hora, y cada 3 horas (como las tiendas).
 - [x] Tarjeta de AdMob en Ajustes con el mismo formato que Apple y Google (`AccountHeaderRow` + `DeskGroup` + `AccountCardActions`).
+- [x] Anuncios dentro de la tarjeta de cada tienda del Resumen de una app: App Store, los de iOS; Google Play, los de Android. Misma ventana de 30 días que la tarjeta (su `dataUntil`), cambio frente a los 30 anteriores y «estimado» si la ventana toca los últimos 3 días. Sin app de AdMob de esa plataforma, nada extra. Núcleo: `adRevenueByAppPlatform`.
+- [x] Resumen de todas las apps: cada app muestra sus ventas y el total de sus anuncios (iOS + Android) en el periodo elegido, con el mismo formato.
+- [x] Fuera la fila «Ventas / Anuncios / Ventas + anuncios» (`OverviewAdsRow`), `previousSales`, `adsFigureFor` y su provider. `adRevenueByApp` se queda: lo usan las consultas de la CLI y el aviso de apps sin asignar.
+- [x] Ingresos de anuncios solo en US$; otras monedas, con la nota ya existente.
 - [ ] Probado por Manel en su Mac.
 
 ## Evidence
 - Tests nuevos: JSON/merge/deshacer de `ignored`, `adRevenueByApp` sin ignoradas, «Ignorar» por la ruta real (banner y deshacer), diálogo con solo «Cerrar».
-- `flutter test`: pasa la suite. `flutter analyze`: sin avisos. `rsc risk`: tier 1.
+- Anuncios por tienda y por plataforma: 4 pruebas de `adRevenueByAppPlatform` (separa iOS y Android, sin entrada si falta la plataforma, ignoradas y sin asociar fuera, asociación a mano). Primero en rojo.
+- `test/features/overview_ads_test.dart` reescrito (8 pruebas): iOS en App Store y Android en Google Play, solo iOS, ignorada, sin AdMob, «estimado», cambio, portafolio (total y sin AdMob). Primero en rojo.
+- `test/features/overview_page_test.dart`: la prueba de 200 px ahora sustituye las credenciales (la tarjeta consulta AdMob y dejaba un temporizador pendiente).
+- Goldens del Resumen (`overview-*`, `all-apps-overview-*`): sin cambios, no se regeneraron.
+- Suite completa: 1497 pruebas en verde. `flutter analyze`: sin avisos. `rsc risk`: tier 1.
+- Por confirmar: `flutter analyze` y la suite se pasaron sobre el árbol con commits ajenos (`750e820`, `c49406d`, `7901746`) que aparecieron durante el trabajo; ninguno toca los archivos de esta FTD.
 
 ## Next
-Revisión y PR. Después, mover los anuncios dentro de las tarjetas (por tienda y en el portafolio).
+Revisión y PR. Los widgets de iOS y macOS con «Anuncios» quedan fuera de este cambio (decisión registrada en `sdd/decisions.md`).
