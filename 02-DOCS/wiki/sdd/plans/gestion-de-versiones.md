@@ -231,3 +231,65 @@ descubrimiento (`$discovery/rest?version=v3`).
 
 Riesgo: tier 2 (escribe en las tiendas y sube ficheros). Prueba real en el Mac de Manel antes de
 fusionar, empezando por una app y un idioma que no importen.
+
+# Fase 5b — Imágenes promocionales
+
+> Manel, 2026-12-10: pide gestionar también las imágenes promocionales de Android y las de cabecera
+> y búsqueda de Apple en «Capturas» («Si», tras fusionar la fase 5 en el PR 24). Estado: **plan
+> propuesto, pendiente de aprobar**.
+
+## 11. Hechos de API (principio 16, 2026-12-10)
+
+**App Store** (App Asset Library, OpenAPI 4.6.1 y artículos citados en §7):
+
+- Tipos de colocación `PRODUCT_PAGE_HEADER_ASSET` (cabecera de la página del producto) y
+  `APP_STORE_SEARCH_RESULTS_ASSET` (resultado de búsqueda). Aceptan assets de categoría
+  `CREATIVE_ASSETS` (no `APP_SCREENSHOTS_AND_PREVIEWS`): la categoría se fija al reservar y no
+  cambia, así que una captura subida no sirve como cabecera aunque mida lo mismo.
+- Se colocan en la localización de la versión (`appStoreVersionLocalization`), con su grupo de
+  dispositivo de la ref data, como las capturas. Límite: 1 cabecera por grupo en
+  `APP_STORE_VERSIONS` (se lee de `groupLimits`).
+- Medidas (resumen de terceros, se confirman en la ref data al implementar): cabecera 21:9
+  (3840×1646) o 16:9 (5244×2950); búsqueda 3:2 (de 1920×1280 a 3840×2560) o 16:9 (5244×2950).
+  Sin transparencia. Solo se ven en iOS/iPadOS 27 o posterior.
+  Fuentes: https://adapty.io/blog/app-store-asset-library/ · https://aso.dev/app-store-connect/placements/
+- App Store Connect permite enviarlas a revisión **sin versión nueva**. Eso es enviar a revisión y
+  queda fuera (como la fase 3): Store Desk solo las deja colocadas en la versión en preparación.
+
+**Google Play** (`edits.images`, `AppImageType`):
+https://developers.google.com/android-publisher/api-ref/rest/v3/AppImageType
+
+- `featureGraphic` (gráfico destacado, 1024×500, sin transparencia), `icon` (512×512 PNG de 32 bits)
+  y `tvBanner` (1280×720). Una imagen por tipo e idioma; son de la ficha (se ven al confirmar la
+  edición), como las capturas de Google. Las medidas exactas se confirman con la ayuda de Play
+  Console al implementar.
+
+## 12. Alcance
+
+- **Sí:** cabecera y búsqueda de App Store (imagen, en la versión en preparación, por idioma y
+  grupo); gráfico destacado, icono y banner de TV de Google (por idioma).
+- **No:** vídeos de cabecera o búsqueda, enviarlas a revisión sin versión, páginas de producto
+  personalizadas, pruebas A/B (PPO), eventos y Apple Ads.
+
+## 13. Forma
+
+- En «Capturas», un selector «Tipo» encima de «Dispositivo»: Capturas · Cabecera · Búsqueda (Apple);
+  Capturas · Gráfico destacado · Icono · Banner de TV (Google). El resto (biblioteca, borrador,
+  Simular, Aplicar, historial) es el mismo.
+- La ranura del borrador pasa a llevar el tipo (`apple|es-ES|HEADER:IPHONE_…`); los borradores ya
+  guardados se leen como capturas.
+- Apple: se recuerda local→asset por categoría (una imagen puede tener un asset de capturas y otro
+  creativo). Google: los tipos de una imagen se aplican con `deleteall` + subida, en la misma edición.
+- Opción «Usar la cabecera también en búsqueda» cuando la imagen es 16:9.
+
+## 14. Tareas
+
+| # | Tarea | Tier | Done-check |
+|---|-------|------|------------|
+| T19 | Ranura con tipo, compatibilidad con borradores viejos, categoría por asset | 1 | tests de JSON y de borradores viejos |
+| T20 | Lectura: grupos y medidas de cabecera y búsqueda en la ref data; colocaciones por tipo; imágenes de Google de los tres tipos | 1 | tests con fixtures |
+| T21 | Plan y aplicación con categoría `CREATIVE_ASSETS`, límite 1, reglas de Google por tipo | 2 | tests de éxito, medida mala, conflicto |
+| T22 | Pantalla: selector de tipo, «usar también en búsqueda» | 1 | test de widget |
+| T23 | CLI/MCP: `screenshots list` incluye los tipos nuevos | 1 | test de proceso |
+
+Riesgo: tier 2 (escribe en las tiendas). Prueba real en el Mac de Manel antes de fusionar.
