@@ -28,7 +28,13 @@ viejo (7 de diciembre) y ningún histórico de AdMob.
 - [x] Permiso denegado: tests en `test/domain/mac_app_data_denied_test.dart`; dos fallan sin el cambio.
 - [x] CLI real desde la sesión de Claude: `apps list` y `ads revenue` devuelven `mac_app_data_denied`
   (aún sin permiso); antes devolvían el catálogo viejo y «sin enlazar».
-- [x] `flutter test` 1536 en verde; `dart test` de store_desk_tools 32 en verde; `flutter analyze` limpio.
+- [x] Revisión (refuter-correctness): la copia de informes en fichero se tragaba el «sin permiso», así que
+  `ads revenue` seguía diciendo «sin enlazar» y `ads sync`/`ads link` devolvían «ok» sin guardar. Ahora la
+  copia deja pasar ese error. Tests sobre el fichero de verdad (con macOS simulando la negativa) para
+  `ads revenue`, `ads sync` y `ads link`; fallan sin el arreglo. El permiso de ver la carpeta del contenedor
+  sí lo da macOS (comprobado en esta máquina), así que no se cae a la copia vieja.
+- [x] `test/widget_bridge_test.dart` ya no lee el AdMob real de quien ejecuta los tests.
+- [x] `flutter test` 1539 en verde; `dart test` de store_desk_tools 32 en verde; `flutter analyze` limpio.
 - [ ] Probado por Manel: con el permiso concedido, `ads revenue` muestra el histórico de AdMob.
 
 ## Next
