@@ -69,3 +69,24 @@ topic: sdd
 | 2026-12-09 | widgets-metricas (Manel): refresco en segundo plano en iOS con `BGAppRefreshTask` (`com.mainelstudio.store-desk.refresh`, cada 3 h como mínimo); en macOS, de momento solo con la app abierta. | app en barra de menús · agente launchd · nada en macOS | Manel eligió «de momento, nada» en macOS y sí en iOS. El acceso del Llavero (`WhenUnlockedThisDeviceOnly`) no se cambia: es *always-human*. |
 | 2026-12-09 | Spec `ingresos-admob` (Manel): ingresos por anuncios de AdMob por app y día, guardados en el histórico local y mostrados aparte de las ventas y en un total. Solo lectura, una cuenta, solo AdMob (sin mediación). | consola de AdMob a mano · integración en Store Desk | Las ventas solas infravaloran las apps con anuncios; la consola no permite comparar ni filtrar sin red. |
 | 2026-12-09 | ingresos-admob (clarify, autopiloto): ciclo 1 = núcleo + CLI + MCP; interfaz, enlace OAuth y widgets diferidos a un ciclo con boceto aprobado. Importes en la moneda de AdMob; día de la zona de la cuenta. | todo de una vez · por ciclos | La interfaz necesita una referencia visual aprobada por Manel. |
+
+## 2026-12-10 — admob-ciclo2 (autopiloto, spec `specs/admob-ciclo2.md`)
+
+- **iOS no trae ni guarda el histórico de AdMob en este ciclo.** Opciones: (a) portar el histórico a iOS;
+  (b) solo importar la credencial desde el Mac y dejar el histórico en macOS. Elegida (b): el histórico
+  local (`LocalAdHistory`) depende de la CLI del llavero de macOS, y el alcance del ciclo es el enlace.
+  Efecto: en iOS la tarjeta muestra el id de editor y «Los ingresos de AdMob se traen desde el Mac».
+  Revisar en el ciclo que porte el histórico a iOS.
+- **La credencial de AdMob viaja dentro de `Credentials` (`credentialsProvider`).** Opciones: un proveedor
+  propio que lee el llavero, o añadirla al mismo proveedor que ya lee Apple y Google. Elegida la segunda:
+  los tests que sustituyen `credentialsProvider` no llegan al llavero (un proveedor propio dejó 45 pruebas
+  con temporizadores pendientes).
+- **Cliente OAuth por definiciones de compilación** (`ADMOB_OAUTH_CLIENT_ID`/`_SECRET`), no versionado. Sin
+  ellas, «Enlazar AdMob» muestra un aviso y no abre el navegador (constitución §5).
+- **`crypto` pasa a dependencia directa** del núcleo y de la raíz (`^3.0.3`). Ya estaba en el árbol como
+  transitiva (3.0.8): no entra ningún paquete nuevo. Motivo: PKCE necesita SHA-256.
+- **El navegador se abre con `/usr/bin/open`** (macOS), sin paquete nuevo. Mismo patrón que `security`.
+- **Desenlazar conserva el histórico** y borra solo la credencial (decisión D3 de la cola de progreso).
+- **Errores del enlace sin cuerpo de respuesta.** El intercambio de token solo muestra el estado HTTP, para
+  que un secreto que el servidor devuelva no llegue a la pantalla ni a los logs.
+- **Cuenta de AdMob = la primera de la API de cuentas** (D2).
