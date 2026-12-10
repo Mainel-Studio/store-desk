@@ -296,7 +296,7 @@ void main() {
         'UPLOAD phoneScreenshots 1000 image/png',
         'UPLOAD phoneScreenshots 1000 image/png',
         'LIST es-ES phoneScreenshots',
-        'POST com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+        'POST com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true',
       ]);
       final after = screenshotsAfterApply(
           _shots(),

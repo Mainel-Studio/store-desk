@@ -17,6 +17,8 @@ String listingFieldLabel(AppLocalizations l, ListingField f) => switch (f) {
       ListingField.appleKeywords => l.listingFieldAppleKeywords,
       ListingField.applePromotionalText => l.listingFieldApplePromotionalText,
       ListingField.appleWhatsNew => l.listingFieldAppleWhatsNew,
+      ListingField.applePrivacyPolicyUrl => l.listingFieldApplePrivacyUrl,
+      ListingField.appleSupportUrl => l.listingFieldAppleSupportUrl,
       ListingField.googleTitle => l.listingFieldGoogleTitle,
       ListingField.googleShortDescription =>
         l.listingFieldGoogleShortDescription,
@@ -316,6 +318,25 @@ Future<void> showListingPlanDialog(BuildContext context,
   );
 }
 
+/// Idiomas de App Store que el plan da de alta sin URL de privacidad (alta
+/// en la info) o sin URL de soporte (alta en la versión).
+List<String> localesMissingUrls(ListingPlan plan) {
+  final out = <String>{};
+  for (final s in plan.steps) {
+    final key = switch (s.kind) {
+      ListingStepKind.createInfoLoc => 'privacyPolicyUrl',
+      ListingStepKind.createVersionLoc => 'supportUrl',
+      _ => null,
+    };
+    if (key == null) continue;
+    final at = (s.request.body['data'] as Map?)?['attributes'] as Map?;
+    final locale = at?['locale'];
+    final v = at?[key];
+    if (locale is String && (v is! String || v.trim().isEmpty)) out.add(locale);
+  }
+  return out.toList()..sort();
+}
+
 /// Confirmación de Aplicar: nombra app, tiendas, idiomas, campos y altas, y
 /// avisa de lo que Manel no ve en la lista.
 Future<bool> showListingConfirmDialog(BuildContext context,
@@ -342,6 +363,9 @@ Future<bool> showListingConfirmDialog(BuildContext context,
                   Text(a, style: const TextStyle(fontWeight: FontWeight.w600)),
                 if (ListingSummary.onlyCreateVersion(plan, computed.draft))
                   _Warning(l.listingConfirmOnlyVersion),
+                if (localesMissingUrls(plan).isNotEmpty)
+                  _Warning(l.listingConfirmMissingUrls(
+                      localesMissingUrls(plan).join(', '))),
                 if (hasGoogle) _Warning(l.listingConfirmGoogleWarning),
                 _Warning(l.listingConfirmNote),
                 ListingPlanView(computed: computed),

@@ -253,13 +253,17 @@ class AscClient {
       }
     }
 
-    collect(infoLocs, infoIds,
-        [ListingField.appleName, ListingField.appleSubtitle]);
+    collect(infoLocs, infoIds, [
+      ListingField.appleName,
+      ListingField.appleSubtitle,
+      ListingField.applePrivacyPolicyUrl,
+    ]);
     collect(versionLocs, versionIds, [
       ListingField.appleDescription,
       ListingField.appleKeywords,
       ListingField.applePromotionalText,
       ListingField.appleWhatsNew,
+      ListingField.appleSupportUrl,
     ]);
 
     return AppleListingSnapshot(
@@ -1019,12 +1023,13 @@ class AscClient {
 
   // ------------------------------------------------- Escritura de la ficha
 
-  static const _infoAttrs = {'name', 'subtitle'};
+  static const _infoAttrs = {'name', 'subtitle', 'privacyPolicyUrl'};
   static const _versionAttrs = {
     'description',
     'keywords',
     'promotionalText',
-    'whatsNew'
+    'whatsNew',
+    'supportUrl',
   };
 
   static void _checkAttrs(

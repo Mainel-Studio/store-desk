@@ -866,11 +866,15 @@ class PlayClient {
   static WriteRequest validateRequest(String pkg, String editId) =>
       WriteRequest('POST', '${_editUrl(pkg, editId)}:validate', {});
 
-  /// Confirma la edición. Nunca pisa cambios que ya están en revisión.
+  /// Confirma la edición sin enviarla a revisión: los cambios quedan
+  /// pendientes y se envían a mano desde Play Console (Manel, 2026-12-10).
+  /// Nunca pisa cambios que ya están en revisión.
+  /// https://developers.google.com/android-publisher/api-ref/rest/v3/edits/commit
   static WriteRequest commitRequest(String pkg, String editId) => WriteRequest(
       'POST',
       '${_editUrl(pkg, editId)}:commit'
-          '?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+          '?changesInReviewBehavior=ERROR_IF_IN_REVIEW'
+          '&changesNotSentForReview=true',
       {});
 
   // ------------------------------------------- Escritura de lanzamientos

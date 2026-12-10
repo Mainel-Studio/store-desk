@@ -78,6 +78,9 @@ AppleListingSnapshot _apple({
               ListingField.appleKeywords: 'notas,diario',
               ListingField.applePromotionalText: 'Promo vigente',
               ListingField.appleWhatsNew: 'Novedades vigentes',
+              ListingField.applePrivacyPolicyUrl:
+                  'https://orbit.app/privacidad',
+              ListingField.appleSupportUrl: 'https://orbit.app/soporte',
             },
           ),
           'en-US': AppleLocaleTexts(
@@ -442,7 +445,7 @@ void main() {
         'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits',
         'PATCH https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1/listings/es-ES',
         'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:validate',
-        'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+        'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true',
       ]);
       expect(_resultDialog, findsOneWidget);
       expect(_in(_resultDialog, 'App Store · es-ES · Descripción: Aplicado'),
@@ -976,6 +979,57 @@ void main() {
               ['id'],
           'v1');
       expect(h.store.data.listingDrafts.containsKey('a1'), isFalse);
+    });
+
+    testWidgets('URL: un idioma nuevo sin URL avisa y se copian de otro idioma',
+        (tester) async {
+      final h = await _open(tester);
+      // en-US no tiene URL: el idioma nuevo copiado de él tampoco.
+      await add(tester, Store.apple, 'fr-FR', copyFrom: 'en-US');
+      expect(find.textContaining('App Store la pide al enviar a revisión'),
+          findsWidgets);
+
+      await _tap(tester, find.byKey(const ValueKey('copy-urls')));
+      expect(find.text('https://orbit.app/privacidad', findRichText: true),
+          findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('copy-urls-confirm')));
+
+      final d = h.store.data.listingDrafts['a1']!;
+      DraftKey k(String loc, ListingField f) =>
+          DraftKey(store: Store.apple, platform: 'IOS', locale: loc, field: f);
+      for (final loc in ['fr-FR', 'en-US']) {
+        expect(d.edits[k(loc, ListingField.applePrivacyPolicyUrl)]?.value,
+            'https://orbit.app/privacidad');
+        expect(d.edits[k(loc, ListingField.appleSupportUrl)]?.value,
+            'https://orbit.app/soporte');
+      }
+      expect(d.edits.keys.where((x) => x.locale == 'es-ES'), isEmpty,
+          reason: 'el idioma de origen no cambia');
+
+      await _tap(tester, _apply);
+      expect(_in(_confirmDialog, 'sin URL de privacidad'), findsNothing);
+      await _confirm(tester);
+      final create = h.sent.firstWhere((w) =>
+          w.url.endsWith('/appInfoLocalizations') &&
+          w.body['data']['attributes']['locale'] == 'fr-FR');
+      expect(create.body['data']['attributes']['privacyPolicyUrl'],
+          'https://orbit.app/privacidad');
+      final createV = h.sent.firstWhere((w) =>
+          w.url.endsWith('/appStoreVersionLocalizations') &&
+          w.body['data']['attributes']['locale'] == 'fr-FR');
+      expect(createV.body['data']['attributes']['supportUrl'],
+          'https://orbit.app/soporte');
+    });
+
+    testWidgets('URL: aplicar un idioma nuevo sin URL lo avisa al confirmar',
+        (tester) async {
+      await _open(tester);
+      await add(tester, Store.apple, 'fr-FR', copyFrom: 'en-US');
+      await _tap(tester, _apply);
+      expect(
+          _in(_confirmDialog,
+              'Idiomas nuevos de App Store sin URL de privacidad o de soporte: fr-FR'),
+          findsOneWidget);
     });
 
     testWidgets(

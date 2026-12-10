@@ -33,6 +33,9 @@ slug: gestion-de-versiones
 - 2026-12-10 — fase 5c (lotes por idioma y dispositivo, reintentos, avance real con tiempos; para todos
   los envíos) implementada: T24–T27 hechas. Falta la prueba con cuentas reales.
   [Verificación](../verifications/gestion-de-versiones-fase-5c-2026-12-10.md).
+- 2026-12-10 — PR 27 fusionado (GitHub daba 500 en el botón; merge hecho a mano a petición de Manel).
+- 2026-12-10 — Google: los commits quedan sin enviar a revisión (`changesNotSentForReview=true`);
+  el envío a revisión es siempre manual desde Play Console. Plan §18.
 
 ## Decision queue
 
@@ -54,3 +57,4 @@ slug: gestion-de-versiones
 | 14 | review-after | Fase 5b: una misma imagen usada como captura y como cabecera se sube dos veces (Apple fija la categoría del asset al subirlo). | Nada. |
 | 15 | review-after | Fase 5c: en Google cada idioma y tipo va en su propia edición y commit; si un lote falla, los anteriores ya quedan publicados en la ficha (antes era todo o nada). | Que prefieres lotes a una sola edición enorme que da 503. |
 | 16 | review-after | Fase 5c: un POST (crear) se repite con 429 y 503, pero no con 500/502/504 ni sin respuesta, para no duplicar nada. | Nada. |
+| 17 | review-after | Si una app de Google no admite `changesNotSentForReview` (Google la envía a revisión sola), Store Desk no aplica nada en vez de enviarla. | Que prefieres que no se aplique a que se envíe sola. |

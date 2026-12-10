@@ -96,6 +96,24 @@ void main() {
     expect(l.first.google.keys, [ListingField.googleTitle]);
   });
 
+  test('parse: las URL de privacidad y soporte de App Store', () {
+    final l = parseListingImport({
+      'fr': {
+        'ios_locale': 'fr-FR',
+        'ios': {
+          'name': 'App',
+          'privacy_url': 'https://x.com/privacy',
+          'support_url': 'https://x.com/help',
+        },
+      },
+    });
+    expect(l.single.apple, {
+      ListingField.appleName: 'App',
+      ListingField.applePrivacyPolicyUrl: 'https://x.com/privacy',
+      ListingField.appleSupportUrl: 'https://x.com/help',
+    });
+  });
+
   test('parse: rechaza lo que no es un JSON de fichas', () {
     expect(() => parseListingImport([1]), throwsFormatException);
     expect(() => parseListingImport({'es': 'x'}), throwsFormatException);

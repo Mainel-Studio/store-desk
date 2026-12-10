@@ -48,15 +48,18 @@ void main() {
       final c = PlayClient.commitRequest('com.x', 'e1');
       expect(c.method, 'POST');
       expect(c.url,
-          '$_base/com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW');
+          '$_base/com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true');
       expect(c.body, isEmpty);
     });
 
     test('commit lleva ERROR_IF_IN_REVIEW con marcador y con id real', () {
       for (final id in [kGoogleEditId, 'abc', 'a/b?c#d@e']) {
         final c = PlayClient.commitRequest('com.x', id);
-        expect(Uri.parse(c.url.replaceAll(kGoogleEditId, 'x')).queryParameters,
-            {'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW'});
+        expect(
+            Uri.parse(c.url.replaceAll(kGoogleEditId, 'x')).queryParameters, {
+          'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW',
+          'changesNotSentForReview': 'true',
+        });
       }
     });
 
@@ -202,8 +205,10 @@ void main() {
             'e1:commit?changesInReviewBehavior=CANCEL_IN_REVIEW_AND_SUBMIT#'
       });
       final u = Uri.parse(r.url);
-      expect(
-          u.queryParameters, {'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW'});
+      expect(u.queryParameters, {
+        'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW',
+        'changesNotSentForReview': 'true',
+      });
       expect(u.fragment, isEmpty);
     });
 

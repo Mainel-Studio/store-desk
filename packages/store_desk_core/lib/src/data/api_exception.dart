@@ -37,6 +37,13 @@ class ApiException implements Exception, CodedError {
       final j = jsonDecode(body) as Map<String, dynamic>;
       final e = j['error'];
       if (e is Map && e['message'] != null) {
+        // Commit con changesNotSentForReview rechazado: se explica en vez del
+        // texto en inglés de Google.
+        if ('${e['message']}'.contains('changesNotSentForReview') &&
+            '${e['message']}'.contains('must not be set')) {
+          return ApiException.coded(
+              status, const CoreText(CoreCode.googleAutoReview));
+        }
         return ApiException(status, '${e['message']}');
       }
       if (j['error_description'] != null) {

@@ -48,6 +48,8 @@ void main() {
         ListingField.appleKeywords: 100,
         ListingField.applePromotionalText: 170,
         ListingField.appleWhatsNew: 4000,
+        ListingField.applePrivacyPolicyUrl: 255,
+        ListingField.appleSupportUrl: 255,
         ListingField.googleTitle: 30,
         ListingField.googleShortDescription: 80,
         ListingField.googleFullDescription: 4000,
@@ -59,7 +61,11 @@ void main() {
       expect(ListingField.applePromotionalText.apiKey, 'promotionalText');
       expect(ListingField.googleShortDescription.apiKey, 'shortDescription');
       expect(ListingField.googleTitle.store, Store.google);
-      expect(ListingField.forStore(Store.apple).length, 6);
+      expect(ListingField.applePrivacyPolicyUrl.scope, ListingScope.appInfo);
+      expect(ListingField.applePrivacyPolicyUrl.apiKey, 'privacyPolicyUrl');
+      expect(ListingField.appleSupportUrl.scope, ListingScope.version);
+      expect(ListingField.appleSupportUrl.apiKey, 'supportUrl');
+      expect(ListingField.forStore(Store.apple).length, 8);
       expect(ListingField.forStore(Store.google).length, 3);
     });
 
@@ -191,9 +197,22 @@ void main() {
           .withNewLocale(Store.apple, 'fr-FR', null)
           .withEdit(mk(ListingField.appleName), '', 'Mon app')
           .withEdit(mk(ListingField.appleDescription), '', 'Description');
-      expect(validateListing(apple: appleSnap(), draft: draft), isEmpty);
+      // Sin URL: solo avisos (no bloquean), en la plataforma de la versión.
+      final warned = validateListing(apple: appleSnap(), draft: draft);
+      expect(warned.keys.toSet(), {
+        mk(ListingField.applePrivacyPolicyUrl),
+        mk(ListingField.appleSupportUrl),
+      });
+      expect(warned.values.expand((i) => i).map((i) => i.kind).toSet(),
+          {ListingIssueKind.missingUrl});
+      expect(ListingIssueKind.missingUrl.blocking, isFalse);
+      final full = draft
+          .withEdit(mk(ListingField.applePrivacyPolicyUrl), '',
+              'https://x.com/privacy')
+          .withEdit(mk(ListingField.appleSupportUrl), '', 'https://x.com/help');
+      expect(validateListing(apple: appleSnap(), draft: full), isEmpty);
       final noPlatform = AppleListingSnapshot(locales: const {});
-      expect(validateListing(apple: noPlatform, draft: draft), isEmpty);
+      expect(validateListing(apple: noPlatform, draft: full), isEmpty);
     });
 
     test('Google pide título, descripción corta y completa', () {

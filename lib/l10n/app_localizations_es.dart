@@ -1945,7 +1945,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get listingConfirmGoogleWarning =>
-      'Google Play: el envío usa ERROR_IF_IN_REVIEW, así que si hay un envío en revisión Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).';
+      'Google Play: los cambios quedan guardados sin enviar a revisión; los envías tú desde Play Console (Resumen de publicación). Si hay un envío en revisión, Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).';
 
   @override
   String get listingConfirmOnlyVersion =>
@@ -2754,7 +2754,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releaseConfirmNote =>
-      'No se envía a revisión ni se publica. En Google Play queda un borrador en producción que publicas tú desde la consola.';
+      'No se envía a revisión ni se publica. En Google Play queda un borrador en producción, sin enviar a revisión: lo envías tú desde Play Console.';
 
   @override
   String get releaseStoreChanged =>
@@ -2803,7 +2803,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get releaseStepGoogleCommit => 'Confirmar la edición (sin publicar)';
+  String get releaseStepGoogleCommit =>
+      'Confirmar la edición (sin enviar a revisión)';
 
   @override
   String get releaseBlockNoVersionString => 'Falta el número de versión.';
@@ -2897,7 +2898,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsConfirmNote =>
-      'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se ve en la ficha en cuanto se aplica.';
+      'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio queda pendiente de enviar a revisión: lo envías tú desde Play Console.';
 
   @override
   String shotsHistoryName(String app) {
@@ -2958,7 +2959,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsGoogleWholeListing =>
-      'En Google Play las capturas son de toda la ficha, no de una versión: se ven en cuanto se aplican.';
+      'En Google Play las capturas son de toda la ficha, no de una versión. Al aplicar quedan pendientes de enviar a revisión desde Play Console.';
 
   @override
   String get shotsGooglePhone => 'Teléfono';
@@ -3412,4 +3413,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsAnyDevice => 'Todos los dispositivos';
+
+  @override
+  String get coreGoogleAutoReview =>
+      'Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.';
+
+  @override
+  String get listingFieldApplePrivacyUrl => 'URL de la política de privacidad';
+
+  @override
+  String get listingFieldAppleSupportUrl => 'URL de soporte';
+
+  @override
+  String get listingCopyUrls => 'Copiar URL a otros idiomas';
+
+  @override
+  String get listingCopyUrlsTitle => 'Copiar las URL de privacidad y soporte';
+
+  @override
+  String get listingCopyUrlsFrom => 'Copiar de';
+
+  @override
+  String get listingCopyUrlsMissing => 'Solo a los idiomas que no las tienen';
+
+  @override
+  String get listingCopyUrlsAll =>
+      'A todos los idiomas (sustituye las que hay)';
+
+  @override
+  String get listingCopyUrlsNote =>
+      'Quedan en el borrador: puedes personalizarlas en cada idioma antes de aplicar.';
+
+  @override
+  String get listingCopyUrlsAction => 'Copiar';
+
+  @override
+  String get listingCopyUrlsNone =>
+      'Ningún idioma tiene todavía URL de privacidad ni de soporte. Escríbelas en uno y cópialas a los demás.';
+
+  @override
+  String get listingMissingUrl =>
+      'Falta: App Store la pide al enviar a revisión. Usa «Copiar URL a otros idiomas» o escríbela.';
+
+  @override
+  String listingConfirmMissingUrls(String locales) {
+    return 'Idiomas nuevos de App Store sin URL de privacidad o de soporte: $locales';
+  }
 }

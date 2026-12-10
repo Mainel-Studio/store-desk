@@ -341,3 +341,19 @@ para cualquier tipo de envío que se hace hasta las tiendas».
 | T27 | Diálogo de avance con tiempos | 1 | `test/features/write_progress_view_test.dart` |
 
 Riesgo: tier 2 (cambia cómo se escribe en las tiendas). Prueba real en el Mac de Manel.
+
+## 18. Google: aplicar sin enviar a revisión (2026-12-10)
+
+Manel: «al subir cambios para Google Play no pasen directamente a producción, sino que se queden
+pendientes de enviar a revisión […] y que se envíen a revisión manualmente desde la consola, no desde
+nuestra app».
+
+- Todo commit de una edición (textos, versiones, capturas) lleva `changesNotSentForReview=true`
+  además de `changesInReviewBehavior=ERROR_IF_IN_REVIEW`
+  ([edits.commit](https://developers.google.com/android-publisher/api-ref/rest/v3/edits/commit)).
+  Los cambios quedan en Play Console › Resumen de publicación, pendientes de «Enviar a revisión».
+- Si Google contesta que esa app envía a revisión sola («changesNotSentForReview must not be set»),
+  no se reintenta sin el parámetro: no se aplica nada y se muestra un aviso traducido
+  (`CoreCode.googleAutoReview`).
+- Los precios de Google (API de monetización) no pasan por ediciones ni por revisión: no cambian.
+- Textos de la app que decían «se ve en cuanto se aplica» ahora dicen «pendiente de enviar a revisión».

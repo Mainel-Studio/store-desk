@@ -209,7 +209,7 @@ void main() {
       'PATCH https://api.appstoreconnect.apple.com/v1/appStoreVersions/v230/relationships/build',
       'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits',
       'PUT https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1/tracks/production',
-      'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+      'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true',
     ]);
     expect(h.sent.where((s) => s.contains('reviewSubmission')), isEmpty);
     expect(h.deleted, isEmpty);

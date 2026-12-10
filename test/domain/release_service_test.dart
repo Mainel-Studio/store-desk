@@ -358,7 +358,7 @@ void main() {
           googleSend: (w) async {
             sent.add('${w.method} ${w.url}');
             if (w.url.endsWith(
-                    ':commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW') &&
+                    ':commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true') &&
                 commitStatus != null) {
               throw ApiException(commitStatus!, 'fallo');
             }
@@ -387,7 +387,7 @@ void main() {
       expect(
           sent.last,
           endsWith(
-              '/edits/edit-9:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW'));
+              '/edits/edit-9:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true'));
       expect(deleted, isEmpty);
       expect(releaseDraftAfterApply(_draft(), r), isNull,
           reason: 'todo aplicado: no queda borrador');
