@@ -6,6 +6,7 @@ import '../core/overview.dart';
 import 'api_exception.dart';
 import 'apple/asc_client.dart';
 import 'google/play_client.dart';
+import 'local/mac_paths.dart';
 
 /// Where report copies live. One [space] per store account; a key never
 /// contains the vendor number, the bucket or any credential.
@@ -45,9 +46,13 @@ class FileReportCacheStore implements ReportCacheStore {
   @override
   Future<String?> read(String space, String key) async {
     try {
-      final f = _file(space, key);
-      return await f.exists() ? await f.readAsString() : null;
-    } catch (_) {
+      return await _file(space, key).readAsString();
+    } on PathNotFoundException {
+      return null;
+    } catch (e) {
+      // Sin permiso de macOS no es «no hay copia»: la CLI y el MCP lo dicen
+      // (FTD admob-historico-cli). Cualquier otro fallo cuenta como ausente.
+      if (isMacAppDataDenied(e)) rethrow;
       return null;
     }
   }
@@ -60,7 +65,8 @@ class FileReportCacheStore implements ReportCacheStore {
       final tmp = File('${f.path}.tmp');
       await tmp.writeAsString(value, flush: true);
       await tmp.rename(f.path);
-    } catch (_) {
+    } catch (e) {
+      if (isMacAppDataDenied(e)) rethrow;
       // A copy that cannot be written is only a missed saving.
     }
   }
