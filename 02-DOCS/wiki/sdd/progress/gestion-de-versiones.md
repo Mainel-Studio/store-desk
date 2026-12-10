@@ -19,6 +19,11 @@ slug: gestion-de-versiones
 - 2026-12-10 — fase 2 (preparar, sin enviar a revisión ni publicar; Manel: «Sí, solo preparar»)
   implementada: T7–T11 hechas. Falta la prueba con cuentas reales en el Mac de Manel.
   [Verificación](../verifications/gestion-de-versiones-fase-2-2026-12-10.md).
+- 2026-12-10 — fase 2 fusionada (PR 22). Manel elige la fase 5 (capturas) y aprueba el plan «solo
+  imágenes».
+- 2026-12-10 — fase 5 (capturas, solo imágenes) implementada: T12–T18 hechas. Falta la prueba con
+  cuentas reales en el Mac de Manel.
+  [Verificación](../verifications/gestion-de-versiones-fase-5-2026-12-10.md).
 
 ## Decision queue
 
@@ -31,3 +36,8 @@ slug: gestion-de-versiones
 | 5 | review-after | Fase 2: un borrador anterior en producción de Google se sustituye por el nuevo, y la simulación y la confirmación lo dicen. | Que no quieres conservar borradores viejos. |
 | 6 | review-after | Fase 2: las novedades de App Store se guardan en el borrador de «Textos» (se ven también allí); las de Google, en el borrador de versión. | Nada. |
 | 7 | review-after | Fase 2: con el tipo «Programada», la fecha se guarda a las 9:00 hora local del día elegido. | Si prefieres elegir también la hora. |
+| 8 | review-after | Fase 5: «Capturas» es un panel propio en Versiones, no una sección de «Preparar versión» (las de Google son de toda la ficha). | Que te va bien abrirlo desde su botón. |
+| 9 | review-after | Fase 5: en App Store se trabaja con la versión editable de la plataforma elegida; si no hay, se ven las capturas de la publicada pero no se pueden cambiar. | Nada. |
+| 10 | review-after | Fase 5: en Google, para cambiar el orden o una imagen se borran todas las del tipo y se suben otra vez, dentro de una sola edición (la API no tiene orden). | Nada. |
+| 11 | review-after | Fase 5: la CLI y el MCP no leen las capturas de Google (haría falta abrir una edición); enseñan las de App Store en vivo y la biblioteca y el borrador guardados. | Si quieres que lean Google aunque abra y borre una edición. |
+| 12 | review-after | Fase 5: si App Store tarda más de unos 2 minutos en procesar una imagen, esa ranura no se toca y se pide volver a aplicar (la imagen ya subida se reutiliza). | Nada. |

@@ -135,7 +135,10 @@ status: approved
 # Fase 5 — Capturas
 
 > Manel, 2026-12-10: elige la fase 5 después de fusionar la fase 2 (PR 22). La fase 3 (enviar y
-> publicar) sigue sin hacerse. Estado: **plan propuesto, pendiente de aprobar**.
+> publicar) sigue sin hacerse. Estado: **aprobado por Manel el 2026-12-10 («Aprobar, solo imágenes»)**;
+> T12–T18 hechas. Cambio de forma: «Capturas» es un panel propio en Versiones (botón junto a
+> «Preparar versión»), no una sección dentro de «Preparar versión», porque las capturas de Google
+> son de toda la ficha y no de una versión.
 
 ## 7. Hechos de API verificados (principio 16, 2026-12-10)
 
