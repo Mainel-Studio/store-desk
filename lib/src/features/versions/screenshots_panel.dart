@@ -36,6 +36,11 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   /// Enseñar también los tamaños antiguos de App Store.
   bool _allDevices = false;
 
+  /// Tipo que se ve: capturas, cabecera o búsqueda (App Store); capturas o
+  /// un tipo promocional (Google).
+  String? _appleKind;
+  String? _googleKind;
+
   AppScreenshots _shots() =>
       ref.read(localDataProvider).valueOrNull?.screenshots[app.id] ??
       AppScreenshots();
@@ -591,9 +596,39 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         if (s.store == Store.apple) s.locale,
     }.toList()
       ..sort();
-    final groups = state.groups;
+    final kinds = [
+      for (final k in kApplePlacementTypes)
+        if (state.groups.any((g) => g.placementType == k)) k
+    ];
+    final kind = kinds.contains(_appleKind)
+        ? _appleKind!
+        : (kinds.firstOrNull ?? kAppleScreenshot);
+    final groups = [
+      for (final g in state.groups)
+        if (g.placementType == kind) g
+    ];
+    final headers = [
+      for (final k in shots.draft.keys)
+        if (k.store == Store.apple &&
+            applePlacementTypeOf(k.slot) == kAppleHeader)
+          k
+    ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ...notices,
+      if (kinds.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(bottom: DeskSpace.md),
+          child: SegmentedButton<String>(
+            key: const ValueKey('shots-kind-apple'),
+            segments: [
+              for (final k in kinds)
+                ButtonSegment(value: k, label: Text(appleKindLabel(l, k))),
+            ],
+            selected: {kind},
+            onSelectionChanged: (v) => setState(() => _appleKind = v.first),
+          ),
+        ),
+      if (kind != kAppleScreenshot) _Notice(l.shotsCreativeNote),
       _slotEditor(
         shots,
         store: Store.apple,
@@ -603,13 +638,12 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
             if (_allDevices ||
                 g.main ||
                 shots.draft.keys
-                    .any((k) => k.store == Store.apple && k.slot == g.id) ||
+                    .any((k) => k.store == Store.apple && k.slot == g.slotId) ||
                 state.localeIds.keys
-                    .any((loc) => state.inSlot(loc, g.id).isNotEmpty))
-              g.id
+                    .any((loc) => state.inSlot(loc, g.slotId).isNotEmpty))
+              g.slotId
         ],
-        slotLabel: (id) =>
-            appleGroupLabel(l, groups.where((g) => g.id == id).firstOrNull, id),
+        slotLabel: (id) => appleGroupLabel(l, state.group(id), id),
         extra: groups.any((g) => !g.main)
             ? FilterChip(
                 key: const ValueKey('shots-all-devices'),
@@ -627,6 +661,11 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           return g == null ? const [] : appleImageIssues(img, g);
         },
         maxCount: (slot) => state.group(slot)?.maxCount,
+        copyFrom: kind == kAppleSearch
+            ? [
+                for (final h in headers) (h, l.shotsUseHeader(h.locale)),
+              ]
+            : const [],
       ),
     ]);
   }
@@ -641,28 +680,57 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         if (s.store == Store.google) s.locale,
     }.toList()
       ..sort();
+    const kinds = ['shots', ...kGooglePromoTypes];
+    final kind = kinds.contains(_googleKind) ? _googleKind! : 'shots';
+    final promo = kind != 'shots';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Notice(l.shotsGoogleWholeListing, warning: true),
       if (async.isLoading) const LinearProgressIndicator(),
       if (async.hasError)
         _Notice(l.shotsReadError(errorText(l, async.error!)), error: true),
+      Padding(
+        padding: const EdgeInsets.only(bottom: DeskSpace.md),
+        child: SegmentedButton<String>(
+          key: const ValueKey('shots-kind-google'),
+          segments: [
+            for (final k in kinds)
+              ButtonSegment(
+                  value: k,
+                  label: Text(k == 'shots'
+                      ? l.shotsKindScreenshots
+                      : googleShotTypeLabel(l, k))),
+          ],
+          selected: {kind},
+          onSelectionChanged: (v) => setState(() => _googleKind = v.first),
+        ),
+      ),
       _slotEditor(
         shots,
         store: Store.google,
         locales: locales,
-        slots: kGoogleShotTypes,
+        slots: promo ? [kind] : kGoogleShotTypes,
+        showSlotPicker: !promo,
         slotLabel: (t) => googleShotTypeLabel(l, t),
         current: (loc, slot) => [
           for (final s in snap?.of(loc, slot) ?? const <GoogleShot>[])
             _StoreShot(s.url, s.id)
         ],
-        issues: (img, _) => googleImageIssues(img),
-        hint: l.shotsGoogleRules,
-        maxCount: (_) => kGoogleMaxShots,
-        fromApple: [
-          for (final s in shots.draft.keys)
-            if (s.store == Store.apple) s
-        ],
+        issues: (img, slot) => googleImageIssues(img, slot),
+        hint: switch (kind) {
+          'featureGraphic' => l.shotsGoogleFeatureRules,
+          'icon' => l.shotsGoogleIconRules,
+          'tvBanner' => l.shotsGoogleTvBannerRules,
+          _ => l.shotsGoogleRules,
+        },
+        maxCount: googleMaxImages,
+        copyFrom: promo
+            ? const []
+            : [
+                for (final s in shots.draft.keys)
+                  if (s.store == Store.apple &&
+                      applePlacementTypeOf(s.slot) == kAppleScreenshot)
+                    (s, l.shotsUseApple(s.locale, s.slot)),
+              ],
       ),
     ]);
   }
@@ -676,7 +744,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     required List<_StoreShot> Function(String locale, String slot) current,
     required List<String> Function(LibraryImage, String slot) issues,
     required int? Function(String slot) maxCount,
-    List<ShotSlot> fromApple = const [],
+    List<(ShotSlot, String)> copyFrom = const [],
+    bool showSlotPicker = true,
     Widget? extra,
     String? hint,
   }) {
@@ -710,17 +779,18 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               DropdownMenuEntry(value: loc, label: loc),
           ],
         ),
-        DropdownMenu<String>(
-          key: ValueKey('shots-slot-$store'),
-          label: Text(l.shotsDevice),
-          initialSelection: slotId,
-          onSelected: (v) => setState(() => _slot = v),
-          width: 520,
-          dropdownMenuEntries: [
-            for (final s in slots)
-              DropdownMenuEntry(value: s, label: slotLabel(s)),
-          ],
-        ),
+        if (showSlotPicker)
+          DropdownMenu<String>(
+            key: ValueKey('shots-slot-$store'),
+            label: Text(l.shotsDevice),
+            initialSelection: slotId,
+            onSelected: (v) => setState(() => _slot = v),
+            width: 520,
+            dropdownMenuEntries: [
+              for (final s in slots)
+                DropdownMenuEntry(value: s, label: slotLabel(s)),
+            ],
+          ),
         if (extra != null) extra,
       ]),
       if (hint != null)
@@ -781,10 +851,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               PopupMenuItem(value: '#all', child: Text(l.shotsCopyToAll)),
               for (final loc in otherLocales)
                 PopupMenuItem(value: loc, child: Text(l.shotsCopyFrom(loc))),
-              for (final a in fromApple)
-                PopupMenuItem(
-                    value: a.toKeyString(),
-                    child: Text(l.shotsUseApple(a.locale, a.slot))),
+              for (final (a, label) in copyFrom)
+                PopupMenuItem(value: a.toKeyString(), child: Text(label)),
               PopupMenuItem(value: '#leave', child: Text(l.shotsLeave)),
             ],
           ),
@@ -856,6 +924,12 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
                   title: Text(shotSlotLine(l, k)),
                   subtitle: Text(l.shotsCount(shots.draft[k]!.length)),
                   onTap: () => setState(() {
+                    if (k.store == Store.apple) {
+                      _appleKind = applePlacementTypeOf(k.slot);
+                    } else {
+                      _googleKind =
+                          kGooglePromoTypes.contains(k.slot) ? k.slot : 'shots';
+                    }
                     _store = k.store;
                     _locale = k.locale;
                     _slot = k.slot;
@@ -931,15 +1005,34 @@ String googleShotTypeLabel(AppLocalizations l, String type) => switch (type) {
       'tenInchScreenshots' => l.shotsGoogleTablet10,
       'tvScreenshots' => l.shotsGoogleTv,
       'wearScreenshots' => l.shotsGoogleWear,
+      'featureGraphic' => l.shotsGoogleFeature,
+      'icon' => l.shotsGoogleIcon,
+      'tvBanner' => l.shotsGoogleTvBanner,
       _ => type,
     };
 
+/// Capturas, cabecera o búsqueda.
+String appleKindLabel(AppLocalizations l, String placementType) =>
+    switch (placementType) {
+      kAppleHeader => l.shotsKindHeader,
+      kAppleSearch => l.shotsKindSearch,
+      _ => l.shotsKindScreenshots,
+    };
+
 /// «App Store · es-ES · IPHONE…» para planes, resultados e historial.
-String shotSlotLine(AppLocalizations l, ShotSlot s) => [
-      s.store.label,
-      s.locale,
-      s.store == Store.google ? googleShotTypeLabel(l, s.slot) : s.slot,
-    ].join(' · ');
+String shotSlotLine(AppLocalizations l, ShotSlot s) {
+  if (s.store == Store.google) {
+    return [s.store.label, s.locale, googleShotTypeLabel(l, s.slot)]
+        .join(' · ');
+  }
+  final type = applePlacementTypeOf(s.slot);
+  return [
+    s.store.label,
+    s.locale,
+    if (type != kAppleScreenshot) appleKindLabel(l, type),
+    s.slot.substring(s.slot.indexOf(':') + 1),
+  ].join(' · ');
+}
 
 /// Texto de un problema o motivo del plan o de la aplicación.
 String shotIssueText(AppLocalizations l, String code, AppScreenshots shots) {
@@ -954,6 +1047,8 @@ String shotIssueText(AppLocalizations l, String code, AppScreenshots shots) {
         return l.shotsIssueTooFew(rest);
       case 'appleSize':
         return l.shotsIssueAppleSize(rest);
+      case 'exactSize':
+        return l.shotsIssueExactSize(rest);
       case 'assetFailed':
         return l.shotsIssueAssetFailed(rest);
     }
@@ -970,6 +1065,7 @@ String shotIssueText(AppLocalizations l, String code, AppScreenshots shots) {
     'noGoogleApp' => l.shotsIssueNoGoogleApp,
     'noGoogleReading' => l.shotsIssueNoGoogleReading,
     'format' => l.shotsIssueFormat,
+    'pngOnly' => l.shotsIssuePngOnly,
     'alpha' => l.shotsIssueAlpha,
     'tooBig' => l.shotsIssueTooBig,
     'googleSize' => l.shotsIssueGoogleSize,

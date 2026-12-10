@@ -41,10 +41,21 @@ final shotsAppleState = AppleShotsState(
         platform: 'IPHONE_APP_STORE',
         maxCount: 10,
         specs: []),
+    AppleShotGroup(
+        id: 'IPHONE_TEST',
+        placementType: kAppleHeader,
+        platform: 'IPHONE_APP_STORE',
+        maxCount: 1,
+        specs: []),
   ],
   placements: const {
     'vl-es': [
       AppleShotPlacement(id: 'p1', group: 'IPHONE_TEST', fileName: 'vieja.png'),
+      AppleShotPlacement(
+          id: 'p2',
+          group: 'IPHONE_TEST',
+          fileName: 'cabecera.png',
+          placementType: kAppleHeader),
     ],
   },
 );

@@ -235,8 +235,10 @@ fusionar, empezando por una app y un idioma que no importen.
 # Fase 5b — Imágenes promocionales
 
 > Manel, 2026-12-10: pide gestionar también las imágenes promocionales de Android y las de cabecera
-> y búsqueda de Apple en «Capturas» («Si», tras fusionar la fase 5 en el PR 24). Estado: **plan
-> propuesto, pendiente de aprobar**.
+> y búsqueda de Apple en «Capturas» («Si», tras fusionar la fase 5 en el PR 24). Estado:
+> **aprobado por Manel el 2026-12-10 («Aprobar, solo imágenes»)**; T19–T23 hechas. Medidas de Google
+> confirmadas en https://support.google.com/googleplay/android-developer/answer/9866151 (icono PNG
+> 512×512 con alfa hasta 1 MB; gráfico destacado 1024×500 y banner 1280×720, JPEG o PNG sin alfa).
 
 ## 11. Hechos de API (principio 16, 2026-12-10)
 
