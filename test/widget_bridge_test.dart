@@ -226,6 +226,26 @@ void main() {
       expect(sent['ads'], true);
     });
 
+    test(
+        'con el Llavero cerrado (iPhone bloqueado) no reescribe el widget: '
+        'se queda con los anuncios de la última vez', () async {
+      var saves = 0;
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        saves++;
+        return null;
+      });
+      final c = ProviderContainer(overrides: [
+        metricsHistoryProvider.overrideWith(_CountingHistory.new),
+        localDataProvider.overrideWith(_FixedData.new),
+        credentialsProvider.overrideWith(_LockedKeychain.new),
+        admobCanSyncProvider.overrideWithValue(true),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(c.dispose);
+      expect(await refreshForWidgets(c.read), false);
+      expect(saves, 0);
+    });
+
     test('si AdMob falla, el resumen de las tiendas se guarda igual', () async {
       String? json;
       messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
@@ -352,4 +372,10 @@ class _CountingHistory extends MetricsHistoryNotifier {
 
   @override
   Future<void> sync({bool force = false}) async => syncs++;
+}
+
+/// El Llavero no se puede leer: iPhone bloqueado en un refresco de fondo.
+class _LockedKeychain extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => throw StateError('llavero cerrado');
 }

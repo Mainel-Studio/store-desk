@@ -55,6 +55,10 @@ Future<bool> refreshForWidgets(Reader read,
     debugPrint('background refresh: $e');
   }
   try {
+    // Sin poder leer el Llavero (iPhone bloqueado) no llegó nada nuevo y no
+    // se sabe si hay AdMob: el widget se queda con lo último, anuncios
+    // incluidos, en vez de perderlos.
+    if (read(credentialsProvider).hasError) return false;
     final histories = read(metricsHistoryProvider).valueOrNull;
     if (histories == null) return false;
     final data = await read(localDataProvider.future);

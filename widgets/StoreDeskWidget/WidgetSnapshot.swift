@@ -158,6 +158,11 @@ struct ComparedFigures: Equatable {
   var adsChange: PeriodChange?
 }
 
+extension WidgetSnapshot.Span {
+  /// Lleva descargas o ventas (no solo anuncios).
+  var hasStoreData: Bool { downloads != nil || revenue != nil }
+}
+
 extension WidgetSnapshot {
   /// Las cifras de [period] y su cambio frente a los mismos días justo antes
   /// (tantos como los que tienen dato ahora).
@@ -193,11 +198,17 @@ extension WidgetSnapshot {
   }
 
   /// Si cada día de [from]…[through] está en algún tramo.
+  /// Solo cuentan los tramos con datos de las tiendas: un día con solo
+  /// anuncios no hace comparable el periodo de descargas y ventas.
   func covers(from: Date, through: Date, calendar: Calendar) -> Bool {
     var day = from
     while day <= through {
       let key = DayKey.of(day, calendar)
-      guard spans.contains(where: { $0.from <= key && key <= $0.through }) else { return false }
+      guard
+        spans.contains(where: {
+          $0.hasStoreData && $0.from <= key && key <= $0.through
+        })
+      else { return false }
       day = calendar.date(byAdding: .day, value: 1, to: day)!
     }
     return true
@@ -223,7 +234,8 @@ extension WidgetSnapshot {
       if let d = span.downloads { out.downloads = (out.downloads ?? 0) + d }
       if let r = span.revenue { out.revenue = (out.revenue ?? 0) + r }
       if let a = span.ads { out.ads = (out.ads ?? 0) + a }
-      if last == nil || span.through > last! { last = span.through }
+      // «Datos hasta el X» habla de las tiendas, no de AdMob.
+      if span.hasStoreData, last == nil || span.through > last! { last = span.through }
     }
     if failed.contains(where: { $0 >= from && $0 <= through }) {
       out.partial = true
