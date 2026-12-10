@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../core/listing_text.dart';
 import '../../core/models.dart';
 import '../../core/releases.dart';
+import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
 
@@ -400,6 +401,100 @@ class PlayClient {
   /// Borra una edición sin confirmarla.
   Future<void> deleteEdit(String packageName, String editId) => _req('DELETE',
       '/${Uri.encodeComponent(packageName)}/edits/${Uri.encodeComponent(editId)}');
+
+  // ---------------------------------------------- Capturas (fase 5)
+
+  static GoogleShot _shot(Map m) => GoogleShot(
+      id: '${m['id']}',
+      url: m['url'] as String?,
+      sha256: m['sha256'] as String?);
+
+  String _imagesPath(String pkg, String editId, String lang, String type) =>
+      '/${Uri.encodeComponent(pkg)}/edits/${Uri.encodeComponent(editId)}'
+      '/listings/${Uri.encodeComponent(lang)}/${Uri.encodeComponent(type)}';
+
+  /// Capturas de la ficha por idioma y tipo. Abre una edición temporal y la
+  /// borra SIEMPRE: nunca se confirma nada.
+  Future<GoogleShotsSnapshot> readShots(
+      String packageName, List<String> languages) async {
+    final pkg = Uri.encodeComponent(packageName);
+    final edit = await _req('POST', '/$pkg/edits', body: const {});
+    final editId = edit['id'];
+    if (editId is! String || editId.isEmpty) {
+      throw ApiException(0, 'Google no devolvió el id de la edición.');
+    }
+    final out = <(String, String), List<GoogleShot>>{};
+    Object? readError;
+    StackTrace? readStack;
+    try {
+      for (final lang in languages) {
+        for (final type in kGoogleShotTypes) {
+          out[(lang, type)] =
+              await listShotsInEdit(packageName, editId, lang, type);
+        }
+      }
+    } catch (e, st) {
+      readError = e;
+      readStack = st;
+    } finally {
+      try {
+        await _req('DELETE', '/$pkg/edits/${Uri.encodeComponent(editId)}');
+      } catch (_) {
+        if (readError == null) rethrow;
+      }
+    }
+    if (readError != null) Error.throwWithStackTrace(readError, readStack!);
+    return GoogleShotsSnapshot(out);
+  }
+
+  /// Capturas de un idioma y tipo dentro de una edición abierta, en orden.
+  Future<List<GoogleShot>> listShotsInEdit(
+      String packageName, String editId, String lang, String type) async {
+    final j = await _req('GET', _imagesPath(packageName, editId, lang, type));
+    return [
+      for (final i in ((j['images'] as List?) ?? const []).whereType<Map>())
+        _shot(i)
+    ];
+  }
+
+  /// Borra todas las capturas de un idioma y tipo en la edición.
+  static WriteRequest deleteAllShotsRequest(
+          String pkg, String editId, String lang, String type) =>
+      WriteRequest(
+          'DELETE',
+          '${_editUrl(pkg, editId)}/listings/${encodeListingSegment(lang)}'
+              '/${encodeListingSegment(type)}',
+          const {});
+
+  static const _uploadBase =
+      'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications';
+
+  /// Sube una captura al final de su tipo (el orden es el de subida).
+  Future<GoogleShot> uploadShot(String packageName, String editId, String lang,
+      String type, List<int> bytes, String mimeType) async {
+    if (!kGoogleShotTypes.contains(type)) {
+      throw ArgumentError.value(type, 'type');
+    }
+    final uri =
+        Uri.parse('$_uploadBase${_imagesPath(packageName, editId, lang, type)}'
+            '?uploadType=media');
+    for (var attempt = 0;; attempt++) {
+      final req = http.Request('POST', uri)
+        ..headers['Authorization'] = 'Bearer ${await _bearer()}'
+        ..headers['Content-Type'] = mimeType
+        ..bodyBytes = bytes;
+      final r = await http.Response.fromStream(await _http.send(req));
+      if (r.statusCode == 429 && attempt < 3) {
+        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
+        continue;
+      }
+      if (r.statusCode >= 400) {
+        throw ApiException.fromGoogle(r.statusCode, r.body);
+      }
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      return _shot((j['image'] as Map?) ?? const {});
+    }
+  }
 
   // ---------------------------------------------------- Informes (storage)
 

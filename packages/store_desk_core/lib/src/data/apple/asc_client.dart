@@ -11,6 +11,7 @@ import '../../core/discount_engine.dart';
 import '../../core/listing_text.dart';
 import '../../core/models.dart';
 import '../../core/releases.dart';
+import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
 
@@ -1227,6 +1228,282 @@ class AscClient {
           processingState: _attrs(b)['processingState'] as String?,
         ),
     ];
+  }
+
+  // ---------------------------------------- Capturas (fase 5, Asset Library)
+
+  /// Id de la biblioteca de assets de la app (una por app, estable).
+  Future<String> assetLibraryId(String appId) async {
+    final j = await _get('/v1/apps/${Uri.encodeComponent(appId)}/assetLibrary');
+    final id = (j['data'] as Map?)?['id'];
+    if (id is! String || id.isEmpty) {
+      throw ApiException(0, 'App Store no devolvió la biblioteca de la app.');
+    }
+    return id;
+  }
+
+  /// Grupos de capturas de versión (`APP_SCREENSHOT` en
+  /// `APP_STORE_VERSIONS`) con su límite y sus especificaciones, leídos de
+  /// la ref data. Los ids de grupo no son un enum: se leen siempre.
+  Future<List<AppleShotGroup>> readShotGroups() async {
+    final j = await _get('/v1/appAssetLibraryRefData');
+    final list = (j['data'] as List?) ?? const [];
+    if (list.isEmpty) return const [];
+    return parseShotGroups(_attrs((list.first as Map).cast<String, dynamic>()));
+  }
+
+  /// Interpreta los atributos de `AppAssetLibraryRefDatum`.
+  static List<AppleShotGroup> parseShotGroups(Map<String, dynamic> at) {
+    List<Map<String, dynamic>> maps(Object? v) => ((v as List?) ?? const [])
+        .whereType<Map>()
+        .map((m) => m.cast<String, dynamic>())
+        .toList();
+    final limits = <String, int>{};
+    for (final f in maps(at['features'])) {
+      if (f['featureId'] != 'APP_STORE_VERSIONS') continue;
+      for (final p in maps(f['placementPolicies'])) {
+        if (p['placementType'] != 'APP_SCREENSHOT') continue;
+        for (final g in maps(p['groupLimits'])) {
+          final max = (g['maxCount'] as num?)?.toInt();
+          if (max == null) continue;
+          for (final id in (g['groupIds'] as List?) ?? const []) {
+            limits['$id'] = max;
+          }
+        }
+      }
+    }
+    final specs = <String, AppleImageSpec>{
+      for (final s in maps(at['imageSpecs']))
+        if (s['specId'] is String && s['dimensions'] is Map)
+          s['specId'] as String: () {
+            final d = (s['dimensions'] as Map).cast<String, dynamic>();
+            int n(String k) => (d[k] as num?)?.toInt() ?? 0;
+            return AppleImageSpec(
+              specId: s['specId'] as String,
+              minWidth: n('minWidth'),
+              maxWidth: n('maxWidth'),
+              minHeight: n('minHeight'),
+              maxHeight: n('maxHeight'),
+              alphaAllowed: s['alphaAllowed'] == true,
+              maxFileSize: (s['maxFileSize'] as num?)?.toInt(),
+              mimeTypes: [
+                for (final m in (s['mimeTypes'] as List?) ?? const []) '$m'
+              ],
+            );
+          }(),
+    };
+    final mappings = <String, List<String>>{};
+    for (final t in maps(at['placementTypes'])) {
+      if (t['placementTypeId'] != 'APP_SCREENSHOT') continue;
+      for (final m in maps(t['specMappings'])) {
+        final g = m['placementGroupId'];
+        if (g is String) {
+          mappings[g] = [
+            for (final x in (m['specs'] as List?) ?? const []) '$x'
+          ];
+        }
+      }
+    }
+    return [
+      for (final g in maps(at['placementProfileGroups']))
+        if (g['placementProfileGroupId'] is String &&
+            limits.containsKey(g['placementProfileGroupId']))
+          AppleShotGroup(
+            id: g['placementProfileGroupId'] as String,
+            platform: '${g['platform'] ?? ''}',
+            displayClass: g['displayClassId'] as String?,
+            maxCount: limits[g['placementProfileGroupId']]!,
+            specs: [
+              for (final id
+                  in mappings[g['placementProfileGroupId']] ?? const <String>[])
+                if (specs[id] != null) specs[id]!
+            ],
+          ),
+    ];
+  }
+
+  /// Capturas colocadas en una localización de versión, en el orden en que
+  /// se ven en cada grupo. Solo lee.
+  Future<List<AppleShotPlacement>> readPlacements(String versionLocId) async {
+    final r = await _getAll(
+        '/v1/appStoreVersionLocalizations/${Uri.encodeComponent(versionLocId)}'
+        '/placements?filter%5BplacementType%5D=APP_SCREENSHOT'
+        '&sort=placementGroupPosition&include=image&limit=200');
+    final images = <String, Map<String, dynamic>>{
+      for (final i in r.included)
+        if (i['type'] == 'appAssetLibraryImages' && i['id'] is String)
+          i['id'] as String: _attrs(i),
+    };
+    return [
+      for (final p in r.data)
+        () {
+          final at = _attrs(p);
+          final imageId = _relId(p, 'image');
+          final img = imageId == null ? null : images[imageId];
+          return AppleShotPlacement(
+            id: p['id'] as String,
+            group: '${at['placementGroup'] ?? ''}',
+            imageId: imageId,
+            state: at['state'] as String?,
+            thumbTemplate:
+                (img?['imageAsset'] as Map?)?['templateUrl'] as String?,
+            fileName: img?['fileName'] as String?,
+          );
+        }(),
+    ];
+  }
+
+  /// Estado de un asset de la biblioteca (para esperar a que se procese).
+  Future<AppleLibraryAsset> readLibraryImage(String assetId) async {
+    final j =
+        await _get('/v1/appAssetLibraryImages/${Uri.encodeComponent(assetId)}');
+    final data = (j['data'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final at = _attrs(data);
+    final details = at['stateDetails'];
+    return AppleLibraryAsset(
+      id: assetId,
+      state: '${at['state'] ?? ''}',
+      specId: at['specId'] as String?,
+      stateDetail: details is List && details.isNotEmpty
+          ? '${(details.first as Map?)?['code'] ?? details.first}'
+          : null,
+    );
+  }
+
+  /// Reserva una imagen en la biblioteca: el cuerpo de la respuesta trae su
+  /// id y las `uploadOperations`.
+  static WriteRequest reserveImageRequest(
+          String libraryId, String fileName, int fileSize,
+          {String? referenceName}) =>
+      WriteRequest('POST', '$_host/v1/appAssetLibraryImages', {
+        'data': {
+          'type': 'appAssetLibraryImages',
+          'attributes': {
+            'fileName': fileName,
+            'fileSize': fileSize,
+            'category': 'APP_SCREENSHOTS_AND_PREVIEWS',
+            if (referenceName != null) 'referenceName': referenceName,
+          },
+          'relationships': {
+            'assetLibrary': {
+              'data': {'type': 'appAssetLibraries', 'id': libraryId}
+            },
+          },
+        },
+      });
+
+  /// Confirma la subida (sin checksum).
+  static WriteRequest commitImageRequest(String assetId) => WriteRequest(
+          'PATCH',
+          '$_host/v1/appAssetLibraryImages/${encodeListingSegment(assetId)}', {
+        'data': {
+          'type': 'appAssetLibraryImages',
+          'id': assetId,
+          'attributes': {'uploaded': true},
+        },
+      });
+
+  /// Coloca una imagen como captura de [group] en una localización.
+  static WriteRequest createPlacementRequest(
+          String versionLocId, String group, String assetId) =>
+      WriteRequest('POST', '$_host/v1/appAssetLibraryPlacements', {
+        'data': {
+          'type': 'appAssetLibraryPlacements',
+          'attributes': {
+            'placementType': 'APP_SCREENSHOT',
+            'placementGroup': group,
+          },
+          'relationships': {
+            'image': {
+              'data': {'type': 'appAssetLibraryImages', 'id': assetId}
+            },
+            'appStoreVersionLocalization': {
+              'data': {
+                'type': 'appStoreVersionLocalizations',
+                'id': versionLocId
+              }
+            },
+          },
+        },
+      });
+
+  static WriteRequest deletePlacementRequest(String placementId) =>
+      WriteRequest(
+          'DELETE',
+          '$_host/v1/appAssetLibraryPlacements/'
+              '${encodeListingSegment(placementId)}',
+          const {});
+
+  /// Orden de las capturas de [group] en una localización.
+  static WriteRequest orderPlacementsRequest(
+          String versionLocId, String group, List<String> placementIds) =>
+      WriteRequest(
+          'POST', '$_host/v1/appAssetLibraryPlacementOrderingRequests', {
+        'data': {
+          'type': 'appAssetLibraryPlacementOrderingRequests',
+          'attributes': {'placementGroup': group},
+          'relationships': {
+            'orderedPlacements': {
+              'data': [
+                for (final id in placementIds)
+                  {'type': 'appAssetLibraryPlacements', 'id': id}
+              ],
+            },
+            'appStoreVersionLocalization': {
+              'data': {
+                'type': 'appStoreVersionLocalizations',
+                'id': versionLocId
+              }
+            },
+          },
+        },
+      });
+
+  /// Operaciones de subida de la respuesta de una reserva.
+  static List<UploadOperation> uploadOperationsOf(Map<String, dynamic> resp) {
+    final at =
+        _attrs(((resp['data'] as Map?) ?? const {}).cast<String, dynamic>());
+    return [
+      for (final o
+          in ((at['uploadOperations'] as List?) ?? const []).whereType<Map>())
+        UploadOperation(
+          method: '${o['method'] ?? 'PUT'}',
+          url: '${o['url'] ?? ''}',
+          offset: (o['offset'] as num?)?.toInt() ?? 0,
+          length: (o['length'] as num?)?.toInt() ?? 0,
+          headers: {
+            for (final h in ((o['requestHeaders'] as List?) ?? const [])
+                .whereType<Map>())
+              if (h['name'] is String)
+                h['name'] as String: '${h['value'] ?? ''}',
+          },
+        ),
+    ];
+  }
+
+  /// Sube los bytes a las URL de la reserva. No lleva el token: son URL
+  /// firmadas de Apple, y solo se aceptan https de `*.apple.com`.
+  Future<void> uploadParts(List<UploadOperation> ops, List<int> bytes) async {
+    for (final o in ops) {
+      final uri = Uri.tryParse(o.url);
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          uri.userInfo.isNotEmpty ||
+          !(uri.host == 'apple.com' || uri.host.endsWith('.apple.com'))) {
+        throw ArgumentError.value(o.url, 'url', 'no es una subida de Apple');
+      }
+      if (o.offset < 0 || o.length < 0 || o.offset + o.length > bytes.length) {
+        throw ArgumentError.value(o.length, 'length', 'fuera del fichero');
+      }
+      final req = http.Request(o.method, uri)
+        ..headers.addAll(o.headers)
+        ..bodyBytes = bytes.sublist(o.offset, o.offset + o.length);
+      final r = await http.Response.fromStream(await _http.send(req));
+      if (r.statusCode >= 400) {
+        throw ApiException(
+            r.statusCode, 'La subida a Apple falló (${r.statusCode}).');
+      }
+    }
   }
 
   // ------------------------------------------------------------ Conveniencia

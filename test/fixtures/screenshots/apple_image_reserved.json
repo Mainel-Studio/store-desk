@@ -1,0 +1,13 @@
+{
+  "data": {
+    "type": "appAssetLibraryImages",
+    "id": "img-9",
+    "attributes": {
+      "fileName": "shot.png", "fileSize": 120, "category": "APP_SCREENSHOTS_AND_PREVIEWS", "state": "AWAITING_UPLOAD",
+      "uploadOperations": [
+        {"method": "PUT", "url": "https://store-030.blobstore.apple.com/up/1", "length": 70, "offset": 0, "requestHeaders": [{"name": "Content-Type", "value": "image/png"}]},
+        {"method": "PUT", "url": "https://store-030.blobstore.apple.com/up/2", "length": 50, "offset": 70, "requestHeaders": [{"name": "Content-Type", "value": "image/png"}]}
+      ]
+    }
+  }
+}

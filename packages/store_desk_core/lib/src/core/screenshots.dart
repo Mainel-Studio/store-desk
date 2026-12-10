@@ -287,3 +287,154 @@ class AppScreenshots {
         },
       );
 }
+
+// ------------------------------------------------------- App Store (lectura)
+
+/// Una especificación de imagen de la ref data de App Store.
+class AppleImageSpec {
+  const AppleImageSpec({
+    required this.specId,
+    required this.minWidth,
+    required this.maxWidth,
+    required this.minHeight,
+    required this.maxHeight,
+    this.alphaAllowed = false,
+    this.maxFileSize,
+    this.mimeTypes = const [],
+  });
+  final String specId;
+  final int minWidth;
+  final int maxWidth;
+  final int minHeight;
+  final int maxHeight;
+  final bool alphaAllowed;
+  final int? maxFileSize;
+  final List<String> mimeTypes;
+
+  bool fits(int w, int h) =>
+      w >= minWidth && w <= maxWidth && h >= minHeight && h <= maxHeight;
+
+  String get sizeLabel => minWidth == maxWidth && minHeight == maxHeight
+      ? '$minWidth×$minHeight'
+      : '$minWidth–$maxWidth×$minHeight–$maxHeight';
+}
+
+/// Un grupo de capturas de App Store (`placementGroup`) para las versiones.
+class AppleShotGroup {
+  const AppleShotGroup({
+    required this.id,
+    required this.platform,
+    this.displayClass,
+    required this.maxCount,
+    required this.specs,
+  });
+
+  /// `IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE`, `MAC_PROFILE`…
+  final String id;
+
+  /// `IPHONE_APP_STORE`, `IPAD_APP_STORE`, `MAC_APP_STORE`…
+  final String platform;
+  final String? displayClass;
+  final int maxCount;
+  final List<AppleImageSpec> specs;
+}
+
+/// Plataformas de colocación que corresponden a una plataforma de versión.
+const kAppleShotPlatforms = {
+  'IOS': ['IPHONE_APP_STORE', 'IPAD_APP_STORE'],
+  'MAC_OS': ['MAC_APP_STORE'],
+  'TV_OS': ['TV_APP_STORE'],
+  'VISION_OS': ['VISION_PRO_APP_STORE'],
+};
+
+/// Grupos de capturas de versión que admite [versionPlatform].
+List<AppleShotGroup> appleShotGroupsFor(
+        List<AppleShotGroup> all, String versionPlatform) =>
+    [
+      for (final g in all)
+        if ((kAppleShotPlatforms[versionPlatform] ?? const [])
+            .contains(g.platform))
+          g
+    ];
+
+/// Una captura colocada en una localización de versión.
+class AppleShotPlacement {
+  const AppleShotPlacement({
+    required this.id,
+    required this.group,
+    this.imageId,
+    this.state,
+    this.thumbTemplate,
+    this.fileName,
+  });
+  final String id;
+  final String group;
+
+  /// id de `appAssetLibraryImages`.
+  final String? imageId;
+  final String? state;
+
+  /// `imageAsset.templateUrl` ({w}x{h}bb.{f}).
+  final String? thumbTemplate;
+  final String? fileName;
+
+  String? thumbUrl(int w, int h) => thumbTemplate
+      ?.replaceAll('{w}', '$w')
+      .replaceAll('{h}', '$h')
+      .replaceAll('{f}', 'png');
+}
+
+/// Un asset de la biblioteca de App Store, para seguir su proceso.
+class AppleLibraryAsset {
+  const AppleLibraryAsset({
+    required this.id,
+    required this.state,
+    this.specId,
+    this.stateDetail,
+  });
+  final String id;
+  final String state;
+  final String? specId;
+  final String? stateDetail;
+
+  bool get ready =>
+      state != 'AWAITING_UPLOAD' &&
+      state != 'UPLOAD_COMPLETE' &&
+      state != 'FAILED';
+}
+
+/// Una parte de la subida de un asset (de `uploadOperations`).
+class UploadOperation {
+  const UploadOperation({
+    required this.method,
+    required this.url,
+    required this.offset,
+    required this.length,
+    this.headers = const {},
+  });
+  final String method;
+  final String url;
+  final int offset;
+  final int length;
+  final Map<String, String> headers;
+}
+
+// ---------------------------------------------------------- Google (lectura)
+
+/// Una captura de la ficha de Google Play.
+class GoogleShot {
+  const GoogleShot({required this.id, this.url, this.sha256});
+  final String id;
+  final String? url;
+  final String? sha256;
+}
+
+/// Capturas de la ficha de Google: (idioma, tipo) → lista en orden.
+class GoogleShotsSnapshot {
+  GoogleShotsSnapshot(Map<(String, String), List<GoogleShot>> shots)
+      : shots = Map.unmodifiable(shots);
+  final Map<(String, String), List<GoogleShot>> shots;
+
+  List<GoogleShot> of(String locale, String type) =>
+      shots[(locale, type)] ?? const [];
+}
