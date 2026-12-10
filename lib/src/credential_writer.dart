@@ -19,6 +19,7 @@ class CredentialWriter {
   static const appleKeyId = 'apple.keyId';
   static const applePem = 'apple.p8';
   static const googleServiceAccount = 'google.serviceAccount';
+  static const admobCredentials = 'admob.credentials';
 
   /// The accounts the native side accepts; it rejects any other name.
   static const accounts = [
@@ -26,6 +27,7 @@ class CredentialWriter {
     appleKeyId,
     applePem,
     googleServiceAccount,
+    admobCredentials,
   ];
 
   static Future<String?> read(String account) => Platform.isWindows
