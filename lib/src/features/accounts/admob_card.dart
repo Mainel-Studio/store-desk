@@ -53,6 +53,21 @@ class KeychainAdMobVault implements AdMobVault {
       CredentialWriter.delete(CredentialWriter.admobCredentials);
 }
 
+/// Guarda [json] (la credencial de AdMob) donde elija el usuario, para
+/// «Importar desde el Mac» en el iPhone. Devuelve la ruta, o null si cancela.
+final admobExportProvider =
+    Provider<Future<String?> Function(String json)>((ref) => (json) async {
+          final loc = await getSaveLocation(
+            suggestedName: 'admob-credential.json',
+            acceptedTypeGroups: const [
+              XTypeGroup(label: 'JSON', extensions: ['json'])
+            ],
+          );
+          if (loc == null) return null;
+          await File(loc.path).writeAsString(json);
+          return loc.path;
+        });
+
 /// macOS y Windows enlazan con el navegador; iOS solo importa desde el Mac.
 bool admobCanLink({required bool macOS, required bool windows}) =>
     macOS || windows;
@@ -337,6 +352,39 @@ class _AdMobBody extends ConsumerWidget {
     _refresh(ref);
   }
 
+  /// Exporta la credencial para el iPhone, tras avisar de lo que lleva.
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final c = creds;
+    if (c == null) return;
+    final l = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.admobExportTitle),
+        content: Text(l.admobExportBody),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.cancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.admobExport)),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      final path = await ref.read(admobExportProvider)(jsonEncode(c.toJson()));
+      if (path != null && context.mounted) {
+        _snack(context, l.admobExported(path));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        _snack(context, l.admobExportFailed(errorText(l, e)));
+      }
+    }
+  }
+
   Future<void> _update(BuildContext context, WidgetRef ref) async {
     final c = creds;
     if (c == null) return;
@@ -405,6 +453,15 @@ class _AdMobBody extends ConsumerWidget {
                   trailing: TextButton(
                     onPressed: () => showAdMobAssociationDialog(context),
                     child: Text(l.admobAssociate),
+                  ),
+                ),
+              if (onMac)
+                DeskRow(
+                  title: l.admobExportRow,
+                  subtitle: l.admobExportHelp,
+                  trailing: TextButton(
+                    onPressed: () => _export(context, ref),
+                    child: Text(l.admobExport),
                   ),
                 ),
             ],
