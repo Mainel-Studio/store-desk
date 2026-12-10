@@ -10,6 +10,14 @@ branch: feature/widget-anuncios
 
 - 2026-12-10 — spec escrita y aprobada en autopilot; plan con T1–T7.
 
+- 2026-12-10 — T1 `adEarningsBySpan` (anuncios del portafolio por tramo) — commit 90a4fab — `flutter test test/domain/ad_revenue_test.dart`: 22 pasan (3 nuevos, primero en rojo)
+- 2026-12-10 — T2 resumen del widget con `ads`, `adsUnconverted` y `ads: true` (CA1–CA6) — commit b6fbf50 — `flutter test test/domain/widget_snapshot_test.dart test/domain/ad_revenue_test.dart`: 30 pasan (7 nuevos; CA1 cuadra con `adsPortfolioTotal`)
+- 2026-12-10 — T3 la app pasa AdMob al resumen (abierta y en el refresco) — commit a4e3d64 — `flutter test test/widget_bridge_test.dart`: 9 pasan (2 nuevos)
+- 2026-12-10 — T4 iOS trae AdMob (histórico propio, automático, Asociar, Actualizar; se quita «se traen desde el Mac») — commit 37e08bc — `flutter test test/features/admob_windows_test.dart test/features/admob_auto_refresh_test.dart test/features/admob_card_test.dart test/features/admob_association_test.dart`: 43 pasan; `flutter analyze` limpio en esos archivos
+- 2026-12-10 — T5 refresco en segundo plano trae AdMob dentro de los 25 s — commit 0f8b86e — `flutter test test/widget_bridge_test.dart test/features/admob_auto_refresh_test.dart`: 22 pasan (3 nuevos)
+- 2026-12-10 — T6 widget Swift: lectura de `ads`, suma del periodo y del anterior, tres cifras (fila en mediano, columna en pequeño), «Anuncios» en el catálogo — commit bfc8013 — `xcrun swiftc -typecheck` macOS e iOS simulador: sin errores; `flutter build macos --debug`: OK (incluye StoreDeskWidget.appex); `flutter build ios --simulator --debug --no-codesign`: OK (incluye StoreDeskWidget.appex). Sin tests unitarios de Swift.
+- 2026-12-10 — cierre de implementación: `flutter analyze` sin incidencias; `flutter test` completo: 1522 pasan; `npx @ericrisco/rsc risk --base main`: tier 1, 1 revisor, sin aprobación humana. Pendiente: revisor de tier 1 (no lanzado), T7 (prueba manual de Manel en Mac y iPhone) y la verificación de la descarga real de AdMob en iOS con la compilación de iOS.
+
 ## Decision queue
 
 - [review-after] Q1 — referencia del widget escrita por el agente (mediano en fila, pequeño en columna), spec «What result they get», T6
