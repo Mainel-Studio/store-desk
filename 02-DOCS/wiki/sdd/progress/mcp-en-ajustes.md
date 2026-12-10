@@ -16,3 +16,7 @@
   Code lleva la clave en la línea (es lo que documenta Claude Code); `mcp.key` también en la lista de iOS (los
   tres listados deben coincidir); cuerpo sin tiempo límite (solo con la clave).
 - 2026-12-10 Decisión 3 de Manel: también Windows. El servidor usa los datos y credenciales de la app.
+- 2026-12-10 App real (macOS, commit 42b28b2), con el interruptor ya encendido de antes: al reabrir vuelve a
+  atender sola (CA6). `lsof`: solo `127.0.0.1:37650`, proceso Store Desk. `curl` sin clave → 401; con
+  `Host: evil.example` → 403. Falta: Claude Code conectado con la orden copiada de Ajustes (lo hace Manel; la
+  clave no pasa por el agente).
