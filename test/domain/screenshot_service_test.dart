@@ -358,4 +358,45 @@ void main() {
       expect(h.first.details.single['after'], 2);
     });
   });
+
+  test(
+      'loadAppleShotsState: versión editable, grupos de su plataforma y '
+      'colocadas por idioma', () async {
+    final asked = <String>[];
+    final mac = const AppleShotGroup(
+        id: 'DESKTOP', platform: 'MAC_APP_STORE', maxCount: 10, specs: []);
+    final s = await loadAppleShotsState(
+      listing: () async => AppleListingSnapshot(
+        liveVersion: const AppleVersionRef(
+            id: 'v220', platform: 'IOS', versionString: '2.2.0'),
+        editableVersion: const AppleVersionRef(
+            id: 'v230',
+            platform: 'IOS',
+            versionString: '2.3.0',
+            state: 'PREPARE_FOR_SUBMISSION'),
+        platform: 'IOS',
+        locales: {
+          'es-ES': AppleLocaleTexts(values: const {}, versionLocId: 'vl-es'),
+          'en-US': AppleLocaleTexts(values: const {}),
+        },
+      ),
+      groups: () async => [_group, mac],
+      placements: (id) async {
+        asked.add(id);
+        return const [AppleShotPlacement(id: 'p1', group: _iphone)];
+      },
+    );
+    expect(s!.versionId, 'v230');
+    expect(s.editable, isTrue);
+    expect(s.localeIds, {'es-ES': 'vl-es'});
+    expect(s.groups.map((g) => g.id), [_iphone]);
+    expect(asked, ['vl-es']);
+    expect(s.inSlot('es-ES', _iphone).map((p) => p.id), ['p1']);
+
+    final none = await loadAppleShotsState(
+        listing: () async => AppleListingSnapshot(),
+        groups: () async => [],
+        placements: (_) async => []);
+    expect(none, isNull);
+  });
 }

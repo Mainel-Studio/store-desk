@@ -722,3 +722,33 @@ Map<String, String> appleVersionLocaleIds(AppleListingSnapshot s) => {
       for (final e in s.locales.entries)
         if (e.value.versionLocId != null) e.key: e.value.versionLocId!,
     };
+
+/// Lee lo que hay en App Store para las capturas: la versión editable (o, si
+/// no hay, la publicada, solo para verla), sus idiomas, los grupos de
+/// capturas de su plataforma y lo colocado en cada idioma.
+Future<AppleShotsState?> loadAppleShotsState({
+  required Future<AppleListingSnapshot> Function() listing,
+  required Future<List<AppleShotGroup>> Function() groups,
+  required Future<List<AppleShotPlacement>> Function(String versionLocId)
+      placements,
+}) async {
+  final l = await listing();
+  final v = l.editableVersion ?? l.liveVersion;
+  if (v == null) return null;
+  final platform = l.platform ?? v.platform;
+  final all = await groups();
+  final localeIds = appleVersionLocaleIds(l);
+  final placed = <String, List<AppleShotPlacement>>{};
+  for (final id in localeIds.values) {
+    placed[id] = await placements(id);
+  }
+  return AppleShotsState(
+    versionId: v.id,
+    versionString: v.versionString,
+    platform: platform,
+    editable: l.versionEditable,
+    localeIds: localeIds,
+    groups: appleShotGroupsFor(all, platform),
+    placements: placed,
+  );
+}

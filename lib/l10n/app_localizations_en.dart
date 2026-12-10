@@ -2867,4 +2867,286 @@ class AppLocalizationsEn extends AppLocalizations {
   String releaseHistoryName(String app) {
     return 'Version of $app';
   }
+
+  @override
+  String get versionsScreenshots => 'Screenshots';
+
+  @override
+  String shotsTitle(String app) {
+    return 'Screenshots of $app';
+  }
+
+  @override
+  String get shotsIntro =>
+      'Choose the images for each language and device. They are saved on this Mac until Apply. Nothing is submitted for review or released.';
+
+  @override
+  String get shotsApplying =>
+      'Sending the screenshots… (the App Store can take a couple of minutes to process them)';
+
+  @override
+  String shotsConfirmTitle(String app) {
+    return 'Apply the screenshots of $app?';
+  }
+
+  @override
+  String get shotsConfirmNote =>
+      'The screenshots now in these slots are replaced. On Google Play the change shows on the listing as soon as it is applied.';
+
+  @override
+  String shotsHistoryName(String app) {
+    return 'Screenshots of $app';
+  }
+
+  @override
+  String get shotsLibrary => 'Image library';
+
+  @override
+  String get shotsLibraryEmpty =>
+      'No images yet. Add PNG or JPEG files: they are copied into Store Desk.';
+
+  @override
+  String get shotsAddImages => 'Add images';
+
+  @override
+  String get shotsAddToSlot => 'Add to the slot shown';
+
+  @override
+  String get shotsRemove => 'Remove from the library';
+
+  @override
+  String shotsRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get shotsRemoveBody =>
+      'It is also taken out of the draft slots that use it. What is already in the stores does not change.';
+
+  @override
+  String shotsNotImages(String names) {
+    return 'Not PNG or JPEG: $names';
+  }
+
+  @override
+  String get shotsNoStore =>
+      'Link the app to the App Store or Google Play to manage its screenshots.';
+
+  @override
+  String shotsReadError(String error) {
+    return 'Could not read the screenshots: $error';
+  }
+
+  @override
+  String get shotsNoAppleVersion => 'There is no version on the App Store.';
+
+  @override
+  String shotsAppleEditable(String version) {
+    return 'Version $version: can be changed.';
+  }
+
+  @override
+  String shotsAppleNotEditable(String version) {
+    return 'Version $version: cannot be changed now. Prepare a new version to change its screenshots.';
+  }
+
+  @override
+  String get shotsGoogleWholeListing =>
+      'On Google Play screenshots belong to the whole listing, not to a version: they show as soon as they are applied.';
+
+  @override
+  String get shotsGooglePhone => 'Phone';
+
+  @override
+  String get shotsGoogleTablet7 => '7\" tablet';
+
+  @override
+  String get shotsGoogleTablet10 => '10\" tablet';
+
+  @override
+  String get shotsGoogleTv => 'TV';
+
+  @override
+  String get shotsGoogleWear => 'Wear OS';
+
+  @override
+  String get shotsNoLocales => 'There are no languages to choose.';
+
+  @override
+  String get shotsLocale => 'Language';
+
+  @override
+  String get shotsDevice => 'Device';
+
+  @override
+  String shotsInStore(int count) {
+    return 'In the store now ($count)';
+  }
+
+  @override
+  String get shotsNone => 'None.';
+
+  @override
+  String get shotsDraftNone => 'No changes: this slot is left as it is.';
+
+  @override
+  String shotsDraft(int count, int max) {
+    return 'Draft: $count of $max';
+  }
+
+  @override
+  String get shotsStart => 'Change this slot';
+
+  @override
+  String get shotsMore => 'More';
+
+  @override
+  String get shotsCopyToAll => 'Use these in every language';
+
+  @override
+  String shotsCopyFrom(String locale) {
+    return 'Copy from $locale';
+  }
+
+  @override
+  String shotsUseApple(String locale, String slot) {
+    return 'Use the App Store ones ($locale · $slot)';
+  }
+
+  @override
+  String get shotsLeave => 'Leave this slot unchanged';
+
+  @override
+  String shotsWillRemoveAll(int count) {
+    return 'If you apply like this, the $count there now are removed.';
+  }
+
+  @override
+  String get shotsDraftEmpty => 'Empty. Add images from the library.';
+
+  @override
+  String get shotsMoveLeft => 'Earlier';
+
+  @override
+  String get shotsMoveRight => 'Later';
+
+  @override
+  String get shotsTakeOut => 'Take out of the slot';
+
+  @override
+  String get shotsPending => 'Pending changes';
+
+  @override
+  String get shotsPendingNone => 'There are no pending changes.';
+
+  @override
+  String shotsCount(int count) {
+    return '$count images';
+  }
+
+  @override
+  String get shotsDiscard => 'Discard changes';
+
+  @override
+  String shotsPlanChanges(int count) {
+    return 'Slots that change: $count';
+  }
+
+  @override
+  String shotsPlanCounts(int before, int after) {
+    return '$before → $after images';
+  }
+
+  @override
+  String shotsPlanUpload(int count) {
+    return 'Images uploaded to the App Store: $count';
+  }
+
+  @override
+  String shotsPlanUnchanged(int count) {
+    return 'Slots that are already the same: $count';
+  }
+
+  @override
+  String shotsIssueTooMany(String max) {
+    return 'more than $max images';
+  }
+
+  @override
+  String shotsIssueTooFew(String min) {
+    return 'at least $min phone screenshots are needed';
+  }
+
+  @override
+  String shotsIssueAppleSize(String sizes) {
+    return 'size not valid (accepts $sizes)';
+  }
+
+  @override
+  String shotsIssueAssetFailed(String detail) {
+    return 'The App Store rejected the image ($detail)';
+  }
+
+  @override
+  String get shotsIssueNoAppleApp => 'the app is not on the App Store';
+
+  @override
+  String get shotsIssueNoAppleReading => 'the App Store could not be read';
+
+  @override
+  String get shotsIssueNoEditableVersion =>
+      'there is no version that can be changed';
+
+  @override
+  String get shotsIssueUnknownGroup => 'device this version does not accept';
+
+  @override
+  String get shotsIssueNoLocale => 'language the version does not have';
+
+  @override
+  String get shotsIssueNotInLibrary => 'the image is no longer in the library';
+
+  @override
+  String get shotsIssueNoGoogleApp => 'the app is not on Google Play';
+
+  @override
+  String get shotsIssueNoGoogleReading => 'Google Play could not be read';
+
+  @override
+  String get shotsIssueFormat => 'PNG or JPEG only';
+
+  @override
+  String get shotsIssueAlpha => 'cannot have transparency';
+
+  @override
+  String get shotsIssueTooBig => 'file too large';
+
+  @override
+  String get shotsIssueGoogleSize => 'each side between 320 and 3840 px';
+
+  @override
+  String get shotsIssueGoogleRatio =>
+      'the long side cannot be more than twice the short one';
+
+  @override
+  String get shotsIssueStoreChanged => 'the store changed since the simulation';
+
+  @override
+  String get shotsIssueUploadFailed => 'an image could not be uploaded';
+
+  @override
+  String get shotsIssueAssetProcessing =>
+      'the App Store is still processing the images; apply again in a few minutes';
+
+  @override
+  String get shotsIssuePartial =>
+      'left half done: check the slot and apply again';
+
+  @override
+  String get shotsIssueEditDiscarded =>
+      'not applied (another Google slot failed)';
+
+  @override
+  String get shotsIssueGoogleEditFailed =>
+      'the Google Play edit could not be opened';
 }

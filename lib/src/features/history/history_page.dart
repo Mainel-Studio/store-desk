@@ -8,6 +8,7 @@ import '../../providers.dart';
 import '../../l10n.dart';
 import '../listing/listing_flow.dart' show listingFieldLabel;
 import '../versions/prepare_release.dart' show releaseHistoryLine;
+import '../versions/screenshots_panel.dart' show shotSlotLine;
 
 class HistoryPage extends ConsumerWidget {
   const HistoryPage({super.key});
@@ -50,7 +51,9 @@ class HistoryPage extends ConsumerWidget {
                               context.l10n.historyChanged(h.changed),
                               if (h.failed > 0)
                                 context.l10n.historyFailed(h.failed),
-                              if ((h.kind == 'texts' || h.kind == 'versions') &&
+                              if ((h.kind == 'texts' ||
+                                      h.kind == 'versions' ||
+                                      h.kind == 'screenshots') &&
                                   h.details
                                       .any((d) => d['outcome'] == 'unknown'))
                                 context.l10n.historyUnknownOutcome,
@@ -69,6 +72,9 @@ class HistoryPage extends ConsumerWidget {
                               else if (h.kind == 'versions')
                                 for (final d in h.details)
                                   _VersionsDetail(detail: d)
+                              else if (h.kind == 'screenshots')
+                                for (final d in h.details)
+                                  _ScreenshotsDetail(detail: d)
                               else
                                 for (final d in h.details)
                                   ListTile(
@@ -154,6 +160,50 @@ class _VersionsDetail extends StatelessWidget {
               : Text(message),
     );
   }
+}
+
+class _ScreenshotsDetail extends StatelessWidget {
+  const _ScreenshotsDetail({required this.detail});
+  final Map<String, dynamic> detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final status = DeskStatus.of(context);
+    final unknown = detail['ok'] == null && detail['outcome'] == 'unknown';
+    final ok = detail['ok'] == true;
+    final message = '${detail['message'] ?? ''}';
+    final store =
+        Store.values.where((s) => s.name == detail['store']).firstOrNull ??
+            Store.apple;
+    final slot = ShotSlot(store, '${detail['locale']}', '${detail['slot']}');
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsetsDirectional.only(
+          start: DeskSpace.xl + DeskSpace.sm, end: DeskSpace.md),
+      leading: Icon(
+          unknown
+              ? Icons.help_outline
+              : ok
+                  ? Icons.check_circle
+                  : Icons.error,
+          color: unknown
+              ? status.warning
+              : ok
+                  ? status.success
+                  : Theme.of(context).colorScheme.error,
+          size: DeskSize.smallIcon),
+      title: Text('${shotSlotLine(l, slot)} · '
+          '${l.shotsPlanCounts(_int(detail['before']), _int(detail['after']))}'),
+      subtitle: unknown
+          ? Text(l.listingHistoryUnknown)
+          : message.isEmpty
+              ? null
+              : Text(message),
+    );
+  }
+
+  static int _int(Object? v) => v is int ? v : 0;
 }
 
 class _TextsDetail extends StatelessWidget {

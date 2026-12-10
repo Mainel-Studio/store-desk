@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import 'credential_writer.dart';
 import 'data/local/local_store.dart';
+import 'data/local/shot_library.dart';
 
 /// Available in the desktop workspace, including the isolated demo session.
 final demoControlsProvider =
@@ -437,4 +439,85 @@ final appleBuildsProvider = FutureProvider.autoDispose
     .family<List<AppleBuildRef>, (String, String, String)>((ref, k) {
   final (appId, version, platform) = k;
   return ref.watch(releaseOpsProvider).appleBuilds(appId, version, platform);
+});
+
+// ------------------------------------------------- Capturas (fase 5)
+
+/// Biblioteca de imágenes de capturas. Los tests la apuntan a otra carpeta.
+final shotLibraryProvider = Provider<ShotLibrary>((ref) => ShotLibrary());
+
+/// Elige imágenes PNG o JPEG. Los tests lo sustituyen.
+final shotFilePickerProvider = Provider<Future<List<XFile>> Function()>(
+    (ref) => () => openFiles(acceptedTypeGroups: const [
+          XTypeGroup(
+              label: 'PNG / JPEG',
+              extensions: ['png', 'jpg', 'jpeg'],
+              uniformTypeIdentifiers: ['public.png', 'public.jpeg']),
+        ]));
+
+/// Lecturas y escrituras de capturas. Los tests lo sustituyen: nunca llega
+/// a una tienda.
+typedef ScreenshotOps = ({
+  Future<AppleShotsState?> Function(
+      String appleAppId, String? platform) readApple,
+  Future<GoogleShotsSnapshot> Function(
+      String pkg, List<String> languages) readGoogle,
+  AppleShotOps Function(String appleAppId) apple,
+  GoogleShotOps Function(String pkg) google,
+});
+
+final screenshotOpsProvider = Provider<ScreenshotOps>((ref) {
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  AscClient needAsc() =>
+      asc ?? (throw StateError('App Store sin cuenta conectada.'));
+  PlayClient needPlay() =>
+      play ?? (throw StateError('Google Play sin cuenta conectada.'));
+  return (
+    readApple: (appId, platform) => loadAppleShotsState(
+          listing: () => needAsc().readListing(appId, platform: platform),
+          groups: () => needAsc().readShotGroups(),
+          placements: (id) => needAsc().readPlacements(id),
+        ),
+    readGoogle: (pkg, languages) => needPlay().readShots(pkg, languages),
+    apple: (appId) => AppleShotOps(
+          libraryId: () => needAsc().assetLibraryId(appId),
+          send: (w) => needAsc().send(w),
+          upload: (ops, bytes) => needAsc().uploadParts(ops, bytes),
+          readAsset: (id) => needAsc().readLibraryImage(id),
+          readPlacements: (id) => needAsc().readPlacements(id),
+        ),
+    google: (pkg) => GoogleShotOps(
+          send: (w) => needPlay().send(w),
+          list: (e, lang, type) =>
+              needPlay().listShotsInEdit(pkg, e, lang, type),
+          upload: (e, lang, type, bytes, mime) =>
+              needPlay().uploadShot(pkg, e, lang, type, bytes, mime),
+          deleteEdit: (e) => needPlay().deleteEdit(pkg, e),
+        ),
+  );
+});
+
+/// Capturas de App Store de una app: (appId, plataforma). null: la app no
+/// tiene versión en App Store.
+final appleShotsProvider = FutureProvider.autoDispose
+    .family<AppleShotsState?, (String, String?)>((ref, k) async {
+  final (appId, platform) = k;
+  final app = await _listingApp(ref, appId);
+  final appleId = app?.appleAppId;
+  if (appleId == null) return null;
+  return ref.watch(screenshotOpsProvider).readApple(appleId, platform);
+});
+
+/// Capturas de la ficha de Google Play, en los idiomas de la ficha.
+final googleShotsProvider = FutureProvider.autoDispose
+    .family<GoogleShotsSnapshot?, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  final pkg = app?.googlePackage;
+  if (pkg == null || pkg.isEmpty) return null;
+  final listing = await ref.watch(googleListingProvider(appId).future);
+  final err = listing.googleError;
+  if (err != null) throw err;
+  final langs = listing.google?.locales.keys.toList() ?? const <String>[];
+  return ref.watch(screenshotOpsProvider).readGoogle(pkg, langs);
 });

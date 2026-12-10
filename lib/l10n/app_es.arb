@@ -2159,5 +2159,243 @@
         "type": "String"
       }
     }
-  }
+  },
+  "versionsScreenshots": "Capturas",
+  "shotsTitle": "Capturas de {app}",
+  "@shotsTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsIntro": "Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. No se envía nada a revisión ni se publica.",
+  "shotsApplying": "Enviando las capturas… (App Store puede tardar un par de minutos en procesarlas)",
+  "shotsConfirmTitle": "¿Aplicar las capturas de {app}?",
+  "@shotsConfirmTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsConfirmNote": "Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se ve en la ficha en cuanto se aplica.",
+  "shotsHistoryName": "Capturas de {app}",
+  "@shotsHistoryName": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsLibrary": "Biblioteca de imágenes",
+  "shotsLibraryEmpty": "Aún no hay imágenes. Añade PNG o JPEG: se copian a Store Desk.",
+  "shotsAddImages": "Añadir imágenes",
+  "shotsAddToSlot": "Añadir a la ranura que se ve",
+  "shotsRemove": "Quitar de la biblioteca",
+  "shotsRemoveTitle": "¿Quitar {name}?",
+  "@shotsRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsRemoveBody": "También se quita de las ranuras del borrador donde está. Lo que ya está en las tiendas no cambia.",
+  "shotsNotImages": "No son PNG ni JPEG: {names}",
+  "@shotsNotImages": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsNoStore": "Vincula la app a App Store o Google Play para gestionar sus capturas.",
+  "shotsReadError": "No se pudieron leer las capturas: {error}",
+  "@shotsReadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsNoAppleVersion": "No hay ninguna versión en App Store.",
+  "shotsAppleEditable": "Versión {version}: se puede cambiar.",
+  "@shotsAppleEditable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsAppleNotEditable": "Versión {version}: no se puede cambiar ahora. Prepara una versión nueva para cambiar sus capturas.",
+  "@shotsAppleNotEditable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsGoogleWholeListing": "En Google Play las capturas son de toda la ficha, no de una versión: se ven en cuanto se aplican.",
+  "shotsGooglePhone": "Teléfono",
+  "shotsGoogleTablet7": "Tablet de 7\"",
+  "shotsGoogleTablet10": "Tablet de 10\"",
+  "shotsGoogleTv": "TV",
+  "shotsGoogleWear": "Wear OS",
+  "shotsNoLocales": "No hay idiomas para elegir.",
+  "shotsLocale": "Idioma",
+  "shotsDevice": "Dispositivo",
+  "shotsInStore": "En la tienda ahora ({count})",
+  "@shotsInStore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsNone": "Ninguna.",
+  "shotsDraftNone": "Sin cambios: esta ranura se deja como está.",
+  "shotsDraft": "Borrador: {count} de {max}",
+  "@shotsDraft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsStart": "Cambiar esta ranura",
+  "shotsMore": "Más",
+  "shotsCopyToAll": "Usar estas en todos los idiomas",
+  "shotsCopyFrom": "Copiar de {locale}",
+  "@shotsCopyFrom": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsUseApple": "Usar las de App Store ({locale} · {slot})",
+  "@shotsUseApple": {
+    "placeholders": {
+      "locale": {
+        "type": "String"
+      },
+      "slot": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsLeave": "No cambiar esta ranura",
+  "shotsWillRemoveAll": "Si aplicas así, se quitan las {count} que hay ahora.",
+  "@shotsWillRemoveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsDraftEmpty": "Vacía. Añade imágenes de la biblioteca.",
+  "shotsMoveLeft": "Antes",
+  "shotsMoveRight": "Después",
+  "shotsTakeOut": "Sacar de la ranura",
+  "shotsPending": "Cambios pendientes",
+  "shotsPendingNone": "No hay cambios pendientes.",
+  "shotsCount": "{count} imágenes",
+  "@shotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsDiscard": "Descartar cambios",
+  "shotsPlanChanges": "Ranuras que cambian: {count}",
+  "@shotsPlanChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPlanCounts": "{before} → {after} imágenes",
+  "@shotsPlanCounts": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPlanUpload": "Imágenes que se suben a App Store: {count}",
+  "@shotsPlanUpload": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsPlanUnchanged": "Ranuras que ya están igual: {count}",
+  "@shotsPlanUnchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shotsIssueTooMany": "más de {max} imágenes",
+  "@shotsIssueTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsIssueTooFew": "hacen falta al menos {min} capturas de teléfono",
+  "@shotsIssueTooFew": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsIssueAppleSize": "medida no válida (admite {sizes})",
+  "@shotsIssueAppleSize": {
+    "placeholders": {
+      "sizes": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsIssueAssetFailed": "App Store rechazó la imagen ({detail})",
+  "@shotsIssueAssetFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsIssueNoAppleApp": "la app no está en App Store",
+  "shotsIssueNoAppleReading": "no se pudo leer App Store",
+  "shotsIssueNoEditableVersion": "no hay versión que se pueda cambiar",
+  "shotsIssueUnknownGroup": "dispositivo que esta versión no admite",
+  "shotsIssueNoLocale": "idioma que la versión no tiene",
+  "shotsIssueNotInLibrary": "la imagen ya no está en la biblioteca",
+  "shotsIssueNoGoogleApp": "la app no está en Google Play",
+  "shotsIssueNoGoogleReading": "no se pudo leer Google Play",
+  "shotsIssueFormat": "solo PNG o JPEG",
+  "shotsIssueAlpha": "no puede tener transparencia",
+  "shotsIssueTooBig": "archivo demasiado grande",
+  "shotsIssueGoogleSize": "cada lado entre 320 y 3840 px",
+  "shotsIssueGoogleRatio": "el lado largo no puede pasar del doble del corto",
+  "shotsIssueStoreChanged": "la tienda cambió desde la simulación",
+  "shotsIssueUploadFailed": "no se pudo subir una imagen",
+  "shotsIssueAssetProcessing": "App Store aún procesa las imágenes; vuelve a aplicar en unos minutos",
+  "shotsIssuePartial": "quedó a medias: revisa la ranura y vuelve a aplicar",
+  "shotsIssueEditDiscarded": "no se aplicó (otra ranura de Google falló)",
+  "shotsIssueGoogleEditFailed": "no se pudo abrir la edición de Google Play"
 }
