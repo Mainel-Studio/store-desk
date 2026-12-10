@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Store Desk (macOS)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "macos",
+      "args": ["--dart-define-from-file=.env.admob"]
+    },
+    {
+      "name": "Store Desk (iOS, iPhone Air simulador)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "deviceId": "iPhone Air",
+      "args": ["--dart-define-from-file=.env.admob"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Store Desk (macOS + iOS)",
+      "configurations": ["Store Desk (macOS)", "Store Desk (iOS, iPhone Air simulador)"]
+    }
+  ]
+}
