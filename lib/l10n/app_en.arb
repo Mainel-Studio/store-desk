@@ -856,5 +856,22 @@
   "reportCopyClearBody": "Store Desk will download this account's reports again when it needs them. Reports the store no longer keeps (Apple daily reports older than a year) cannot be recovered.",
   "reportCopyCleared": "Local copy of reports deleted.",
   "reportCopyTitle": "Local copy of reports",
-  "reportCopyHelp": "Reports already downloaded for this account are kept on this device; only missing ones are requested."
+  "reportCopyHelp": "Reports already downloaded for this account are kept on this device; only missing ones are requested.",
+  "admobTitle": "AdMob",
+  "admobHelp": "Ad earnings from your apps. Read-only, with your Google account.",
+  "admobPublisher": "Publisher account: {id}",
+  "admobNever": "Never",
+  "admobLastUpdate": "Last update: {when}",
+  "admobLink": "Link AdMob",
+  "admobImportFromMac": "Import from Mac",
+  "admobUpdate": "Update",
+  "admobUnlink": "Unlink",
+  "admobUnlinkTitle": "Unlink AdMob?",
+  "admobUnlinkBody": "The credential is removed from this device. Earnings already saved are kept.",
+  "admobNoClient": "This build does not include the AdMob OAuth client settings.",
+  "admobRelink": "Link AdMob again: the authorization no longer works. Saved data stays here.",
+  "admobLinkFailed": "Could not link AdMob: {error}",
+  "admobNoMacCredential": "There is no AdMob credential on the Mac.",
+  "admobUpdateFailed": "Could not update AdMob: {error}",
+  "admobDataOnMac": "AdMob earnings are fetched from the Mac."
 }

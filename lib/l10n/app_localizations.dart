@@ -3541,6 +3541,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.'**
   String get reportCopyHelp;
+
+  /// No description provided for @admobTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'AdMob'**
+  String get admobTitle;
+
+  /// No description provided for @admobHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos por anuncios de tus apps. Solo lectura, con tu cuenta de Google.'**
+  String get admobHelp;
+
+  /// No description provided for @admobPublisher.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta de editor: {id}'**
+  String admobPublisher(Object id);
+
+  /// No description provided for @admobNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get admobNever;
+
+  /// No description provided for @admobLastUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Última actualización: {when}'**
+  String admobLastUpdate(Object when);
+
+  /// No description provided for @admobLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlazar AdMob'**
+  String get admobLink;
+
+  /// No description provided for @admobImportFromMac.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar desde el Mac'**
+  String get admobImportFromMac;
+
+  /// No description provided for @admobUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get admobUpdate;
+
+  /// No description provided for @admobUnlink.
+  ///
+  /// In es, this message translates to:
+  /// **'Desenlazar'**
+  String get admobUnlink;
+
+  /// No description provided for @admobUnlinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desenlazar AdMob?'**
+  String get admobUnlinkTitle;
+
+  /// No description provided for @admobUnlinkBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra la credencial de este dispositivo. Los ingresos ya guardados se conservan.'**
+  String get admobUnlinkBody;
+
+  /// No description provided for @admobNoClient.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta compilación no trae la configuración del cliente OAuth de AdMob.'**
+  String get admobNoClient;
+
+  /// No description provided for @admobRelink.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a enlazar AdMob: la autorización ya no vale. Los datos guardados siguen aquí.'**
+  String get admobRelink;
+
+  /// No description provided for @admobLinkFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo enlazar AdMob: {error}'**
+  String admobLinkFailed(Object error);
+
+  /// No description provided for @admobNoMacCredential.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay credencial de AdMob en el Mac.'**
+  String get admobNoMacCredential;
+
+  /// No description provided for @admobUpdateFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo actualizar AdMob: {error}'**
+  String admobUpdateFailed(Object error);
+
+  /// No description provided for @admobDataOnMac.
+  ///
+  /// In es, this message translates to:
+  /// **'Los ingresos de AdMob se traen desde el Mac.'**
+  String get admobDataOnMac;
 }
 
 class _AppLocalizationsDelegate

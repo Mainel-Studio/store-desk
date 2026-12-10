@@ -2335,4 +2335,67 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get reportCopyHelp =>
       'Los informes ya descargados de esta cuenta se guardan en este dispositivo y solo se piden los que faltan.';
+
+  @override
+  String get admobTitle => 'AdMob';
+
+  @override
+  String get admobHelp =>
+      'Ingresos por anuncios de tus apps. Solo lectura, con tu cuenta de Google.';
+
+  @override
+  String admobPublisher(Object id) {
+    return 'Cuenta de editor: $id';
+  }
+
+  @override
+  String get admobNever => 'Nunca';
+
+  @override
+  String admobLastUpdate(Object when) {
+    return 'Última actualización: $when';
+  }
+
+  @override
+  String get admobLink => 'Enlazar AdMob';
+
+  @override
+  String get admobImportFromMac => 'Importar desde el Mac';
+
+  @override
+  String get admobUpdate => 'Actualizar';
+
+  @override
+  String get admobUnlink => 'Desenlazar';
+
+  @override
+  String get admobUnlinkTitle => '¿Desenlazar AdMob?';
+
+  @override
+  String get admobUnlinkBody =>
+      'Se borra la credencial de este dispositivo. Los ingresos ya guardados se conservan.';
+
+  @override
+  String get admobNoClient =>
+      'Esta compilación no trae la configuración del cliente OAuth de AdMob.';
+
+  @override
+  String get admobRelink =>
+      'Vuelve a enlazar AdMob: la autorización ya no vale. Los datos guardados siguen aquí.';
+
+  @override
+  String admobLinkFailed(Object error) {
+    return 'No se pudo enlazar AdMob: $error';
+  }
+
+  @override
+  String get admobNoMacCredential => 'No hay credencial de AdMob en el Mac.';
+
+  @override
+  String admobUpdateFailed(Object error) {
+    return 'No se pudo actualizar AdMob: $error';
+  }
+
+  @override
+  String get admobDataOnMac => 'Los ingresos de AdMob se traen desde el Mac.';
 }
