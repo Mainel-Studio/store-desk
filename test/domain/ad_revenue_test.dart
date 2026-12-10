@@ -375,7 +375,9 @@ void main() {
             name: 'Uno Android',
             platform: AdPlatform.android,
             storeId: 'com.uno',
-            earnings: MetricSeries(spans: [day(1, {'USD': 2, 'EUR': 3})])),
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 2, 'EUR': 3})
+            ])),
       });
       final r = adEarningsBySpan(h, apps);
       expect(r[(_d(12, 1), _d(12, 1))], {'USD': 6.0, 'EUR': 3.0});
@@ -383,23 +385,30 @@ void main() {
       expect(r.length, 2);
     });
 
-    test('ignoradas, sin asignar y plataformas distintas de iOS y Android no cuentan',
+    test(
+        'ignoradas, sin asignar y plataformas distintas de iOS y Android no cuentan',
         () {
       final h = AdHistory(publisherId: 'p', apps: {
         'ios-1': AdApp(
             name: 'Uno',
             platform: AdPlatform.ios,
             storeId: '111',
-            earnings: MetricSeries(spans: [day(1, {'USD': 4})])),
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 4})
+            ])),
         'loose': AdApp(
             name: 'Suelta',
             platform: AdPlatform.ios,
-            earnings: MetricSeries(spans: [day(1, {'USD': 8})])),
+            earnings: MetricSeries(spans: [
+              day(1, {'USD': 8})
+            ])),
         'other': AdApp(
             name: 'Otra',
             platform: AdPlatform.other,
             storeId: '111',
-            earnings: MetricSeries(spans: [day(2, {'USD': 16})])),
+            earnings: MetricSeries(spans: [
+              day(2, {'USD': 16})
+            ])),
       }).withIgnored('ios-1', true);
       expect(adEarningsBySpan(h, apps), isEmpty);
     });
