@@ -353,7 +353,11 @@ class _AdMobBody extends ConsumerWidget {
     final l = context.l10n;
     try {
       final file = await ref.read(credentialFilePickerProvider)(
-          const XTypeGroup(label: 'JSON', extensions: ['json']));
+          // iOS no abre el selector sin un tipo del sistema (UTI).
+          const XTypeGroup(
+              label: 'JSON',
+              extensions: ['json'],
+              uniformTypeIdentifiers: ['public.json']));
       if (file == null) return;
       // Una credencial ocupa menos de 1 KB: un fichero grande no lo es.
       if (await file.length() > 64 * 1024) throw const FormatException('size');

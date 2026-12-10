@@ -163,6 +163,22 @@ void main() {
     expect(vault.stored?.refreshToken, 'rt-secret');
   });
 
+  testWidgets(
+      'en iOS, el selector pide el tipo JSON del sistema (sin él, iOS no abre '
+      'el selector)', (tester) async {
+    XTypeGroup? asked;
+    await _pump(tester, vault: _FakeVault(), onMac: false,
+        picker: (group) async {
+      asked = group;
+      return null;
+    });
+
+    await tester.tap(find.text('Importar desde el Mac'));
+    await tester.pumpAndSettle();
+
+    expect(asked?.uniformTypeIdentifiers, contains('public.json'));
+  });
+
   testWidgets('en iOS, un archivo enorme no se lee: avisa y no guarda',
       (tester) async {
     final vault = _FakeVault();
