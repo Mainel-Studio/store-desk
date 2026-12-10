@@ -20,3 +20,8 @@
   atender sola (CA6). `lsof`: solo `127.0.0.1:37650`, proceso Store Desk. `curl` sin clave → 401; con
   `Host: evil.example` → 403. Falta: Claude Code conectado con la orden copiada de Ajustes (lo hace Manel; la
   clave no pasa por el agente).
+- 2026-12-10 Conexión real con la clave de Manel contra la app de macOS (cliente HTTP propio, con el mismo
+  diálogo que un agente): `initialize` 200 con sesión; `notifications/initialized` 202; `tools/list` con las 6
+  herramientas; `list_apps` ok con las 8 apps del catálogo real; `ads_revenue` (1–9 dic) ok con 4 apps con
+  anuncios (lee el histórico de dentro de la app, sin el permiso de macOS que necesita la CLI); `DELETE` 200.
+  Sin probar: el bloque de Claude Desktop con `mcp-remote` (necesita descargar el paquete de npm).
