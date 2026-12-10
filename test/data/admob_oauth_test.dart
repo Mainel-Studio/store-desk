@@ -49,6 +49,22 @@ Future<T> _realNetwork<T>(Future<T> Function() body) async {
 }
 
 void main() {
+  test('cancelar corta la espera al momento y cierra el puerto', () async {
+    final oauth = AdMobOAuth(
+      clientId: 'cid',
+      clientSecret: 'sec',
+      openBrowser: (_) async {},
+      loopback: HttpLoopbackReceiver(),
+    );
+    final linking = oauth.link();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await oauth.cancel();
+    await expectLater(
+        linking,
+        throwsA(isA<AdMobLinkException>()
+            .having((e) => e.reason, 'reason', AdMobLinkReason.cancelled)));
+  });
+
   late Uri opened;
 
   AdMobOAuth flow(LoopbackReceiver loopback, http.Client client,
@@ -111,7 +127,7 @@ void main() {
       }
       expect(r.headers['Authorization'], 'Bearer at');
       return _json({
-        'accounts': [
+        'account': [
           {'name': 'accounts/pub-7', 'publisherId': 'pub-7'}
         ]
       });
@@ -207,7 +223,7 @@ void main() {
         });
     final client = MockClient((r) async => r.url.host == 'oauth2.googleapis.com'
         ? _json({'access_token': 'at', 'refresh_token': 'rt'})
-        : _json({'accounts': []}));
+        : _json({'account': []}));
     await expectLater(
         flow(loop, client).link(),
         throwsA(isA<AdMobLinkException>()

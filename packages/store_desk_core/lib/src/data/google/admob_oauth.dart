@@ -127,6 +127,10 @@ class AdMobOAuth {
       .encode(List<int>.generate(bytes, (_) => _random.nextInt(256)))
       .replaceAll('=', '');
 
+  /// Corta la espera de la vuelta de Google: [link] acaba con
+  /// [AdMobLinkReason.cancelled] y el puerto se cierra.
+  Future<void> cancel() => _loopback.close();
+
   /// Hace el enlace completo y devuelve la credencial, con el id de editor de
   /// la primera cuenta. Cierra el puerto de retorno siempre.
   Future<AdMobCredentials> link() async {
@@ -186,8 +190,9 @@ class AdMobOAuth {
         throw AdMobLinkException(AdMobLinkReason.exchange,
             'AdMob no devolvió la cuenta (HTTP ${a.statusCode}).');
       }
+      // accounts.list devuelve la lista en `account` (singular).
       final accounts =
-          (jsonDecode(a.body) as Map<String, dynamic>)['accounts'] as List?;
+          (jsonDecode(a.body) as Map<String, dynamic>)['account'] as List?;
       final first = accounts == null || accounts.isEmpty
           ? null
           : accounts.first as Map<String, dynamic>;

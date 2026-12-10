@@ -73,16 +73,26 @@ Future<void> _openInBrowser(Uri url) async {
   await Process.run(exe, args);
 }
 
+/// El enlace en curso: cómo cortar su espera, o null si no hay ninguno.
+class AdMobLinkSession {
+  Future<void> Function()? cancel;
+}
+
+final admobLinkSessionProvider =
+    Provider<AdMobLinkSession>((ref) => AdMobLinkSession());
+
 final admobLinkProvider = Provider<Future<AdMobCredentials> Function()>((ref) {
   return () {
     if (kAdMobOAuthClientId.isEmpty || kAdMobOAuthClientSecret.isEmpty) {
       throw const AdMobNoClientException();
     }
-    return AdMobOAuth(
+    final oauth = AdMobOAuth(
       clientId: kAdMobOAuthClientId,
       clientSecret: kAdMobOAuthClientSecret,
       openBrowser: _openInBrowser,
-    ).link();
+    );
+    ref.read(admobLinkSessionProvider).cancel = oauth.cancel;
+    return oauth.link();
   };
 });
 
@@ -187,8 +197,11 @@ class _AdMobBody extends ConsumerWidget {
         _snack(context, _errorFor(l, err, update: true));
       }
     } catch (e) {
+      // Los errores del enlace son textos fijos, sin código, token ni secreto.
+      debugPrint('AdMob: el enlace falló: ${e.runtimeType}: $e');
       if (context.mounted) _snack(context, _errorFor(l, e, update: false));
     } finally {
+      ref.read(admobLinkSessionProvider).cancel = null;
       ref.read(admobLinkingProvider.notifier).state = false;
     }
     _refresh(ref);
@@ -314,6 +327,16 @@ class _AdMobBody extends ConsumerWidget {
                 onPressed: () => _update(context, ref),
                 child: Text(l.admobUpdate),
               ),
+            ],
+            if (c == null && linking) ...[
+              Text(l.admobWaitingGoogle, style: theme.textTheme.bodySmall),
+              SizedBox(width: DeskSpace.xs),
+              TextButton(
+                onPressed: () =>
+                    ref.read(admobLinkSessionProvider).cancel?.call(),
+                child: Text(l.cancel),
+              ),
+              SizedBox(width: DeskSpace.xs),
             ],
             if (c == null)
               FilledButton(
