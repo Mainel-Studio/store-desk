@@ -157,6 +157,25 @@ Map<String, Map<AdPlatform, AdFigure>> adRevenueByAppPlatform(
   };
 }
 
+/// Anuncios del portafolio por tramo de días (el resumen de los widgets): la
+/// suma, en su moneda, de las apps de AdMob enlazadas de iOS y Android. Las
+/// mismas reglas que [adRevenueByAppPlatform]: sin ignoradas, sin asignar ni
+/// otras plataformas. Un tramo sin ganancias es 0, no un tramo ausente.
+Map<(DateTime, DateTime), Map<String, double>> adEarningsBySpan(
+    AdHistory history, List<LinkedApp> apps) {
+  final out = <(DateTime, DateTime), Map<String, double>>{};
+  for (final MapEntry(:key, :value) in history.apps.entries) {
+    if (history.ignored.contains(key)) continue;
+    if (value.platform == AdPlatform.other) continue;
+    if (linkedAppFor(key, value, history, apps) == null) continue;
+    for (final s in value.earnings.spans) {
+      out.update((s.from, s.through), (v) => addAmounts(v, s.value),
+          ifAbsent: () => s.value);
+    }
+  }
+  return out;
+}
+
 AdFigure _combine(
     List<String> ids, AdHistory history, DayWindow window, bool estimated) {
   Map<String, double>? total;
