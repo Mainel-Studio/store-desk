@@ -1850,5 +1850,9 @@
   "admobUnassignedBanner": "{count, plural, =1{1 app de AdMob sin asignar} other{{count} apps de AdMob sin asignar}}",
   "admobAssign": "Asignar",
   "admobAssociateTitle": "Asociar apps de AdMob",
-  "admobAssociate": "Asociar apps"
+  "admobAssociate": "Asociar apps",
+  "admobSales": "Ventas",
+  "admobAds": "Anuncios",
+  "admobSalesAndAds": "Ventas + anuncios",
+  "admobEstimated": "estimado"
 }

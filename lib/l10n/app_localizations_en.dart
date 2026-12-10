@@ -2425,4 +2425,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get admobAssociate => 'Link apps';
+
+  @override
+  String get admobSales => 'Sales';
+
+  @override
+  String get admobAds => 'Ads';
+
+  @override
+  String get admobSalesAndAds => 'Sales + ads';
+
+  @override
+  String get admobEstimated => 'estimated';
 }

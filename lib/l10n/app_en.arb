@@ -880,5 +880,9 @@
   "admobUnassignedBanner": "{count, plural, =1{1 AdMob app not assigned} other{{count} AdMob apps not assigned}}",
   "admobAssign": "Assign",
   "admobAssociateTitle": "Link AdMob apps",
-  "admobAssociate": "Link apps"
+  "admobAssociate": "Link apps",
+  "admobSales": "Sales",
+  "admobAds": "Ads",
+  "admobSalesAndAds": "Sales + ads",
+  "admobEstimated": "estimated"
 }

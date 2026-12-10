@@ -1,0 +1,144 @@
+import 'package:flutter/widgets.dart' show Locale, Size;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:store_desk/src/app.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/features/accounts/admob_association.dart';
+import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/l10n.dart';
+import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+// Tarjetas de anuncios en el Resumen de una app (spec admob-ciclo2, CA2 y
+// CA7): «Ventas», «Anuncios» y «Ventas + anuncios» en US$, con el cambio
+// frente al periodo anterior. Sin cuenta de AdMob, no aparece ninguna.
+
+final _now = DateTime(2026, 12, 3, 10, 30);
+
+const _app = LinkedApp(
+    id: 'a', name: 'Orbit', appleAppId: '1', googlePackage: 'com.orbit');
+
+class _MemoryStore extends LocalStore {
+  _MemoryStore(this.data);
+  final LocalData data;
+  @override
+  Future<LocalData> load() async => data;
+}
+
+class _NoCredentials extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => const Credentials();
+}
+
+class _Refresher {
+  Future<AppOverview> call({
+    required LinkedApp app,
+    required LocalData data,
+    required AscClient? asc,
+    required PlayClient? play,
+    required DateTime now,
+    AppOverview? previous,
+  }) =>
+      Future.value(_shot());
+}
+
+StoreOverview _store(Store s, Metric<Revenue> revenue, {DateTime? until}) =>
+    StoreOverview(
+      store: s,
+      linked: true,
+      published: const Value(true),
+      downloads: const Value(10),
+      revenue: revenue,
+      rating: const Unavailable<Rating>(UnavailableReason.noRatings),
+      dataUntil: until ?? DateTime.utc(2026, 12, 1),
+    );
+
+/// Ventas de 456.78 (App Store) y 100 (Google Play): 556.78 US$.
+AppOverview _shot() => AppOverview(
+      appId: 'a',
+      apple: _store(
+          Store.apple, const Value(Revenue(usd: 456.78, unconverted: {}))),
+      google:
+          _store(Store.google, const Value(Revenue(usd: 100, unconverted: {}))),
+      refreshedAt: _now.subtract(const Duration(minutes: 5)),
+    );
+
+/// 60 US$ de anuncios entre el 2 de noviembre y el 1 de diciembre.
+AdHistory _history({DateTime? syncedAt}) => AdHistory(
+      publisherId: 'pub-1',
+      syncedAt: syncedAt ?? DateTime.utc(2026, 12, 10),
+      apps: {
+        'ca-1': AdApp(
+          name: 'Orbit Ads',
+          storeId: 'com.orbit',
+          earnings: MetricSeries(spans: [
+            Span(DateTime.utc(2026, 11, 2), DateTime.utc(2026, 12, 1),
+                {'USD': 60.0}),
+          ]),
+        ),
+      },
+    );
+
+Future<void> _open(WidgetTester tester, AdHistory? history) async {
+  tester.view.physicalSize = const Size(1280, 860);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final data = LocalData(
+    apps: const [_app],
+    lastAppId: 'a',
+    overviews: {'a': _shot()},
+  );
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      localStoreProvider.overrideWithValue(_MemoryStore(data)),
+      credentialsProvider.overrideWith(_NoCredentials.new),
+      overviewRefresherProvider.overrideWithValue(_Refresher().call),
+      overviewClockProvider.overrideWithValue(() => _now),
+      admobHistoryProvider.overrideWith((ref) async => history),
+      productsProvider.overrideWith((ref) async => const ProductsResult([])),
+    ],
+    child: const StoreDeskApp(),
+  ));
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+  }
+}
+
+Future<String> _usd(double v) async =>
+    money(await AppLocalizations.delegate.load(const Locale('es')), v, 'USD',
+        decimals: 2);
+
+void main() {
+  testWidgets(
+      'con AdMob enlazada, el Resumen muestra Ventas, Anuncios y '
+      'Ventas + anuncios en US\$', (tester) async {
+    await _open(tester, _history());
+
+    expect(find.text('Ventas'), findsOneWidget);
+    expect(find.text('Anuncios'), findsOneWidget);
+    expect(find.text('Ventas + anuncios'), findsOneWidget);
+    expect(find.text(await _usd(60)), findsOneWidget);
+    expect(find.text(await _usd(556.78 + 60)), findsOneWidget);
+    // Sincronizado el 10 de diciembre: el periodo que acaba el 1 no es estimado.
+    expect(find.text('estimado'), findsNothing);
+  });
+
+  testWidgets('sin cuenta de AdMob no aparece ninguna fila de anuncios',
+      (tester) async {
+    await _open(tester, null);
+
+    expect(find.text('Anuncios'), findsNothing);
+    expect(find.text('Ventas + anuncios'), findsNothing);
+  });
+
+  testWidgets(
+      'un periodo que toca los últimos 3 días lleva la marca '
+      'estimado', (tester) async {
+    // Sincronizado el 3 de diciembre: el periodo que acaba el 1 de
+    // diciembre toca los días que AdMob aún puede cambiar.
+    await _open(tester, _history(syncedAt: DateTime.utc(2026, 12, 3)));
+
+    expect(find.text('estimado'), findsWidgets);
+  });
+}

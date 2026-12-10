@@ -3685,6 +3685,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Asociar apps'**
   String get admobAssociate;
+
+  /// No description provided for @admobSales.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas'**
+  String get admobSales;
+
+  /// No description provided for @admobAds.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncios'**
+  String get admobAds;
+
+  /// No description provided for @admobSalesAndAds.
+  ///
+  /// In es, this message translates to:
+  /// **'Ventas + anuncios'**
+  String get admobSalesAndAds;
+
+  /// No description provided for @admobEstimated.
+  ///
+  /// In es, this message translates to:
+  /// **'estimado'**
+  String get admobEstimated;
 }
 
 class _AppLocalizationsDelegate
