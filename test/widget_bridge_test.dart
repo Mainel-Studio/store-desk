@@ -12,6 +12,11 @@ import 'package:store_desk/src/providers.dart';
 import 'package:store_desk/src/widget_bridge.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+/// Nada de leer el AdMob real de quien ejecuta los tests (su llavero puede
+/// tenerlo enlazado; su histórico está en el contenedor de la app).
+Override _noRealAdMob() => admobLocalHistoryProvider.overrideWithValue(
+    LocalAdHistory(MemoryReportCacheStore(), () async => null));
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
@@ -59,8 +64,10 @@ void main() {
   test('con la app abierta, pide un refresco cada 3 horas', () {
     fakeAsync((async) {
       final fake = _CountingHistory();
-      final container = ProviderContainer(
-          overrides: [metricsHistoryProvider.overrideWith(() => fake)]);
+      final container = ProviderContainer(overrides: [
+        _noRealAdMob(),
+        metricsHistoryProvider.overrideWith(() => fake)
+      ]);
       container.read(metricsAutoRefreshProvider);
       async.elapse(const Duration(hours: 2, minutes: 59));
       expect(fake.syncs, 0);
@@ -77,6 +84,7 @@ void main() {
   group('modo demo', () {
     ProviderContainer scope({required bool demo}) => ProviderContainer(
           overrides: [
+            _noRealAdMob(),
             widgetsSupportedProvider.overrideWithValue(true),
             demoControlsProvider
                 .overrideWithValue((active: demo, change: (_) {})),
@@ -130,6 +138,7 @@ void main() {
       });
       final fake = _CountingHistory();
       final container = ProviderContainer(overrides: [
+        _noRealAdMob(),
         metricsHistoryProvider.overrideWith(() => fake),
         localDataProvider.overrideWith(_FixedData.new),
         overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
@@ -147,6 +156,7 @@ void main() {
         return null;
       });
       final container = ProviderContainer(overrides: [
+        _noRealAdMob(),
         metricsHistoryProvider.overrideWith(_SlowHistory.new),
         localDataProvider.overrideWith(_FixedData.new),
         overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
@@ -167,6 +177,7 @@ void main() {
         return null;
       });
       final container = ProviderContainer(overrides: [
+        _noRealAdMob(),
         metricsHistoryProvider.overrideWith(_CountingHistory.new),
         localDataProvider.overrideWith(_FixedData.new),
         admobHistoryProvider.overrideWith((ref) async => _adHistory),
@@ -235,6 +246,7 @@ void main() {
         return null;
       });
       final c = ProviderContainer(overrides: [
+        _noRealAdMob(),
         metricsHistoryProvider.overrideWith(_CountingHistory.new),
         localDataProvider.overrideWith(_FixedData.new),
         credentialsProvider.overrideWith(_LockedKeychain.new),
@@ -290,6 +302,7 @@ void main() {
         return null;
       });
       final container = ProviderContainer(overrides: [
+        _noRealAdMob(),
         widgetsSupportedProvider.overrideWithValue(true),
         demoControlsProvider.overrideWithValue((active: false, change: (_) {})),
         metricsHistoryProvider.overrideWith(_CountingHistory.new),
