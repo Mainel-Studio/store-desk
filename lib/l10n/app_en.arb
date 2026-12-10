@@ -385,7 +385,6 @@
   "listingDraftMark": "Draft",
   "listingDiscardField": "Discard this change",
   "listingDiscardLocale": "Discard language",
-  "listingDiscardApp": "Discard draft",
   "listingDiscardAction": "Discard",
   "listingDiscardLocaleTitle": "Discard the changes for {locale}?",
   "@listingDiscardLocaleTitle": {
@@ -512,10 +511,8 @@
   "listingFieldGoogleTitle": "Title",
   "listingFieldGoogleShortDescription": "Short description",
   "listingFieldGoogleFullDescription": "Full description",
-  "listingSimulate": "Simulate",
-  "listingApply": "Apply",
   "listingNoChangesHint": "No changes: there is nothing to simulate or apply.",
-  "listingAddLocale": "Add language",
+  "listingAddLocale": "Add language…",
   "listingPrepareVersion": "Prepare version",
   "listingEditPendingVersion": "Edit version",
   "listingRemovePendingVersion": "Remove version",
@@ -532,7 +529,6 @@
       }
     }
   },
-  "listingToggleLocale": "Open or close the language",
   "listingVersionPending": "Version {version} · will be created on apply · Editable",
   "@listingVersionPending": {
     "placeholders": {
@@ -1138,7 +1134,7 @@
   "coreGoogleAutoReview": "Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play.",
   "listingFieldApplePrivacyUrl": "Privacy policy URL",
   "listingFieldAppleSupportUrl": "Support URL",
-  "listingCopyUrls": "Copy URLs to other languages",
+  "listingCopyUrls": "Copy URLs to other languages…",
   "listingCopyUrlsTitle": "Copy the privacy and support URLs",
   "listingCopyUrlsFrom": "Copy from",
   "listingCopyUrlsMissing": "Only to languages that lack them",
@@ -1332,5 +1328,19 @@
   "versionsAttentionTitle": "Languages that need attention",
   "versionsAttentionMissing": "{count, plural, =1{1 required set missing} other{{count} required sets missing}}",
   "versionsAttentionProblems": "{count, plural, =1{1 slot with problems} other{{count} slots with problems}}",
-  "versionsAttentionOpen": "Open"
+  "versionsAttentionOpen": "Open",
+  "listingStoreUpToDate": "{store} · up to date",
+  "listingStorePendingCount": "{store} · {count} pending",
+  "listingFilterAll": "All",
+  "listingFilterChanged": "With changes",
+  "listingFilterIssues": "With warnings",
+  "listingLocaleChanges": "{count, plural, =1{1 change} other{{count} changes}}",
+  "listingLocaleNoteNew": "new",
+  "listingGroupVersion": "From version {version}",
+  "listingGroupVersionNone": "From the version",
+  "listingGroupListing": "From the whole listing",
+  "listingGroupDrafts": "{count, plural, =1{1 field with a draft} other{{count} fields with a draft}}",
+  "listingPendingLocales": "{count, plural, =1{1 language} other{{count} languages}}",
+  "listingPendingFields": "{count, plural, =1{1 field} other{{count} fields}}",
+  "listingPendingVersion": "new version {version}"
 }

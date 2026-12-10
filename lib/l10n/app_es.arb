@@ -1308,7 +1308,6 @@
   "listingDraftMark": "Borrador",
   "listingDiscardField": "Descartar este cambio",
   "listingDiscardLocale": "Descartar idioma",
-  "listingDiscardApp": "Descartar borrador",
   "listingDiscardAction": "Descartar",
   "listingDiscardLocaleTitle": "¿Descartar los cambios de {locale}?",
   "@listingDiscardLocaleTitle": {
@@ -1435,10 +1434,8 @@
   "listingFieldGoogleTitle": "Título",
   "listingFieldGoogleShortDescription": "Descripción corta",
   "listingFieldGoogleFullDescription": "Descripción completa",
-  "listingSimulate": "Simular",
-  "listingApply": "Aplicar",
   "listingNoChangesHint": "Sin cambios: no hay nada que simular ni aplicar.",
-  "listingAddLocale": "Añadir idioma",
+  "listingAddLocale": "Añadir idioma…",
   "listingPrepareVersion": "Preparar versión",
   "listingEditPendingVersion": "Editar versión",
   "listingRemovePendingVersion": "Quitar versión",
@@ -1455,7 +1452,6 @@
       }
     }
   },
-  "listingToggleLocale": "Abrir o cerrar el idioma",
   "listingVersionPending": "Versión {version} · se creará al aplicar · Editable",
   "@listingVersionPending": {
     "placeholders": {
@@ -2530,7 +2526,7 @@
   "coreGoogleAutoReview": "Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.",
   "listingFieldApplePrivacyUrl": "URL de la política de privacidad",
   "listingFieldAppleSupportUrl": "URL de soporte",
-  "listingCopyUrls": "Copiar URL a otros idiomas",
+  "listingCopyUrls": "Copiar URL a otros idiomas…",
   "listingCopyUrlsTitle": "Copiar las URL de privacidad y soporte",
   "listingCopyUrlsFrom": "Copiar de",
   "listingCopyUrlsMissing": "Solo a los idiomas que no las tienen",
@@ -2925,5 +2921,78 @@
       }
     }
   },
-  "versionsAttentionOpen": "Abrir"
+  "versionsAttentionOpen": "Abrir",
+  "listingStoreUpToDate": "{store} · al día",
+  "@listingStoreUpToDate": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "listingStorePendingCount": "{store} · {count, plural, =1{1 pendiente} other{{count} pendientes}}",
+  "@listingStorePendingCount": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingFilterAll": "Todos",
+  "listingFilterChanged": "Con cambios",
+  "listingFilterIssues": "Con avisos",
+  "listingLocaleChanges": "{count, plural, =1{1 cambio} other{{count} cambios}}",
+  "@listingLocaleChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingLocaleNoteNew": "nuevo",
+  "listingGroupVersion": "De la versión {version}",
+  "@listingGroupVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "listingGroupVersionNone": "De la versión",
+  "listingGroupListing": "De toda la ficha",
+  "listingGroupDrafts": "{count, plural, =1{1 campo con borrador} other{{count} campos con borrador}}",
+  "@listingGroupDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPendingLocales": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@listingPendingLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPendingFields": "{count, plural, =1{1 campo} other{{count} campos}}",
+  "@listingPendingFields": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listingPendingVersion": "versión {version} nueva",
+  "@listingPendingVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

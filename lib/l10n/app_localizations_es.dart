@@ -1624,9 +1624,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingDiscardLocale => 'Descartar idioma';
 
   @override
-  String get listingDiscardApp => 'Descartar borrador';
-
-  @override
   String get listingDiscardAction => 'Descartar';
 
   @override
@@ -1755,17 +1752,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingFieldGoogleFullDescription => 'Descripción completa';
 
   @override
-  String get listingSimulate => 'Simular';
-
-  @override
-  String get listingApply => 'Aplicar';
-
-  @override
   String get listingNoChangesHint =>
       'Sin cambios: no hay nada que simular ni aplicar.';
 
   @override
-  String get listingAddLocale => 'Añadir idioma';
+  String get listingAddLocale => 'Añadir idioma…';
 
   @override
   String get listingPrepareVersion => 'Preparar versión';
@@ -1801,9 +1792,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get listingToggleLocale => 'Abrir o cerrar el idioma';
 
   @override
   String listingVersionPending(String version) {
@@ -3378,7 +3366,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listingFieldAppleSupportUrl => 'URL de soporte';
 
   @override
-  String get listingCopyUrls => 'Copiar URL a otros idiomas';
+  String get listingCopyUrls => 'Copiar URL a otros idiomas…';
 
   @override
   String get listingCopyUrlsTitle => 'Copiar las URL de privacidad y soporte';
@@ -3942,4 +3930,92 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get versionsAttentionOpen => 'Abrir';
+
+  @override
+  String listingStoreUpToDate(String store) {
+    return '$store · al día';
+  }
+
+  @override
+  String listingStorePendingCount(String store, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$store · $_temp0';
+  }
+
+  @override
+  String get listingFilterAll => 'Todos';
+
+  @override
+  String get listingFilterChanged => 'Con cambios';
+
+  @override
+  String get listingFilterIssues => 'Con avisos';
+
+  @override
+  String listingLocaleChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios',
+      one: '1 cambio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listingLocaleNoteNew => 'nuevo';
+
+  @override
+  String listingGroupVersion(String version) {
+    return 'De la versión $version';
+  }
+
+  @override
+  String get listingGroupVersionNone => 'De la versión';
+
+  @override
+  String get listingGroupListing => 'De toda la ficha';
+
+  @override
+  String listingGroupDrafts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos con borrador',
+      one: '1 campo con borrador',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count campos',
+      one: '1 campo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listingPendingVersion(String version) {
+    return 'versión $version nueva';
+  }
 }

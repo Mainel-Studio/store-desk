@@ -2408,12 +2408,6 @@ abstract class AppLocalizations {
   /// **'Descartar idioma'**
   String get listingDiscardLocale;
 
-  /// No description provided for @listingDiscardApp.
-  ///
-  /// In es, this message translates to:
-  /// **'Descartar borrador'**
-  String get listingDiscardApp;
-
   /// No description provided for @listingDiscardAction.
   ///
   /// In es, this message translates to:
@@ -2612,18 +2606,6 @@ abstract class AppLocalizations {
   /// **'Descripción completa'**
   String get listingFieldGoogleFullDescription;
 
-  /// No description provided for @listingSimulate.
-  ///
-  /// In es, this message translates to:
-  /// **'Simular'**
-  String get listingSimulate;
-
-  /// No description provided for @listingApply.
-  ///
-  /// In es, this message translates to:
-  /// **'Aplicar'**
-  String get listingApply;
-
   /// No description provided for @listingNoChangesHint.
   ///
   /// In es, this message translates to:
@@ -2633,7 +2615,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingAddLocale.
   ///
   /// In es, this message translates to:
-  /// **'Añadir idioma'**
+  /// **'Añadir idioma…'**
   String get listingAddLocale;
 
   /// No description provided for @listingPrepareVersion.
@@ -2689,12 +2671,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 aviso} other{{count} avisos}}'**
   String listingLocaleIssues(int count);
-
-  /// No description provided for @listingToggleLocale.
-  ///
-  /// In es, this message translates to:
-  /// **'Abrir o cerrar el idioma'**
-  String get listingToggleLocale;
 
   /// No description provided for @listingVersionPending.
   ///
@@ -5232,7 +5208,7 @@ abstract class AppLocalizations {
   /// No description provided for @listingCopyUrls.
   ///
   /// In es, this message translates to:
-  /// **'Copiar URL a otros idiomas'**
+  /// **'Copiar URL a otros idiomas…'**
   String get listingCopyUrls;
 
   /// No description provided for @listingCopyUrlsTitle.
@@ -5960,6 +5936,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir'**
   String get versionsAttentionOpen;
+
+  /// No description provided for @listingStoreUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'{store} · al día'**
+  String listingStoreUpToDate(String store);
+
+  /// No description provided for @listingStorePendingCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{store} · {count, plural, =1{1 pendiente} other{{count} pendientes}}'**
+  String listingStorePendingCount(String store, int count);
+
+  /// No description provided for @listingFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get listingFilterAll;
+
+  /// No description provided for @listingFilterChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Con cambios'**
+  String get listingFilterChanged;
+
+  /// No description provided for @listingFilterIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Con avisos'**
+  String get listingFilterIssues;
+
+  /// No description provided for @listingLocaleChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cambio} other{{count} cambios}}'**
+  String listingLocaleChanges(int count);
+
+  /// No description provided for @listingLocaleNoteNew.
+  ///
+  /// In es, this message translates to:
+  /// **'nuevo'**
+  String get listingLocaleNoteNew;
+
+  /// No description provided for @listingGroupVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'De la versión {version}'**
+  String listingGroupVersion(String version);
+
+  /// No description provided for @listingGroupVersionNone.
+  ///
+  /// In es, this message translates to:
+  /// **'De la versión'**
+  String get listingGroupVersionNone;
+
+  /// No description provided for @listingGroupListing.
+  ///
+  /// In es, this message translates to:
+  /// **'De toda la ficha'**
+  String get listingGroupListing;
+
+  /// No description provided for @listingGroupDrafts.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 campo con borrador} other{{count} campos con borrador}}'**
+  String listingGroupDrafts(int count);
+
+  /// No description provided for @listingPendingLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String listingPendingLocales(int count);
+
+  /// No description provided for @listingPendingFields.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 campo} other{{count} campos}}'**
+  String listingPendingFields(int count);
+
+  /// No description provided for @listingPendingVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'versión {version} nueva'**
+  String listingPendingVersion(String version);
 }
 
 class _AppLocalizationsDelegate

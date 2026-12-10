@@ -275,3 +275,37 @@ topic: sdd
   editable de App Store o la siguiente): editable en App Store, borrador en Google, o «Preparar»
   si esa tienda aún no la tiene. Abre el mismo panel que «Preparar versión nueva».
 - **Se ven 5 versiones** y «Ver las N anteriores»; la elegida se ve siempre.
+
+## 2026-12-10 — Rediseño de pantallas, fase 5: Textos
+
+- **El estado de cada idioma y lo pendiente por tienda viven en
+  `store_desk_core/domain/listing_locale_status.dart`** (`listingLocaleStatus`,
+  `listingStorePending`, `listingFieldOfVersion`), sin Flutter y con tests propios. Cuentan como la
+  pantalla de antes: solo la plataforma que se ve y solo lo que difiere de la tienda.
+- **Un idioma a la vez en el centro** en lugar del acordeón: se elige en la lista de la izquierda
+  (las filas conservan la clave `locale-header-<tienda>-<idioma>`) o con Anterior y Siguiente, que
+  recorren todos los idiomas sin el filtro, como en Capturas. Empieza elegido el primero (en Google,
+  el idioma por defecto). Al añadir un idioma, se elige.
+- **Lista de idiomas común**: `DeskLocaleList` (sistema de diseño) sirve a Capturas y a Textos. La
+  nota de cada idioma dice «nuevo», «N cambios» y «N avisos»; el punto es rojo si un aviso bloquea,
+  naranja con avisos, azul con cambios y verde si está al día. Los avisos son los de
+  `validateListing` (límite, obligatorio, URL que falta, palabras clave).
+- **Grupos por alcance**: en App Store, «De la versión» lleva descripción, palabras clave, texto
+  promocional, novedades y URL de soporte (`ListingScope.version` y `always`: el texto promocional
+  vive en la versión aunque se cambia siempre); «De toda la ficha», nombre, subtítulo y URL de
+  privacidad. En Google Play todo va en «De toda la ficha». La etiqueta de alcance es la de
+  `DeskScopeTag`, con el número de la versión pendiente o de la que se ve.
+- **El nombre ya no sale en la cabecera del idioma**: en el acordeón servía para reconocer un idioma
+  cerrado; ahora el campo Nombre está siempre a la vista. Se quita el test de «sin nombre, —».
+- **Selector de tienda con su pendiente** («App Store · 3 pendientes», «Google Play · al día»): cuenta
+  campos cambiados, idiomas nuevos y la versión por crear. Conserva los iconos «Con avisos» y «No se
+  pudo leer». Sustituye a la marca «Con borrador».
+- **Descartar, Simular y Aplicar pasan a `DeskPendingBar`** con «Pendiente de aplicar: App Store: 2
+  idiomas, 3 campos · Google Play: 1 idioma, 1 campo · versión 1.1 nueva». Claves
+  `listing-simulate` y `listing-apply` de siempre; Descartar estrena `listing-discard`. Sin borrador,
+  la barra dice el texto de antes («Sin cambios: no hay nada que simular ni aplicar»).
+- **En iPhone**, una columna: la lista de idiomas va plegada en «Idiomas» encima del idioma elegido
+  (como en Capturas) y la barra de lo pendiente apila sus botones. Su buscador se vacía al plegarla.
+- **Se quitan cuatro textos sin uso** (`listingToggleLocale`, `listingDiscardApp`, `listingSimulate`,
+  `listingApply`) y «Añadir idioma» y «Copiar URL a otros idiomas» llevan «…» porque abren un
+  diálogo.

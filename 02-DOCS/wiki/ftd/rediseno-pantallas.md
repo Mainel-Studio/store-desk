@@ -49,7 +49,11 @@ Fuera:
   test/domain/version_overview_test.dart test/features/versions_page_test.dart
   test/features/prepare_release_test.dart` (6 tests de las funciones puras; 12 de la pantalla,
   también a 390 px y en la app con «Ir a Textos»; 2 nuevos de las tarjetas en Preparar).
-- [ ] Fase 5: «Textos».
+- [x] Fase 5: «Textos» — prueba: `flutter test test/domain/listing_locale_status_test.dart
+  test/features/listing_page_test.dart test/features/listing_apply_flow_test.dart
+  test/features/draft_import_flow_test.dart test/features/mobile_listing_test.dart
+  test/features/mobile_demo_flow_test.dart` (6 tests de las funciones puras; 40 de la pantalla, 7
+  nuevos del grupo «tiendas, lista de idiomas e idioma elegido»; uno nuevo a 390 px).
 - [ ] Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».
 - [ ] Fase 7: «Precios».
 - [ ] Fase 8: «Historial, Apps y Ajustes con Cuentas».
@@ -92,6 +96,17 @@ Fuera:
   de ancho), no en una pantalla real; tampoco cuánto tarda leer las capturas de App Store al abrirla
   en una app con muchos idiomas.
 
+- Fase 5 (2026-12-10): `listing_locale_status_test.dart` no compilaba sin las funciones y pasa
+  con ellas (6). Con los tests nuevos y la pantalla de antes, 13 de `listing_page_test.dart`
+  fallaban; con la pantalla nueva, «All tests passed!» (40). `listing_apply_flow_test.dart`,
+  `draft_import_flow_test.dart`, `mobile_listing_test.dart` y `mobile_demo_flow_test.dart` en verde
+  tras ajustar 4 tests a la estructura nueva (la etiqueta «Versión x» repite el número; en el
+  teléfono la lista va plegada). `flutter analyze`: «No issues found!». `dart format`: 0 cambiados.
+- Fases 4 y 5, suite completa (`flutter test --exclude-tags golden test/all_tests_bundle.dart`):
+  1787 pasan tras la fase 4 y 1797 tras la 5, 2 omitidos, 0 fallan (antes 1771).
+- Sin verificar: Textos solo se ha visto en tests de widget (1400, 390 y 320 px), no en una pantalla
+  real.
+
 ## Next
 
-Fase 5: «Textos».
+Fase 6: «Marco de la app: pestañas, barra lateral y Pendiente de aplicar en Resumen».

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_locale_list.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
@@ -37,8 +39,11 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   Store get _shownStore =>
       _store ?? (app.appleAppId != null ? Store.apple : Store.google);
 
-  /// Idiomas abiertos (`<tienda>-<idioma>`); se recuerdan al cambiar de tienda.
-  final _openLocales = <String>{};
+  /// Idioma elegido en cada tienda; se recuerda al cambiar de tienda.
+  final _selected = <Store, String>{};
+
+  /// Filtro de la lista de idiomas.
+  _LocaleFilter _filter = _LocaleFilter.all;
 
   /// Cambia el borrador de la app sobre lo guardado en este momento. Si no se
   /// puede guardar, vuelve a lo de antes y se avisa (principio 9).
@@ -314,8 +319,11 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final platform = store == Store.apple
         ? (draft.pendingVersion?.platform ?? a?.platform)
         : null;
-    // El idioma recién añadido se abre para poder escribirlo.
-    setState(() => _openLocales.add('${store.name}-${picked.locale}'));
+    // El idioma recién añadido se elige para poder escribirlo.
+    setState(() {
+      _selected[store] = picked.locale;
+      _filter = _LocaleFilter.all;
+    });
     await _update((d) {
       var next = d.withNewLocale(store, picked.locale, picked.copyFrom);
       final from = picked.copyFrom;
@@ -375,6 +383,12 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final draft = ref.watch(localDataProvider
             .select((a) => a.valueOrNull?.listingDrafts[app.id])) ??
         ListingDraft();
+    final a = apple.valueOrNull?.apple;
+    final g = google.valueOrNull?.google;
+    final pending = {
+      Store.apple: listingStorePending(Store.apple, draft, apple: a),
+      Store.google: listingStorePending(Store.google, draft, google: g),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -389,89 +403,68 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               icon: const Icon(Icons.refresh, size: DeskSize.smallIcon),
               label: Text(l.listingReload),
             ),
-            const SizedBox(width: DeskSpace.xs),
-            IconButton(
-              key: const ValueKey('listing-import'),
-              tooltip: l.draftImport,
-              onPressed: demo
-                  ? null
-                  : () => runDraftImport(context, ref, app, _platform),
-              icon: const Icon(Icons.file_download_outlined,
-                  size: DeskSize.smallIcon),
-            ),
-            const SizedBox(width: DeskSpace.xs),
-            TextButton(
-              onPressed: draft.isEmpty ? null : _discardApp,
-              child: Text(l.listingDiscardApp),
-            ),
-            const SizedBox(width: DeskSpace.xs),
-            OutlinedButton(
-              key: const ValueKey('listing-simulate'),
-              onPressed: draft.isEmpty ? null : _simulate,
-              child: Text(l.listingSimulate),
-            ),
-            const SizedBox(width: DeskSpace.xs),
-            FilledButton(
-              key: const ValueKey('listing-apply'),
-              onPressed: demo || draft.isEmpty ? null : _apply,
-              child: Text(l.listingApply),
-            ),
           ],
         ),
-        if (mobile)
-          SizedBox(
-              height: 76,
-              child: _storeMenu(apple, google, draft, horizontal: true)),
-        if (draft.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
-            child: Text(l.listingNoChangesHint,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ),
+        _toolbar(apple, google, draft, pending, demo: demo, mobile: mobile),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+                DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, DeskSpace.xl),
             children: [
-              if (!mobile) _storeMenu(apple, google, draft),
-              if (!mobile) const VerticalDivider(width: 1),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                      DeskSpace.lg, DeskSpace.xs, DeskSpace.xl, DeskSpace.xl),
-                  children: [
-                    if (_shownStore == Store.apple)
-                      _asyncSection(
-                          apple,
-                          (s) => _appleSection(
-                              s, google.valueOrNull?.google, draft))
-                    else ...[
-                      if (google.valueOrNull?.cacheError != null)
-                        ListingNotice(
-                            l.listingCacheError(
-                                errorText(l, google.valueOrNull!.cacheError!)),
-                            warning: true),
-                      _asyncSection(
-                          google,
-                          (s) => _googleSection(
-                              s, apple.valueOrNull?.apple, draft)),
-                    ],
-                  ],
-                ),
-              ),
+              if (_shownStore == Store.apple)
+                _asyncSection(apple, (s) => _appleSection(s, g, draft))
+              else ...[
+                if (google.valueOrNull?.cacheError != null)
+                  ListingNotice(
+                      l.listingCacheError(
+                          errorText(l, google.valueOrNull!.cacheError!)),
+                      warning: true),
+                _asyncSection(google, (s) => _googleSection(s, a, draft)),
+              ],
             ],
           ),
+        ),
+        DeskPendingBar(
+          summary: draft.isEmpty ? null : _pendingSummary(draft, pending),
+          emptyText: l.listingNoChangesHint,
+          onDiscard: draft.isEmpty ? null : _discardApp,
+          onSimulate: draft.isEmpty ? null : _simulate,
+          onApply: demo || draft.isEmpty ? null : _apply,
+          discardKey: const ValueKey('listing-discard'),
+          simulateKey: const ValueKey('listing-simulate'),
+          applyKey: const ValueKey('listing-apply'),
         ),
       ],
     );
   }
 
-  /// Menú lateral: qué tienda se ve, y si tiene borrador o avisos.
-  /// Marca lo mismo que marcan los paneles: la plataforma que se ve y solo lo
-  /// que difiere de la tienda.
-  Widget _storeMenu(AsyncValue<ListingSnapshots> appleRead,
-      AsyncValue<ListingSnapshots> googleRead, ListingDraft draft,
-      {bool horizontal = false}) {
+  /// «App Store: 2 idiomas, 3 campos · Google Play: 1 idioma, 1 campo ·
+  /// versión 1.1 nueva».
+  String _pendingSummary(
+      ListingDraft draft, Map<Store, ListingStorePending> pending) {
+    final l = context.l10n;
+    final parts = [
+      for (final e in pending.entries)
+        if (e.value.locales > 0)
+          '${e.key.label}: ${l.listingPendingLocales(e.value.locales)}, '
+              '${l.listingPendingFields(e.value.fields)}',
+      if (draft.pendingVersion != null)
+        l.listingPendingVersion(draft.pendingVersion!.versionString),
+    ];
+    // Un borrador que ya iguala a la tienda: Simular lo limpia.
+    return parts.isEmpty ? l.listingStoreHasDraft : parts.join(' · ');
+  }
+
+  /// Selector de tienda con lo pendiente de cada una y las acciones: añadir
+  /// idioma, importar borrador y copiar URL.
+  Widget _toolbar(
+    AsyncValue<ListingSnapshots> appleRead,
+    AsyncValue<ListingSnapshots> googleRead,
+    ListingDraft draft,
+    Map<Store, ListingStorePending> pending, {
+    required bool demo,
+    required bool mobile,
+  }) {
     final l = context.l10n;
     final apple = appleRead.valueOrNull?.apple;
     final google = googleRead.valueOrNull?.google;
@@ -480,69 +473,118 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final applePlatform = draft.pendingVersion?.platform ?? apple?.platform;
     bool shown(DraftKey k) =>
         k.platform == (k.store == Store.apple ? applePlatform : null);
-    String? current(DraftKey k) => k.store == Store.apple
-        ? (apple == null
-            ? null
-            : apple.locales[k.locale]?.values[k.field] ?? '')
-        : (google == null ? null : google.locales[k.locale]?[k.field] ?? '');
-    bool hasDraft(Store s) =>
-        (s == Store.apple && draft.pendingVersion != null) ||
-        draft.newLocales.keys.any((k) => k.$1 == s) ||
-        draft.edits.entries.any((e) =>
-            e.key.store == s &&
-            shown(e.key) &&
-            e.value.value != current(e.key));
     bool hasIssues(Store s) => validation.entries
         .any((e) => e.key.store == s && shown(e.key) && e.value.isNotEmpty);
     bool readFailed(Store s) => s == Store.apple
         ? appleRead.hasError || appleRead.valueOrNull?.appleError != null
         : googleRead.hasError || googleRead.valueOrNull?.googleError != null;
-    return SizedBox(
-      key: horizontal ? const ValueKey('mobile-listing-stores') : null,
-      width: horizontal ? null : 200,
-      child: Semantics(
-        label: l.listingStoreMenu,
-        child: ListView(
-          scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
-          padding: const EdgeInsets.symmetric(
-              horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
-          children: [
-            for (final s in [Store.apple, Store.google])
-              SizedBox(
-                  width: horizontal ? 160 : null,
-                  child: ListTile(
-                    key: ValueKey('listing-store-${s.name}'),
-                    selected: _shownStore == s,
-                    dense: true,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(DeskRadius.md)),
-                    selectedTileColor:
-                        Theme.of(context).colorScheme.secondaryContainer,
-                    title: Text(s.label),
-                    subtitle: hasDraft(s)
-                        ? Text(l.listingStoreHasDraft,
-                            style: TextStyle(
-                                color: DeskStatus.of(context).warning))
-                        : null,
-                    trailing: readFailed(s)
-                        ? Tooltip(
-                            message: l.listingStoreReadFailed,
-                            child: Icon(Icons.error_outline,
-                                size: DeskSize.smallIcon,
-                                semanticLabel: l.listingStoreReadFailed,
-                                color: Theme.of(context).colorScheme.error))
-                        : hasIssues(s)
-                            ? Tooltip(
-                                message: l.listingStoreHasIssues,
-                                child: Icon(Icons.warning_amber_rounded,
-                                    size: DeskSize.smallIcon,
-                                    semanticLabel: l.listingStoreHasIssues,
-                                    color: DeskStatus.of(context).warning))
-                            : null,
-                    onTap: () => setState(() => _store = s),
-                  )),
-          ],
+
+    Widget storeButton(Store s) {
+      final p = pending[s]!;
+      final selected = _shownStore == s;
+      final mark = readFailed(s)
+          ? Tooltip(
+              message: l.listingStoreReadFailed,
+              child: Icon(Icons.error_outline,
+                  size: DeskSize.smallIcon,
+                  semanticLabel: l.listingStoreReadFailed,
+                  color: Theme.of(context).colorScheme.error))
+          : hasIssues(s)
+              ? Tooltip(
+                  message: l.listingStoreHasIssues,
+                  child: Icon(Icons.warning_amber_rounded,
+                      size: DeskSize.smallIcon,
+                      semanticLabel: l.listingStoreHasIssues,
+                      color: DeskStatus.of(context).warning))
+              : null;
+      final child = Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Text(
+              p.isEmpty
+                  ? l.listingStoreUpToDate(s.label)
+                  : l.listingStorePendingCount(s.label, p.count),
+              overflow: TextOverflow.ellipsis),
         ),
+        if (mark != null) ...[const SizedBox(width: DeskSpace.xxs), mark],
+      ]);
+      final key = ValueKey('listing-store-${s.name}');
+      return Semantics(
+        selected: selected,
+        child: selected
+            ? FilledButton.tonal(key: key, onPressed: () {}, child: child)
+            : OutlinedButton(
+                key: key,
+                onPressed: () => setState(() => _store = s),
+                child: child),
+      );
+    }
+
+    final store = _shownStore;
+    final read = store == Store.apple ? apple != null : google != null;
+    final appleLocales = apple == null
+        ? 0
+        : {
+            ...apple.locales.keys,
+            for (final k in draft.newLocales.keys)
+              if (k.$1 == Store.apple) k.$2,
+          }.length;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
+      child: Wrap(
+        spacing: DeskSpace.md,
+        runSpacing: DeskSpace.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            label: l.listingStoreMenu,
+            child: Wrap(
+              key: mobile
+                  ? const ValueKey('mobile-listing-stores')
+                  : const ValueKey('listing-stores'),
+              spacing: DeskSpace.xs,
+              runSpacing: DeskSpace.xs,
+              children: [for (final s in Store.values) storeButton(s)],
+            ),
+          ),
+          Wrap(
+            spacing: DeskSpace.xs,
+            runSpacing: DeskSpace.xs,
+            children: [
+              if (read)
+                TextButton.icon(
+                  key: ValueKey('add-locale-${store.name}'),
+                  onPressed: () => _addLocale(store),
+                  icon: const Icon(Icons.add, size: DeskSize.smallIcon),
+                  label: Text(l.listingAddLocale),
+                ),
+              TextButton.icon(
+                key: const ValueKey('listing-import'),
+                onPressed: demo
+                    ? null
+                    : () => runDraftImport(context, ref, app, _platform),
+                icon: const Icon(Icons.file_download_outlined,
+                    size: DeskSize.smallIcon),
+                label: Text(l.draftImport),
+              ),
+              if (store == Store.apple && apple != null && appleLocales > 1)
+                TextButton.icon(
+                  key: const ValueKey('copy-urls'),
+                  onPressed: () => _copyUrls(
+                      apple,
+                      draft,
+                      [
+                        ...{
+                          ...apple.locales.keys,
+                          for (final k in draft.newLocales.keys)
+                            if (k.$1 == Store.apple) k.$2,
+                        }
+                      ]..sort()),
+                  icon: const Icon(Icons.link, size: DeskSize.smallIcon),
+                  label: Text(l.listingCopyUrls),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -607,20 +649,22 @@ class _ListingPageState extends ConsumerState<ListingPage> {
       if (pendingVersion != null) {
         children.add(Padding(
           padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-          child: Row(children: [
-            Text(l.listingVersionPending(pendingVersion.versionString)),
-            const SizedBox(width: DeskSpace.sm),
-            TextButton(
-              key: const ValueKey('edit-pending-version'),
-              onPressed: () => _prepareVersion(apple),
-              child: Text(l.listingEditPendingVersion),
-            ),
-            TextButton(
-              key: const ValueKey('remove-pending-version'),
-              onPressed: () => _update((d) => d.withPendingVersion(null)),
-              child: Text(l.listingRemovePendingVersion),
-            ),
-          ]),
+          child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: DeskSpace.sm,
+              children: [
+                Text(l.listingVersionPending(pendingVersion.versionString)),
+                TextButton(
+                  key: const ValueKey('edit-pending-version'),
+                  onPressed: () => _prepareVersion(apple),
+                  child: Text(l.listingEditPendingVersion),
+                ),
+                TextButton(
+                  key: const ValueKey('remove-pending-version'),
+                  onPressed: () => _update((d) => d.withPendingVersion(null)),
+                  child: Text(l.listingRemovePendingVersion),
+                ),
+              ]),
         ));
       } else if (shown != null) {
         children.add(Padding(
@@ -653,40 +697,26 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           if (k.$1 == Store.apple && !apple.locales.containsKey(k.$2)) k.$2,
       };
       final locales = <String>[...apple.locales.keys, ...fresh]..sort();
-      children.add(Wrap(spacing: DeskSpace.sm, children: [
-        _addLocaleButton(Store.apple),
-        if (locales.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-            child: TextButton.icon(
-              key: const ValueKey('copy-urls'),
-              onPressed: () => _copyUrls(apple, draft, locales),
-              icon: const Icon(Icons.link, size: DeskSize.smallIcon),
-              label: Text(l.listingCopyUrls),
-            ),
-          ),
-      ]));
-      if (locales.isEmpty) children.add(ListingNotice(l.listingNoLocales));
-      for (final loc in locales) {
-        children.add(_localeBlock(
+      if (locales.isEmpty) {
+        children.add(ListingNotice(l.listingNoLocales));
+      } else {
+        children.add(_localePanes(
           store: Store.apple,
           platform: draft.pendingVersion?.platform ?? apple.platform,
-          locale: loc,
-          isNew: fresh.contains(loc),
-          values: apple.locales[loc]?.values ?? const {},
+          locales: locales,
+          fresh: fresh,
+          values: (loc) => apple.locales[loc]?.values ?? const {},
           draft: draft,
           validation: validation,
           editable: (f) => fieldEditable(f, apple, draft),
+          version: pendingVersion?.versionString ?? shown?.versionString,
         ));
       }
     }
     return KeyedSubtree(
       key: const ValueKey('store-apple'),
-      child: DeskSection(
-        title: Store.apple.label,
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-      ),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
   }
 
@@ -720,7 +750,6 @@ class _ListingPageState extends ConsumerState<ListingPage> {
                   color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ));
       }
-      children.add(_addLocaleButton(Store.google));
       final fresh = <String>{
         for (final k in draft.newLocales.keys)
           if (k.$1 == Store.google && !google.locales.containsKey(k.$2)) k.$2,
@@ -730,28 +759,153 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           if (b == google.defaultLanguage) return 1;
           return a.compareTo(b);
         });
-      if (locales.isEmpty) children.add(ListingNotice(l.listingNoLocales));
-      for (final loc in locales) {
-        children.add(_localeBlock(
+      if (locales.isEmpty) {
+        children.add(ListingNotice(l.listingNoLocales));
+      } else {
+        children.add(_localePanes(
           store: Store.google,
           platform: null,
-          locale: loc,
-          isNew: fresh.contains(loc),
-          values: google.locales[loc] ?? const {},
+          locales: locales,
+          fresh: fresh,
+          values: (loc) => google.locales[loc] ?? const {},
           draft: draft,
           validation: validation,
           editable: (_) => true,
+          version: null,
         ));
       }
     }
     return KeyedSubtree(
       key: const ValueKey('store-google'),
-      child: DeskSection(
-        title: Store.google.label,
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
+
+  /// Lista de idiomas a la izquierda (arriba en un iPhone) y el idioma
+  /// elegido en el centro.
+  Widget _localePanes({
+    required Store store,
+    required String? platform,
+    required List<String> locales,
+    required Set<String> fresh,
+    required Map<ListingField, String> Function(String) values,
+    required ListingDraft draft,
+    required Map<DraftKey, List<ListingIssue>> validation,
+    required bool Function(ListingField) editable,
+    required String? version,
+  }) {
+    final l = context.l10n;
+    final status = {
+      for (final loc in locales)
+        loc: listingLocaleStatus(
+          store: store,
+          platform: platform,
+          locale: loc,
+          values: values(loc),
+          draft: draft,
+          validation: validation,
+          isNew: fresh.contains(loc),
+        ),
+    };
+    final selected =
+        locales.contains(_selected[store]) ? _selected[store]! : locales.first;
+    bool keep(String loc) => switch (_filter) {
+          _LocaleFilter.all => true,
+          _LocaleFilter.changed => status[loc]!.hasChanges,
+          _LocaleFilter.issues => status[loc]!.hasIssues,
+        };
+    DeskCellState state(ListingLocaleStatus s) => s.blocking
+        ? DeskCellState.problem
+        : s.hasIssues
+            ? DeskCellState.missing
+            : s.hasChanges
+                ? DeskCellState.changed
+                : DeskCellState.same;
+    String? note(ListingLocaleStatus s) {
+      final parts = [
+        if (s.isNew) l.listingLocaleNoteNew,
+        if (s.changes > 0) l.listingLocaleChanges(s.changes),
+        if (s.issues > 0) l.listingLocaleIssues(s.issues),
+      ];
+      return parts.isEmpty ? null : parts.join(' · ');
+    }
+
+    final list = KeyedSubtree(
+      key: ValueKey('listing-locales-${store.name}'),
+      child: DeskLocaleList(
+        items: [
+          for (final loc in locales)
+            if (keep(loc))
+              DeskLocaleItem(loc, state(status[loc]!),
+                  note: note(status[loc]!)),
+        ],
+        selected: selected,
+        onSelected: (loc) => setState(() => _selected[store] = loc),
+        searchHint: l.shotsSearchLabel,
+        searchKey: ValueKey('listing-locales-search-${store.name}'),
+        itemKey: (loc) => ValueKey('locale-header-${store.name}-$loc'),
+        header: DeskFilterChips<_LocaleFilter>(
+          options: [
+            DeskFilterOption(
+                _LocaleFilter.all, l.listingFilterAll, locales.length,
+                key: const ValueKey('listing-filter-all')),
+            DeskFilterOption(_LocaleFilter.changed, l.listingFilterChanged,
+                locales.where((x) => status[x]!.hasChanges).length,
+                key: const ValueKey('listing-filter-changed')),
+            DeskFilterOption(_LocaleFilter.issues, l.listingFilterIssues,
+                locales.where((x) => status[x]!.hasIssues).length,
+                key: const ValueKey('listing-filter-issues')),
+          ],
+          selected: _filter,
+          onSelected: (f) => setState(() => _filter = f),
+        ),
       ),
     );
+    final i = locales.indexOf(selected);
+    final centre = _localeBlock(
+      store: store,
+      platform: platform,
+      locale: selected,
+      status: status[selected]!,
+      values: values(selected),
+      draft: draft,
+      validation: validation,
+      editable: editable,
+      version: version,
+      prev: i > 0 ? locales[i - 1] : null,
+      next: i < locales.length - 1 ? locales[i + 1] : null,
+    );
+    final scheme = Theme.of(context).colorScheme;
+    Widget card(Widget child) => DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: scheme.outlineVariant),
+            borderRadius: BorderRadius.circular(DeskRadius.md),
+          ),
+          child: child,
+        );
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 760) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            card(DeskCollapsibleGroup(
+              key: ValueKey('listing-locales-group-${store.name}'),
+              title: l.shotsLocalesTitle,
+              subtitle: selected,
+              child: list,
+            )),
+            const SizedBox(height: DeskSpace.md),
+            centre,
+          ],
+        );
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 240, child: card(list)),
+        const SizedBox(width: DeskSpace.lg),
+        Expanded(child: centre),
+      ]);
+    });
   }
 
   /// Copia la URL de privacidad y la de soporte de un idioma a otros: a los
@@ -803,154 +957,152 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     });
   }
 
-  Widget _addLocaleButton(Store store) => Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-          child: TextButton.icon(
-            key: ValueKey('add-locale-${store.name}'),
-            onPressed: () => _addLocale(store),
-            icon: const Icon(Icons.add, size: DeskSize.smallIcon),
-            label: Text(context.l10n.listingAddLocale),
-          ),
-        ),
-      );
-
+  /// El idioma elegido: título con su nombre en la ficha, Anterior y
+  /// Siguiente, y sus campos en dos grupos según su alcance.
   Widget _localeBlock({
     required Store store,
     required String? platform,
     required String locale,
-    bool isNew = false,
+    required ListingLocaleStatus status,
     required Map<ListingField, String> values,
     required ListingDraft draft,
     required Map<DraftKey, List<ListingIssue>> validation,
     required bool Function(ListingField) editable,
+    required String? version,
+    required String? prev,
+    required String? next,
   }) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     DraftKey keyOf(ListingField f) =>
         DraftKey(store: store, platform: platform, locale: locale, field: f);
-    // Cambia algo respecto a la tienda (una entrada que ya la iguala no cuenta).
-    final edited = isNew ||
-        draft.edits.entries.any((e) =>
-            e.key.store == store &&
-            e.key.locale == locale &&
-            e.key.platform == platform &&
-            e.value.value != (values[e.key.field] ?? ''));
-    final id = '${store.name}-$locale';
-    final open = _openLocales.contains(id);
-    final nameField = store == Store.apple
-        ? ListingField.appleName
-        : ListingField.googleTitle;
-    final name =
-        draft.edits[keyOf(nameField)]?.value ?? values[nameField] ?? '';
-    final issues = [
-      for (final f in ListingField.forStore(store)) ...?validation[keyOf(f)],
-    ].length;
-    final theme = Theme.of(context);
-    return Container(
-      key: ValueKey('locale-${store.name}-$locale'),
-      margin: const EdgeInsets.only(bottom: DeskSpace.sm),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.dividerColor),
-        borderRadius: BorderRadius.circular(DeskRadius.md),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            button: true,
-            expanded: open,
-            hint: l.listingToggleLocale,
-            child: InkWell(
-              key: ValueKey('locale-header-$id'),
-              borderRadius: BorderRadius.circular(DeskRadius.md),
-              onTap: () => setState(
-                  () => open ? _openLocales.remove(id) : _openLocales.add(id)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
-                child: Row(children: [
-                  Icon(open ? Icons.expand_less : Icons.expand_more,
-                      size: DeskSize.smallIcon),
-                  const SizedBox(width: DeskSpace.xs),
-                  SizedBox(
-                    width: 72,
-                    child: Semantics(
-                        header: true,
-                        child: Text(locale, style: theme.textTheme.titleSmall)),
-                  ),
-                  if (!open)
-                    Expanded(
-                      child: Text(name.isEmpty ? '—' : name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: name.isEmpty
-                                  ? theme.colorScheme.onSurfaceVariant
-                                  : null)),
-                    )
-                  else
-                    const Spacer(),
-                  if (isNew || edited || (!open && issues > 0))
-                    Flexible(
-                      child: Wrap(
-                        spacing: DeskSpace.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (isNew)
-                            Text(l.listingNewLocaleMark,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: DeskStatus.of(context).warning)),
-                          if (!open && edited && !isNew)
-                            Text(l.listingDraftMark,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: DeskStatus.of(context).warning)),
-                          if (!open && issues > 0)
-                            Text(l.listingLocaleIssues(issues),
-                                style: TextStyle(
-                                    color: DeskStatus.of(context).warning)),
-                          if (edited)
-                            TextButton(
-                                onPressed: () =>
-                                    _discardLocale(store, platform, locale),
-                                child: Text(l.listingDiscardLocale)),
-                        ],
-                      ),
-                    ),
-                ]),
-              ),
+    Widget cell(ListingField f) => ListingFieldCell(
+          key: ValueKey('cell-${store.name}-$locale-${f.name}'),
+          label: listingFieldLabel(l, f),
+          limit: f.limit,
+          storeValue: values[f] ?? '',
+          draftValue: draft.edits[keyOf(f)]?.value,
+          editable: editable(f),
+          issues: validation[keyOf(f)] ?? const [],
+          // Se quita solo al igualar lo que la tienda tiene ahora; la base
+          // es la de la primera edición (T012 ve el cambio de la consola).
+          onChanged: (v) => _update((d) => d.withEdit(
+              keyOf(f), d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
+              current: values[f] ?? '')),
+          onDiscard: () => _update((d) => d.discardField(keyOf(f))),
+        );
+
+    Widget group(String id, String title, VersionScope scope,
+        List<ListingField> fields) {
+      final drafts = fields
+          .where((f) =>
+              draft.edits[keyOf(f)] != null &&
+              draft.edits[keyOf(f)]!.value != (values[f] ?? ''))
+          .length;
+      final issues = [for (final f in fields) ...?validation[keyOf(f)]].length;
+      final subtitle = [
+        if (drafts > 0) l.listingGroupDrafts(drafts),
+        if (issues > 0) l.listingLocaleIssues(issues),
+      ].join(' · ');
+      return DecoratedBox(
+        key: ValueKey('listing-group-$id-${store.name}'),
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(DeskRadius.md),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(DeskSpace.xs),
+          child: DeskCollapsibleGroup(
+            title: title,
+            subtitle: subtitle.isEmpty ? null : subtitle,
+            trailing: [DeskScopeTag(scope: scope, version: version)],
+            initiallyExpanded: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final f in fields) cell(f)],
             ),
           ),
-          if (open)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  DeskSpace.sm, 0, DeskSpace.sm, DeskSpace.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final f in ListingField.forStore(store))
-                    ListingFieldCell(
-                      key: ValueKey('cell-${store.name}-$locale-${f.name}'),
-                      label: listingFieldLabel(l, f),
-                      limit: f.limit,
-                      storeValue: values[f] ?? '',
-                      draftValue: draft.edits[keyOf(f)]?.value,
-                      editable: editable(f),
-                      issues: validation[keyOf(f)] ?? const [],
-                      // Se quita solo al igualar lo que la tienda tiene ahora; la base
-                      // es la de la primera edición (T012 ve el cambio de la consola).
-                      onChanged: (v) => _update((d) => d.withEdit(keyOf(f),
-                          d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
-                          current: values[f] ?? '')),
-                      onDiscard: () => _update((d) => d.discardField(keyOf(f))),
-                    ),
-                ],
-              ),
+        ),
+      );
+    }
+
+    final fields = ListingField.forStore(store);
+    final ofVersion = [
+      if (store == Store.apple) ...fields.where(listingFieldOfVersion)
+    ];
+    final ofListing = [
+      for (final f in fields)
+        if (!ofVersion.contains(f)) f
+    ];
+    final warning = DeskStatus.of(context).warning;
+    return Column(
+      key: ValueKey('locale-${store.name}-$locale'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          key: const ValueKey('listing-locale-header'),
+          spacing: DeskSpace.md,
+          runSpacing: DeskSpace.xs,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(locale,
+                  key: const ValueKey('listing-locale-title'),
+                  style: theme.textTheme.headlineSmall),
             ),
+            Wrap(
+              spacing: DeskSpace.xs,
+              runSpacing: DeskSpace.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (status.isNew)
+                  Text(l.listingNewLocaleMark,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, color: warning)),
+                if (status.hasChanges)
+                  TextButton(
+                      onPressed: () => _discardLocale(store, platform, locale),
+                      child: Text(l.listingDiscardLocale)),
+                OutlinedButton.icon(
+                  key: const ValueKey('listing-prev'),
+                  onPressed: prev == null
+                      ? null
+                      : () => setState(() => _selected[store] = prev),
+                  icon:
+                      const Icon(Icons.chevron_left, size: DeskSize.smallIcon),
+                  label: Text(l.shotsPrevLocale),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('listing-next'),
+                  onPressed: next == null
+                      ? null
+                      : () => setState(() => _selected[store] = next),
+                  icon:
+                      const Icon(Icons.chevron_right, size: DeskSize.smallIcon),
+                  label: Text(l.shotsNextLocale),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: DeskSpace.md),
+        if (ofVersion.isNotEmpty) ...[
+          group(
+              'version',
+              version == null
+                  ? l.listingGroupVersionNone
+                  : l.listingGroupVersion(version),
+              VersionScope.version,
+              ofVersion),
+          const SizedBox(height: DeskSpace.md),
         ],
-      ),
+        group('listing', l.listingGroupListing, VersionScope.app, ofListing),
+      ],
     );
   }
 }
+
+/// Filtro de la lista de idiomas de Textos.
+enum _LocaleFilter { all, changed, issues }
