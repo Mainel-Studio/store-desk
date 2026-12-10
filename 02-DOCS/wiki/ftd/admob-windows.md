@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: feature/admob-windows
-status: in-progress
+status: done
+merged: 2026-12-10
+pr: #14
 ---
 # AdMob en Windows
 
@@ -22,4 +24,4 @@ Abrir el navegador del sistema en Windows, guardar el histórico de AdMob en la 
 - `flutter test`: 1465 pasan. `flutter analyze`: sin avisos. `rsc risk`: tier 1.
 
 ## Next
-Probar en Windows con el cliente OAuth de escritorio.
+Fusionado en main el 2026-12-10 (2ec0f03).
