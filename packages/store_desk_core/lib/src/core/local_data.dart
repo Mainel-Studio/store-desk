@@ -3,6 +3,7 @@ import 'models.dart';
 import 'overview.dart';
 import 'rate_tables.dart';
 import 'releases.dart';
+import 'screenshots.dart';
 
 enum Appearance {
   system,
@@ -68,6 +69,10 @@ class LocalData {
   /// Versión en preparación por id de app (gestion-de-versiones, fase 2).
   final Map<String, ReleaseDraft> releaseDrafts;
 
+  /// Capturas por id de app: biblioteca, borrador y assets de App Store
+  /// (gestion-de-versiones, fase 5).
+  final Map<String, AppScreenshots> screenshots;
+
   /// Última foto del Resumen por id de app (CA-3).
   final Map<String, AppOverview> overviews;
 
@@ -94,6 +99,7 @@ class LocalData {
     this.googleListingCache = const {},
     this.googleTracksCache = const {},
     this.releaseDrafts = const {},
+    this.screenshots = const {},
     this.overviews = const {},
     this.appleVendorNumber,
     this.googleReportsBucket,
@@ -114,6 +120,7 @@ class LocalData {
     Map<String, CachedGoogleListing>? googleListingCache,
     Map<String, CachedGoogleTracks>? googleTracksCache,
     Map<String, ReleaseDraft>? releaseDrafts,
+    Map<String, AppScreenshots>? screenshots,
     Map<String, AppOverview>? overviews,
   }) =>
       LocalData(
@@ -134,6 +141,7 @@ class LocalData {
         googleListingCache: googleListingCache ?? this.googleListingCache,
         googleTracksCache: googleTracksCache ?? this.googleTracksCache,
         releaseDrafts: releaseDrafts ?? this.releaseDrafts,
+        screenshots: screenshots ?? this.screenshots,
         overviews: overviews ?? this.overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
@@ -196,6 +204,7 @@ class LocalData {
         googleListingCache: googleListingCache,
         googleTracksCache: googleTracksCache,
         releaseDrafts: releaseDrafts,
+        screenshots: screenshots,
         overviews: overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
@@ -219,6 +228,7 @@ class LocalData {
         googleListingCache: googleListingCache,
         googleTracksCache: googleTracksCache,
         releaseDrafts: releaseDrafts,
+        screenshots: screenshots,
         overviews: overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
@@ -232,6 +242,7 @@ class LocalData {
         googleListingCache: Map.of(googleListingCache)..remove(id),
         googleTracksCache: Map.of(googleTracksCache)..remove(id),
         releaseDrafts: Map.of(releaseDrafts)..remove(id),
+        screenshots: Map.of(screenshots)..remove(id),
         overviews: Map.of(overviews)..remove(id),
       );
 
@@ -257,6 +268,12 @@ class LocalData {
       drafts[keepId] =
           releaseDrafts[keepId]?.fillFrom(goneRelease) ?? goneRelease;
       data = data.copyWith(releaseDrafts: drafts);
+    }
+    final goneShots = screenshots[removedId];
+    if (goneShots != null) {
+      final shots = Map.of(screenshots)..remove(removedId);
+      shots[keepId] = screenshots[keepId]?.fillFrom(goneShots) ?? goneShots;
+      data = data.copyWith(screenshots: shots);
     }
     if (gone == null && goneCache == null) return data;
     return data._mergeListing(keepId, removedId, gone, goneCache);
@@ -318,6 +335,15 @@ class LocalData {
       if (apple != null) drafts[originalId] = apple;
       if (google != null) drafts[newId] = google;
       moved = moved.copyWith(releaseDrafts: drafts);
+    }
+    final shots = screenshots[originalId];
+    if (shots != null) {
+      // La biblioteca va a las dos; App Store se queda y Google pasa.
+      moved = moved.copyWith(screenshots: {
+        ...screenshots,
+        originalId: shots.onlyStore(Store.apple),
+        newId: shots.onlyStore(Store.google),
+      });
     }
     return moved._splitListing(originalId, newId);
   }
@@ -499,6 +525,10 @@ class LocalData {
         'releaseDrafts': {
           for (final e in releaseDrafts.entries) e.key: e.value.toJson(),
         },
+      if (screenshots.isNotEmpty)
+        'screenshots': {
+          for (final e in screenshots.entries) e.key: e.value.toJson(),
+        },
       if (overviews.isNotEmpty)
         'overviews': {
           for (final e in overviews.entries) e.key: e.value.toJson(),
@@ -630,6 +660,7 @@ class LocalData {
           byId('googleListingCache', CachedGoogleListing.fromJson),
       googleTracksCache: byId('googleTracksCache', CachedGoogleTracks.fromJson),
       releaseDrafts: byId('releaseDrafts', ReleaseDraft.fromJson),
+      screenshots: byId('screenshots', AppScreenshots.fromJson),
       overviews: overviews,
       appleVendorNumber: scalar<String?>('appleVendorNumber', null),
       googleReportsBucket: scalar<String?>('googleReportsBucket', null),

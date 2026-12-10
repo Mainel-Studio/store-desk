@@ -13,6 +13,7 @@ export 'src/core/period_change.dart';
 export 'src/core/pricing_engine.dart';
 export 'src/core/rate_tables.dart';
 export 'src/core/releases.dart';
+export 'src/core/screenshots.dart';
 export 'src/data/api_exception.dart';
 export 'src/data/apple/asc_client.dart';
 export 'src/data/google/admob_client.dart';
