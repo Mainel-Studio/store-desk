@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
+import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import '../listing/listing_flow.dart';
@@ -275,21 +276,28 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     ReleasePlan? second;
     ReleaseApplyResult? result;
     try {
-      await _progress(l.releaseApplying, () async {
-        // Otra lectura: lo que se envía sale de ella y tiene que ser
-        // exactamente lo confirmado (nunca algo de fuera de la lista).
-        second = await _computeFresh();
-        if (second != first) return;
-        result = await applyRelease(
-          second!,
-          appleSend: senders.apple,
-          appleListingReread: reread,
-          appleVersions: () => ops.appleVersions(appRef.appleAppId!),
-          googleSend: senders.google,
-          googleTrack: (editId) => ops.googleProduction(pkg, editId),
-          googleDeleteEdit: (editId) => ops.googleDeleteEdit(pkg, editId),
-        );
-      });
+      await runWithWriteProgress(
+        context,
+        title: l.releaseApplying,
+        units: l.writeProgressRequests,
+        detail: (p) => p.store?.label,
+        work: (report) async {
+          // Otra lectura: lo que se envía sale de ella y tiene que ser
+          // exactamente lo confirmado (nunca algo de fuera de la lista).
+          second = await _computeFresh();
+          if (second != first) return;
+          result = await applyRelease(
+            second!,
+            appleSend: senders.apple,
+            appleListingReread: reread,
+            appleVersions: () => ops.appleVersions(appRef.appleAppId!),
+            googleSend: senders.google,
+            googleTrack: (editId) => ops.googleProduction(pkg, editId),
+            googleDeleteEdit: (editId) => ops.googleDeleteEdit(pkg, editId),
+            onProgress: report,
+          );
+        },
+      );
     } catch (e) {
       _showError(e);
       return;

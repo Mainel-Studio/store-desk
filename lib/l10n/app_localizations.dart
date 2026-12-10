@@ -5235,6 +5235,66 @@ abstract class AppLocalizations {
   /// **'solo PNG'**
   String get shotsIssuePngOnly;
 
+  /// No description provided for @writeProgressBatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Lote {batch} de {batches}'**
+  String writeProgressBatch(int batch, int batches);
+
+  /// No description provided for @writeProgressElapsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Transcurrido: {time}'**
+  String writeProgressElapsed(String time);
+
+  /// No description provided for @writeProgressRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan unos {time}'**
+  String writeProgressRemaining(String time);
+
+  /// No description provided for @writeProgressEstimating.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculando el tiempo restante…'**
+  String get writeProgressEstimating;
+
+  /// No description provided for @writeProgressImages.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} imágenes'**
+  String writeProgressImages(int done, int total);
+
+  /// No description provided for @writeProgressCountries.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} países'**
+  String writeProgressCountries(int done, int total);
+
+  /// No description provided for @writeProgressRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} envíos'**
+  String writeProgressRequests(int done, int total);
+
+  /// No description provided for @writeProgressRetryNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.'**
+  String get writeProgressRetryNote;
+
+  /// No description provided for @shotsSendingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando las capturas'**
+  String get shotsSendingTitle;
+
+  /// No description provided for @shotsSendingNote.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store tarda un poco en procesar cada imagen antes de colocarla.'**
+  String get shotsSendingNote;
+
   /// No description provided for @shotsAnyDevice.
   ///
   /// In es, this message translates to:

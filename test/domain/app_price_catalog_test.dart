@@ -28,7 +28,7 @@ void main() {
         () async => const LocalData(apps: [_app]),
         (stores) async => PricingReader(
             asc: AscClient(AppleCredentials('i', 'k', keys.ecPem),
-                httpClient: apple.client)),
+                httpClient: apple.client, retryDelay: (_) async {})),
       );
 
   test('si falla el precio de la app, compras y suscripciones siguen',

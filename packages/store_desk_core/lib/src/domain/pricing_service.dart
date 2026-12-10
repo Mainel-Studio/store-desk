@@ -4,6 +4,7 @@ import '../core/pricing_engine.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import '../core/local_data.dart';
+import '../core/write_progress.dart';
 import '../core/models.dart';
 
 /// Calcula la tabla de precios propuestos para un producto.
@@ -342,6 +343,7 @@ Future<ApplyResult> applyChanges({
   AscClient? asc,
   PlayClient? play,
   required ProgressFn progress,
+  WriteProgressFn? onProgress,
 }) async {
   final details = <Map<String, dynamic>>[];
   Map<String, dynamic> d(PriceRow r, bool ok, [String? err]) => {
@@ -370,10 +372,18 @@ Future<ApplyResult> applyChanges({
 
     var ok = 0, ko = 0;
     Object? lastError;
+    // Avance real: una unidad por país, un lote por petición.
+    final meter = WriteProgressMeter(
+        plan.writes.fold(0, (n, w) => n + w.rows.length), onProgress);
     progress(CoreText(
         CoreCode.progressSending, [plan.writes.length, product.store]));
     for (var i = 0; i < plan.writes.length; i++) {
       final w = plan.writes[i];
+      meter.at(
+          store: product.store,
+          target: w.rows.length == 1 ? w.rows.single.iso2 : null,
+          batch: i + 1,
+          batches: plan.writes.length);
       if (i > 0 && plan.pause > Duration.zero) await Future.delayed(plan.pause);
       try {
         await send(w.request);
@@ -396,7 +406,9 @@ Future<ApplyResult> applyChanges({
                 [w.rows.single.iso2, w.rows.single.country, e])
             : CoreText(CoreCode.progressFailedMany, [w.rows.length, e]));
       }
+      meter.advance(w.rows.length);
     }
+    meter.finish();
     for (final (r, why) in plan.skipped) {
       ko++;
       details.add(d(r, false, why.es));

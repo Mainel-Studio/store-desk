@@ -1,5 +1,6 @@
 import '../core/listing_text.dart';
 import '../core/local_data.dart';
+import '../core/write_progress.dart';
 import '../core/models.dart';
 import '../core/releases.dart';
 import '../data/api_exception.dart';
@@ -465,10 +466,16 @@ Future<ReleaseApplyResult> applyRelease(
   required ListingSender googleSend,
   required GoogleTrackReread googleTrack,
   required GoogleEditDelete googleDeleteEdit,
+  WriteProgressFn? onProgress,
 }) async {
   if (!plan.canApply) {
     throw StateError('El plan tiene bloqueos o está vacío.');
   }
+  // Avance: una unidad por petición enviada (textos y pasos propios).
+  final meter = WriteProgressMeter(
+      plan.listing.steps.length + plan.steps.length, onProgress);
+  appleSend = countedSend(appleSend, meter, Store.apple);
+  googleSend = countedSend(googleSend, meter, Store.google);
   final listing = await applyListingChanges(
     plan.listing,
     appleSend: appleSend,
@@ -547,6 +554,7 @@ Future<ReleaseApplyResult> applyRelease(
     cleanup = await _applyGoogle(
         plan, google, results, googleSend, googleTrack, googleDeleteEdit);
   }
+  meter.finish();
   return ReleaseApplyResult(
       listing: listing, perStep: results, googleCleanupError: cleanup);
 }

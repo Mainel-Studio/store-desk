@@ -29,6 +29,10 @@ slug: gestion-de-versiones
 - 2026-12-10 — fase 5b (imágenes promocionales, solo imágenes; Manel: «Aprobar, solo imágenes»)
   implementada: T19–T23 hechas. Falta la prueba con cuentas reales.
   [Verificación](../verifications/gestion-de-versiones-fase-5b-2026-12-10.md).
+- 2026-12-10 — PR 25 fusionado por Manel. Manel ve 503 al enviar fichas con muchas imágenes.
+- 2026-12-10 — fase 5c (lotes por idioma y dispositivo, reintentos, avance real con tiempos; para todos
+  los envíos) implementada: T24–T27 hechas. Falta la prueba con cuentas reales.
+  [Verificación](../verifications/gestion-de-versiones-fase-5c-2026-12-10.md).
 
 ## Decision queue
 
@@ -48,3 +52,5 @@ slug: gestion-de-versiones
 | 12 | review-after | Fase 5: si App Store tarda más de unos 2 minutos en procesar una imagen, esa ranura no se toca y se pide volver a aplicar (la imagen ya subida se reutiliza). | Nada. |
 | 13 | review-after | Fase 5b: cabecera y búsqueda se colocan en la versión en preparación; no se envían a revisión por separado aunque App Store Connect lo permita. | Nada (lo pediste así para todo). |
 | 14 | review-after | Fase 5b: una misma imagen usada como captura y como cabecera se sube dos veces (Apple fija la categoría del asset al subirlo). | Nada. |
+| 15 | review-after | Fase 5c: en Google cada idioma y tipo va en su propia edición y commit; si un lote falla, los anteriores ya quedan publicados en la ficha (antes era todo o nada). | Que prefieres lotes a una sola edición enorme que da 503. |
+| 16 | review-after | Fase 5c: un POST (crear) se repite con 429 y 503, pero no con 500/502/504 ni sin respuesta, para no duplicar nada. | Nada. |

@@ -14,6 +14,7 @@ import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
+import '../retry_policy.dart';
 
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
@@ -27,7 +28,7 @@ class AscClient {
   final AppleCredentials creds;
   final http.Client _http;
 
-  /// Espera entre reintentos por 429 de los informes; sustituible en tests.
+  /// Espera entre reintentos (429, 503...); sustituible en tests.
   final Future<void> Function(Duration) _retryDelay;
   static const _host = 'https://api.appstoreconnect.apple.com';
 
@@ -78,17 +79,12 @@ class AscClient {
   Future<Map<String, dynamic>> _get(String pathOrUrl) async {
     // El token solo viaja a App Store Connect (también en los `links.next`).
     final uri = _ascUri(pathOrUrl);
-    for (var attempt = 0;; attempt++) {
-      final r = await _http.get(uri, headers: _headers);
-      if (r.statusCode == 429 && attempt < 3) {
-        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
-        continue;
-      }
-      if (r.statusCode >= 400) {
-        throw ApiException.fromApple(r.statusCode, r.body);
-      }
-      return jsonDecode(r.body) as Map<String, dynamic>;
+    final r = await sendWithRetry(() => _http.get(uri, headers: _headers),
+        method: 'GET', wait: _retryDelay);
+    if (r.statusCode >= 400) {
+      throw ApiException.fromApple(r.statusCode, r.body);
     }
+    return jsonDecode(r.body) as Map<String, dynamic>;
   }
 
   /// Envía una petición de escritura construida con [iapPricesRequest] o
@@ -97,21 +93,18 @@ class AscClient {
       {Future<void> Function()? beforeWrite}) async {
     // El token solo viaja a App Store Connect.
     final uri = _ascUri(w.url);
-    for (var attempt = 0;; attempt++) {
+    // Reintentos ante 429/503 (y 5xx o red si no es POST): ver retry_policy.
+    final r = await sendWithRetry(() async {
       if (beforeWrite != null) await beforeWrite();
       final req = http.Request(w.method, uri)
         ..headers.addAll(_headers)
         ..body = jsonEncode(w.body);
-      final r = await http.Response.fromStream(await _http.send(req));
-      if (r.statusCode == 429 && attempt < 3) {
-        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
-        continue;
-      }
-      if (r.statusCode >= 400) {
-        throw ApiException.fromApple(r.statusCode, r.body);
-      }
-      return r.body.isEmpty ? {} : jsonDecode(r.body) as Map<String, dynamic>;
+      return http.Response.fromStream(await _http.send(req));
+    }, method: w.method, wait: _retryDelay);
+    if (r.statusCode >= 400) {
+      throw ApiException.fromApple(r.statusCode, r.body);
     }
+    return r.body.isEmpty ? {} : jsonDecode(r.body) as Map<String, dynamic>;
   }
 
   /// Recorre todas las páginas y devuelve `data` y `included` juntos.
@@ -1510,10 +1503,13 @@ class AscClient {
       if (o.offset < 0 || o.length < 0 || o.offset + o.length > bytes.length) {
         throw ArgumentError.value(o.length, 'length', 'fuera del fichero');
       }
-      final req = http.Request(o.method, uri)
-        ..headers.addAll(o.headers)
-        ..bodyBytes = bytes.sublist(o.offset, o.offset + o.length);
-      final r = await http.Response.fromStream(await _http.send(req));
+      final part = bytes.sublist(o.offset, o.offset + o.length);
+      final r = await sendWithRetry(() async {
+        final req = http.Request(o.method, uri)
+          ..headers.addAll(o.headers)
+          ..bodyBytes = part;
+        return http.Response.fromStream(await _http.send(req));
+      }, method: o.method, wait: _retryDelay);
       if (r.statusCode >= 400) {
         throw ApiException(
             r.statusCode, 'La subida a Apple falló (${r.statusCode}).');

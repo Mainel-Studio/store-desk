@@ -4,6 +4,7 @@ import '../core/listing_text.dart';
 import '../core/local_data.dart';
 import '../core/models.dart';
 import '../core/screenshots.dart';
+import '../core/write_progress.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
@@ -398,11 +399,29 @@ ApiException _api(Object e) => e is ApiException ? e : ApiException(0, '$e');
 /// (unos 2 min en total). Si no termina, la ranura no se toca.
 const kAssetPollDelays = [2, 4, 8, 16, 30, 30, 30];
 
-/// Aplica las ranuras con cambios de [plan]. App Store: sube lo que falta,
-/// espera a que se procese y, solo entonces, quita las capturas viejas del
-/// grupo, coloca las nuevas y las ordena. Una ranura cuya tienda cambió
-/// desde la simulación no se toca (conflicto). Google: una sola edición; si
-/// algo falla o cambió, se borra y no queda nada a medias.
+/// Unidades de avance de una ranura. App Store: una por imagen subida (o
+/// reutilizada) y otra por imagen colocada. Google: una por imagen subida y
+/// una por el commit. Una ranura que solo borra cuenta 1.
+int shotSlotUnits(ShotSlotPlan s) => s.slot.store == Store.apple
+    ? (s.want.isEmpty ? 1 : 2 * s.want.length)
+    : s.want.length + 1;
+
+/// Aplica las ranuras con cambios de [plan] por lotes: un lote por idioma y
+/// dispositivo (o tipo de imagen), uno detrás de otro, para no saturar a la
+/// tienda con fichas grandes (503). Cada lote acaba bien o mal por su
+/// cuenta; uno que falla no detiene los siguientes.
+///
+/// App Store, por lote: relee lo colocado (si cambió desde la simulación, el
+/// lote no se toca: conflicto), sube lo que falta (una imagen ya subida en
+/// otro lote se reutiliza), espera a que App Store la procese y solo
+/// entonces quita las capturas viejas, coloca las nuevas y las ordena.
+///
+/// Google, por lote: una edición propia (relee, borra el tipo, sube, comprueba
+/// que quedaron todas y hace commit). Si algo falla, esa edición se borra y
+/// el lote no queda a medias; los lotes ya confirmados se quedan.
+///
+/// [onProgress] recibe el avance real: unidades de [shotSlotUnits], lote,
+/// tienda, idioma y ranura.
 Future<ShotApplyResult> applyScreenshots(
   LinkedApp app,
   AppScreenshots shots,
@@ -412,65 +431,76 @@ Future<ShotApplyResult> applyScreenshots(
   AppleShotOps? appleOps,
   GoogleShotOps? googleOps,
   Future<void> Function(Duration) wait = Future.delayed,
+  WriteProgressFn? onProgress,
 }) async {
   final results = <ShotSlotPlan, ShotSlotResult>{};
   final newAssets = <String, String>{};
+  final batches = plan.changes;
+  final meter = WriteProgressMeter(
+      batches.fold(0, (n, s) => n + shotSlotUnits(s)), onProgress);
+  final appleRun = _AppleRun(shots, newAssets);
+  ApiException? cleanup;
 
-  // ------------------------------------------------------------ App Store
-  final appleSlots = [
-    for (final s in plan.changes)
-      if (s.slot.store == Store.apple) s
-  ];
-  if (appleSlots.isNotEmpty) {
-    if (appleOps == null || apple == null) {
-      for (final s in appleSlots) {
+  var end = 0;
+  for (var i = 0; i < batches.length; i++) {
+    final s = batches[i];
+    final start = end;
+    end += shotSlotUnits(s);
+    meter.at(
+        store: s.slot.store,
+        locale: s.slot.locale,
+        target: s.slot.slot,
+        batch: i + 1,
+        batches: batches.length);
+    if (s.slot.store == Store.apple) {
+      if (appleOps == null || apple == null) {
         results[s] = ShotSlotResult(
             plan: s, outcome: ShotOutcome.skipped, reason: 'noAppleReading');
+      } else {
+        results[s] = await appleRun.slot(s, apple, appleOps, bytesOf, wait,
+            (n) => meter.advanceTo(start + n));
       }
     } else {
-      await _applyApple(shots, appleSlots, apple, appleOps, bytesOf, wait,
-          results, newAssets);
-    }
-  }
-
-  // --------------------------------------------------------- Google Play
-  final googleSlots = [
-    for (final s in plan.changes)
-      if (s.slot.store == Store.google) s
-  ];
-  ApiException? cleanup;
-  if (googleSlots.isNotEmpty) {
-    if (googleOps == null || app.googlePackage == null) {
-      for (final s in googleSlots) {
+      if (googleOps == null || app.googlePackage == null) {
         results[s] = ShotSlotResult(
             plan: s, outcome: ShotOutcome.skipped, reason: 'noGoogleReading');
+      } else {
+        final (r, err) = await _applyGoogleSlot(app.googlePackage!, shots, s,
+            googleOps, bytesOf, (n) => meter.advanceTo(start + n));
+        results[s] = r;
+        cleanup ??= err;
       }
-    } else {
-      cleanup = await _applyGoogle(
-          app.googlePackage!, shots, googleSlots, googleOps, bytesOf, results);
     }
+    meter.advanceTo(end);
   }
+  meter.finish();
 
   return ShotApplyResult(
-    slots: [
-      for (final s in plan.changes) results[s]!,
-    ],
+    slots: [for (final s in plan.changes) results[s]!],
     newAppleAssets: newAssets,
     googleCleanupError: cleanup,
   );
 }
 
-Future<void> _applyApple(
-  AppScreenshots shots,
-  List<ShotSlotPlan> slots,
-  AppleShotsState apple,
-  AppleShotOps ops,
-  Future<Uint8List> Function(LibraryImage) bytesOf,
-  Future<void> Function(Duration) wait,
-  Map<ShotSlotPlan, ShotSlotResult> results,
-  Map<String, String> newAssets,
-) async {
-  ShotSlotResult res(ShotSlotPlan s, ShotOutcome o,
+/// Lo que comparten los lotes de App Store de un mismo Aplicar: los assets
+/// subidos (una imagen se sube una vez) y los fallos de subida.
+class _AppleRun {
+  _AppleRun(this.shots, this.newAssets) : assets = {...shots.appleAssets};
+
+  final AppScreenshots shots;
+  final Map<String, String> newAssets;
+
+  /// Claves de `appleAssets`: una imagen puede tener un asset de capturas y
+  /// otro creativo (cabecera y búsqueda).
+  final Map<String, String> assets;
+  final Map<String, Object> failedUpload = {};
+  final Map<String, String> failedAsset = {};
+
+  /// Assets subidos que App Store aún no ha terminado de procesar.
+  final Set<String> processing = {};
+  String? libraryId;
+
+  ShotSlotResult _res(ShotSlotPlan s, ShotOutcome o,
           {String? reason, Object? error}) =>
       ShotSlotResult(
           plan: s,
@@ -478,110 +508,104 @@ Future<void> _applyApple(
           reason: reason,
           error: error == null ? null : _api(error));
 
-  // 1. Lo que hay ahora tiene que ser lo simulado.
-  final fresh = <String, List<AppleShotPlacement>>{};
-  final ready = <ShotSlotPlan>[];
-  for (final s in slots) {
+  /// Un lote (idioma + dispositivo). [step] recibe las unidades hechas del
+  /// lote (de 0 a [shotSlotUnits]).
+  Future<ShotSlotResult> slot(
+    ShotSlotPlan s,
+    AppleShotsState apple,
+    AppleShotOps ops,
+    Future<Uint8List> Function(LibraryImage) bytesOf,
+    Future<void> Function(Duration) wait,
+    void Function(int) step,
+  ) async {
+    final group = apple.group(s.slot.slot)!;
     final locId = apple.localeIds[s.slot.locale]!;
+
+    // 1. Lo que hay ahora tiene que ser lo simulado.
     try {
-      fresh[locId] ??= await ops.readPlacements(locId);
+      final now = [
+        for (final p in await ops.readPlacements(locId))
+          if (p.slotId == s.slot.slot) p.id
+      ];
+      if (!_same(now, s.current)) {
+        return _res(s, ShotOutcome.conflict, reason: 'storeChanged');
+      }
     } catch (e) {
-      results[s] = res(s, ShotOutcome.failed, error: e);
-      continue;
+      return _res(s, ShotOutcome.failed, error: e);
     }
-    final now = [
-      for (final p in fresh[locId]!)
-        if (p.slotId == s.slot.slot) p.id
-    ];
-    if (!_same(now, s.current)) {
-      results[s] = res(s, ShotOutcome.conflict, reason: 'storeChanged');
-      continue;
-    }
-    ready.add(s);
-  }
-  if (ready.isEmpty) return;
 
-  // 2. Subir una vez cada imagen que falte (la comparten varias ranuras).
-  // Claves de `appleAssets`: una imagen puede tener un asset de capturas
-  // y otro creativo (cabecera y búsqueda).
-  final assets = {...shots.appleAssets};
-  final failedUpload = <String, Object>{};
-  String? libraryId;
-  final pending = <String>{};
-  for (final s in ready) {
-    final group = apple.group(s.slot.slot)!;
-    for (final id in s.want) {
-      final key = appleAssetKey(id, creative: group.creative);
-      if (assets.containsKey(key) || failedUpload.containsKey(key)) continue;
-      final img = shots.image(id)!;
-      try {
-        libraryId ??= await ops.libraryId();
-        final resp = await ops.send(AscClient.reserveImageRequest(
-            libraryId, img.fileName, img.fileSize,
-            category: group.category));
-        final assetId = (resp['data'] as Map?)?['id'];
-        if (assetId is! String || assetId.isEmpty) {
-          throw ApiException(0, 'App Store no devolvió el id de la imagen.');
-        }
-        final bytes = await bytesOf(img);
-        if (bytes.length != img.fileSize) {
-          throw ApiException(0, 'El fichero de ${img.fileName} ha cambiado.');
-        }
-        await ops.upload(AscClient.uploadOperationsOf(resp), bytes);
-        await ops.send(AscClient.commitImageRequest(assetId));
-        assets[key] = assetId;
-        newAssets[key] = assetId;
-        pending.add(assetId);
-      } catch (e) {
-        failedUpload[key] = e;
-      }
-    }
-  }
-
-  // 3. Esperar a que App Store las procese.
-  final failedAsset = <String, String>{};
-  for (final delay in [0, ...kAssetPollDelays]) {
-    if (pending.isEmpty) break;
-    if (delay > 0) await wait(Duration(seconds: delay));
-    for (final a in [...pending]) {
-      try {
-        final st = await ops.readAsset(a);
-        if (st.state == 'FAILED') {
-          pending.remove(a);
-          failedAsset[a] = st.stateDetail ?? 'FAILED';
-        } else if (st.ready) {
-          pending.remove(a);
-        }
-      } catch (_) {
-        // Se vuelve a mirar en la siguiente espera.
-      }
-    }
-  }
-
-  // 4. Por ranura: quitar las viejas, colocar las nuevas, ordenar.
-  for (final s in ready) {
-    final group = apple.group(s.slot.slot)!;
+    // 2. Subir lo que falte de este lote.
     final keys = [
       for (final id in s.want) appleAssetKey(id, creative: group.creative)
     ];
-    final upload = keys.where(failedUpload.containsKey).firstOrNull;
-    if (upload != null) {
-      results[s] = res(s, ShotOutcome.failed,
-          reason: 'uploadFailed', error: failedUpload[upload]);
-      continue;
+    var done = 0;
+    for (var i = 0; i < s.want.length; i++) {
+      final key = keys[i];
+      if (failedUpload.containsKey(key)) {
+        return _res(s, ShotOutcome.failed,
+            reason: 'uploadFailed', error: failedUpload[key]);
+      }
+      if (!assets.containsKey(key)) {
+        final img = shots.image(s.want[i])!;
+        try {
+          libraryId ??= await ops.libraryId();
+          final resp = await ops.send(AscClient.reserveImageRequest(
+              libraryId!, img.fileName, img.fileSize,
+              category: group.category));
+          final assetId = (resp['data'] as Map?)?['id'];
+          if (assetId is! String || assetId.isEmpty) {
+            throw ApiException(0, 'App Store no devolvió el id de la imagen.');
+          }
+          final bytes = await bytesOf(img);
+          if (bytes.length != img.fileSize) {
+            throw ApiException(0, 'El fichero de ${img.fileName} ha cambiado.');
+          }
+          await ops.upload(AscClient.uploadOperationsOf(resp), bytes);
+          await ops.send(AscClient.commitImageRequest(assetId));
+          assets[key] = assetId;
+          newAssets[key] = assetId;
+          processing.add(assetId);
+        } catch (e) {
+          failedUpload[key] = e;
+          return _res(s, ShotOutcome.failed, reason: 'uploadFailed', error: e);
+        }
+      }
+      step(++done);
     }
     final ids = [for (final k in keys) assets[k]!];
+
+    // 3. Esperar a que App Store procese las de este lote (también las que
+    // subió otro lote y aún no estaban listas).
+    final pending = {...ids.where(processing.contains)};
+    for (final delay in [0, ...kAssetPollDelays]) {
+      if (pending.isEmpty) break;
+      if (delay > 0) await wait(Duration(seconds: delay));
+      for (final a in [...pending]) {
+        try {
+          final st = await ops.readAsset(a);
+          if (st.state == 'FAILED') {
+            pending.remove(a);
+            processing.remove(a);
+            failedAsset[a] = st.stateDetail ?? 'FAILED';
+          } else if (st.ready) {
+            pending.remove(a);
+            processing.remove(a);
+          }
+        } catch (_) {
+          // Se vuelve a mirar en la siguiente espera.
+        }
+      }
+    }
     final bad = ids.where(failedAsset.containsKey).firstOrNull;
     if (bad != null) {
-      results[s] = res(s, ShotOutcome.failed,
+      return _res(s, ShotOutcome.failed,
           reason: 'assetFailed: ${failedAsset[bad]}');
-      continue;
     }
     if (ids.any(pending.contains)) {
-      results[s] = res(s, ShotOutcome.skipped, reason: 'assetProcessing');
-      continue;
+      return _res(s, ShotOutcome.skipped, reason: 'assetProcessing');
     }
-    final locId = apple.localeIds[s.slot.locale]!;
+
+    // 4. Quitar las viejas, colocar las nuevas, ordenar.
     var touched = false;
     try {
       for (final p in s.current) {
@@ -599,32 +623,34 @@ Future<void> _applyApple(
           throw ApiException(0, 'App Store no devolvió el id de la captura.');
         }
         created.add(pid);
+        step(++done);
       }
       if (created.length > 1) {
         await ops
             .send(AscClient.orderPlacementsRequest(locId, group.id, created));
       }
-      results[s] = res(s, ShotOutcome.ok);
+      return _res(s, ShotOutcome.ok);
     } catch (e) {
-      results[s] = res(s, ShotOutcome.failed,
+      return _res(s, ShotOutcome.failed,
           reason: touched ? 'partial' : null, error: e);
     }
   }
 }
 
-Future<ApiException?> _applyGoogle(
+/// Un lote de Google (idioma + tipo) en su propia edición. Devuelve el
+/// resultado y, si la edición no se pudo borrar tras un fallo, ese error.
+Future<(ShotSlotResult, ApiException?)> _applyGoogleSlot(
   String pkg,
   AppScreenshots shots,
-  List<ShotSlotPlan> slots,
+  ShotSlotPlan s,
   GoogleShotOps ops,
   Future<Uint8List> Function(LibraryImage) bytesOf,
-  Map<ShotSlotPlan, ShotSlotResult> results,
+  void Function(int) step,
 ) async {
   String? editId;
-  String? stop;
-  Object? error;
-  ShotSlotPlan? culprit;
   var unknown = false;
+  var conflict = false;
+  Object? error;
   try {
     final resp = await ops.send(PlayClient.insertEditRequest(pkg));
     final id = resp['id'];
@@ -632,23 +658,27 @@ Future<ApiException?> _applyGoogle(
       throw ApiException(0, 'Google no devolvió el id de la edición.');
     }
     editId = id;
-    for (final s in slots) {
-      culprit = s;
-      final now = await ops.list(editId, s.slot.locale, s.slot.slot);
-      if (!_same([for (final x in now) x.id], s.current)) {
-        stop = 'storeChanged';
-        break;
-      }
+    final now = await ops.list(editId, s.slot.locale, s.slot.slot);
+    if (!_same([for (final x in now) x.id], s.current)) {
+      conflict = true;
+    } else {
       await ops.send(PlayClient.deleteAllShotsRequest(
           pkg, editId, s.slot.locale, s.slot.slot));
+      var done = 0;
       for (final id in s.want) {
         final img = shots.image(id)!;
         await ops.upload(editId, s.slot.locale, s.slot.slot, await bytesOf(img),
             img.mimeType);
+        step(++done);
       }
-    }
-    if (stop == null) {
-      culprit = null;
+      // Antes del commit: en la edición tienen que estar todas.
+      final after = await ops.list(editId, s.slot.locale, s.slot.slot);
+      if (after.length != s.want.length) {
+        throw ApiException(
+            0,
+            'Google guardó ${after.length} de ${s.want.length} imágenes; '
+            'no se confirma.');
+      }
       try {
         await ops.send(PlayClient.commitRequest(pkg, editId));
       } catch (e) {
@@ -656,37 +686,27 @@ Future<ApiException?> _applyGoogle(
         unknown = err.status == 0 || err.status >= 500;
         rethrow;
       }
+      return (ShotSlotResult(plan: s, outcome: ShotOutcome.ok), null);
     }
   } catch (e) {
     error = e;
-    stop = unknown ? 'commitOutcomeUnknown' : 'googleEditFailed';
   }
 
-  for (final s in slots) {
-    if (stop == null) {
-      results[s] = ShotSlotResult(plan: s, outcome: ShotOutcome.ok);
-    } else if (stop == 'storeChanged' && identical(s, culprit)) {
-      results[s] = ShotSlotResult(
-          plan: s, outcome: ShotOutcome.conflict, reason: 'storeChanged');
-    } else {
-      final own = error != null && (culprit == null || identical(s, culprit));
-      results[s] = ShotSlotResult(
-        plan: s,
-        outcome: own ? ShotOutcome.failed : ShotOutcome.skipped,
-        reason: stop == 'storeChanged'
-            ? 'editDiscarded'
-            : (own ? (unknown ? 'commitOutcomeUnknown' : null) : stop),
-        error: own ? _api(error) : null,
-      );
-    }
-  }
-  if (stop == null || unknown || editId == null) return null;
+  final result = conflict
+      ? ShotSlotResult(
+          plan: s, outcome: ShotOutcome.conflict, reason: 'storeChanged')
+      : ShotSlotResult(
+          plan: s,
+          outcome: ShotOutcome.failed,
+          reason: unknown ? 'commitOutcomeUnknown' : null,
+          error: _api(error!));
+  if (unknown || editId == null) return (result, null);
   try {
     await ops.deleteEdit(editId);
   } catch (e) {
-    return _api(e);
+    return (result, _api(e));
   }
-  return null;
+  return (result, null);
 }
 
 /// El borrador tras aplicar: fuera las ranuras aplicadas y las que ya

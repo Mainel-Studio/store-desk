@@ -203,7 +203,8 @@ void main() {
   PlayClient play(_GoogleFake f) => PlayClient(
       GoogleCredentials(
           'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
-      httpClient: f.client);
+      httpClient: f.client,
+      retryDelay: (_) async {});
 
   const both =
       LinkedApp(id: 'a1', name: 'A', appleAppId: '111', googlePackage: _pkg);

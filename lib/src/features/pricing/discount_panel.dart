@@ -125,8 +125,11 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
         ],
         confirmLabel: l.withdraw);
     if (!ok || !mounted) return;
-    var outcome = await withProgress(context, l.removingDiscount,
-        () => sendDiscountRemove(ref, plan, d, _p, reviewed));
+    var outcome = await withProgress(
+        context,
+        l.removingDiscount,
+        (report) =>
+            sendDiscountRemove(ref, plan, d, _p, reviewed, onProgress: report));
     // Nunca lanza: un fallo del historial viaja dentro del resultado.
     outcome = await recordDiscountHistory(l, ref,
         app: widget.app,

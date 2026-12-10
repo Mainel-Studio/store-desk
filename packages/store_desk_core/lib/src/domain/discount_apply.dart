@@ -1,6 +1,7 @@
 import '../core/core_text.dart';
 import '../data/api_exception.dart';
 import 'discount_service.dart';
+import '../core/write_progress.dart';
 import '../core/models.dart';
 import 'pricing_service.dart';
 
@@ -112,10 +113,13 @@ HistoryEntry discountHistoryEntry({
 /// Cada tienda va por su cuenta: una que falla no detiene ni deshace la otra.
 Future<List<DiscountSendResult>> applyDiscountPlans(
     Map<Store, WritePlan> plans, Map<Store, WriteSender> senders,
-    {required String action}) async {
+    {required String action, WriteProgressFn? onProgress}) async {
   final out = <DiscountSendResult>[];
+  final meter = WriteProgressMeter(
+      plans.values.fold(0, (n, p) => n + p.writes.length), onProgress);
   for (final e in plans.entries) {
-    final send = senders[e.key];
+    final raw = senders[e.key];
+    final send = raw == null ? null : countedSend(raw, meter, e.key);
     if (send == null) {
       out.add(DiscountSendResult(
           store: e.key,
@@ -127,6 +131,7 @@ Future<List<DiscountSendResult>> applyDiscountPlans(
     }
     out.add(await sendDiscountPlan(e.value, send, action: action));
   }
+  meter.finish();
   return out;
 }
 
@@ -148,9 +153,10 @@ Future<DiscountApplyOutcome> applyDiscountCreate(
   DiscountCreatePlan plan,
   Map<Store, WriteSender> senders, {
   required Future<void> Function(AppleDiscountRecord) record,
+  WriteProgressFn? onProgress,
 }) async {
-  final results =
-      await applyDiscountPlans(plan.plans, senders, action: 'create');
+  final results = await applyDiscountPlans(plan.plans, senders,
+      action: 'create', onProgress: onProgress);
   final r = plan.appleRecord;
   if (r != null && results.any((x) => x.store == Store.apple && x.ok)) {
     try {
@@ -169,8 +175,10 @@ Future<DiscountApplyOutcome> applyDiscountRemove(
   Map<Store, WriteSender> senders, {
   AppleDiscountRecord? appleRecord,
   required Future<void> Function(AppleDiscountRecord) forget,
+  WriteProgressFn? onProgress,
 }) async {
-  final results = await applyDiscountPlans(plans, senders, action: 'remove');
+  final results = await applyDiscountPlans(plans, senders,
+      action: 'remove', onProgress: onProgress);
   if (appleRecord != null &&
       results.any((x) => x.store == Store.apple && x.ok)) {
     try {

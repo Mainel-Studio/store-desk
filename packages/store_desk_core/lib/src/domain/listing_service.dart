@@ -1,4 +1,5 @@
 import '../core/listing_text.dart';
+import '../core/write_progress.dart';
 import '../core/models.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
@@ -645,10 +646,16 @@ Future<ListingApplyResult> applyListingChanges(
   required ListingSender appleSend,
   required ListingSender googleSend,
   required ListingReread appleReread,
+  WriteProgressFn? onProgress,
 }) async {
   final results = List<ListingStepResult?>.filled(plan.steps.length, null);
-  final apple = await _applyApple(plan, results, appleSend, appleReread);
-  final google = await _applyGoogle(plan, results, googleSend);
+  // Avance: una unidad por petición enviada; lo no enviado se cuenta al final.
+  final meter = WriteProgressMeter(plan.steps.length, onProgress);
+  final apple = await _applyApple(
+      plan, results, countedSend(appleSend, meter, Store.apple), appleReread);
+  final google = await _applyGoogle(
+      plan, results, countedSend(googleSend, meter, Store.google));
+  meter.finish();
   return ListingApplyResult(
     perStep: [for (final r in results) r!],
     rereadError: apple,

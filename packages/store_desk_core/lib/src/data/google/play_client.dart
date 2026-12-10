@@ -9,6 +9,7 @@ import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../api_exception.dart';
+import '../retry_policy.dart';
 
 /// Cliente mínimo de la Google Play Android Publisher API v3.
 /// Más adelante: ediciones (fichas, imágenes, pistas) con el mismo [_req].
@@ -16,8 +17,13 @@ import '../api_exception.dart';
 /// Rutas de pago único según la doc oficial: `oneTimeProducts` en `list` y
 /// `get`, `onetimeproducts` en `patch`.
 class PlayClient {
-  PlayClient(this.creds, {http.Client? httpClient})
-      : _http = httpClient ?? http.Client();
+  PlayClient(this.creds,
+      {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
+      : _http = httpClient ?? http.Client(),
+        _retryDelay = retryDelay ?? Future<void>.delayed;
+
+  /// Espera entre reintentos (429, 503...); sustituible en tests.
+  final Future<void> Function(Duration) _retryDelay;
 
   final GoogleCredentials creds;
   final http.Client _http;
@@ -104,22 +110,20 @@ class PlayClient {
   /// Todo estado >= 400 es una [ApiException] con el mensaje de Google.
   Future<http.Response> _raw(String method, Uri uri, Map<String, dynamic>? body,
       {String scope = _scope, Future<void> Function()? beforeWrite}) async {
-    for (var attempt = 0;; attempt++) {
+    // Reintentos ante 429/503 (y 5xx o red si no es POST); el commit de una
+    // edición solo con 429: ver retry_policy.
+    final r = await sendWithRetry(() async {
       if (beforeWrite != null) await beforeWrite();
       final req = http.Request(method, uri)
         ..headers['Authorization'] = 'Bearer ${await _bearer(scope)}'
         ..headers['Content-Type'] = 'application/json';
       if (body != null) req.body = jsonEncode(body);
-      final r = await http.Response.fromStream(await _http.send(req));
-      if (r.statusCode == 429 && attempt < 3) {
-        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
-        continue;
-      }
-      if (r.statusCode >= 400) {
-        throw ApiException.fromGoogle(r.statusCode, r.body);
-      }
-      return r;
+      return http.Response.fromStream(await _http.send(req));
+    }, method: method, commit: uri.path.endsWith(':commit'), wait: _retryDelay);
+    if (r.statusCode >= 400) {
+      throw ApiException.fromGoogle(r.statusCode, r.body);
     }
+    return r;
   }
 
   // ------------------------------------------------------------- Utilidades
@@ -478,22 +482,18 @@ class PlayClient {
     final uri =
         Uri.parse('$_uploadBase${_imagesPath(packageName, editId, lang, type)}'
             '?uploadType=media');
-    for (var attempt = 0;; attempt++) {
+    final r = await sendWithRetry(() async {
       final req = http.Request('POST', uri)
         ..headers['Authorization'] = 'Bearer ${await _bearer()}'
         ..headers['Content-Type'] = mimeType
         ..bodyBytes = bytes;
-      final r = await http.Response.fromStream(await _http.send(req));
-      if (r.statusCode == 429 && attempt < 3) {
-        await Future.delayed(Duration(seconds: 5 * (attempt + 1)));
-        continue;
-      }
-      if (r.statusCode >= 400) {
-        throw ApiException.fromGoogle(r.statusCode, r.body);
-      }
-      final j = jsonDecode(r.body) as Map<String, dynamic>;
-      return _shot((j['image'] as Map?) ?? const {});
+      return http.Response.fromStream(await _http.send(req));
+    }, method: 'POST', wait: _retryDelay);
+    if (r.statusCode >= 400) {
+      throw ApiException.fromGoogle(r.statusCode, r.body);
     }
+    final j = jsonDecode(r.body) as Map<String, dynamic>;
+    return _shot((j['image'] as Map?) ?? const {});
   }
 
   // ---------------------------------------------------- Informes (storage)
