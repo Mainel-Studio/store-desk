@@ -1126,6 +1126,13 @@
   "writeProgressCountries": "{done} of {total} countries",
   "writeProgressRequests": "{done} of {total} requests",
   "writeProgressRetryNote": "Sent in batches. If the store is busy (503), it retries on its own.",
+  "shotsGoogleStageNote": "Google Play uploads and validates these slots in a temporary edit. Do not run this during another Play deployment. Nothing is sent for review until you confirm again. Selected App Store slots are applied normally.",
+  "shotsApplyAppleNote": "The screenshots currently in these App Store slots will be replaced.",
+  "shotsGoogleStageAction": "Upload and validate",
+  "shotsGoogleStageReady": "All selected Google Play slots were uploaded and validated in one temporary edit. They have not been sent for review. The edit can expire or be invalidated by another change.",
+  "shotsGoogleReviewAction": "Send to Google Play for review",
+  "shotsGoogleKeepDraft": "Keep local draft",
+  "shotsGoogleKeptDraft": "Not sent. The local draft is kept.",
   "shotsSendingTitle": "Sending the screenshots",
   "shotsSendingNote": "The App Store takes a moment to process each image before placing it.",
   "shotsAnyDevice": "All devices",
@@ -1448,3 +1455,4 @@
   "shotsSelEmptyBody": "Choose the slot to leave empty in {count, plural, =1{1 language} other{{count} languages}} ({locales}). Applying removes its images from the store. Undo it with “Leave as in the store”.",
   "shotsSelEmptyNothing": "That slot is already empty in the store for the selected languages."
 }
+

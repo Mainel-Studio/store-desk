@@ -5157,6 +5157,48 @@ abstract class AppLocalizations {
   /// **'Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.'**
   String get writeProgressRetryNote;
 
+  /// No description provided for @shotsGoogleStageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play uploads and validates these slots in a temporary edit. Do not run this during another Play deployment. Nothing is sent for review until you confirm again. Selected App Store slots are applied normally.'**
+  String get shotsGoogleStageNote;
+
+  /// No description provided for @shotsApplyAppleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The screenshots currently in these App Store slots will be replaced.'**
+  String get shotsApplyAppleNote;
+
+  /// No description provided for @shotsGoogleStageAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload and validate'**
+  String get shotsGoogleStageAction;
+
+  /// No description provided for @shotsGoogleStageReady.
+  ///
+  /// In en, this message translates to:
+  /// **'All selected Google Play slots were uploaded and validated in one temporary edit. They have not been sent for review. The edit can expire or be invalidated by another change.'**
+  String get shotsGoogleStageReady;
+
+  /// No description provided for @shotsGoogleReviewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Google Play for review'**
+  String get shotsGoogleReviewAction;
+
+  /// No description provided for @shotsGoogleKeepDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep local draft'**
+  String get shotsGoogleKeepDraft;
+
+  /// No description provided for @shotsGoogleKeptDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. The local draft is kept.'**
+  String get shotsGoogleKeptDraft;
+
   /// No description provided for @shotsSendingTitle.
   ///
   /// In es, this message translates to:

@@ -3323,6 +3323,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sent in batches. If the store is busy (503), it retries on its own.';
 
   @override
+  String get shotsGoogleStageNote =>
+      'Google Play uploads and validates these slots in a temporary edit. Do not run this during another Play deployment. Nothing is sent for review until you confirm again. Selected App Store slots are applied normally.';
+
+  @override
+  String get shotsApplyAppleNote =>
+      'The screenshots currently in these App Store slots will be replaced.';
+
+  @override
+  String get shotsGoogleStageAction => 'Upload and validate';
+
+  @override
+  String get shotsGoogleStageReady =>
+      'All selected Google Play slots were uploaded and validated in one temporary edit. They have not been sent for review. The edit can expire or be invalidated by another change.';
+
+  @override
+  String get shotsGoogleReviewAction => 'Send to Google Play for review';
+
+  @override
+  String get shotsGoogleKeepDraft => 'Keep local draft';
+
+  @override
+  String get shotsGoogleKeptDraft => 'Not sent. The local draft is kept.';
+
+  @override
   String get shotsSendingTitle => 'Sending the screenshots';
 
   @override

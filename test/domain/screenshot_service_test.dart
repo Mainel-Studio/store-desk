@@ -78,6 +78,7 @@ AppScreenshots _shots({Map<ShotSlot, List<String>>? draft}) => AppScreenshots(
     );
 
 GoogleShotsSnapshot _google([List<GoogleShot>? now]) => GoogleShotsSnapshot({
+      ('en-US', 'phoneScreenshots'): const [],
       ('es-ES', 'phoneScreenshots'):
           now ?? const [GoogleShot(id: 'gold', sha256: 'old')],
     });
@@ -181,6 +182,8 @@ void main() {
     late List<String> assetStates;
     late List<GoogleShot> googleNow;
     late bool googleUploadFails;
+    late int expiresAt;
+    late ApiException? commitError;
 
     setUp(() {
       sent = [];
@@ -192,6 +195,8 @@ void main() {
       assetStates = ['UPLOAD_COMPLETE', 'PREPARE_FOR_SUBMISSION'];
       googleNow = const [GoogleShot(id: 'gold', sha256: 'old')];
       googleUploadFails = false;
+      commitError = null;
+      expiresAt = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 600;
     });
 
     var n = 0;
@@ -236,34 +241,46 @@ void main() {
     // La edición de Google se comporta como la de verdad: deleteall vacía
     // el tipo y cada subida añade una imagen.
     GoogleShotOps googleOps() {
-      var inEdit = <GoogleShot>[];
+      final inEdit = <String, List<GoogleShot>>{};
       var edits = 0;
       return GoogleShotOps(
         send: (w) async {
           googleCalls.add('${w.method} ${w.url.split('/applications/').last}');
           if (w.url.endsWith('/edits')) {
-            inEdit = [...googleNow];
-            return {'id': 'e${++edits}'};
+            inEdit.clear();
+            return {'id': 'e${++edits}', 'expiryTimeSeconds': '$expiresAt'};
           }
-          if (w.method == 'DELETE') inEdit = [];
+          if (w.url.contains(':commit') && commitError != null) {
+            throw commitError!;
+          }
+          if (w.method == 'DELETE') {
+            final path = w.url.split('/');
+            inEdit['${path[path.length - 2]}/${path.last}'] = [];
+          }
           return {};
         },
         list: (edit, loc, type) async {
           googleCalls.add('LIST $loc $type');
-          return inEdit;
+          return inEdit['$loc/$type'] ??
+              (loc == 'es-ES' && type == 'phoneScreenshots' ? googleNow : []);
         },
         upload: (edit, loc, type, bytes, mime) async {
-          if (googleUploadFails) throw ApiException(400, 'imagen rechazada');
+          if (googleUploadFails) {
+            throw ApiException(400, 'imagen rechazada');
+          }
           googleCalls.add('UPLOAD $type ${bytes.length} $mime');
           const shot = GoogleShot(id: 'new');
-          inEdit = [...inEdit, shot];
+          (inEdit['$loc/$type'] ??= []).add(shot);
           return shot;
         },
         deleteEdit: (id) async => googleCalls.add('DELETE-EDIT $id'),
       );
     }
 
-    Future<ShotApplyResult> apply(AppScreenshots s) {
+    Future<ShotApplyResult> apply(
+      AppScreenshots s, {
+      Future<bool> Function(DateTime)? confirm,
+    }) {
       n = 0;
       final plan = planScreenshots(_app, s, apple: _apple(), google: _google());
       return applyScreenshots(_app, s, plan,
@@ -271,6 +288,7 @@ void main() {
           bytesOf: (img) async => Uint8List(img.fileSize),
           appleOps: appleOps(),
           googleOps: googleOps(),
+          confirmGoogle: confirm ?? (_) async => true,
           wait: (d) async => waits.add(d));
     }
 
@@ -296,6 +314,7 @@ void main() {
         'UPLOAD phoneScreenshots 1000 image/png',
         'UPLOAD phoneScreenshots 1000 image/png',
         'LIST es-ES phoneScreenshots',
+        'POST com.x/edits/e1:validate',
         'POST com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
       ]);
       final after = screenshotsAfterApply(
@@ -360,6 +379,100 @@ void main() {
       expect(r.slots.single.outcome, ShotOutcome.failed);
       expect(googleCalls.last, 'DELETE-EDIT e1');
       expect(googleCalls.where((c) => c.contains(':commit')), isEmpty);
+    });
+
+    const english = ShotSlot(Store.google, 'en-US', 'phoneScreenshots');
+
+    AppScreenshots bothSlots() => _shots(draft: {
+          _gSlot: ['g1', 'g2'],
+          english: ['g2', 'g1'],
+        });
+
+    test('dos lotes, una edición y ningún commit hasta confirmar', () async {
+      final r = await apply(bothSlots(), confirm: (_) async {
+        expect(googleCalls.where((x) => x == 'POST com.x/edits'), hasLength(1));
+        expect(googleCalls.where((x) => x.contains(':commit')), isEmpty);
+        expect(googleCalls.last, 'POST com.x/edits/e1:validate');
+        expect(googleCalls.where((x) => x.startsWith('UPLOAD')), hasLength(4));
+        return true;
+      });
+      expect(r.slots.map((s) => s.outcome), [ShotOutcome.ok, ShotOutcome.ok]);
+      expect(googleCalls.where((x) => x.contains(':commit')), hasLength(1));
+    });
+
+    test('cancelar conserva el borrador y descarta el edit sin commit',
+        () async {
+      final s = bothSlots();
+      final r = await apply(s, confirm: (_) async => false);
+      expect(r.slots.map((s) => s.outcome),
+          [ShotOutcome.skipped, ShotOutcome.skipped]);
+      expect(googleCalls.last, 'DELETE-EDIT e1');
+      expect(googleCalls.where((x) => x.contains(':commit')), isEmpty);
+      final plan = planScreenshots(_app, s, apple: _apple(), google: _google());
+      expect(screenshotsAfterApply(s, plan, r).draft, s.draft);
+    });
+
+    test('un segundo lote fallido no confirma el primer lote', () async {
+      // en-US se procesa antes de es-ES.
+      final s = bothSlots();
+      final ops = googleOps();
+      final plan = planScreenshots(_app, s, apple: _apple(), google: _google());
+      final r = await applyScreenshots(
+        _app,
+        s,
+        plan,
+        apple: _apple(),
+        bytesOf: (img) async => Uint8List(img.fileSize),
+        googleOps: GoogleShotOps(
+          send: ops.send,
+          list: ops.list,
+          upload: (edit, loc, type, bytes, mime) {
+            if (loc == 'es-ES') {
+              throw ApiException(400, 'imagen rechazada');
+            }
+            return ops.upload(edit, loc, type, bytes, mime);
+          },
+          deleteEdit: ops.deleteEdit,
+        ),
+        confirmGoogle: (_) async {
+          fail('no se pide confirmar un edit incompleto');
+        },
+      );
+      expect(r.slots.map((s) => s.outcome),
+          [ShotOutcome.failed, ShotOutcome.failed]);
+      expect(googleCalls.where((x) => x.startsWith('UPLOAD')), hasLength(2));
+      expect(googleCalls.last, 'DELETE-EDIT e1');
+      expect(googleCalls.where((x) => x.contains(':commit')), isEmpty);
+      expect(screenshotsAfterApply(s, plan, r).draft, s.draft);
+    });
+
+    test('una edición caducada nunca llega a confirmar', () async {
+      expiresAt = 1;
+      final r = await apply(bothSlots(), confirm: (_) async {
+        fail('no se pide confirmar una edición caducada');
+      });
+      expect(r.slots.every((s) => s.outcome == ShotOutcome.failed), isTrue);
+      expect(googleCalls.last, 'DELETE-EDIT e1');
+      expect(googleCalls.where((x) => x.contains(':commit')), isEmpty);
+    });
+
+    test('una revisión abierta bloquea el único commit sin reenviar', () async {
+      commitError = ApiException(400, 'CHANGES_ALREADY_IN_REVIEW');
+      final s = bothSlots();
+      final r = await apply(s);
+      expect(r.slots.every((x) => x.outcome == ShotOutcome.failed), isTrue);
+      expect(googleCalls.where((x) => x.contains(':commit')), hasLength(1));
+      expect(googleCalls.last, 'DELETE-EDIT e1');
+      final plan = planScreenshots(_app, s, apple: _apple(), google: _google());
+      expect(screenshotsAfterApply(s, plan, r).draft, s.draft);
+    });
+
+    test('resultado incierto no vuelve a confirmar ni borra el edit', () async {
+      commitError = ApiException(503, 'Service unavailable');
+      final r = await apply(bothSlots());
+      expect(r.slots.every((x) => x.reason == 'commitOutcomeUnknown'), isTrue);
+      expect(googleCalls.where((x) => x.contains(':commit')), hasLength(1));
+      expect(googleCalls.where((x) => x.startsWith('DELETE-EDIT')), isEmpty);
     });
 
     test('el historial lleva una entrada por tienda', () async {

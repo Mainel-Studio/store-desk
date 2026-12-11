@@ -401,27 +401,14 @@ const kAssetPollDelays = [2, 4, 8, 16, 30, 30, 30];
 
 /// Unidades de avance de una ranura. App Store: una por imagen subida (o
 /// reutilizada) y otra por imagen colocada. Google: una por imagen subida y
-/// una por el commit. Una ranura que solo borra cuenta 1.
+/// una por comprobar la ranura. Una ranura que solo borra cuenta 1.
 int shotSlotUnits(ShotSlotPlan s) => s.slot.store == Store.apple
     ? (s.want.isEmpty ? 1 : 2 * s.want.length)
     : s.want.length + 1;
 
-/// Aplica las ranuras con cambios de [plan] por lotes: un lote por idioma y
-/// dispositivo (o tipo de imagen), uno detrás de otro, para no saturar a la
-/// tienda con fichas grandes (503). Cada lote acaba bien o mal por su
-/// cuenta; uno que falla no detiene los siguientes.
-///
-/// App Store, por lote: relee lo colocado (si cambió desde la simulación, el
-/// lote no se toca: conflicto), sube lo que falta (una imagen ya subida en
-/// otro lote se reutiliza), espera a que App Store la procese y solo
-/// entonces quita las capturas viejas, coloca las nuevas y las ordena.
-///
-/// Google, por lote: una edición propia (relee, borra el tipo, sube, comprueba
-/// que quedaron todas y hace commit). Si algo falla, esa edición se borra y
-/// el lote no queda a medias; los lotes ya confirmados se quedan.
-///
-/// [onProgress] recibe el avance real: unidades de [shotSlotUnits], lote,
-/// tienda, idioma y ranura.
+/// App Store conserva lotes independientes. En Google, todos los lotes
+/// seleccionados se preparan en una sola edición y requieren una confirmación
+/// posterior a la validación. Sin confirmación no se abre una edición Play.
 Future<ShotApplyResult> applyScreenshots(
   LinkedApp app,
   AppScreenshots shots,
@@ -430,53 +417,68 @@ Future<ShotApplyResult> applyScreenshots(
   required Future<Uint8List> Function(LibraryImage) bytesOf,
   AppleShotOps? appleOps,
   GoogleShotOps? googleOps,
+  Future<bool> Function(DateTime expiresAt)? confirmGoogle,
   Future<void> Function(Duration) wait = Future.delayed,
   WriteProgressFn? onProgress,
 }) async {
   final results = <ShotSlotPlan, ShotSlotResult>{};
   final newAssets = <String, String>{};
   final batches = plan.changes;
+  final appleBatches = batches.where((s) => s.slot.store == Store.apple);
+  final googleBatches =
+      batches.where((s) => s.slot.store == Store.google).toList();
   final meter = WriteProgressMeter(
       batches.fold(0, (n, s) => n + shotSlotUnits(s)), onProgress);
   final appleRun = _AppleRun(shots, newAssets);
-  ApiException? cleanup;
-
   var end = 0;
-  for (var i = 0; i < batches.length; i++) {
-    final s = batches[i];
+  var batch = 0;
+
+  int startSlot(ShotSlotPlan s) {
     final start = end;
     end += shotSlotUnits(s);
     meter.at(
         store: s.slot.store,
         locale: s.slot.locale,
         target: s.slot.slot,
-        batch: i + 1,
+        batch: ++batch,
         batches: batches.length);
-    if (s.slot.store == Store.apple) {
-      if (appleOps == null || apple == null) {
-        results[s] = ShotSlotResult(
-            plan: s, outcome: ShotOutcome.skipped, reason: 'noAppleReading');
-      } else {
-        results[s] = await appleRun.slot(s, apple, appleOps, bytesOf, wait,
+    return start;
+  }
+
+  for (final s in appleBatches) {
+    final start = startSlot(s);
+    results[s] = appleOps == null || apple == null
+        ? ShotSlotResult(
+            plan: s, outcome: ShotOutcome.skipped, reason: 'noAppleReading')
+        : await appleRun.slot(s, apple, appleOps, bytesOf, wait,
             (n) => meter.advanceTo(start + n));
-      }
-    } else {
-      if (googleOps == null || app.googlePackage == null) {
+    meter.advanceTo(end);
+  }
+
+  ApiException? cleanup;
+  if (googleBatches.isNotEmpty) {
+    final pkg = app.googlePackage;
+    if (googleOps == null || pkg == null || confirmGoogle == null) {
+      for (final s in googleBatches) {
         results[s] = ShotSlotResult(
             plan: s, outcome: ShotOutcome.skipped, reason: 'noGoogleReading');
-      } else {
-        final (r, err) = await _applyGoogleSlot(app.googlePackage!, shots, s,
-            googleOps, bytesOf, (n) => meter.advanceTo(start + n));
-        results[s] = r;
-        cleanup ??= err;
       }
+    } else {
+      final (google, error) = await _applyGoogleBatch(
+          pkg, shots, googleBatches, googleOps, bytesOf, confirmGoogle, (s) {
+        final start = startSlot(s);
+        return (n) => meter.advanceTo(start + n);
+      });
+      for (final r in google) {
+        results[r.plan] = r;
+      }
+      cleanup = error;
     }
-    meter.advanceTo(end);
   }
   meter.finish();
 
   return ShotApplyResult(
-    slots: [for (final s in plan.changes) results[s]!],
+    slots: [for (final s in batches) results[s]!],
     newAppleAssets: newAssets,
     googleCleanupError: cleanup,
   );
@@ -637,20 +639,23 @@ class _AppleRun {
   }
 }
 
-/// Un lote de Google (idioma + tipo) en su propia edición. Devuelve el
-/// resultado y, si la edición no se pudo borrar tras un fallo, ese error.
-Future<(ShotSlotResult, ApiException?)> _applyGoogleSlot(
+/// Prepara todos los lotes, valida y pide confirmación antes del único commit.
+Future<(List<ShotSlotResult>, ApiException?)> _applyGoogleBatch(
   String pkg,
   AppScreenshots shots,
-  ShotSlotPlan s,
+  List<ShotSlotPlan> slots,
   GoogleShotOps ops,
   Future<Uint8List> Function(LibraryImage) bytesOf,
-  void Function(int) step,
+  Future<bool> Function(DateTime) confirm,
+  void Function(int) Function(ShotSlotPlan) startSlot,
 ) async {
   String? editId;
-  var unknown = false;
-  var conflict = false;
-  Object? error;
+  var committed = false;
+  var unknownCommit = false;
+  var outcome = ShotOutcome.failed;
+  String? reason;
+  ApiException? error;
+  ApiException? cleanup;
   try {
     final resp = await ops.send(PlayClient.insertEditRequest(pkg));
     final id = resp['id'];
@@ -658,55 +663,90 @@ Future<(ShotSlotResult, ApiException?)> _applyGoogleSlot(
       throw ApiException(0, 'Google no devolvió el id de la edición.');
     }
     editId = id;
-    final now = await ops.list(editId, s.slot.locale, s.slot.slot);
-    if (!_same([for (final x in now) x.id], s.current)) {
-      conflict = true;
-    } else {
-      await ops.send(PlayClient.deleteAllShotsRequest(
-          pkg, editId, s.slot.locale, s.slot.slot));
-      var done = 0;
-      for (final id in s.want) {
-        final img = shots.image(id)!;
-        await ops.upload(editId, s.slot.locale, s.slot.slot, await bytesOf(img),
-            img.mimeType);
-        step(++done);
+    final seconds = int.tryParse('${resp['expiryTimeSeconds']}');
+    if (seconds == null || seconds < 0 || seconds > 8640000000000) {
+      throw ApiException(0, 'Google no devolvió una caducidad válida.');
+    }
+    final expiresAt =
+        DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+
+    if (!DateTime.now().isBefore(expiresAt)) {
+      throw ApiException(0, 'La edición temporal de Google Play ha caducado.');
+    }
+
+    // Releer todos antes de tocar ninguna ranura de la edición.
+    for (final s in slots) {
+      final now = await ops.list(id, s.slot.locale, s.slot.slot);
+      if (!_same([for (final x in now) x.id], s.current)) {
+        outcome = ShotOutcome.conflict;
+        reason = 'storeChanged';
+        break;
       }
-      // Antes del commit: en la edición tienen que estar todas.
-      final after = await ops.list(editId, s.slot.locale, s.slot.slot);
-      if (after.length != s.want.length) {
+    }
+    if (outcome != ShotOutcome.conflict) {
+      for (final s in slots) {
+        final step = startSlot(s);
+        await ops.send(PlayClient.deleteAllShotsRequest(
+            pkg, id, s.slot.locale, s.slot.slot));
+        final uploaded = <String>[];
+        for (final imageId in s.want) {
+          final img = shots.image(imageId)!;
+          final shot = await ops.upload(
+              id, s.slot.locale, s.slot.slot, await bytesOf(img), img.mimeType);
+          uploaded.add(shot.id);
+          step(uploaded.length);
+        }
+        final after = await ops.list(id, s.slot.locale, s.slot.slot);
+        if (!_same([for (final x in after) x.id], uploaded)) {
+          throw ApiException(
+              0, 'Google no devolvió todas las imágenes en el orden esperado.');
+        }
+        step(uploaded.length + 1);
+      }
+      await ops.send(PlayClient.validateRequest(pkg, id));
+      if (!DateTime.now().isBefore(expiresAt)) {
         throw ApiException(
-            0,
-            'Google guardó ${after.length} de ${s.want.length} imágenes; '
-            'no se confirma.');
+            0, 'La edición temporal de Google Play ha caducado.');
       }
-      try {
-        await ops.send(PlayClient.commitRequest(pkg, editId));
-      } catch (e) {
-        final err = _api(e);
-        unknown = err.status == 0 || err.status >= 500;
-        rethrow;
+      if (!await confirm(expiresAt)) {
+        outcome = ShotOutcome.skipped;
+        reason = 'googleReviewNotConfirmed';
+      } else {
+        if (!DateTime.now().isBefore(expiresAt)) {
+          throw ApiException(
+              0, 'La edición temporal de Google Play ha caducado.');
+        }
+        try {
+          await ops.send(PlayClient.commitRequest(pkg, id));
+          committed = true;
+          outcome = ShotOutcome.ok;
+        } catch (e) {
+          final err = _api(e);
+          unknownCommit = err.status == 0 || err.status >= 500;
+          if (unknownCommit) reason = 'commitOutcomeUnknown';
+          rethrow;
+        }
       }
-      return (ShotSlotResult(plan: s, outcome: ShotOutcome.ok), null);
     }
   } catch (e) {
-    error = e;
+    error = _api(e);
+  } finally {
+    if (editId != null && !committed && !unknownCommit) {
+      try {
+        await ops.deleteEdit(editId);
+      } catch (e) {
+        cleanup = _api(e);
+      }
+    }
   }
 
-  final result = conflict
-      ? ShotSlotResult(
-          plan: s, outcome: ShotOutcome.conflict, reason: 'storeChanged')
-      : ShotSlotResult(
-          plan: s,
-          outcome: ShotOutcome.failed,
-          reason: unknown ? 'commitOutcomeUnknown' : null,
-          error: _api(error!));
-  if (unknown || editId == null) return (result, null);
-  try {
-    await ops.deleteEdit(editId);
-  } catch (e) {
-    return (result, _api(e));
-  }
-  return (result, null);
+  return (
+    [
+      for (final s in slots)
+        ShotSlotResult(plan: s, outcome: outcome, reason: reason, error: error),
+    ],
+    cleanup
+  );
 }
 
 /// El borrador tras aplicar: fuera las ranuras aplicadas y las que ya
@@ -723,7 +763,9 @@ AppScreenshots screenshotsAfterApply(
   return s.copyWith(
     draft: {
       for (final e in s.draft.entries)
-        if (!done.contains(e.key)) e.key: e.value
+        if (!done.contains(e.key) ||
+            !plan.slots.any((p) => p.slot == e.key && _same(p.want, e.value)))
+          e.key: e.value
     },
     appleAssets: {...s.appleAssets, ...r.newAppleAssets},
   );
