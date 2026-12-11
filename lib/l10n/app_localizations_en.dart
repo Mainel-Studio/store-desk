@@ -1915,7 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listingConfirmGoogleWarning =>
-      'Google Play: changes are saved without being sent for review; you send them from Play Console (Publishing overview). If a submission is in review, Google rejects the commit and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).';
+      'Google Play: applying sends the changes for review. With managed publishing on (Play Console › Publishing overview), nothing goes live until you press «Publish»; otherwise changes go live once Google approves them. If a submission is in review, Google rejects the commit and nothing changes. Reading and applying open an edit and can invalidate another open edit made with the same service account (for example, a CI upload).';
 
   @override
   String get listingConfirmOnlyVersion =>
@@ -2679,7 +2679,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releaseConfirmNote =>
-      'Nothing is submitted for review or released. On Google Play a production draft is left, not sent for review: you send it from Play Console.';
+      'Nothing is released. On Google Play a production draft is left; the other changes in the edit are sent for review. With managed publishing on, nothing goes live until you press «Publish» in Play Console.';
 
   @override
   String get releaseStoreChanged =>
@@ -2728,7 +2728,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get releaseStepGoogleCommit => 'Commit the edit (not sent for review)';
+  String get releaseStepGoogleCommit => 'Commit the edit (sent for review)';
 
   @override
   String get releaseBlockNoVersionString => 'The version number is missing.';
@@ -2818,7 +2818,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsConfirmNote =>
-      'The screenshots now in these slots are replaced. On Google Play the change waits to be sent for review: you send it from Play Console.';
+      'The screenshots now in these slots are replaced. On Google Play the change is sent for review: with managed publishing on it does not go live until you press «Publish» in Play Console; otherwise it goes live once Google approves it.';
 
   @override
   String shotsHistoryName(String app) {
@@ -2879,7 +2879,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shotsGoogleWholeListing =>
-      'On Google Play screenshots belong to the whole listing, not to a version. Applying leaves them waiting to be sent for review from Play Console.';
+      'On Google Play screenshots belong to the whole listing, not to a version. Applying sends them for review.';
 
   @override
   String get shotsGooglePhone => 'Phone';

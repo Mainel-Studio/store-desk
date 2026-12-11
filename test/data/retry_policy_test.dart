@@ -133,22 +133,81 @@ void main() {
     });
   });
 
-  group('Google sin enviar a revisión', () {
-    test('el commit lleva changesNotSentForReview=true', () {
+  group('Google: commit y revisión (Manel, 2026-12-11)', () {
+    late TestKeys keys;
+    setUpAll(() async => keys = await TestKeys.generate());
+
+    PlayClient playWith(List<String> urls, http.Response Function(int) reply) {
+      var n = 0;
+      return PlayClient(
+          GoogleCredentials(
+              'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token'),
+          httpClient: MockClient((r) async {
+        if (r.url.host == 'oauth2.test') {
+          return http.Response('{"access_token":"t","expires_in":3600}', 200);
+        }
+        urls.add('${r.url}');
+        return reply(++n);
+      }), retryDelay: (_) async {});
+    }
+
+    test('el commit no lleva changesNotSentForReview: se envía a revisión', () {
       final w = PlayClient.commitRequest('com.x', 'e1');
-      expect(Uri.parse(w.url).queryParameters, {
+      expect(Uri.parse(w.url).queryParameters,
+          {'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW'});
+    });
+
+    test('si Google pide changesNotSentForReview=true, se repite con él',
+        () async {
+      final urls = <String>[];
+      final play = playWith(
+          urls,
+          (n) => n == 1
+              ? http.Response(
+                  '{"error":{"code":400,"message":"Changes cannot be sent for '
+                  'review automatically. Please set the query parameter '
+                  'changesNotSentForReview to true."}}',
+                  400)
+              : http.Response('{"id":"e1"}', 200));
+      await play.send(PlayClient.commitRequest('com.x', 'e1'));
+      expect(urls, hasLength(2));
+      expect(Uri.parse(urls[1]).queryParameters, {
         'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW',
         'changesNotSentForReview': 'true',
       });
     });
 
-    test('si Google no lo admite, se explica en vez del texto en inglés', () {
+    test('otros 400 del commit no se repiten', () async {
+      final urls = <String>[];
+      final play = playWith(
+          urls,
+          (_) => http.Response(
+              '{"error":{"code":400,"message":"Changes are in review."}}',
+              400));
+      await expectLater(play.send(PlayClient.commitRequest('com.x', 'e1')),
+          throwsA(isA<ApiException>()));
+      expect(urls, hasLength(1));
+    });
+
+    test('la misma petición fuera de un commit no se repite', () async {
+      final urls = <String>[];
+      final play = playWith(
+          urls,
+          (_) => http.Response(
+              '{"error":{"code":400,"message":"Please set the query '
+              'parameter changesNotSentForReview to true."}}',
+              400));
+      await expectLater(play.send(PlayClient.validateRequest('com.x', 'e1')),
+          throwsA(isA<ApiException>()));
+      expect(urls, hasLength(1));
+    });
+
+    test('el aviso antiguo de Google sigue traducido', () {
       final e = ApiException.fromGoogle(
           400,
           '{"error":{"message":"Changes are sent for review automatically. '
           'The query parameter changesNotSentForReview must not be set."}}');
       expect(e.text?.code, CoreCode.googleAutoReview);
-      expect(e.message, contains('No se ha aplicado nada'));
     });
   });
 }

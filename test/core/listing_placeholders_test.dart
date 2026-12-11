@@ -113,7 +113,7 @@ void main() {
         () {
       final w = WriteRequest(
           'POST',
-          'https://h/edits/$kGoogleEditId:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true',
+          'https://h/edits/$kGoogleEditId:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
           const {});
       final r = resolveListingPlaceholders(w, {
         kGoogleEditId:

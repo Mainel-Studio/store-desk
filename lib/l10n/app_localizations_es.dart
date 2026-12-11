@@ -1913,7 +1913,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get listingConfirmGoogleWarning =>
-      'Google Play: los cambios quedan guardados sin enviar a revisión; los envías tú desde Play Console (Resumen de publicación). Si hay un envío en revisión, Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).';
+      'Google Play: al aplicar, los cambios se envían a revisión. Si tienes activada la publicación gestionada (Play Console › Resumen de publicación), no se publican hasta que pulses «Publicar»; si no, se publican cuando Google los aprueba. Si hay un envío en revisión, Google lo rechaza y no cambia nada. Leer y aplicar abren una edición y pueden invalidar otra edición abierta con la misma cuenta de servicio (por ejemplo, una subida desde CI).';
 
   @override
   String get listingConfirmOnlyVersion =>
@@ -2678,7 +2678,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releaseConfirmNote =>
-      'No se envía a revisión ni se publica. En Google Play queda un borrador en producción, sin enviar a revisión: lo envías tú desde Play Console.';
+      'No se publica nada. En Google Play queda un borrador en producción; el resto de cambios de la edición se envía a revisión. Con la publicación gestionada activada, nada se publica hasta que pulses «Publicar» en Play Console.';
 
   @override
   String get releaseStoreChanged =>
@@ -2728,7 +2728,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releaseStepGoogleCommit =>
-      'Confirmar la edición (sin enviar a revisión)';
+      'Confirmar la edición (se envía a revisión)';
 
   @override
   String get releaseBlockNoVersionString => 'Falta el número de versión.';
@@ -2819,7 +2819,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsConfirmNote =>
-      'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio queda pendiente de enviar a revisión: lo envías tú desde Play Console.';
+      'Las capturas que hay ahora en estas ranuras se sustituyen. En Google Play el cambio se envía a revisión: con la publicación gestionada activada no se publica hasta que pulses «Publicar» en Play Console; si no, se publica cuando Google lo aprueba.';
 
   @override
   String shotsHistoryName(String app) {
@@ -2880,7 +2880,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsGoogleWholeListing =>
-      'En Google Play las capturas son de toda la ficha, no de una versión. Al aplicar quedan pendientes de enviar a revisión desde Play Console.';
+      'En Google Play las capturas son de toda la ficha, no de una versión. Al aplicar se envían a revisión.';
 
   @override
   String get shotsGooglePhone => 'Teléfono';
