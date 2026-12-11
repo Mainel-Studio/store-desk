@@ -95,7 +95,22 @@ class PlayClient {
     if (!w.url.startsWith('$_base/')) {
       throw ArgumentError.value(w.url, 'url', 'no es de Google Play');
     }
-    return _call(w.method, Uri.parse(w.url), w.body, beforeWrite: beforeWrite);
+    final uri = Uri.parse(w.url);
+    try {
+      return await _call(w.method, uri, w.body, beforeWrite: beforeWrite);
+    } catch (e) {
+      // Commit que Google no puede enviar a revisión (por ejemplo, tras un
+      // rechazo): se repite dejando los cambios pendientes en Play Console.
+      // Un error así no invalida la edición.
+      if (!uri.path.endsWith(':commit') ||
+          uri.queryParameters.containsKey('changesNotSentForReview') ||
+          !needsNotSentForReview(e)) {
+        rethrow;
+      }
+      final retry = commitNotSentRequest(w);
+      return _call(retry.method, Uri.parse(retry.url), retry.body,
+          beforeWrite: beforeWrite);
+    }
   }
 
   Future<Map<String, dynamic>> _call(
@@ -866,16 +881,29 @@ class PlayClient {
   static WriteRequest validateRequest(String pkg, String editId) =>
       WriteRequest('POST', '${_editUrl(pkg, editId)}:validate', {});
 
-  /// Confirma la edición sin enviarla a revisión: los cambios quedan
-  /// pendientes y se envían a mano desde Play Console (Manel, 2026-12-10).
-  /// Nunca pisa cambios que ya están en revisión.
+  /// Confirma la edición. Google envía los cambios a revisión; con la
+  /// publicación gestionada activada no se publican hasta que se pulsa
+  /// «Publicar» en Play Console. Nunca pisa cambios que ya están en revisión.
+  /// (Manel, 2026-12-11: Google no deja guardarlos sin enviar en sus apps.)
   /// https://developers.google.com/android-publisher/api-ref/rest/v3/edits/commit
   static WriteRequest commitRequest(String pkg, String editId) => WriteRequest(
       'POST',
       '${_editUrl(pkg, editId)}:commit'
-          '?changesInReviewBehavior=ERROR_IF_IN_REVIEW'
-          '&changesNotSentForReview=true',
+          '?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
       {});
+
+  /// El mismo commit con `changesNotSentForReview=true`: solo para cuando
+  /// Google no deja enviar a revisión (por ejemplo, tras un rechazo). Los
+  /// cambios quedan pendientes de enviar desde Play Console.
+  static WriteRequest commitNotSentRequest(WriteRequest commit) => WriteRequest(
+      commit.method, '${commit.url}&changesNotSentForReview=true', commit.body);
+
+  /// Google pide `changesNotSentForReview=true` para esta edición.
+  static bool needsNotSentForReview(Object e) =>
+      e is ApiException &&
+      e.status == 400 &&
+      e.message.contains('changesNotSentForReview') &&
+      e.message.contains('to true');
 
   // ------------------------------------------- Escritura de lanzamientos
 

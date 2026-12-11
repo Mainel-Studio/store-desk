@@ -357,3 +357,21 @@ nuestra app».
   (`CoreCode.googleAutoReview`).
 - Los precios de Google (API de monetización) no pasan por ediciones ni por revisión: no cambian.
 - Textos de la app que decían «se ve en cuanto se aplica» ahora dicen «pendiente de enviar a revisión».
+
+## 19. Google: vuelve a enviar a revisión (2026-12-11)
+
+Prueba real con Sudokuly: Google rechaza `changesNotSentForReview=true` con 400 «Changes are sent
+for review automatically. The query parameter changesNotSentForReview must not be set». Ningún lote
+de capturas se aplicó. La API no tiene otro modo de dejar la ficha como borrador en Play Console.
+
+Manel: «prefiero que lo dejes como estaba antes, que envíe a revisión los cambios […] Mostramos el
+aviso correspondiente […] luego cada usuario puede modificar la publicación gestionada por sí mismo».
+
+- El commit vuelve a llevar solo `changesInReviewBehavior=ERROR_IF_IN_REVIEW`: los cambios se envían
+  a revisión y nunca se cancela un envío que ya está en revisión.
+- Si Google contesta que esa edición no se puede enviar a revisión y pide
+  `changesNotSentForReview=true` (por ejemplo, tras un rechazo), el commit se repite una vez con el
+  parámetro y los cambios quedan pendientes en Play Console (`PlayClient.send`).
+- Los avisos de textos, versiones y capturas dicen que se envía a revisión y que la publicación
+  gestionada (Play Console › Resumen de publicación) evita que se publique sin pulsar «Publicar».
+- Sustituye la sección 18.

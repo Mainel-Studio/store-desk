@@ -48,7 +48,7 @@ void main() {
       final c = PlayClient.commitRequest('com.x', 'e1');
       expect(c.method, 'POST');
       expect(c.url,
-          '$_base/com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true');
+          '$_base/com.x/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW');
       expect(c.body, isEmpty);
     });
 
@@ -58,7 +58,6 @@ void main() {
         expect(
             Uri.parse(c.url.replaceAll(kGoogleEditId, 'x')).queryParameters, {
           'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW',
-          'changesNotSentForReview': 'true',
         });
       }
     });
@@ -207,7 +206,6 @@ void main() {
       final u = Uri.parse(r.url);
       expect(u.queryParameters, {
         'changesInReviewBehavior': 'ERROR_IF_IN_REVIEW',
-        'changesNotSentForReview': 'true',
       });
       expect(u.fragment, isEmpty);
     });

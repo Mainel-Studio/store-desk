@@ -445,7 +445,7 @@ void main() {
         'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits',
         'PATCH https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1/listings/es-ES',
         'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:validate',
-        'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW&changesNotSentForReview=true',
+        'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
       ]);
       expect(_resultDialog, findsOneWidget);
       expect(_in(_resultDialog, 'App Store · es-ES · Descripción: Aplicado'),
