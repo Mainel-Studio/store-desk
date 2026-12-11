@@ -405,10 +405,8 @@ void main() {
       expect(_outs(r), [_ok, _ok, _ok, _ok]);
       expect(f.sent.every((s) => s.request.method != 'DELETE'), isTrue);
       expect(f.sent[1].request.url, contains('/edits/E1/listings/en-US'));
-      expect(
-          f.sent.last.request.url,
-          endsWith(
-              ':commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW'));
+      expect(f.sent.last.request.url,
+          endsWith(':commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW'));
       expect(f.sent.last.request.url, contains('/edits/E1:commit'));
       expect(f.sent.last.request.url,
           p.steps.last.request.url.replaceFirst(kGoogleEditId, 'E1'));
@@ -438,10 +436,8 @@ void main() {
       final r = await f.run(plan());
       expect(_outs(r), [_skipped, _skipped, _skipped, _failed]);
       expect(r.perStep.last.error!.message, msg);
-      expect(
-          f.sent[f.sent.length - 2].request.url,
-          contains(
-              'changesInReviewBehavior=ERROR_IF_IN_REVIEW'));
+      expect(f.sent[f.sent.length - 2].request.url,
+          contains('changesInReviewBehavior=ERROR_IF_IN_REVIEW'));
       expect(f.sent.last.request.method, 'DELETE');
       expect(f.sent.last.request.url, endsWith('/edits/E1'));
       expect(r.perStep.first.reason, 'editDiscarded');
