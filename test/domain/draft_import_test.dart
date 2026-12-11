@@ -267,6 +267,39 @@ void main() {
     expect(shotKindOf(['es', 'google-play', 'feature-graphic.png'], langs),
         ('es', ImportShotKind.googleFeature));
     expect(shotKindOf(['es', 'app-store', 'otra.png'], langs), isNull);
+    expect(shotKindOf(['es', 'google-play', 'tablet-7', '01.png'], langs),
+        ('es', ImportShotKind.googleTablet7));
+    expect(shotKindOf(['es', 'google-play', 'tablet-10', '01.png'], langs),
+        ('es', ImportShotKind.googleTablet10));
+    expect(shotKindOf(['es', 'google-play', 'tablet-12', '01.png'], langs),
+        isNull);
+  });
+
+  test('capturas: tablets de Google con las de iPad', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      images: [
+        for (final k in [
+          ImportShotKind.googleTablet7,
+          ImportShotKind.googleTablet10
+        ])
+          for (final n in ['01.png', '02.png'])
+            ImportedShot('es', k, _img('${k.name}-$n', w: 2064, h: 2752)),
+      ],
+    );
+    final draft = {
+      for (final e in r.shots.draft.entries) e.key.toKeyString(): e.value
+    };
+    expect(draft.keys.toSet(), {
+      'google|es-ES|sevenInchScreenshots',
+      'google|es-ES|tenInchScreenshots',
+    });
+    expect(draft.values.map((v) => v.length), [2, 2]);
+    expect(r.skipped, ['ja: sin imágenes en la carpeta.']);
   });
 
   test('capturas: grupo de Apple por medidas, orden por nombre, Google', () {

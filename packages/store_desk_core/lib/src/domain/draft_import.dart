@@ -98,6 +98,12 @@ enum ImportShotKind {
 
   /// `<idioma>/google-play/feature-graphic.*`: gráfico destacado.
   googleFeature,
+
+  /// `<idioma>/google-play/tablet-7/*`: capturas de tablet de 7".
+  googleTablet7,
+
+  /// `<idioma>/google-play/tablet-10/*`: capturas de tablet de 10".
+  googleTablet10,
 }
 
 /// Una imagen ya descrita, con su idioma y tipo.
@@ -133,6 +139,8 @@ class ImportedShot {
       ('app-store', 'header') => ImportShotKind.appleHeader,
       ('app-store', 'search-results') => ImportShotKind.appleSearch,
       ('google-play', 'feature-graphic') => ImportShotKind.googleFeature,
+      ('google-play/tablet-7', _) => ImportShotKind.googleTablet7,
+      ('google-play/tablet-10', _) => ImportShotKind.googleTablet10,
       ('google-play', _) => ImportShotKind.google,
       _ => null,
     };
@@ -179,6 +187,8 @@ String _dirOf(ImportShotKind k) => switch (k) {
       ImportShotKind.appleSearch => 'app-store/search-results',
       ImportShotKind.google => 'google-play',
       ImportShotKind.googleFeature => 'google-play/feature-graphic',
+      ImportShotKind.googleTablet7 => 'google-play/tablet-7',
+      ImportShotKind.googleTablet10 => 'google-play/tablet-10',
     };
 
 /// Une las fichas y las imágenes al borrador de la app.
@@ -331,14 +341,23 @@ DraftImportResult importDraft({
       return imgs.take(max).toList();
     }
 
-    if (kind == ImportShotKind.google || kind == ImportShotKind.googleFeature) {
+    if (const {
+      ImportShotKind.google,
+      ImportShotKind.googleFeature,
+      ImportShotKind.googleTablet7,
+      ImportShotKind.googleTablet10,
+    }.contains(kind)) {
       final gLoc = loc?.googleLocale;
       if (!hasGoogle || gLoc == null) {
         skipped.add('$where: sin idioma de Google Play.');
         continue;
       }
-      final type =
-          kind == ImportShotKind.google ? 'phoneScreenshots' : 'featureGraphic';
+      final type = switch (kind) {
+        ImportShotKind.google => 'phoneScreenshots',
+        ImportShotKind.googleTablet7 => 'sevenInchScreenshots',
+        ImportShotKind.googleTablet10 => 'tenInchScreenshots',
+        _ => 'featureGraphic',
+      };
       final bad = [
         for (final i in imgs)
           for (final p in googleImageIssues(i, type)) '${i.fileName}: $p'

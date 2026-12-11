@@ -21,6 +21,8 @@ For the whole process, from generating images to applying, see [Prepare a releas
 │   └── google-play/
 │       ├── 01-….png                # phone screenshots, in file-name order
 │       ├── …
+│       ├── tablet-7/               # 7" tablet screenshots (optional)
+│       ├── tablet-10/              # 10" tablet screenshots (optional)
 │       └── feature-graphic.png     # feature graphic (optional)
 └── <lang>/…
 ```
@@ -83,6 +85,8 @@ Each language needs at least one of `ios_locale` or `play_locale`. Any field can
 | `app-store/header.*` | Product page header, all devices | 3840×1646 or 5244×2950 PNG, no transparency |
 | `app-store/search-results.*` | Search results image, all devices | 1920×1280 to 3840×2560, or 5244×2950; PNG or JPEG, no transparency |
 | `google-play/*` | Phone screenshots | Google Play limits, 2 to 8 images |
+| `google-play/tablet-7/*` | 7" tablet screenshots | Google Play limits, up to 8 images |
+| `google-play/tablet-10/*` | 10" tablet screenshots | Google Play limits, up to 8 images |
 | `google-play/feature-graphic.*` | Feature graphic | 1024×500 |
 
 The App Store sizes come from App Store Connect each time you import. The values above are those App Store Connect reported on 2026-12-10. If no slot accepts an image, Store Desk lists the image in the summary and does not import it.

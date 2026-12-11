@@ -11,6 +11,7 @@ This guide covers preparing store texts and images for a new version of any app 
 | App Store | Product page header | 3840×1646 PNG | No transparency. |
 | App Store | Search results image | 3840×2560 | PNG or JPEG, no transparency. |
 | Google Play | Phone screenshots | 1080×1920 | 2 to 8 images. |
+| Google Play | 7" and 10" tablet screenshots | Same files as the iPad 13" set (2064×2752) | Google Play accepts them as they are: each side between 320 and 3840 px, long side at most twice the short one. |
 | Google Play | Feature graphic | 1024×500 | |
 
 Up to 10 screenshots per App Store size are allowed. All screenshots are PNG without transparency.
@@ -30,6 +31,8 @@ Render the screenshots from the app's current code, one set per language and dev
 <lang>/app-store/iphone/      01-….png … (1206×2622)
 <lang>/app-store/ipad-13/     01-….png … (2064×2752)
 <lang>/google-play/           01-….png … (1080×1920)
+<lang>/google-play/tablet-7/  copy of the iPad 13" set
+<lang>/google-play/tablet-10/ copy of the iPad 13" set
 ```
 
 - Number the files (`01-`, `02-`, …). Store Desk places them in file-name order.
