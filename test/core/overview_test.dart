@@ -238,7 +238,7 @@ void main() {
   });
 
   group('decodeUtf16Csv', () {
-    const csv = 'Date,Package Name,Daily Device Installs\n'
+    const csv = 'Date,Package Name,Install events\n'
         '2026-11-30,"com.x, y",3\n'
         '\n'
         '2026-12-01,"say ""hi""",4\n';
@@ -248,13 +248,13 @@ void main() {
       expect(rows[0]['Date'], '2026-11-30');
       expect(rows[0]['Package Name'], 'com.x, y');
       expect(rows[1]['Package Name'], 'say "hi"');
-      expect(rows[1]['Daily Device Installs'], '4');
+      expect(rows[1]['Install events'], '4');
     });
 
     test('UTF-16 BE with BOM', () {
       final rows = decodeUtf16Csv(utf16(csv, le: false));
       expect(rows, hasLength(2));
-      expect(rows[0]['Daily Device Installs'], '3');
+      expect(rows[0]['Install events'], '3');
     });
 
     test('no BOM is UTF-8, with or without a UTF-8 BOM, CRLF too', () {
@@ -277,7 +277,7 @@ void main() {
 
   group('Google reports', () {
     final rows = decodeUtf16Csv(utf16(
-        'Date,Package Name,Daily Device Installs,Total Average Rating\n'
+        'Date,Package Name,Install events,Total Average Rating\n'
         '2026-11-30,p,5,4.1\n'
         '2026-12-01,p,7,4.2\n'
         '2026-10-31,p,100,3.0\n'

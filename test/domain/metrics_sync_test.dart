@@ -305,7 +305,7 @@ void main() {
 
   group('Google', () {
     String installs(Map<String, int> byDay) =>
-        'Date,Package name,Daily Device Installs\n'
+        'Date,Package name,Install events\n'
         '${byDay.entries.map((e) => '${e.key},$_pkg,${e.value}').join('\n')}\n';
     String ratings(Map<String, String> byDay) =>
         'Date,Package Name,Daily Average Rating,Total Average Rating\n'

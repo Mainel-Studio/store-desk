@@ -32,7 +32,7 @@ status: approved
   `appStoreState`) en `READY_FOR_DISTRIBUTION` o `READY_FOR_SALE`, en cualquier plataforma. Google
   Play = la pista `production` tiene una release con estado `completed` o `inProgress`.
 - **Descargas:** App Store = suma de `Units` con `Product Type Identifier` ∈ {`1`, `1F`, `1T`,
-  `F1`}, `Units` > 0 y `Apple Identifier` = id de la app. Google Play = suma de `Daily User Installs` del informe
+  `F1`}, `Units` > 0 y `Apple Identifier` = id de la app. Google Play = suma de `Install events` (todas las instalaciones) del informe
   de instalaciones de la app.
 - **Ingresos (brutos, US$):** App Store = Σ `Units × Customer Price` por `Customer Currency`, solo
   filas con `Units` > 0 (las devoluciones vienen en negativo y no se restan), de la app (`Apple Identifier` = id) o de sus compras (`Parent Identifier` = SKU de la app).

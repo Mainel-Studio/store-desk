@@ -253,8 +253,8 @@ void main() {
   test('CA15: a saved Google bucket is kept; another bucket is not', () async {
     final objects = <String, List<int>>{
       for (final pkg in ['com.x'])
-        'stats/installs/installs_${pkg}_202610_overview.csv': utf16le(
-            'Date,Package Name,Daily Device Installs\n2026-10-01,$pkg,5\n'),
+        'stats/installs/installs_${pkg}_202610_overview.csv':
+            utf16le('Date,Package Name,Install events\n2026-10-01,$pkg,5\n'),
     };
     final play = PlayClient(
         GoogleCredentials(

@@ -107,8 +107,8 @@ const _appleCopyWithoutCountries = 1;
 /// identity (8f8ec89); 3 reads the package column whatever its case
 /// (Google writes «Package name»), so older copies, saved empty, are
 /// fetched again; 4 keeps `Daily Device Installs` instead of `Daily User
-/// Installs`.
-const kGoogleReportCopyVersion = 4;
+/// Installs`; 5 keeps `Install events`.
+const kGoogleReportCopyVersion = 5;
 
 /// Each store keeps its own format version, so a change to one store's rows
 /// does not throw away the other store's copies.
