@@ -2138,7 +2138,7 @@
       }
     }
   },
-  "shotsIntro": "Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. No se envía nada a revisión ni se publica.",
+  "shotsIntro": "Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. En App Store no se envía nada a revisión; en Google Play, al aplicar, sí.",
   "shotsApplying": "Enviando las capturas… (App Store puede tardar un par de minutos en procesarlas)",
   "shotsConfirmTitle": "¿Aplicar las capturas de {app}?",
   "@shotsConfirmTitle": {

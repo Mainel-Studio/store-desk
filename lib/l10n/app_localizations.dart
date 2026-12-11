@@ -4313,7 +4313,7 @@ abstract class AppLocalizations {
   /// No description provided for @shotsIntro.
   ///
   /// In es, this message translates to:
-  /// **'Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. No se envía nada a revisión ni se publica.'**
+  /// **'Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. En App Store no se envía nada a revisión; en Google Play, al aplicar, sí.'**
   String get shotsIntro;
 
   /// No description provided for @shotsApplying.

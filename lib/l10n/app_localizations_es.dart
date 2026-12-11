@@ -2806,7 +2806,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shotsIntro =>
-      'Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. No se envía nada a revisión ni se publica.';
+      'Elige las imágenes de cada idioma y dispositivo. Se guardan en este Mac hasta Aplicar. En App Store no se envía nada a revisión; en Google Play, al aplicar, sí.';
 
   @override
   String get shotsApplying =>

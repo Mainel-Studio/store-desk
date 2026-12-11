@@ -985,7 +985,7 @@
   "releaseSkipTrackChanged": "The production track changed on Google Play; nothing was sent.",
   "releaseHistoryName": "Version of {app}",
   "shotsTitle": "Screenshots of {app}",
-  "shotsIntro": "Choose the images for each language and device. They are saved on this Mac until Apply. Nothing is submitted for review or released.",
+  "shotsIntro": "Choose the images for each language and device. They are saved on this Mac until Apply. Nothing is sent for review on the App Store; on Google Play, applying does send them.",
   "shotsApplying": "Sending the screenshots… (the App Store can take a couple of minutes to process them)",
   "shotsConfirmTitle": "Apply the screenshots of {app}?",
   "shotsConfirmNote": "The screenshots now in these slots are replaced. On Google Play the change is sent for review: with managed publishing on it does not go live until you press «Publish» in Play Console; otherwise it goes live once Google approves it.",
