@@ -4151,4 +4151,25 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accountWarning => 'Conectada, con un aviso';
+
+  @override
+  String get shotsSelEmpty => 'Vaciar ranura…';
+
+  @override
+  String get shotsSelEmptyTitle => '¿Vaciar una ranura?';
+
+  @override
+  String shotsSelEmptyBody(int count, String locales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return 'Elige la ranura que se queda vacía en $_temp0 ($locales). Al aplicar se quitan de la tienda las imágenes que tenga. Puedes deshacerlo con «Dejar como en la tienda».';
+  }
+
+  @override
+  String get shotsSelEmptyNothing =>
+      'Esa ranura ya está vacía en la tienda en los idiomas seleccionados.';
 }
