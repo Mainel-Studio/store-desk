@@ -344,6 +344,8 @@ Riesgo: tier 2 (cambia cómo se escribe en las tiendas). Prueba real en el Mac d
 
 ## 18. Google: aplicar sin enviar a revisión (2026-12-10)
 
+> Sustituida por §19 (2026-12-11).
+
 Manel: «al subir cambios para Google Play no pasen directamente a producción, sino que se queden
 pendientes de enviar a revisión […] y que se envíen a revisión manualmente desde la consola, no desde
 nuestra app».
@@ -369,3 +371,7 @@ ficha. Decisión de Manel: volver a enviar a revisión y avisarlo.
   publicación gestionada de Play Console es la forma de decidir cuándo se publica.
 - `CoreCode.googleAutoReview` pasa a `googleManualReview`: explica el error contrario
   («Changes cannot be sent for review automatically», p. ej. tras un rechazo).
+- Preparar versión: el commit solo lleva un lanzamiento en borrador de producción, que Google no
+  revisa hasta que se publica; `releaseConfirmNote` sigue diciendo que no se envía a revisión
+  (comportamiento previo al PR 28; no comprobado de nuevo contra una app real).
+
