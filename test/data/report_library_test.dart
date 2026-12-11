@@ -638,6 +638,21 @@ void main() {
       });
     }
 
+    test('a format 4 Google sales copy is still read, not fetched again',
+        () async {
+      final google = _Google();
+      final store = MemoryReportCacheStore();
+      await store.write(
+          googleReportSpace(_bucket),
+          'sales-202610',
+          '{"v":4,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+              '"rows":[{"Order Charged Date":"2026-10-01"}]}');
+      final lib = ReportLibrary(store: store, clock: clock);
+      final rows = await lib.googleSales(google.client, _bucket, '202610');
+      expect(rows!.single['Order Charged Date'], '2026-10-01');
+      expect(google.hits, isEmpty);
+    });
+
     test('CA11: Google copy with non-text values is fetched again', () async {
       final google = _Google()
         ..objects['stats/installs/installs_com.x_202610_overview.csv'] =
