@@ -3084,5 +3084,19 @@
       }
     }
   },
-  "accountWarning": "Conectada, con un aviso"
+  "accountWarning": "Conectada, con un aviso",
+  "shotsSelEmpty": "Vaciar ranura…",
+  "shotsSelEmptyTitle": "¿Vaciar una ranura?",
+  "shotsSelEmptyBody": "Elige la ranura que se queda vacía en {count, plural, =1{1 idioma} other{{count} idiomas}} ({locales}). Al aplicar se quitan de la tienda las imágenes que tenga. Puedes deshacerlo con «Dejar como en la tienda».",
+  "@shotsSelEmptyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "shotsSelEmptyNothing": "Esa ranura ya está vacía en la tienda en los idiomas seleccionados."
 }

@@ -65,6 +65,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   /// Columnas que se ven en la matriz (para «Dejar como en la tienda»).
   List<ShotMatrixColumn> _matrixColumns = const [];
 
+  /// Estado de cada casilla de la matriz (la del último build).
+  ShotCellStatus Function(ShotSlot) _matrixCell =
+      (_) => const ShotCellStatus(ShotCellKind.absent);
+
   /// Enseñar también los tamaños antiguos de App Store (y TV y Wear de
   /// Google) en la matriz.
   bool _allDevices = false;
@@ -699,6 +703,80 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     if (mounted) setState(() => _selected = const {});
   }
 
+  /// «Vaciar ranura…» de la selección: deja vacía una columna en los
+  /// idiomas marcados. Al aplicar se quitan de la tienda las que haya.
+  Future<void> _emptySelection() async {
+    final l = context.l10n;
+    final columns = _matrixColumns;
+    if (columns.isEmpty) return;
+    final locales = _selected.toList()..sort();
+    var pick = columns.first;
+    final chosen = await showDialog<ShotMatrixColumn>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setInner) => AlertDialog(
+          title: Text(l.shotsSelEmptyTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.shotsSelEmptyBody(locales.length, locales.join(', '))),
+                const SizedBox(height: DeskSpace.sm),
+                RadioGroup<ShotMatrixColumn>(
+                  groupValue: pick,
+                  onChanged: (v) => setInner(() => pick = v ?? pick),
+                  child: Column(children: [
+                    for (final (i, c) in columns.indexed)
+                      RadioListTile<ShotMatrixColumn>(
+                        key: ValueKey('shots-sel-empty-$i'),
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        value: c,
+                        title: Text(
+                            '${c.store.label} · ${c.label.replaceAll('\n', ' · ')}'),
+                      ),
+                  ]),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+            FilledButton(
+                key: const ValueKey('shots-sel-empty-confirm'),
+                onPressed: () => Navigator.pop(ctx, pick),
+                child: Text(l.shotsSelEmpty)),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    // Solo los idiomas que la tienda tiene: con imágenes en la tienda, la
+    // ranura queda vacía; sin ninguna, basta con quitar lo del borrador.
+    final empty = <ShotSlot>[];
+    final drop = <ShotSlot>[];
+    for (final loc in locales) {
+      final slot = ShotSlot(chosen.store, loc, chosen.slot);
+      final cell = _matrixCell(slot);
+      if (cell.kind == ShotCellKind.absent || cell.inStore == null) continue;
+      if (cell.inStore! > 0) {
+        empty.add(slot);
+      } else if (cell.inDraft != null) {
+        drop.add(slot);
+      }
+    }
+    if (empty.isEmpty && drop.isEmpty) {
+      _snack(l.shotsSelEmptyNothing);
+      return;
+    }
+    await _update((s) => drop.fold(
+        empty.fold(s, (a, k) => a.withSlot(k, const [])),
+        (a, k) => a.withoutSlot(k)));
+    if (mounted) setState(() => _selected = const {});
+  }
+
   Widget _selectionBar() {
     final l = context.l10n;
     final theme = Theme.of(context);
@@ -729,6 +807,11 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               key: const ValueKey('shots-sel-leave'),
               onPressed: _leaveSelection,
               child: Text(l.shotsLeaveAsStore),
+            ),
+            OutlinedButton(
+              key: const ValueKey('shots-sel-empty'),
+              onPressed: _emptySelection,
+              child: Text(l.shotsSelEmpty),
             ),
             TextButton(
               key: const ValueKey('shots-sel-clear'),
@@ -814,6 +897,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     }
 
     _matrixColumns = [...appleColumns, ...googleColumns];
+    _matrixCell = (s) => shotCellStatus(s, shots, apple: apple, google: google);
     final matrixStores = [
       if (appleColumns.isNotEmpty)
         ShotMatrixStore(Store.apple, VersionScope.version, appleColumns,

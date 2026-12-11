@@ -1182,6 +1182,47 @@ void main() {
       expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
     });
 
+    testWidgets('matriz: vaciar una ranura en los idiomas marcados',
+        (tester) async {
+      final h = harness();
+      await h.open(tester);
+      final before = Map.of(h.shots.draft);
+      for (final loc in ['es-ES', 'ja', 'fr-FR']) {
+        await _tap(tester, find.byKey(ValueKey('shots-select-$loc')));
+      }
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty')));
+      expect(
+          find.textContaining('3 idiomas (es-ES, fr-FR, ja)'), findsOneWidget);
+      await _tap(tester, find.text('Cancelar'));
+      expect(h.shots.draft, before);
+
+      // Columna 0: la de App Store. es-ES tiene 2 en la tienda: se vacía.
+      // ja no tiene ninguna: solo se quita su borrador. fr-FR: nada.
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty-0')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty-confirm')));
+      expect(h.shots.draft[const ShotSlot(Store.apple, 'es-ES', dim)], isEmpty);
+      expect(h.shots.draft.containsKey(const ShotSlot(Store.apple, 'ja', dim)),
+          isFalse);
+      expect(
+          h.shots.draft.containsKey(const ShotSlot(Store.apple, 'fr-FR', dim)),
+          isFalse);
+      expect(
+          h.shots
+              .draft[const ShotSlot(Store.google, 'es-ES', 'phoneScreenshots')],
+          before[const ShotSlot(Store.google, 'es-ES', 'phoneScreenshots')]);
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+
+      // Ya vacía en la tienda: no se cambia nada y se avisa.
+      final now = Map.of(h.shots.draft);
+      await _tap(tester, find.byKey(const ValueKey('shots-select-fr-FR')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty-0')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-empty-confirm')));
+      expect(h.shots.draft, now);
+      expect(find.textContaining('ya está vacía en la tienda'), findsOneWidget);
+    });
+
     testWidgets('ancho de iPhone: barra y diálogo sin desbordes',
         (tester) async {
       final h = harness();

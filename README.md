@@ -15,6 +15,7 @@ Store Desk is a local desktop tool for indie app developers who manage in-app pu
 - **iOS build preview:** With Xcode and Flutter installed (plugins resolve through Swift Package Manager; CocoaPods is not used), run `flutter pub get --enforce-lockfile` followed by `flutter build ios --simulator --no-pub` from the project root. Credentials use the device Keychain. The mobile interface is being adapted; some flows still need end-to-end verification. Building for a physical device also requires selecting an Apple development team and provisioning in Xcode.
 - **CLI and MCP:** macOS and Dart 3.4 or later in the Dart 3.x series. Use the desktop app to link apps and configure credentials.
 - **Live store data:** access to App Store Connect, Google Play Console, or both. See the [account setup guide](docs/account-setup.md).
+- **Preparing a release in many languages:** see [Prepare a release folder](docs/prepare-release-folder.md) for the whole process and the image sizes we ship, and [Import a listing draft from a folder](docs/import-draft.md) for the folder and JSON layout.
 
 ## Run the desktop app
 

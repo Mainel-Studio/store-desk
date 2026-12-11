@@ -6230,6 +6230,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Conectada, con un aviso'**
   String get accountWarning;
+
+  /// No description provided for @shotsSelEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Vaciar ranura…'**
+  String get shotsSelEmpty;
+
+  /// No description provided for @shotsSelEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Vaciar una ranura?'**
+  String get shotsSelEmptyTitle;
+
+  /// No description provided for @shotsSelEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la ranura que se queda vacía en {count, plural, =1{1 idioma} other{{count} idiomas}} ({locales}). Al aplicar se quitan de la tienda las imágenes que tenga. Puedes deshacerlo con «Dejar como en la tienda».'**
+  String shotsSelEmptyBody(int count, String locales);
+
+  /// No description provided for @shotsSelEmptyNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa ranura ya está vacía en la tienda en los idiomas seleccionados.'**
+  String get shotsSelEmptyNothing;
 }
 
 class _AppLocalizationsDelegate

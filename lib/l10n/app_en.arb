@@ -1442,5 +1442,9 @@
       }
     }
   },
-  "accountWarning": "Connected, with a warning"
+  "accountWarning": "Connected, with a warning",
+  "shotsSelEmpty": "Empty slot…",
+  "shotsSelEmptyTitle": "Empty a slot?",
+  "shotsSelEmptyBody": "Choose the slot to leave empty in {count, plural, =1{1 language} other{{count} languages}} ({locales}). Applying removes its images from the store. Undo it with “Leave as in the store”.",
+  "shotsSelEmptyNothing": "That slot is already empty in the store for the selected languages."
 }

@@ -4139,4 +4139,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountWarning => 'Connected, with a warning';
+
+  @override
+  String get shotsSelEmpty => 'Empty slot…';
+
+  @override
+  String get shotsSelEmptyTitle => 'Empty a slot?';
+
+  @override
+  String shotsSelEmptyBody(int count, String locales) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return 'Choose the slot to leave empty in $_temp0 ($locales). Applying removes its images from the store. Undo it with “Leave as in the store”.';
+  }
+
+  @override
+  String get shotsSelEmptyNothing =>
+      'That slot is already empty in the store for the selected languages.';
 }
