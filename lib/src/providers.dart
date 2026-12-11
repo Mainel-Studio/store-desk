@@ -260,6 +260,17 @@ final selectedAppProvider = Provider<LinkedApp?>((ref) {
 /// `appleError`.
 typedef ListingKey = (String appId, String? platform);
 
+/// Cuánto se guarda una lectura de Google Play (ficha, capturas) después de
+/// salir de la pantalla. Cuesta consultas de una cuota diaria.
+const kStoreReadCache = Duration(minutes: 10);
+
+/// Mantiene vivo un proveedor autoDispose [d] más, aunque nadie lo mire.
+void _keepFor(Ref ref, Duration d) {
+  final link = ref.keepAlive();
+  final timer = Timer(d, link.close);
+  ref.onDispose(timer.cancel);
+}
+
 Future<LinkedApp?> _listingApp(Ref ref, String appId) async {
   // read, no watch: guardar la caché cambia localData y recargaría en bucle.
   final local = await ref.read(localDataProvider.future);
@@ -288,6 +299,7 @@ final googleListingProvider = FutureProvider.autoDispose
   if (app == null) return const ListingSnapshots();
   final r =
       await loadListingSnapshots(app, play: ref.watch(playClientProvider));
+  if (r.googleError == null) _keepFor(ref, kStoreReadCache);
   final google = r.google;
   final readAt = r.googleReadAt;
   if (google != null && readAt != null) {
@@ -473,7 +485,7 @@ typedef ScreenshotOps = ({
   Future<AppleShotsState?> Function(
       String appleAppId, String? platform) readApple,
   Future<GoogleShotsSnapshot> Function(
-      String pkg, List<String> languages) readGoogle,
+      String pkg, List<(String, String)> slots) readGoogle,
   AppleShotOps Function(String appleAppId) apple,
   GoogleShotOps Function(String pkg) google,
 });
@@ -491,7 +503,7 @@ final screenshotOpsProvider = Provider<ScreenshotOps>((ref) {
           groups: () => needAsc().readShotGroups(),
           placements: (id) => needAsc().readPlacements(id),
         ),
-    readGoogle: (pkg, languages) => needPlay().readShots(pkg, languages),
+    readGoogle: (pkg, slots) => needPlay().readShotSlots(pkg, slots),
     apple: (appId) => AppleShotOps(
           libraryId: () => needAsc().assetLibraryId(appId),
           send: (w) => needAsc().send(w),
@@ -521,7 +533,10 @@ final appleShotsProvider = FutureProvider.autoDispose
   return ref.watch(screenshotOpsProvider).readApple(appleId, platform);
 });
 
-/// Capturas de la ficha de Google Play, en los idiomas de la ficha.
+/// Capturas de la ficha de Google Play, en los idiomas de la ficha. Lee
+/// solo las ranuras que hacen falta ([readGoogleListingShots]) y guarda la
+/// lectura [kStoreReadCache] aunque se salga de la pantalla: cada ranura es
+/// una consulta a la cuota diaria de Google. «Recargar» la vuelve a pedir.
 final googleShotsProvider = FutureProvider.autoDispose
     .family<GoogleShotsSnapshot?, String>((ref, appId) async {
   final app = await _listingApp(ref, appId);
@@ -531,5 +546,16 @@ final googleShotsProvider = FutureProvider.autoDispose
   final err = listing.googleError;
   if (err != null) throw err;
   final langs = listing.google?.locales.keys.toList() ?? const <String>[];
-  return ref.watch(screenshotOpsProvider).readGoogle(pkg, langs);
+  // read, no watch: editar el borrador no tiene que volver a leer Google.
+  final draft =
+      (await ref.read(localDataProvider.future)).screenshots[appId]?.draft;
+  final ops = ref.watch(screenshotOpsProvider);
+  final snap = await readGoogleListingShots(
+    read: (slots) => ops.readGoogle(pkg, slots),
+    languages: langs,
+    defaultLanguage: listing.google?.defaultLanguage,
+    draft: draft?.keys ?? const [],
+  );
+  _keepFor(ref, kStoreReadCache);
+  return snap;
 });

@@ -5223,6 +5223,18 @@ abstract class AppLocalizations {
   /// **'Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.'**
   String get coreGoogleAutoReview;
 
+  /// No description provided for @coreGoogleDailySaveQuota.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play ha llegado al límite diario de cambios guardados de esta app. No se ha aplicado nada. Se renueva a medianoche de California (hacia las 9:00 en España).'**
+  String get coreGoogleDailySaveQuota;
+
+  /// No description provided for @coreGoogleDailyQueryQuota.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk ha gastado las consultas diarias a Google Play. Se renuevan a medianoche de California (hacia las 9:00 en España).'**
+  String get coreGoogleDailyQueryQuota;
+
   /// No description provided for @listingFieldApplePrivacyUrl.
   ///
   /// In es, this message translates to:

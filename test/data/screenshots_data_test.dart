@@ -231,6 +231,31 @@ void main() {
       expect(google.where((r) => r.url.path.contains(':commit')), isEmpty);
     });
 
+    test('readShotSlots sin ranuras no abre ninguna edición', () async {
+      final s = FakeStore([Route('POST', '/token', googleToken())]);
+      final snap = await play(s).readShotSlots('com.x', const []);
+      expect(snap.shots, isEmpty);
+      expect(
+          s.requests
+              .where((r) => r.url.host == 'androidpublisher.googleapis.com'),
+          isEmpty);
+    });
+
+    test('readShotSlots lee solo las ranuras pedidas', () async {
+      final s = FakeStore([
+        Route('POST', '/token', googleToken()),
+        Route('POST', '$_app/edits', fixture('listing/google_edit.json')),
+        Route('GET', '$_edit/listings/es-ES/phoneScreenshots',
+            fixture('screenshots/google_images.json')),
+        Route('DELETE', _edit, ''),
+      ]);
+      final snap = await play(s)
+          .readShotSlots('com.x', const [('es-ES', 'phoneScreenshots')]);
+      expect(snap.shots.keys, [('es-ES', 'phoneScreenshots')]);
+      final gets = s.requests.where((r) => r.method == 'GET');
+      expect(gets, hasLength(1));
+    });
+
     test('si una lectura falla, la edición se borra igual', () async {
       final s = FakeStore([
         Route('POST', '/token', googleToken()),

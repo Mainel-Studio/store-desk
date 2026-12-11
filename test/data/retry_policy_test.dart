@@ -210,4 +210,53 @@ void main() {
       expect(e.text?.code, CoreCode.googleAutoReview);
     });
   });
+
+  group('Google: cuotas diarias (Manel, 2026-12-11)', () {
+    const saveQuota = '{"error":{"code":403,"message":"Daily save quota '
+        'exceeded.","errors":[{"reason":"publishingDailySaveQuotaExceeded"}]}}';
+    const queryQuota = r'{"error":{"code":429,"message":"Quota exceeded '
+        r"for quota metric 'Queries' and limit 'Queries per day' of service "
+        r"""'androidpublisher.googleapis.com'","errors":[{"reason":"""
+        r'"rateLimitExceeded"}]}}';
+    const minuteQuota = r'{"error":{"code":429,"message":"Quota exceeded '
+        r"""for quota metric 'Queries' and limit 'Queries per minute'"}}""";
+
+    test('el 403 de commits del día se explica', () {
+      final e = ApiException.fromGoogle(403, saveQuota);
+      expect(e.status, 403);
+      expect(e.text?.code, CoreCode.googleDailySaveQuota);
+    });
+
+    test('el 429 de consultas del día se explica y no se repite', () async {
+      final waits = <Duration>[];
+      var n = 0;
+      final r = await sendWithRetry(() async {
+        n++;
+        return http.Response(queryQuota, 429);
+      }, method: 'GET', wait: (d) async => waits.add(d));
+      expect(n, 1);
+      expect(waits, isEmpty);
+      expect(ApiException.fromGoogle(r.statusCode, r.body).text?.code,
+          CoreCode.googleDailyQueryQuota);
+    });
+
+    test('el 429 por minuto se sigue repitiendo', () async {
+      var n = 0;
+      await sendWithRetry(() async {
+        n++;
+        return http.Response(minuteQuota, 429);
+      }, method: 'GET', wait: (_) async {});
+      expect(n, kRetryDelays.length + 1);
+      expect(ApiException.fromGoogle(429, minuteQuota).text, isNull);
+    });
+
+    test('otros 403 siguen con el mensaje de Google', () {
+      final e = ApiException.fromGoogle(
+          403,
+          '{"error":{"code":403,"message":"The caller does not have '
+          'permission"}}');
+      expect(e.text, isNull);
+      expect(e.message, 'The caller does not have permission');
+    });
+  });
 }

@@ -861,3 +861,64 @@ Future<AppleShotsState?> loadAppleShotsState({
     placements: placed,
   );
 }
+
+/// Lee las capturas de Google Play de la ficha gastando pocas consultas
+/// (cada ranura idioma + tipo es una consulta, y la cuota es diaria):
+///
+/// - el idioma por defecto ([defaultLanguage]), todos los tipos;
+/// - los demás idiomas, solo los tipos que tienen imágenes en el idioma por
+///   defecto (los demás suelen estar vacíos en toda la ficha) y los que
+///   tienen borrador en ese idioma.
+///
+/// Las ranuras que no se leen quedan «sin leer» en el resultado, no vacías.
+/// Sin idioma por defecto conocido, se leen todos los tipos de todos.
+/// [read] lee unas ranuras en una sola edición (ver
+/// [PlayClient.readShotSlots]).
+Future<GoogleShotsSnapshot> readGoogleListingShots({
+  required Future<GoogleShotsSnapshot> Function(List<(String, String)> slots)
+      read,
+  required List<String> languages,
+  String? defaultLanguage,
+  Iterable<ShotSlot> draft = const [],
+}) async {
+  if (defaultLanguage == null || !languages.contains(defaultLanguage)) {
+    final all = await read([
+      for (final lang in languages)
+        for (final type in kGoogleImageTypes) (lang, type)
+    ]);
+    return GoogleShotsSnapshot(all.shots, locales: languages.toSet());
+  }
+  final first = await read(
+      [for (final type in kGoogleImageTypes) (defaultLanguage, type)]);
+  final used = {
+    for (final type in kGoogleImageTypes)
+      if (first.of(defaultLanguage, type).isNotEmpty) type
+  };
+  final drafted = <(String, String)>{
+    for (final s in draft)
+      if (s.store == Store.google && kGoogleImageTypes.contains(s.slot))
+        (s.locale, s.slot)
+  };
+  final rest = <(String, String)>[
+    for (final lang in languages)
+      if (lang != defaultLanguage)
+        for (final type in kGoogleImageTypes)
+          if (used.contains(type) || drafted.contains((lang, type)))
+            (lang, type)
+  ];
+  final second = await read(rest);
+  return GoogleShotsSnapshot({...first.shots, ...second.shots},
+      locales: languages.toSet());
+}
+
+/// Las ranuras de Google con borrador en [languages] (las de otros idiomas
+/// no se pueden leer: la ficha no tiene ese idioma).
+List<(String, String)> googleDraftSlots(
+        AppScreenshots shots, List<String> languages) =>
+    [
+      for (final s in shots.draft.keys)
+        if (s.store == Store.google &&
+            kGoogleImageTypes.contains(s.slot) &&
+            languages.contains(s.locale))
+          (s.locale, s.slot)
+    ];

@@ -37,6 +37,16 @@ class ApiException implements Exception, CodedError {
       final j = jsonDecode(body) as Map<String, dynamic>;
       final e = j['error'];
       if (e is Map && e['message'] != null) {
+        // Cuotas diarias de Google: no se arreglan reintentando (ver
+        // retry_policy); se explica cuándo se renuevan.
+        if (isGoogleDailySaveQuota(status, body)) {
+          return ApiException.coded(
+              status, const CoreText(CoreCode.googleDailySaveQuota));
+        }
+        if (isGoogleDailyQueryQuota(status, body)) {
+          return ApiException.coded(
+              status, const CoreText(CoreCode.googleDailyQueryQuota));
+        }
         // Commit con changesNotSentForReview rechazado: se explica en vez del
         // texto en inglés de Google.
         if ('${e['message']}'.contains('changesNotSentForReview') &&
@@ -57,4 +67,21 @@ class ApiException implements Exception, CodedError {
 
   @override
   String toString() => status > 0 ? '($status) $message' : message;
+}
+
+/// 403 de Google Play: la app ha hecho hoy demasiados commits de ediciones
+/// («Daily save quota exceeded», `publishingDailySaveQuotaExceeded`). Es un
+/// límite por app; se renueva a medianoche, hora del Pacífico.
+bool isGoogleDailySaveQuota(int status, String body) =>
+    status == 403 &&
+    (body.contains('publishingDailySaveQuotaExceeded') ||
+        body.toLowerCase().contains('daily save quota'));
+
+/// 429 de Google por la cuota diaria de consultas del proyecto de Cloud
+/// («Queries per day», `dailyLimitExceeded`). Repetir no sirve hasta el día
+/// siguiente; los 429 por minuto sí se reintentan.
+bool isGoogleDailyQueryQuota(int status, String body) {
+  if (status != 429 && status != 403) return false;
+  final b = body.toLowerCase();
+  return b.contains('dailylimitexceeded') || b.contains('queries per day');
 }

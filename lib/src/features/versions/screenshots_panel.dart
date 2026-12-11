@@ -200,7 +200,15 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           .refresh(appleShotsProvider((app.id, _currentPlatform())).future);
     }
     if (stores.contains(Store.google) && _hasGoogle) {
-      google = await ref.refresh(googleShotsProvider(app.id).future);
+      // Solo las ranuras con borrador: el plan no mira otras, y cada ranura
+      // es una consulta a la cuota diaria de Google.
+      final listing = await ref.read(googleListingProvider(app.id).future);
+      final err = listing.googleError;
+      if (err != null) throw err;
+      final langs = listing.google?.locales.keys.toList() ?? const <String>[];
+      google = await ref
+          .read(screenshotOpsProvider)
+          .readGoogle(app.googlePackage!, googleDraftSlots(shots, langs));
     }
     return (
       planScreenshots(app, shots, apple: apple, google: google),

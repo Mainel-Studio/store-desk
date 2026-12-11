@@ -65,6 +65,8 @@ CoreText _sample(CoreCode code) => CoreText(
         ],
       CoreCode.appleNoBaseTerritory ||
       CoreCode.googleAutoReview ||
+      CoreCode.googleDailySaveQuota ||
+      CoreCode.googleDailyQueryQuota ||
       CoreCode.appleScheduleChanged ||
       CoreCode.googleRepeatedAppsPage ||
       CoreCode.googleOffersRepeatedToken ||
@@ -111,6 +113,13 @@ const _cliSpanish = <CoreCode, String>{
       'Google Play envía esta app a revisión automáticamente y no deja guardar '
           'los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › '
           'Resumen de publicación.',
+  CoreCode.googleDailySaveQuota:
+      'Google Play ha llegado al límite diario de cambios guardados de esta '
+          'app. No se ha aplicado nada. Se renueva a medianoche de California '
+          '(hacia las 9:00 en España).',
+  CoreCode.googleDailyQueryQuota:
+      'Store Desk ha gastado las consultas diarias a Google Play. Se renuevan '
+          'a medianoche de California (hacia las 9:00 en España).',
   CoreCode.appleNoBaseTerritory:
       'Apple no devolvió el territorio base del producto.',
   CoreCode.appleScheduleCheckFailed:
