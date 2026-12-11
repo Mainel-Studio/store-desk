@@ -4,6 +4,7 @@
 // Es la única parte del Overview que pide cosas a la red; los filtros de
 // fechas solo filtran el resultado.
 
+import '../core/desk_log.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
@@ -12,6 +13,8 @@ import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import '../data/report_library.dart';
 import 'portfolio_overview.dart';
+
+final _log = deskLogger('sync');
 
 /// Lo que dejó un refresco de una cuenta: el histórico, ya combinado con el
 /// guardado, y el primer fallo de la tienda si lo hubo (los días que faltan
@@ -261,8 +264,17 @@ Future<MetricsSync> syncAppleHistory({
     for (final s in appleHistoryPlan(window, history: history))
       if (!kept(s)) s,
   ];
+  final watch = Stopwatch()..start();
+  _log.info('Apple: refresco de ${ids.length} app(s), '
+      '${plan.length} informe(s) por leer'
+      '${force ? ' (forzado)' : ''}${range == null ? '' : ', periodo $range'}');
   final fetch = await _fetchApple(library, asc, vendor, plan, today,
       force: force, obsolete: obsolete);
+  _log.fine('Apple: informes leídos en ${watch.elapsedMilliseconds} ms: '
+      '${fetch.loaded.length} con datos, ${fetch.unpublished.length} día(s) '
+      'sin publicar, ${fetch.expired.length} caducado(s)'
+      '${fetch.blocked ? ', cortado por permiso o límite' : ''}');
+  if (fetch.error case final e?) _log.warning('Apple: fallo al leer', e);
 
   // Días que se pidieron: los que no llegaron ni esperan publicarse fallaron.
   final planned = <DateTime>{
@@ -389,6 +401,9 @@ Future<MetricsSync> syncAppleHistory({
     );
     products[id] = before == null ? fresh : before.merge(fresh);
   }
+  _log.info('Apple: refresco terminado en ${watch.elapsedMilliseconds} ms'
+      '${obsolete() ? ' (descartado: obsoleto)' : ''}'
+      '${fetch.error == null ? '' : ' con fallos'}');
   return (
     history: MetricsHistory(
         store: Store.apple,
@@ -496,6 +511,13 @@ Future<MetricsSync> syncGoogleHistory({
   final window = range ?? (from: DateTime.utc(2008), through: today);
   final ids = packages.toSet();
   Object? error;
+  final watch = Stopwatch()..start();
+  _log.info('Google: refresco de ${ids.length} paquete(s)'
+      '${force ? ' (forzado)' : ''}${range == null ? '' : ', periodo $range'}');
+  void fail(String what, Object e) {
+    error ??= e;
+    _log.warning('Google: fallo en $what', e);
+  }
 
   /// Los meses con informe bajo [prefix], o los del periodo si [range] lo
   /// fija. Null si no se pudo listar.
@@ -510,7 +532,7 @@ Future<MetricsSync> syncGoogleHistory({
       }.toList()
         ..sort();
     } catch (e) {
-      error ??= e;
+      fail('lista $prefix', e);
       return null;
     }
   }
@@ -531,7 +553,7 @@ Future<MetricsSync> syncGoogleHistory({
     try {
       rows = await library.googleSales(play, bucket, month, refresh: force);
     } catch (e) {
-      error ??= e;
+      fail('ventas $month', e);
       // Sin permiso para ver datos financieros, ningún mes se puede leer:
       // no se sigue preguntando.
       final denied = e is ApiException && e.status == 403;
@@ -577,6 +599,8 @@ Future<MetricsSync> syncGoogleHistory({
   final salesLast = salesCovered.isEmpty
       ? null
       : salesCovered.reduce((a, b) => a.isAfter(b) ? a : b);
+  _log.fine('Google: ventas de ${sales.length} mes(es) en '
+      '${watch.elapsedMilliseconds} ms, ${salesFailed.length} día(s) fallidos');
 
   final products = <String, ProductHistory>{};
   for (final id in ids) {
@@ -599,7 +623,7 @@ Future<MetricsSync> syncGoogleHistory({
         rows = await library.googleInstalls(play, bucket, id, month,
             refresh: force);
       } catch (e) {
-        error ??= e;
+        fail('instalaciones $id $month', e);
         installsFailed.addAll(_monthDays(month, window));
         continue;
       }
@@ -664,9 +688,12 @@ Future<MetricsSync> syncGoogleHistory({
           ratings.add(RatingPoint(day, Rating(average: value)));
         }
       } catch (e) {
-        error ??= e;
+        fail('valoraciones $id $month', e);
       }
     }
+    _log.fine('Google $id: ${months?.length ?? 0} mes(es) de instalaciones, '
+        '${installs.length} día(s) con datos, ${installsFailed.length} '
+        'fallido(s); ${ratings.length} valoración(es)');
 
     // Google publica con días de retraso: lo que falta tras el último día con
     // datos está pendiente, no fallido.
@@ -686,6 +713,9 @@ Future<MetricsSync> syncGoogleHistory({
     final before = previous?.products[id];
     products[id] = before == null ? fresh : before.merge(fresh);
   }
+  _log.info('Google: refresco terminado en ${watch.elapsedMilliseconds} ms'
+      '${obsolete() ? ' (descartado: obsoleto)' : ''}'
+      '${error == null ? '' : ' con fallos'}');
   return (
     history: MetricsHistory(
         store: Store.google,
