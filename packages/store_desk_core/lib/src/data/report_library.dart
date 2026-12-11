@@ -107,8 +107,11 @@ const _appleCopyWithoutCountries = 1;
 /// identity (8f8ec89); 3 reads the package column whatever its case
 /// (Google writes «Package name»), so older copies, saved empty, are
 /// fetched again; 4 keeps `Daily Device Installs` instead of `Daily User
-/// Installs`; 5 keeps `Install events`.
+/// Installs`; 5 keeps `Install events`. Only the installs copies changed in
+/// 5: a version 4 sales or ratings copy is still read, so the switch does
+/// not download every month's sales archive again.
 const kGoogleReportCopyVersion = 5;
+const _googleCopyBeforeInstallEvents = 4;
 
 /// Each store keeps its own format version, so a change to one store's rows
 /// does not throw away the other store's copies.
@@ -521,8 +524,11 @@ class ReportLibrary {
     if (raw == null || generation != _generation(space)) return null;
     try {
       final entry = _Entry.fromJson(jsonDecode(raw), _copyVersion(space),
-          older:
-              space.startsWith('apple-') ? _appleCopyWithoutCountries : null);
+          older: space.startsWith('apple-')
+              ? _appleCopyWithoutCountries
+              : key.startsWith('installs-')
+                  ? null
+                  : _googleCopyBeforeInstallEvents);
       decode(entry);
       return _memory['$space/$key'] = entry;
     } catch (_) {
