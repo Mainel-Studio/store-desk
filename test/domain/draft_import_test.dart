@@ -300,6 +300,39 @@ void main() {
     });
     expect(draft.values.map((v) => v.length), [2, 2]);
     expect(r.skipped, ['ja: sin imágenes en la carpeta.']);
+    expect(ImportShotKind.values.where((k) => k.isGoogle).toSet(), {
+      ImportShotKind.google,
+      ImportShotKind.googleFeature,
+      ImportShotKind.googleTablet7,
+      ImportShotKind.googleTablet10,
+    });
+  });
+
+  test('capturas: tablet con más de 8, la primera sin mínimo de móvil', () {
+    final r = importDraft(
+      locales: parseListingImport(_json),
+      draft: ListingDraft(),
+      shots: AppScreenshots(),
+      apple: _apple(),
+      google: _google(),
+      images: [
+        ImportedShot('es', ImportShotKind.googleTablet7,
+            _img('solo.png', w: 2064, h: 2752)),
+        for (var i = 1; i <= 9; i++)
+          ImportedShot('es', ImportShotKind.googleTablet10,
+              _img('0$i.png', w: 2064, h: 2752)),
+      ],
+    );
+    final draft = {
+      for (final e in r.shots.draft.entries) e.key.toKeyString(): e.value
+    };
+    expect(draft['google|es-ES|sevenInchScreenshots'], hasLength(1));
+    expect(draft['google|es-ES|tenInchScreenshots'], hasLength(8));
+    expect(r.skipped, [
+      'es/google-play/tablet-10: 9 imágenes, máximo 8; se importan las 8 '
+          'primeras.',
+      'ja: sin imágenes en la carpeta.',
+    ]);
   });
 
   test('capturas: grupo de Apple por medidas, orden por nombre, Google', () {

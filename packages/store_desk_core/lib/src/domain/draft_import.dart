@@ -106,6 +106,16 @@ enum ImportShotKind {
   googleTablet10,
 }
 
+extension ImportShotKindStore on ImportShotKind {
+  /// Va a Google Play (si no, a App Store).
+  bool get isGoogle => const {
+        ImportShotKind.google,
+        ImportShotKind.googleFeature,
+        ImportShotKind.googleTablet7,
+        ImportShotKind.googleTablet10,
+      }.contains(this);
+}
+
 /// Una imagen ya descrita, con su idioma y tipo.
 class ImportedShot {
   const ImportedShot(this.lang, this.kind, this.image);
@@ -341,12 +351,7 @@ DraftImportResult importDraft({
       return imgs.take(max).toList();
     }
 
-    if (const {
-      ImportShotKind.google,
-      ImportShotKind.googleFeature,
-      ImportShotKind.googleTablet7,
-      ImportShotKind.googleTablet10,
-    }.contains(kind)) {
+    if (kind.isGoogle) {
       final gLoc = loc?.googleLocale;
       if (!hasGoogle || gLoc == null) {
         skipped.add('$where: sin idioma de Google Play.');

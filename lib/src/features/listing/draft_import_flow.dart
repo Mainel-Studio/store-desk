@@ -153,9 +153,7 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
       if (app.googlePackage?.isNotEmpty ?? false) {
         googleListing = await ref.read(googleListingProvider(app.id).future);
       }
-      final wantsApple = read.shots.any((s) =>
-          s.kind != ImportShotKind.google &&
-          s.kind != ImportShotKind.googleFeature);
+      final wantsApple = read.shots.any((s) => !s.kind.isGoogle);
       if (wantsApple && app.appleAppId != null) {
         try {
           groups = (await ref.read(appleShotsProvider(key).future))?.groups ??
