@@ -436,10 +436,22 @@ class PlayClient {
       '/${Uri.encodeComponent(pkg)}/edits/${Uri.encodeComponent(editId)}'
       '/listings/${Uri.encodeComponent(lang)}/${Uri.encodeComponent(type)}';
 
-  /// Capturas de la ficha por idioma y tipo. Abre una edición temporal y la
-  /// borra SIEMPRE: nunca se confirma nada.
+  /// Capturas de la ficha: todos los tipos de [languages]. Abre una edición
+  /// temporal y la borra SIEMPRE: nunca se confirma nada.
   Future<GoogleShotsSnapshot> readShots(
-      String packageName, List<String> languages) async {
+          String packageName, List<String> languages) =>
+      readShotSlots(packageName, [
+        for (final lang in languages)
+          for (final type in kGoogleImageTypes) (lang, type)
+      ]);
+
+  /// Capturas de las ranuras [slots] (idioma, tipo), una consulta por ranura,
+  /// en una sola edición temporal que se borra SIEMPRE. Sin ranuras no se
+  /// abre ninguna edición. Las ranuras que no se piden no aparecen en el
+  /// resultado (cuentan como «sin leer», no como vacías).
+  Future<GoogleShotsSnapshot> readShotSlots(
+      String packageName, List<(String, String)> slots) async {
+    if (slots.isEmpty) return GoogleShotsSnapshot(const {});
     final pkg = Uri.encodeComponent(packageName);
     final edit = await _req('POST', '/$pkg/edits', body: const {});
     final editId = edit['id'];
@@ -450,11 +462,10 @@ class PlayClient {
     Object? readError;
     StackTrace? readStack;
     try {
-      for (final lang in languages) {
-        for (final type in kGoogleImageTypes) {
-          out[(lang, type)] =
-              await listShotsInEdit(packageName, editId, lang, type);
-        }
+      for (final (lang, type) in slots) {
+        if (out.containsKey((lang, type))) continue;
+        out[(lang, type)] =
+            await listShotsInEdit(packageName, editId, lang, type);
       }
     } catch (e, st) {
       readError = e;

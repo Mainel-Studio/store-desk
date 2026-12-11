@@ -209,6 +209,10 @@ class _Harness {
         googleTracksProvider
             .overrideWith((ref, _) async => const ReleaseSnapshots()),
         googleShotsProvider.overrideWith((ref, _) async => googleState()),
+        // Simular lee solo las ranuras con borrador de los idiomas de la ficha.
+        googleListingProvider.overrideWith((ref, _) async => ListingSnapshots(
+            google: GoogleListingSnapshot(
+                defaultLanguage: 'es-ES', locales: const {'es-ES': {}}))),
         appleListingProvider
             .overrideWith((ref, _) async => const ListingSnapshots()),
         screenshotOpsProvider.overrideWithValue(ops),

@@ -84,6 +84,7 @@ GoogleShotsSnapshot _google([List<GoogleShot>? now]) => GoogleShotsSnapshot({
     });
 
 void main() {
+  _readGoogleListingShotsTests();
   group('comprobación', () {
     test('App Store: medidas exactas, alfa y tamaño', () {
       expect(appleImageIssues(_img('a'), _group), isEmpty);
@@ -524,5 +525,68 @@ void main() {
         groups: () async => [],
         placements: (_) async => []);
     expect(none, isNull);
+  });
+}
+
+// Leer las capturas de Google gastando poca cuota (Manel, 2026-12-11).
+void _readGoogleListingShotsTests() {
+  group('readGoogleListingShots', () {
+    late List<List<(String, String)>> calls;
+    Future<GoogleShotsSnapshot> read(List<(String, String)> slots) async {
+      calls.add(slots);
+      return GoogleShotsSnapshot({
+        for (final s in slots)
+          s: s == ('es-ES', 'phoneScreenshots') ||
+                  s == ('es-ES', 'featureGraphic')
+              ? const [GoogleShot(id: 'x', sha256: 'x')]
+              : const <GoogleShot>[]
+      });
+    }
+
+    setUp(() => calls = []);
+
+    test('idioma por defecto entero; los demás, solo los tipos usados',
+        () async {
+      final snap = await readGoogleListingShots(
+        read: read,
+        languages: ['es-ES', 'fr-FR', 'de-DE'],
+        defaultLanguage: 'es-ES',
+        draft: const [
+          ShotSlot(Store.google, 'de-DE', 'tvScreenshots'),
+          ShotSlot(Store.apple, 'fr-FR', 'APP_IPHONE_67'),
+        ],
+      );
+      expect(calls, hasLength(2));
+      expect(calls[0], [for (final t in kGoogleImageTypes) ('es-ES', t)]);
+      expect(calls[1], [
+        ('fr-FR', 'phoneScreenshots'),
+        ('fr-FR', 'featureGraphic'),
+        ('de-DE', 'phoneScreenshots'),
+        ('de-DE', 'tvScreenshots'),
+        ('de-DE', 'featureGraphic'),
+      ]);
+      expect(snap.locales, {'es-ES', 'fr-FR', 'de-DE'});
+      expect(snap.unread('fr-FR', 'tvScreenshots'), isTrue);
+      expect(snap.unread('de-DE', 'tvScreenshots'), isFalse);
+      expect(snap.unread('es-ES', 'tvScreenshots'), isFalse);
+    });
+
+    test('sin idioma por defecto: todos los tipos de todos', () async {
+      final snap = await readGoogleListingShots(
+          read: read, languages: ['es-ES', 'fr-FR'], defaultLanguage: null);
+      expect(calls, hasLength(1));
+      expect(calls.single, hasLength(2 * kGoogleImageTypes.length));
+      expect(snap.locales, {'es-ES', 'fr-FR'});
+    });
+
+    test('ranuras con borrador: solo de Google y de idiomas de la ficha', () {
+      final shots = AppScreenshots(draft: {
+        ShotSlot(Store.google, 'es-ES', 'phoneScreenshots'): [],
+        ShotSlot(Store.google, 'ja-JP', 'phoneScreenshots'): [],
+        ShotSlot(Store.apple, 'es-ES', 'APP_IPHONE_67'): [],
+      });
+      expect(googleDraftSlots(shots, ['es-ES', 'fr-FR']),
+          [('es-ES', 'phoneScreenshots')]);
+    });
   });
 }

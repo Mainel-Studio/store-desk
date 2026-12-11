@@ -228,6 +228,28 @@ void main() {
       const ja = ShotSlot(Store.google, 'ja-JP', 'phoneScreenshots');
       expect(_cell(ja, _shots({})), const ShotCellStatus(ShotCellKind.absent));
     });
+
+    test('ranura de la ficha sin leer (cuota): cambio, no problema', () {
+      const tv = ShotSlot(Store.google, 'es-ES', 'tvScreenshots');
+      final snap = GoogleShotsSnapshot(
+          {('es-ES', 'phoneScreenshots'): const []},
+          locales: {'es-ES', 'fr-FR'});
+      expect(snap.unread('es-ES', 'tvScreenshots'), isTrue);
+      expect(snap.unread('es-ES', 'phoneScreenshots'), isFalse);
+      expect(snap.unread('ja-JP', 'tvScreenshots'), isFalse);
+      expect(_cell(tv, _shots({}), google: snap),
+          const ShotCellStatus(ShotCellKind.absent));
+      expect(
+          _cell(
+                  tv,
+                  _shots({
+                    tv: ['a']
+                  }),
+                  google: snap)
+              .kind,
+          ShotCellKind.changed);
+      expect(shotLocales(_shots({}), google: snap), ['es-ES', 'fr-FR']);
+    });
   });
 
   test('estado de un idioma: suma de sus casillas', () {

@@ -537,9 +537,20 @@ class GoogleShot {
 
 /// Capturas de la ficha de Google: (idioma, tipo) → lista en orden.
 class GoogleShotsSnapshot {
-  GoogleShotsSnapshot(Map<(String, String), List<GoogleShot>> shots)
-      : shots = Map.unmodifiable(shots);
+  GoogleShotsSnapshot(Map<(String, String), List<GoogleShot>> shots,
+      {Set<String>? locales})
+      : shots = Map.unmodifiable(shots),
+        locales =
+            Set.unmodifiable(locales ?? {for (final k in shots.keys) k.$1});
   final Map<(String, String), List<GoogleShot>> shots;
+
+  /// Idiomas de la ficha. Una ranura de uno de ellos que no está en [shots]
+  /// no se ha leído (para ahorrar cuota), no es que falte el idioma.
+  final Set<String> locales;
+
+  /// True si [locale] + [type] es de la ficha pero no se ha leído.
+  bool unread(String locale, String type) =>
+      locales.contains(locale) && !shots.containsKey((locale, type));
 
   List<GoogleShot> of(String locale, String type) =>
       shots[(locale, type)] ?? const [];

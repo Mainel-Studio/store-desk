@@ -55,6 +55,8 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     ref.invalidate(googleTracksProvider(app.id));
     ref.invalidate(appleShotsProvider);
     ref.invalidate(appleListingProvider);
+    ref.invalidate(googleListingProvider);
+    ref.invalidate(googleShotsProvider);
   }
 
   void _openShots({String? kind, String? locale, Store? store}) => setState(() {
