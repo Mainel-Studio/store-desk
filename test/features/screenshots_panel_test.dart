@@ -166,7 +166,13 @@ class _Harness {
           google.add('${w.method} ${w.url.split('/edits').last}');
           if (w.url.endsWith('/edits')) inEdit = null;
           if (w.method == 'DELETE') inEdit = [];
-          return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
+          return w.url.endsWith('/edits')
+              ? {
+                  'id': 'e1',
+                  'expiryTimeSeconds':
+                      '${DateTime.now().millisecondsSinceEpoch ~/ 1000 + 600}',
+                }
+              : {};
         },
         list: (edit, loc, type) async => inEdit ?? googleState().of(loc, type),
         upload: (edit, loc, type, bytes, mime) async {
@@ -203,6 +209,10 @@ class _Harness {
         googleTracksProvider
             .overrideWith((ref, _) async => const ReleaseSnapshots()),
         googleShotsProvider.overrideWith((ref, _) async => googleState()),
+        // Simular lee solo las ranuras con borrador de los idiomas de la ficha.
+        googleListingProvider.overrideWith((ref, _) async => ListingSnapshots(
+            google: GoogleListingSnapshot(
+                defaultLanguage: 'es-ES', locales: const {'es-ES': {}}))),
         appleListingProvider
             .overrideWith((ref, _) async => const ListingSnapshots()),
         screenshotOpsProvider.overrideWithValue(ops),
@@ -325,6 +335,11 @@ void main() {
     // Aplicar de verdad (con las tiendas falsas).
     await _tap(tester, find.byKey(const ValueKey('shots-apply')));
     await _tap(tester, find.byKey(const ValueKey('shots-confirm-apply')));
+    expect(find.byKey(const ValueKey('shots-google-review-dialog')),
+        findsOneWidget);
+    expect(h.google.where((c) => c.contains(':commit')), isEmpty);
+    expect(h.google.last, contains(':validate'));
+    await _tap(tester, find.byKey(const ValueKey('shots-google-send-review')));
     expect(find.byKey(const ValueKey('shots-result-dialog')), findsOneWidget);
     expect(h.apple, [
       'POST appAssetLibraryImages',
@@ -543,6 +558,11 @@ void main() {
 
     await _tap(tester, find.byKey(const ValueKey('shots-apply')));
     await _tap(tester, find.byKey(const ValueKey('shots-confirm-apply')));
+    expect(find.byKey(const ValueKey('shots-google-review-dialog')),
+        findsOneWidget);
+    expect(h.google.where((c) => c.contains(':commit')), isEmpty);
+    expect(h.google.last, contains(':validate'));
+    await _tap(tester, find.byKey(const ValueKey('shots-google-send-review')));
     expect(find.byKey(const ValueKey('shots-result-dialog')), findsOneWidget);
     expect(h.apple, [
       'POST appAssetLibraryImages',

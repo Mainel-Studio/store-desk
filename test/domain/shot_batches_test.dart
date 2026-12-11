@@ -185,25 +185,35 @@ void main() {
     late List<String> calls;
     late Set<String> failUploadIn;
     late int keepOnly;
+    late List<String> confirmedAfter;
 
     GoogleShotOps ops() {
       var edits = 0;
+      var shot = 0;
       final inEdit = <String, List<GoogleShot>>{};
+      final expiry = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 600;
       return GoogleShotOps(
         send: (w) async {
           final path = w.url.split('/applications/').last;
           calls.add('${w.method} ${path.split('?').first}');
-          if (path.endsWith('/edits')) return {'id': 'e${++edits}'};
-          if (w.method == 'DELETE') inEdit.clear();
+          if (path.endsWith('/edits')) {
+            return {'id': 'e${++edits}', 'expiryTimeSeconds': '$expiry'};
+          }
+          if (w.method == 'DELETE') {
+            // deleteall de un idioma y tipo: …/edits/e1/listings/es-ES/tipo
+            final parts = path.split('/');
+            inEdit.remove('${parts[2]} ${parts[parts.length - 2]}');
+          }
           return {};
         },
         list: (edit, loc, type) async => inEdit['$edit $loc'] ?? const [],
         upload: (edit, loc, type, bytes, mime) async {
           if (failUploadIn.contains(loc)) throw ApiException(503, 'busy');
           final l = inEdit.putIfAbsent('$edit $loc', () => []);
-          if (l.length < keepOnly) l.add(GoogleShot(id: 'x${l.length}'));
+          final s = GoogleShot(id: 'x${++shot}');
+          if (l.length < keepOnly) l.add(s);
           calls.add('UPLOAD $edit $loc');
-          return const GoogleShot(id: 'x');
+          return s;
         },
         deleteEdit: (id) async => calls.add('DELETE-EDIT $id'),
       );
@@ -213,36 +223,49 @@ void main() {
       calls = [];
       failUploadIn = {};
       keepOnly = 99;
+      confirmedAfter = [];
     });
 
-    Future<ShotApplyResult> apply(ShotPlan plan) =>
+    Future<ShotApplyResult> apply(ShotPlan plan, {bool confirm = true}) =>
         applyScreenshots(_app, _shots(['g1', 'g2']), plan,
             apple: null,
             bytesOf: (i) async => Uint8List(i.fileSize),
             googleOps: ops(),
+            confirmGoogle: (_) async {
+              confirmedAfter = [...calls];
+              return confirm;
+            },
             wait: (_) async {});
 
-    test('una edición y un commit por idioma y tipo', () async {
+    test('una sola edición validada y un único commit tras confirmar',
+        () async {
       final r = await apply(ShotPlan([
         _slot(Store.google, 'es-ES', 'phoneScreenshots', ['g1', 'g2']),
         _slot(Store.google, 'en-US', 'phoneScreenshots', ['g1']),
       ]));
       expect(r.slots.map((s) => s.outcome), [ShotOutcome.ok, ShotOutcome.ok]);
+      expect(calls.where((c) => c == 'POST com.x/edits'), hasLength(1));
+      expect(calls.where((c) => c.startsWith('UPLOAD')), hasLength(3));
+      expect(confirmedAfter.last, 'POST com.x/edits/e1:validate');
+      expect(confirmedAfter.where((c) => c.endsWith(':commit')), isEmpty);
       expect(calls.where((c) => c.endsWith(':commit')),
-          ['POST com.x/edits/e1:commit', 'POST com.x/edits/e2:commit']);
+          ['POST com.x/edits/e1:commit']);
+      expect(calls.where((c) => c.startsWith('DELETE-EDIT')), isEmpty);
     });
 
-    test('si un lote falla, se descarta solo su edición', () async {
-      failUploadIn = {'es-ES'};
+    test('si un lote falla, no se confirma ninguno y se descarta la edición',
+        () async {
+      failUploadIn = {'en-US'};
       final r = await apply(ShotPlan([
         _slot(Store.google, 'es-ES', 'phoneScreenshots', ['g1', 'g2']),
         _slot(Store.google, 'en-US', 'phoneScreenshots', ['g1']),
       ]));
-      expect(
-          r.slots.map((s) => s.outcome), [ShotOutcome.failed, ShotOutcome.ok]);
-      expect(calls, contains('DELETE-EDIT e1'));
-      expect(calls.where((c) => c.endsWith(':commit')),
-          ['POST com.x/edits/e2:commit']);
+      expect(r.slots.map((s) => s.outcome),
+          [ShotOutcome.failed, ShotOutcome.failed]);
+      expect(r.slots.first.error?.status, 503);
+      expect(confirmedAfter, isEmpty, reason: 'no se pide confirmar');
+      expect(calls.where((c) => c.endsWith(':commit')), isEmpty);
+      expect(calls.last, 'DELETE-EDIT e1');
     });
 
     test('si Google no guardó todas, no se confirma', () async {
@@ -251,7 +274,20 @@ void main() {
         _slot(Store.google, 'es-ES', 'phoneScreenshots', ['g1', 'g2']),
       ]));
       expect(r.slots.single.outcome, ShotOutcome.failed);
-      expect(r.slots.single.error?.message, contains('1 de 2'));
+      expect(r.slots.single.error?.message, contains('todas las imágenes'));
+      expect(confirmedAfter, isEmpty);
+      expect(calls.where((c) => c.endsWith(':commit')), isEmpty);
+      expect(calls.last, 'DELETE-EDIT e1');
+    });
+
+    test('sin confirmación se descarta la edición y no hay commit', () async {
+      final r = await apply(
+          ShotPlan([
+            _slot(Store.google, 'es-ES', 'phoneScreenshots', ['g1']),
+          ]),
+          confirm: false);
+      expect(r.slots.single.outcome, ShotOutcome.skipped);
+      expect(r.slots.single.reason, 'googleReviewNotConfirmed');
       expect(calls.where((c) => c.endsWith(':commit')), isEmpty);
       expect(calls.last, 'DELETE-EDIT e1');
     });
@@ -260,6 +296,7 @@ void main() {
   group('avance', () {
     test('cuenta imágenes por lote y acaba en el 100 %', () async {
       final seen = <WriteProgress>[];
+      final uploaded = <GoogleShot>[];
       final plan = ShotPlan([
         _slot(Store.apple, 'es-ES', _iphone, ['a', 'b']),
         _slot(Store.google, 'en-US', 'phoneScreenshots', ['a', 'b', 'c']),
@@ -268,6 +305,23 @@ void main() {
       await applyScreenshots(_app, _shots(['a', 'b', 'c']), plan,
           apple: null,
           bytesOf: (i) async => Uint8List(i.fileSize),
+          googleOps: GoogleShotOps(
+            send: (w) async => w.url.endsWith('/edits')
+                ? {
+                    'id': 'e1',
+                    'expiryTimeSeconds':
+                        '${DateTime.now().millisecondsSinceEpoch ~/ 1000 + 600}',
+                  }
+                : {},
+            list: (edit, loc, type) async => uploaded,
+            upload: (edit, loc, type, bytes, mime) async {
+              final s = GoogleShot(id: 'u${uploaded.length}');
+              uploaded.add(s);
+              return s;
+            },
+            deleteEdit: (_) async {},
+          ),
+          confirmGoogle: (_) async => true,
           onProgress: seen.add,
           wait: (_) async {});
       expect(seen.first.total, 8);

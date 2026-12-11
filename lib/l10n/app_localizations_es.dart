@@ -3326,6 +3326,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.';
 
   @override
+  String get shotsGoogleStageNote =>
+      'Google Play sube y valida estas ranuras en una edición temporal. No lo hagas durante otro despliegue de Play. No se envía nada a revisión hasta que vuelvas a confirmar. Las ranuras de App Store seleccionadas se aplican normalmente.';
+
+  @override
+  String get shotsApplyAppleNote =>
+      'Se sustituyen las capturas que hay ahora en estas ranuras de App Store.';
+
+  @override
+  String get shotsGoogleStageAction => 'Subir y validar';
+
+  @override
+  String get shotsGoogleStageReady =>
+      'Todas las ranuras de Google Play seleccionadas se han subido y validado en una edición temporal. No se han enviado a revisión. La edición puede caducar o invalidarse si se hace otro cambio.';
+
+  @override
+  String get shotsGoogleReviewAction => 'Enviar a revisión en Google Play';
+
+  @override
+  String get shotsGoogleKeepDraft => 'Conservar borrador local';
+
+  @override
+  String get shotsGoogleKeptDraft =>
+      'No se ha enviado. Se conserva el borrador local.';
+
+  @override
   String get shotsSendingTitle => 'Enviando las capturas';
 
   @override
@@ -3338,6 +3363,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get coreGoogleAutoReview =>
       'Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.';
+
+  @override
+  String get coreGoogleDailySaveQuota =>
+      'Google Play ha llegado al límite diario de cambios guardados de esta app. No se ha aplicado nada. Se renueva a medianoche de California (hacia las 9:00 en España).';
+
+  @override
+  String get coreGoogleDailyQueryQuota =>
+      'Store Desk ha gastado las consultas diarias a Google Play. Se renuevan a medianoche de California (hacia las 9:00 en España).';
 
   @override
   String get listingFieldApplePrivacyUrl => 'URL de la política de privacidad';

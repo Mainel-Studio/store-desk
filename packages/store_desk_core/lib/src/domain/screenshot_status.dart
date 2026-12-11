@@ -62,6 +62,9 @@ ShotCellStatus shotCellStatus(
   final want = shots.draft[slot];
   final isApple = slot.store == Store.apple;
   final read = isApple ? apple != null : google != null;
+  // Google lee solo las ranuras que hacen falta: una sin leer de un idioma
+  // de la ficha no es un problema (al simular se lee).
+  final unread = !isApple && (google?.unread(slot.locale, slot.slot) ?? false);
 
   // Lo que hay en la tienda, en la forma en que se compara con el borrador:
   // id de imagen local (Apple, por `appleAssets`) o sha256 (Google).
@@ -115,7 +118,7 @@ ShotCellStatus shotCellStatus(
         final img = shots.image(id);
         return img == null || (read && known && issues(img).isNotEmpty);
       }) ||
-      (read && (now == null || !known)) ||
+      (read && ((now == null && !unread) || !known)) ||
       (read && max > 0 && want.length > max) ||
       (want.isNotEmpty && want.length < min);
   if (bad) return as(ShotCellKind.problem);
@@ -165,8 +168,7 @@ List<String> shotLocales(
 }) =>
     {
       if (stores.contains(Store.apple)) ...?apple?.localeIds.keys,
-      if (stores.contains(Store.google))
-        for (final k in google?.shots.keys ?? const <(String, String)>[]) k.$1,
+      if (stores.contains(Store.google)) ...?google?.locales,
       for (final s in shots.draft.keys)
         if (stores.contains(s.store)) s.locale,
     }.toList()

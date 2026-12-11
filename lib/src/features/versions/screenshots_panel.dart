@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -18,7 +19,7 @@ import 'versions_page.dart' show versionPlatformLabel;
 
 /// «Capturas» (spec gestion-de-versiones, fase 5, solo imágenes): biblioteca
 /// propia de imágenes, borrador por tienda, idioma y dispositivo, y
-/// Simular / Aplicar. Nunca envía a revisión ni publica.
+/// Simular / Aplicar. Google Play pide confirmación aparte para enviar.
 ///
 /// Se abre en la matriz de todos los idiomas (rediseño, fase 1); una
 /// casilla abre su editor. La barra de lo pendiente se ve en las dos.
@@ -199,7 +200,15 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           .refresh(appleShotsProvider((app.id, _currentPlatform())).future);
     }
     if (stores.contains(Store.google) && _hasGoogle) {
-      google = await ref.refresh(googleShotsProvider(app.id).future);
+      // Solo las ranuras con borrador: el plan no mira otras, y cada ranura
+      // es una consulta a la cuota diaria de Google.
+      final listing = await ref.read(googleListingProvider(app.id).future);
+      final err = listing.googleError;
+      if (err != null) throw err;
+      final langs = listing.google?.locales.keys.toList() ?? const <String>[];
+      google = await ref
+          .read(screenshotOpsProvider)
+          .readGoogle(app.googlePackage!, googleDraftSlots(shots, langs));
     }
     return (
       planScreenshots(app, shots, apple: apple, google: google),
@@ -251,6 +260,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   Future<bool> _confirm(ShotPlan plan) async {
     final l = context.l10n;
     final shots = _shots();
+    final hasGoogle = plan.changes.any((s) => s.slot.store == Store.google);
+    final hasApple = plan.changes.any((s) => s.slot.store == Store.apple);
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
@@ -261,7 +272,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               height: 520,
               child: SelectionArea(
                 child: ListView(children: [
-                  Text(l.shotsConfirmNote,
+                  Text(
+                      hasGoogle
+                          ? l.shotsGoogleStageNote
+                          : l.shotsApplyAppleNote,
                       style: TextStyle(color: DeskStatus.of(ctx).warning)),
                   const SizedBox(height: DeskSpace.sm),
                   ShotPlanView(plan: plan, shots: shots),
@@ -275,11 +289,61 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               FilledButton(
                   key: const ValueKey('shots-confirm-apply'),
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l.apply)),
+                  child: Text(hasGoogle && !hasApple
+                      ? l.shotsGoogleStageAction
+                      : l.apply)),
             ],
           ),
         ) ??
         false;
+  }
+
+  Future<bool> _confirmGoogleReview(
+    ShotPlan original,
+    AppScreenshots staged,
+  ) async {
+    if (!mounted) return false;
+    final l = context.l10n;
+    final plan = ShotPlan(
+        original.changes.where((s) => s.slot.store == Store.google).toList());
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        key: const ValueKey('shots-google-review-dialog'),
+        title: Text('${app.name} · ${l.shotsGoogleReviewAction}'),
+        content: SizedBox(
+          width: 720,
+          height: 480,
+          child: ListView(children: [
+            Text(l.shotsGoogleStageReady),
+            const SizedBox(height: DeskSpace.sm),
+            Text(l.shotsConfirmNote),
+            const SizedBox(height: DeskSpace.sm),
+            ShotPlanView(plan: plan, shots: staged),
+          ]),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('shots-google-keep-draft'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.shotsGoogleKeepDraft),
+          ),
+          FilledButton(
+            key: const ValueKey('shots-google-send-review'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.shotsGoogleReviewAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return false;
+    // Un borrador modificado en paralelo no es el que se ha confirmado.
+    if (!plan.changes
+        .every((s) => listEquals(_shots().draft[s.slot], s.want))) {
+      _snack(l.releaseStoreChanged);
+      return false;
+    }
+    return true; // El dominio comprueba la caducidad justo antes del commit.
   }
 
   Future<void> _apply() async {
@@ -314,7 +378,9 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     try {
       await runWithWriteProgress(
         context,
-        title: l.shotsSendingTitle,
+        title: first.changes.any((s) => s.slot.store == Store.google)
+            ? l.shotsGoogleStageAction
+            : l.shotsSendingTitle,
         note: _hasApple ? l.shotsSendingNote : null,
         units: l.writeProgressImages,
         detail: (p) => shotProgressLine(l, p, freshApple),
@@ -333,6 +399,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
             bytesOf: (img) => library.bytes(appRef.id, img),
             appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
             googleOps: _hasGoogle ? ops.google(appRef.googlePackage!) : null,
+            confirmGoogle: (_) => _confirmGoogleReview(plan, used!),
             onProgress: report,
           );
         },
@@ -341,9 +408,9 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       _showError(e);
       return;
     }
-    if (!mounted) return;
     final res = result;
     if (res == null) {
+      if (!mounted) return;
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -418,7 +485,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
                 ShotOutcome.conflict => l.listingStatusConflict,
                 ShotOutcome.skipped => l.listingStatusSkipped(''),
               },
-              if (s.reason != null) shotIssueText(l, s.reason!, shots),
+              if (s.reason == 'googleReviewNotConfirmed')
+                l.shotsGoogleKeptDraft
+              else if (s.reason != null)
+                shotIssueText(l, s.reason!, shots),
             ].where((x) => x.trim().isNotEmpty).join(' · ')),
       if (r.googleCleanupError != null)
         row(Store.google.label, false, errorText(l, r.googleCleanupError!)),

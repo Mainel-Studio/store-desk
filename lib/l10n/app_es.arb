@@ -2508,10 +2508,19 @@
     }
   },
   "writeProgressRetryNote": "Se envía por lotes. Si la tienda está ocupada (503), se reintenta sola.",
+  "shotsGoogleStageNote": "Google Play sube y valida estas ranuras en una edición temporal. No lo hagas durante otro despliegue de Play. No se envía nada a revisión hasta que vuelvas a confirmar. Las ranuras de App Store seleccionadas se aplican normalmente.",
+  "shotsApplyAppleNote": "Se sustituyen las capturas que hay ahora en estas ranuras de App Store.",
+  "shotsGoogleStageAction": "Subir y validar",
+  "shotsGoogleStageReady": "Todas las ranuras de Google Play seleccionadas se han subido y validado en una edición temporal. No se han enviado a revisión. La edición puede caducar o invalidarse si se hace otro cambio.",
+  "shotsGoogleReviewAction": "Enviar a revisión en Google Play",
+  "shotsGoogleKeepDraft": "Conservar borrador local",
+  "shotsGoogleKeptDraft": "No se ha enviado. Se conserva el borrador local.",
   "shotsSendingTitle": "Enviando las capturas",
   "shotsSendingNote": "App Store tarda un poco en procesar cada imagen antes de colocarla.",
   "shotsAnyDevice": "Todos los dispositivos",
   "coreGoogleAutoReview": "Google Play envía esta app a revisión automáticamente y no deja guardar los cambios sin enviarlos. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.",
+  "coreGoogleDailySaveQuota": "Google Play ha llegado al límite diario de cambios guardados de esta app. No se ha aplicado nada. Se renueva a medianoche de California (hacia las 9:00 en España).",
+  "coreGoogleDailyQueryQuota": "Store Desk ha gastado las consultas diarias a Google Play. Se renuevan a medianoche de California (hacia las 9:00 en España).",
   "listingFieldApplePrivacyUrl": "URL de la política de privacidad",
   "listingFieldAppleSupportUrl": "URL de soporte",
   "listingCopyUrls": "Copiar URL a otros idiomas…",
@@ -3100,3 +3109,4 @@
   },
   "shotsSelEmptyNothing": "Esa ranura ya está vacía en la tienda en los idiomas seleccionados."
 }
+
