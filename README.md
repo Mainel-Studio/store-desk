@@ -27,6 +27,17 @@ flutter run -d macos
 
 The interface currently uses Spanish labels. Connect a store under **Cuentas** (Accounts), link an app in the catalog, and select a product. Use **Simular** (Preview) to review the proposed changes and **Aplicar** (Apply) to confirm them. **Historial** (History) shows the results of applied changes.
 
+### Debug log
+
+In debug builds the Flutter console shows a trace of what the app does: store sync, report reads (local copy or network), every store request with its status and time, and failures. Keys, tokens and headers are never logged. Choose the level with `STORE_DESK_LOG`: a general level (`finest`, `fine`/`debug`, `info`, `warning`, `off`) and, optionally, one per area (`sync`, `reports`, `http`, `app`):
+
+```bash
+flutter run -d macos --dart-define=STORE_DESK_LOG=finest            # everything
+flutter run -d macos --dart-define=STORE_DESK_LOG=info,http=fine    # quieter, requests in detail
+```
+
+Without the define, debug builds log at `fine` and release builds only log warnings.
+
 ## Use demo mode
 
 In the desktop app, open **Settings → General** and turn on **Demo mode**. The Overview shows two sample apps with synthetic publication status, downloads, revenue, and ratings. Open an app to simulate regional prices or edit sample listing drafts, and open **History** to see example operations.

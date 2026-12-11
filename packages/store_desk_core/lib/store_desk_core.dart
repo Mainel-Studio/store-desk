@@ -1,6 +1,7 @@
 export 'src/core/ad_history.dart';
 export 'src/core/core_text.dart';
 export 'src/core/countries.dart';
+export 'src/core/desk_log.dart';
 export 'src/core/discount_engine.dart';
 export 'src/core/keychain.dart';
 export 'src/core/listing_locales.dart';

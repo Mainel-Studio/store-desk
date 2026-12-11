@@ -7,6 +7,8 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../data/local/report_cache.dart';
 import '../../providers.dart';
 
+final _log = deskLogger('app');
+
 /// Firma de [refreshOverview]; se sustituye en las pruebas.
 typedef OverviewRefresher = Future<AppOverview> Function({
   required LinkedApp app,
@@ -252,8 +254,9 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       if (raw == null) return null;
       try {
         return MetricsHistory.fromJson(jsonDecode(raw));
-      } catch (_) {
+      } catch (e) {
         // Un histórico dañado se descarga de nuevo.
+        _log.warning('histórico guardado ilegible, se descarga de nuevo', e);
         return null;
       }
     }
@@ -265,7 +268,11 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     if (life.closed) return saved;
     final data = await ref.read(localDataProvider.future);
     if (life.closed) return saved;
+    _log.fine('histórico guardado: Apple '
+        '${saved.apple?.products.length ?? 0} app(s), Google '
+        '${saved.google?.products.length ?? 0} paquete(s)');
     if (_missing(saved, data)) {
+      _log.info('sin histórico de alguna cuenta: se espera a la descarga');
       // Nada guardado: se espera a la primera descarga, para no enseñar
       // ceros mientras llega.
       return await _run(life, saved, force: false) ?? saved;
@@ -312,6 +319,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     if (life.closed) return;
     if (_running != null) {
       if (force) _forceAgain = true;
+      _log.fine('refresco ya en marcha${force ? ': se repetirá forzado' : ''}');
       return;
     }
     final current = state.valueOrNull;
@@ -319,7 +327,10 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     if (!force) {
       final data = await ref.read(localDataProvider.future);
       if (life.closed) return;
-      if (!_due(current, data, ref.read(overviewClockProvider)())) return;
+      if (!_due(current, data, ref.read(overviewClockProvider)())) {
+        _log.fine('histórico al día: no se pregunta a las tiendas');
+        return;
+      }
       // Otro sync() pudo empezar mientras se esperaba: uno a la vez.
       if (_running != null) return;
     }
@@ -333,6 +344,8 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     final error = ref.read(metricsSyncErrorProvider.notifier);
     final token = _running = Object();
     busy.state = true;
+    final watch = Stopwatch()..start();
+    _log.info('refresco del histórico: empieza${force ? ' (forzado)' : ''}');
     try {
       // Las claves salen del llavero sin esperar: sin ellas, la tienda
       // parecería no enlazada.
@@ -372,6 +385,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
           await library.writeHistory(
               space, jsonEncode(history.toJson()), generation);
         } catch (e) {
+          _log.warning('no se pudo guardar el histórico de ${store.name}', e);
           failures[store] ??= e;
         }
         return history;
@@ -381,11 +395,18 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
           Store.apple, result.apple?.history, appleSpace, appleGeneration);
       final google = await keep(
           Store.google, result.google?.history, googleSpace, googleGeneration);
-      if (life.closed) return null;
+      if (life.closed) {
+        _log.fine('refresco descartado: la pantalla cambió');
+        return null;
+      }
       error.state = failures;
+      _log.info('refresco del histórico: termina en '
+          '${watch.elapsedMilliseconds} ms'
+          '${failures.isEmpty ? '' : ', fallos en ${failures.keys.map((s) => s.name).join(', ')}'}');
       return MetricsHistories(
           apple: apple ?? previous.apple, google: google ?? previous.google);
-    } catch (e) {
+    } catch (e, st) {
+      _log.severe('refresco del histórico: falla', e, st);
       if (!life.closed) {
         error.state = {Store.apple: e, Store.google: e};
       }

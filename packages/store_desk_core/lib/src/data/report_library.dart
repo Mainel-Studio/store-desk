@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../core/desk_log.dart';
 import '../core/overview.dart';
 import 'api_exception.dart';
 import 'apple/asc_client.dart';
 import 'google/play_client.dart';
 import 'local/mac_paths.dart';
+
+final _log = deskLogger('reports');
 
 /// Where report copies live. One [space] per store account; a key never
 /// contains the vendor number, the bucket or any credential.
@@ -232,17 +235,21 @@ class ReportLibrary {
     if (cached != null &&
         !_beforeCountries(cached, frequency, date) &&
         (cached.definitive || (!refresh && cached.fresh(_clock())))) {
+      _log.finer('Apple $key: copia local');
       return _appleRows(cached);
     }
     final memo = '$space/$key';
     if (!retry) {
       final miss = _miss(memo);
       if (miss != null) {
+        _log.finer('Apple $key: sin informe (recordado)');
         if (miss.$2 case final Object error) throw error;
         return null;
       }
     }
     final result = await _once(memo, () async {
+      _log.fine('Apple $key: se pide a la tienda'
+          '${cached == null ? '' : ' (copia caducada)'}');
       final String? text;
       try {
         text = await asc.portfolioSalesSummary(vendor, date, frequency);
@@ -437,15 +444,19 @@ class ReportLibrary {
     final cached = await _readEntry(space, key, generation, _googleRows);
     if (cached != null &&
         (cached.definitive || (!refresh && cached.fresh(_clock())))) {
+      _log.finer('Google $key: copia local');
       return _googleRows(cached);
     }
     final memo = '$space/$key';
     final miss = refresh ? null : _miss(memo);
     if (miss != null) {
+      _log.finer('Google $key: sin informe (recordado)');
       if (miss.$2 case final Object error) throw error;
       return null;
     }
     final result = await _once(memo, () async {
+      _log.fine('Google $key: se pide a la tienda'
+          '${cached == null ? '' : ' (copia caducada)'}');
       final List<Map<String, String>>? rows;
       try {
         rows = await load();

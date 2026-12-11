@@ -13,8 +13,11 @@ import '../../core/models.dart';
 import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
+import '../../core/desk_log.dart';
 import '../api_exception.dart';
 import '../retry_policy.dart';
+
+final _log = deskLogger('http');
 
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
@@ -80,7 +83,7 @@ class AscClient {
     // El token solo viaja a App Store Connect (también en los `links.next`).
     final uri = _ascUri(pathOrUrl);
     final r = await sendWithRetry(() => _http.get(uri, headers: _headers),
-        method: 'GET', wait: _retryDelay);
+        method: 'GET', wait: _retryDelay, uri: uri);
     if (r.statusCode >= 400) {
       throw ApiException.fromApple(r.statusCode, r.body);
     }
@@ -100,7 +103,7 @@ class AscClient {
         ..headers.addAll(_headers)
         ..body = jsonEncode(w.body);
       return http.Response.fromStream(await _http.send(req));
-    }, method: w.method, wait: _retryDelay);
+    }, method: w.method, wait: _retryDelay, uri: uri);
     if (r.statusCode >= 400) {
       throw ApiException.fromApple(r.statusCode, r.body);
     }
@@ -475,10 +478,13 @@ class AscClient {
         'filter[vendorNumber]': vendorNumber,
         'filter[reportDate]': date,
       }).toString());
+      final watch = Stopwatch()..start();
       final r = await _http.get(uri, headers: {
         'Authorization': 'Bearer ${_bearer()}',
         'Accept': 'application/a-gzip',
       });
+      _log.fine('GET salesReports $frequency $date -> ${r.statusCode} '
+          '(${watch.elapsedMilliseconds} ms, ${r.bodyBytes.length} B)');
       if (r.statusCode == 429 && attempt < 3) {
         await _retryDelay(Duration(seconds: 5 * (attempt + 1)));
         continue;
@@ -1514,7 +1520,7 @@ class AscClient {
           ..headers.addAll(o.headers)
           ..bodyBytes = part;
         return http.Response.fromStream(await _http.send(req));
-      }, method: o.method, wait: _retryDelay);
+      }, method: o.method, wait: _retryDelay, uri: uri);
       if (r.statusCode >= 400) {
         throw ApiException(
             r.statusCode, 'La subida a Apple falló (${r.statusCode}).');

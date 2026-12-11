@@ -3,6 +3,10 @@ import 'dart:io' show HttpException, SocketException;
 
 import 'package:http/http.dart' as http;
 
+import '../core/desk_log.dart';
+
+final _log = deskLogger('http');
+
 /// Esperas entre reintentos de una petición a las tiendas: 2, 5, 15 y 30 s
 /// (menos de un minuto en total). Después se muestra el error.
 const kRetryDelays = [
@@ -63,23 +67,41 @@ Future<http.Response> sendWithRetry(
   bool commit = false,
   required Future<void> Function(Duration) wait,
   List<Duration> delays = kRetryDelays,
+  Uri? uri,
 }) async {
+  // Solo método, ruta y estado: nunca cabeceras ni cuerpo (llevan el token).
+  final target = uri == null ? method : '$method ${logUri(uri)}';
   for (var i = 0;; i++) {
+    final watch = Stopwatch()..start();
     final http.Response r;
     try {
       r = await attempt();
     } catch (e) {
       if (i < delays.length &&
           shouldRetryNetworkError(method, e, commit: commit)) {
+        _log.warning('$target: fallo de red (${e.runtimeType}), '
+            'reintento ${i + 1} en ${delays[i].inSeconds} s');
         await wait(delays[i]);
         continue;
       }
+      _log.warning('$target: fallo de red tras ${i + 1} intento(s)', e);
       rethrow;
     }
+    final ms = watch.elapsedMilliseconds;
     if (i < delays.length &&
         shouldRetryStatus(method, r.statusCode, commit: commit)) {
-      await wait(retryAfterOf(r) ?? delays[i]);
+      final pause = retryAfterOf(r) ?? delays[i];
+      _log.warning('$target -> ${r.statusCode} ($ms ms), '
+          'reintento ${i + 1} en ${pause.inSeconds} s');
+      await wait(pause);
       continue;
+    }
+    final line = '$target -> ${r.statusCode} ($ms ms, '
+        '${r.bodyBytes.length} B)';
+    if (r.statusCode >= 400) {
+      _log.info(line);
+    } else {
+      _log.fine(line);
     }
     return r;
   }

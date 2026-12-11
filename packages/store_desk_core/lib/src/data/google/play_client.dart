@@ -119,7 +119,11 @@ class PlayClient {
         ..headers['Content-Type'] = 'application/json';
       if (body != null) req.body = jsonEncode(body);
       return http.Response.fromStream(await _http.send(req));
-    }, method: method, commit: uri.path.endsWith(':commit'), wait: _retryDelay);
+    },
+        method: method,
+        commit: uri.path.endsWith(':commit'),
+        wait: _retryDelay,
+        uri: uri);
     if (r.statusCode >= 400) {
       throw ApiException.fromGoogle(r.statusCode, r.body);
     }
@@ -488,7 +492,7 @@ class PlayClient {
         ..headers['Content-Type'] = mimeType
         ..bodyBytes = bytes;
       return http.Response.fromStream(await _http.send(req));
-    }, method: 'POST', wait: _retryDelay);
+    }, method: 'POST', wait: _retryDelay, uri: uri);
     if (r.statusCode >= 400) {
       throw ApiException.fromGoogle(r.statusCode, r.body);
     }

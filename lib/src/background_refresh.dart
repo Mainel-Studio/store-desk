@@ -10,6 +10,8 @@ import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 import 'widget_bridge.dart';
 
+final _log = deskLogger('app');
+
 /// Lee un proveedor: vale `ref.read` y `container.read`.
 typedef Reader = T Function<T>(ProviderListenable<T> provider);
 
@@ -29,7 +31,7 @@ Future<void> _syncAdMob(Reader read) async {
     final err = await read(admobSyncOnceProvider)(creds);
     read(admobSyncFailedProvider.notifier).state = err != null;
   } catch (e) {
-    debugPrint('background refresh: AdMob ${e.runtimeType}');
+    _log.warning('refresco en segundo plano: AdMob ${e.runtimeType}');
   }
 }
 
@@ -38,6 +40,7 @@ Future<void> _syncAdMob(Reader read) async {
 /// tiendas dentro del mismo presupuesto. Devuelve si fue bien. No lanza.
 Future<bool> refreshForWidgets(Reader read,
     {Duration budget = kBackgroundRefreshBudget}) async {
+  _log.info('refresco en segundo plano: empieza');
   try {
     await Future.wait<void>([
       () async {
@@ -52,7 +55,7 @@ Future<bool> refreshForWidgets(Reader read,
       _syncAdMob(read),
     ]).timeout(budget);
   } catch (e) {
-    debugPrint('background refresh: $e');
+    _log.warning('refresco en segundo plano', e);
   }
   try {
     // Sin poder leer el Llavero (iPhone bloqueado) no llegó nada nuevo y no
@@ -70,7 +73,7 @@ Future<bool> refreshForWidgets(Reader read,
         adHistory: await read(admobHistoryProvider.future)));
     return read(metricsSyncErrorProvider).isEmpty;
   } catch (e) {
-    debugPrint('background refresh: $e');
+    _log.warning('refresco en segundo plano', e);
     return false;
   }
 }
