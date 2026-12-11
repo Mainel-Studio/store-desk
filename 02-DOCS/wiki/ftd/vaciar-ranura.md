@@ -17,10 +17,10 @@ Pedido por Manel el 2026-12-11 al preparar Sudokuly 1.2.1 («un botón de vaciar
 ## Checklist
 - [x] Acción y diálogo — test `matriz: vaciar una ranura en los idiomas marcados`.
 - [x] Suite sin goldens y analyze limpios.
-- [ ] Revisión (tier 1, un revisor).
+- [x] Revisión (tier 1, un revisor): solo se vacían los idiomas que la tienda tiene con imágenes; sin imágenes en la tienda se quita el borrador; si no queda nada, aviso. Cubierto en el mismo test.
 
 ## Evidence
-- `flutter test --exclude-tags golden`: 1.845 pasan. `flutter analyze lib test packages/store_desk_core`: sin problemas.
+- `flutter test --exclude-tags golden`: 1.845 pasan (tras la revisión, igual). `flutter analyze lib test packages/store_desk_core`: sin problemas.
 
 ## Next
 Revisión y subir a main; Manel lo usa para quitar las de 6,9" de Sudokuly 1.2.1.
