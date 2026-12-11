@@ -1,5 +1,7 @@
 # Import a listing draft from a folder
 
+For the whole process, from generating images to applying, see [Prepare a release folder](prepare-release-folder.md).
+
 **Importar borrador…** (Import draft) on the **Textos** page loads store texts and images for one app from a folder on disk into the app's local draft. Nothing is sent to App Store or Google Play. After the import, review the draft, then use **Simular** and **Aplicar** as usual.
 
 ## Folder layout
@@ -76,7 +78,7 @@ Each language needs at least one of `ios_locale` or `play_locale`. Any field can
 
 | File | Store slot | Requirements checked |
 | --- | --- | --- |
-| `app-store/iphone/*` | The first iPhone size whose specification accepts every image, such as 6.9" | App Store image specifications for that size, up to 10 images |
+| `app-store/iphone/*` | The first iPhone size whose specification accepts every image. We ship 6.3" (1206×2622), see [Prepare a release folder](prepare-release-folder.md#decided-formats) | App Store image specifications for that size, up to 10 images |
 | `app-store/ipad-13/*` | The first iPad size whose specification accepts every image, such as 13" | App Store image specifications for that size, up to 10 images |
 | `app-store/header.*` | Product page header, all devices | 3840×1646 or 5244×2950 PNG, no transparency |
 | `app-store/search-results.*` | Search results image, all devices | 1920×1280 to 3840×2560, or 5244×2950; PNG or JPEG, no transparency |
