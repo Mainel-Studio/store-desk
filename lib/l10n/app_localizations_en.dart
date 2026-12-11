@@ -3361,6 +3361,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play.';
 
   @override
+  String get coreGoogleDailySaveQuota =>
+      'Google Play has reached its daily limit of saved changes for this app. Nothing was applied. It resets at midnight Pacific time (around 9:00 in Spain).';
+
+  @override
+  String get coreGoogleDailyQueryQuota =>
+      'Store Desk has used up its daily Google Play queries. They reset at midnight Pacific time (around 9:00 in Spain).';
+
+  @override
   String get listingFieldApplePrivacyUrl => 'Privacy policy URL';
 
   @override

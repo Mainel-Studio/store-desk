@@ -4,6 +4,7 @@ import 'dart:io' show HttpException, SocketException;
 import 'package:http/http.dart' as http;
 
 import '../core/desk_log.dart';
+import 'api_exception.dart';
 
 final _log = deskLogger('http');
 
@@ -60,6 +61,8 @@ Duration? retryAfterOf(http.BaseResponse r) {
 /// [kRetryDelays], mientras la tienda responda algo pasajero (ver
 /// [shouldRetryStatus] y [shouldRetryNetworkError]). [attempt] construye la
 /// petición cada vez (una `http.Request` no se puede enviar dos veces).
+/// Un 429 por la cuota diaria de Google no se repite: no se renueva hasta el
+/// día siguiente y cada intento solo alarga la espera.
 /// Devuelve la última respuesta, sea cual sea: el llamante decide el error.
 Future<http.Response> sendWithRetry(
   Future<http.Response> Function() attempt, {
@@ -89,7 +92,8 @@ Future<http.Response> sendWithRetry(
     }
     final ms = watch.elapsedMilliseconds;
     if (i < delays.length &&
-        shouldRetryStatus(method, r.statusCode, commit: commit)) {
+        shouldRetryStatus(method, r.statusCode, commit: commit) &&
+        !isGoogleDailyQueryQuota(r.statusCode, r.body)) {
       final pause = retryAfterOf(r) ?? delays[i];
       _log.warning('$target -> ${r.statusCode} ($ms ms), '
           'reintento ${i + 1} en ${pause.inSeconds} s');

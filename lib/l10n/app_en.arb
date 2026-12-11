@@ -1137,6 +1137,8 @@
   "shotsSendingNote": "The App Store takes a moment to process each image before placing it.",
   "shotsAnyDevice": "All devices",
   "coreGoogleAutoReview": "Google Play sends this app for review automatically and does not allow saving changes without sending them. Nothing was applied. Check the Publishing overview page of Google Play.",
+  "coreGoogleDailySaveQuota": "Google Play has reached its daily limit of saved changes for this app. Nothing was applied. It resets at midnight Pacific time (around 9:00 in Spain).",
+  "coreGoogleDailyQueryQuota": "Store Desk has used up its daily Google Play queries. They reset at midnight Pacific time (around 9:00 in Spain).",
   "listingFieldApplePrivacyUrl": "Privacy policy URL",
   "listingFieldAppleSupportUrl": "Support URL",
   "listingCopyUrls": "Copy URLs to other languages…",
