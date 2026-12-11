@@ -86,7 +86,7 @@ class _Google {
 }
 
 String _installsCsv(String pkg, Map<String, int> perDay) =>
-    'Date,Package Name,Daily Device Installs,Install events\n'
+    'Date,Package Name,Install events,Daily Device Installs\n'
     '${perDay.entries.map((e) => '${e.key},$pkg,${e.value},99').join('\n')}\n';
 
 void main() {
@@ -280,7 +280,7 @@ void main() {
 
   group('Google Play', () {
     test(
-        'reads device installs from the real header, «Package name» in lower case',
+        'reads install events from the real header, «Package name» in lower case',
         () async {
       // Cabecera tal como la escribe Google (informe real de diciembre).
       final google = _Google()
@@ -297,7 +297,9 @@ void main() {
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
       expect(rows, hasLength(2));
       expect(rows!.first['Package Name'], 'com.x');
-      expect(rows.map((r) => r['Daily Device Installs']), ['19', '12']);
+      // Install events, no Daily Device Installs (19, 12).
+      expect(rows.map((r) => r['Install events']), ['20', '13']);
+      expect(rows.first.containsKey('Daily Device Installs'), isFalse);
     });
 
     test(
@@ -311,7 +313,7 @@ void main() {
       final lib = ReportLibrary(store: MemoryReportCacheStore(), clock: clock);
       Future<int> sum(String month) async =>
           (await lib.googleInstalls(google.client, _bucket, 'com.x', month))!
-              .map((r) => int.parse(r['Daily Device Installs']!))
+              .map((r) => int.parse(r['Install events']!))
               .fold<int>(0, (a, b) => a + b);
       expect(await sum('202612'), 3);
       expect(await sum('202610'), 5);
@@ -343,13 +345,13 @@ void main() {
         () async {
       final google = _Google()
         ..objects['stats/installs/installs_com.x_202611_country.csv'] = utf16(
-            'Date,Package Name,Country,Daily Device Installs\n'
+            'Date,Package Name,Country,Install events\n'
             '2026-11-02,com.x,ES,4\n2026-11-02,com.x,FR,1\n'
             '2026-11-02,com.x,ES,4\n'
             '2026-11-02,com.y,ES,9\n2026-10-31,com.x,ES,7\n',
             le: true)
         ..objects['stats/installs/installs_com.x_202611_device.csv'] = utf16(
-            'Date,Package Name,Device,Daily Device Installs\n'
+            'Date,Package Name,Device,Install events\n'
             '2026-11-02,com.x,phone,50\n',
             le: true);
       final lib = ReportLibrary(clock: clock);
@@ -357,16 +359,8 @@ void main() {
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202611');
       // One breakdown only (8f8ec89): never country and device added up.
       expect(rows, [
-        {
-          'Date': '2026-11-02',
-          'Package Name': 'com.x',
-          'Daily Device Installs': '4'
-        },
-        {
-          'Date': '2026-11-02',
-          'Package Name': 'com.x',
-          'Daily Device Installs': '1'
-        },
+        {'Date': '2026-11-02', 'Package Name': 'com.x', 'Install events': '4'},
+        {'Date': '2026-11-02', 'Package Name': 'com.x', 'Install events': '1'},
       ]);
     });
 
@@ -383,13 +377,13 @@ void main() {
         final google = _Google()
           ..objects['stats/installs/installs_com.x_202611_$dimension.csv'] =
               utf16(
-                  'Date,Package Name,$column,Daily Device Installs\n'
+                  'Date,Package Name,$column,Install events\n'
                   '2026-11-02,com.x,A,4\n2026-11-02,com.x,B,1\n'
                   '2026-11-02,com.x, A ,4\n2026-11-03,com.x,A,2\n',
                   le: true);
         final rows = await ReportLibrary(clock: clock)
             .googleInstalls(google.client, _bucket, 'com.x', '202611');
-        expect(rows!.map((r) => r['Daily Device Installs']), ['4', '1', '2']);
+        expect(rows!.map((r) => r['Install events']), ['4', '1', '2']);
       });
     }
 
@@ -404,7 +398,7 @@ void main() {
       test('$name keeps every row', () async {
         final google = _Google()
           ..objects['stats/installs/$file'] = utf16(
-              'Date,Package Name,$header,Daily Device Installs\n'
+              'Date,Package Name,$header,Install events\n'
               '2026-11-02,com.x,A,4\n2026-11-02,com.x,A,4\n',
               le: true);
         final rows = await ReportLibrary(clock: clock)
@@ -517,9 +511,9 @@ void main() {
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
       final y =
           await lib.googleInstalls(google.client, _bucket, 'com.y', '202610');
-      expect(x!.single['Daily Device Installs'], '5');
+      expect(x!.single['Install events'], '5');
       expect(y!.single['Package Name'], 'com.y');
-      expect(y.single['Daily Device Installs'], '7');
+      expect(y.single['Install events'], '7');
     });
 
     test('an old Apple monthly copy, without countries, is still used',
@@ -601,13 +595,14 @@ void main() {
       await store.write(
           googleReportSpace(_bucket),
           'installs-com.x-202610',
-          '{"v":1,"state":"definitive","at":"2026-11-21T00:00:00Z",'
+          // Formato 4: guardaba Daily Device Installs.
+          '{"v":4,"state":"definitive","at":"2026-11-21T00:00:00Z",'
               '"rows":[{"Date":"2026-10-01","Package Name":"com.x",'
               '"Daily Device Installs":"9"}]}');
       final lib = ReportLibrary(store: store, clock: clock);
       final rows =
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
-      expect(rows!.single['Daily Device Installs'], '5');
+      expect(rows!.single['Install events'], '5');
     });
 
     test('Google: a stale provisional copy survives a failed renewal',
@@ -656,7 +651,7 @@ void main() {
       final lib = ReportLibrary(store: store, clock: clock);
       final rows =
           await lib.googleInstalls(google.client, _bucket, 'com.x', '202610');
-      expect(rows!.single['Daily Device Installs'], '5');
+      expect(rows!.single['Install events'], '5');
     });
 
     test('CA9: a request running during a clear does not bring the copy back',
@@ -875,7 +870,7 @@ void main() {
       final clearing = lib.clearGoogle(_bucket);
       gate.complete();
       await clearing;
-      expect((await running)!.single['Daily Device Installs'], '3');
+      expect((await running)!.single['Install events'], '3');
       expect(store.entries, isEmpty);
     });
 

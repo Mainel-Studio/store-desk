@@ -598,10 +598,12 @@ bool isFirstGoogleCharge(Map<String, String> row, String archive,
   return seen.putIfAbsent(key, () => archive) == archive;
 }
 
-/// Columna de las descargas de Google: instalaciones nuevas en dispositivos
-/// (adquisiciones de dispositivos). `Daily User Installs` solo cuenta la
-/// primera instalación de cada cuenta y se queda corta.
-const kGoogleInstallsColumn = 'Daily Device Installs';
+/// Columna de las descargas de Google: todas las instalaciones («Eventos de
+/// instalación» en Play Console), también reinstalaciones y segundos
+/// dispositivos. `Daily Device Installs` solo cuenta dispositivos nuevos y
+/// `Daily User Installs` la primera instalación de cada cuenta: las dos se
+/// quedan cortas. `Total User Installs` viene a 0 en los informes actuales.
+const kGoogleInstallsColumn = 'Install events';
 
 /// Instalaciones: Σ [kGoogleInstallsColumn] de las filas cuya `Date` cae en la
 /// ventana, y el último día presente en el informe.
