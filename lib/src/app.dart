@@ -10,8 +10,8 @@ import 'design_system/store_theme.dart';
 import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
 import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
-import 'features/accounts/admob_card.dart'
-    show admobAutoRefreshProvider, admobSyncFailedProvider;
+import 'features/accounts/accounts_page.dart' show kConnectionUis;
+import 'features/accounts/admob_card.dart' show admobAutoRefreshProvider;
 import 'features/apps/apps_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
@@ -480,30 +480,25 @@ class _AppSwitcher extends ConsumerWidget {
 
 enum AccountState { connected, notConnected, failing, serving }
 
-/// The accounts listed at the foot of the sidebar. AdMob only appears once it
-/// is connected: green while it works, red when its last sync failed. The MCP
-/// server only appears while it is switched on: green while it serves, red
-/// when it could not start (spec mcp-en-ajustes).
+/// The accounts listed at the foot of the sidebar, one per connection of the
+/// registry. A store is always listed. A service (AdMob) only appears once
+/// it is connected: green while it works, red when its id is in [failing].
+/// The MCP server only appears while it is switched on: green while it
+/// serves, red when it could not start (spec mcp-en-ajustes).
 List<({String label, AccountState state})> accountStatusRows(Credentials? creds,
-        {required bool admobFailed, McpStatus mcp = McpStatus.off}) =>
+        {Set<String> failing = const {}, McpStatus mcp = McpStatus.off}) =>
     [
-      (
-        label: 'App Store',
-        state: creds?.apple != null
-            ? AccountState.connected
-            : AccountState.notConnected
-      ),
-      (
-        label: 'Google Play',
-        state: creds?.google != null
-            ? AccountState.connected
-            : AccountState.notConnected
-      ),
-      if (creds?.admob != null)
-        (
-          label: 'AdMob',
-          state: admobFailed ? AccountState.failing : AccountState.connected
-        ),
+      for (final ui in kConnectionUis)
+        if (creds != null && ui.connected(creds))
+          (
+            label: ui.connection.name,
+            state: ui.connection.kind == ConnectionKind.service &&
+                    failing.contains(ui.connection.id)
+                ? AccountState.failing
+                : AccountState.connected
+          )
+        else if (ui.connection.kind == ConnectionKind.store)
+          (label: ui.connection.name, state: AccountState.notConnected),
       if (mcp == McpStatus.listening)
         (label: 'MCP', state: AccountState.serving)
       else if (mcp == McpStatus.failed)
@@ -526,7 +521,10 @@ class _ConnectionStatus extends ConsumerWidget {
     final off = theme.colorScheme.onSurfaceVariant;
     final bad = theme.colorScheme.error;
     final rows = accountStatusRows(creds,
-        admobFailed: ref.watch(admobSyncFailedProvider),
+        failing: {
+          for (final ui in kConnectionUis)
+            if (ui.failing != null && ref.watch(ui.failing!)) ui.connection.id,
+        },
         mcp: ref.watch(mcpServerProvider).status);
     String word(AccountState s) => switch (s) {
           AccountState.connected => strings.connected,

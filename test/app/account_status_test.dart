@@ -12,32 +12,31 @@ const _admob = AdMobCredentials(
 
 void main() {
   test('sin AdMob conectada, no hay fila de AdMob', () {
-    final rows = accountStatusRows(const Credentials(), admobFailed: false);
+    final rows = accountStatusRows(const Credentials());
     expect(rows.map((r) => r.label), ['App Store', 'Google Play']);
   });
 
   test('AdMob conectada y sin error: fila en verde', () {
-    final rows =
-        accountStatusRows(const Credentials(admob: _admob), admobFailed: false);
+    final rows = accountStatusRows(const Credentials(admob: _admob));
     expect(rows.last.label, 'AdMob');
     expect(rows.last.state, AccountState.connected);
   });
 
   test('AdMob conectada con error en la última sincronización: en rojo', () {
     final rows =
-        accountStatusRows(const Credentials(admob: _admob), admobFailed: true);
+        accountStatusRows(const Credentials(admob: _admob), failing: {'admob'});
     expect(rows.last.state, AccountState.failing);
   });
 
   test('las tiendas siguen como antes: conectada o sin conectar', () {
-    final rows = accountStatusRows(const Credentials(), admobFailed: true);
+    final rows = accountStatusRows(const Credentials(), failing: {'admob'});
     expect(rows.map((r) => r.state),
         [AccountState.notConnected, AccountState.notConnected]);
   });
 
   group('servidor MCP (spec mcp-en-ajustes)', () {
     List<String> labels(McpStatus s) =>
-        accountStatusRows(const Credentials(), admobFailed: false, mcp: s)
+        accountStatusRows(const Credentials(), mcp: s)
             .map((r) => r.label)
             .toList();
 
@@ -48,11 +47,10 @@ void main() {
     });
 
     test('atendiendo: en verde; sin poder atender: en rojo', () {
-      final ok = accountStatusRows(const Credentials(),
-          admobFailed: false, mcp: McpStatus.listening);
+      final ok =
+          accountStatusRows(const Credentials(), mcp: McpStatus.listening);
       expect(ok.last, (label: 'MCP', state: AccountState.serving));
-      final bad = accountStatusRows(const Credentials(),
-          admobFailed: false, mcp: McpStatus.failed);
+      final bad = accountStatusRows(const Credentials(), mcp: McpStatus.failed);
       expect(bad.last, (label: 'MCP', state: AccountState.failing));
     });
   });
