@@ -5,38 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import 'features/accounts/admob_association.dart';
-import 'features/accounts/admob_card.dart';
+import 'features/accounts/accounts_page.dart' show kConnectionUis;
 import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 import 'widget_bridge.dart';
 
 final _log = deskLogger('app');
 
-/// Lee un proveedor: vale `ref.read` y `container.read`.
-typedef Reader = T Function<T>(ProviderListenable<T> provider);
-
 /// Lo que iOS deja para un refresco en segundo plano (unos 30 s); se corta
 /// antes para guardar lo que haya llegado.
 const kBackgroundRefreshBudget = Duration(seconds: 25);
 
-/// Trae AdMob si este equipo lo trae y toca (como al abrir la app). No lanza:
-/// un fallo queda en la tarjeta de AdMob y no toca las cifras de las tiendas.
-Future<void> _syncAdMob(Reader read) async {
-  try {
-    if (!read(admobCanSyncProvider)) return;
-    final creds = (await read(credentialsProvider.future)).admob;
-    if (creds == null) return;
-    final saved = await read(admobLocalHistoryProvider).read();
-    if (!admobSyncDue(saved, read(overviewClockProvider)())) return;
-    final err = await read(admobSyncOnceProvider)(creds);
-    read(admobSyncFailedProvider.notifier).state = err != null;
-  } catch (e) {
-    _log.warning('refresco en segundo plano: AdMob ${e.runtimeType}');
-  }
-}
-
 /// Refresca el histórico si toca (más de una hora desde el último) y guarda
-/// el resumen de los widgets. AdMob, si hay cuenta, va a la vez que las
+/// el resumen de los widgets. Los servicios con cuenta van a la vez que las
 /// tiendas dentro del mismo presupuesto. Devuelve si fue bien. No lanza.
 Future<bool> refreshForWidgets(Reader read,
     {Duration budget = kBackgroundRefreshBudget}) async {
@@ -52,7 +33,9 @@ Future<bool> refreshForWidgets(Reader read,
           await Future<void>.delayed(const Duration(milliseconds: 200));
         }
       }(),
-      _syncAdMob(read),
+      // Cada conexión con sincronización propia (AdMob) va a la vez.
+      for (final ui in kConnectionUis)
+        if (ui.backgroundSync case final sync?) sync(read),
     ]).timeout(budget);
   } catch (e) {
     _log.warning('refresco en segundo plano', e);
