@@ -687,8 +687,12 @@ void main() {
           findsNothing);
 
       // Lo pendiente, abajo.
-      expect(find.textContaining('2 idiomas · 2 ranuras · 2 imágenes'),
-          findsOneWidget);
+      String bar(Store store) => tester
+          .widget<Text>(find.byKey(ValueKey('pending-bar-store-${store.name}')))
+          .textSpan!
+          .toPlainText();
+      expect(bar(Store.apple), contains('App Store: 1 idioma, 1 ranura'));
+      expect(bar(Store.google), contains('Google Play: 1 idioma, 1 ranura'));
       expect(tester.takeException(), isNull);
     });
 

@@ -3041,6 +3041,17 @@
   "pricingFilterChanges": "Con cambios",
   "pricingFilterNoRate": "Sin tipo de cambio",
   "pricingFilterFallback": "Con cambio de respaldo",
+  "pricingPendingStore": "{count, plural, =1{1 territorio} other{{count} territorios}} de {product}",
+  "@pricingPendingStore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
   "pricingPendingSummary": "{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}",
   "@pricingPendingSummary": {
     "placeholders": {

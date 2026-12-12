@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:store_desk_core/store_desk_core.dart' show VersionScope;
+import 'package:store_desk_core/store_desk_core.dart' show Store, VersionScope;
 
 import '../l10n.dart';
+import 'desk_store.dart';
 import 'store_theme.dart';
 
 // Piezas comunes de las pantallas de revisión (rediseño, fase 0): etiqueta
@@ -214,10 +215,16 @@ class DeskPendingBar extends StatelessWidget {
     this.simulateLabel,
     this.applyLabel,
     this.stackWidth = stackBelow,
+    this.byStore = const {},
   });
 
   /// Qué falta por aplicar; null si no hay nada (se ve [emptyText]).
   final String? summary;
+
+  /// Lo pendiente de cada tienda, cada una con su icono y su color; con algo
+  /// aquí, se enseña esto y no [summary]. Una tienda sin nada pendiente no
+  /// entra.
+  final Map<Store, String> byStore;
   final String emptyText;
   final VoidCallback? onDiscard;
   final VoidCallback? onSimulate;
@@ -241,18 +248,53 @@ class DeskPendingBar extends StatelessWidget {
   /// llevan textos largos.
   final double stackWidth;
 
+  /// «App Store: 2 idiomas, 3 campos», con el icono y el color de la tienda.
+  Widget _storePending(BuildContext context, Store store, String what) {
+    final id = StoreIdentity.of(context, store);
+    return Text.rich(
+      key: ValueKey('pending-bar-store-${store.name}'),
+      TextSpan(children: [
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: DeskSpace.xxs),
+            child: ExcludeSemantics(
+                child:
+                    Icon(id.icon, size: DeskSize.smallIcon, color: id.color)),
+          ),
+        ),
+        TextSpan(
+            text: '${id.name}: ',
+            style: TextStyle(fontWeight: FontWeight.w600, color: id.color)),
+        TextSpan(text: what),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final text = summary == null
+    final text = summary == null && byStore.isEmpty
         ? Text(emptyText, style: theme.textTheme.bodySmall)
-        : Text.rich(TextSpan(children: [
-            TextSpan(
-                text: '${l.pendingBarTitle} ',
-                style: const TextStyle(fontWeight: FontWeight.w600)),
-            TextSpan(text: summary),
-          ]));
+        : byStore.isNotEmpty
+            ? Wrap(
+                spacing: DeskSpace.md,
+                runSpacing: DeskSpace.xxs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(l.pendingBarTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  for (final e in byStore.entries)
+                    _storePending(context, e.key, e.value),
+                ],
+              )
+            : Text.rich(TextSpan(children: [
+                TextSpan(
+                    text: '${l.pendingBarTitle} ',
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                TextSpan(text: summary),
+              ]));
     final buttons = [
       if (showDiscard)
         TextButton(

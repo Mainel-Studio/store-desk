@@ -588,13 +588,13 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         ),
         if (!detail && _selected.isNotEmpty) _selectionBar(),
         DeskPendingBar(
-          summary: empty
-              ? null
-              : [
-                  l.shotsPendingLocales(pending.locales),
-                  l.shotsPendingSlots(pending.slots),
-                  l.shotsPendingImages(pending.images),
-                ].join(' · '),
+          summary: empty ? null : _pendingText(pending),
+          byStore: {
+            for (final s in Store.values)
+              if (shotPendingSummary(shots, store: s) case final p
+                  when !p.isEmpty)
+                s: _pendingText(p),
+          },
           emptyText: l.shotsPendingNone,
           onDiscard:
               empty ? null : () => _update((s) => s.copyWith(draft: const {})),
@@ -606,6 +606,16 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         ),
       ],
     );
+  }
+
+  /// «2 idiomas, 2 ranuras, 3 imágenes».
+  String _pendingText(ShotPendingSummary p) {
+    final l = context.l10n;
+    return [
+      l.shotsPendingLocales(p.locales),
+      l.shotsPendingSlots(p.slots),
+      l.shotsPendingImages(p.images),
+    ].join(', ');
   }
 
   // ------------------------------------------------------------ Un idioma

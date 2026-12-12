@@ -233,7 +233,7 @@ void main() {
         find.descendant(
             of: bar,
             matching: find.textContaining(
-                '2 territorios de Pro de por vida en Google Play',
+                'Google Play: 2 territorios de Pro de por vida',
                 findRichText: true)),
         findsOneWidget);
     // Precios no guarda borrador: no hay nada que descartar.
