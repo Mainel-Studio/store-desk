@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/data/local/shot_library.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
-import 'package:store_desk/src/features/versions/versions_page.dart';
+import 'package:store_desk/src/features/versions/screenshots_page.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -231,11 +231,9 @@ class _Harness {
         localizationsDelegates: deskLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('es'),
-        home: Scaffold(body: VersionsPage(app: app)),
+        home: Scaffold(body: ScreenshotsPage(app: app)),
       ),
     ));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('versions-screenshots')));
     await tester.pumpAndSettle();
   }
 
@@ -269,6 +267,23 @@ Future<void> _openCell(
         tester, find.byKey(ValueKey('shots-cell-${store.name}-$locale-$slot')));
 
 void main() {
+  testWidgets(
+      'una petición con idioma abre la vista de ese idioma, sin «Volver» a '
+      'otra pantalla', (tester) async {
+    final h = _Harness();
+    await h.open(tester);
+    // Sección entera: la matriz no tiene a dónde volver.
+    expect(find.byKey(const ValueKey('shots-back')), findsNothing);
+    expect(find.byKey(const ValueKey('shots-to-matrix')), findsNothing);
+    final container = ProviderScope.containerOf(
+        tester.element(find.byKey(const ValueKey('screenshots-panel'))));
+    container.read(openScreenshotsRequestProvider.notifier).state =
+        const ScreenshotsRequest(1, locale: 'es-ES', store: Store.apple);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('shots-to-matrix')), findsOneWidget,
+        reason: 'se abre la vista de un idioma, no la matriz');
+  });
+
   testWidgets(
       'biblioteca, borrador en las dos tiendas, simular y aplicar con '
       'confirmación', (tester) async {

@@ -5,6 +5,7 @@ import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/features/listing/listing_page.dart';
+import 'package:store_desk/src/features/versions/screenshots_page.dart';
 import 'package:store_desk/src/features/versions/versions_page.dart';
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk/src/providers.dart';
@@ -338,11 +339,20 @@ void main() {
           findsOneWidget);
     });
 
-    testWidgets('«Abrir capturas» abre la matriz', (tester) async {
+    testWidgets('«Abrir capturas» pide abrir Capturas e imágenes',
+        (tester) async {
       await _open(tester);
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(VersionsPage)));
+      expect(container.read(openScreenshotsRequestProvider).serial, 0);
       await _tap(tester, find.byKey(const ValueKey('versions-screenshots')));
-      expect(find.byKey(const ValueKey('screenshots-panel')), findsOneWidget);
-      expect(find.byKey(const ValueKey('shots-back')), findsOneWidget);
+      final request = container.read(openScreenshotsRequestProvider);
+      expect(request.serial, 1);
+      expect(request.kind, isNull);
+      expect(request.locale, isNull);
+      // Las capturas ya no se abren dentro de Versiones.
+      expect(find.byKey(const ValueKey('screenshots-panel')), findsNothing);
+      expect(find.byType(VersionsPage), findsOneWidget);
     });
 
     testWidgets('«Ir a Textos» pide abrir Textos', (tester) async {
@@ -364,11 +374,37 @@ void main() {
         _in('versions-attention', find.text('App Store: falta 1 obligatoria')),
         findsOneWidget);
     expect(_in('versions-attention', find.text('es-ES')), findsNothing);
+    final container =
+        ProviderScope.containerOf(tester.element(find.byType(VersionsPage)));
     await _tap(tester, find.byKey(const ValueKey('versions-attention-ja')));
-    expect(find.byKey(const ValueKey('shots-to-matrix')), findsOneWidget,
-        reason: 'se abre la vista de un idioma, no la matriz');
-    expect(find.byKey(const ValueKey('shots-group-apple-ja-$_iphone')),
-        findsOneWidget);
+    final request = container.read(openScreenshotsRequestProvider);
+    expect(request.serial, 1);
+    expect(request.locale, 'ja',
+        reason: 'se pide la vista de ese idioma, no la matriz');
+    expect(request.store, Store.apple);
+  });
+
+  testWidgets(
+      'en la app, «Abrir capturas» lleva a la sección Capturas e imágenes',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.localesTestValue = const [Locale('es')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(ProviderScope(overrides: [
+      localStoreProvider.overrideWithValue(
+          _MemoryStore(const LocalData(apps: [_app], lastAppId: 'a1'))),
+      credentialsProvider.overrideWith(_NoKeys.new),
+    ], child: const StoreDeskApp()));
+    await tester.pumpAndSettle();
+    await openSection(tester, 'Versiones');
+    await _tap(tester, find.byKey(const ValueKey('versions-screenshots')));
+    expect(find.byType(ScreenshotsPage), findsOneWidget);
+    expect(find.byType(VersionsPage), findsNothing);
+    expect(find.byKey(const ValueKey('screenshots-panel')), findsOneWidget);
+    // Es una sección entera: no hay «Volver».
+    expect(find.byKey(const ValueKey('shots-back')), findsNothing);
   });
 
   testWidgets('ancho de iPhone: la lista arriba y todo en una columna',

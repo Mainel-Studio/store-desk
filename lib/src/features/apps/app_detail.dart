@@ -5,6 +5,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../listing/listing_page.dart';
+import '../versions/screenshots_page.dart';
 import '../versions/versions_page.dart';
 import '../overview/overview_page.dart';
 import '../pricing/app_editor.dart';
@@ -16,25 +17,33 @@ import '../../design_system/desk_layout.dart';
 
 /// Opciones disponibles para una app. La barra lateral las lista bajo el
 /// selector de app.
-enum AppOption { overview, pricing, texts, versions }
+enum AppOption { overview, pricing, texts, screenshots, versions }
 
 extension AppOptionView on AppOption {
+  /// Parte de la ficha de la tienda (textos e imágenes): en el menú van
+  /// juntas bajo «Ficha».
+  bool get inListing =>
+      this == AppOption.texts || this == AppOption.screenshots;
+
   String label(AppLocalizations l) => switch (this) {
         AppOption.overview => l.navOverview,
         AppOption.pricing => l.navPricing,
         AppOption.texts => l.navTexts,
+        AppOption.screenshots => l.navScreenshots,
         AppOption.versions => l.navVersions,
       };
   IconData get icon => switch (this) {
         AppOption.overview => Icons.dashboard_outlined,
         AppOption.pricing => Icons.sell_outlined,
         AppOption.texts => Icons.article_outlined,
+        AppOption.screenshots => Icons.photo_library_outlined,
         AppOption.versions => Icons.new_releases_outlined,
       };
   IconData get selectedIcon => switch (this) {
         AppOption.overview => Icons.dashboard,
         AppOption.pricing => Icons.sell,
         AppOption.texts => Icons.article,
+        AppOption.screenshots => Icons.photo_library,
         AppOption.versions => Icons.new_releases,
       };
 }
@@ -201,6 +210,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
               AppOption.overview => OverviewPage(app: app),
               AppOption.pricing => PricingPage(app: app),
               AppOption.texts => ListingPage(app: app),
+              AppOption.screenshots => ScreenshotsPage(app: app),
               AppOption.versions => VersionsPage(app: app),
             },
           ),

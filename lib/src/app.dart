@@ -133,6 +133,13 @@ class _ShellState extends ConsumerState<_Shell> {
         _option = AppOption.texts;
       });
     });
+    // Versiones o lo pendiente del Resumen piden abrir Capturas e imágenes.
+    ref.listen(openScreenshotsRequestProvider, (_, __) {
+      setState(() {
+        _enterWorkspace();
+        _option = AppOption.screenshots;
+      });
+    });
     // Lo pendiente del Resumen pide abrir Versiones de una app.
     ref.listen(openVersionsRequestProvider, (_, __) {
       setState(() {
@@ -156,8 +163,8 @@ class _ShellState extends ConsumerState<_Shell> {
     final appOptions = app == null ? const <AppOption>[] : AppOption.values;
     // Secciones de la app abierta con algún borrador sin aplicar. Un
     // registro (no un Set) para que select solo reconstruya si cambia.
-    final (textsPending, versionsPending) = app == null
-        ? (false, false)
+    final (textsPending, shotsPending, versionsPending) = app == null
+        ? (false, false, false)
         : ref.watch(localDataProvider.select((d) {
             final data = d.valueOrNull;
             final kinds = {
@@ -166,12 +173,13 @@ class _ShellState extends ConsumerState<_Shell> {
             };
             return (
               kinds.contains(PendingDraftKind.texts),
-              kinds.contains(PendingDraftKind.screenshots) ||
-                  kinds.contains(PendingDraftKind.release),
+              kinds.contains(PendingDraftKind.screenshots),
+              kinds.contains(PendingDraftKind.release),
             );
           }));
     final pendingSections = {
       if (textsPending) AppOption.texts,
+      if (shotsPending) AppOption.screenshots,
       if (versionsPending) AppOption.versions,
     };
     // Sin apps no hay nada que resumir: solo Apps, para crearlas o traerlas.
@@ -281,7 +289,8 @@ class _ShellState extends ConsumerState<_Shell> {
           for (final option in appOptions)
             SideNavItem(option.icon, option.selectedIcon, option.label(strings),
                 pending: pendingSections.contains(option),
-                pendingKey: ValueKey('nav-pending-${option.name}')),
+                pendingKey: ValueKey('nav-pending-${option.name}'),
+                group: option.inListing ? strings.navListing : null),
         SideNavItem(Icons.history, Icons.history, strings.navHistory),
       ],
     );
@@ -601,9 +610,13 @@ class _ConnectionStatus extends ConsumerWidget {
 /// One destination of the sidebar list.
 class SideNavItem {
   const SideNavItem(this.icon, this.selectedIcon, this.label,
-      {this.pending = false, this.pendingKey});
+      {this.pending = false, this.pendingKey, this.group});
   final IconData icon, selectedIcon;
   final String label;
+
+  /// Grupo al que pertenece («Ficha»): su nombre se pone encima del primero
+  /// del grupo y una línea lo cierra. Null: va suelta.
+  final String? group;
 
   /// La sección tiene un borrador sin aplicar: lleva un punto azul.
   final bool pending;
@@ -640,7 +653,12 @@ class SideNav extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 child: Column(children: [
-                  for (final (i, item) in items.indexed)
+                  for (final (i, item) in items.indexed) ...[
+                    if (item.group != (i == 0 ? null : items[i - 1].group))
+                      _NavGroupMark(
+                          key: ValueKey('nav-group-${item.group ?? 'end'}-$i'),
+                          label: item.group,
+                          expanded: expanded),
                     Padding(
                       padding: const EdgeInsets.only(bottom: DeskSpace.xxs),
                       child: _NavItem(
@@ -654,6 +672,7 @@ class SideNav extends StatelessWidget {
                         onTap: () => onSelected(i),
                       ),
                     ),
+                  ],
                 ]),
               ),
             ),
@@ -661,6 +680,41 @@ class SideNav extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// Where a group of sidebar rows starts (its name) or ends (a thin line).
+/// Collapsed, there is no room for the name: both are a line.
+class _NavGroupMark extends StatelessWidget {
+  const _NavGroupMark({super.key, required this.label, required this.expanded});
+  final String? label;
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = label;
+    if (name == null || !expanded) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(
+            horizontal: DeskSpace.md, vertical: DeskSpace.xs),
+        child: Divider(height: 1),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          DeskSpace.lg, DeskSpace.sm, DeskSpace.md, DeskSpace.xxs),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Semantics(
+          header: true,
+          child: Text(name,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ),
+      ),
+    );
+  }
 }
 
 /// A sidebar row: icon and label, a selection pill when selected, and only
