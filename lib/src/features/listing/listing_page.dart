@@ -14,6 +14,7 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import '../versions/versions_overview.dart' show versionStatusLabel;
 import 'draft_import_flow.dart';
+import 'listing_controller.dart';
 import 'listing_flow.dart';
 import 'listing_widgets.dart';
 
@@ -47,21 +48,19 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   /// Filtro de la lista de idiomas.
   _LocaleFilter _filter = _LocaleFilter.all;
 
-  /// Cambia el borrador de la app sobre lo guardado en este momento. Si no se
-  /// puede guardar, vuelve a lo de antes y se avisa (principio 9).
-  Future<void> _update(ListingDraft Function(ListingDraft) change) async {
-    try {
-      await ref.read(localDataProvider.notifier).mutateOrRevert((d) {
-        final next = change(d.listingDrafts[app.id] ?? ListingDraft());
-        return d.withListingDraft(app.id, next);
-      });
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              Text(context.l10n.listingSaveError(errorText(context.l10n, e)))));
-    }
+  /// Las operaciones de Textos sobre la app que se ve ahora.
+  ListingController get _controller =>
+      ListingController(ref, app, onSaveError: _saveError);
+
+  void _saveError(Object e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content:
+            Text(context.l10n.listingSaveError(errorText(context.l10n, e)))));
   }
+
+  Future<void> _update(ListingDraft Function(ListingDraft) change) =>
+      _controller.update(change);
 
   Future<bool> _confirm(String title, String body) async =>
       await showDialog<bool>(
@@ -87,7 +86,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         l.listingDiscardAppTitle(app.name), l.listingDiscardAppBody)) {
       return;
     }
-    await _update((_) => ListingDraft());
+    await _controller.discardAll();
   }
 
   Future<void> _discardLocale(
@@ -97,16 +96,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         l.listingDiscardLocaleBody(store.label))) {
       return;
     }
-    await _update((d) => store == Store.google
-        ? d.discardLocale(store, locale)
-        // Con varias plataformas, solo la que se ve.
-        : d.copyWith(
-            edits: Map.of(d.edits)
-              ..removeWhere((k, _) =>
-                  k.store == store &&
-                  k.locale == locale &&
-                  k.platform == platform),
-            newLocales: Map.of(d.newLocales)..remove((store, locale))));
+    await _controller.discardLocale(store, platform, locale);
   }
 
   // ------------------------------------------------------------ Flujos
@@ -145,27 +135,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     }
   }
 
-  /// Relee las dos tiendas y calcula el plan con el borrador de ahora. Lo que
-  /// ya coincide con la tienda sale del borrador guardado (T011 nota e).
-  Future<ListingComputed> _computeFresh() async {
-    final (a, g) = await (
-      ref.refresh(appleListingProvider(_key).future),
-      ref.refresh(googleListingProvider(app.id).future),
-    ).wait;
-    final draft =
-        ref.read(localDataProvider).valueOrNull?.listingDrafts[app.id] ??
-            ListingDraft();
-    final computed = computeListingPlan(app,
-        draft: draft,
-        apple: a.apple,
-        google: g.google,
-        appleError: a.appleError,
-        googleError: g.googleError);
-    if (!identical(computed.draft, draft)) {
-      await _update((d) => pruneUnchanged(d, apple: a.apple, google: g.google));
-    }
-    return computed;
-  }
+  Future<ListingComputed> _computeFresh() => _controller.computeFresh(_key);
 
   Future<void> _simulate() async {
     final l = context.l10n;
@@ -182,38 +152,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
 
   Future<void> _apply() async {
     final l = context.l10n;
-    // Todo lo que hace falta después de escribir en las tiendas se toma ya: si
-    // la página se cierra mientras tanto, el historial se guarda igual.
-    final senders = ref.read(listingSendersProvider);
-    final store = ref.read(localDataProvider.notifier);
     final key = _key;
-    final appRef = app;
-    Future<AppleListingSnapshot> reread() async {
-      final s = await ref.refresh(appleListingProvider(key).future);
-      final e = s.appleError;
-      if (e != null) throw e;
-      return s.apple ?? (throw StateError('App Store no devolvió la ficha.'));
-    }
-
-    final flow = ApplyFlow<ListingComputed, ListingApplyResult>(
-      read: _computeFresh,
-      canApply: (c) => c.hasSteps,
-      covers: (confirmed, fresh) => planCovers(confirmed.plan, fresh.plan),
-      send: (c, report) => applyListingChanges(
-          requests: kListingRequests,
-          c.plan,
-          appleSend: senders.apple,
-          googleSend: senders.google,
-          appleReread: reread,
-          onProgress: report),
-      history: (_, res) => textsHistory(l, appRef, res, DateTime.now()),
-      saveHistory: store.addHistory,
-      saveDraft: (_, res) => store.mutateOrRevert((d) {
-        final next =
-            draftAfterApply(d.listingDrafts[appRef.id] ?? ListingDraft(), res);
-        return d.withListingDraft(appRef.id, next);
-      }),
-    );
+    final flow = _controller.applyFlow(key, l);
 
     final ApplyOutcome<ListingComputed, ListingApplyResult> outcome;
     try {
@@ -263,38 +203,14 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         await showListingResultDialog(context,
             result: result, plan: plan.plan, warnings: warnings);
         if (!mounted) return;
-        // Lo que se ve vuelve a leerse de la tienda; Google solo si se tocó.
-        if (plan.plan.steps.any((s) => s.store == Store.apple)) {
-          ref.invalidate(appleListingProvider(key));
-        }
-        if (plan.plan.steps.any((s) => s.store == Store.google)) {
-          ref.invalidate(googleListingProvider(appRef.id));
-        }
+        _controller.rereadAfter(plan.plan, key);
     }
   }
 
   Future<void> _addLocale(Store store) async {
     final l = context.l10n;
-    final a = ref.read(appleListingProvider(_key)).valueOrNull?.apple;
-    final g = ref.read(googleListingProvider(app.id)).valueOrNull?.google;
-    final draft =
-        ref.read(localDataProvider).valueOrNull?.listingDrafts[app.id] ??
-            ListingDraft();
-    final inStore = store == Store.apple
-        ? (a?.locales.keys ?? const <String>[])
-        : (g?.locales.keys ?? const <String>[]);
-    final taken = {
-      ...inStore,
-      for (final k in draft.newLocales.keys)
-        if (k.$1 == store) k.$2,
-    };
-    final options = [
-      for (final loc in store == Store.apple
-          ? kAppleListingLocales
-          : kGoogleListingLocales)
-        if (!taken.contains(loc)) loc,
-    ];
-    if (options.isEmpty) {
+    final choices = _controller.localeChoices(store, _key);
+    if (choices.options.isEmpty) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.listingAddLocaleNone)));
       return;
@@ -302,61 +218,28 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final picked = await showDialog<({String locale, String? copyFrom})>(
       context: context,
       builder: (_) => ListingAddLocaleDialog(
-          store: store, options: options, sources: [...inStore]..sort()),
+          store: store,
+          options: choices.options,
+          sources: [...choices.inStore]..sort()),
     );
     if (picked == null) return;
-    final platform = store == Store.apple
-        ? (draft.pendingVersion?.platform ?? a?.platform)
-        : null;
     // El idioma recién añadido se elige para poder escribirlo.
     setState(() {
       _selected[store] = picked.locale;
       _filter = _LocaleFilter.all;
     });
-    await _update((d) {
-      var next = d.withNewLocale(store, picked.locale, picked.copyFrom);
-      final from = picked.copyFrom;
-      if (from == null) return next;
-      // Copiar: los valores pasan al borrador como ediciones (decisions.md,
-      // T002); se ven y se pueden cambiar antes de aplicar.
-      final source =
-          store == Store.apple ? a?.locales[from]?.values : g?.locales[from];
-      for (final f in ListingField.forStore(store)) {
-        final srcKey =
-            DraftKey(store: store, platform: platform, locale: from, field: f);
-        final v = d.edits[srcKey]?.value ?? source?[f] ?? '';
-        if (v.isEmpty) continue;
-        next = next.withEdit(
-            DraftKey(
-                store: store,
-                platform: platform,
-                locale: picked.locale,
-                field: f),
-            '',
-            v);
-      }
-      return next;
-    });
+    await _controller.addLocale(store, _key, picked.locale,
+        copyFrom: picked.copyFrom);
   }
 
   Future<void> _prepareVersion(AppleListingSnapshot apple) async {
-    final pending = ref
-        .read(localDataProvider)
-        .valueOrNull
-        ?.listingDrafts[app.id]
-        ?.pendingVersion;
-    final initial = pending?.versionString ??
-        nextVersionString(apple.liveVersion?.versionString ?? '');
     final v = await showDialog<String>(
       context: context,
-      builder: (_) => ListingPrepareVersionDialog(initial: initial),
+      builder: (_) => ListingPrepareVersionDialog(
+          initial: _controller.suggestedVersion(apple)),
     );
     if (v == null) return;
-    final platform = pending?.platform ??
-        apple.platform ??
-        (apple.platforms.isEmpty ? 'IOS' : apple.platforms.first);
-    await _update((d) => d.withPendingVersion(
-        PendingVersion(platform: platform, versionString: v.trim())));
+    await _controller.prepareVersion(apple, v);
   }
 
   @override
