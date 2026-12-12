@@ -121,8 +121,14 @@ void main() {
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
     final rail = find.byType(SideNav);
-    expect(tester.widget<SideNav>(rail).items, hasLength(5),
-        reason: 'la lista de apps y sus cuatro opciones, con «Versiones»');
+    final items = tester.widget<SideNav>(rail).items;
+    expect(items, hasLength(6),
+        reason: 'las cinco opciones de la app y el Historial');
+    // Textos y Capturas e imágenes van juntas bajo «Ficha».
+    expect([for (final i in items) i.group],
+        [null, null, 'Ficha', 'Ficha', null, null]);
+    expect(find.descendant(of: rail, matching: find.text('Ficha')),
+        findsOneWidget);
     final status = tester.getBottomLeft(
         find.descendant(of: rail, matching: find.text('Google Play')));
     final settings = tester.getTopLeft(find.text('Ajustes'));

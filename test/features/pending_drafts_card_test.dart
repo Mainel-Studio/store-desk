@@ -194,10 +194,19 @@ void main() {
       expect(_selected(tester), AppOption.texts.index);
     });
 
-    testWidgets('«Abrir» en capturas o versión abre Versiones', (tester) async {
+    testWidgets('«Abrir» en unas capturas abre Capturas e imágenes',
+        (tester) async {
       await _open(tester, _withDrafts());
       await tester
           .tap(find.byKey(const ValueKey('pending-open-a-screenshots')));
+      await tester.pumpAndSettle();
+      expect(_local.data.lastAppId, 'a');
+      expect(_selected(tester), AppOption.screenshots.index);
+    });
+
+    testWidgets('«Abrir» en una versión abre Versiones', (tester) async {
+      await _open(tester, _withDrafts());
+      await tester.tap(find.byKey(const ValueKey('pending-open-a-release')));
       await tester.pumpAndSettle();
       expect(_local.data.lastAppId, 'a');
       expect(_selected(tester), AppOption.versions.index);
@@ -252,6 +261,9 @@ void main() {
       await _open(tester, _withDrafts(lastAppId: 'a'));
       expect(
           find.byKey(const ValueKey('nav-pending-versions')), findsOneWidget);
+      // Las capturas marcan su propia sección, no Versiones.
+      expect(find.byKey(const ValueKey('nav-pending-screenshots')),
+          findsOneWidget);
       expect(find.byKey(const ValueKey('nav-pending-texts')), findsNothing);
       expect(find.byKey(const ValueKey('nav-pending-pricing')), findsNothing);
       expect(find.byKey(const ValueKey('nav-pending-overview')), findsNothing);

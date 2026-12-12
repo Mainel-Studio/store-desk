@@ -27,13 +27,16 @@ class ScreenshotsPanel extends ConsumerStatefulWidget {
   const ScreenshotsPanel({
     super.key,
     required this.app,
-    required this.onClose,
+    this.onClose,
     this.initialKind,
     this.initialLocale,
     this.initialStore,
   });
   final LinkedApp app;
-  final VoidCallback onClose;
+
+  /// Vuelve a la pantalla que abrió el panel. Null cuando el panel es la
+  /// sección entera: entonces no hay a dónde volver.
+  final VoidCallback? onClose;
 
   /// Tipo con el que se abre la matriz ('shots', cabecera o búsqueda de App
   /// Store o un tipo promocional de Google); si no está, «Capturas».
@@ -536,30 +539,37 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
             padding: const EdgeInsets.fromLTRB(
                 DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, DeskSpace.xl),
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: detail
-                    ? TextButton.icon(
-                        key: const ValueKey('shots-to-matrix'),
-                        onPressed: () => setState(() => _detail = false),
-                        icon: const Icon(Icons.arrow_back,
-                            size: DeskSize.smallIcon),
-                        label: Text(l.shotsAllLocales),
-                      )
-                    : TextButton.icon(
-                        key: const ValueKey('shots-back'),
-                        onPressed: widget.onClose,
-                        icon: const Icon(Icons.arrow_back,
-                            size: DeskSize.smallIcon),
-                        label: Text(l.releaseBack),
-                      ),
-              ),
-              Text(l.shotsTitle(app.name),
-                  style: detail
-                      ? Theme.of(context).textTheme.bodySmall
-                      : Theme.of(context).textTheme.titleMedium),
+              if (detail)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const ValueKey('shots-to-matrix'),
+                    onPressed: () => setState(() => _detail = false),
+                    icon:
+                        const Icon(Icons.arrow_back, size: DeskSize.smallIcon),
+                    label: Text(l.shotsAllLocales),
+                  ),
+                )
+              else if (widget.onClose != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const ValueKey('shots-back'),
+                    onPressed: widget.onClose,
+                    icon:
+                        const Icon(Icons.arrow_back, size: DeskSize.smallIcon),
+                    label: Text(l.releaseBack),
+                  ),
+                ),
+              // Como sección entera, la página ya lleva el título.
+              if (detail || widget.onClose != null)
+                Text(l.shotsTitle(app.name),
+                    style: detail
+                        ? Theme.of(context).textTheme.bodySmall
+                        : Theme.of(context).textTheme.titleMedium),
               if (!detail) ...[
-                const SizedBox(height: DeskSpace.xs),
+                if (widget.onClose != null)
+                  const SizedBox(height: DeskSpace.xs),
                 Text(l.shotsIntro),
               ],
               const SizedBox(height: DeskSpace.lg),

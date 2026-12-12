@@ -8,7 +8,6 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'prepare_release.dart';
-import 'screenshots_panel.dart';
 import 'versions_overview.dart';
 
 export 'versions_overview.dart' show versionPlatformLabel;
@@ -37,12 +36,6 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
   /// Si se ve el panel «Preparar versión» (fase 2).
   bool _preparing = false;
 
-  /// Si se ve el panel «Capturas» (fase 5) y con qué se abre.
-  bool _shots = false;
-  String? _shotsKind;
-  String? _shotsLocale;
-  Store? _shotsStore;
-
   /// Versión elegida en la lista; sin elegir, la que se prepara o la más
   /// nueva.
   bool _picked = false;
@@ -60,12 +53,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     ref.invalidate(googleShotsProvider);
   }
 
-  void _openShots({String? kind, String? locale, Store? store}) => setState(() {
-        _shots = true;
-        _shotsKind = kind;
-        _shotsLocale = locale;
-        _shotsStore = store;
-      });
+  /// Las capturas tienen su sección: Versiones solo lleva a ella.
+  void _openShots({String? kind, String? locale, Store? store}) =>
+      openScreenshots(ref, kind: kind, locale: locale, store: store);
 
   void _prepare() => setState(() => _preparing = true);
 
@@ -97,24 +87,6 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
             warning: true),
       if (g?.googleReadAt != null) _readAt(g!.googleReadAt!),
     ];
-
-    if (_shots) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          DeskPageHeader(title: l.navVersions, subtitle: l.versionsSubtitle),
-          Expanded(
-            child: ScreenshotsPanel(
-              app: app,
-              initialKind: _shotsKind,
-              initialLocale: _shotsLocale,
-              initialStore: _shotsStore,
-              onClose: () => setState(() => _shots = false),
-            ),
-          ),
-        ],
-      );
-    }
 
     if (_preparing) {
       return Column(

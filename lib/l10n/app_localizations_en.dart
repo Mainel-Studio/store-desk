@@ -2452,6 +2452,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navVersions => 'Versions';
 
   @override
+  String get navScreenshots => 'Screenshots & images';
+
+  @override
+  String get navListing => 'Listing';
+
+  @override
+  String get screenshotsSubtitle =>
+      'Screenshots and promotional images of the listing, by store and language.';
+
+  @override
   String get versionsReload => 'Refresh';
 
   @override

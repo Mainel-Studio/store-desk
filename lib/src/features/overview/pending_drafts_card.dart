@@ -52,15 +52,20 @@ String pendingDraftSummary(AppLocalizations l, PendingDraft d) {
   }
 }
 
-/// Abre la sección de la app de [d] donde se aplica: Textos o Versiones.
+/// Abre la sección de la app de [d] donde se aplica: Textos, Capturas e
+/// imágenes o Versiones.
 void openPendingDraft(WidgetRef ref, PendingDraft d) {
   if (ref.read(selectedAppProvider)?.id != d.appId) {
     selectAppAndProduct(ref, d.appId, null);
   }
-  final request = d.kind == PendingDraftKind.texts
-      ? openTextsRequestProvider
-      : openVersionsRequestProvider;
-  ref.read(request.notifier).state++;
+  switch (d.kind) {
+    case PendingDraftKind.texts:
+      ref.read(openTextsRequestProvider.notifier).state++;
+    case PendingDraftKind.screenshots:
+      openScreenshots(ref);
+    case PendingDraftKind.release:
+      ref.read(openVersionsRequestProvider.notifier).state++;
+  }
 }
 
 /// Tarjeta de lo pendiente. Sin [appId], de todas las apps, con el nombre

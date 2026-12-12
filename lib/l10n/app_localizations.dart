@@ -3740,6 +3740,24 @@ abstract class AppLocalizations {
   /// **'Versiones'**
   String get navVersions;
 
+  /// No description provided for @navScreenshots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas e imágenes'**
+  String get navScreenshots;
+
+  /// No description provided for @navListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha'**
+  String get navListing;
+
+  /// No description provided for @screenshotsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas e imágenes promocionales de la ficha, por tienda e idioma.'**
+  String get screenshotsSubtitle;
+
   /// No description provided for @versionsReload.
   ///
   /// In es, this message translates to:

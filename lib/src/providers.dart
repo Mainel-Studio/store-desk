@@ -232,6 +232,29 @@ final openAccountsRequestProvider = StateProvider<int>((ref) => 0);
 /// en Versiones). Cada petición suma uno; el marco de la app lo escucha.
 final openTextsRequestProvider = StateProvider<int>((ref) => 0);
 
+/// Qué abrir en «Capturas e imágenes»: el tipo de imagen, o un idioma en una
+/// tienda. [serial] distingue una petición de la anterior.
+class ScreenshotsRequest {
+  const ScreenshotsRequest(this.serial, {this.kind, this.locale, this.store});
+  final int serial;
+  final String? kind;
+  final String? locale;
+  final Store? store;
+}
+
+/// Otra pantalla pide abrir «Capturas e imágenes» de la app abierta (las
+/// filas de contenido de Versiones, lo pendiente del Resumen).
+final openScreenshotsRequestProvider =
+    StateProvider<ScreenshotsRequest>((ref) => const ScreenshotsRequest(0));
+
+/// Pide abrir «Capturas e imágenes», en [kind] o en [locale] de [store].
+void openScreenshots(WidgetRef ref,
+    {String? kind, String? locale, Store? store}) {
+  final notifier = ref.read(openScreenshotsRequestProvider.notifier);
+  notifier.state = ScreenshotsRequest(notifier.state.serial + 1,
+      kind: kind, locale: locale, store: store);
+}
+
 /// Otra pantalla pide abrir «Versiones» de la app abierta (p. ej. «Abrir» en
 /// lo pendiente del Resumen). Cada petición suma uno, como la de Textos.
 final openVersionsRequestProvider = StateProvider<int>((ref) => 0);
