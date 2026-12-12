@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_locale_list.dart';
 import '../../design_system/desk_review_pieces.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import 'screenshots_library.dart';
@@ -463,13 +464,16 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
           runSpacing: DeskSpace.xs,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            for (final s in stores)
-              ChoiceChip(
-                key: ValueKey('shots-store-${s.name}'),
-                label: Text('${s.label} · ${_pendingLabel(s)}'),
-                selected: s == store,
-                onSelected: (_) => widget.onStore(s),
-              ),
+            DeskStoreSelector(
+              selected: store,
+              onSelected: widget.onStore,
+              options: [
+                for (final s in stores)
+                  DeskStoreOption(s,
+                      note: _pendingLabel(s),
+                      key: ValueKey('shots-store-${s.name}')),
+              ],
+            ),
             if (store == Store.apple)
               DeskScopeTag(
                   scope: VersionScope.version, version: _apple?.versionString)

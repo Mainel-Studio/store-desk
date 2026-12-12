@@ -538,8 +538,8 @@ void main() {
   testWidgets('T011-07: encima de la tabla, la versión mostrada y si se edita',
       (tester) async {
     await _open(tester);
-    expect(find.text('Versión 1.0 · PREPARE_FOR_SUBMISSION · Editable'),
-        findsOneWidget);
+    expect(
+        find.text('Versión 1.0 · En preparación · Editable'), findsOneWidget);
   });
 
   testWidgets('T011-07: sin versión editable se ve la publicada, solo lectura',
@@ -548,8 +548,7 @@ void main() {
       ..snaps = (_) => ListingSnapshots(
           apple: _apple(editable: false, version: '0.9'), google: _google());
     await _open(tester, harness: h);
-    expect(find.text('Versión 0.9 · READY_FOR_SALE · Solo lectura'),
-        findsOneWidget);
+    expect(find.text('Versión 0.9 · Publicada · Solo lectura'), findsOneWidget);
   });
 
   testWidgets('T011-05: si el borrador no se guarda, se avisa con el error',

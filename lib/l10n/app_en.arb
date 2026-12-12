@@ -938,7 +938,7 @@
   "releasePhased": "7-day phased release",
   "releasePhasedOn": "Turn on",
   "releasePhasedOff": "Turn off",
-  "releaseVersionCodes": "versionCodes",
+  "releaseVersionCodes": "Version codes",
   "releaseVersionCodesHint": "Comma separated",
   "releaseGoogleName": "Release name",
   "releaseNotesTitle": "What's new",

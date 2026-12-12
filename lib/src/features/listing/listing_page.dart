@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/desk_locale_list.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import '../versions/versions_overview.dart' show versionStatusLabel;
 import 'draft_import_flow.dart';
 import 'listing_flow.dart';
 import 'listing_widgets.dart';
@@ -479,44 +481,31 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         ? appleRead.hasError || appleRead.valueOrNull?.appleError != null
         : googleRead.hasError || googleRead.valueOrNull?.googleError != null;
 
-    Widget storeButton(Store s) {
+    DeskStoreOption storeOption(Store s) {
       final p = pending[s]!;
-      final selected = _shownStore == s;
       final mark = readFailed(s)
           ? Tooltip(
               message: l.listingStoreReadFailed,
               child: Icon(Icons.error_outline,
                   size: DeskSize.smallIcon,
                   semanticLabel: l.listingStoreReadFailed,
-                  color: Theme.of(context).colorScheme.error))
+                  color: s == _shownStore
+                      ? StoreIdentity.of(context, s).onColor
+                      : Theme.of(context).colorScheme.error))
           : hasIssues(s)
               ? Tooltip(
                   message: l.listingStoreHasIssues,
                   child: Icon(Icons.warning_amber_rounded,
                       size: DeskSize.smallIcon,
                       semanticLabel: l.listingStoreHasIssues,
-                      color: DeskStatus.of(context).warning))
+                      color: s == _shownStore
+                          ? StoreIdentity.of(context, s).onColor
+                          : DeskStatus.of(context).warning))
               : null;
-      final child = Row(mainAxisSize: MainAxisSize.min, children: [
-        Flexible(
-          child: Text(
-              p.isEmpty
-                  ? l.listingStoreUpToDate(s.label)
-                  : l.listingStorePendingCount(s.label, p.count),
-              overflow: TextOverflow.ellipsis),
-        ),
-        if (mark != null) ...[const SizedBox(width: DeskSpace.xxs), mark],
-      ]);
-      final key = ValueKey('listing-store-${s.name}');
-      return Semantics(
-        selected: selected,
-        child: selected
-            ? FilledButton.tonal(key: key, onPressed: () {}, child: child)
-            : OutlinedButton(
-                key: key,
-                onPressed: () => setState(() => _store = s),
-                child: child),
-      );
+      return DeskStoreOption(s,
+          note: p.isEmpty ? l.shotsStoreUpToDate : l.shotsStorePending(p.count),
+          mark: mark,
+          key: ValueKey('listing-store-${s.name}'));
     }
 
     final store = _shownStore;
@@ -535,16 +524,14 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         runSpacing: DeskSpace.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Semantics(
-            label: l.listingStoreMenu,
-            child: Wrap(
-              key: mobile
-                  ? const ValueKey('mobile-listing-stores')
-                  : const ValueKey('listing-stores'),
-              spacing: DeskSpace.xs,
-              runSpacing: DeskSpace.xs,
-              children: [for (final s in Store.values) storeButton(s)],
-            ),
+          DeskStoreSelector(
+            key: mobile
+                ? const ValueKey('mobile-listing-stores')
+                : const ValueKey('listing-stores'),
+            semanticLabel: l.listingStoreMenu,
+            selected: _shownStore,
+            onSelected: (s) => setState(() => _store = s),
+            options: [for (final s in Store.values) storeOption(s)],
           ),
           Wrap(
             spacing: DeskSpace.xs,
@@ -671,7 +658,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           padding: const EdgeInsets.only(bottom: DeskSpace.sm),
           child: Text(l.listingVersionShown(
               shown.versionString,
-              shown.state ?? '',
+              versionStatusLabel(
+                  l, appleReleaseStatus(shown.state, null), shown.state),
               apple.versionEditable ? l.listingEditable : l.listingReadOnly)),
         ));
       }

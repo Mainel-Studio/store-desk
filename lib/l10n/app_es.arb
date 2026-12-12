@@ -1973,7 +1973,7 @@
   "releasePhased": "Despliegue en 7 días",
   "releasePhasedOn": "Activar",
   "releasePhasedOff": "Quitar",
-  "releaseVersionCodes": "versionCodes",
+  "releaseVersionCodes": "Códigos de versión",
   "releaseVersionCodesHint": "Separados por comas",
   "releaseGoogleName": "Nombre del lanzamiento",
   "releaseNotesTitle": "Novedades",
