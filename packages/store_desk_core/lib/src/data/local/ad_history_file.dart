@@ -8,7 +8,8 @@ import 'dart:io';
 import '../../core/ad_history.dart';
 import '../../core/keychain.dart';
 import '../../adapters/admob/admob_client.dart';
-import '../report_library.dart';
+import '../../domain/report_library.dart';
+import 'report_cache_file.dart';
 import 'mac_paths.dart';
 
 /// Cuenta del llavero con la credencial de AdMob (JSON de

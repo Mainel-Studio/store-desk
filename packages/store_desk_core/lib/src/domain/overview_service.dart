@@ -3,7 +3,7 @@ import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/rate_tables.dart';
 import '../core/api_exception.dart';
-import '../data/report_library.dart';
+import 'report_library.dart';
 import '../ports/store_readers.dart';
 
 /// Días hacia atrás, desde ayer, en los que se busca el último informe de

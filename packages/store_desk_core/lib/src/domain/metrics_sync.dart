@@ -9,7 +9,7 @@ import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/api_exception.dart';
-import '../data/report_library.dart';
+import 'report_library.dart';
 import '../ports/store_readers.dart';
 import 'portfolio_overview.dart';
 
