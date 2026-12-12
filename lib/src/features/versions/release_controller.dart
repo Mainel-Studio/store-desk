@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../l10n.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../listing/listing_flow.dart';
 import 'release_labels.dart';
@@ -41,8 +42,7 @@ class ReleaseController {
 
   /// El borrador guardado, o el de partida si aún no hay.
   ReleaseDraft current() {
-    final saved =
-        _ref.read(localDataProvider).valueOrNull?.releaseDrafts[app.id];
+    final saved = _ref.read(releaseDraftsProvider).of(app.id);
     final platforms =
         _ref.read(appleVersionsProvider(app.id)).valueOrNull?.applePlatforms ??
             const <String>[];
@@ -54,8 +54,9 @@ class ReleaseController {
   Future<void> update(ReleaseDraft Function(ReleaseDraft) change) async {
     final base = current();
     try {
-      await _ref.read(localDataProvider.notifier).mutateOrRevert((d) =>
-          withReleaseDraft(d, app.id, change(d.releaseDrafts[app.id] ?? base)));
+      await _ref
+          .read(releaseDraftsProvider)
+          .change(app.id, (d) => change(d ?? base));
     } catch (e) {
       onSaveError(e);
     }
@@ -64,9 +65,9 @@ class ReleaseController {
   /// Cambia el borrador de textos (las novedades viven ahí).
   Future<void> updateTexts(ListingDraft Function(ListingDraft) change) async {
     try {
-      await _ref.read(localDataProvider.notifier).mutateOrRevert((d) =>
-          d.withListingDraft(
-              app.id, change(d.listingDrafts[app.id] ?? ListingDraft())));
+      await _ref
+          .read(listingDraftsProvider)
+          .change(app.id, (d) => change(d ?? ListingDraft()));
     } catch (e) {
       onSaveError(e);
     }
@@ -88,9 +89,7 @@ class ReleaseController {
       listing = s.apple;
     }
     if (draft.google && t.googleError != null) throw t.googleError!;
-    final texts =
-        _ref.read(localDataProvider).valueOrNull?.listingDrafts[app.id] ??
-            ListingDraft();
+    final texts = _ref.read(listingDraftsProvider).of(app.id) ?? ListingDraft();
     return planRelease(
         requests: kReleaseRequests,
         app,
@@ -108,6 +107,7 @@ class ReleaseController {
     final senders = _ref.read(listingSendersProvider);
     final ops = _ref.read(releaseOpsProvider);
     final store = _ref.read(localDataProvider.notifier);
+    final history = _ref.read(historyLogProvider);
     final appRef = app;
     final pkg = app.googlePackage ?? '';
     final run = ReleaseApplyRun._();
@@ -145,7 +145,8 @@ class ReleaseController {
               describe: (r) => releaseReasonText(l, r)),
         ];
       },
-      saveHistory: store.addHistory,
+      saveHistory: history.add,
+      // Textos y versión cambian en un solo guardado: o los dos o ninguno.
       saveDraft: (_, res) => store.mutateOrRevert((d) {
         final texts = draftAfterApply(
             d.listingDrafts[appRef.id] ?? ListingDraft(), res.listing);
