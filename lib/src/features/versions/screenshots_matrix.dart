@@ -3,10 +3,12 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../design_system/desk_locale_list.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
+import '../../l10n_locales.dart';
 
 // «Capturas: todos los idiomas» (rediseño, fase 1): un idioma por fila y,
 // por columnas, los dispositivos de cada tienda con el estado de cada
@@ -135,7 +137,10 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
     final query = _search.text.trim().toLowerCase();
     final shown = [
       for (final loc in widget.locales)
-        if (keep(loc, _filter) && loc.toLowerCase().contains(query)) loc
+        if (keep(loc, _filter) &&
+            (loc.toLowerCase().contains(query) ||
+                localeName(context, loc).toLowerCase().contains(query)))
+          loc
     ];
     _shown = shown;
 
@@ -390,10 +395,7 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
                       alignment: AlignmentDirectional.centerStart,
                       padding:
                           const EdgeInsets.symmetric(horizontal: DeskSpace.sm),
-                      child: Text(loc,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall),
+                      child: DeskLocaleName(loc),
                     ),
                   ),
                   for (final (j, col) in columns.indexed)

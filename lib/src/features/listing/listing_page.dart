@@ -1036,9 +1036,9 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           children: [
             Semantics(
               header: true,
-              child: Text(locale,
-                  key: const ValueKey('listing-locale-title'),
-                  style: theme.textTheme.headlineSmall),
+              child: DeskLocaleName(locale,
+                  codeKey: const ValueKey('listing-locale-title'),
+                  nameStyle: theme.textTheme.headlineSmall),
             ),
             Wrap(
               spacing: DeskSpace.xs,
