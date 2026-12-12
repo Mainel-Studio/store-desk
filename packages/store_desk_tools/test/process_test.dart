@@ -384,6 +384,7 @@ void main() {
     /// (`previewListingPlan`), con las lecturas que sirve el entorno.
     Map<String, Object?> expectedPreview(LinkedApp app, {bool cache = true}) {
       final preview = previewListingPlan(
+        requests: kListingRequests,
         app,
         apple: app.appleAppId == null ? null : textsAppleFor(app.id),
         google: cache ? _fixtures.googleListingCache[app.id]?.snapshot : null,

@@ -4,6 +4,7 @@ import '../core/write_progress.dart';
 import '../core/models.dart';
 import '../core/releases.dart';
 import '../core/api_exception.dart';
+import '../adapters/listing_requests.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import 'listing_preview.dart';
@@ -215,6 +216,7 @@ ReleasePlan planRelease(
       } else {
         final create = editable == null;
         listing = previewListingPlan(
+          requests: kListingRequests,
           app,
           apple: appleListing,
           draft: releaseListingDraft(texts ?? ListingDraft(), draft,
@@ -477,6 +479,7 @@ Future<ReleaseApplyResult> applyRelease(
   appleSend = countedSend(appleSend, meter, Store.apple);
   googleSend = countedSend(googleSend, meter, Store.google);
   final listing = await applyListingChanges(
+    requests: kListingRequests,
     plan.listing,
     appleSend: appleSend,
     googleSend: (_) =>

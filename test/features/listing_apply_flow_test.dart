@@ -436,8 +436,12 @@ void main() {
       expect(h.keys.length, applesBefore + 2);
       expect(h.googleReads, googleBefore + 2);
 
-      final plan = planListingChanges(_app,
-          apple: _apple(), google: _google(), draft: twoStores());
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
+          apple: _apple(),
+          google: _google(),
+          draft: twoStores());
       final apple = plan.steps.where((s) => s.store == Store.apple);
       expect([for (final w in h.sent.take(apple.length)) w.toText()],
           [for (final s in apple) s.request.toText()]);

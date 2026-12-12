@@ -15,7 +15,6 @@ const _inner = ['core', 'domain', 'application', 'ports'];
 
 const _pending = {
   'domain/desk_queries.dart',
-  'domain/listing_service.dart',
   'domain/metrics_sync.dart',
   'domain/overview_service.dart',
   'domain/portfolio_overview.dart',

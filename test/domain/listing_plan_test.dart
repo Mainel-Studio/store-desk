@@ -92,7 +92,9 @@ Map<String, dynamic> _attrs(ListingStep s) =>
 void main() {
   group('App Store', () {
     test('un PATCH por localización con todos sus campos', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -120,7 +122,9 @@ void main() {
     });
 
     test('versión pendiente: crear versión primero y marcadores', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(version: false, info: false),
           draft: _draft({
             _a(ListingField.appleDescription): ('Desc', 'Desc2'),
@@ -153,7 +157,9 @@ void main() {
     });
 
     test('idioma nuevo: alta en info y en versión (CA-16)', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName, 'es-ES'): ('', 'Nombre'),
@@ -174,7 +180,9 @@ void main() {
     });
 
     test('idioma nuevo sin campo obligatorio: omitido con motivo (CA-8)', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName, 'es-ES'): ('', 'Nombre'),
@@ -190,7 +198,9 @@ void main() {
 
     test('texto sobre el límite: omitido con el límite, el resto sigue (CA-3)',
         () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'x' * 31),
@@ -204,7 +214,9 @@ void main() {
     });
 
     test('sin info ni versión editables: omitidos, texto promocional pasa', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(info: false, version: false),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -223,7 +235,9 @@ void main() {
 
   group('Google Play', () {
     test('sobre: insertEdit, PUT, PATCH, validate, commit con {edición}', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'de-DE'): ('Titel', 'T2'),
@@ -249,7 +263,9 @@ void main() {
     });
 
     test('sin cambios de Google no hay sobre', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           google: _googleSnap(),
           draft: _draft({_a(ListingField.appleName): ('Old', 'New')}));
@@ -257,7 +273,9 @@ void main() {
     });
 
     test('idioma nuevo incompleto o sobre el límite: omitido, sin sobre', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'fr-FR'): ('', 'Titre'),
@@ -276,7 +294,9 @@ void main() {
   });
 
   test('determinista: mismo borrador y lectura, mismo plan (CA-5)', () {
-    ListingPlan run() => planListingChanges(_app,
+    ListingPlan run() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _appleSnap(),
         google: _googleSnap(),
         draft: _draft({
@@ -290,7 +310,9 @@ void main() {
   });
 
   group('reconcile (CA-9)', () {
-    ListingPlan plan() => planListingChanges(_app,
+    ListingPlan plan() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _appleSnap(),
         google: _googleSnap(),
         draft: _draft({
@@ -352,7 +374,9 @@ void main() {
     });
 
     test('idioma nuevo que ya existe en la tienda es conflicto', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName, 'es-ES'): ('', 'Nombre'),
@@ -373,7 +397,9 @@ void main() {
     });
 
     test('crear versión sobrevive aunque no tenga cambios', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(version: false),
           draft: _draft({
             _a(ListingField.appleDescription): ('Desc', 'D2'),
@@ -412,7 +438,9 @@ void main() {
           ListingField.appleDescription: 'Desc',
         }, i: 'il-en', v2: 'vl-en'),
       });
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: snap,
           draft: _draft({
             _a(ListingField.appleSubtitle): ('', 'Sub nuevo'),
@@ -432,7 +460,9 @@ void main() {
           ListingField.googleFullDescription: 'Lang',
         },
       });
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: snap,
           draft: _draft({
             _g(ListingField.googleShortDescription, 'de-DE'): ('', 'Kurz'),
@@ -449,7 +479,9 @@ void main() {
       final snap = GoogleListingSnapshot(locales: {
         'de-DE': {ListingField.googleShortDescription: 'Otro'},
       });
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: GoogleListingSnapshot(locales: {'de-DE': {}}),
           draft: _draft({
             _g(ListingField.googleShortDescription, 'de-DE'): ('', 'Kurz'),
@@ -461,7 +493,9 @@ void main() {
 
     test('C2: versión pendiente sin info editable no apunta a la info en vivo',
         () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: realisticSnap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -493,7 +527,9 @@ void main() {
     });
 
     test('C2: con info editable se mantienen sus ids reales', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -513,7 +549,9 @@ void main() {
 
     test('C3: Google con lectura fresca nula: todo a conflictos, sin pasos',
         () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'de-DE'): ('Titel', 'T2'),
@@ -531,7 +569,9 @@ void main() {
     });
 
     test('C3: Apple con lectura fresca nula: se cae también crear versión', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(version: false),
           draft: _draft({
             _a(ListingField.appleDescription): ('Desc', 'D2'),
@@ -545,7 +585,9 @@ void main() {
     });
 
     test('C3: la lectura nula de una tienda no toca los pasos de la otra', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           google: _googleSnap(),
           draft: _draft({
@@ -562,7 +604,9 @@ void main() {
       final snap = _appleSnap(locales: {
         'en-US': _loc({ListingField.appleName: 'Old'}, i: 'il-en'),
       });
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: snap,
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -582,7 +626,9 @@ void main() {
       final snap = _appleSnap(locales: {
         'en-US': _loc({ListingField.appleDescription: 'Desc'}, v2: 'vl-en'),
       });
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: snap,
           draft: _draft({
             _a(ListingField.appleName): ('', 'New'),
@@ -601,7 +647,9 @@ void main() {
     // --- Revisor de pruebas
 
     test('TE-1 Google: conflicto parcial quita solo el campo en conflicto', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'de-DE'): ('Titel', 'T2'),
@@ -624,7 +672,9 @@ void main() {
     });
 
     test('TE-2 Google: idioma nuevo que ya existe es conflicto y sin PUT', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'fr-FR'): ('', 'Titre'),
@@ -649,7 +699,9 @@ void main() {
         (_a(ListingField.appleSubtitle), ('Sub', 'S2')),
         (_a(ListingField.appleName), ('Old', 'New')),
       ];
-      ListingPlan run(List<int> order) => planListingChanges(_app,
+      ListingPlan run(List<int> order) => planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({for (final i in order) cells[i].$1: cells[i].$2}));
       final a = run([0, 1, 2]);
@@ -677,7 +729,9 @@ void main() {
         platforms: const ['IOS'],
         locales: {'en-US': _loc({}, i: 'il', v2: 'vl')},
       );
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: snap,
           draft: _draft({
             _a(ListingField.appleName, 'es-ES'): ('', 'Nombre'),
@@ -692,7 +746,9 @@ void main() {
     });
 
     test('TE-5 reconcile: idioma nuevo con info ya creada y versión no', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName, 'es-ES'): ('', 'Nombre'),
@@ -712,7 +768,9 @@ void main() {
     });
 
     test('TE-6 un aviso no omite la celda (CA-4)', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleKeywords): ('', 'a, b'),
@@ -728,15 +786,20 @@ void main() {
           platform: 'MAC_OS',
           locale: 'en-US',
           field: ListingField.appleDescription);
-      final p = planListingChanges(_app,
-          apple: _appleSnap(), draft: _draft({mac: ('Desc', 'D2')}));
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
+          apple: _appleSnap(),
+          draft: _draft({mac: ('Desc', 'D2')}));
       expect(p.steps, isEmpty);
       expect(p.skipped.single.key, mac);
       expect(p.skipped.single.reason, startsWith('platformMismatch'));
     });
 
     test('TE-8 reconcile dos veces conserva el conflicto de la primera', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'de-DE'): ('Titel', 'T2'),
@@ -756,7 +819,9 @@ void main() {
     });
 
     test('TE-9 el validate usa el marcador de la edición', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           google: _googleSnap(),
           draft: _draft({
             _g(ListingField.googleTitle, 'de-DE'): ('Titel', 'T2'),
@@ -766,7 +831,9 @@ void main() {
     });
 
     test('TE-10 CA-8: el motivo nombra el campo obligatorio que falta', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleName, 'es-ES'): ('', 'Nombre'),
@@ -795,7 +862,9 @@ void main() {
     const pending = PendingVersion(platform: 'IOS', versionString: '2.0');
 
     test('R2-C-1: PATCH sobre un idioma que ya no existe es conflicto', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleSubtitle, 'fr-FR'): ('', 'Sous'),
@@ -818,7 +887,9 @@ void main() {
     });
 
     test('R2-C-1: PATCH cuyo lado ya no tiene localización es conflicto', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleKeywords, 'fr-FR'): ('', 'a,b'),
@@ -834,7 +905,9 @@ void main() {
     });
 
     test('R2-C-2: info no editable + versión pendiente usa {info nueva}', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(info: false),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -847,7 +920,9 @@ void main() {
     });
 
     test('R2-C-Q2: alta de la info que falta exige el nombre', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(locales: {
             'fr-FR':
                 _loc({ListingField.appleDescription: 'Texte'}, v2: 'vl-fr'),
@@ -862,7 +937,9 @@ void main() {
     });
 
     test('R2-C-Q2: alta de la versión que falta exige la descripción', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(locales: {
             'fr-FR': _loc({ListingField.appleName: 'Vieux'}, i: 'il-fr'),
           }),
@@ -874,7 +951,9 @@ void main() {
     });
 
     test('R2-C-Q3: sin lectura fresca tampoco pasa un createVersion solo', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(version: false),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'x' * 31),
@@ -886,7 +965,9 @@ void main() {
     });
 
     test('TE-R2-1: info que falta con versión pendiente va a {info nueva}', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: liveOnly(
               _loc({ListingField.appleDescription: 'Desc'}, v2: 'vl-live')),
           draft: _draft({
@@ -903,7 +984,9 @@ void main() {
     test(
         'TE-R2-2: versión que falta con versión pendiente va a {versión nueva}',
         () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: liveOnly(_loc({ListingField.appleName: 'Old'}, i: 'il-live')),
           draft: _draft({
             _a(ListingField.appleDescription): ('', 'D'),
@@ -920,7 +1003,9 @@ void main() {
   group('revisión ronda 3', () {
     test('TE-R3-1: un nombre en blanco no crea la info que falta', () {
       for (final name in [('', '   '), ('Vieux', '')]) {
-        final p = planListingChanges(_app,
+        final p = planListingChanges(
+            requests: kListingRequests,
+            _app,
             apple: _appleSnap(locales: {
               'fr-FR':
                   _loc({ListingField.appleDescription: 'Texte'}, v2: 'vl-fr'),
@@ -936,7 +1021,9 @@ void main() {
     });
 
     test('TE-R3-2: PATCH de info sin localización de info es conflicto', () {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(),
           draft: _draft({
             _a(ListingField.appleSubtitle, 'fr-FR'): ('', 'Sous'),
@@ -952,7 +1039,9 @@ void main() {
     });
 
     test('TE-R3-3: cada lado usa su propia editabilidad', () {
-      final info = planListingChanges(_app,
+      final info = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(version: false, locales: {
             'fr-FR':
                 _loc({ListingField.appleDescription: 'Texte'}, v2: 'vl-fr'),
@@ -961,7 +1050,9 @@ void main() {
             _a(ListingField.appleName, 'fr-FR'): ('', 'N'),
           }));
       expect(_kinds(info), [ListingStepKind.createInfoLoc]);
-      final version = planListingChanges(_app,
+      final version = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _appleSnap(info: false, locales: {
             'fr-FR': _loc({ListingField.appleName: 'Vieux'}, i: 'il-fr'),
           }),

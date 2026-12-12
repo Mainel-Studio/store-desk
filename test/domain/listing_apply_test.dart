@@ -131,8 +131,12 @@ class _Fake {
     throw r ?? StateError('sin relectura preparada');
   }
 
-  Future<ListingApplyResult> run(ListingPlan plan) => applyListingChanges(plan,
-      appleSend: apple, googleSend: google, appleReread: reread);
+  Future<ListingApplyResult> run(ListingPlan plan) => applyListingChanges(
+      requests: kListingRequests,
+      plan,
+      appleSend: apple,
+      googleSend: google,
+      appleReread: reread);
 
   List<String> get lines => [for (final s in sent) s.line];
 }
@@ -150,7 +154,9 @@ void main() {
     test(
         'Apple sin versión nueva: mismas peticiones, mismo orden, sin relectura',
         () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -167,7 +173,9 @@ void main() {
 
     test('el resultado cubre todos los pasos de las dos tiendas, en orden',
         () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           google: _gSnap(),
           draft: _draft({
@@ -206,7 +214,9 @@ void main() {
   });
 
   group('versión nueva, marcadores y relectura (CA-7, CA-15, CA-9)', () {
-    ListingPlan planNew() => planListingChanges(_app,
+    ListingPlan planNew() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _snap(info: false),
         draft: _draft({
           _a(ListingField.appleName): ('Old', 'New'),
@@ -248,7 +258,9 @@ void main() {
     });
 
     test('el alta de idioma usa el id de la info nueva releída', () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(info: false),
           draft: ListingDraft(
             edits: {
@@ -292,7 +304,9 @@ void main() {
 
     test('el id de destino debe seguir siendo el de la info editable',
         () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -311,7 +325,9 @@ void main() {
   group('fallo al crear la versión (CA-10, CA-15)', () {
     test('omite lo que depende de la versión y envía lo independiente',
         () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -331,7 +347,9 @@ void main() {
     });
 
     test('también omite los pasos con {info nueva}', () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(info: false),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -345,7 +363,9 @@ void main() {
 
   group('App Store parcial (CA-10)', () {
     test('un 409 no detiene el resto y el mensaje queda tal cual', () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -366,7 +386,9 @@ void main() {
   group('relectura fallida', () {
     test('el resultado lo dice y los pasos que la necesitan se omiten',
         () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           draft: _draft({
             _a(ListingField.appleName): ('Old', 'New'),
@@ -381,8 +403,11 @@ void main() {
     });
 
     test('también con un plan que solo crea la versión', () async {
-      final plan = planListingChanges(_app,
-          apple: _snap(), draft: _draft({}, pending: _pending));
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
+          apple: _snap(),
+          draft: _draft({}, pending: _pending));
       expect(plan.steps.map((s) => s.kind), [ListingStepKind.createVersion]);
       final f = _Fake()..rereadResult = ApiException(503, 'sin servicio');
       final r = await f.run(plan);
@@ -392,7 +417,9 @@ void main() {
   });
 
   group('Google (CA-11, CA-17)', () {
-    ListingPlan plan() => planListingChanges(_app,
+    ListingPlan plan() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         google: _gSnap(),
         draft: _draft({_g(ListingField.googleTitle): ('T', 'T2')}));
 
@@ -465,7 +492,9 @@ void main() {
     });
 
     test('un fallo de Google no toca los pasos de App Store', () async {
-      final p = planListingChanges(_app,
+      final p = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           google: _gSnap(),
           draft: _draft({
@@ -481,10 +510,15 @@ void main() {
 
   group('revisión T009 ronda 1', () {
     ListingPlan planVer(Map<DraftKey, (String, String)> e) =>
-        planListingChanges(_app,
-            apple: _snap(info: false), draft: _draft(e, pending: _pending));
+        planListingChanges(
+            requests: kListingRequests,
+            _app,
+            apple: _snap(info: false),
+            draft: _draft(e, pending: _pending));
 
-    ListingPlan planNewLocale() => planListingChanges(_app,
+    ListingPlan planNewLocale() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _snap(info: false),
         draft: ListingDraft(
           edits: {
@@ -497,7 +531,9 @@ void main() {
           pendingVersion: _pending,
         ));
 
-    ListingPlan gPlan() => planListingChanges(_app,
+    ListingPlan gPlan() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         google: _gSnap(),
         draft: _draft({_g(ListingField.googleTitle): ('T', 'T2')}));
 
@@ -554,7 +590,9 @@ void main() {
 
     test('T3: createInfoLoc cuya info ya no es la editable no se envía',
         () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(),
           draft: ListingDraft(
             edits: {
@@ -782,7 +820,9 @@ void main() {
     });
 
     test('R2T2: el fallo de un idioma no omite la versión de otro', () async {
-      final plan = planListingChanges(_app,
+      final plan = planListingChanges(
+          requests: kListingRequests,
+          _app,
           apple: _snap(info: false),
           draft: ListingDraft(
             edits: {
@@ -897,7 +937,9 @@ void main() {
   test(
       '409 al crear la localización de versión: rellena la que App Store creó sola',
       () async {
-    final plan = planListingChanges(_app,
+    final plan = planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _snap(),
         draft: ListingDraft(
           edits: {
@@ -941,7 +983,9 @@ void main() {
 
   test('409 y la localización ya tiene texto: no se pisa, queda el fallo',
       () async {
-    final plan = planListingChanges(_app,
+    final plan = planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _snap(),
         draft: ListingDraft(
           edits: {
@@ -979,7 +1023,9 @@ void main() {
   });
 
   group('409 al crear la localización de versión: casos que no rellenan', () {
-    ListingPlan plan() => planListingChanges(_app,
+    ListingPlan plan() => planListingChanges(
+        requests: kListingRequests,
+        _app,
         apple: _snap(),
         draft: ListingDraft(
           edits: {

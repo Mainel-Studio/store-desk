@@ -1,3 +1,4 @@
+import '../ports/listing_writing.dart';
 import '../core/listing_text.dart';
 import '../core/models.dart';
 import 'listing_service.dart';
@@ -61,10 +62,12 @@ ListingPreview previewListingPlan(
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
   required ListingDraft draft,
+  required ListingRequests requests,
 }) {
   final pruned = pruneUnchanged(draft, apple: apple, google: google);
   final plan = reconcile(
-    planListingChanges(app, apple: apple, google: google, draft: pruned),
+    planListingChanges(app,
+        apple: apple, google: google, draft: pruned, requests: requests),
     apple: apple,
     google: google,
   );
