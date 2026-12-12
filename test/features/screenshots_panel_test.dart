@@ -658,18 +658,30 @@ void main() {
       expect(y('es-ES'), lessThan(y('fr-FR')));
       expect(y('fr-FR'), lessThan(y('ja')));
 
-      // Tiendas con su alcance.
+      // Una tabla, una tienda: se abre en App Store, con su alcance, y el
+      // selector dice lo pendiente de cada una.
+      expect(find.text('App Store · 1 pendiente'), findsOneWidget);
+      expect(find.text('Google Play · 1 pendiente'), findsOneWidget);
       expect(find.text('Versión 2.3.0'), findsOneWidget);
-      expect(find.text('Toda la ficha'), findsOneWidget);
+      expect(find.text('Toda la ficha'), findsNothing);
+      expect(find.byKey(const ValueKey('shots-col-google-phoneScreenshots')),
+          findsNothing);
 
       expect(cellText(tester, Store.apple, 'es-ES', dim), '2');
       expect(cellText(tester, Store.apple, 'ja', dim), '0 → 1');
       expect(cellText(tester, Store.apple, 'fr-FR', dim), 'Falta');
+
+      // Google Play: sus columnas y solo los idiomas que tiene.
+      await _tap(
+          tester, find.byKey(const ValueKey('shots-matrix-store-google')));
+      expect(find.text('Toda la ficha'), findsOneWidget);
+      expect(find.text('Versión 2.3.0'), findsNothing);
+      expect(find.byKey(const ValueKey('shots-col-apple-$dim')), findsNothing);
       expect(cellText(tester, Store.google, 'es-ES', 'phoneScreenshots'),
           'Problema');
       expect(
           cellText(tester, Store.google, 'es-ES', 'sevenInchScreenshots'), '0');
-      expect(cellText(tester, Store.google, 'ja', 'phoneScreenshots'), '—');
+      expect(find.byKey(const ValueKey('shots-row-ja')), findsNothing);
       // TV y Wear no son principales.
       expect(find.byKey(const ValueKey('shots-col-google-tvScreenshots')),
           findsNothing);
@@ -683,16 +695,22 @@ void main() {
     testWidgets('filtros con su número y búsqueda de idioma', (tester) async {
       final h = harness();
       await h.open(tester);
+      // Los números son de la tienda que se ve.
       expect(find.text('Todos · 3'), findsOneWidget);
       expect(find.text('Con cambios · 1'), findsOneWidget);
       expect(find.text('Incompletos · 1'), findsOneWidget);
-      expect(find.text('Con problemas · 1'), findsOneWidget);
+      expect(find.text('Con problemas · 0'), findsOneWidget);
       expect(find.textContaining('Se ven 3 de 3 idiomas'), findsOneWidget);
 
+      // El problema está en Google Play.
+      await _tap(
+          tester, find.byKey(const ValueKey('shots-matrix-store-google')));
+      expect(find.text('Todos · 1'), findsOneWidget);
       await _tap(tester, find.text('Con problemas · 1'));
       expect(find.byKey(const ValueKey('shots-row-es-ES')), findsOneWidget);
-      expect(find.byKey(const ValueKey('shots-row-ja')), findsNothing);
-      expect(find.textContaining('Se ven 1 de 3 idiomas'), findsOneWidget);
+      expect(find.textContaining('Se ven 1 de 1 idiomas'), findsOneWidget);
+      await _tap(
+          tester, find.byKey(const ValueKey('shots-matrix-store-apple')));
 
       await _tap(tester, find.text('Incompletos · 1'));
       expect(find.byKey(const ValueKey('shots-row-fr-FR')), findsOneWidget);
@@ -737,6 +755,13 @@ void main() {
         (tester) async {
       final h = harness();
       await h.open(tester);
+      // Los tipos son los de la tienda elegida: en App Store no está.
+      expect(find.byKey(const ValueKey('shots-kind-featureGraphic')),
+          findsNothing);
+      await _tap(
+          tester, find.byKey(const ValueKey('shots-matrix-store-google')));
+      // Ya se sabe de qué tienda es: el nombre no la repite.
+      expect(find.text('Gráfico destacado'), findsOneWidget);
       await _tap(
           tester, find.byKey(const ValueKey('shots-kind-featureGraphic')));
       expect(find.byKey(const ValueKey('shots-col-google-featureGraphic')),
@@ -1200,14 +1225,32 @@ void main() {
         (tester) async {
       final h = harness();
       await h.open(tester);
+      // En App Store: solo se ven sus columnas, así que solo cuenta la
+      // ranura de ja.
       await _tap(tester, find.byKey(const ValueKey('shots-select-ja')));
       await _tap(tester, find.byKey(const ValueKey('shots-select-es-ES')));
       await _tap(tester, find.byKey(const ValueKey('shots-sel-leave')));
-      expect(find.textContaining('Se quitan del borrador 2 ranuras'),
+      expect(find.textContaining('Se quita del borrador 1 ranura'),
           findsOneWidget);
       await _tap(tester, find.text('Cancelar'));
       expect(h.shots.draft, hasLength(3));
 
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-leave')));
+      await _tap(tester, find.byKey(const ValueKey('shots-sel-leave-confirm')));
+      // Lo de Google Play no se ve: no se toca.
+      expect(h.shots.draft.keys.toSet(), {
+        const ShotSlot(Store.google, 'es-ES', 'phoneScreenshots'),
+        const ShotSlot(Store.google, 'es-ES', 'featureGraphic'),
+      });
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+
+      // En Google Play, lo mismo con sus capturas. Cambiar de tienda
+      // empieza sin filas marcadas.
+      await _tap(tester, find.byKey(const ValueKey('shots-select-es-ES')));
+      await _tap(
+          tester, find.byKey(const ValueKey('shots-matrix-store-google')));
+      expect(find.byKey(const ValueKey('shots-selection-bar')), findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('shots-select-es-ES')));
       await _tap(tester, find.byKey(const ValueKey('shots-sel-leave')));
       await _tap(tester, find.byKey(const ValueKey('shots-sel-leave-confirm')));
       // El gráfico destacado no se ve con «Capturas»: no se toca.
