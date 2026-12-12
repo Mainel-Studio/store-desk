@@ -285,6 +285,7 @@ void main() {
       n = 0;
       final plan = planScreenshots(_app, s, apple: _apple(), google: _google());
       return applyScreenshots(_app, s, plan,
+          requests: kShotRequests,
           apple: _apple(),
           bytesOf: (img) async => Uint8List(img.fileSize),
           appleOps: appleOps(),
@@ -422,6 +423,7 @@ void main() {
         _app,
         s,
         plan,
+        requests: kShotRequests,
         apple: _apple(),
         bytesOf: (img) async => Uint8List(img.fileSize),
         googleOps: GoogleShotOps(

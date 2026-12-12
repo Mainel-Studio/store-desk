@@ -134,6 +134,7 @@ void main() {
     final plan = planScreenshots(_app, shots, apple: _apple());
     expect(plan.changes.single.toUpload, ['h1']);
     final r = await applyScreenshots(_app, shots, plan,
+        requests: kShotRequests,
         apple: _apple(),
         bytesOf: (img) async => Uint8List(img.fileSize),
         appleOps: AppleShotOps(

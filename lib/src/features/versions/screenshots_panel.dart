@@ -381,6 +381,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           appRef,
           shots,
           plan,
+          requests: kShotRequests,
           apple: apple,
           bytesOf: (img) => library.bytes(appRef.id, img),
           appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
