@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_locale_list.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
@@ -457,16 +459,21 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
           onChanged: (v) => _update((d) => d.copyWith(versionString: v.trim())),
         ),
         const SizedBox(height: DeskSpace.lg),
+        // Cada tienda, su bloque: ajustes y novedades juntos.
         if (_hasApple) ...[
+          _storeHeading(Store.apple),
           _appleSection(draft, platforms),
-          const SizedBox(height: DeskSpace.lg),
+          if (draft.apple)
+            _notesSection(Store.apple, draft, texts, listing, tracks),
+          const SizedBox(height: DeskSpace.xl),
         ],
         if (_hasGoogle) ...[
+          _storeHeading(Store.google),
           _googleSection(draft, tracks),
-          const SizedBox(height: DeskSpace.lg),
+          if (draft.google)
+            _notesSection(Store.google, draft, texts, listing, tracks),
+          const SizedBox(height: DeskSpace.xl),
         ],
-        _notesSection(draft, texts, listing, tracks),
-        const SizedBox(height: DeskSpace.lg),
         Wrap(spacing: DeskSpace.sm, runSpacing: DeskSpace.sm, children: [
           TextButton(
               key: const ValueKey('release-discard'),
@@ -484,6 +491,21 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
       ],
     );
   }
+
+  /// El título del bloque de una tienda, con su icono y su color.
+  Widget _storeHeading(Store store) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+            DeskSpace.xxs, 0, DeskSpace.xxs, DeskSpace.xs),
+        child: Semantics(
+          header: true,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DeskStoreLabel(store,
+                key: ValueKey('release-store-${store.name}'),
+                style: Theme.of(context).textTheme.titleMedium),
+          ),
+        ),
+      );
 
   Widget _appleSection(ReleaseDraft draft, List<String> platforms) {
     final l = context.l10n;
@@ -504,7 +526,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     };
     final date = draft.appleEarliestReleaseDate?.toLocal();
     final m = MaterialLocalizations.of(context);
-    return DeskGroup(header: Store.apple.label, children: [
+    return DeskGroup(children: [
       DeskRow(
         title: l.releaseAppleToggle,
         trailing: DeskSwitch(
@@ -625,7 +647,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
       for (final c in tracks?.bundleVersionCodes ?? const <String>[])
         if (!inProduction.contains(c)) c
     ]..sort((a, b) => (int.tryParse(b) ?? 0).compareTo(int.tryParse(a) ?? 0));
-    return DeskGroup(header: Store.google.label, children: [
+    return DeskGroup(children: [
       DeskRow(
         title: l.releaseGoogleToggle,
         trailing: DeskSwitch(
@@ -685,19 +707,25 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     ]);
   }
 
-  Widget _notesSection(ReleaseDraft draft, ListingDraft texts,
+  /// Las novedades de una tienda, un campo por idioma. Cada tienda lleva
+  /// las suyas dentro de su bloque: no se mezclan en una misma fila.
+  Widget _notesSection(Store store, ReleaseDraft draft, ListingDraft texts,
       AppleListingSnapshot? listing, GoogleTracksSnapshot? tracks) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     final platform = draft.applePlatform;
     final liveNotes = <String, String>{
       for (final r
           in tracks?.inTrack('production') ?? const <GoogleTrackRelease>[])
         if (r.status != 'draft') ...r.releaseNotes
     };
+    // App Store: los idiomas de la versión. Google Play: los que ya tienen
+    // novedades y, si también se prepara App Store, los de allí, para poder
+    // copiarlas.
     final locales = <String>{
       if (draft.apple) ...?listing?.locales.keys,
-      if (draft.google) ...draft.googleNotes.keys,
-      if (draft.google) ...liveNotes.keys,
+      if (store == Store.google) ...draft.googleNotes.keys,
+      if (store == Store.google) ...liveNotes.keys,
     }.toList()
       ..sort();
     DraftKey key(String locale) => DraftKey(
@@ -709,73 +737,95 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
         texts.edits[key(locale)]?.value ??
         listing?.locales[locale]?.values[ListingField.appleWhatsNew] ??
         '';
-    return DeskSection(
-      title: l.releaseNotesTitle,
-      child: locales.isEmpty
-          ? Text(l.releaseNoLocales)
-          : Column(children: [
-              for (final loc in locales)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: DeskSpace.md),
-                  child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(width: 72, child: Text(loc)),
-                        if (draft.apple)
-                          Expanded(
-                            child: _InitialTextField(
-                              key: ValueKey('release-apple-notes-$loc'),
-                              label: Store.apple.label,
-                              initial: appleValue(loc),
-                              maxLength: ListingField.appleWhatsNew.limit,
-                              enabled: listing?.locales[loc] != null,
-                              onChanged: (v) {
-                                final base = listing?.locales[loc]
-                                        ?.values[ListingField.appleWhatsNew] ??
-                                    '';
-                                _updateTexts((t) => t.withEdit(key(loc),
-                                    t.edits[key(loc)]?.base ?? base, v,
-                                    current: base));
-                              },
-                            ),
+    Widget appleField(String loc) => _InitialTextField(
+          key: ValueKey('release-apple-notes-$loc'),
+          initial: appleValue(loc),
+          maxLength: ListingField.appleWhatsNew.limit,
+          enabled: listing?.locales[loc] != null,
+          onChanged: (v) {
+            final base =
+                listing?.locales[loc]?.values[ListingField.appleWhatsNew] ?? '';
+            _updateTexts((t) => t.withEdit(
+                key(loc), t.edits[key(loc)]?.base ?? base, v,
+                current: base));
+          },
+        );
+    Widget googleField(String loc) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _InitialTextField(
+                // Copiar de App Store cambia la clave para que el campo
+                // enseñe el texto nuevo.
+                key: ValueKey(
+                    'release-google-notes-$loc-${draft.googleNotes[loc]?.hashCode}'),
+                initial: draft.googleNotes[loc] ?? '',
+                maxLength: kGoogleReleaseNotesLimit,
+                onChanged: (v) => _update((d) => d.copyWith(
+                    googleNotes: v.isEmpty
+                        ? (Map.of(d.googleNotes)..remove(loc))
+                        : {...d.googleNotes, loc: v})),
+              ),
+            ),
+            if (draft.apple)
+              IconButton(
+                key: ValueKey('release-copy-$loc'),
+                tooltip: l.releaseCopyFromApple,
+                icon: const Icon(Icons.content_copy, size: DeskSize.smallIcon),
+                onPressed: appleValue(loc).isEmpty
+                    ? null
+                    : () {
+                        final v = appleValue(loc);
+                        _update((d) => d
+                            .copyWith(googleNotes: {...d.googleNotes, loc: v}));
+                      },
+              ),
+          ],
+        );
+    return Column(
+      key: ValueKey('release-notes-${store.name}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+              DeskSpace.xxs, DeskSpace.sm, DeskSpace.xxs, DeskSpace.xs),
+          child: Semantics(
+            header: true,
+            child: Text(l.releaseNotesTitle, style: theme.textTheme.labelLarge),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(DeskRadius.lg),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(DeskSpace.md),
+            child: locales.isEmpty
+                ? Text(l.releaseNoLocales)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final loc in locales)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: DeskSpace.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DeskLocaleName(loc),
+                              const SizedBox(height: DeskSpace.xxs),
+                              store == Store.apple
+                                  ? appleField(loc)
+                                  : googleField(loc),
+                            ],
                           ),
-                        if (draft.apple && draft.google)
-                          const SizedBox(width: DeskSpace.sm),
-                        if (draft.google)
-                          Expanded(
-                            child: _InitialTextField(
-                              // Copiar de App Store cambia la clave para que
-                              // el campo enseñe el texto nuevo.
-                              key: ValueKey(
-                                  'release-google-notes-$loc-${draft.googleNotes[loc]?.hashCode}'),
-                              label: Store.google.label,
-                              initial: draft.googleNotes[loc] ?? '',
-                              maxLength: kGoogleReleaseNotesLimit,
-                              onChanged: (v) => _update((d) => d.copyWith(
-                                  googleNotes: v.isEmpty
-                                      ? (Map.of(d.googleNotes)..remove(loc))
-                                      : {...d.googleNotes, loc: v})),
-                            ),
-                          ),
-                        if (draft.apple && draft.google)
-                          IconButton(
-                            key: ValueKey('release-copy-$loc'),
-                            tooltip: l.releaseCopyFromApple,
-                            icon: const Icon(Icons.content_copy,
-                                size: DeskSize.smallIcon),
-                            onPressed: appleValue(loc).isEmpty
-                                ? null
-                                : () {
-                                    final v = appleValue(loc);
-                                    _update((d) => d.copyWith(googleNotes: {
-                                          ...d.googleNotes,
-                                          loc: v
-                                        }));
-                                  },
-                          ),
-                      ]),
-                ),
-            ]),
+                        ),
+                    ],
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }
