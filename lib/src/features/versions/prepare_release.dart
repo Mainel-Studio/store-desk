@@ -14,6 +14,10 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import '../listing/listing_flow.dart';
 import 'versions_page.dart' show versionPlatformLabel;
+import 'release_controller.dart';
+import 'release_labels.dart';
+
+export 'release_labels.dart';
 
 /// «Preparar versión» (spec gestion-de-versiones, fase 2): número, build,
 /// publicación, despliegue, versionCodes y novedades. Se guarda en el
@@ -39,45 +43,19 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
   bool get _hasApple => app.appleAppId != null;
   bool get _hasGoogle => app.googlePackage?.isNotEmpty ?? false;
 
-  ReleaseDraft _initial(List<String> platforms) => ReleaseDraft(
-        versionString: widget.suggestedVersion,
-        applePlatform:
-            _hasApple ? (platforms.isNotEmpty ? platforms.first : 'IOS') : null,
-        google: _hasGoogle,
-      );
+  /// Las operaciones de «Preparar versión» sobre la app que se ve ahora.
+  ReleaseController get _controller =>
+      ReleaseController(ref, app, suggestedVersion: widget.suggestedVersion,
+          onSaveError: (e) {
+        if (!mounted) return;
+        _snack(context.l10n.listingSaveError(errorText(context.l10n, e)));
+      });
 
-  ReleaseDraft _current() {
-    final saved =
-        ref.read(localDataProvider).valueOrNull?.releaseDrafts[app.id];
-    final platforms =
-        ref.read(appleVersionsProvider(app.id)).valueOrNull?.applePlatforms ??
-            const <String>[];
-    return saved ?? _initial(platforms);
-  }
+  Future<void> _update(ReleaseDraft Function(ReleaseDraft) change) =>
+      _controller.update(change);
 
-  /// Cambia el borrador sobre lo guardado ahora; si no se puede guardar,
-  /// vuelve a lo de antes y se avisa.
-  Future<void> _update(ReleaseDraft Function(ReleaseDraft) change) async {
-    final base = _current();
-    try {
-      await ref.read(localDataProvider.notifier).mutateOrRevert((d) =>
-          withReleaseDraft(d, app.id, change(d.releaseDrafts[app.id] ?? base)));
-    } catch (e) {
-      if (!mounted) return;
-      _snack(context.l10n.listingSaveError(errorText(context.l10n, e)));
-    }
-  }
-
-  Future<void> _updateTexts(ListingDraft Function(ListingDraft) change) async {
-    try {
-      await ref.read(localDataProvider.notifier).mutateOrRevert((d) =>
-          d.withListingDraft(
-              app.id, change(d.listingDrafts[app.id] ?? ListingDraft())));
-    } catch (e) {
-      if (!mounted) return;
-      _snack(context.l10n.listingSaveError(errorText(context.l10n, e)));
-    }
-  }
+  Future<void> _updateTexts(ListingDraft Function(ListingDraft) change) =>
+      _controller.updateTexts(change);
 
   void _snack(String text) {
     if (!mounted) return;
@@ -143,34 +121,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     }
   }
 
-  /// Relee las tiendas y calcula el plan con el borrador de ahora.
-  Future<ReleasePlan> _computeFresh() async {
-    final draft = _current();
-    final (v, t) = await (
-      ref.refresh(appleVersionsProvider(app.id).future),
-      ref.refresh(googleTracksProvider(app.id).future),
-    ).wait;
-    AppleListingSnapshot? listing;
-    if (draft.apple) {
-      if (v.appleError != null) throw v.appleError!;
-      final s = await ref
-          .refresh(appleListingProvider((app.id, draft.applePlatform)).future);
-      if (s.appleError != null) throw s.appleError!;
-      listing = s.apple;
-    }
-    if (draft.google && t.googleError != null) throw t.googleError!;
-    final texts =
-        ref.read(localDataProvider).valueOrNull?.listingDrafts[app.id] ??
-            ListingDraft();
-    return planRelease(
-        requests: kReleaseRequests,
-        app,
-        draft: draft,
-        texts: texts,
-        appleListing: listing,
-        appleVersions: draft.apple ? v.apple : null,
-        googleTracks: draft.google ? t.google : null);
-  }
+  Future<ReleasePlan> _computeFresh() => _controller.computeFresh();
 
   void _showError(Object e) => _snack(errorText(context.l10n, e));
 
@@ -248,64 +199,17 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
 
   Future<void> _apply() async {
     final l = context.l10n;
-    // Todo lo que hace falta después de escribir se toma ya: si la página se
-    // cierra mientras tanto, el historial y el borrador se guardan igual.
-    final senders = ref.read(listingSendersProvider);
-    final ops = ref.read(releaseOpsProvider);
-    final store = ref.read(localDataProvider.notifier);
+    final controller = _controller;
     final appRef = app;
-    final pkg = app.googlePackage ?? '';
-    // La plataforma de App Store es la del plan confirmado.
-    ListingKey? listingKey;
-    Future<AppleListingSnapshot> reread() async {
-      final s = await ref.refresh(appleListingProvider(listingKey!).future);
-      final e = s.appleError;
-      if (e != null) throw e;
-      return s.apple ?? (throw StateError('App Store no devolvió la ficha.'));
-    }
-
-    final flow = ApplyFlow<ReleasePlan, ReleaseApplyResult>(
-      read: _computeFresh,
-      canApply: (p) => p.canApply,
-      // Lo que se envía tiene que ser exactamente lo confirmado (nunca algo
-      // de fuera de la lista).
-      covers: (confirmed, fresh) => fresh == confirmed,
-      send: (plan, report) => applyRelease(
-        requests: kReleaseRequests,
-        plan,
-        appleSend: senders.apple,
-        appleListingReread: reread,
-        appleVersions: () => ops.appleVersions(appRef.appleAppId!),
-        googleSend: senders.google,
-        googleTrack: (editId) => ops.googleProduction(pkg, editId),
-        googleDeleteEdit: (editId) => ops.googleDeleteEdit(pkg, editId),
-        onProgress: report,
-      ),
-      history: (plan, res) {
-        final now = DateTime.now();
-        return [
-          ...textsHistory(l, appRef, res.listing, now),
-          ...releaseHistoryEntries(appRef, plan, res, now,
-              productName: l.releaseHistoryName(appRef.name),
-              describe: (r) => releaseReasonText(l, r)),
-        ];
-      },
-      saveHistory: store.addHistory,
-      saveDraft: (_, res) => store.mutateOrRevert((d) {
-        final texts = draftAfterApply(
-            d.listingDrafts[appRef.id] ?? ListingDraft(), res.listing);
-        final release = d.releaseDrafts[appRef.id];
-        return withReleaseDraft(d.withListingDraft(appRef.id, texts), appRef.id,
-            release == null ? null : releaseDraftAfterApply(release, res));
-      }),
-    );
+    final run = controller.applyRun(l);
+    final flow = run.flow;
 
     final ApplyOutcome<ReleasePlan, ReleaseApplyResult> outcome;
     try {
       outcome = await flow.run(
         reading: (work) => _progress(l.releaseReading, work),
         confirm: (p) async {
-          listingKey = (appRef.id, p.draft.applePlatform);
+          run.listingKey = (appRef.id, p.draft.applePlatform);
           return mounted && await _confirm(p) && mounted;
         },
         sending: (_, work) => runWithWriteProgress(
@@ -346,9 +250,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
         ];
         await _showResult(result, warnings);
         if (!mounted) return;
-        ref.invalidate(appleVersionsProvider(appRef.id));
-        ref.invalidate(googleTracksProvider(appRef.id));
-        ref.invalidate(appleListingProvider(listingKey!));
+        controller.rereadAfter(run);
     }
   }
 
@@ -429,7 +331,8 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     final versions = ref.watch(appleVersionsProvider(app.id)).valueOrNull;
     final tracks = ref.watch(googleTracksProvider(app.id)).valueOrNull?.google;
     final platforms = versions?.applePlatforms ?? const <String>[];
-    final draft = local?.releaseDrafts[app.id] ?? _initial(platforms);
+    final draft =
+        local?.releaseDrafts[app.id] ?? _controller.initial(platforms);
     final texts = local?.listingDrafts[app.id] ?? ListingDraft();
     final listing = draft.apple
         ? ref
@@ -904,148 +807,5 @@ class _InitialTextFieldState extends State<_InitialTextField> {
     return long
         ? DeskResizableField(builder: (context, height) => field(height))
         : field(null);
-  }
-}
-
-// ------------------------------------------------------------- Textos
-
-/// Un paso de textos (alta de versión o novedades) en una línea.
-String listingStepLine(AppLocalizations l, ListingStep s) {
-  if (s.kind == ListingStepKind.createVersion) {
-    final a = (s.request.body['data'] as Map?)?['attributes'] as Map? ??
-        const <String, Object?>{};
-    return l.releaseStepCreateVersion(
-        '${a['versionString']}', versionPlatformLabel('${a['platform']}'));
-  }
-  final locales = {for (final c in s.changes) c.key.locale}.join(', ');
-  return l.releaseStepWhatsNew(locales);
-}
-
-String _releaseTypeLabel(AppLocalizations l, String? t) => switch (t) {
-      'MANUAL' => l.releaseTypeManual,
-      'AFTER_APPROVAL' => l.releaseTypeAfterApproval,
-      'SCHEDULED' => l.releaseTypeScheduled,
-      null => '—',
-      _ => t,
-    };
-
-/// Un paso propio en una línea.
-String releaseStepLine(AppLocalizations l, ReleaseStep s) {
-  String change(String? Function(String?) label) {
-    final before = s.before;
-    final after = label(s.after) ?? '';
-    return before == null || before.isEmpty
-        ? after
-        : '${label(before)} → $after';
-  }
-
-  return switch (s.kind) {
-    ReleaseStepKind.appleReleaseType =>
-      l.releaseStepReleaseType(change((v) => _releaseTypeLabel(l, v))),
-    ReleaseStepKind.appleAttachBuild => l.releaseStepBuild(change((v) => v)),
-    ReleaseStepKind.applePhasedOn => l.releaseStepPhasedOn,
-    ReleaseStepKind.applePhasedOff => l.releaseStepPhasedOff,
-    ReleaseStepKind.googleInsertEdit => l.releaseStepGoogleEdit,
-    ReleaseStepKind.googleUpdateTrack => [
-        l.releaseStepGoogleDraft(s.after ?? ''),
-        if (s.before != null) l.releaseStepGoogleReplaces(s.before!),
-      ].join(' · '),
-    ReleaseStepKind.googleCommit => l.releaseStepGoogleCommit,
-  };
-}
-
-/// Un detalle del historial `versions` en una línea.
-String releaseHistoryLine(AppLocalizations l, Map<String, dynamic> d) {
-  final kind =
-      ReleaseStepKind.values.where((k) => k.name == d['step']).firstOrNull;
-  if (kind == null) return '${d['step']}';
-  final before = '${d['before'] ?? ''}';
-  return releaseStepLine(
-      l,
-      ReleaseStep(
-        store: d['store'] == 'google' ? Store.google : Store.apple,
-        kind: kind,
-        request: const WriteRequest('GET', '', {}),
-        before: before.isEmpty ? null : before,
-        after: '${d['after'] ?? ''}',
-      ));
-}
-
-/// Motivo de un bloqueo, una omisión o un paso no enviado, traducido.
-String releaseReasonText(AppLocalizations l, String reason, [String? detail]) {
-  final d = detail ?? '';
-  return switch (reason) {
-    'noVersionString' => l.releaseBlockNoVersionString,
-    'otherEditableVersion' => l.releaseBlockOtherEditable(d),
-    'textsPendingVersionDiffers' => l.releaseBlockTextsPending(d),
-    'versionAlreadyExists' => l.releaseBlockVersionExists(d),
-    'scheduledWithoutDate' => l.releaseBlockScheduledNoDate,
-    'noVersionCodes' => l.releaseBlockNoVersionCodes,
-    'badVersionCode' => l.releaseBlockBadVersionCode(d),
-    'unknownVersionCode' => l.releaseBlockUnknownVersionCode(d),
-    'alreadyInProduction' => l.releaseBlockAlreadyInProduction(d),
-    'notesTooLong' => l.releaseBlockNotesTooLong(d),
-    'readingOutdated' => l.releaseBlockReadingOutdated,
-    'unchanged' ||
-    'releaseTypeUnchanged' ||
-    'buildUnchanged' ||
-    'phasedUnchanged' =>
-      l.releaseSkipUnchanged,
-    'phasedStarted' => l.releaseSkipPhasedStarted,
-    'newVersionNotFound' => l.releaseSkipNewVersionNotFound,
-    'trackChanged' => l.releaseSkipTrackChanged,
-    _ => detail == null
-        ? listingReasonText(l, reason)
-        : '${listingReasonText(l, reason)} ($detail)',
-  };
-}
-
-/// Lo que haría el plan: pasos, bloqueos, omisiones y las peticiones tal cual.
-class ReleasePlanView extends StatelessWidget {
-  const ReleasePlanView({super.key, required this.plan});
-  final ReleasePlan plan;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final error = Theme.of(context).colorScheme.error;
-    final bold = const TextStyle(fontWeight: FontWeight.w600);
-    final requests = [
-      for (final s in plan.listing.steps) s.request.toText(),
-      for (final s in plan.steps) s.request.toText(),
-    ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (plan.blockers.isNotEmpty) ...[
-        Text(l.releaseBlocked, style: bold.copyWith(color: error)),
-        for (final b in plan.blockers)
-          Text('${b.store.label} · ${releaseReasonText(l, b.reason, b.detail)}',
-              style: TextStyle(color: error)),
-        const SizedBox(height: DeskSpace.sm),
-      ],
-      if (plan.isEmpty && plan.blockers.isEmpty) Text(l.releaseNothing),
-      for (final s in plan.listing.steps)
-        Text('${s.store.label} · ${listingStepLine(l, s)}'),
-      for (final s in plan.steps)
-        Text('${s.store.label} · ${releaseStepLine(l, s)}'),
-      if (plan.skipped.isNotEmpty) ...[
-        const SizedBox(height: DeskSpace.sm),
-        Text(l.releaseNotSent, style: bold),
-        for (final s in plan.skipped)
-          Text(
-              '${s.store.label} · ${releaseReasonText(l, s.reason, s.detail)}'),
-      ],
-      if (requests.isNotEmpty)
-        ExpansionTile(
-          tilePadding: EdgeInsets.zero,
-          title: Text(l.releaseRequests),
-          children: [
-            for (final r in requests)
-              Padding(
-                padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-                child: Text(r, style: DeskType.numeric),
-              ),
-          ],
-        ),
-    ]);
   }
 }
