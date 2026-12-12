@@ -689,6 +689,33 @@ void main() {
           'es-ES');
     });
 
+    testWidgets(
+        'las novedades solo se leen: se escriben en Versiones y un botón '
+        'lleva allí', (tester) async {
+      await _open(tester);
+      await tester.tap(row(Store.apple, 'es-ES'));
+      await tester.pumpAndSettle();
+      final cell = _cell(Store.apple, 'es-ES', ListingField.appleWhatsNew);
+      expect(cell, findsOneWidget);
+      // Se ve lo que hay, sin campo donde escribir.
+      expect(_input(Store.apple, 'es-ES', ListingField.appleWhatsNew),
+          findsNothing);
+      expect(find.descendant(of: cell, matching: find.byType(TextField)),
+          findsNothing);
+      expect(
+          find.descendant(of: cell, matching: find.text('Novedades vigentes')),
+          findsOneWidget);
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(ListingPage)));
+      expect(container.read(openVersionsRequestProvider), 0);
+      final go = find.byKey(const ValueKey('listing-whatsnew-versions'));
+      await tester.ensureVisible(go);
+      await tester.pumpAndSettle();
+      await tester.tap(go);
+      await tester.pumpAndSettle();
+      expect(container.read(openVersionsRequestProvider), 1);
+    });
+
     testWidgets('Anterior y Siguiente recorren los idiomas', (tester) async {
       await _open(tester);
       final prev = find.byKey(const ValueKey('listing-prev'));

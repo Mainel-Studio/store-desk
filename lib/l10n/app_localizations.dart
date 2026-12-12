@@ -2570,6 +2570,30 @@ abstract class AppLocalizations {
   /// **'Texto promocional'**
   String get listingFieldApplePromotionalText;
 
+  /// No description provided for @listingWhatsNewInVersions.
+  ///
+  /// In es, this message translates to:
+  /// **'Se escriben en Versiones, al preparar la versión.'**
+  String get listingWhatsNewInVersions;
+
+  /// No description provided for @listingWhatsNewEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar en Versiones'**
+  String get listingWhatsNewEdit;
+
+  /// No description provided for @listingWhatsNewEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin novedades escritas.'**
+  String get listingWhatsNewEmpty;
+
+  /// No description provided for @versionsEditWhatsNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar novedades'**
+  String get versionsEditWhatsNew;
+
   /// No description provided for @listingFieldAppleWhatsNew.
   ///
   /// In es, this message translates to:

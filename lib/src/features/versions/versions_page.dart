@@ -339,7 +339,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
         apple: appleCell(VersionDatum.whatsNew, appleWhatsNew),
         google: googleCell(VersionDatum.whatsNew,
             googleWhatsNew.isEmpty ? null : googleWhatsNew),
-        action: (l.versionsGoTexts, 'versions-go-texts-whatsnew', _goTexts),
+        action: (l.versionsEditWhatsNew, 'versions-edit-whatsnew', _prepare),
       ),
       VersionContentRow(
         id: 'shots',

@@ -1722,6 +1722,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listingFieldApplePromotionalText => 'Promotional text';
 
   @override
+  String get listingWhatsNewInVersions =>
+      'Written in Versions, when preparing the version.';
+
+  @override
+  String get listingWhatsNewEdit => 'Edit in Versions';
+
+  @override
+  String get listingWhatsNewEmpty => 'No release notes written.';
+
+  @override
+  String get versionsEditWhatsNew => 'Edit release notes';
+
+  @override
   String get listingFieldAppleWhatsNew => 'What\'s new';
 
   @override

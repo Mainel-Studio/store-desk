@@ -52,6 +52,72 @@ class ListingNotice extends StatelessWidget {
   }
 }
 
+/// Las novedades en Textos: solo se leen. Se escriben en Versiones, al
+/// preparar la versión, para que haya un único sitio donde editarlas.
+class ListingWhatsNewCell extends StatelessWidget {
+  const ListingWhatsNewCell({
+    super.key,
+    required this.label,
+    required this.storeValue,
+    required this.draftValue,
+    required this.onEdit,
+  });
+  final String label;
+  final String storeValue;
+  final String? draftValue;
+
+  /// Lleva a Versiones.
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final isDraft = draftValue != null && draftValue != storeValue;
+    final value = draftValue ?? storeValue;
+    return Padding(
+      padding: const EdgeInsets.only(top: DeskSpace.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: DeskSpace.xs,
+            runSpacing: DeskSpace.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(label, style: theme.textTheme.labelLarge),
+              if (isDraft)
+                Text(l.listingDraftMark,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: DeskStatus.of(context).warning)),
+              Text(l.listingWhatsNewInVersions,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              TextButton.icon(
+                key: const ValueKey('listing-whatsnew-versions'),
+                onPressed: onEdit,
+                icon: const Icon(Icons.arrow_forward, size: DeskSize.smallIcon),
+                label: Text(l.listingWhatsNewEdit),
+              ),
+            ],
+          ),
+          const SizedBox(height: DeskSpace.xxs),
+          Text(
+            value.trim().isEmpty ? l.listingWhatsNewEmpty : value,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+                color: value.trim().isEmpty
+                    ? theme.colorScheme.onSurfaceVariant
+                    : null),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Un campo de un idioma: valor, contador, marca de borrador y avisos.
 class ListingFieldCell extends StatefulWidget {
   const ListingFieldCell({

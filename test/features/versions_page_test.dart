@@ -5,6 +5,7 @@ import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/features/listing/listing_page.dart';
+import 'package:store_desk/src/features/versions/prepare_release.dart';
 import 'package:store_desk/src/features/versions/screenshots_page.dart';
 import 'package:store_desk/src/features/versions/versions_page.dart';
 import 'package:store_desk/src/l10n.dart';
@@ -353,6 +354,16 @@ void main() {
       // Las capturas ya no se abren dentro de Versiones.
       expect(find.byKey(const ValueKey('screenshots-panel')), findsNothing);
       expect(find.byType(VersionsPage), findsOneWidget);
+    });
+
+    testWidgets('«Editar novedades» abre Preparar versión, sin salir a Textos',
+        (tester) async {
+      await _open(tester);
+      final container =
+          ProviderScope.containerOf(tester.element(find.byType(VersionsPage)));
+      await _tap(tester, find.byKey(const ValueKey('versions-edit-whatsnew')));
+      expect(find.byType(PrepareReleasePanel), findsOneWidget);
+      expect(container.read(openTextsRequestProvider), 0);
     });
 
     testWidgets('«Ir a Textos» pide abrir Textos', (tester) async {
