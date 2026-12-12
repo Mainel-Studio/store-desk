@@ -4,9 +4,8 @@ import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/period_change.dart';
 import '../core/rate_tables.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
 import '../data/report_library.dart';
+import '../ports/store_readers.dart';
 import 'metrics_sync.dart';
 
 enum PortfolioPeriod { week, month, quarter, year, all }
@@ -291,8 +290,8 @@ PortfolioMetrics metricsFor(
 /// las pruebas y para quien no guarda nada.
 Future<PortfolioOverview> readPortfolioOverview({
   required LocalData data,
-  required AscClient? asc,
-  required PlayClient? play,
+  required AppleReportsSource? asc,
+  required GoogleReportsSource? play,
   required PortfolioPeriod period,
   required DateTime now,
   bool Function()? isObsolete,
@@ -324,8 +323,8 @@ Future<PortfolioOverview> readPortfolioOverview({
 Future<({MetricsSync? apple, MetricsSync? google})> syncPortfolioHistories({
   required ReportLibrary library,
   required LocalData data,
-  required AscClient? asc,
-  required PlayClient? play,
+  required AppleReportsSource? asc,
+  required GoogleReportsSource? play,
   required DateTime now,
   MetricsHistory? apple,
   MetricsHistory? google,

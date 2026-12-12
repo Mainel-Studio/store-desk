@@ -9,9 +9,8 @@ import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/api_exception.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
 import '../data/report_library.dart';
+import '../ports/store_readers.dart';
 import 'portfolio_overview.dart';
 
 final _log = deskLogger('sync');
@@ -118,9 +117,14 @@ class _AppleFetch {
 /// Lee los informes de [plan]. Un día que falla se reintenta una vez; uno
 /// reciente sin publicar no es un fallo; un día antiguo sin informe es un día
 /// sin ventas; un mes o un año sin informe se lee por días si aún los hay.
-Future<_AppleFetch> _fetchApple(ReportLibrary library, AscClient client,
-    String vendor, List<ApplePortfolioSlice> plan, DateTime today,
-    {required bool force, required bool Function() obsolete}) async {
+Future<_AppleFetch> _fetchApple(
+    ReportLibrary library,
+    AppleReportsSource client,
+    String vendor,
+    List<ApplePortfolioSlice> plan,
+    DateTime today,
+    {required bool force,
+    required bool Function() obsolete}) async {
   final out = _AppleFetch();
   final dailyFloor = appleDailyFrom(today);
   final unpublishedFrom =
@@ -238,7 +242,7 @@ Future<_AppleFetch> _fetchApple(ReportLibrary library, AscClient client,
 /// deja sus días como fallidos y llega en `error`.
 Future<MetricsSync> syncAppleHistory({
   required ReportLibrary library,
-  required AscClient asc,
+  required AppleReportsSource asc,
   required String vendor,
   required Iterable<String> appIds,
   required DateTime now,
@@ -434,7 +438,7 @@ List<String> appleSalesCountries(Iterable<AppleSalesRow> rows, String appId) {
 /// alguna consulta falla (una suma a medias se quedaría corta y sustituiría
 /// a la guardada) o si no hay ninguna valoración.
 Future<Rating?> appleRatingAcross(
-    AscClient asc, String appId, List<String> countries) async {
+    AppleReportsSource asc, String appId, List<String> countries) async {
   var count = 0;
   var weighted = 0.0;
   for (final country in countries) {
@@ -497,7 +501,7 @@ List<String> _rangeMonths(DayWindow range) {
 /// lanza: un fallo deja sus días como fallidos y llega en `error`.
 Future<MetricsSync> syncGoogleHistory({
   required ReportLibrary library,
-  required PlayClient play,
+  required GoogleReportsSource play,
   required String bucket,
   required Iterable<String> packages,
   required DateTime now,

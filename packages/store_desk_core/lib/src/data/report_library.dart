@@ -5,8 +5,7 @@ import 'dart:io';
 import '../core/desk_log.dart';
 import '../core/overview.dart';
 import '../core/api_exception.dart';
-import 'apple/asc_client.dart';
-import 'google/play_client.dart';
+import '../ports/store_readers.dart';
 import 'local/mac_paths.dart';
 
 final _log = deskLogger('reports');
@@ -227,7 +226,7 @@ class ReportLibrary {
   /// have no sales; null means there is no report (yet). Store errors arrive
   /// as [ApiException]. [retry] ignores a recently remembered miss.
   Future<List<AppleSalesRow>?> appleRows(
-      AscClient asc, String vendor, String frequency, DateTime date,
+      AppleReportsSource asc, String vendor, String frequency, DateTime date,
       {bool retry = false, bool refresh = false}) async {
     final space = appleReportSpace(vendor);
     final key = '$frequency-${_iso(date)}';
@@ -294,7 +293,7 @@ class ReportLibrary {
   /// such file. [refresh] asks again for a provisional month even if its
   /// copy is recent.
   Future<List<Map<String, String>>?> googleInstalls(
-      PlayClient play, String bucket, String pkg, String month,
+      GoogleReportsSource play, String bucket, String pkg, String month,
       {bool refresh = false}) {
     final prefix = 'stats/installs/installs_${pkg}_${month}_';
     final pattern = RegExp('^${RegExp.escape(prefix)}([^/]+)\\.csv\$');
@@ -328,7 +327,7 @@ class ReportLibrary {
   /// month stays: the totals place it by its own date. Null when Google has
   /// no report.
   Future<List<Map<String, String>>?> googleSales(
-      PlayClient play, String bucket, String month,
+      GoogleReportsSource play, String bucket, String month,
       {bool refresh = false}) {
     return _google(bucket, 'sales-$month', month, refresh: refresh, () async {
       final names = await play.listReports(bucket, 'sales/salesreport_$month');
@@ -356,7 +355,7 @@ class ReportLibrary {
   /// (`yyyyMM`), from the `_overview` file of `stats/ratings`. Null when
   /// Google has no such file.
   Future<List<Map<String, String>>?> googleRatings(
-      PlayClient play, String bucket, String pkg, String month,
+      GoogleReportsSource play, String bucket, String pkg, String month,
       {bool refresh = false}) {
     final prefix = 'stats/ratings/ratings_${pkg}_${month}_';
     return _google(bucket, 'ratings-$pkg-$month', month, refresh: refresh,

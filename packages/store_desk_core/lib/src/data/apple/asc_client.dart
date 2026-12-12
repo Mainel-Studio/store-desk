@@ -23,7 +23,8 @@ final _log = deskLogger('http');
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
-class AscClient implements AppleReleaseReader, AppleListingReader {
+class AscClient
+    implements AppleReleaseReader, AppleListingReader, AppleReportsSource {
   AscClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -363,6 +364,7 @@ class AscClient implements AppleReleaseReader, AppleListingReader {
   }
 
   /// SKU de la app (atributo `sku` de `/v1/apps/{id}`).
+  @override
   Future<String?> appSku(String appId) async {
     final j = await _get('/v1/apps/$appId');
     final attrs = (j['data'] as Map?)?['attributes'] as Map?;
@@ -371,6 +373,7 @@ class AscClient implements AppleReleaseReader, AppleListingReader {
 
   /// Estado de cada versión de la app, en cualquier plataforma:
   /// `appVersionState` o, si falta, el obsoleto `appStoreState`.
+  @override
   Future<List<String?>> appVersionStates(String appId) async {
     final r = await _getAll('/v1/apps/$appId/appStoreVersions?limit=200');
     return [
@@ -444,11 +447,13 @@ class AscClient implements AppleReleaseReader, AppleListingReader {
   /// `null` si Apple dice 404 (aún no hay informe de ese día). Cualquier otro
   /// fallo, incluidos 401/403, es [ApiException]. El número de vendedor solo
   /// viaja a App Store Connect y no se registra.
+  @override
   Future<String?> salesSummary(String vendorNumber, DateTime day) =>
       portfolioSalesSummary(vendorNumber, day, 'DAILY');
 
   final _salesInFlight = <(String, int, int, int, String), Future<String?>>{};
 
+  @override
   Future<String?> portfolioSalesSummary(
       String vendorNumber, DateTime day, String frequency) {
     final key = (vendorNumber, day.year, day.month, day.day, frequency);
@@ -525,6 +530,7 @@ class AscClient implements AppleReleaseReader, AppleListingReader {
 
   /// Valoración pública (iTunes Lookup, sin credenciales). `null` si la
   /// tienda no devuelve la app o no tiene media.
+  @override
   Future<({double average, int count})?> lookupRating(String appId,
       {String country = 'us'}) async {
     final r = await _http.get(Uri.https(
