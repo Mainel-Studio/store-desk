@@ -7,6 +7,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/shot_library.dart';
 import '../../design_system/desk_review_pieces.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
@@ -56,7 +57,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   bool get _hasApple => app.appleAppId != null;
   bool get _hasGoogle => app.googlePackage?.isNotEmpty ?? false;
 
-  late Store? _store = widget.initialStore;
+  /// La tienda que se ve, en la matriz y en un idioma: una tabla, una
+  /// tienda. Un tipo promocional de Google abre en Google Play.
+  late Store? _store = widget.initialStore ??
+      (kGooglePromoTypes.contains(widget.initialKind) ? Store.google : null);
   String? _platform;
   late String? _locale = widget.initialLocale;
 
@@ -576,7 +580,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               if (store == null)
                 Text(l.shotsNoStore)
               else if (!detail)
-                _matrix(shots, platforms, platform)
+                _matrix(shots, stores, store, platforms, platform)
               else
                 _localeView(shots, store, platforms, platform),
             ],
@@ -907,8 +911,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         _detail = true;
       });
 
-  Widget _matrix(
-      AppScreenshots shots, List<String> platforms, String? platform) {
+  Widget _matrix(AppScreenshots shots, List<Store> stores, Store store,
+      List<String> platforms, String? platform) {
     final l = context.l10n;
     final appleAsync =
         _hasApple ? ref.watch(appleShotsProvider((app.id, platform))) : null;
@@ -917,11 +921,13 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         _hasGoogle ? ref.watch(googleShotsProvider(app.id)) : null;
     final google = googleAsync?.valueOrNull;
 
+    // Solo los tipos de la tienda que se ve.
     final kinds = [
       'shots',
-      for (final k in [kAppleHeader, kAppleSearch])
-        if (apple?.groups.any((g) => g.placementType == k) ?? false) k,
-      if (_hasGoogle) ...kGooglePromoTypes,
+      if (store == Store.apple)
+        for (final k in [kAppleHeader, kAppleSearch])
+          if (apple?.groups.any((g) => g.placementType == k) ?? false) k,
+      if (store == Store.google) ...kGooglePromoTypes,
     ];
     final kind = kinds.contains(_matrixKind) ? _matrixKind : 'shots';
     final googlePromo = kGooglePromoTypes.contains(kind);
@@ -929,7 +935,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     // Columnas de App Store: los grupos del tipo, como en el editor.
     var hidden = false;
     final appleColumns = <ShotMatrixColumn>[];
-    if (apple != null && !googlePromo) {
+    if (store == Store.apple && apple != null && !googlePromo) {
       final type = kind == 'shots' ? kAppleScreenshot : kind;
       for (final g in sortAppleShotGroups([
         for (final g in apple.groups)
@@ -950,7 +956,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
 
     // Columnas de Google Play: los tipos de captura o el promocional.
     final googleColumns = <ShotMatrixColumn>[];
-    if (_hasGoogle && (kind == 'shots' || googlePromo)) {
+    if (store == Store.google && (kind == 'shots' || googlePromo)) {
       for (final t in googlePromo ? [kind] : kGoogleShotTypes) {
         final used = shots.draft.keys
                 .any((k) => k.store == Store.google && k.slot == t) ||
@@ -979,9 +985,38 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         ShotMatrixStore(Store.google, VersionScope.app, googleColumns),
     ];
 
+    String pendingNote(Store s) {
+      final n = shots.draft.keys.where((k) => k.store == s).length;
+      return n == 0 ? l.shotsStoreUpToDate : l.shotsStorePending(n);
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (appleAsync != null) ..._appleNotices(appleAsync, platforms, platform),
-      if (googleAsync != null) ..._googleNotices(googleAsync),
+      // La tienda primero: todo lo de debajo es solo de ella.
+      if (stores.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(bottom: DeskSpace.md),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DeskStoreSelector(
+              key: const ValueKey('shots-matrix-stores'),
+              selected: store,
+              onSelected: (s) => setState(() {
+                _store = s;
+                _selected = const {};
+              }),
+              options: [
+                for (final s in stores)
+                  DeskStoreOption(s,
+                      note: pendingNote(s),
+                      key: ValueKey('shots-matrix-store-${s.name}')),
+              ],
+            ),
+          ),
+        ),
+      if (store == Store.apple && appleAsync != null)
+        ..._appleNotices(appleAsync, platforms, platform),
+      if (store == Store.google && googleAsync != null)
+        ..._googleNotices(googleAsync),
       if (kinds.length > 1)
         Padding(
           padding: const EdgeInsets.only(bottom: DeskSpace.md),
@@ -993,7 +1028,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
                 label: Text(switch (k) {
                   'shots' => l.shotsKindScreenshots,
                   kAppleHeader || kAppleSearch => appleKindLabel(l, k),
-                  _ => l.shotsKindGoogle(googleShotTypeLabel(l, k)),
+                  // La tienda ya está elegida arriba: no se repite.
+                  _ => googleShotTypeLabel(l, k),
                 }),
                 selected: k == kind,
                 onSelected: (_) => setState(() => _matrixKind = k),
