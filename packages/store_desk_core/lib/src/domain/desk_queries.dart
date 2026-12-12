@@ -9,6 +9,7 @@ import '../core/pricing_engine.dart';
 import '../core/releases.dart';
 import '../core/screenshots.dart';
 import '../core/api_exception.dart';
+import '../adapters/listing_requests.dart';
 import '../data/apple/asc_client.dart';
 import '../adapters/price_planners.dart';
 import '../adapters/admob/admob_client.dart';
@@ -551,8 +552,12 @@ class DeskQueries {
         // última de Google guardada.
         final ListingPreview preview;
         try {
-          preview = previewListingPlan(app,
-              apple: apple, google: cache?.snapshot, draft: draft);
+          preview = previewListingPlan(
+              requests: kListingRequests,
+              app,
+              apple: apple,
+              google: cache?.snapshot,
+              draft: draft);
         } catch (_) {
           return const QueryResult('error', issues: [
             QueryIssue('listing_plan_unavailable',

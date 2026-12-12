@@ -2,8 +2,7 @@ import '../core/listing_text.dart';
 import '../core/write_progress.dart';
 import '../core/models.dart';
 import '../core/api_exception.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
+import '../ports/listing_writing.dart';
 
 enum ListingStepKind {
   createVersion,
@@ -158,12 +157,13 @@ ListingPlan planListingChanges(
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
   required ListingDraft draft,
+  required ListingRequests requests,
 }) {
   final issues = validateListing(apple: apple, google: google, draft: draft);
   final skipped = <ListingSkip>[];
   final steps = <ListingStep>[
-    ..._planApple(app, apple, draft, issues, skipped),
-    ..._planGoogle(app, google, draft, issues, skipped),
+    ..._planApple(app, apple, draft, issues, skipped, requests.apple),
+    ..._planGoogle(app, google, draft, issues, skipped, requests.google),
   ];
   skipped.sort((a, b) => a.key.toKeyString().compareTo(b.key.toKeyString()));
   return ListingPlan(steps: steps, skipped: skipped);
@@ -187,6 +187,7 @@ List<ListingStep> _planApple(
   ListingDraft draft,
   Map<DraftKey, List<ListingIssue>> issues,
   List<ListingSkip> skipped,
+  AppleListingRequests requests,
 ) {
   final edits = _editsOf(Store.apple, draft);
   final appId = app.appleAppId;
@@ -204,8 +205,7 @@ List<ListingStep> _planApple(
     steps.add(ListingStep(
       store: Store.apple,
       kind: ListingStepKind.createVersion,
-      request: AscClient.createVersionRequest(
-          appId, platform!, pending.versionString),
+      request: requests.createVersion(appId, platform!, pending.versionString),
     ));
   }
 
@@ -300,14 +300,13 @@ List<ListingStep> _planApple(
       creates.add(ListingStep(
         store: Store.apple,
         kind: ListingStepKind.createInfoLoc,
-        request: AscClient.createInfoLocRequest(infoId!, locale, attrs(info)),
+        request: requests.createInfoLoc(infoId!, locale, attrs(info)),
         changes: [for (final e in info) change(e, create: true)],
       ));
       creates.add(ListingStep(
         store: Store.apple,
         kind: ListingStepKind.createVersionLoc,
-        request: AscClient.createVersionLocRequest(
-            versionId!, locale, attrs(version)),
+        request: requests.createVersionLoc(versionId!, locale, attrs(version)),
         changes: [for (final e in version) change(e, create: true)],
       ));
       continue;
@@ -327,7 +326,7 @@ List<ListingStep> _planApple(
         patches.add(ListingStep(
           store: Store.apple,
           kind: ListingStepKind.patchInfoLoc,
-          request: AscClient.patchInfoLocRequest(id, attrs(info)),
+          request: requests.patchInfoLoc(id, attrs(info)),
           changes: [for (final e in info) change(e)],
         ));
       } else if (newInfoId == null) {
@@ -343,8 +342,7 @@ List<ListingStep> _planApple(
         creates.add(ListingStep(
           store: Store.apple,
           kind: ListingStepKind.createInfoLoc,
-          request:
-              AscClient.createInfoLocRequest(newInfoId, locale, attrs(info)),
+          request: requests.createInfoLoc(newInfoId, locale, attrs(info)),
           changes: [for (final e in info) change(e, create: true)],
         ));
       }
@@ -357,7 +355,7 @@ List<ListingStep> _planApple(
         patches.add(ListingStep(
           store: Store.apple,
           kind: ListingStepKind.patchVersionLoc,
-          request: AscClient.patchVersionLocRequest(id, attrs(version)),
+          request: requests.patchVersionLoc(id, attrs(version)),
           changes: [for (final e in version) change(e)],
         ));
       } else if (newVersionId == null) {
@@ -373,8 +371,8 @@ List<ListingStep> _planApple(
         creates.add(ListingStep(
           store: Store.apple,
           kind: ListingStepKind.createVersionLoc,
-          request: AscClient.createVersionLocRequest(
-              newVersionId, locale, attrs(version)),
+          request:
+              requests.createVersionLoc(newVersionId, locale, attrs(version)),
           changes: [for (final e in version) change(e, create: true)],
         ));
       }
@@ -393,6 +391,7 @@ List<ListingStep> _planGoogle(
   ListingDraft draft,
   Map<DraftKey, List<ListingIssue>> issues,
   List<ListingSkip> skipped,
+  GoogleListingRequests requests,
 ) {
   final edits = _editsOf(Store.google, draft);
   final pkg = app.googlePackage;
@@ -436,7 +435,7 @@ List<ListingStep> _planGoogle(
       puts.add(ListingStep(
         store: Store.google,
         kind: ListingStepKind.putListing,
-        request: PlayClient.putListingRequest(pkg, kGoogleEditId, locale,
+        request: requests.putListing(pkg, kGoogleEditId, locale,
             {for (final e in cells) e.key.field.apiKey: e.value.value}),
         changes: [
           for (final e in cells) ListingChange(key: e.key, after: e.value.value)
@@ -450,7 +449,7 @@ List<ListingStep> _planGoogle(
       patches.add(ListingStep(
         store: Store.google,
         kind: ListingStepKind.patchListing,
-        request: PlayClient.patchListingRequest(pkg, kGoogleEditId, locale,
+        request: requests.patchListing(pkg, kGoogleEditId, locale,
             {for (final e in cells) e.key.field.apiKey: e.value.value}),
         changes: [
           for (final e in cells)
@@ -465,17 +464,17 @@ List<ListingStep> _planGoogle(
     ListingStep(
         store: Store.google,
         kind: ListingStepKind.insertEdit,
-        request: PlayClient.insertEditRequest(pkg)),
+        request: requests.insertEdit(pkg)),
     ...puts,
     ...patches,
     ListingStep(
         store: Store.google,
         kind: ListingStepKind.validate,
-        request: PlayClient.validateRequest(pkg, kGoogleEditId)),
+        request: requests.validate(pkg, kGoogleEditId)),
     ListingStep(
         store: Store.google,
         kind: ListingStepKind.commit,
-        request: PlayClient.commitRequest(pkg, kGoogleEditId)),
+        request: requests.commit(pkg, kGoogleEditId)),
   ];
 }
 
@@ -646,13 +645,14 @@ Future<ListingApplyResult> applyListingChanges(
   required ListingSender appleSend,
   required ListingSender googleSend,
   required ListingReread appleReread,
+  required ListingRequests requests,
   WriteProgressFn? onProgress,
 }) async {
   final results = List<ListingStepResult?>.filled(plan.steps.length, null);
   // Avance: una unidad por petición enviada; lo no enviado se cuenta al final.
   final meter = WriteProgressMeter(plan.steps.length, onProgress);
-  final apple = await _applyApple(
-      plan, results, countedSend(appleSend, meter, Store.apple), appleReread);
+  final apple = await _applyApple(plan, results,
+      countedSend(appleSend, meter, Store.apple), appleReread, requests.apple);
   final google = await _applyGoogle(
       plan, results, countedSend(googleSend, meter, Store.google));
   meter.finish();
@@ -754,6 +754,7 @@ Future<ApiException?> _applyApple(
   List<ListingStepResult?> results,
   ListingSender send,
   ListingReread reread,
+  AppleListingRequests requests,
 ) async {
   final hasCreate =
       plan.steps.any((s) => s.kind == ListingStepKind.createVersion);
@@ -902,7 +903,7 @@ Future<ApiException?> _applyApple(
       final patched = step.kind == ListingStepKind.createVersionLoc &&
               e.status == 409 &&
               stepLocale != null
-          ? await _patchAutoCreated(toSend, stepLocale, reread, send)
+          ? await _patchAutoCreated(toSend, stepLocale, reread, send, requests)
           : null;
       results[i] = ListingStepResult(
           step: reported,
@@ -928,6 +929,7 @@ Future<(ListingStepOutcome, ApiException?)?> _patchAutoCreated(
   String locale,
   ListingReread reread,
   ListingSender send,
+  AppleListingRequests requests,
 ) async {
   final AppleListingSnapshot fresh;
   try {
@@ -948,7 +950,7 @@ Future<(ListingStepOutcome, ApiException?)?> _patchAutoCreated(
   }
   final attrs = ((step.request.body['data'] as Map)['attributes'] as Map)
       .cast<String, dynamic>();
-  final req = AscClient.patchVersionLocRequest(id, {
+  final req = requests.patchVersionLoc(id, {
     for (final e in attrs.entries)
       if (e.key != 'locale' && e.value is String) e.key: e.value as String,
   });

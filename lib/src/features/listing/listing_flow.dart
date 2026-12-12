@@ -103,8 +103,12 @@ ListingComputed computeListingPlan(
   Object? appleError,
   Object? googleError,
 }) {
-  final preview =
-      previewListingPlan(app, apple: apple, google: google, draft: draft);
+  final preview = previewListingPlan(
+      requests: kListingRequests,
+      app,
+      apple: apple,
+      google: google,
+      draft: draft);
   return ListingComputed(
     plan: preview.plan,
     draft: preview.draft,

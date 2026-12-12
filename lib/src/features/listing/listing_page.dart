@@ -199,7 +199,9 @@ class _ListingPageState extends ConsumerState<ListingPage> {
       read: _computeFresh,
       canApply: (c) => c.hasSteps,
       covers: (confirmed, fresh) => planCovers(confirmed.plan, fresh.plan),
-      send: (c, report) => applyListingChanges(c.plan,
+      send: (c, report) => applyListingChanges(
+          requests: kListingRequests,
+          c.plan,
           appleSend: senders.apple,
           googleSend: senders.google,
           appleReread: reread,

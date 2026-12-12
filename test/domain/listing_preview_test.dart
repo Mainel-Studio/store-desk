@@ -52,7 +52,8 @@ DraftKey _g(String l, ListingField f) =>
 ListingPlan _legacyPlan(
     ListingDraft pruned, AppleListingSnapshot? a, GoogleListingSnapshot? g) {
   return reconcile(
-    planListingChanges(_app, apple: a, google: g, draft: pruned),
+    planListingChanges(
+        requests: kListingRequests, _app, apple: a, google: g, draft: pruned),
     apple: a,
     google: g,
   );
@@ -62,7 +63,8 @@ void main() {
   test('una edición que ya iguala a la tienda se poda y no genera pasos', () {
     final draft = ListingDraft()
         .withEdit(_g('es-ES', ListingField.googleTitle), 'viejo', 'Orbit G');
-    final out = previewListingPlan(_app, google: _google(), draft: draft);
+    final out = previewListingPlan(
+        requests: kListingRequests, _app, google: _google(), draft: draft);
     expect(out.draft.edits, isEmpty);
     expect(out.plan.steps, isEmpty);
     expect(out.plan.conflicts, isEmpty);
@@ -72,8 +74,11 @@ void main() {
   test('lo que la consola cambió es un conflicto y no un paso', () {
     final draft = ListingDraft()
         .withEdit(_k('es-ES', ListingField.appleName), 'Orbit', 'Orbit Pro');
-    final out =
-        previewListingPlan(_app, apple: _apple(name: 'Otro'), draft: draft);
+    final out = previewListingPlan(
+        requests: kListingRequests,
+        _app,
+        apple: _apple(name: 'Otro'),
+        draft: draft);
     expect(out.plan.steps, isEmpty);
     expect(out.plan.conflicts.single.key, _k('es-ES', ListingField.appleName));
     expect(out.plan.conflicts.single.current, 'Otro');
@@ -83,7 +88,8 @@ void main() {
   test('un obligatorio vacío sin tocar en un idioma nuevo es missingRequired',
       () {
     final draft = ListingDraft().withNewLocale(Store.apple, 'fr-FR', null);
-    final out = previewListingPlan(_app, apple: _apple(), draft: draft);
+    final out = previewListingPlan(
+        requests: kListingRequests, _app, apple: _apple(), draft: draft);
     expect(
       out.missing,
       [
@@ -113,7 +119,8 @@ void main() {
         .withNewLocale(Store.apple, 'fr-FR', null);
     final a = _apple(name: 'Cambiado');
     final g = _google();
-    final out = previewListingPlan(_app, apple: a, google: g, draft: draft);
+    final out = previewListingPlan(
+        requests: kListingRequests, _app, apple: a, google: g, draft: draft);
     final pruned = pruneUnchanged(draft, apple: a, google: g);
     expect(out.draft.edits, pruned.edits);
     expect(out.plan, _legacyPlan(pruned, a, g));
