@@ -206,29 +206,44 @@ Future<DiscountOutcome> sendDiscountRemove(WidgetRef ref, WritePlan plan,
   return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
 
-/// Apunta en el historial una entrada por tienda. Nunca lanza: las tiendas ya
-/// respondieron y el resultado debe verse siempre; si guardar falla, el fallo
-/// vuelve dentro del resultado devuelto (`historyError`).
-Future<DiscountOutcome> recordDiscountHistory(
-  AppLocalizations l,
+/// Aplicar un descuento (crearlo o retirarlo) con el flujo único de la capa
+/// de aplicación: [read] da el plan revisado (null si ya no vale), [confirm]
+/// pregunta, [read] se repite justo antes de enviar y solo entonces [send]
+/// escribe en las tiendas. Después se apunta una entrada por tienda en el
+/// historial; si guardar falla, el fallo vuelve dentro del resultado
+/// (`historyError`), porque las tiendas ya respondieron.
+///
+/// Devuelve null si no se envió nada.
+Future<DiscountOutcome?> runDiscountFlow<P extends Object>(
+  BuildContext context,
   WidgetRef ref, {
+  required P? Function() read,
+  required Future<bool> Function(P plan) confirm,
+  required String progressTitle,
+  required Future<DiscountOutcome> Function(P plan, WriteProgressFn report)
+      send,
   required LinkedApp app,
   required Map<Store, StoreProduct> products,
   required String action,
   required int? percent,
   required String? startDay,
   required String? endDay,
-  required DiscountOutcome outcome,
   String? offerId,
+  VoidCallback? onSending,
 }) async {
-  final errors = <String>[];
-  for (final r in outcome.results) {
-    final p = products[r.store];
-    if (p == null) continue;
-    try {
-      await ref
-          .read(localDataProvider.notifier)
-          .addHistory(discountHistoryEntry(
+  final l = context.l10n;
+  // Lo que el historial necesita se toma antes de escribir en las tiendas.
+  final notifier = ref.read(localDataProvider.notifier);
+  final clock = ref.read(discountClockProvider);
+  final flow = ApplyFlow<P?, DiscountOutcome>(
+    read: () async => read(),
+    canApply: (plan) => plan != null,
+    covers: (_, fresh) => fresh != null,
+    send: (plan, report) => send(plan!, report),
+    history: (_, outcome) => [
+      for (final r in outcome.results)
+        if (products[r.store] case final p?)
+          discountHistoryEntry(
             app: app,
             product: p,
             action: action,
@@ -237,15 +252,30 @@ Future<DiscountOutcome> recordDiscountHistory(
             endDay: endDay,
             result: r,
             offerId: offerId,
-            now: ref.read(discountClockProvider)(),
-          ));
-    } catch (e) {
-      errors.add('$e');
-    }
-  }
-  return errors.isEmpty
-      ? outcome
-      : outcome.withHistoryError(l.historySaveError(errors.join('; ')));
+            now: clock(),
+          ),
+    ],
+    saveHistory: notifier.addHistory,
+    saveDraft: (_, __) async {},
+  );
+  final outcome = await flow.run(
+    reading: (work) => work(),
+    confirm: (plan) => confirm(plan!),
+    sending: (_, work) {
+      onSending?.call();
+      return runWithWriteProgress(context,
+          title: progressTitle,
+          units: l.writeProgressRequests,
+          detail: (p) => p.store?.label,
+          work: work);
+    },
+  );
+  return switch (outcome) {
+    ApplySent(:final result, :final historyError) => historyError == null
+        ? result
+        : result.withHistoryError(l.historySaveError('$historyError')),
+    _ => null,
+  };
 }
 
 // -------------------------------------------------------- Diálogos comunes
@@ -287,16 +317,6 @@ Future<bool> confirmChanges(
   );
   return ok == true;
 }
-
-/// Muestra el avance real mientras dura [job], que lo avisa con la función
-/// que recibe.
-Future<T> withProgress<T>(BuildContext context, String message,
-        Future<T> Function(WriteProgressFn report) job) =>
-    runWithWriteProgress(context,
-        title: message,
-        units: context.l10n.writeProgressRequests,
-        detail: (p) => p.store?.label,
-        work: job);
 
 /// Resultado por tienda, con el mensaje de la tienda tal cual si falló.
 Future<void> showDiscountOutcome(
@@ -715,62 +735,62 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     final first = _merged;
     if (first == null || _busy) return;
     final shown = _signature(first);
-    // Primera revalidación, antes de pedir confirmación.
-    if (!_revalidate(shown)) return;
-    final plan = _merged!;
     final pct = _percentValue!;
     final targets = {for (final target in _targets) target.store: target};
     final option = _googleOption;
-    final flagged = [
-      for (final s in _chosen)
-        (plan.rows[s] ?? const []).where((r) => r.flagged).length
-    ].fold<int>(0, (a, b) => a + b);
     final l = context.l10n;
-    final lines = <String>[
-      l.productOfApp(productLabel(_p), _p.productId, widget.app.name),
-      l.discountPercentLine('$pct'),
-      l.discountDaysLine(
-          _day(context, _start), _day(context, _end), l.pacificTimeZone),
-      for (final s in _chosen)
-        s == Store.google && option != null
-            ? l.storeCountriesWithOption(
-                s.label, (plan.rows[s] ?? const []).length, option)
-            : l.storeCountries(s.label, (plan.rows[s] ?? const []).length),
-      if (flagged > 0) l.flaggedRowsLine(flagged),
-      l.storesWrittenSeparately,
-    ];
-    final ok = await confirmChanges(context,
-        title: l.applyDiscountTitle(_chosen.length),
-        lines: lines,
-        confirmLabel: l.apply);
-    if (!ok || !mounted || _busy) return;
-    // Segunda revalidación, justo antes de enviar: lo que se envía es la
-    // instancia que acaba de validarse (la misma que enseña Simular).
-    if (!_revalidate(shown)) return;
-    final sendPlan = _merged!;
-    setState(() => _busy = true);
+    final DiscountOutcome? outcome;
     try {
-      var outcome = await withProgress(
-          context,
-          l.applyingDiscount,
-          (report) => sendDiscountCreate(
-              l, ref, sendPlan, targets, widget.app.googlePackage,
-              onProgress: report));
-      // Nunca lanza: un fallo del historial viaja dentro del resultado.
-      outcome = await recordDiscountHistory(l, ref,
-          app: widget.app,
-          products: _products,
-          action: 'create',
-          percent: pct,
-          startDay: _ymd(_start),
-          endDay: _ymd(_end),
-          outcome: outcome);
-      if (!mounted) return;
-      await showDiscountOutcome(context, l.discountOutcome, outcome);
+      outcome = await runDiscountFlow<DiscountCreatePlan>(
+        context,
+        ref,
+        // Se revalida dos veces: antes de pedir confirmación y justo antes
+        // de enviar. Lo que se envía es la instancia que acaba de validarse
+        // (la misma que enseña Simular).
+        read: () => mounted && _revalidate(shown) ? _merged : null,
+        confirm: (plan) async {
+          final flagged = [
+            for (final s in _chosen)
+              (plan.rows[s] ?? const []).where((r) => r.flagged).length
+          ].fold<int>(0, (a, b) => a + b);
+          final ok = await confirmChanges(context,
+              title: l.applyDiscountTitle(_chosen.length),
+              lines: [
+                l.productOfApp(productLabel(_p), _p.productId, widget.app.name),
+                l.discountPercentLine('$pct'),
+                l.discountDaysLine(_day(context, _start), _day(context, _end),
+                    l.pacificTimeZone),
+                for (final s in _chosen)
+                  s == Store.google && option != null
+                      ? l.storeCountriesWithOption(
+                          s.label, (plan.rows[s] ?? const []).length, option)
+                      : l.storeCountries(
+                          s.label, (plan.rows[s] ?? const []).length),
+                if (flagged > 0) l.flaggedRowsLine(flagged),
+                l.storesWrittenSeparately,
+              ],
+              confirmLabel: l.apply);
+          return ok && mounted && !_busy;
+        },
+        onSending: () => setState(() => _busy = true),
+        progressTitle: l.applyingDiscount,
+        send: (plan, report) => sendDiscountCreate(
+            l, ref, plan, targets, widget.app.googlePackage,
+            onProgress: report),
+        app: widget.app,
+        products: _products,
+        action: 'create',
+        percent: pct,
+        startDay: _ymd(_start),
+        endDay: _ymd(_end),
+      );
+      if (outcome != null && mounted) {
+        await showDiscountOutcome(context, l.discountOutcome, outcome);
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted && _busy) setState(() => _busy = false);
     }
-    if (!mounted) return;
+    if (outcome == null || !mounted) return;
     // Tras cualquier intento, incluido un resultado incierto, se descarta
     // el plan y se recarga el panel antes de dejar crear otro.
     Navigator.pop(context, true);

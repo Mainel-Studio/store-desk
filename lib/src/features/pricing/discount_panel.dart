@@ -114,33 +114,36 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
         ? l.removeDiscountAppleWhat(
             d.appleRecord?.discountedPointByIso3.length ?? 0)
         : l.removeDiscountGoogleWhat(d.googleOffer?.offerId ?? '');
-    final ok = await confirmChanges(context,
-        title: l.removeDiscountTitle(d.store.label),
-        lines: [
-          l.productOfApp(productLabel(_p), _p.productId, widget.app.name),
-          if (d.percent != null) l.discountPercentLine('${d.percent}'),
-          l.periodLine(formatPeriod(context, d.startLabel, d.endLabel),
-              l.pacificTimeZone),
-          what,
-        ],
-        confirmLabel: l.withdraw);
-    if (!ok || !mounted) return;
-    var outcome = await withProgress(
-        context,
-        l.removingDiscount,
-        (report) =>
-            sendDiscountRemove(ref, plan, d, _p, reviewed, onProgress: report));
-    // Nunca lanza: un fallo del historial viaja dentro del resultado.
-    outcome = await recordDiscountHistory(l, ref,
-        app: widget.app,
-        products: {d.store: _p},
-        action: 'remove',
-        percent: d.percent,
-        startDay: d.startLabel,
-        endDay: d.endLabel,
-        outcome: outcome,
-        offerId: d.googleOffer?.offerId);
-    if (!mounted) return;
+    final outcome = await runDiscountFlow<WritePlan>(
+      context,
+      ref,
+      // El plan ya está construido con lo revisado; que la tienda no haya
+      // cambiado lo comprueba el envío antes de escribir.
+      read: () => plan,
+      confirm: (_) async =>
+          await confirmChanges(context,
+              title: l.removeDiscountTitle(d.store.label),
+              lines: [
+                l.productOfApp(productLabel(_p), _p.productId, widget.app.name),
+                if (d.percent != null) l.discountPercentLine('${d.percent}'),
+                l.periodLine(formatPeriod(context, d.startLabel, d.endLabel),
+                    l.pacificTimeZone),
+                what,
+              ],
+              confirmLabel: l.withdraw) &&
+          mounted,
+      progressTitle: l.removingDiscount,
+      send: (plan, report) =>
+          sendDiscountRemove(ref, plan, d, _p, reviewed, onProgress: report),
+      app: widget.app,
+      products: {d.store: _p},
+      action: 'remove',
+      percent: d.percent,
+      startDay: d.startLabel,
+      endDay: d.endLabel,
+      offerId: d.googleOffer?.offerId,
+    );
+    if (outcome == null || !mounted) return;
     await showDiscountOutcome(context, l.removeOutcome, outcome);
     if (mounted) await widget.onChanged();
   }
