@@ -425,3 +425,24 @@ topic: sdd
   los App Groups ni el proyecto de Xcode. Va en un commit aparte del de Dart: si no compila en el
   Mac, se revierte solo.
 
+## 2026-12-12 — Revisión de arquitectura: puertos, adaptadores y registro de conexiones
+
+- **El núcleo es hexagonal y la prueba de capas no admite excepciones**: `core`, `domain`,
+  `application` y `ports` no importan `adapters` ni `data`. Opciones: dejar una lista de
+  pendientes que solo encoge (así se hizo durante la migración) o cerrarla. Se cerró al sacar el
+  último archivo (`desk_queries`), para que un import nuevo hacia fuera falle en CI.
+- **Las escrituras van tras puertos de construcción de peticiones** (`ports/*_writing.dart`), y los
+  adaptadores delegan en los constructores que ya tenían `AscClient` y `PlayClient`. Se descartó
+  reescribir las peticiones como comandos de dominio: cambiaba lo que se envía sin poder probarlo
+  con cuentas reales. Precios es la excepción: su planificación por tienda sí se movió entera a
+  una estrategia por tienda (`PricePlanner`).
+- **Una conexión se describe con datos** (`ConnectionDescriptor`, `kConnections`) y su interfaz se
+  apunta en `kConnectionUis` (tarjeta, estado, refresco propio). Microsoft Store no se implementa:
+  se deja el hueco.
+- **`LocalData` sigue siendo un único archivo**: un guardado es todo o nada. Lo que cambia es el
+  acceso: cada tema tiene su repositorio (`AppRecords`, `HistoryLog`) y las pantallas no reescriben
+  el agregado entero.
+- **La lógica de las pantallas que envían vive en controladores** (`ListingController`,
+  `ScreenshotsController`, `ReleaseController`) y en `ApplyFlow`; los widgets se quedan con
+  diálogos y avisos.
+- **Enmienda de la constitución v1.1.0** (principios 7 y 8) para que digan esto.

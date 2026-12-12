@@ -5,12 +5,12 @@ description: Los principios no negociables que obedece cada fase rsc-sdd en stor
 tags: [sdd, constitution]
 timestamp: 2026-11-29T11:30:00Z
 topic: sdd
-version: v1.0.0
+version: v1.1.0
 ---
 
 # store_desk — Constitución
 
-> Versión: v1.0.0 · Ratificada: 2026-11-29 · Última enmienda: 2026-11-29
+> Versión: v1.1.0 · Ratificada: 2026-11-29 · Última enmienda: 2026-12-12
 > Objetivo: app de Mac en Flutter para gestionar los precios de IAP y suscripciones en App Store
 > Connect y Google Play, con ajuste por poder adquisitivo (uso interno de Mainel Studio).
 > Tipo: software · alcance: growing · los cambios van directos a `main`.
@@ -38,11 +38,19 @@ version: v1.0.0
 
 ## 3. Convenciones
 
-7. Capas y dependencias hacia dentro: `features → domain → data | core`. `core/` es lógica pura
-   (precios, países) más el llavero; `data/` es la única capa que habla HTTP; `data/` nunca importa
-   `features/` ni `domain/`.
-8. `AscClient` y `PlayClient` no contienen lógica de precios: autenticación, peticiones y parseo.
-   Así los futuros módulos de versiones, fichas e imágenes los reutilizan tal cual.
+7. Arquitectura hexagonal en `packages/store_desk_core/lib/src`, con las dependencias siempre
+   hacia dentro: `core/` (modelos y lógica pura) ← `domain/` (reglas y planes) ← `application/`
+   (casos de uso: `ApplyFlow`, registro de conexiones); `ports/` son los contratos que el dominio
+   pide; `adapters/` y `data/` los cumplen y son los únicos que hablan HTTP, llavero o disco.
+   Ningún archivo de `core/`, `domain/`, `application/` o `ports/` importa `adapters/` ni `data/`:
+   lo vigila `test/architecture/layers_test.dart`, sin excepciones. En la app, `features/` monta los
+   adaptadores (`kPricePlanners`, `kListingRequests`…) y la lógica de cada pantalla que envía vive
+   en su controlador, no en el widget.
+8. Una tienda o un servicio nuevo es una carpeta en `adapters/` más una línea de registro
+   (`kConnections` en el núcleo, `kConnectionUis` en la app); no se añaden ramas por tienda en el
+   dominio ni en las pantallas. `AscClient` y `PlayClient` son solo transporte: autenticación,
+   peticiones y parseo, sin lógica de precios ni de planes. Las peticiones de escritura se
+   construyen tras un puerto (`ports/*_writing.dart`), y Simular y Aplicar usan el mismo.
 9. Todo fallo de API se convierte en `ApiException` con tienda, estado HTTP y mensaje de la tienda.
    Nunca se traga un error ni se sustituye por un valor por defecto en silencio.
 10. Commits: gitmoji + Conventional Commits (`✨ feat(scope): asunto`). Lo impone
@@ -102,3 +110,4 @@ Un cambio se da por terminado solo si se cumple TODO:
 |-------|---------|--------|---------|
 | 2026-11-29 | draft | Borrador generado por `rsc onboard`. | El suelo SDD necesita una constitución; ratificarla es de la fase `constitution`. |
 | 2026-11-29 | v1.0.0 | Ratificada la constitución inicial (18 principios) y `REVIEW.md`. | Arranque del proyecto; ratificada por Manel. |
+| 2026-12-12 | v1.1.0 | Principios 7 y 8: capas hexagonales con puertos y adaptadores, prueba de capas sin excepciones, registro de conexiones y controladores por pantalla. | La revisión de arquitectura del 2026-12-12 (spec `arquitectura-puertos-y-adaptadores`): añadir una tienda o un conector no debe obligar a tocar el dominio ni las pantallas. Pendiente de ratificar por Manel al fusionar. |
