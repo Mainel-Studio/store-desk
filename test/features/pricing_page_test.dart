@@ -258,6 +258,47 @@ void main() {
     expect(find.textContaining('Simulación'), findsWidgets);
   });
 
+  testWidgets('Aplicar: confirmar, registro del envío e historial',
+      (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const ValueKey('pricing-apply')));
+    await tester.pumpAndSettle();
+    // La confirmación dice qué cambia; todavía no se apunta nada.
+    expect(find.textContaining('España:'), findsOneWidget);
+    expect(_local.data.history, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Aplicar').last);
+    // El avance sin cifras se anima sin fin: se avanza a mano.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    // Sin cuenta de Google no se envía nada: el fallo sale en el registro,
+    // el intento queda en el historial y el diálogo se puede cerrar.
+    expect(find.text('Aplicando cambios'), findsOneWidget);
+    expect(_local.data.history, hasLength(1));
+    final entry = _local.data.history.single;
+    expect(entry.productKey, _lifetime.key);
+    expect(entry.store, Store.google);
+    expect(entry.changed, 0);
+    expect(entry.failed, 2);
+    final close = find.widgetWithText(TextButton, 'Cerrar');
+    expect(tester.widget<TextButton>(close).onPressed, isNotNull);
+    await tester.tap(close);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('Aplicando cambios'), findsNothing);
+  });
+
+  testWidgets('Aplicar sin confirmar no envía ni apunta nada', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const ValueKey('pricing-apply')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aplicando cambios'), findsNothing);
+    expect(_local.data.history, isEmpty);
+  });
+
   testWidgets('la lista dice el precio base y los cambios del producto abierto',
       (tester) async {
     await _open(tester);

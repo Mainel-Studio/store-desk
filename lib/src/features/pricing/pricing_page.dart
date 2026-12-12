@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1064,20 +1065,131 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
 
   Future<void> _apply(List<PriceRow> selected, LocalData local) async {
     final reviewed = _data!;
-    // CA-7: los precios con fecha que se conservan se dicen antes de aplicar.
-    var kept = const <String>[];
+    final l = context.l10n;
+
+    // Todo lo que el historial necesita se toma antes de escribir en las
+    // tiendas: si la página se cierra mientras tanto, `ref` y `widget` ya no
+    // sirven, pero la entrada se guarda igual (las tiendas sí cambiaron).
+    final history = ref.read(localDataProvider.notifier);
+    final app = widget.app;
+    final product = p;
+    // La tabla con la que se calcularon las filas, como texto: borrarla o
+    // renombrarla después no cambia el historial.
+    final rates = local.ratesFor(_settings.rateTableId);
+    final asc = ref.read(ascClientProvider);
+    final play = ref.read(playClientProvider);
+
+    final log = ValueNotifier<List<String>>([]);
+    final progress = ValueNotifier<WriteProgress?>(null);
+    var done = false;
+    Future<void>? dialog;
+
+    // El plan aquí son los precios con fecha que se conservan (CA-7): se
+    // dicen antes de aplicar. Las filas revisadas no se vuelven a leer; que
+    // la tienda no haya cambiado lo comprueba el envío antes de escribir.
+    final flow = ApplyFlow<List<String>, ApplyResult>(
+      read: () async {
+        try {
+          return planChanges(
+                  product: product,
+                  data: reviewed,
+                  selected: selected,
+                  app: app,
+                  local: local)
+              .keptDated;
+        } catch (_) {
+          // Si el plan no se puede construir, el envío mostrará el error.
+          return const <String>[];
+        }
+      },
+      canApply: (_) => true,
+      covers: (confirmed, fresh) => listEquals(confirmed, fresh),
+      send: (_, report) => applyChanges(
+        product: product,
+        data: reviewed,
+        selected: selected,
+        app: app,
+        local: local,
+        asc: asc,
+        play: play,
+        progress: (line) => log.value = [...log.value, coreText(l, line)],
+        onProgress: report,
+      ),
+      history: (_, result) => [
+        HistoryEntry(
+          date: DateTime.now(),
+          appId: app.id,
+          productKey: product.key,
+          productName: '${app.name} · '
+              '${product.name.isEmpty ? product.productId : product.name}',
+          store: product.store,
+          changed: result.ok,
+          failed: result.failed,
+          details: result.details,
+          rateTableName: rateTableLabel(l, rates.tableId, rates.tableName),
+          rateTableVersion: rates.version,
+        ),
+      ],
+      saveHistory: history.addHistory,
+      saveDraft: (_, __) async {},
+    );
+
+    final ApplyOutcome<List<String>, ApplyResult> outcome;
     try {
-      kept = planChanges(
-              product: p,
-              data: reviewed,
-              selected: selected,
-              app: widget.app,
-              local: local)
-          .keptDated;
-    } catch (_) {
-      // Si el plan no se puede construir, Aplicar mostrará el error.
+      outcome = await flow.run(
+        reading: (work) => work(),
+        confirm: (kept) async =>
+            mounted && await _confirmApply(selected, local, kept) && mounted,
+        sending: (_, work) {
+          dialog = _showApplyLog(log, progress, () => done);
+          return work((w) => progress.value = w);
+        },
+      );
+    } catch (e) {
+      // Un fallo inesperado se ve en el registro y el diálogo se puede cerrar.
+      done = true;
+      final shown = dialog;
+      if (shown == null) {
+        log.dispose();
+        progress.dispose();
+        rethrow;
+      }
+      log.value = [...log.value, errorText(l, e)];
+      await shown;
+      log.dispose();
+      progress.dispose();
+      return;
     }
-    if (!mounted) return;
+    done = true;
+    switch (outcome) {
+      case ApplyNothingToSend() || ApplyDeclined():
+        break;
+      case ApplyStoreChanged():
+        log.value = [...log.value, l.releaseStoreChanged];
+      case ApplySent(:final historyError):
+        // Las tiendas ya respondieron: si el historial no se guarda, se
+        // avisa en el registro y el diálogo se puede cerrar igualmente.
+        log.value = [
+          ...log.value,
+          if (historyError != null) l.historySaveError('$historyError'),
+          l.reloadingPrices,
+        ];
+    }
+    final shown = dialog;
+    if (shown == null) {
+      log.dispose();
+      progress.dispose();
+      return;
+    }
+    await shown;
+    log.dispose();
+    progress.dispose();
+    if (mounted) await _load();
+  }
+
+  /// Lo que se va a cambiar, país a país, y la pregunta.
+  Future<bool> _confirmApply(
+      List<PriceRow> selected, LocalData local, List<String> kept) async {
     final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -1110,12 +1222,14 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         ],
       ),
     );
-    if (ok != true || !mounted) return;
+    return ok == true;
+  }
 
-    final log = ValueNotifier<List<String>>([]);
-    final progress = ValueNotifier<WriteProgress?>(null);
-    var done = false;
-    final dialog = showDialog<void>(
+  /// El avance y el registro del envío; solo se cierra cuando [isDone].
+  Future<void> _showApplyLog(ValueNotifier<List<String>> log,
+      ValueNotifier<WriteProgress?> progress, bool Function() isDone) {
+    final l = context.l10n;
+    return showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
@@ -1150,62 +1264,13 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
           ValueListenableBuilder<List<String>>(
             valueListenable: log,
             builder: (_, __, ___) => TextButton(
-              onPressed: done ? () => Navigator.pop(ctx) : null,
+              onPressed: isDone() ? () => Navigator.pop(ctx) : null,
               child: Text(l.close),
             ),
           ),
         ],
       ),
     );
-
-    // Todo lo que el historial necesita se toma antes de escribir en las
-    // tiendas: si la página se cierra mientras tanto, `ref` y `widget` ya no
-    // sirven, pero la entrada se guarda igual (las tiendas sí cambiaron).
-    final history = ref.read(localDataProvider.notifier);
-    final app = widget.app;
-    final product = p;
-    // La tabla con la que se calcularon las filas, como texto: borrarla o
-    // renombrarla después no cambia el historial.
-    final rates = local.ratesFor(_settings.rateTableId);
-    final asc = ref.read(ascClientProvider);
-    final play = ref.read(playClientProvider);
-
-    final result = await applyChanges(
-      product: p,
-      data: reviewed,
-      selected: selected,
-      app: widget.app,
-      local: local,
-      asc: asc,
-      play: play,
-      progress: (line) => log.value = [...log.value, coreText(l, line)],
-      onProgress: (w) => progress.value = w,
-    );
-    // Las tiendas ya respondieron: si el historial no se guarda, se avisa en el
-    // registro y el diálogo se puede cerrar igualmente.
-    try {
-      await history.addHistory(HistoryEntry(
-        date: DateTime.now(),
-        appId: app.id,
-        productKey: product.key,
-        productName: '${app.name} · '
-            '${product.name.isEmpty ? product.productId : product.name}',
-        store: product.store,
-        changed: result.ok,
-        failed: result.failed,
-        details: result.details,
-        rateTableName: rateTableLabel(l, rates.tableId, rates.tableName),
-        rateTableVersion: rates.version,
-      ));
-    } catch (e) {
-      log.value = [...log.value, l.historySaveError('$e')];
-    }
-    done = true;
-    log.value = [...log.value, l.reloadingPrices];
-    await dialog;
-    log.dispose();
-    progress.dispose();
-    if (mounted) await _load();
   }
 }
 
