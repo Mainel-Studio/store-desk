@@ -10,7 +10,8 @@ import '../core/releases.dart';
 import '../core/screenshots.dart';
 import '../data/api_exception.dart';
 import '../data/apple/asc_client.dart';
-import '../data/google/admob_client.dart';
+import '../adapters/admob/admob_client.dart';
+import '../ports/ad_revenue_source.dart';
 import '../data/google/play_client.dart';
 import '../data/local/ad_history_file.dart';
 import '../data/local/catalog_reader.dart';
@@ -234,12 +235,12 @@ class DeskQueries {
   final Future<PricingReader> Function(Set<Store>) _openPricing;
   final Future<AdHistory?> Function() _readAds;
   final Future<void> Function(AdHistory) _writeAds;
-  final Future<(AdMobSource, String)?> Function() _openAds;
+  final Future<(AdRevenueSource, String)?> Function() _openAds;
   final DateTime Function() _clock;
   DeskQueries(this._readCatalog, this._openPricing,
       {Future<AdHistory?> Function()? readAds,
       Future<void> Function(AdHistory)? writeAds,
-      Future<(AdMobSource, String)?> Function()? openAds,
+      Future<(AdRevenueSource, String)?> Function()? openAds,
       DateTime Function()? clock})
       : _readAds = readAds ?? _noAds,
         _writeAds = writeAds ?? _ignoreAds,
@@ -268,10 +269,10 @@ class DeskQueries {
         final raw = await readSecret(kAdMobKeychainAccount);
         if (raw == null) return null;
         final creds = AdMobCredentials.parse(raw);
-        return (AdMobClient(creds) as AdMobSource, creds.publisherId);
+        return (AdMobClient(creds) as AdRevenueSource, creds.publisherId);
       });
 
-  static Future<(AdMobSource, String)?> _noSource() async => null;
+  static Future<(AdRevenueSource, String)?> _noSource() async => null;
 
   /// Trae de AdMob los días nuevos y los que aún pueden cambiar, y los
   /// guarda. Con fallo, lo guardado no cambia.
@@ -285,7 +286,7 @@ class DeskQueries {
   }
 
   Future<QueryResult> _adSync() async {
-    final (AdMobSource, String)? opened;
+    final (AdRevenueSource, String)? opened;
     try {
       opened = await _openAds();
     } on FormatException {

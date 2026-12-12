@@ -10,7 +10,8 @@ import 'package:http/http.dart' as http;
 
 import '../../core/ad_history.dart';
 import '../../core/core_text.dart';
-import '../api_exception.dart';
+import '../../data/api_exception.dart';
+import '../../ports/ad_revenue_source.dart';
 
 class AdMobCredentials {
   const AdMobCredentials({
@@ -54,22 +55,7 @@ class AdMobCredentials {
   }
 }
 
-/// Una fila del informe: lo que ganó una app un día, en una moneda.
-typedef AdEarningRow = ({
-  String appId,
-  String? appName,
-  DateTime day,
-  String currency,
-  double amount,
-});
-
-/// Lo que el refresco necesita de AdMob (lo implementa [AdMobClient]).
-abstract interface class AdMobSource {
-  Future<Map<String, AdApp>> listApps();
-  Future<List<AdEarningRow>> networkReport(DateTime from, DateTime through);
-}
-
-class AdMobClient implements AdMobSource {
+class AdMobClient implements AdRevenueSource {
   AdMobClient(this.creds, {http.Client? httpClient})
       : _http = httpClient ?? http.Client();
 

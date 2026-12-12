@@ -6,7 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 DateTime _d(int m, int d) => DateTime.utc(2026, m, d);
 
-class _FakeSource implements AdMobSource {
+class _FakeSource implements AdRevenueSource {
   _FakeSource({this.rows = const [], this.apps = const {}, this.error});
   final List<AdEarningRow> rows;
   final Map<String, AdApp> apps;

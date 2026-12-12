@@ -5,7 +5,7 @@
 import '../core/ad_history.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
-import '../data/google/admob_client.dart';
+import '../ports/ad_revenue_source.dart';
 
 /// Años de histórico que se piden la primera vez.
 const kAdMobHistoryYears = 3;
@@ -18,7 +18,7 @@ DateTime _utcDay(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
 /// Trae de [source] los días que faltan o aún pueden cambiar y los combina
 /// con [saved]. La primera vez, [kAdMobHistoryYears] años.
-Future<AdSync> syncAds(AdMobSource source, AdHistory? saved,
+Future<AdSync> syncAds(AdRevenueSource source, AdHistory? saved,
     {required String publisherId, required DateTime now}) async {
   // AdMob cuenta los días en la zona de la cuenta (a menudo, hora del
   // Pacífico): con 12 horas de margen nunca se pide un día que allí aún no

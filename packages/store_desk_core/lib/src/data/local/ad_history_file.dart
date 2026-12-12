@@ -7,7 +7,7 @@ import 'dart:io';
 
 import '../../core/ad_history.dart';
 import '../../core/keychain.dart';
-import '../google/admob_client.dart';
+import '../../adapters/admob/admob_client.dart';
 import '../report_library.dart';
 import 'mac_paths.dart';
 

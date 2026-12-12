@@ -47,7 +47,7 @@ class _OkDir extends Fake implements Directory {
   Future<Directory> create({bool recursive = false}) async => this;
 }
 
-class _NoNetwork extends Fake implements AdMobSource {}
+class _NoNetwork extends Fake implements AdRevenueSource {}
 
 void main() {
   test('catálogo sin permiso: mac_app_data_denied con la ayuda', () async {
@@ -73,7 +73,7 @@ void main() {
       return DeskQueries(() async => _local, (_) => throw UnimplementedError(),
           readAds: h.read,
           writeAds: h.write,
-          openAds: () async => (_NoNetwork() as AdMobSource, 'pub-1'));
+          openAds: () async => (_NoNetwork() as AdRevenueSource, 'pub-1'));
     }
 
     test('ads sync sin permiso: error antes de llamar a AdMob', () async {

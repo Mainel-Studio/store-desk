@@ -130,7 +130,7 @@ void main() {
   });
 }
 
-class _Source implements AdMobSource {
+class _Source implements AdRevenueSource {
   _Source([this.error]);
   final Object? error;
   @override
@@ -147,7 +147,7 @@ class _Source implements AdMobSource {
 
 void syncTests() {
   AdHistory? stored;
-  DeskQueries q(AdMobSource? src) => DeskQueries(
+  DeskQueries q(AdRevenueSource? src) => DeskQueries(
         () async => _local,
         (_) => throw UnimplementedError(),
         readAds: () async => stored,
