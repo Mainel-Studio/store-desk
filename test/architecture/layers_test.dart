@@ -18,7 +18,6 @@ const _pending = {
   'domain/metrics_sync.dart',
   'domain/overview_service.dart',
   'domain/portfolio_overview.dart',
-  'domain/release_service.dart',
   'domain/screenshot_service.dart',
 };
 

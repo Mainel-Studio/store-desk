@@ -4,9 +4,7 @@ import '../core/write_progress.dart';
 import '../core/models.dart';
 import '../core/releases.dart';
 import '../core/api_exception.dart';
-import '../adapters/listing_requests.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
+import '../ports/release_writing.dart';
 import 'listing_preview.dart';
 import 'listing_service.dart';
 
@@ -174,6 +172,7 @@ ReleasePlan planRelease(
   AppleListingSnapshot? appleListing,
   List<AppleStoreVersion>? appleVersions,
   GoogleTracksSnapshot? googleTracks,
+  required ReleaseRequests requests,
 }) {
   final blockers = <ReleaseBlocker>[];
   final skipped = <ReleaseSkip>[];
@@ -216,7 +215,7 @@ ReleasePlan planRelease(
       } else {
         final create = editable == null;
         listing = previewListingPlan(
-          requests: kListingRequests,
+          requests: requests.listing,
           app,
           apple: appleListing,
           draft: releaseListingDraft(texts ?? ListingDraft(), draft,
@@ -226,7 +225,8 @@ ReleasePlan planRelease(
           skipped.add(ReleaseSkip(Store.apple, s.reason, s.key.locale));
         }
         final versionId = editable?.id ?? kNewVersionId;
-        _planAppleOwn(draft, editable, versionId, steps, blockers, skipped);
+        _planAppleOwn(draft, editable, versionId, steps, blockers, skipped,
+            requests.apple);
       }
     }
   }
@@ -279,12 +279,12 @@ ReleasePlan planRelease(
             ..add(ReleaseStep(
               store: Store.google,
               kind: ReleaseStepKind.googleInsertEdit,
-              request: PlayClient.insertEditRequest(pkg),
+              request: requests.google.insertEdit(pkg),
             ))
             ..add(ReleaseStep(
               store: Store.google,
               kind: ReleaseStepKind.googleUpdateTrack,
-              request: PlayClient.updateTrackRequest(pkg, kGoogleEditId,
+              request: requests.google.updateTrack(pkg, kGoogleEditId,
                   'production', [for (final r in kept) r.raw!, release]),
               before: replaced == null ? null : _googleLabel(replaced),
               after: '${release['name'] ?? codes.join(', ')}',
@@ -292,7 +292,7 @@ ReleasePlan planRelease(
             ..add(ReleaseStep(
               store: Store.google,
               kind: ReleaseStepKind.googleCommit,
-              request: PlayClient.commitRequest(pkg, kGoogleEditId),
+              request: requests.google.commit(pkg, kGoogleEditId),
             ));
         }
       }
@@ -336,6 +336,7 @@ void _planAppleOwn(
   List<ReleaseStep> steps,
   List<ReleaseBlocker> blockers,
   List<ReleaseSkip> skipped,
+  AppleReleaseRequests requests,
 ) {
   final type = draft.appleReleaseType;
   if (type != null) {
@@ -351,7 +352,7 @@ void _planAppleOwn(
       steps.add(ReleaseStep(
         store: Store.apple,
         kind: ReleaseStepKind.appleReleaseType,
-        request: AscClient.releaseTypeRequest(versionId, type,
+        request: requests.releaseType(versionId, type,
             earliestReleaseDate: type == 'SCHEDULED' ? date : null),
         before: editable?.releaseType,
         after: type,
@@ -366,7 +367,7 @@ void _planAppleOwn(
       steps.add(ReleaseStep(
         store: Store.apple,
         kind: ReleaseStepKind.appleAttachBuild,
-        request: AscClient.attachBuildRequest(versionId, build),
+        request: requests.attachBuild(versionId, build),
         before: editable?.build?.version,
         after: draft.appleBuildVersion ?? build,
       ));
@@ -381,7 +382,7 @@ void _planAppleOwn(
       steps.add(ReleaseStep(
         store: Store.apple,
         kind: ReleaseStepKind.applePhasedOn,
-        request: AscClient.enablePhasedReleaseRequest(versionId),
+        request: requests.enablePhasedRelease(versionId),
       ));
     }
   } else if (phased == false && current != null) {
@@ -391,7 +392,7 @@ void _planAppleOwn(
       steps.add(ReleaseStep(
         store: Store.apple,
         kind: ReleaseStepKind.applePhasedOff,
-        request: AscClient.disablePhasedReleaseRequest(current.id),
+        request: requests.disablePhasedRelease(current.id),
       ));
     }
   }
@@ -468,6 +469,7 @@ Future<ReleaseApplyResult> applyRelease(
   required ListingSender googleSend,
   required GoogleTrackReread googleTrack,
   required GoogleEditDelete googleDeleteEdit,
+  required ReleaseRequests requests,
   WriteProgressFn? onProgress,
 }) async {
   if (!plan.canApply) {
@@ -479,7 +481,7 @@ Future<ReleaseApplyResult> applyRelease(
   appleSend = countedSend(appleSend, meter, Store.apple);
   googleSend = countedSend(googleSend, meter, Store.google);
   final listing = await applyListingChanges(
-    requests: kListingRequests,
+    requests: requests.listing,
     plan.listing,
     appleSend: appleSend,
     googleSend: (_) =>
