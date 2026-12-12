@@ -1,4 +1,6 @@
+export 'src/adapters/connections.dart';
 export 'src/application/apply_flow.dart';
+export 'src/application/connections.dart';
 export 'src/core/ad_history.dart';
 export 'src/core/core_text.dart';
 export 'src/core/countries.dart';

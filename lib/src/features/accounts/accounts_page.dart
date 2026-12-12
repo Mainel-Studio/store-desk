@@ -24,6 +24,52 @@ final credentialFilePickerProvider =
 });
 
 /// Cuentas de las tiendas. Se muestra como pestaña de Ajustes.
+/// Lo que la interfaz añade a una conexión del registro: cómo se sabe que
+/// está enlazada, si está fallando y su tarjeta en Cuentas. Una conexión
+/// nueva se apunta en [kConnectionUis] y aparece en Cuentas y en la barra
+/// lateral sin tocar esas pantallas.
+class ConnectionUi {
+  const ConnectionUi({
+    required this.connection,
+    required this.connected,
+    required this.card,
+    this.failing,
+  });
+
+  final ConnectionDescriptor connection;
+
+  /// Si hay credencial válida.
+  final bool Function(Credentials creds) connected;
+
+  /// Su tarjeta en Cuentas.
+  final Widget Function(Credentials creds) card;
+
+  /// Verdadero mientras su última sincronización haya fallado; null si la
+  /// conexión no sincroniza por su cuenta.
+  final ProviderListenable<bool>? failing;
+}
+
+/// Las conexiones con interfaz, en el orden del registro.
+final kConnectionUis = <ConnectionUi>[
+  ConnectionUi(
+    connection: appleConnection,
+    connected: (c) => c.apple != null,
+    card: (c) => _AppleCard(
+        current: c.apple, hasStored: c.hasAppleStored || c.apple != null),
+  ),
+  ConnectionUi(
+    connection: googlePlayConnection,
+    connected: (c) => c.google != null,
+    card: (c) => _GoogleCard(current: c.google),
+  ),
+  ConnectionUi(
+    connection: admobConnection,
+    connected: (c) => c.admob != null,
+    card: (_) => const AdMobCard(),
+    failing: admobSyncFailedProvider,
+  ),
+];
+
 class AccountsPage extends ConsumerWidget {
   const AccountsPage({super.key});
 
@@ -48,13 +94,11 @@ class AccountsPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _AppleCard(
-                      current: c.apple,
-                      hasStored: c.hasAppleStored || c.apple != null),
-                  const SizedBox(height: DeskSpace.xl),
-                  _GoogleCard(current: c.google),
-                  const SizedBox(height: DeskSpace.xl),
-                  const AdMobCard(),
+                  // Una tarjeta por conexión del registro, en su orden.
+                  for (final (i, ui) in kConnectionUis.indexed) ...[
+                    if (i > 0) const SizedBox(height: DeskSpace.xl),
+                    ui.card(c),
+                  ],
                   if (ref.watch(mcpSupportedProvider)) ...[
                     const SizedBox(height: DeskSpace.xl),
                     const McpCard(),
