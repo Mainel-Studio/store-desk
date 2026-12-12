@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../l10n.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import 'listing_flow.dart';
 
@@ -19,18 +20,15 @@ class ListingController {
   final void Function(Object error) onSaveError;
 
   /// El borrador guardado ahora.
-  ListingDraft get draft =>
-      _ref.read(localDataProvider).valueOrNull?.listingDrafts[app.id] ??
-      ListingDraft();
+  ListingDraft get draft => _drafts.of(app.id) ?? ListingDraft();
+
+  AppRecords<ListingDraft> get _drafts => _ref.read(listingDraftsProvider);
 
   /// Cambia el borrador de la app sobre lo guardado en este momento. Si no se
   /// puede guardar, vuelve a lo de antes y se avisa.
   Future<void> update(ListingDraft Function(ListingDraft) change) async {
     try {
-      await _ref.read(localDataProvider.notifier).mutateOrRevert((d) {
-        final next = change(d.listingDrafts[app.id] ?? ListingDraft());
-        return d.withListingDraft(app.id, next);
-      });
+      await _drafts.change(app.id, (d) => change(d ?? ListingDraft()));
     } catch (e) {
       onSaveError(e);
     }
@@ -77,7 +75,8 @@ class ListingController {
   ApplyFlow<ListingComputed, ListingApplyResult> applyFlow(
       ListingKey key, AppLocalizations l) {
     final senders = _ref.read(listingSendersProvider);
-    final store = _ref.read(localDataProvider.notifier);
+    final drafts = _drafts;
+    final history = _ref.read(historyLogProvider);
     final appRef = app;
     Future<AppleListingSnapshot> reread() async {
       final s = await _ref.refresh(appleListingProvider(key).future);
@@ -98,12 +97,9 @@ class ListingController {
           appleReread: reread,
           onProgress: report),
       history: (_, res) => textsHistory(l, appRef, res, DateTime.now()),
-      saveHistory: store.addHistory,
-      saveDraft: (_, res) => store.mutateOrRevert((d) {
-        final next =
-            draftAfterApply(d.listingDrafts[appRef.id] ?? ListingDraft(), res);
-        return d.withListingDraft(appRef.id, next);
-      }),
+      saveHistory: history.add,
+      saveDraft: (_, res) => drafts.change(
+          appRef.id, (d) => draftAfterApply(d ?? ListingDraft(), res)),
     );
   }
 

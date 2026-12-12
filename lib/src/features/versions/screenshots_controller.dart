@@ -3,6 +3,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/shot_library.dart';
 import '../../l10n.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import 'screenshots_labels.dart';
 
@@ -35,16 +36,15 @@ class ScreenshotsController {
   bool get hasGoogle => app.googlePackage?.isNotEmpty ?? false;
 
   /// Lo guardado ahora.
-  AppScreenshots shots() =>
-      _ref.read(localDataProvider).valueOrNull?.screenshots[app.id] ??
-      AppScreenshots();
+  AppScreenshots shots() => _records.of(app.id) ?? AppScreenshots();
+
+  AppRecords<AppScreenshots> get _records =>
+      _ref.read(screenshotRecordsProvider);
 
   /// Cambia lo guardado ahora; si no se puede guardar, vuelve a lo de antes.
   Future<void> update(AppScreenshots Function(AppScreenshots) change) async {
     try {
-      await _ref.read(localDataProvider.notifier).mutateOrRevert((d) =>
-          withScreenshots(
-              d, app.id, change(d.screenshots[app.id] ?? AppScreenshots())));
+      await _records.change(app.id, (s) => change(s ?? AppScreenshots()));
     } catch (e) {
       onSaveError(e);
     }
@@ -111,7 +111,8 @@ class ScreenshotsController {
   }) {
     final ops = _ref.read(screenshotOpsProvider);
     final library = _ref.read(shotLibraryProvider);
-    final store = _ref.read(localDataProvider.notifier);
+    final records = _records;
+    final history = _ref.read(historyLogProvider);
     final appRef = app;
     final run = ShotApplyRun._();
     run.flow = ApplyFlow<(ShotPlan, AppleShotsState?), ShotApplyResult>(
@@ -139,12 +140,9 @@ class ScreenshotsController {
       history: (_, res) => screenshotHistoryEntries(appRef, res, DateTime.now(),
           productName: l.shotsHistoryName(appRef.name),
           describe: (r) => shotIssueText(l, r, run.used!)),
-      saveHistory: store.addHistory,
-      saveDraft: (r, res) => store.mutateOrRevert((d) => withScreenshots(
-          d,
-          appRef.id,
-          screenshotsAfterApply(
-              d.screenshots[appRef.id] ?? AppScreenshots(), r.$1, res))),
+      saveHistory: history.add,
+      saveDraft: (r, res) => records.change(appRef.id,
+          (s) => screenshotsAfterApply(s ?? AppScreenshots(), r.$1, res)),
     );
     return run;
   }
