@@ -1095,6 +1095,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       read: () async {
         try {
           return planChanges(
+                  planners: kPricePlanners,
                   product: product,
                   data: reviewed,
                   selected: selected,
@@ -1109,6 +1110,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       canApply: (_) => true,
       covers: (confirmed, fresh) => listEquals(confirmed, fresh),
       send: (_, report) => applyChanges(
+        planners: kPricePlanners,
         product: product,
         data: reviewed,
         selected: selected,

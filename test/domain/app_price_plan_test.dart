@@ -69,6 +69,7 @@ void main() {
       _row('DE', 'DEU', 1.99, 'EUR'), // sin punto: no se envía
     ];
     final plan = planChanges(
+        planners: kPricePlanners,
         product: _app,
         data: _data,
         selected: selected,
@@ -86,6 +87,7 @@ void main() {
       Route('POST', '/v1/appPriceSchedules', '{}', status: 201),
     ]);
     final result = await applyChanges(
+        planners: kPricePlanners,
         product: _app,
         data: _data,
         selected: selected,
@@ -120,6 +122,7 @@ void main() {
       appleSchedule: [dated],
     );
     final plan = planChanges(
+        planners: kPricePlanners,
         product: _app,
         data: data,
         selected: [
@@ -161,6 +164,7 @@ void main() {
       ]
     })));
     final result = await applyChanges(
+        planners: kPricePlanners,
         product: _app,
         data: _data,
         selected: [_row('ES', 'ESP', 1.99, 'EUR', point: 'ap-esp-1.99')],
@@ -184,6 +188,7 @@ void main() {
           appleScheduleId: '111');
       expect(
           () => planChanges(
+              planners: kPricePlanners,
               product: p,
               data: _data,
               selected: [_row('ES', 'ESP', 1.99, 'EUR', point: 'ap-esp-1.99')],

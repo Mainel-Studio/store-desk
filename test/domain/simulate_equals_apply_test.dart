@@ -37,12 +37,14 @@ Future<(WritePlan, ApplyResult, FakeStore)> _simulateAndApply({
   LocalData local = const LocalData(),
 }) async {
   final plan = planChanges(
+      planners: kPricePlanners,
       product: product,
       data: data,
       selected: selected,
       app: _app,
       local: local);
   final result = await applyChanges(
+    planners: kPricePlanners,
     product: product,
     data: data,
     selected: selected,
@@ -151,6 +153,7 @@ void main() {
       final store = FakeStore(scheduleReads(
           manual: fixture('apple/schedule_future_temporary_manual.json')));
       final result = await applyChanges(
+        planners: kPricePlanners,
         product: iap,
         data: data,
         selected: [_row('ES', 'ESP', 1.29, 'EUR', point: 'p-esp-1.29')],
@@ -171,6 +174,7 @@ void main() {
       final selected = [_row('ES', 'ESP', 1.29, 'EUR', point: 'p-esp-1.29')];
       expect(
           () => planChanges(
+              planners: kPricePlanners,
               product: iap,
               data: noBase,
               selected: selected,
@@ -180,6 +184,7 @@ void main() {
               (e) => e.message, 'message', contains('territorio base'))));
       final store = FakeStore([]);
       final result = await applyChanges(
+        planners: kPricePlanners,
         product: iap,
         data: noBase,
         selected: selected,
@@ -296,6 +301,7 @@ void main() {
           state: 'ACTIVE',
           googleSubId: 'monthly');
       final plan = planChanges(
+          planners: kPricePlanners,
           product: p,
           data: raw('google/subscription_raw.json'),
           selected: [_row('KR', 'KOR', 6000, 'KRW')],
@@ -399,6 +405,7 @@ void main() {
 
   test('el texto de la simulación no lleva cabeceras ni tokens', () {
     final plan = planChanges(
+        planners: kPricePlanners,
         product: const StoreProduct(
             store: Store.apple,
             kind: ProductKind.subscription,

@@ -13,6 +13,7 @@ import '../../core/models.dart';
 import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
+import '../../ports/price_writing.dart';
 import '../../ports/store_readers.dart';
 import '../../core/desk_log.dart';
 import '../../core/api_exception.dart';
@@ -24,7 +25,11 @@ final _log = deskLogger('http');
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
 class AscClient
-    implements AppleReleaseReader, AppleListingReader, AppleReportsSource {
+    implements
+        AppleReleaseReader,
+        AppleListingReader,
+        AppleReportsSource,
+        PriceSender {
   AscClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -91,6 +96,19 @@ class AscClient
     }
     return jsonDecode(r.body) as Map<String, dynamic>;
   }
+
+  /// Envía una petición de precio. En un calendario (IAP o precio de la
+  /// app) comprueba antes de escribir que no ha cambiado desde [reviewed].
+  @override
+  Future<void> sendPrice(
+    WriteRequest request, {
+    required StoreProduct product,
+    required ProductPricingData reviewed,
+  }) =>
+      send(request,
+          beforeWrite: product.usesAppleSchedule
+              ? () => ensureIapScheduleUnchanged(product, reviewed)
+              : null);
 
   /// Envía una petición de escritura construida con [iapPricesRequest] o
   /// [subscriptionPriceRequest]: exactamente la que muestra Simular.

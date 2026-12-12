@@ -80,6 +80,7 @@ void main() {
   Future<ApplyResult> apply(FakeStore s, StoreProduct p, ProductPricingData d,
           List<PriceRow> selected) =>
       applyChanges(
+        planners: kPricePlanners,
         product: p,
         data: d,
         selected: selected,
@@ -138,6 +139,7 @@ void main() {
     test('Apple IAP sin ningún punto nuevo: ninguna petición', () async {
       final s = FakeStore([]);
       final plan = planChanges(
+          planners: kPricePlanners,
           product: _iap,
           data: _iapData,
           selected: [_row('DE', 'DEU', 1.29, 'EUR')],
@@ -161,6 +163,7 @@ void main() {
         _row('DE', 'DEU', 3.99, 'EUR'),
       ];
       final plan = planChanges(
+          planners: kPricePlanners,
           product: _sub,
           data: _noData,
           selected: selected,
@@ -186,6 +189,7 @@ void main() {
 
     test('el texto de la simulación lista lo que no se enviará', () {
       final plan = planChanges(
+          planners: kPricePlanners,
           product: _oneTime,
           data: _raw('google/onetime_raw.json'),
           selected: [
@@ -206,6 +210,7 @@ void main() {
       final data = _raw('google/onetime_raw.json');
       final before = jsonEncode(data.googleRaw);
       planChanges(
+          planners: kPricePlanners,
           product: _oneTime,
           data: data,
           selected: [_row('US', 'USA', 1.99, 'USD')],
@@ -214,6 +219,7 @@ void main() {
       expect(jsonEncode(data.googleRaw), before);
       // Un segundo plan con otra selección no arrastra el primero.
       final second = planChanges(
+          planners: kPricePlanners,
           product: _oneTime,
           data: data,
           selected: [_row('JO', 'JOR', 0.85, 'JOD')],
@@ -233,6 +239,7 @@ void main() {
       }, currencies: {}, storeFx: {}, appleBaseTerritory: 'USA');
       expect(
           () => planChanges(
+              planners: kPricePlanners,
               product: _iap,
               data: autoBase,
               selected: [_row('ES', 'ESP', 1.29, 'EUR', point: 'p-esp-1.29')],
@@ -243,6 +250,7 @@ void main() {
 
     test('Apple IAP sin territorio base conocido usa USA', () {
       final plan = planChanges(
+          planners: kPricePlanners,
           product: _iap,
           data: _iapData,
           selected: [_row('ES', 'ESP', 1.29, 'EUR', point: 'p-esp-1.29')],

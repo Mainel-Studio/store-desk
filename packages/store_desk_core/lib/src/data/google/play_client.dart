@@ -9,6 +9,7 @@ import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../../core/google_offers.dart';
+import '../../ports/price_writing.dart';
 import '../../ports/store_readers.dart';
 import '../../core/api_exception.dart';
 import '../retry_policy.dart';
@@ -19,7 +20,11 @@ import '../retry_policy.dart';
 /// Rutas de pago único según la doc oficial: `oneTimeProducts` en `list` y
 /// `get`, `onetimeproducts` en `patch`.
 class PlayClient
-    implements GoogleReleaseReader, GoogleListingReader, GoogleReportsSource {
+    implements
+        GoogleReleaseReader,
+        GoogleListingReader,
+        GoogleReportsSource,
+        PriceSender {
   PlayClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -89,6 +94,15 @@ class PlayClient
   Future<Map<String, dynamic>> _req(String method, String path,
           {Map<String, dynamic>? body}) =>
       _call(method, Uri.parse('$_base$path'), body);
+
+  /// Envía una petición de precio tal cual.
+  @override
+  Future<void> sendPrice(
+    WriteRequest request, {
+    required StoreProduct product,
+    required ProductPricingData reviewed,
+  }) =>
+      send(request);
 
   /// Envía una petición de escritura construida con [pricesRequest]:
   /// exactamente la que muestra Simular.
