@@ -87,6 +87,7 @@ final _created = DateTime.utc(2026, 11, 29, 12);
 ({WritePlan plan, AppleDiscountRecord record}) createBoth(
         ProductPricingData d, List<DiscountRow> rows) =>
     planAppleDiscountCreate(
+        requests: kDiscountRequests.apple,
         product: _iap,
         data: d,
         rows: rows,
@@ -115,8 +116,29 @@ final _rec = AppleDiscountRecord(
     },
     createdAt: DateTime.utc(2026, 11, 29, 12));
 
-WritePlan remove(ProductPricingData d, [AppleDiscountRecord? r]) =>
-    planAppleDiscountRemove(product: _iap, data: d, record: r ?? _rec);
+/// El plan de retirada. De paso comprueba que [checkAppleDiscountRemovable]
+/// (la comprobación sin petición que usa la lectura de descuentos) dice lo
+/// mismo: pasa cuando hay plan y falla con el mismo motivo cuando no.
+WritePlan remove(ProductPricingData d, [AppleDiscountRecord? r]) {
+  Object? checkError;
+  try {
+    checkAppleDiscountRemovable(product: _iap, data: d, record: r ?? _rec);
+  } catch (e) {
+    checkError = e;
+  }
+  try {
+    final plan = planAppleDiscountRemove(
+        requests: kDiscountRequests.apple,
+        product: _iap,
+        data: d,
+        record: r ?? _rec);
+    expect(checkError, isNull, reason: 'hay plan: la comprobación pasa');
+    return plan;
+  } catch (e) {
+    expect('$checkError', '$e', reason: 'el mismo motivo sin petición');
+    rethrow;
+  }
+}
 
 /// Lo que Store Desk deja en el calendario al crear sobre [_plain].
 List<AppleScheduleEntry> madeFuture() => [
@@ -268,6 +290,7 @@ void main() {
         () {
       final d = dataFrom(_plain);
       WritePlan with_(String s, String e) => planAppleDiscountCreate(
+              requests: kDiscountRequests.apple,
               product: _iap,
               data: d,
               rows: allRows(),

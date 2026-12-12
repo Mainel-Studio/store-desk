@@ -1,8 +1,8 @@
 import '../core/core_text.dart';
 import '../core/countries.dart';
 import '../core/discount_engine.dart';
-import '../data/apple/asc_client.dart';
 import '../core/models.dart';
+import '../ports/discount_writing.dart';
 import 'pricing_service.dart';
 
 // Un precio temporal de Apple en un territorio T, de S a E (E exclusivo), es
@@ -58,7 +58,11 @@ String? _undatedPoint(ProductPricingData data, String iso3,
   return null;
 }
 
-WritePlan _build(StoreProduct product, ProductPricingData data,
+/// El calendario que se enviaría: territorio base y entradas en orden.
+/// Lanza [CoreStateError] si el base se queda sin precio o dos entradas de un
+/// territorio empiezan el mismo día.
+({String base, List<AppleScheduleEntry> entries}) _schedule(
+    ProductPricingData data,
     Map<String, List<AppleScheduleEntry>> byTerritory) {
   final base = data.appleBaseTerritory ?? 'USA';
   if (!(byTerritory[base]?.isNotEmpty ?? false)) {
@@ -69,9 +73,18 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
       ...byTerritory[iso3]!
   ];
   checkAppleOneEntryPerStart(entries);
+  return (base: base, entries: entries);
+}
+
+WritePlan _build(
+    StoreProduct product,
+    ProductPricingData data,
+    Map<String, List<AppleScheduleEntry>> byTerritory,
+    AppleDiscountRequests requests) {
+  final s = _schedule(data, byTerritory);
   return WritePlan(Store.apple, [
     // Sin filas de precios normales: la UI de descuentos lista las suyas.
-    PlannedWrite(AscClient.scheduleRequest(product.id, base, entries), const [])
+    PlannedWrite(requests.schedule(product.id, s.base, s.entries), const [])
   ], const []);
 }
 
@@ -87,6 +100,7 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
   required String appleEnd,
   required int percent,
   required DateTime createdAt,
+  required AppleDiscountRequests requests,
 }) {
   if (!_isoDate.hasMatch(appleStart) || !_isoDate.hasMatch(appleEnd)) {
     throw CoreStateError(const CoreText(CoreCode.discountBadDates));
@@ -142,7 +156,7 @@ WritePlan _build(StoreProduct product, ProductPricingData data,
     normals[iso3] = before.isEmpty ? null : before.single.pointId;
   }
   return (
-    plan: _build(product, data, byTerritory),
+    plan: _build(product, data, byTerritory, requests),
     record: AppleDiscountRecord(
         iapId: product.id,
         startDate: appleStart,
@@ -166,7 +180,22 @@ WritePlan planAppleDiscountRemove({
   required StoreProduct product,
   required ProductPricingData data,
   required AppleDiscountRecord record,
-}) {
+  required AppleDiscountRequests requests,
+}) =>
+    _build(product, data, _withoutDiscount(product, data, record), requests);
+
+/// Comprueba que el descuento de [record] se puede retirar, sin construir la
+/// petición. Lanza [CoreStateError] con el motivo si no.
+void checkAppleDiscountRemovable({
+  required StoreProduct product,
+  required ProductPricingData data,
+  required AppleDiscountRecord record,
+}) =>
+    _schedule(data, _withoutDiscount(product, data, record));
+
+/// El calendario por territorio una vez retirado el descuento de [record].
+Map<String, List<AppleScheduleEntry>> _withoutDiscount(
+    StoreProduct product, ProductPricingData data, AppleDiscountRecord record) {
   if (record.iapId != product.id) throw CoreStateError(_gone);
   final manual = _manualByTerritory(data);
   bool isDiscount(AppleScheduleEntry e) =>
@@ -223,5 +252,5 @@ WritePlan planAppleDiscountRemove({
     final normal = record.normalPointByIso3[iso3];
     if (normal != null) byTerritory[iso3] = [_manual(iso3, normal)];
   }
-  return _build(product, data, byTerritory);
+  return byTerritory;
 }

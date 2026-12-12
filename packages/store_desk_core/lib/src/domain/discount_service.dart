@@ -2,7 +2,7 @@ import '../core/google_offers.dart';
 import '../core/core_text.dart';
 import '../core/countries.dart';
 import '../core/discount_engine.dart';
-import '../data/google/play_client.dart';
+import '../ports/discount_writing.dart';
 import 'apple_discount_plan.dart';
 import '../core/models.dart';
 import 'pricing_service.dart';
@@ -132,7 +132,7 @@ List<Discount> _readApple(ProductPricingData data,
     if (reason == null) {
       // Simulacro: solo es retirable si el plan de retirada se puede construir.
       try {
-        planAppleDiscountRemove(product: product, data: data, record: r);
+        checkAppleDiscountRemovable(product: product, data: data, record: r);
       } on CoreStateError catch (e) {
         reason = e.text;
       } on StateError catch (e) {
@@ -409,6 +409,7 @@ DiscountCreatePlan buildCreate({
   required List<GoogleOffer> offers,
   required String regionsVersion,
   required DateTime nowUtc,
+  required DiscountRequests requests,
   String? googlePackage,
 }) {
   final unsupported = unsupportedText(product);
@@ -437,6 +438,7 @@ DiscountCreatePlan buildCreate({
       appleEnd: dates.appleEnd,
       percent: draft.percent,
       createdAt: nowUtc,
+      requests: requests.apple,
     );
     return DiscountCreatePlan(
         plans: {Store.apple: r.plan},
@@ -457,7 +459,7 @@ DiscountCreatePlan buildCreate({
     throw CoreStateError(const CoreText(CoreCode.noGooglePurchaseOption));
   }
   final ids = [for (final o in offers) o.offerId];
-  final offerId = PlayClient.discountOfferId(
+  final offerId = requests.google.offerId(
       DateTime.utc(
           draft.startDay.year, draft.startDay.month, draft.startDay.day),
       draft.percent,
@@ -474,7 +476,7 @@ DiscountCreatePlan buildCreate({
   ];
   final plan = WritePlan(Store.google, [
     PlannedWrite(
-        PlayClient.offerUpsertRequest(
+        requests.google.upsertOffer(
           pkg: pkg,
           productId: product.id,
           purchaseOptionId: option,
@@ -487,7 +489,7 @@ DiscountCreatePlan buildCreate({
         ),
         const []),
     PlannedWrite(
-        PlayClient.activateRequest(
+        requests.google.activateOffer(
             pkg: pkg,
             productId: product.id,
             purchaseOptionId: option,
@@ -514,6 +516,7 @@ WritePlan buildRemove({
   required StoreProduct product,
   required ProductPricingData data,
   required Discount discount,
+  required DiscountRequests requests,
   String? googlePackage,
 }) {
   if (discount.store == Store.apple) {
@@ -522,7 +525,7 @@ WritePlan buildRemove({
       throw CoreStateError(discount.notRemovable ?? _consoleReason);
     }
     return planAppleDiscountRemove(
-        product: product, data: data, record: record);
+        product: product, data: data, record: record, requests: requests.apple);
   }
   final offer = discount.googleOffer;
   if (offer == null) {
@@ -534,7 +537,7 @@ WritePlan buildRemove({
   }
   return WritePlan(Store.google, [
     PlannedWrite(
-        PlayClient.deactivateRequest(
+        requests.google.deactivateOffer(
             pkg: pkg,
             productId: offer.productId,
             purchaseOptionId: offer.purchaseOptionId,

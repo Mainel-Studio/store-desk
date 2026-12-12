@@ -90,6 +90,7 @@ void main() {
             ),
       ];
       final plan = buildCreate(
+        requests: kDiscountRequests,
         product: product,
         data: data,
         draft: DiscountDraft(
