@@ -59,3 +59,4 @@
 | Ingresos de AdMob, ciclo 2 (interfaz, enlace y credencial) | [Spec](sdd/specs/admob-ciclo2.md) · [Progreso](sdd/progress/admob-ciclo2.md) |
 | Anuncios en los widgets de iOS y macOS (Descargas · Ventas · Anuncios; iOS descarga AdMob) | [Spec](sdd/specs/widgets-anuncios.md) · [Plan](sdd/plans/widgets-anuncios.md) · [Progreso](sdd/progress/widgets-anuncios.md) |
 | Servidor MCP que se enciende desde Ajustes (agentes de IA; estado en la barra lateral) | [Spec](sdd/specs/mcp-en-ajustes.md) · [Plan](sdd/plans/mcp-en-ajustes.md) · [Progreso](sdd/progress/mcp-en-ajustes.md) |
+| Spec — Arquitectura de puertos y adaptadores, y la tienda como primer eje (approved-autopilot) | `02-DOCS/wiki/sdd/specs/arquitectura-puertos-y-adaptadores.md` |
