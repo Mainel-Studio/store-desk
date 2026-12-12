@@ -110,4 +110,4 @@ Un cambio se da por terminado solo si se cumple TODO:
 |-------|---------|--------|---------|
 | 2026-11-29 | draft | Borrador generado por `rsc onboard`. | El suelo SDD necesita una constitución; ratificarla es de la fase `constitution`. |
 | 2026-11-29 | v1.0.0 | Ratificada la constitución inicial (18 principios) y `REVIEW.md`. | Arranque del proyecto; ratificada por Manel. |
-| 2026-12-12 | v1.1.0 | Principios 7 y 8: capas hexagonales con puertos y adaptadores, prueba de capas sin excepciones, registro de conexiones y controladores por pantalla. | La revisión de arquitectura del 2026-12-12 (spec `arquitectura-puertos-y-adaptadores`): añadir una tienda o un conector no debe obligar a tocar el dominio ni las pantallas. Pendiente de ratificar por Manel al fusionar. |
+| 2026-12-12 | v1.1.0 | Principios 7 y 8: capas hexagonales con puertos y adaptadores, prueba de capas sin excepciones, registro de conexiones y controladores por pantalla. | La revisión de arquitectura del 2026-12-12 (spec `arquitectura-puertos-y-adaptadores`): añadir una tienda o un conector no debe obligar a tocar el dominio ni las pantallas. Ratificada por Manel el 2026-12-12. |
