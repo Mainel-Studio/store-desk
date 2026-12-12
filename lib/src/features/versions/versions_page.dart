@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
@@ -169,19 +170,24 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
               if (platforms.length > 1)
                 Padding(
                   padding: const EdgeInsets.only(bottom: DeskSpace.md),
-                  child: Wrap(spacing: DeskSpace.xs, children: [
-                    ChoiceChip(
-                      label: Text(l.versionsPlatformAll),
-                      selected: platform == null,
-                      onSelected: (_) => setState(() => _platform = null),
-                    ),
-                    for (final p in platforms)
-                      ChoiceChip(
-                        label: Text(versionPlatformLabel(p)),
-                        selected: platform == p,
-                        onSelected: (_) => setState(() => _platform = p),
-                      ),
-                  ]),
+                  child: Wrap(
+                      spacing: DeskSpace.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        // El filtro es solo de App Store: lo dice su etiqueta.
+                        const DeskStoreLabel(Store.apple),
+                        ChoiceChip(
+                          label: Text(l.versionsPlatformAll),
+                          selected: platform == null,
+                          onSelected: (_) => setState(() => _platform = null),
+                        ),
+                        for (final p in platforms)
+                          ChoiceChip(
+                            label: Text(versionPlatformLabel(p)),
+                            selected: platform == p,
+                            onSelected: (_) => setState(() => _platform = p),
+                          ),
+                      ]),
                 ),
               if (loading && rows.isEmpty)
                 const Padding(

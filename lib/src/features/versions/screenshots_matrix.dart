@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_review_pieces.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 
@@ -307,7 +308,8 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
                       runSpacing: DeskSpace.xxs,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(s.store.label, style: theme.textTheme.titleSmall),
+                        DeskStoreLabel(s.store,
+                            style: theme.textTheme.titleSmall),
                         DeskScopeTag(scope: s.scope, version: s.version),
                       ],
                     ),

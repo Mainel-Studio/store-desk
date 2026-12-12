@@ -2623,7 +2623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releasePhasedOff => 'Turn off';
 
   @override
-  String get releaseVersionCodes => 'versionCodes';
+  String get releaseVersionCodes => 'Version codes';
 
   @override
   String get releaseVersionCodesHint => 'Comma separated';

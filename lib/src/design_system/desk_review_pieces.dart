@@ -61,26 +61,16 @@ class DeskScopeTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final warning = DeskStatus.of(context).warning;
-    final (text, color, background) = switch (scope) {
-      VersionScope.version => (
-          version == null
-              ? l.versionsScopeVersion
-              : l.scopeTagVersion(version!),
-          scheme.primary,
-          scheme.primaryContainer,
-        ),
-      VersionScope.app => (
-          l.scopeTagListing,
-          warning,
-          warning.withValues(alpha: .14),
-        ),
-      VersionScope.none => (
-          l.versionsScopeNone,
-          scheme.onSurfaceVariant,
-          scheme.surfaceContainer,
-        ),
+    // Gris en los dos alcances: el color queda para la tienda y los estados.
+    final text = switch (scope) {
+      VersionScope.version =>
+        version == null ? l.versionsScopeVersion : l.scopeTagVersion(version!),
+      VersionScope.app => l.scopeTagListing,
+      VersionScope.none => l.versionsScopeNone,
     };
+    final color =
+        scope == VersionScope.none ? scheme.onSurfaceVariant : scheme.onSurface;
+    final background = scheme.surfaceContainer;
     return _Pill(text: text, color: color, background: background);
   }
 }

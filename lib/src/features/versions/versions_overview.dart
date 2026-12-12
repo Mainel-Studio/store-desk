@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_review_pieces.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 
@@ -235,7 +236,7 @@ class VersionStoreCards extends StatelessWidget {
       if (showApple && row.apple.isEmpty)
         _StoreCard(
           key: const ValueKey('versions-card-apple'),
-          title: Store.apple.label,
+          store: Store.apple,
           absent: l.versionsNotInStore,
           action: canPrepare
               ? (l.versionsPrepareStore, 'versions-prepare-apple', onPrepare)
@@ -245,7 +246,8 @@ class VersionStoreCards extends StatelessWidget {
         for (final v in row.apple)
           _StoreCard(
             key: ValueKey('versions-card-apple-${v.platform}'),
-            title: '${Store.apple.label} · ${versionPlatformLabel(v.platform)}',
+            store: Store.apple,
+            suffix: versionPlatformLabel(v.platform),
             status: v.status,
             statusLabel: versionStatusLabel(l, v.status, v.state),
             details: _appleDetails(l, v),
@@ -256,7 +258,7 @@ class VersionStoreCards extends StatelessWidget {
       if (showGoogle && row.google.isEmpty)
         _StoreCard(
           key: const ValueKey('versions-card-google'),
-          title: Store.google.label,
+          store: Store.google,
           absent: l.versionsNotInStore,
           action: canPrepare
               ? (l.versionsPrepareStore, 'versions-prepare-google', onPrepare)
@@ -266,7 +268,8 @@ class VersionStoreCards extends StatelessWidget {
         for (final r in row.google)
           _StoreCard(
             key: ValueKey('versions-card-google-${r.track}'),
-            title: '${Store.google.label} · ${versionTrackLabel(l, r.track)}',
+            store: Store.google,
+            suffix: versionTrackLabel(l, r.track),
             status: r.statusKind,
             statusLabel: versionStatusLabel(l, r.statusKind, r.status),
             details: _googleDetails(l, r),
@@ -323,7 +326,8 @@ class VersionStoreCards extends StatelessWidget {
 class _StoreCard extends StatelessWidget {
   const _StoreCard({
     super.key,
-    required this.title,
+    required this.store,
+    this.suffix,
     this.status,
     this.statusLabel,
     this.details = const [],
@@ -331,7 +335,10 @@ class _StoreCard extends StatelessWidget {
     this.action,
   });
 
-  final String title;
+  final Store store;
+
+  /// Plataforma o pista, tras el nombre de la tienda.
+  final String? suffix;
   final ReleaseStatus? status;
   final String? statusLabel;
   final List<String> details;
@@ -356,7 +363,8 @@ class _StoreCard extends StatelessWidget {
           children: [
             Row(children: [
               Expanded(
-                  child: Text(title,
+                  child: DeskStoreLabel(store,
+                      suffix: suffix,
                       style: theme.textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700))),
               if (a != null)
@@ -444,10 +452,10 @@ class VersionContentCard extends StatelessWidget {
           key: ValueKey('versions-content-$id-${store.name}'),
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-                c.locales == null
-                    ? store.label
-                    : '${store.label} · ${l.versionsLocalesCount(c.locales!)}',
+            DeskStoreLabel(store,
+                suffix: c.locales == null
+                    ? null
+                    : l.versionsLocalesCount(c.locales!),
                 style: muted),
             const SizedBox(height: DeskSpace.xxs),
             Wrap(
