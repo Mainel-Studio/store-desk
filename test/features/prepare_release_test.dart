@@ -167,6 +167,26 @@ void main() {
     expect(h.store.data.releaseDrafts['a1']!.googleVersionCodes, ['43']);
     expect(h.store.data.releaseDrafts['a1']!.googleName, '43 (2.3.0)');
 
+    // Cada tienda lleva sus novedades dentro de su bloque.
+    final appleNotes = find.byKey(const ValueKey('release-notes-apple'));
+    final googleNotes = find.byKey(const ValueKey('release-notes-google'));
+    expect(
+        find.descendant(
+            of: appleNotes,
+            matching: find.byKey(const ValueKey('release-apple-notes-es-ES'))),
+        findsOneWidget);
+    expect(
+        find.descendant(
+            of: googleNotes,
+            matching: find.byKey(const ValueKey('release-copy-es-ES'))),
+        findsOneWidget);
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    final appleHead = find.byKey(const ValueKey('release-store-apple'));
+    final googleHead = find.byKey(const ValueKey('release-store-google'));
+    expect(top(appleHead), lessThan(top(appleNotes)));
+    expect(top(appleNotes), lessThan(top(googleHead)));
+    expect(top(googleHead), lessThan(top(googleNotes)));
+
     // Novedades de App Store en el borrador de Textos; Google las copia.
     await tester.enterText(
         find.descendant(
