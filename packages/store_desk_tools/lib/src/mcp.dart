@@ -400,7 +400,7 @@ Future<void> runMcp(
 
 Future<void> mcpMain() async {
   try {
-    await runMcp(stdin, stdout, DeskQueries.local());
+    await runMcp(stdin, stdout, localDeskQueries());
   } on Object {
     stderr.writeln('No se pudo continuar la sesión MCP.');
     exitCode = 1;

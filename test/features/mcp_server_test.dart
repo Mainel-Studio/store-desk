@@ -90,7 +90,10 @@ void main() {
       )),
       mcpServerFactoryProvider.overrideWithValue((key) => McpHttpServer(
           queries: () => DeskQueries(
-              () async => const LocalData(), (_) => throw UnimplementedError()),
+              planners: kPricePlanners,
+              listing: kListingRequests,
+              () async => const LocalData(),
+              (_) => throw UnimplementedError()),
           key: key,
           port: port)),
     ]);

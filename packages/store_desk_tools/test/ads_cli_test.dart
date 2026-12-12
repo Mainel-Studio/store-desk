@@ -13,6 +13,8 @@ DateTime _d(int m, int d) => DateTime.utc(2026, m, d);
 void main() {
   AdHistory? stored;
   final queries = DeskQueries(
+    planners: kPricePlanners,
+    listing: kListingRequests,
     () async => const LocalData(apps: [
       LinkedApp(id: 'L1', name: 'Uno', googlePackage: 'com.a'),
     ]),

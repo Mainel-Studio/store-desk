@@ -66,6 +66,8 @@ void main() {
           '{"convertedRegionPrices":{"US":{"regionCode":"US","price":{"currencyCode":"USD","units":"100"}}},"regionVersion":{"version":"2025/03"}}'),
     ]);
     final queries = DeskQueries(
+      planners: kPricePlanners,
+      listing: kListingRequests,
       () async => const LocalData(apps: [_app]),
       (stores) async => PricingReader(
         asc: stores.contains(Store.apple)
@@ -118,6 +120,8 @@ void main() {
           '{"convertedRegionPrices":{"US":{"regionCode":"US","price":{"currencyCode":"USD","units":"100"}},"DE":{"regionCode":"DE","price":{"currencyCode":"EUR","units":"92"}}},"regionVersion":{"version":"2025/03"}}'),
     ]);
     final queries = DeskQueries(
+      planners: kPricePlanners,
+      listing: kListingRequests,
       () async => const LocalData(apps: [_app]),
       (stores) async => PricingReader(
         play: PlayClient(
@@ -166,6 +170,8 @@ void main() {
         fx: const {},
         now: DateTime(2026, 12, 2));
     final queries = DeskQueries(
+      planners: kPricePlanners,
+      listing: kListingRequests,
       () async => local,
       (stores) async => PricingReader(
         play: PlayClient(

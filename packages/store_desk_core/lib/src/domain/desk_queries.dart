@@ -1,23 +1,18 @@
 import '../core/ad_history.dart';
 import '../core/core_text.dart';
-import '../core/keychain.dart';
 import '../core/listing_text.dart';
 import '../core/local_data.dart';
+import '../core/mac_app_data.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/pricing_engine.dart';
 import '../core/releases.dart';
 import '../core/screenshots.dart';
 import '../core/api_exception.dart';
-import '../adapters/listing_requests.dart';
-import '../data/apple/asc_client.dart';
-import '../adapters/price_planners.dart';
-import '../adapters/admob/admob_client.dart';
 import '../ports/ad_revenue_source.dart';
-import '../data/google/play_client.dart';
-import '../data/local/ad_history_file.dart';
-import '../data/local/catalog_reader.dart';
-import '../data/local/mac_paths.dart';
+import '../ports/catalog_reading.dart';
+import '../ports/listing_writing.dart';
+import '../ports/price_writing.dart';
 import 'ad_revenue.dart';
 import 'listing_preview.dart';
 import 'price_table.dart';
@@ -88,8 +83,8 @@ class MissingCredentials implements Exception {
 }
 
 class PricingReader {
-  final AscClient? asc;
-  final PlayClient? play;
+  final AppleCatalogSource? asc;
+  final GoogleCatalogSource? play;
 
   const PricingReader({this.asc, this.play});
 
@@ -197,6 +192,7 @@ PricePreview preparePricePreview({
   required LocalData local,
   required PricingSettings settings,
   required double baseUsd,
+  required PricePlanners planners,
   List<String>? territories,
 }) {
   final rows = computeRows(
@@ -218,7 +214,7 @@ PricePreview preparePricePreview({
   final plan = changes.isEmpty
       ? WritePlan(product.store, const [], const [])
       : planChanges(
-          planners: kPricePlanners,
+          planners: planners,
           product: product,
           data: data,
           selected: changes,
@@ -240,40 +236,24 @@ class DeskQueries {
   final Future<void> Function(AdHistory) _writeAds;
   final Future<(AdRevenueSource, String)?> Function() _openAds;
   final DateTime Function() _clock;
+  final PricePlanners _planners;
+  final ListingRequests _listing;
+
+  /// [planners] y [listing] son los que construyen las peticiones de cada
+  /// tienda para simular: los mismos que usa la app al aplicar.
   DeskQueries(this._readCatalog, this._openPricing,
-      {Future<AdHistory?> Function()? readAds,
+      {required PricePlanners planners,
+      required ListingRequests listing,
+      Future<AdHistory?> Function()? readAds,
       Future<void> Function(AdHistory)? writeAds,
       Future<(AdRevenueSource, String)?> Function()? openAds,
       DateTime Function()? clock})
-      : _readAds = readAds ?? _noAds,
+      : _planners = planners,
+        _listing = listing,
+        _readAds = readAds ?? _noAds,
         _writeAds = writeAds ?? _ignoreAds,
         _openAds = openAds ?? _noSource,
         _clock = clock ?? DateTime.now;
-
-  /// Lo que usan la CLI y el MCP aparte en macOS: el catálogo y el histórico
-  /// de la app, y las credenciales del llavero.
-  factory DeskQueries.local() => DeskQueries.withSecrets(
-        readCatalog: () => CatalogReader.macOS().read(),
-        readSecret: Keychain.read,
-        ads: LocalAdHistory.macOS(),
-      );
-
-  /// Consultas sobre un catálogo y unas credenciales dadas: [readSecret] lee
-  /// una cuenta (`apple.p8`, `admob.credentials`…) del almacén de la
-  /// plataforma. La app las usa para servir el MCP en macOS y en Windows
-  /// (spec mcp-en-ajustes).
-  factory DeskQueries.withSecrets({
-    required Future<LocalData> Function() readCatalog,
-    required Future<String?> Function(String account) readSecret,
-    LocalAdHistory? ads,
-  }) =>
-      DeskQueries(readCatalog, (stores) => openPricingWith(readSecret, stores),
-          readAds: ads?.read, writeAds: ads?.write, openAds: () async {
-        final raw = await readSecret(kAdMobKeychainAccount);
-        if (raw == null) return null;
-        final creds = AdMobCredentials.parse(raw);
-        return (AdMobClient(creds) as AdRevenueSource, creds.publisherId);
-      });
 
   static Future<(AdRevenueSource, String)?> _noSource() async => null;
 
@@ -482,6 +462,7 @@ class DeskQueries {
           final PricePreview preview;
           try {
             preview = preparePricePreview(
+              planners: _planners,
               app: app,
               product: product,
               data: data,
@@ -553,7 +534,7 @@ class DeskQueries {
         final ListingPreview preview;
         try {
           preview = previewListingPlan(
-              requests: kListingRequests,
+              requests: _listing,
               app,
               apple: apple,
               google: cache?.snapshot,
@@ -996,31 +977,4 @@ Map<String, Object?> _previewJson(LinkedApp app, StoreProduct product,
     ],
     'keptDated': plan.keptDated,
   };
-}
-
-/// Abre las tiendas con las credenciales que lee [readSecret].
-Future<PricingReader> openPricingWith(
-    Future<String?> Function(String account) readSecret,
-    Set<Store> stores) async {
-  AscClient? asc;
-  PlayClient? play;
-  if (stores.contains(Store.apple)) {
-    final issuer = await readSecret('apple.issuer');
-    final keyId = await readSecret('apple.keyId');
-    final pem = await readSecret('apple.p8');
-    if (issuer != null && keyId != null && pem != null) {
-      asc = AscClient(AppleCredentials(issuer, keyId, pem));
-    }
-  }
-  if (stores.contains(Store.google)) {
-    final json = await readSecret('google.serviceAccount');
-    if (json != null) {
-      try {
-        play = PlayClient(PlayClient.parseServiceAccount(json));
-      } catch (_) {
-        // El catálogo puede seguir disponible para Apple.
-      }
-    }
-  }
-  return PricingReader(asc: asc, play: play);
 }

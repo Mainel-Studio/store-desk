@@ -14,6 +14,7 @@ import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../../ports/price_writing.dart';
+import '../../ports/catalog_reading.dart';
 import '../../ports/store_readers.dart';
 import '../../core/desk_log.dart';
 import '../../core/api_exception.dart';
@@ -24,12 +25,7 @@ final _log = deskLogger('http');
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
-class AscClient
-    implements
-        AppleReleaseReader,
-        AppleListingReader,
-        AppleReportsSource,
-        PriceSender {
+class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   AscClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -586,6 +582,7 @@ class AscClient
     };
   }
 
+  @override
   Future<List<StoreProduct>> listIaps(String appId) async {
     final r = await _getAll('/v1/apps/$appId/inAppPurchasesV2?limit=200');
     return r.data.map((p) {
@@ -601,6 +598,7 @@ class AscClient
     }).toList();
   }
 
+  @override
   Future<List<StoreProduct>> listSubscriptions(String appId) async {
     final r = await _getAll(
         '/v1/apps/$appId/subscriptionGroups?include=subscriptions&limit=200&limit%5Bsubscriptions%5D=50');
@@ -620,6 +618,7 @@ class AscClient
 
   /// Precio de la app como producto: `PAID`, `FREE` o `NO_PRICE` según el
   /// precio vigente en el territorio base. Sin calendario, `NO_PRICE`.
+  @override
   Future<StoreProduct> listAppPrice(AppleApp app, {DateTime? nowUtc}) async {
     StoreProduct product(String state, [String? scheduleId]) => StoreProduct(
           store: Store.apple,
@@ -1276,6 +1275,7 @@ class AscClient
   /// Grupos de capturas, cabecera y búsqueda de versión (en
   /// `APP_STORE_VERSIONS`) con su límite y sus especificaciones, leídos de
   /// la ref data. Los ids de grupo no son un enum: se leen siempre.
+  @override
   Future<List<AppleShotGroup>> readShotGroups() async {
     final j = await _get('/v1/appAssetLibraryRefData');
     final list = (j['data'] as List?) ?? const [];
@@ -1364,6 +1364,7 @@ class AscClient
 
   /// Capturas colocadas en una localización de versión, en el orden en que
   /// se ven en cada grupo. Solo lee.
+  @override
   Future<List<AppleShotPlacement>> readPlacements(String versionLocId) async {
     final r = await _getAll(
         '/v1/appStoreVersionLocalizations/${Uri.encodeComponent(versionLocId)}'
@@ -1558,6 +1559,7 @@ class AscClient
   // ------------------------------------------------------------ Conveniencia
 
   /// Reúne precios actuales, puntos disponibles y el tipo de cambio de Apple.
+  @override
   Future<ProductPricingData> loadPricing(StoreProduct p,
       {ProgressCallback? onProgress}) async {
     final terrCur = await territories();
@@ -1610,5 +1612,6 @@ class AscClient
     );
   }
 
+  @override
   void close() => _http.close();
 }

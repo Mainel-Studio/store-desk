@@ -25,6 +25,8 @@ void main() {
   setUpAll(() async => keys = await TestKeys.generate());
 
   DeskQueries queries(FakeStore apple) => DeskQueries(
+        planners: kPricePlanners,
+        listing: kListingRequests,
         () async => const LocalData(apps: [_app]),
         (stores) async => PricingReader(
             asc: AscClient(AppleCredentials('i', 'k', keys.ecPem),

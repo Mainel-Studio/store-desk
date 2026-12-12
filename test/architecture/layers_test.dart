@@ -4,18 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Las capas de `store_desk_core`: el dominio, los puertos y la capa de
 // aplicación no conocen a los adaptadores ni a los clientes de las tiendas
-// (`adapters/`, `data/`). La dependencia va siempre hacia dentro.
-//
-// Los archivos de [_pending] todavía la incumplen: vienen de antes de la
-// revisión de arquitectura. La lista solo puede encoger: un archivo nuevo
-// que importe un adaptador hace fallar la prueba, y uno que deja de hacerlo
-// tiene que salir de la lista.
+// (`adapters/`, `data/`). La dependencia va siempre hacia dentro. No hay
+// excepciones: un archivo de dentro que importe un adaptador hace fallar la
+// prueba.
 
 const _inner = ['core', 'domain', 'application', 'ports'];
-
-const _pending = {
-  'domain/desk_queries.dart',
-};
 
 final _import = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''');
 
@@ -47,14 +40,11 @@ Set<String> _offenders(Directory src) {
 void main() {
   final src = Directory('packages/store_desk_core/lib/src');
 
-  test('el dominio no importa adaptadores ni clientes, salvo lo pendiente', () {
+  test('el dominio no importa adaptadores ni clientes', () {
     expect(src.existsSync(), isTrue, reason: 'se ejecuta desde la raíz');
-    final offenders = _offenders(src);
-    expect(offenders.difference(_pending), isEmpty,
+    expect(_offenders(src), isEmpty,
         reason: 'una capa de dentro no puede importar `data/` ni '
             '`adapters/`: define un puerto en `ports/`');
-    expect(_pending.difference(offenders), isEmpty,
-        reason: 'ya no importan adaptadores: quítalos de la lista');
   });
 
   test('los ingresos por anuncios dependen del puerto, no de AdMob', () {

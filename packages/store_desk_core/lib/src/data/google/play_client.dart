@@ -10,6 +10,7 @@ import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
 import '../../core/google_offers.dart';
 import '../../ports/price_writing.dart';
+import '../../ports/catalog_reading.dart';
 import '../../ports/store_readers.dart';
 import '../../core/api_exception.dart';
 import '../retry_policy.dart';
@@ -24,6 +25,7 @@ class PlayClient
         GoogleReleaseReader,
         GoogleListingReader,
         GoogleReportsSource,
+        GoogleCatalogSource,
         PriceSender {
   PlayClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
@@ -615,6 +617,7 @@ class PlayClient
   Future<void> ping(String pkg) async =>
       _req('GET', '/$pkg/subscriptions?pageSize=1');
 
+  @override
   Future<List<StoreProduct>> listOneTime(String pkg) async {
     try {
       final out = <StoreProduct>[];
@@ -679,6 +682,7 @@ class PlayClient
     return out;
   }
 
+  @override
   Future<List<StoreProduct>> listSubscriptions(String pkg) async {
     final out = <StoreProduct>[];
     String? token;
@@ -783,6 +787,7 @@ class PlayClient
     return (prices: out, regionsVersion: rv == null || rv.isEmpty ? null : rv);
   }
 
+  @override
   Future<ProductPricingData> loadPricing(String pkg, StoreProduct p) async {
     final raw = await getRaw(pkg, p);
     final current = currentFromRaw(p, raw);
@@ -960,6 +965,7 @@ class PlayClient
 
   /// Ofertas con `discountedOffer` de una opción de compra. Los productos
   /// legacy y las suscripciones no tienen este API: devuelve [] sin llamar.
+  @override
   Future<List<GoogleOffer>> listOffers(String pkg, StoreProduct p) async {
     if (p.googleSource == 'legacy' || p.kind == ProductKind.subscription) {
       return const [];
@@ -1212,5 +1218,6 @@ class PlayClient
     throw ArgumentError.value(base, 'existingIds', 'sin sufijos libres');
   }
 
+  @override
   void close() => _http.close();
 }

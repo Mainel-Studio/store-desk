@@ -52,7 +52,10 @@ class _NoNetwork extends Fake implements AdRevenueSource {}
 void main() {
   test('catálogo sin permiso: mac_app_data_denied con la ayuda', () async {
     final q = DeskQueries(
-        () async => throw _denied, (_) => throw UnimplementedError());
+        planners: kPricePlanners,
+        listing: kListingRequests,
+        () async => throw _denied,
+        (_) => throw UnimplementedError());
     final r = await q.listApps();
     expect(r.status, 'error');
     expect(r.issues.single.code, 'mac_app_data_denied');
@@ -61,6 +64,8 @@ void main() {
 
   test('otro fallo de lectura sigue siendo «catálogo ilegible»', () async {
     final q = DeskQueries(
+        planners: kPricePlanners,
+        listing: kListingRequests,
         () async =>
             throw const FileSystemException('x', '/x', OSError('No such', 2)),
         (_) => throw UnimplementedError());
@@ -70,7 +75,11 @@ void main() {
   group('con el histórico de AdMob en fichero', () {
     DeskQueries queries() {
       final h = _deniedHistory(Directory('/denied'));
-      return DeskQueries(() async => _local, (_) => throw UnimplementedError(),
+      return DeskQueries(
+          planners: kPricePlanners,
+          listing: kListingRequests,
+          () async => _local,
+          (_) => throw UnimplementedError(),
           readAds: h.read,
           writeAds: h.write,
           openAds: () async => (_NoNetwork() as AdRevenueSource, 'pub-1'));

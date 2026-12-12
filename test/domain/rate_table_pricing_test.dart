@@ -117,6 +117,7 @@ void main() {
       googleRaw: {},
     );
     final preview = preparePricePreview(
+      planners: kPricePlanners,
       app: app,
       product: _google,
       data: data,

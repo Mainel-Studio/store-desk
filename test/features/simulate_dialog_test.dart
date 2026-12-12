@@ -296,6 +296,8 @@ void main() {
     expect(find.text('4.991'), findsOneWidget);
 
     final queries = DeskQueries(
+      planners: kPricePlanners,
+      listing: kListingRequests,
       () async => LocalData(apps: [app]),
       (_) async => PricingReader(play: play),
     );

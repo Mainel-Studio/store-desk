@@ -52,7 +52,7 @@ final mcpKeyStoreProvider = Provider<
 /// Las consultas del MCP con los datos y las credenciales de la propia app:
 /// su catálogo, su histórico de AdMob y su almacén de credenciales.
 final mcpQueriesProvider =
-    Provider<DeskQueries Function()>((ref) => () => DeskQueries.withSecrets(
+    Provider<DeskQueries Function()>((ref) => () => deskQueriesWithSecrets(
           readCatalog: () => ref.read(localStoreProvider).load(),
           readSecret: CredentialWriter.read,
           ads: ref.read(admobLocalHistoryProvider),
