@@ -412,7 +412,8 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           ),
         ),
         DeskPendingBar(
-          summary: draft.isEmpty ? null : _pendingSummary(draft, pending),
+          summary: draft.isEmpty ? null : l.listingStoreHasDraft,
+          byStore: _pendingByStore(draft, pending),
           emptyText: l.listingNoChangesHint,
           onDiscard: draft.isEmpty ? null : _discardApp,
           onSimulate: draft.isEmpty ? null : _simulate,
@@ -425,21 +426,26 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     );
   }
 
-  /// «App Store: 2 idiomas, 3 campos · Google Play: 1 idioma, 1 campo ·
-  /// versión 1.1 nueva».
-  String _pendingSummary(
+  /// Lo pendiente de cada tienda: «2 idiomas, 3 campos, versión 1.1 nueva».
+  /// Vacío con un borrador que ya iguala a la tienda: Simular lo limpia.
+  Map<Store, String> _pendingByStore(
       ListingDraft draft, Map<Store, ListingStorePending> pending) {
     final l = context.l10n;
-    final parts = [
-      for (final e in pending.entries)
-        if (e.value.locales > 0)
-          '${e.key.label}: ${l.listingPendingLocales(e.value.locales)}, '
-              '${l.listingPendingFields(e.value.fields)}',
-      if (draft.pendingVersion != null)
-        l.listingPendingVersion(draft.pendingVersion!.versionString),
-    ];
-    // Un borrador que ya iguala a la tienda: Simular lo limpia.
-    return parts.isEmpty ? l.listingStoreHasDraft : parts.join(' · ');
+    final version = draft.pendingVersion;
+    return {
+      for (final store in Store.values)
+        if ([
+          if ((pending[store]?.locales ?? 0) > 0) ...[
+            l.listingPendingLocales(pending[store]!.locales),
+            l.listingPendingFields(pending[store]!.fields),
+          ],
+          // La versión nueva es del App Store.
+          if (store == Store.apple && version != null)
+            l.listingPendingVersion(version.versionString),
+        ]
+            case final parts when parts.isNotEmpty)
+          store: parts.join(', '),
+    };
   }
 
   /// Selector de tienda con lo pendiente de cada una y las acciones: añadir

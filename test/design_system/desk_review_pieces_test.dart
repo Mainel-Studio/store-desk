@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk/src/design_system/desk_review_pieces.dart';
+import 'package:store_desk/src/design_system/desk_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
 import 'package:store_desk/src/l10n.dart';
-import 'package:store_desk_core/store_desk_core.dart' show VersionScope;
+import 'package:store_desk_core/store_desk_core.dart' show Store, VersionScope;
 
 // Piezas comunes del rediseño (fase 0): etiqueta de alcance, filtros con
 // contador, estado de casilla, barra de pendientes y grupo plegable.
@@ -115,6 +116,40 @@ void main() {
             onApply: null));
     expect(find.text('Nada'), findsOneWidget);
     expect(find.textContaining('Pendiente de aplicar:'), findsNothing);
+  });
+
+  testWidgets('barra de pendientes por tienda: cada una con su nombre',
+      (tester) async {
+    await _pump(
+        tester,
+        DeskPendingBar(
+          summary: '3 idiomas',
+          byStore: const {
+            Store.apple: '2 idiomas, 3 campos',
+            Store.google: '1 idioma, 1 campo',
+          },
+          emptyText: 'Nada',
+          onDiscard: () {},
+          onSimulate: () {},
+          onApply: () {},
+        ),
+        width: 420);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Pendiente de aplicar:'), findsOneWidget);
+    String of(Store s) => tester
+        .widget<Text>(find.byKey(ValueKey('pending-bar-store-${s.name}')))
+        .textSpan!
+        .toPlainText();
+    expect(of(Store.apple), contains('App Store: 2 idiomas, 3 campos'));
+    expect(of(Store.google), contains('Google Play: 1 idioma, 1 campo'));
+    // El resumen de una sola línea no se repite.
+    expect(find.textContaining('3 idiomas'), findsNothing);
+    // Cada tienda con su icono.
+    expect(
+        find.byIcon(StoreIdentity.of(
+                tester.element(find.byType(DeskPendingBar)), Store.apple)
+            .icon),
+        findsOneWidget);
   });
 
   testWidgets(

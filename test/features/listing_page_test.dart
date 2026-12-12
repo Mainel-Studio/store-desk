@@ -898,11 +898,13 @@ void main() {
               'Orbit Google',
               'G');
       await _open(tester, data: _withDraft(draft));
-      expect(
-          find.textContaining(
-              'App Store: 1 idioma, 2 campos · Google Play: 1 idioma, 1 campo',
-              findRichText: true),
-          findsOneWidget);
+      // Cada tienda, por separado y con su nombre.
+      String bar(Store store) => tester
+          .widget<Text>(find.byKey(ValueKey('pending-bar-store-${store.name}')))
+          .textSpan!
+          .toPlainText();
+      expect(bar(Store.apple), contains('App Store: 1 idioma, 2 campos'));
+      expect(bar(Store.google), contains('Google Play: 1 idioma, 1 campo'));
     });
   });
 }

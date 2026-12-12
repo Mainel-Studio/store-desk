@@ -198,10 +198,15 @@ class ShotPendingSummary {
   String toString() => 'ShotPendingSummary($locales, $slots, $images)';
 }
 
-/// Resume el borrador de [shots].
-ShotPendingSummary shotPendingSummary(AppScreenshots shots) =>
-    ShotPendingSummary(
-      locales: {for (final s in shots.draft.keys) s.locale}.length,
-      slots: shots.draft.length,
-      images: {for (final ids in shots.draft.values) ...ids}.length,
-    );
+/// Resume el borrador de [shots]; con [store], solo lo de esa tienda.
+ShotPendingSummary shotPendingSummary(AppScreenshots shots, {Store? store}) {
+  final draft = {
+    for (final e in shots.draft.entries)
+      if (store == null || e.key.store == store) e.key: e.value,
+  };
+  return ShotPendingSummary(
+    locales: {for (final s in draft.keys) s.locale}.length,
+    slots: draft.length,
+    images: {for (final ids in draft.values) ...ids}.length,
+  );
+}

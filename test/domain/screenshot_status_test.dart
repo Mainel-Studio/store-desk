@@ -288,5 +288,10 @@ void main() {
     expect(shotPendingSummary(shots),
         const ShotPendingSummary(locales: 2, slots: 3, images: 3));
     expect(shotPendingSummary(AppScreenshots()).isEmpty, isTrue);
+    // Por tienda: solo las ranuras de esa tienda.
+    expect(shotPendingSummary(shots, store: Store.apple),
+        const ShotPendingSummary(locales: 2, slots: 2, images: 2));
+    expect(shotPendingSummary(shots, store: Store.google),
+        const ShotPendingSummary(locales: 1, slots: 1, images: 2));
   });
 }

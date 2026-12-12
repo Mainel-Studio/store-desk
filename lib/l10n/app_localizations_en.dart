@@ -4101,6 +4101,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String pricingPendingStore(int count, String product) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regions',
+      one: '1 region',
+    );
+    return '$_temp0 of $product';
+  }
+
+  @override
   String get pricingPendingNone => 'No changes: no region changes price.';
 
   @override

@@ -6177,6 +6177,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}'**
   String pricingPendingSummary(int count, String product, String store);
 
+  /// No description provided for @pricingPendingStore.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product}'**
+  String pricingPendingStore(int count, String product);
+
   /// No description provided for @pricingPendingNone.
   ///
   /// In es, this message translates to:

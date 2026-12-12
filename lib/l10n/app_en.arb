@@ -1399,6 +1399,7 @@
   "pricingFilterChanges": "With changes",
   "pricingFilterNoRate": "No exchange rate",
   "pricingFilterFallback": "Fallback exchange rate",
+  "pricingPendingStore": "{count, plural, =1{1 region} other{{count} regions}} of {product}",
   "pricingPendingSummary": "{count, plural, =1{1 region} other{{count} regions}} of {product} on {store}",
   "@pricingPendingSummary": {
     "placeholders": {

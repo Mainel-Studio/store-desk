@@ -877,6 +877,10 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
               ? null
               : l.pricingPendingSummary(
                   selected.length, productName, p.store.label),
+          byStore: {
+            if (selected.isNotEmpty)
+              p.store: l.pricingPendingStore(selected.length, productName),
+          },
           emptyText: counts[_RegionFilter.changes]! > 0
               ? l.pricingPendingNoneSelected
               : l.pricingPendingNone,
