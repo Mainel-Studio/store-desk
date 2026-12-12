@@ -155,7 +155,10 @@ class _FixturePricing extends PricingReader {
 
 Future<void> main(List<String> args) async {
   final file = File(Platform.environment['STORE_DESK_TEST_CATALOG']!);
-  final queries = DeskQueries(CatalogReader(file).read, (stores) async {
+  final queries = DeskQueries(
+      planners: kPricePlanners,
+      listing: kListingRequests,
+      CatalogReader(file).read, (stores) async {
     _log('open ${(stores.map((s) => s.name).toList()..sort()).join(',')}');
     return _FixturePricing();
   });

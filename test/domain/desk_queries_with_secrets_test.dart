@@ -30,7 +30,7 @@ void main() {
   late List<String> asked;
   late LocalAdHistory ads;
 
-  DeskQueries queries() => DeskQueries.withSecrets(
+  DeskQueries queries() => deskQueriesWithSecrets(
         readCatalog: () async => _local,
         readSecret: (account) async {
           asked.add(account);

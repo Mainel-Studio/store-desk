@@ -967,6 +967,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 ref.read(playClientProvider) != null);
       }
       final preview = preparePricePreview(
+        planners: kPricePlanners,
         product: p,
         data: _data!,
         app: widget.app,

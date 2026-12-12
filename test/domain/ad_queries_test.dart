@@ -29,6 +29,8 @@ AdHistory _history() => AdHistory(
 void main() {
   late AdHistory? stored;
   DeskQueries queries() => DeskQueries(
+        planners: kPricePlanners,
+        listing: kListingRequests,
         () async => _local,
         (_) => throw UnimplementedError(),
         readAds: () async => stored,
@@ -148,6 +150,8 @@ class _Source implements AdRevenueSource {
 void syncTests() {
   AdHistory? stored;
   DeskQueries q(AdRevenueSource? src) => DeskQueries(
+        planners: kPricePlanners,
+        listing: kListingRequests,
         () async => _local,
         (_) => throw UnimplementedError(),
         readAds: () async => stored,

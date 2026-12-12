@@ -13,8 +13,11 @@ import 'package:test/test.dart';
 const _key = 'clave-de-prueba';
 const _local = LocalData(apps: [LinkedApp(id: 'L1', name: 'Uno')]);
 
-DeskQueries _queries() =>
-    DeskQueries(() async => _local, (_) => throw UnimplementedError());
+DeskQueries _queries() => DeskQueries(
+    planners: kPricePlanners,
+    listing: kListingRequests,
+    () async => _local,
+    (_) => throw UnimplementedError());
 
 const _init = {
   'jsonrpc': '2.0',

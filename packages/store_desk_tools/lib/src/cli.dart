@@ -255,5 +255,5 @@ void _writeResult(
 
 Future<void> cliMain(List<String> args) async {
   exitCode =
-      await runCli(args, DeskQueries.local(), output: stdout, errors: stderr);
+      await runCli(args, localDeskQueries(), output: stdout, errors: stderr);
 }
