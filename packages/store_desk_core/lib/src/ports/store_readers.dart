@@ -25,3 +25,23 @@ abstract interface class AppleListingReader {
 abstract interface class GoogleListingReader {
   Future<GoogleListingSnapshot> readListings(String packageName);
 }
+
+/// Lo que el Resumen y el histórico de cifras leen de App Store: estado de
+/// las versiones, valoración e informes de ventas.
+abstract interface class AppleReportsSource {
+  Future<String?> appSku(String appId);
+  Future<List<String?>> appVersionStates(String appId);
+  Future<({double average, int count})?> lookupRating(String appId,
+      {String country});
+  Future<String?> salesSummary(String vendorNumber, DateTime day);
+  Future<String?> portfolioSalesSummary(
+      String vendorNumber, DateTime day, String frequency);
+}
+
+/// Lo que el Resumen y el histórico de cifras leen de Google Play: estado
+/// de producción y los informes del bucket de la cuenta.
+abstract interface class GoogleReportsSource {
+  Future<List<String>> productionReleaseStatuses(String packageName);
+  Future<List<String>> listReports(String bucket, String prefix);
+  Future<List<int>> downloadReport(String bucket, String object);
+}

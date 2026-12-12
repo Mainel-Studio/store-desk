@@ -18,7 +18,8 @@ import '../retry_policy.dart';
 ///
 /// Rutas de pago único según la doc oficial: `oneTimeProducts` en `list` y
 /// `get`, `onetimeproducts` en `patch`.
-class PlayClient implements GoogleReleaseReader, GoogleListingReader {
+class PlayClient
+    implements GoogleReleaseReader, GoogleListingReader, GoogleReportsSource {
   PlayClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -296,6 +297,7 @@ class PlayClient implements GoogleReleaseReader, GoogleListingReader {
   /// Estado de cada release de la pista `production`; vacía si no hay pista
   /// o no tiene releases. Abre una edición temporal y la borra SIEMPRE
   /// (también si la lectura falla): nunca se confirma nada.
+  @override
   Future<List<String>> productionReleaseStatuses(String packageName) async {
     final pkg = Uri.encodeComponent(packageName);
     final edit = await _req('POST', '/$pkg/edits', body: const {});
@@ -554,6 +556,7 @@ class PlayClient implements GoogleReleaseReader, GoogleListingReader {
 
   /// Nombres de los objetos del bucket de informes de Play Console que
   /// empiezan por [prefix], de todas las páginas. Solo lee.
+  @override
   Future<List<String>> listReports(String bucket, String prefix) async {
     _checkBucket(bucket);
     final names = <String>[];
@@ -582,6 +585,7 @@ class PlayClient implements GoogleReleaseReader, GoogleListingReader {
   }
 
   /// Bytes del informe [object], tal como están en el bucket (sin decodificar).
+  @override
   Future<List<int>> downloadReport(String bucket, String object) async {
     _checkBucket(bucket);
     // Vacío, «.» y «..» no son informes: apuntarían a otra ruta del bucket.

@@ -3,9 +3,8 @@ import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/rate_tables.dart';
 import '../core/api_exception.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
 import '../data/report_library.dart';
+import '../ports/store_readers.dart';
 
 /// Días hacia atrás, desde ayer, en los que se busca el último informe de
 /// ventas de Apple.
@@ -22,8 +21,8 @@ const _googlePublished = {'completed', 'inProgress'};
 Future<AppOverview> refreshOverview({
   required LinkedApp app,
   required LocalData data,
-  required AscClient? asc,
-  required PlayClient? play,
+  required AppleReportsSource? asc,
+  required GoogleReportsSource? play,
   required DateTime now,
   AppOverview? previous,
   ReportLibrary? reports,
@@ -94,8 +93,8 @@ Future<Metric<T>> _metric<T>(Future<Metric<T>> Function() read) async {
 
 // ---------------------------------------------------------------- App Store
 
-Future<StoreOverview> _apple(ReportLibrary library, AscClient asc, String appId,
-    String? vendor, RateTableVersion table, DateTime now) async {
+Future<StoreOverview> _apple(ReportLibrary library, AppleReportsSource asc,
+    String appId, String? vendor, RateTableVersion table, DateTime now) async {
   final published = await _metric<bool>(() async {
     final states = await asc.appVersionStates(appId);
     return Value(states.any(_applePublished.contains));
@@ -207,7 +206,7 @@ Future<
           DateTime? lastDay,
           _AppleWindowRows? previous,
         })>
-    _appleSales(ReportLibrary library, AscClient asc, String vendor,
+    _appleSales(ReportLibrary library, AppleReportsSource asc, String vendor,
         DateTime now) async {
   final latest = await _latestAppleReport(
       (day) => library.appleRows(asc, vendor, 'DAILY', day), now);
@@ -262,14 +261,14 @@ List<String> _months(List<DateTime> window) =>
 
 /// El informe de [kind] de un mes: prefiere el `_overview`, si no el primero.
 /// Solo para valoraciones, que no pasan por la copia local de informes.
-Future<String?> _findReport(PlayClient play, String bucket, String kind,
-    String pkg, String month) async {
+Future<String?> _findReport(GoogleReportsSource play, String bucket,
+    String kind, String pkg, String month) async {
   final names =
       await play.listReports(bucket, 'stats/$kind/${kind}_${pkg}_${month}_');
   return preferredGoogleOverviewReport(names);
 }
 
-Future<StoreOverview> _google(ReportLibrary library, PlayClient play,
+Future<StoreOverview> _google(ReportLibrary library, GoogleReportsSource play,
     String pkg, String? bucket, RateTableVersion table, DateTime now) async {
   final published = await _metric<bool>(() async {
     final statuses = await play.productionReleaseStatuses(pkg);
@@ -450,7 +449,7 @@ bool isValidVendorNumber(String vendor) => _vendorPattern.hasMatch(vendor);
 /// existe; si ninguno, aviso (el número podría estar mal); 401/403, sin
 /// permiso.
 Future<ReportAccess> checkAppleSalesAccess(
-    AscClient asc, String vendor, DateTime now) async {
+    AppleReportsSource asc, String vendor, DateTime now) async {
   try {
     // Una comprobación de acceso pregunta a la tienda y no lee el informe.
     return await _latestAppleReport(
@@ -467,7 +466,7 @@ Future<ReportAccess> checkAppleSalesAccess(
 /// Google: lista los informes de estadísticas del bucket; 401/403, sin
 /// permiso.
 Future<ReportAccess> checkGoogleReportsAccess(
-    PlayClient play, String bucket) async {
+    GoogleReportsSource play, String bucket) async {
   try {
     await play.listReports(bucket, 'stats/installs/');
     return ReportAccess.ok;
