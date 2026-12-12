@@ -823,9 +823,9 @@ void main() {
       expect(title(tester), 'ja');
 
       // Cada idioma con una nota corta de su estado.
-      expect(rowText(tester, 'es-ES'), 'es-ES 1 problema');
-      expect(rowText(tester, 'fr-FR'), 'fr-FR falta 1');
-      expect(rowText(tester, 'ja'), 'ja 1 cambio');
+      expect(rowText(tester, 'es-ES'), 'Español (España) es-ES 1 problema');
+      expect(rowText(tester, 'fr-FR'), 'Francés (Francia) fr-FR falta 1');
+      expect(rowText(tester, 'ja'), 'Japonés ja 1 cambio');
 
       // En el orden de la matriz: ja es el último.
       expect(

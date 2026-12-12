@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n_locales.dart';
 import 'desk_review_pieces.dart';
 import 'store_theme.dart';
 
@@ -60,13 +61,51 @@ class _DeskLocaleListState extends State<DeskLocaleList> {
     super.dispose();
   }
 
+  /// Nombre arriba; debajo, el código y la nota. Así el nombre tiene todo
+  /// el ancho de la lista.
+  Widget _row(BuildContext context, DeskLocaleItem item) {
+    final theme = Theme.of(context);
+    final name = localeName(context, item.locale);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final named = name != item.locale;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (named)
+          Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall),
+        Row(children: [
+          Text(item.locale,
+              maxLines: 1, style: named ? muted : theme.textTheme.titleSmall),
+          if (item.note != null) ...[
+            const SizedBox(width: DeskSpace.xs),
+            Expanded(
+              child: Text(item.note!,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: muted),
+            ),
+          ],
+        ]),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final query = _search.text.trim().toLowerCase();
+    // Se busca por código y por nombre: «es» o «españ».
     final shown = [
       for (final i in widget.items)
-        if (i.locale.toLowerCase().contains(query)) i
+        if (i.locale.toLowerCase().contains(query) ||
+            localeName(context, i.locale).toLowerCase().contains(query))
+          i
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,28 +145,50 @@ class _DeskLocaleListState extends State<DeskLocaleList> {
                   child: Row(children: [
                     DeskStatusDot(state: item.state),
                     const SizedBox(width: DeskSpace.xs),
-                    Flexible(
-                      child: Text(item.locale,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall),
-                    ),
-                    if (item.note != null) ...[
-                      const SizedBox(width: DeskSpace.xs),
-                      Expanded(
-                        child: Text(item.note!,
-                            textAlign: TextAlign.end,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant)),
-                      ),
-                    ],
+                    Expanded(child: _row(context, item)),
                   ]),
                 ),
               ),
             );
           }),
+      ],
+    );
+  }
+}
+
+/// Un idioma con su nombre y, debajo, su código: «Español (España)» y
+/// «es-ES». El código va en su propio texto para poder buscarlo y copiarlo.
+class DeskLocaleName extends StatelessWidget {
+  const DeskLocaleName(this.locale, {super.key, this.codeKey, this.nameStyle});
+
+  final String locale;
+
+  /// Clave del texto del código.
+  final Key? codeKey;
+  final TextStyle? nameStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = localeName(context, locale);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (name != locale)
+          Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: nameStyle ?? theme.textTheme.titleSmall),
+        Text(locale,
+            key: codeKey,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: name == locale
+                ? (nameStyle ?? theme.textTheme.titleSmall)
+                : muted),
       ],
     );
   }

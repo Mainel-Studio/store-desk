@@ -406,9 +406,9 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(locale,
-            key: const ValueKey('shots-locale-title'),
-            style: Theme.of(context).textTheme.headlineSmall),
+        DeskLocaleName(locale,
+            codeKey: const ValueKey('shots-locale-title'),
+            nameStyle: Theme.of(context).textTheme.headlineSmall),
         Wrap(spacing: DeskSpace.xs, children: [
           OutlinedButton.icon(
             key: const ValueKey('shots-prev'),
