@@ -2594,6 +2594,12 @@ abstract class AppLocalizations {
   /// **'Editar novedades'**
   String get versionsEditWhatsNew;
 
+  /// No description provided for @fieldResizeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra para cambiar la altura. Doble clic para volver a la automática.'**
+  String get fieldResizeHint;
+
   /// No description provided for @listingFieldAppleWhatsNew.
   ///
   /// In es, this message translates to:

@@ -61,6 +61,7 @@ void main() {
       proposedApplePointId: point);
 
   WritePlan plan(ProductPricingData d, List<PriceRow> sel) => planChanges(
+      planners: kPricePlanners,
       product: _iap,
       data: d,
       selected: sel,

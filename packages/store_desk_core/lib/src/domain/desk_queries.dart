@@ -10,6 +10,7 @@ import '../core/releases.dart';
 import '../core/screenshots.dart';
 import '../core/api_exception.dart';
 import '../data/apple/asc_client.dart';
+import '../adapters/price_planners.dart';
 import '../adapters/admob/admob_client.dart';
 import '../ports/ad_revenue_source.dart';
 import '../data/google/play_client.dart';
@@ -216,6 +217,7 @@ PricePreview preparePricePreview({
   final plan = changes.isEmpty
       ? WritePlan(product.store, const [], const [])
       : planChanges(
+          planners: kPricePlanners,
           product: product,
           data: data,
           selected: changes,

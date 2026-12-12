@@ -1735,6 +1735,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionsEditWhatsNew => 'Edit release notes';
 
   @override
+  String get fieldResizeHint =>
+      'Drag to change the height. Double-click to go back to automatic.';
+
+  @override
   String get listingFieldAppleWhatsNew => 'What\'s new';
 
   @override

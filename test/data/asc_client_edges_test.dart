@@ -84,6 +84,7 @@ void main() {
     expect(cur['FRA']!.appleManualPointId, 'ip-fra-0.99');
 
     final plan = planChanges(
+      planners: kPricePlanners,
       product: _iap,
       data: ProductPricingData(
         current: {

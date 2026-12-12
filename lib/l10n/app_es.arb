@@ -1422,6 +1422,7 @@
   "listingWhatsNewEdit": "Editar en Versiones",
   "listingWhatsNewEmpty": "Sin novedades escritas.",
   "versionsEditWhatsNew": "Editar novedades",
+  "fieldResizeHint": "Arrastra para cambiar la altura. Doble clic para volver a la automática.",
   "listingFieldAppleWhatsNew": "Novedades",
   "listingFieldGoogleTitle": "Título",
   "listingFieldGoogleShortDescription": "Descripción corta",
