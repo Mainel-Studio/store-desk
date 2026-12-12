@@ -182,24 +182,6 @@ class _ListingPageState extends ConsumerState<ListingPage> {
 
   Future<void> _apply() async {
     final l = context.l10n;
-    final ListingComputed first;
-    try {
-      first = await _progress(l.listingReading, _computeFresh);
-    } catch (e) {
-      _showError(e);
-      return;
-    }
-    if (!mounted) return;
-    if (!first.hasSteps) {
-      await showListingPlanDialog(context,
-          computed: first, nothingToApply: true);
-      return;
-    }
-    if (!await showListingConfirmDialog(context, app: app, computed: first)) {
-      return;
-    }
-    if (!mounted) return;
-
     // Todo lo que hace falta después de escribir en las tiendas se toma ya: si
     // la página se cierra mientras tanto, el historial se guarda igual.
     final senders = ref.read(listingSendersProvider);
@@ -213,76 +195,79 @@ class _ListingPageState extends ConsumerState<ListingPage> {
       return s.apple ?? (throw StateError('App Store no devolvió la ficha.'));
     }
 
-    ListingComputed? second;
-    ListingApplyResult? result;
+    final flow = ApplyFlow<ListingComputed, ListingApplyResult>(
+      read: _computeFresh,
+      canApply: (c) => c.hasSteps,
+      covers: (confirmed, fresh) => planCovers(confirmed.plan, fresh.plan),
+      send: (c, report) => applyListingChanges(c.plan,
+          appleSend: senders.apple,
+          googleSend: senders.google,
+          appleReread: reread,
+          onProgress: report),
+      history: (_, res) => textsHistory(l, appRef, res, DateTime.now()),
+      saveHistory: store.addHistory,
+      saveDraft: (_, res) => store.mutateOrRevert((d) {
+        final next =
+            draftAfterApply(d.listingDrafts[appRef.id] ?? ListingDraft(), res);
+        return d.withListingDraft(appRef.id, next);
+      }),
+    );
+
+    final ApplyOutcome<ListingComputed, ListingApplyResult> outcome;
     try {
-      await runWithWriteProgress(
-        context,
-        title: l.listingApplying,
-        units: l.writeProgressRequests,
-        detail: (p) => p.store?.label,
-        work: (report) async {
-          // Otra lectura nueva: lo que se envía sale de ella, no de la de antes.
-          second = await _computeFresh();
-          // Nunca se envía nada que no estuviera en la lista confirmada.
-          if (!planCovers(first.plan, second!.plan)) return;
-          result = await applyListingChanges(second!.plan,
-              appleSend: senders.apple,
-              googleSend: senders.google,
-              appleReread: reread,
-              onProgress: report);
-        },
+      outcome = await flow.run(
+        reading: (work) => _progress(l.listingReading, work),
+        confirm: (c) async =>
+            mounted &&
+            await showListingConfirmDialog(context, app: app, computed: c) &&
+            mounted,
+        sending: (_, work) => runWithWriteProgress(
+          context,
+          title: l.listingApplying,
+          units: l.writeProgressRequests,
+          detail: (p) => p.store?.label,
+          work: work,
+        ),
       );
     } catch (e) {
       _showError(e);
       return;
     }
     if (!mounted) return;
-    final res = result;
-    if (res == null) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          content: Text(l.listingStoreChangedAgain),
-          actions: [
-            FilledButton(
-                onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
-          ],
-        ),
-      );
-      return;
-    }
-
-    // Las tiendas ya respondieron: si algo no se guarda, se avisa y el
-    // resultado se ve igualmente.
-    final warnings = <String>[];
-    for (final e in textsHistory(l, appRef, res, DateTime.now())) {
-      try {
-        await store.addHistory(e);
-      } catch (err) {
-        if (warnings.isEmpty) warnings.add(l.historySaveError('$err'));
-      }
-    }
-    try {
-      await store.mutateOrRevert((d) {
-        final next =
-            draftAfterApply(d.listingDrafts[appRef.id] ?? ListingDraft(), res);
-        return d.withListingDraft(appRef.id, next);
-      });
-    } catch (err) {
-      warnings.add(l.listingSaveError(errorText(l, err)));
-    }
-    if (!mounted) return;
-    final plan = second!.plan;
-    await showListingResultDialog(context,
-        result: res, plan: plan, warnings: warnings);
-    if (!mounted) return;
-    // Lo que se ve vuelve a leerse de la tienda; Google solo si se tocó.
-    if (plan.steps.any((s) => s.store == Store.apple)) {
-      ref.invalidate(appleListingProvider(key));
-    }
-    if (plan.steps.any((s) => s.store == Store.google)) {
-      ref.invalidate(googleListingProvider(appRef.id));
+    switch (outcome) {
+      case ApplyDeclined():
+        return;
+      case ApplyNothingToSend(:final plan):
+        await showListingPlanDialog(context,
+            computed: plan, nothingToApply: true);
+      case ApplyStoreChanged():
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            content: Text(l.listingStoreChangedAgain),
+            actions: [
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+            ],
+          ),
+        );
+      case ApplySent(:final plan, :final result):
+        final warnings = [
+          if (outcome.historyError != null)
+            l.historySaveError('${outcome.historyError}'),
+          if (outcome.draftError != null)
+            l.listingSaveError(errorText(l, outcome.draftError!)),
+        ];
+        await showListingResultDialog(context,
+            result: result, plan: plan.plan, warnings: warnings);
+        if (!mounted) return;
+        // Lo que se ve vuelve a leerse de la tienda; Google solo si se tocó.
+        if (plan.plan.steps.any((s) => s.store == Store.apple)) {
+          ref.invalidate(appleListingProvider(key));
+        }
+        if (plan.plan.steps.any((s) => s.store == Store.google)) {
+          ref.invalidate(googleListingProvider(appRef.id));
+        }
     }
   }
 

@@ -348,21 +348,6 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
 
   Future<void> _apply() async {
     final l = context.l10n;
-    final ShotPlan first;
-    try {
-      (first, _) = await _progress(l.releaseReading, _computeFresh);
-    } catch (e) {
-      _showError(e);
-      return;
-    }
-    if (!mounted) return;
-    if (!first.canApply) {
-      await _showPlan(first);
-      return;
-    }
-    if (!await _confirm(first)) return;
-    if (!mounted) return;
-
     // Lo que hace falta después se toma ya: si la página se cierra, el
     // historial y el borrador se guardan igual.
     final ops = ref.read(screenshotOpsProvider);
@@ -371,84 +356,92 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final appRef = app;
     final platform = _currentPlatform();
 
-    ShotPlan? second;
+    // El borrador con el que se envió y la lectura de App Store de ese
+    // momento: el avance y el resultado los necesitan.
     AppScreenshots? used;
-    ShotApplyResult? result;
     AppleShotsState? freshApple;
+
+    final flow = ApplyFlow<(ShotPlan, AppleShotsState?), ShotApplyResult>(
+      read: _computeFresh,
+      canApply: (r) => r.$1.canApply,
+      // Lo que se envía tiene que ser exactamente lo confirmado.
+      covers: (confirmed, fresh) => fresh.$1 == confirmed.$1,
+      send: (r, report) {
+        final (plan, apple) = r;
+        freshApple = apple;
+        final shots = used = _shots();
+        return applyScreenshots(
+          appRef,
+          shots,
+          plan,
+          apple: apple,
+          bytesOf: (img) => library.bytes(appRef.id, img),
+          appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
+          googleOps: _hasGoogle ? ops.google(appRef.googlePackage!) : null,
+          confirmGoogle: (_) => _confirmGoogleReview(plan, shots),
+          onProgress: report,
+        );
+      },
+      history: (_, res) => screenshotHistoryEntries(appRef, res, DateTime.now(),
+          productName: l.shotsHistoryName(appRef.name),
+          describe: (r) => shotIssueText(l, r, used!)),
+      saveHistory: store.addHistory,
+      saveDraft: (r, res) => store.mutateOrRevert((d) => withScreenshots(
+          d,
+          appRef.id,
+          screenshotsAfterApply(
+              d.screenshots[appRef.id] ?? AppScreenshots(), r.$1, res))),
+    );
+
+    final ApplyOutcome<(ShotPlan, AppleShotsState?), ShotApplyResult> outcome;
     try {
-      await runWithWriteProgress(
-        context,
-        title: first.changes.any((s) => s.slot.store == Store.google)
-            ? l.shotsGoogleStageAction
-            : l.shotsSendingTitle,
-        note: _hasApple ? l.shotsSendingNote : null,
-        units: l.writeProgressImages,
-        detail: (p) => shotProgressLine(l, p, freshApple),
-        work: (report) async {
-          // Otra lectura: lo que se envía tiene que ser lo confirmado.
-          final (plan, apple) = await _computeFresh();
-          second = plan;
-          freshApple = apple;
-          if (plan != first) return;
-          used = _shots();
-          result = await applyScreenshots(
-            appRef,
-            used!,
-            plan,
-            apple: apple,
-            bytesOf: (img) => library.bytes(appRef.id, img),
-            appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
-            googleOps: _hasGoogle ? ops.google(appRef.googlePackage!) : null,
-            confirmGoogle: (_) => _confirmGoogleReview(plan, used!),
-            onProgress: report,
-          );
-        },
+      outcome = await flow.run(
+        reading: (work) => _progress(l.releaseReading, work),
+        confirm: (r) async => mounted && await _confirm(r.$1) && mounted,
+        sending: (confirmed, work) => runWithWriteProgress(
+          context,
+          title: confirmed.$1.changes.any((s) => s.slot.store == Store.google)
+              ? l.shotsGoogleStageAction
+              : l.shotsSendingTitle,
+          note: _hasApple ? l.shotsSendingNote : null,
+          units: l.writeProgressImages,
+          detail: (p) => shotProgressLine(l, p, freshApple),
+          work: work,
+        ),
       );
     } catch (e) {
       _showError(e);
       return;
     }
-    final res = result;
-    if (res == null) {
-      if (!mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          content: Text(l.releaseStoreChanged),
-          actions: [
-            FilledButton(
-                onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
-          ],
-        ),
-      );
-      return;
-    }
-
-    final warnings = <String>[];
-    final now = DateTime.now();
-    for (final e in screenshotHistoryEntries(appRef, res, now,
-        productName: l.shotsHistoryName(appRef.name),
-        describe: (r) => shotIssueText(l, r, used!))) {
-      try {
-        await store.addHistory(e);
-      } catch (err) {
-        if (warnings.isEmpty) warnings.add(l.historySaveError('$err'));
-      }
-    }
-    try {
-      await store.mutateOrRevert((d) => withScreenshots(
-          d,
-          appRef.id,
-          screenshotsAfterApply(
-              d.screenshots[appRef.id] ?? AppScreenshots(), second!, res)));
-    } catch (err) {
-      warnings.add(l.listingSaveError(errorText(l, err)));
-    }
     if (!mounted) return;
-    await _showResult(res, used!, warnings);
-    if (!mounted) return;
-    ref.invalidate(appleShotsProvider((appRef.id, platform)));
-    ref.invalidate(googleShotsProvider(appRef.id));
+    switch (outcome) {
+      case ApplyDeclined():
+        return;
+      case ApplyNothingToSend(:final plan):
+        await _showPlan(plan.$1);
+      case ApplyStoreChanged():
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            content: Text(l.releaseStoreChanged),
+            actions: [
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+            ],
+          ),
+        );
+      case ApplySent(:final result):
+        final warnings = [
+          if (outcome.historyError != null)
+            l.historySaveError('${outcome.historyError}'),
+          if (outcome.draftError != null)
+            l.listingSaveError(errorText(l, outcome.draftError!)),
+        ];
+        await _showResult(result, used!, warnings);
+        if (!mounted) return;
+        ref.invalidate(appleShotsProvider((appRef.id, platform)));
+        ref.invalidate(googleShotsProvider(appRef.id));
+    }
   }
 
   Future<void> _showResult(
