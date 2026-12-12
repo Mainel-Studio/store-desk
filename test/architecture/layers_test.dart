@@ -18,7 +18,6 @@ const _pending = {
   'domain/metrics_sync.dart',
   'domain/overview_service.dart',
   'domain/portfolio_overview.dart',
-  'domain/screenshot_service.dart',
 };
 
 final _import = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''');

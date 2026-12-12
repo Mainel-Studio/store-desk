@@ -6,8 +6,7 @@ import '../core/models.dart';
 import '../core/screenshots.dart';
 import '../core/write_progress.dart';
 import '../core/api_exception.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
+import '../ports/screenshot_writing.dart';
 
 // Capturas (spec gestion-de-versiones, fase 5). Nada de aquí envía a
 // revisión ni publica: en App Store las capturas viajan con la versión; en
@@ -414,6 +413,7 @@ Future<ShotApplyResult> applyScreenshots(
   AppScreenshots shots,
   ShotPlan plan, {
   required AppleShotsState? apple,
+  required ShotRequests requests,
   required Future<Uint8List> Function(LibraryImage) bytesOf,
   AppleShotOps? appleOps,
   GoogleShotOps? googleOps,
@@ -429,7 +429,7 @@ Future<ShotApplyResult> applyScreenshots(
       batches.where((s) => s.slot.store == Store.google).toList();
   final meter = WriteProgressMeter(
       batches.fold(0, (n, s) => n + shotSlotUnits(s)), onProgress);
-  final appleRun = _AppleRun(shots, newAssets);
+  final appleRun = _AppleRun(shots, newAssets, requests.apple);
   var end = 0;
   var batch = 0;
 
@@ -464,8 +464,8 @@ Future<ShotApplyResult> applyScreenshots(
             plan: s, outcome: ShotOutcome.skipped, reason: 'noGoogleReading');
       }
     } else {
-      final (google, error) = await _applyGoogleBatch(
-          pkg, shots, googleBatches, googleOps, bytesOf, confirmGoogle, (s) {
+      final (google, error) = await _applyGoogleBatch(pkg, shots, googleBatches,
+          googleOps, requests.google, bytesOf, confirmGoogle, (s) {
         final start = startSlot(s);
         return (n) => meter.advanceTo(start + n);
       });
@@ -487,9 +487,11 @@ Future<ShotApplyResult> applyScreenshots(
 /// Lo que comparten los lotes de App Store de un mismo Aplicar: los assets
 /// subidos (una imagen se sube una vez) y los fallos de subida.
 class _AppleRun {
-  _AppleRun(this.shots, this.newAssets) : assets = {...shots.appleAssets};
+  _AppleRun(this.shots, this.newAssets, this.requests)
+      : assets = {...shots.appleAssets};
 
   final AppScreenshots shots;
+  final AppleShotRequests requests;
   final Map<String, String> newAssets;
 
   /// Claves de `appleAssets`: una imagen puede tener un asset de capturas y
@@ -551,7 +553,7 @@ class _AppleRun {
         final img = shots.image(s.want[i])!;
         try {
           libraryId ??= await ops.libraryId();
-          final resp = await ops.send(AscClient.reserveImageRequest(
+          final resp = await ops.send(requests.reserveImage(
               libraryId!, img.fileName, img.fileSize,
               category: group.category));
           final assetId = (resp['data'] as Map?)?['id'];
@@ -562,8 +564,8 @@ class _AppleRun {
           if (bytes.length != img.fileSize) {
             throw ApiException(0, 'El fichero de ${img.fileName} ha cambiado.');
           }
-          await ops.upload(AscClient.uploadOperationsOf(resp), bytes);
-          await ops.send(AscClient.commitImageRequest(assetId));
+          await ops.upload(requests.uploadOperationsOf(resp), bytes);
+          await ops.send(requests.commitImage(assetId));
           assets[key] = assetId;
           newAssets[key] = assetId;
           processing.add(assetId);
@@ -611,13 +613,12 @@ class _AppleRun {
     var touched = false;
     try {
       for (final p in s.current) {
-        await ops.send(AscClient.deletePlacementRequest(p));
+        await ops.send(requests.deletePlacement(p));
         touched = true;
       }
       final created = <String>[];
       for (final a in ids) {
-        final resp = await ops.send(AscClient.createPlacementRequest(
-            locId, group.id, a,
+        final resp = await ops.send(requests.createPlacement(locId, group.id, a,
             placementType: group.placementType));
         touched = true;
         final pid = (resp['data'] as Map?)?['id'];
@@ -628,8 +629,7 @@ class _AppleRun {
         step(++done);
       }
       if (created.length > 1) {
-        await ops
-            .send(AscClient.orderPlacementsRequest(locId, group.id, created));
+        await ops.send(requests.orderPlacements(locId, group.id, created));
       }
       return _res(s, ShotOutcome.ok);
     } catch (e) {
@@ -645,6 +645,7 @@ Future<(List<ShotSlotResult>, ApiException?)> _applyGoogleBatch(
   AppScreenshots shots,
   List<ShotSlotPlan> slots,
   GoogleShotOps ops,
+  GoogleShotRequests requests,
   Future<Uint8List> Function(LibraryImage) bytesOf,
   Future<bool> Function(DateTime) confirm,
   void Function(int) Function(ShotSlotPlan) startSlot,
@@ -657,7 +658,7 @@ Future<(List<ShotSlotResult>, ApiException?)> _applyGoogleBatch(
   ApiException? error;
   ApiException? cleanup;
   try {
-    final resp = await ops.send(PlayClient.insertEditRequest(pkg));
+    final resp = await ops.send(requests.insertEdit(pkg));
     final id = resp['id'];
     if (id is! String || id.isEmpty) {
       throw ApiException(0, 'Google no devolvió el id de la edición.');
@@ -686,8 +687,8 @@ Future<(List<ShotSlotResult>, ApiException?)> _applyGoogleBatch(
     if (outcome != ShotOutcome.conflict) {
       for (final s in slots) {
         final step = startSlot(s);
-        await ops.send(PlayClient.deleteAllShotsRequest(
-            pkg, id, s.slot.locale, s.slot.slot));
+        await ops
+            .send(requests.deleteAllShots(pkg, id, s.slot.locale, s.slot.slot));
         final uploaded = <String>[];
         for (final imageId in s.want) {
           final img = shots.image(imageId)!;
@@ -703,7 +704,7 @@ Future<(List<ShotSlotResult>, ApiException?)> _applyGoogleBatch(
         }
         step(uploaded.length + 1);
       }
-      await ops.send(PlayClient.validateRequest(pkg, id));
+      await ops.send(requests.validate(pkg, id));
       if (!DateTime.now().isBefore(expiresAt)) {
         throw ApiException(
             0, 'La edición temporal de Google Play ha caducado.');
@@ -717,7 +718,7 @@ Future<(List<ShotSlotResult>, ApiException?)> _applyGoogleBatch(
               0, 'La edición temporal de Google Play ha caducado.');
         }
         try {
-          await ops.send(PlayClient.commitRequest(pkg, id));
+          await ops.send(requests.commit(pkg, id));
           committed = true;
           outcome = ShotOutcome.ok;
         } catch (e) {
@@ -873,7 +874,7 @@ Future<AppleShotsState?> loadAppleShotsState({
 /// Las ranuras que no se leen quedan «sin leer» en el resultado, no vacías.
 /// Sin idioma por defecto conocido, se leen todos los tipos de todos.
 /// [read] lee unas ranuras en una sola edición (ver
-/// [PlayClient.readShotSlots]).
+/// `readShotSlots` del cliente de Google).
 Future<GoogleShotsSnapshot> readGoogleListingShots({
   required Future<GoogleShotsSnapshot> Function(List<(String, String)> slots)
       read,

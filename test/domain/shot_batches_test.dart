@@ -101,6 +101,7 @@ void main() {
         _slot(Store.apple, 'en-US', _iphone, ['a', 'c']),
       ]);
       final r = await applyScreenshots(_app, _shots(['a', 'b', 'c']), plan,
+          requests: kShotRequests,
           apple: _appleState,
           bytesOf: (i) async => Uint8List(i.fileSize),
           appleOps: ops(),
@@ -144,6 +145,7 @@ void main() {
         _slot(Store.apple, 'en-US', _ipad, ['b']),
       ]);
       final r = await applyScreenshots(_app, _shots(['a', 'b']), plan,
+          requests: kShotRequests,
           apple: _appleState,
           bytesOf: (i) async => Uint8List(i.fileSize),
           appleOps: failing,
@@ -170,6 +172,7 @@ void main() {
         _slot(Store.apple, 'en-US', _iphone, ['a']),
       ]);
       final r = await applyScreenshots(_app, _shots(['a']), plan,
+          requests: kShotRequests,
           apple: _appleState,
           bytesOf: (i) async => Uint8List(i.fileSize),
           appleOps: slow,
@@ -228,6 +231,7 @@ void main() {
 
     Future<ShotApplyResult> apply(ShotPlan plan, {bool confirm = true}) =>
         applyScreenshots(_app, _shots(['g1', 'g2']), plan,
+            requests: kShotRequests,
             apple: null,
             bytesOf: (i) async => Uint8List(i.fileSize),
             googleOps: ops(),
@@ -303,6 +307,7 @@ void main() {
       ]);
       expect(plan.changes.map(shotSlotUnits), [4, 4]);
       await applyScreenshots(_app, _shots(['a', 'b', 'c']), plan,
+          requests: kShotRequests,
           apple: null,
           bytesOf: (i) async => Uint8List(i.fileSize),
           googleOps: GoogleShotOps(
