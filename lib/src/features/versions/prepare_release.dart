@@ -243,21 +243,6 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
 
   Future<void> _apply() async {
     final l = context.l10n;
-    final ReleasePlan first;
-    try {
-      first = await _progress(l.releaseReading, _computeFresh);
-    } catch (e) {
-      _showError(e);
-      return;
-    }
-    if (!mounted) return;
-    if (!first.canApply) {
-      await _showPlan(first);
-      return;
-    }
-    if (!await _confirm(first)) return;
-    if (!mounted) return;
-
     // Todo lo que hace falta después de escribir se toma ya: si la página se
     // cierra mientras tanto, el historial y el borrador se guardan igual.
     final senders = ref.read(listingSendersProvider);
@@ -265,91 +250,100 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     final store = ref.read(localDataProvider.notifier);
     final appRef = app;
     final pkg = app.googlePackage ?? '';
-    final listingKey = (app.id, first.draft.applePlatform);
+    // La plataforma de App Store es la del plan confirmado.
+    ListingKey? listingKey;
     Future<AppleListingSnapshot> reread() async {
-      final s = await ref.refresh(appleListingProvider(listingKey).future);
+      final s = await ref.refresh(appleListingProvider(listingKey!).future);
       final e = s.appleError;
       if (e != null) throw e;
       return s.apple ?? (throw StateError('App Store no devolvió la ficha.'));
     }
 
-    ReleasePlan? second;
-    ReleaseApplyResult? result;
+    final flow = ApplyFlow<ReleasePlan, ReleaseApplyResult>(
+      read: _computeFresh,
+      canApply: (p) => p.canApply,
+      // Lo que se envía tiene que ser exactamente lo confirmado (nunca algo
+      // de fuera de la lista).
+      covers: (confirmed, fresh) => fresh == confirmed,
+      send: (plan, report) => applyRelease(
+        plan,
+        appleSend: senders.apple,
+        appleListingReread: reread,
+        appleVersions: () => ops.appleVersions(appRef.appleAppId!),
+        googleSend: senders.google,
+        googleTrack: (editId) => ops.googleProduction(pkg, editId),
+        googleDeleteEdit: (editId) => ops.googleDeleteEdit(pkg, editId),
+        onProgress: report,
+      ),
+      history: (plan, res) {
+        final now = DateTime.now();
+        return [
+          ...textsHistory(l, appRef, res.listing, now),
+          ...releaseHistoryEntries(appRef, plan, res, now,
+              productName: l.releaseHistoryName(appRef.name),
+              describe: (r) => releaseReasonText(l, r)),
+        ];
+      },
+      saveHistory: store.addHistory,
+      saveDraft: (_, res) => store.mutateOrRevert((d) {
+        final texts = draftAfterApply(
+            d.listingDrafts[appRef.id] ?? ListingDraft(), res.listing);
+        final release = d.releaseDrafts[appRef.id];
+        return withReleaseDraft(d.withListingDraft(appRef.id, texts), appRef.id,
+            release == null ? null : releaseDraftAfterApply(release, res));
+      }),
+    );
+
+    final ApplyOutcome<ReleasePlan, ReleaseApplyResult> outcome;
     try {
-      await runWithWriteProgress(
-        context,
-        title: l.releaseApplying,
-        units: l.writeProgressRequests,
-        detail: (p) => p.store?.label,
-        work: (report) async {
-          // Otra lectura: lo que se envía sale de ella y tiene que ser
-          // exactamente lo confirmado (nunca algo de fuera de la lista).
-          second = await _computeFresh();
-          if (second != first) return;
-          result = await applyRelease(
-            second!,
-            appleSend: senders.apple,
-            appleListingReread: reread,
-            appleVersions: () => ops.appleVersions(appRef.appleAppId!),
-            googleSend: senders.google,
-            googleTrack: (editId) => ops.googleProduction(pkg, editId),
-            googleDeleteEdit: (editId) => ops.googleDeleteEdit(pkg, editId),
-            onProgress: report,
-          );
+      outcome = await flow.run(
+        reading: (work) => _progress(l.releaseReading, work),
+        confirm: (p) async {
+          listingKey = (appRef.id, p.draft.applePlatform);
+          return mounted && await _confirm(p) && mounted;
         },
+        sending: (_, work) => runWithWriteProgress(
+          context,
+          title: l.releaseApplying,
+          units: l.writeProgressRequests,
+          detail: (p) => p.store?.label,
+          work: work,
+        ),
       );
     } catch (e) {
       _showError(e);
       return;
     }
     if (!mounted) return;
-    final res = result;
-    if (res == null) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          content: Text(l.releaseStoreChanged),
-          actions: [
-            FilledButton(
-                onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
-          ],
-        ),
-      );
-      return;
+    switch (outcome) {
+      case ApplyDeclined():
+        return;
+      case ApplyNothingToSend(:final plan):
+        await _showPlan(plan);
+      case ApplyStoreChanged():
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            content: Text(l.releaseStoreChanged),
+            actions: [
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+            ],
+          ),
+        );
+      case ApplySent(:final result):
+        final warnings = [
+          if (outcome.historyError != null)
+            l.historySaveError('${outcome.historyError}'),
+          if (outcome.draftError != null)
+            l.listingSaveError(errorText(l, outcome.draftError!)),
+        ];
+        await _showResult(result, warnings);
+        if (!mounted) return;
+        ref.invalidate(appleVersionsProvider(appRef.id));
+        ref.invalidate(googleTracksProvider(appRef.id));
+        ref.invalidate(appleListingProvider(listingKey!));
     }
-
-    final warnings = <String>[];
-    final now = DateTime.now();
-    final entries = [
-      ...textsHistory(l, appRef, res.listing, now),
-      ...releaseHistoryEntries(appRef, second!, res, now,
-          productName: l.releaseHistoryName(appRef.name),
-          describe: (r) => releaseReasonText(l, r)),
-    ];
-    for (final e in entries) {
-      try {
-        await store.addHistory(e);
-      } catch (err) {
-        if (warnings.isEmpty) warnings.add(l.historySaveError('$err'));
-      }
-    }
-    try {
-      await store.mutateOrRevert((d) {
-        final texts = draftAfterApply(
-            d.listingDrafts[appRef.id] ?? ListingDraft(), res.listing);
-        final release = d.releaseDrafts[appRef.id];
-        return withReleaseDraft(d.withListingDraft(appRef.id, texts), appRef.id,
-            release == null ? null : releaseDraftAfterApply(release, res));
-      });
-    } catch (err) {
-      warnings.add(l.listingSaveError(errorText(l, err)));
-    }
-    if (!mounted) return;
-    await _showResult(res, warnings);
-    if (!mounted) return;
-    ref.invalidate(appleVersionsProvider(appRef.id));
-    ref.invalidate(googleTracksProvider(appRef.id));
-    ref.invalidate(appleListingProvider(listingKey));
   }
 
   Future<void> _showResult(ReleaseApplyResult r, List<String> warnings) {
