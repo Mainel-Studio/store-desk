@@ -13,8 +13,9 @@ import '../../core/models.dart';
 import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
+import '../../ports/store_readers.dart';
 import '../../core/desk_log.dart';
-import '../api_exception.dart';
+import '../../core/api_exception.dart';
 import '../retry_policy.dart';
 
 final _log = deskLogger('http');
@@ -22,7 +23,7 @@ final _log = deskLogger('http');
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
-class AscClient {
+class AscClient implements AppleReleaseReader, AppleListingReader {
   AscClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -156,6 +157,7 @@ class AscClient {
   Future<void> ping() async => _get('/v1/apps?limit=1');
 
   /// Lee los textos de la ficha de App Store (spec textos-de-ficha).
+  @override
   Future<AppleListingSnapshot> readListing(String appId,
       {String? platform}) async {
     // Solo mapea datos: qué es editable lo decide core (isEditableState).
@@ -380,6 +382,7 @@ class AscClient {
 
   /// Todas las versiones de la app en todas las plataformas, con su build y
   /// su despliegue en 7 días (spec gestion-de-versiones, fase 1). Solo lee.
+  @override
   Future<List<AppleStoreVersion>> listVersions(String appId) async {
     final id = Uri.encodeComponent(appId);
     final r = await _getAll('/v1/apps/$id/appStoreVersions'

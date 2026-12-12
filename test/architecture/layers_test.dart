@@ -14,19 +14,14 @@ import 'package:flutter_test/flutter_test.dart';
 const _inner = ['core', 'domain', 'application', 'ports'];
 
 const _pending = {
-  'core/core_text.dart',
   'domain/apple_discount_plan.dart',
   'domain/desk_queries.dart',
-  'domain/discount_apply.dart',
-  'domain/discount_preparation.dart',
   'domain/discount_service.dart',
-  'domain/listing_queries.dart',
   'domain/listing_service.dart',
   'domain/metrics_sync.dart',
   'domain/overview_service.dart',
   'domain/portfolio_overview.dart',
   'domain/pricing_service.dart',
-  'domain/release_queries.dart',
   'domain/release_service.dart',
   'domain/screenshot_service.dart',
 };

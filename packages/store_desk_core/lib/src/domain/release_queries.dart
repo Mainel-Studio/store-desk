@@ -1,8 +1,7 @@
 import '../core/local_data.dart';
 import '../core/models.dart';
 import '../core/releases.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
+import '../ports/store_readers.dart';
 
 /// Lectura de las versiones de una app (gestion-de-versiones, fase 1). Un
 /// fallo de una tienda se guarda en su campo `*Error` y no tapa la otra.
@@ -36,8 +35,8 @@ class ReleaseSnapshots {
 /// null sin error; un fallo se guarda tal cual, sin sustituirlo.
 Future<ReleaseSnapshots> loadReleaseSnapshots(
   LinkedApp app, {
-  AscClient? asc,
-  PlayClient? play,
+  AppleReleaseReader? asc,
+  GoogleReleaseReader? play,
   DateTime Function()? now,
 }) async {
   final appleId = app.appleAppId;

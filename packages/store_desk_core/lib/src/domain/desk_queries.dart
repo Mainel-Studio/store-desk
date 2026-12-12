@@ -8,7 +8,7 @@ import '../core/models.dart';
 import '../core/pricing_engine.dart';
 import '../core/releases.dart';
 import '../core/screenshots.dart';
-import '../data/api_exception.dart';
+import '../core/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../adapters/admob/admob_client.dart';
 import '../ports/ad_revenue_source.dart';

@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/ad_history.dart';
 import '../../core/core_text.dart';
-import '../../data/api_exception.dart';
+import '../../core/api_exception.dart';
 import '../../ports/ad_revenue_source.dart';
 
 class AdMobCredentials {

@@ -3,7 +3,7 @@ import '../core/local_data.dart';
 import '../core/write_progress.dart';
 import '../core/models.dart';
 import '../core/releases.dart';
-import '../data/api_exception.dart';
+import '../core/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import 'listing_preview.dart';
