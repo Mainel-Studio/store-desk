@@ -34,6 +34,8 @@ class ConnectionUi {
     required this.connected,
     required this.card,
     this.failing,
+    this.keepAlive,
+    this.backgroundSync,
   });
 
   final ConnectionDescriptor connection;
@@ -47,6 +49,13 @@ class ConnectionUi {
   /// Verdadero mientras su última sincronización haya fallado; null si la
   /// conexión no sincroniza por su cuenta.
   final ProviderListenable<bool>? failing;
+
+  /// Lo que la app mantiene escuchado mientras está abierta (su refresco
+  /// automático); null si no tiene.
+  final ProviderListenable<void>? keepAlive;
+
+  /// Su parte del refresco en segundo plano; no lanza. Null si no tiene.
+  final Future<void> Function(Reader read)? backgroundSync;
 }
 
 /// Las conexiones con interfaz, en el orden del registro.
@@ -67,6 +76,8 @@ final kConnectionUis = <ConnectionUi>[
     connected: (c) => c.admob != null,
     card: (_) => const AdMobCard(),
     failing: admobSyncFailedProvider,
+    keepAlive: admobAutoRefreshProvider,
+    backgroundSync: admobBackgroundSync,
   ),
 ];
 

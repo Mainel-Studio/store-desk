@@ -52,4 +52,17 @@ void main() {
     expect(text, contains("ports/ad_revenue_source.dart"));
     expect(text.toLowerCase(), isNot(contains('admob_client')));
   });
+
+  test('el arranque y el refresco en segundo plano recorren el registro', () {
+    // Una conexión nueva aporta su refresco en `kConnectionUis`: ni `app.dart`
+    // ni `background_refresh.dart` importan la interfaz de una conexión.
+    for (final path in [
+      'lib/src/app.dart',
+      'lib/src/background_refresh.dart'
+    ]) {
+      final text = File(path).readAsStringSync();
+      expect(text, contains('kConnectionUis'), reason: path);
+      expect(text, isNot(contains('admob_card.dart')), reason: path);
+    }
+  });
 }

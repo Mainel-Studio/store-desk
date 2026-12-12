@@ -11,7 +11,6 @@ import 'features/apps/app_detail.dart';
 import 'features/apps/app_icon.dart';
 import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
 import 'features/accounts/accounts_page.dart' show kConnectionUis;
-import 'features/accounts/admob_card.dart' show admobAutoRefreshProvider;
 import 'features/apps/apps_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
@@ -120,7 +119,10 @@ class _ShellState extends ConsumerState<_Shell> {
     // Los widgets del escritorio siguen al histórico local.
     ref.watch(widgetSyncProvider);
     ref.watch(metricsAutoRefreshProvider);
-    ref.watch(admobAutoRefreshProvider);
+    // El refresco propio de cada conexión que lo tenga (AdMob).
+    for (final ui in kConnectionUis) {
+      if (ui.keepAlive case final keep?) ref.watch(keep);
+    }
     ref.listen(selectedAppIdProvider, (previous, next) {
       if (next != null && next != previous) {
         setState(() => _option = AppOption.overview);

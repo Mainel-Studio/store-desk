@@ -524,3 +524,20 @@ class _AdMobBody extends ConsumerWidget {
     );
   }
 }
+
+/// Trae AdMob si este equipo lo trae y toca (como al abrir la app). No lanza:
+/// un fallo queda en la tarjeta de AdMob y no toca las cifras de las tiendas.
+Future<void> admobBackgroundSync(Reader read) async {
+  try {
+    if (!read(admobCanSyncProvider)) return;
+    final creds = (await read(credentialsProvider.future)).admob;
+    if (creds == null) return;
+    final saved = await read(admobLocalHistoryProvider).read();
+    if (!admobSyncDue(saved, read(overviewClockProvider)())) return;
+    final err = await read(admobSyncOnceProvider)(creds);
+    read(admobSyncFailedProvider.notifier).state = err != null;
+  } catch (e) {
+    deskLogger('app')
+        .warning('refresco en segundo plano: AdMob ${e.runtimeType}');
+  }
+}

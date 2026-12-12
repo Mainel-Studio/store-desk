@@ -9,6 +9,9 @@ import 'data/local/local_store.dart';
 import 'data/local/shot_library.dart';
 
 /// Available in the desktop workspace, including the isolated demo session.
+/// Lee un proveedor: vale `ref.read` y `container.read`.
+typedef Reader = T Function<T>(ProviderListenable<T> provider);
+
 final demoControlsProvider =
     Provider<({bool active, void Function(bool) change})?>((ref) => null);
 
