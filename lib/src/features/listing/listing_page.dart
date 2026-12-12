@@ -955,21 +955,31 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final theme = Theme.of(context);
     DraftKey keyOf(ListingField f) =>
         DraftKey(store: store, platform: platform, locale: locale, field: f);
-    Widget cell(ListingField f) => ListingFieldCell(
+    // Las novedades se escriben en Versiones; aquí solo se leen.
+    Widget whatsNew(ListingField f) => ListingWhatsNewCell(
           key: ValueKey('cell-${store.name}-$locale-${f.name}'),
           label: listingFieldLabel(l, f),
-          limit: f.limit,
           storeValue: values[f] ?? '',
           draftValue: draft.edits[keyOf(f)]?.value,
-          editable: editable(f),
-          issues: validation[keyOf(f)] ?? const [],
-          // Se quita solo al igualar lo que la tienda tiene ahora; la base
-          // es la de la primera edición (T012 ve el cambio de la consola).
-          onChanged: (v) => _update((d) => d.withEdit(
-              keyOf(f), d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
-              current: values[f] ?? '')),
-          onDiscard: () => _update((d) => d.discardField(keyOf(f))),
+          onEdit: () => ref.read(openVersionsRequestProvider.notifier).state++,
         );
+    Widget cell(ListingField f) => f == ListingField.appleWhatsNew
+        ? whatsNew(f)
+        : ListingFieldCell(
+            key: ValueKey('cell-${store.name}-$locale-${f.name}'),
+            label: listingFieldLabel(l, f),
+            limit: f.limit,
+            storeValue: values[f] ?? '',
+            draftValue: draft.edits[keyOf(f)]?.value,
+            editable: editable(f),
+            issues: validation[keyOf(f)] ?? const [],
+            // Se quita solo al igualar lo que la tienda tiene ahora; la base
+            // es la de la primera edición (T012 ve el cambio de la consola).
+            onChanged: (v) => _update((d) => d.withEdit(
+                keyOf(f), d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
+                current: values[f] ?? '')),
+            onDiscard: () => _update((d) => d.discardField(keyOf(f))),
+          );
 
     Widget group(String id, String title, VersionScope scope,
         List<ListingField> fields) {
