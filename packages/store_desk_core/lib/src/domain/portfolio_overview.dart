@@ -4,7 +4,7 @@ import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/period_change.dart';
 import '../core/rate_tables.dart';
-import '../data/report_library.dart';
+import 'report_library.dart';
 import '../ports/store_readers.dart';
 import 'metrics_sync.dart';
 

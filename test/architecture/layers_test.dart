@@ -15,9 +15,6 @@ const _inner = ['core', 'domain', 'application', 'ports'];
 
 const _pending = {
   'domain/desk_queries.dart',
-  'domain/metrics_sync.dart',
-  'domain/overview_service.dart',
-  'domain/portfolio_overview.dart',
 };
 
 final _import = RegExp(r'''^\s*(?:import|export)\s+['"]([^'"]+)['"]''');
