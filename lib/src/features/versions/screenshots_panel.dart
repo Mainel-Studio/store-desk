@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
-import '../../data/local/shot_library.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
+import 'screenshots_controller.dart';
 import 'screenshots_copy_dialog.dart';
 import 'screenshots_locale_view.dart';
 import 'screenshots_matrix.dart';
@@ -91,49 +91,28 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   /// tipo promocional de Google.
   late String _matrixKind = widget.initialKind ?? 'shots';
 
-  AppScreenshots _shots() =>
-      ref.read(localDataProvider).valueOrNull?.screenshots[app.id] ??
-      AppScreenshots();
+  /// Las operaciones de Capturas sobre la app que se ve ahora.
+  ScreenshotsController get _controller =>
+      ScreenshotsController(ref, app, onSaveError: (e) {
+        if (!mounted) return;
+        _snack(context.l10n.listingSaveError(errorText(context.l10n, e)));
+      });
+
+  AppScreenshots _shots() => _controller.shots();
 
   void _snack(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  /// Cambia lo guardado ahora; si no se puede guardar, vuelve a lo de antes.
-  Future<void> _update(AppScreenshots Function(AppScreenshots) change) async {
-    try {
-      await ref.read(localDataProvider.notifier).mutateOrRevert((d) =>
-          withScreenshots(
-              d, app.id, change(d.screenshots[app.id] ?? AppScreenshots())));
-    } catch (e) {
-      if (!mounted) return;
-      _snack(context.l10n.listingSaveError(errorText(context.l10n, e)));
-    }
-  }
+  Future<void> _update(AppScreenshots Function(AppScreenshots) change) =>
+      _controller.update(change);
 
   // ------------------------------------------------------------ Biblioteca
 
   Future<void> _addImages() async {
     final l = context.l10n;
-    final library = ref.read(shotLibraryProvider);
-    final files = await ref.read(shotFilePickerProvider)();
-    if (files.isEmpty) return;
-    final added = <LibraryImage>[];
-    final bad = <String>[];
-    for (final f in files) {
-      try {
-        added.add(await library.add(
-            app.id, f.name, await f.readAsBytes(), DateTime.now()));
-      } on NotAnImage {
-        bad.add(f.name);
-      } catch (e) {
-        bad.add('${f.name} (${errorText(l, e)})');
-      }
-    }
-    if (added.isNotEmpty) {
-      await _update((s) => added.fold(s, (a, img) => a.withImage(img)));
-    }
+    final bad = await _controller.addImages(l);
     if (bad.isNotEmpty) _snack(l.shotsNotImages(bad.join(', ')));
   }
 
@@ -199,32 +178,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     return platforms.contains(_platform) ? _platform : platforms.firstOrNull;
   }
 
-  /// Relee las tiendas con borrador y calcula el plan.
-  Future<(ShotPlan, AppleShotsState?)> _computeFresh() async {
-    final shots = _shots();
-    final stores = {for (final s in shots.draft.keys) s.store};
-    AppleShotsState? apple;
-    GoogleShotsSnapshot? google;
-    if (stores.contains(Store.apple) && _hasApple) {
-      apple = await ref
-          .refresh(appleShotsProvider((app.id, _currentPlatform())).future);
-    }
-    if (stores.contains(Store.google) && _hasGoogle) {
-      // Solo las ranuras con borrador: el plan no mira otras, y cada ranura
-      // es una consulta a la cuota diaria de Google.
-      final listing = await ref.read(googleListingProvider(app.id).future);
-      final err = listing.googleError;
-      if (err != null) throw err;
-      final langs = listing.google?.locales.keys.toList() ?? const <String>[];
-      google = await ref
-          .read(screenshotOpsProvider)
-          .readGoogle(app.googlePackage!, googleDraftSlots(shots, langs));
-    }
-    return (
-      planScreenshots(app, shots, apple: apple, google: google),
-      apple,
-    );
-  }
+  Future<(ShotPlan, AppleShotsState?)> _computeFresh() =>
+      _controller.computeFresh(_currentPlatform());
 
   void _showError(Object e) => _snack(errorText(context.l10n, e));
 
@@ -358,51 +313,11 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
 
   Future<void> _apply() async {
     final l = context.l10n;
-    // Lo que hace falta después se toma ya: si la página se cierra, el
-    // historial y el borrador se guardan igual.
-    final ops = ref.read(screenshotOpsProvider);
-    final library = ref.read(shotLibraryProvider);
-    final store = ref.read(localDataProvider.notifier);
-    final appRef = app;
+    final controller = _controller;
     final platform = _currentPlatform();
-
-    // El borrador con el que se envió y la lectura de App Store de ese
-    // momento: el avance y el resultado los necesitan.
-    AppScreenshots? used;
-    AppleShotsState? freshApple;
-
-    final flow = ApplyFlow<(ShotPlan, AppleShotsState?), ShotApplyResult>(
-      read: _computeFresh,
-      canApply: (r) => r.$1.canApply,
-      // Lo que se envía tiene que ser exactamente lo confirmado.
-      covers: (confirmed, fresh) => fresh.$1 == confirmed.$1,
-      send: (r, report) {
-        final (plan, apple) = r;
-        freshApple = apple;
-        final shots = used = _shots();
-        return applyScreenshots(
-          appRef,
-          shots,
-          plan,
-          requests: kShotRequests,
-          apple: apple,
-          bytesOf: (img) => library.bytes(appRef.id, img),
-          appleOps: _hasApple ? ops.apple(appRef.appleAppId!) : null,
-          googleOps: _hasGoogle ? ops.google(appRef.googlePackage!) : null,
-          confirmGoogle: (_) => _confirmGoogleReview(plan, shots),
-          onProgress: report,
-        );
-      },
-      history: (_, res) => screenshotHistoryEntries(appRef, res, DateTime.now(),
-          productName: l.shotsHistoryName(appRef.name),
-          describe: (r) => shotIssueText(l, r, used!)),
-      saveHistory: store.addHistory,
-      saveDraft: (r, res) => store.mutateOrRevert((d) => withScreenshots(
-          d,
-          appRef.id,
-          screenshotsAfterApply(
-              d.screenshots[appRef.id] ?? AppScreenshots(), r.$1, res))),
-    );
+    final run = controller.applyRun(l,
+        read: _computeFresh, confirmGoogle: _confirmGoogleReview);
+    final flow = run.flow;
 
     final ApplyOutcome<(ShotPlan, AppleShotsState?), ShotApplyResult> outcome;
     try {
@@ -416,7 +331,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               : l.shotsSendingTitle,
           note: _hasApple ? l.shotsSendingNote : null,
           units: l.writeProgressImages,
-          detail: (p) => shotProgressLine(l, p, freshApple),
+          detail: (p) => shotProgressLine(l, p, run.freshApple),
           work: work,
         ),
       );
@@ -448,10 +363,9 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           if (outcome.draftError != null)
             l.listingSaveError(errorText(l, outcome.draftError!)),
         ];
-        await _showResult(result, used!, warnings);
+        await _showResult(result, run.used!, warnings);
         if (!mounted) return;
-        ref.invalidate(appleShotsProvider((appRef.id, platform)));
-        ref.invalidate(googleShotsProvider(appRef.id));
+        controller.rereadAfter(platform);
     }
   }
 
