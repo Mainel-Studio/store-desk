@@ -8,7 +8,7 @@ import '../core/desk_log.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
-import '../data/api_exception.dart';
+import '../core/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import '../data/report_library.dart';

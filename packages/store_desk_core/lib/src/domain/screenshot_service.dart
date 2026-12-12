@@ -5,7 +5,7 @@ import '../core/local_data.dart';
 import '../core/models.dart';
 import '../core/screenshots.dart';
 import '../core/write_progress.dart';
-import '../data/api_exception.dart';
+import '../core/api_exception.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 

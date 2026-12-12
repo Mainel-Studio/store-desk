@@ -4,7 +4,7 @@ import 'dart:io' show HttpException, SocketException;
 import 'package:http/http.dart' as http;
 
 import '../core/desk_log.dart';
-import 'api_exception.dart';
+import '../core/api_exception.dart';
 
 final _log = deskLogger('http');
 

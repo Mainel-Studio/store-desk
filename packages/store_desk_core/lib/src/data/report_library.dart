@@ -4,7 +4,7 @@ import 'dart:io';
 
 import '../core/desk_log.dart';
 import '../core/overview.dart';
-import 'api_exception.dart';
+import '../core/api_exception.dart';
 import 'apple/asc_client.dart';
 import 'google/play_client.dart';
 import 'local/mac_paths.dart';

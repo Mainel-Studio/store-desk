@@ -1,4 +1,4 @@
-import '../data/api_exception.dart';
+import 'api_exception.dart';
 import 'models.dart';
 
 /// Every user-visible message the core produces. The Flutter app maps each

@@ -1,6 +1,6 @@
+import '../core/google_offers.dart';
 import '../core/core_text.dart';
 import '../core/models.dart';
-import '../data/google/play_client.dart';
 import 'desk_queries.dart';
 import 'discount_service.dart';
 

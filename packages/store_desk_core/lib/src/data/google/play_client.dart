@@ -8,7 +8,9 @@ import '../../core/models.dart';
 import '../../core/releases.dart';
 import '../../core/screenshots.dart';
 import '../../core/core_text.dart';
-import '../api_exception.dart';
+import '../../core/google_offers.dart';
+import '../../ports/store_readers.dart';
+import '../../core/api_exception.dart';
 import '../retry_policy.dart';
 
 /// Cliente mínimo de la Google Play Android Publisher API v3.
@@ -16,7 +18,7 @@ import '../retry_policy.dart';
 ///
 /// Rutas de pago único según la doc oficial: `oneTimeProducts` en `list` y
 /// `get`, `onetimeproducts` en `patch`.
-class PlayClient {
+class PlayClient implements GoogleReleaseReader, GoogleListingReader {
   PlayClient(this.creds,
       {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
       : _http = httpClient ?? http.Client(),
@@ -243,6 +245,7 @@ class PlayClient {
   ///
   /// Abre una edición, lee `listings` y `details`, y la borra siempre: nunca
   /// se escribe ni se confirma nada y no queda ninguna edición abierta.
+  @override
   Future<GoogleListingSnapshot> readListings(String packageName) async {
     final pkg = Uri.encodeComponent(packageName);
     final edit = await _req('POST', '/$pkg/edits', body: const {});
@@ -334,6 +337,7 @@ class PlayClient {
   /// Lanzamientos de todas las pistas (spec gestion-de-versiones, fase 1).
   /// Abre una edición temporal, lee `tracks` y la borra SIEMPRE (también si
   /// la lectura falla): nunca se confirma nada.
+  @override
   Future<GoogleTracksSnapshot> readTracks(String packageName) async {
     final pkg = Uri.encodeComponent(packageName);
     final edit = await _req('POST', '/$pkg/edits', body: const {});
@@ -1191,39 +1195,4 @@ class PlayClient {
   }
 
   void close() => _http.close();
-}
-
-/// Oferta de un producto de pago único con `discountedOffer`.
-class GoogleOffer {
-  const GoogleOffer({
-    required this.productId,
-    required this.purchaseOptionId,
-    required this.offerId,
-    required this.state,
-    this.isDiscount = true,
-    this.startTime,
-    this.endTime,
-    this.relativeByRegion = const {},
-    this.absoluteRegions = const {},
-  });
-  final String productId;
-  final String purchaseOptionId;
-  final String offerId;
-  final String state;
-  final bool isDiscount;
-  final String? startTime;
-  final String? endTime;
-  final Map<String, double> relativeByRegion;
-  final Set<String> absoluteRegions;
-}
-
-/// Una región de una oferta a crear: exactamente un descuento relativo, o
-/// uno absoluto con su moneda.
-class GoogleOfferRegion {
-  const GoogleOfferRegion(this.regionCode,
-      {this.relativeDiscount, this.absoluteDiscount, this.currency});
-  final String regionCode;
-  final double? relativeDiscount;
-  final double? absoluteDiscount;
-  final String? currency;
 }

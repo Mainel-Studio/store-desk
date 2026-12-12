@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../core/core_text.dart';
+import 'core_text.dart';
 
 class ApiException implements Exception, CodedError {
   final int status;

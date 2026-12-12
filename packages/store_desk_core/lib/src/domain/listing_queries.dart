@@ -1,8 +1,7 @@
 import '../core/listing_text.dart';
 import '../core/local_data.dart';
 import '../core/models.dart';
-import '../data/apple/asc_client.dart';
-import '../data/google/play_client.dart';
+import '../ports/store_readers.dart';
 
 /// Lectura de las fichas de una app. Un fallo de una tienda se guarda en su
 /// campo `*Error` y no tapa la otra (CA-1).
@@ -31,8 +30,8 @@ class ListingSnapshots {
 /// da null sin error; un fallo se guarda tal cual, sin sustituirlo.
 Future<ListingSnapshots> loadListingSnapshots(
   LinkedApp app, {
-  AscClient? asc,
-  PlayClient? play,
+  AppleListingReader? asc,
+  GoogleListingReader? play,
   String? applePlatform,
   DateTime Function()? now,
 }) async {
