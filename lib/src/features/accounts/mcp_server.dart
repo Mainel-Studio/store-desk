@@ -9,6 +9,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import 'package:store_desk_tools/store_desk_tools.dart';
 
 import '../../credential_writer.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import 'admob_card.dart' show admobLocalHistoryProvider;
 
@@ -147,9 +148,8 @@ class McpServerController extends Notifier<McpState> {
   }
 
   /// Enciende o apaga el servidor y lo recuerda.
-  Future<void> setEnabled(bool on) => ref
-      .read(localDataProvider.notifier)
-      .mutateOrRevert((d) => d.copyWith(mcpServerEnabled: on));
+  Future<void> setEnabled(bool on) =>
+      ref.read(settingsStoreProvider).setMcpServerEnabled(on);
 
   /// Genera una clave nueva: la anterior deja de valer al momento.
   Future<void> newKey() async {

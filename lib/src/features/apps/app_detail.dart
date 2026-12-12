@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../listing/listing_page.dart';
 import '../versions/screenshots_page.dart';
@@ -68,15 +69,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
         context.l10n.splitAppBody, context.l10n.split);
     if (!ok) return;
     final newId = _newId();
-    // Sobre la versión guardada en este momento, no sobre la que se pintó.
-    await ref.read(localDataProvider.notifier).mutate((d) {
-      final current = d.apps.where((a) => a.id == app.id).firstOrNull;
-      if (current == null) return d;
-      return d
-          .copyWith(apps: replaceAfterSplit(d.apps, splitApp(current, newId)))
-          // Borrador y caché de Google viajan con su tienda.
-          .splitListingData(current.id, newId);
-    });
+    await ref.read(appCatalogProvider).split(app.id, newId);
     ref.invalidate(productsProvider);
   }
 
@@ -84,7 +77,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
     final ok = await _confirm(context.l10n.removeAppTitle(app.name),
         context.l10n.removeAppBody, context.l10n.remove);
     if (!ok) return;
-    await ref.read(localDataProvider.notifier).deleteApp(app.id);
+    await ref.read(appCatalogProvider).remove(app.id);
     if (mounted) selectAppAndProduct(ref, null, null);
   }
 
@@ -281,21 +274,7 @@ class _MergeDialog extends ConsumerWidget {
         );
         if (ok != true) return;
       }
-      // Sobre las versiones guardadas en este momento, no las que se pintaron.
-      await ref.read(localDataProvider.notifier).mutate((d) {
-        LinkedApp? now(LinkedApp a) =>
-            a.id.isEmpty ? a : d.apps.where((x) => x.id == a.id).firstOrNull;
-        final origin = now(app);
-        final second = now(other);
-        if (origin == null || second == null || !canMerge(origin, second)) {
-          return d;
-        }
-        return d
-            .copyWith(
-                apps: replaceAfterMerge(
-                    d.apps, mergeApps(origin, second), second.id))
-            .mergeListingData(origin.id, second.id);
-      });
+      await ref.read(appCatalogProvider).merge(app, other);
       ref.invalidate(productsProvider);
       if (context.mounted) Navigator.pop(context);
     }

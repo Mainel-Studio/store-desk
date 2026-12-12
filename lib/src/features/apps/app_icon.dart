@@ -9,6 +9,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../data/local/icon_cache.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 
@@ -162,11 +163,7 @@ Future<void> showIconChoiceDialog(
         app: app, icons: icons, initial: app.iconStore ?? Store.apple),
   );
   if (choice == null) return;
-  // Sobre la versión guardada en este momento, no sobre la que se pintó.
-  await ref.read(localDataProvider.notifier).mutate((d) => d.copyWith(apps: [
-        for (final a in d.apps)
-          if (a.id == app.id) a.copyWith(iconStore: choice) else a
-      ]));
+  await ref.read(appCatalogProvider).setIconStore(app.id, choice);
 }
 
 class _IconChoiceDialog extends StatefulWidget {

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../../design_system/write_progress_view.dart';
@@ -32,7 +33,7 @@ Future<DiscountOutcome> sendDiscountCreate(
   String? googlePackage, {
   WriteProgressFn? onProgress,
 }) async {
-  final notifier = ref.read(localDataProvider.notifier);
+  final records = ref.read(discountRecordsProvider);
   final asc = ref.read(ascClientProvider);
   final play = ref.read(playClientProvider);
   final now = ref.read(discountClockProvider);
@@ -71,7 +72,7 @@ Future<DiscountOutcome> sendDiscountCreate(
                   ? () => checkGoogle(play, google, googlePackage)
                   : null),
       },
-      record: notifier.addAppleDiscount,
+      record: records.add,
       onProgress: onProgress);
   return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
@@ -80,7 +81,7 @@ Future<DiscountOutcome> sendDiscountCreate(
 Future<DiscountOutcome> sendDiscountRemove(WidgetRef ref, WritePlan plan,
     Discount d, StoreProduct product, ProductPricingData reviewed,
     {WriteProgressFn? onProgress}) async {
-  final notifier = ref.read(localDataProvider.notifier);
+  final records = ref.read(discountRecordsProvider);
   final asc = ref.read(ascClientProvider);
   final play = ref.read(playClientProvider);
   final o = await applyDiscountRemove({
@@ -92,7 +93,7 @@ Future<DiscountOutcome> sendDiscountRemove(WidgetRef ref, WritePlan plan,
     if (play != null) Store.google: play.send,
   },
       appleRecord: d.appleRecord,
-      forget: notifier.forgetAppleDiscount,
+      forget: records.forget,
       onProgress: onProgress);
   return DiscountOutcome(o.results, recordError: o.recordErrorText);
 }
@@ -124,7 +125,7 @@ Future<DiscountOutcome?> runDiscountFlow<P extends Object>(
 }) async {
   final l = context.l10n;
   // Lo que el historial necesita se toma antes de escribir en las tiendas.
-  final notifier = ref.read(localDataProvider.notifier);
+  final history = ref.read(historyLogProvider);
   final clock = ref.read(discountClockProvider);
   final flow = ApplyFlow<P?, DiscountOutcome>(
     read: () async => read(),
@@ -146,7 +147,7 @@ Future<DiscountOutcome?> runDiscountFlow<P extends Object>(
             now: clock(),
           ),
     ],
-    saveHistory: notifier.addHistory,
+    saveHistory: history.add,
     saveDraft: (_, __) async {},
   );
   final outcome = await flow.run(

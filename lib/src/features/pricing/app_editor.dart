@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import '../../design_system/desk_layout.dart';
@@ -71,7 +72,7 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
       clearApple: _appleId == null,
       clearGoogle: pkg.isEmpty,
     );
-    await ref.read(localDataProvider.notifier).upsertApp(app);
+    await ref.read(appCatalogProvider).save(app);
     selectAppAndProduct(ref, app.id, null);
     ref.invalidate(productsProvider);
     if (mounted) Navigator.pop(context);
@@ -82,7 +83,7 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
       setState(() => _confirmDelete = true);
       return;
     }
-    await ref.read(localDataProvider.notifier).deleteApp(widget.existing!.id);
+    await ref.read(appCatalogProvider).remove(widget.existing!.id);
     selectAppAndProduct(ref, null, null);
     if (mounted) Navigator.pop(context);
   }

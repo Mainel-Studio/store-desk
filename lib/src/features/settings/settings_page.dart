@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../design_system/desk_layout.dart';
 import '../../data/local/local_store.dart';
 import '../../design_system/store_theme.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../accounts/accounts_page.dart';
 import 'rate_tables_page.dart';
@@ -174,7 +175,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
   Timer? _rvSave;
   String Function(AppLocalizations)? _msg;
 
-  LocalDataNotifier? _notifier;
+  SettingsStore? _settings;
 
   @override
   void dispose() {
@@ -189,9 +190,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
 
   void _saveRegionsVersion(String text) {
     final v = text.trim().isEmpty ? '2022/02' : text.trim();
-    _notifier
-        ?.mutate((d) => d.copyWith(googleRegionsVersion: v))
-        .catchError((Object _) {});
+    _settings?.setGoogleRegionsVersion(v).catchError((Object _) {});
   }
 
   /// La versión de regiones se guarda sola, tras una pausa corta al escribir.
@@ -234,8 +233,8 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
       _rv.text = local.googleRegionsVersion;
       _filled = true;
     }
-    final notifier = ref.read(localDataProvider.notifier);
-    _notifier = notifier;
+    final settings = ref.read(settingsStoreProvider);
+    _settings = settings;
     // Not lazy: the form is short and every row stays reachable.
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -262,8 +261,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                           Appearance.dark: strings.themeDark,
                         },
                         saveError: strings.appearanceSaveError,
-                        onChanged: (value) => notifier
-                            .mutate((d) => d.copyWith(appearance: value)),
+                        onChanged: settings.setAppearance,
                       ),
                     ),
                     DeskRow(
@@ -279,8 +277,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                           AppLanguage.en: 'English',
                         },
                         saveError: strings.languageSaveError,
-                        onChanged: (value) =>
-                            notifier.mutate((d) => d.copyWith(language: value)),
+                        onChanged: settings.setLanguage,
                       ),
                     ),
                   ]),
@@ -295,8 +292,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                       subtitle: strings.useStoreFxHelp,
                       trailing: DeskSwitch(
                         value: local.useStoreFx,
-                        onChanged: (v) =>
-                            notifier.mutate((d) => d.copyWith(useStoreFx: v)),
+                        onChanged: settings.setUseStoreFx,
                       ),
                     ),
                     DeskRow(
@@ -304,8 +300,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                       subtitle: strings.preserveSubscribersHelp,
                       trailing: DeskSwitch(
                         value: local.preserveCurrentSubscribers,
-                        onChanged: (v) => notifier.mutate(
-                            (d) => d.copyWith(preserveCurrentSubscribers: v)),
+                        onChanged: settings.setPreserveCurrentSubscribers,
                       ),
                     ),
                     DeskRow(

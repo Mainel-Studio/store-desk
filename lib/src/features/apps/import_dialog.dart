@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../pricing/app_editor.dart';
 import '../../l10n.dart';
@@ -40,9 +41,7 @@ class _ImportState extends ConsumerState<_Import> {
             selected: _selected.contains(_key(c)),
             acceptMerge: !_rejectedMerge.contains(_key(c))),
     ];
-    await ref
-        .read(localDataProvider.notifier)
-        .mutate((d) => d.copyWith(apps: applyImport(d.apps, choices, newId)));
+    await ref.read(appCatalogProvider).import(choices, newId);
     ref.invalidate(productsProvider);
     if (mounted) Navigator.pop(context);
   }
