@@ -162,7 +162,9 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     final texts =
         ref.read(localDataProvider).valueOrNull?.listingDrafts[app.id] ??
             ListingDraft();
-    return planRelease(app,
+    return planRelease(
+        requests: kReleaseRequests,
+        app,
         draft: draft,
         texts: texts,
         appleListing: listing,
@@ -269,6 +271,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
       // de fuera de la lista).
       covers: (confirmed, fresh) => fresh == confirmed,
       send: (plan, report) => applyRelease(
+        requests: kReleaseRequests,
         plan,
         appleSend: senders.apple,
         appleListingReread: reread,

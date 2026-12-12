@@ -105,7 +105,9 @@ ListingDraft _texts() => ListingDraft().withEdit(
     'Novedades de la 2.3.0.');
 
 ReleasePlan _planNew({ReleaseDraft? draft, GoogleTracksSnapshot? tracks}) =>
-    planRelease(_app,
+    planRelease(
+        requests: kReleaseRequests,
+        _app,
         draft: draft ?? _draft(),
         texts: _texts(),
         appleListing: _listing(),
@@ -177,7 +179,9 @@ void main() {
     });
 
     test('con versión editable de otro número no se prepara nada', () {
-      final p = planRelease(_app,
+      final p = planRelease(
+          requests: kReleaseRequests,
+          _app,
           draft: _draft(),
           texts: _texts(),
           appleListing: _listing(
@@ -208,7 +212,9 @@ void main() {
     });
 
     test('un «Preparar versión» distinto en Textos bloquea', () {
-      final p = planRelease(_app,
+      final p = planRelease(
+          requests: kReleaseRequests,
+          _app,
           draft: _draft(),
           texts: _texts().withPendingVersion(
               const PendingVersion(platform: 'IOS', versionString: '2.4.0')),
@@ -220,7 +226,9 @@ void main() {
 
     test('versión editable del mismo número: id real y sin repetir lo igual',
         () {
-      final p = planRelease(_app,
+      final p = planRelease(
+          requests: kReleaseRequests,
+          _app,
           draft: _draft(),
           texts: _texts(),
           appleListing: _listing(
@@ -257,7 +265,9 @@ void main() {
 
     test('quitar un despliegue que no ha empezado; uno empezado no se toca',
         () {
-      ReleasePlan plan(String state) => planRelease(_app,
+      ReleasePlan plan(String state) => planRelease(
+              requests: kReleaseRequests,
+              _app,
               draft: ReleaseDraft(
                   versionString: '2.3.0',
                   applePlatform: 'IOS',
@@ -313,7 +323,7 @@ void main() {
     });
 
     test('sin lecturas no hay plan', () {
-      final p = planRelease(_app, draft: _draft());
+      final p = planRelease(requests: kReleaseRequests, _app, draft: _draft());
       expect(p.blockers.map((b) => b.reason),
           ['noAppleReading', 'noGoogleReading']);
     });
@@ -335,6 +345,7 @@ void main() {
     });
 
     Future<ReleaseApplyResult> apply(ReleasePlan p) => applyRelease(
+          requests: kReleaseRequests,
           p,
           appleSend: (w) async {
             sent.add('${w.method} ${w.url}');
@@ -441,7 +452,8 @@ void main() {
 
     test('un plan con bloqueos no se aplica', () async {
       await expectLater(
-          apply(planRelease(_app, draft: _draft())), throwsStateError);
+          apply(planRelease(requests: kReleaseRequests, _app, draft: _draft())),
+          throwsStateError);
       expect(sent, isEmpty);
     });
   });
