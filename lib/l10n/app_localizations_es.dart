@@ -1733,6 +1733,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get versionsEditWhatsNew => 'Editar novedades';
 
   @override
+  String get fieldResizeHint =>
+      'Arrastra para cambiar la altura. Doble clic para volver a la automática.';
+
+  @override
   String get listingFieldAppleWhatsNew => 'Novedades';
 
   @override

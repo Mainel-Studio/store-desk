@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../design_system/desk_resizable_field.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
@@ -215,12 +216,25 @@ class _ListingFieldCellState extends State<ListingFieldCell> {
           ]),
           const SizedBox(height: DeskSpace.xxs),
           if (widget.editable)
-            TextField(
-              controller: _controller,
-              minLines: 1,
-              maxLines: 6,
-              onChanged: widget.onChanged,
-            )
+            // Los textos largos llevan tirador para darles altura.
+            if (widget.limit > kLongFieldLimit)
+              DeskResizableField(
+                builder: (context, height) => TextField(
+                  controller: _controller,
+                  minLines: height == null ? 1 : null,
+                  maxLines: height == null ? 6 : null,
+                  expands: height != null,
+                  textAlignVertical: TextAlignVertical.top,
+                  onChanged: widget.onChanged,
+                ),
+              )
+            else
+              TextField(
+                controller: _controller,
+                minLines: 1,
+                maxLines: 6,
+                onChanged: widget.onChanged,
+              )
           else
             SelectableText(_value),
           for (final i in widget.issues)

@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/desk_locale_list.dart';
+import '../../design_system/desk_resizable_field.dart';
 import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
@@ -881,16 +882,26 @@ class _InitialTextFieldState extends State<_InitialTextField> {
   }
 
   @override
-  Widget build(BuildContext context) => TextField(
-        controller: _c,
-        enabled: widget.enabled,
-        maxLength: widget.maxLength,
-        maxLines: widget.maxLength != null && widget.maxLength! > 100 ? 4 : 1,
-        minLines: 1,
-        decoration:
-            InputDecoration(labelText: widget.label, hintText: widget.hint),
-        onChanged: widget.onChanged,
-      );
+  Widget build(BuildContext context) {
+    final long =
+        widget.maxLength != null && widget.maxLength! > kLongFieldLimit;
+    Widget field(double? height) => TextField(
+          controller: _c,
+          enabled: widget.enabled,
+          maxLength: widget.maxLength,
+          maxLines: height != null ? null : (long ? 4 : 1),
+          minLines: height != null ? null : 1,
+          expands: height != null,
+          textAlignVertical: height != null ? TextAlignVertical.top : null,
+          decoration:
+              InputDecoration(labelText: widget.label, hintText: widget.hint),
+          onChanged: widget.onChanged,
+        );
+    // Los textos largos llevan tirador para darles altura.
+    return long
+        ? DeskResizableField(builder: (context, height) => field(height))
+        : field(null);
+  }
 }
 
 // ------------------------------------------------------------- Textos

@@ -509,6 +509,7 @@
   "listingWhatsNewEdit": "Edit in Versions",
   "listingWhatsNewEmpty": "No release notes written.",
   "versionsEditWhatsNew": "Edit release notes",
+  "fieldResizeHint": "Drag to change the height. Double-click to go back to automatic.",
   "listingFieldAppleWhatsNew": "What's new",
   "listingFieldGoogleTitle": "Title",
   "listingFieldGoogleShortDescription": "Short description",
