@@ -89,6 +89,7 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
     final WritePlan plan;
     try {
       plan = buildRemove(
+          requests: kDiscountRequests,
           product: _p,
           data: reviewed,
           discount: d,

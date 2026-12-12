@@ -170,6 +170,7 @@ DiscountDraft draft(DateTime s, DateTime e, [int p = 30]) =>
 DiscountCreatePlan createGoogle(
         {DiscountDraft? d, List<GoogleOffer> offers = const []}) =>
     buildCreate(
+        requests: kDiscountRequests,
         product: _google,
         data: googleData(),
         draft: d ?? draft(DateTime(2026, 12, 10), DateTime(2026, 12, 16)),
@@ -180,6 +181,7 @@ DiscountCreatePlan createGoogle(
         googlePackage: _pkg);
 
 DiscountCreatePlan createApple() => buildCreate(
+    requests: kDiscountRequests,
     product: _apple,
     data: appleData(_plain),
     draft: draft(DateTime(2026, 12, 10), DateTime(2026, 12, 16)),
@@ -405,6 +407,7 @@ void main() {
           'Ya no está en App Store Connect: se creó con Store Desk y se cambió o retiró fuera.');
       expect(hasBlockingDiscount(ds), isFalse);
       final c = buildCreate(
+          requests: kDiscountRequests,
           product: _apple,
           data: appleData(_plain),
           draft: draft(DateTime(2026, 12, 10), DateTime(2026, 12, 16)),
@@ -568,6 +571,7 @@ void main() {
           readGoogle([offer('a', 'ACTIVE', '2026-12-01T08:00:00Z', null)]);
       expect(
           () => buildCreate(
+              requests: kDiscountRequests,
               product: _google,
               data: googleData(),
               draft: draft(DateTime(2026, 12, 10), DateTime(2026, 12, 16)),
@@ -619,6 +623,7 @@ void main() {
     test('crear en un producto sin soporte lanza StateError', () {
       expect(
           () => buildCreate(
+              requests: kDiscountRequests,
               product: const StoreProduct(
                   store: Store.apple,
                   kind: ProductKind.subscription,
@@ -665,6 +670,7 @@ void main() {
     test('empezar hoy es startTooSoon solo en Apple', () {
       expect(
           () => buildCreate(
+              requests: kDiscountRequests,
               product: _apple,
               data: appleData(_plain),
               draft: draft(today, DateTime(2026, 12, 9)),
@@ -738,6 +744,7 @@ void main() {
     test('sin paquete o sin opción de compra falla', () {
       expect(
           () => buildCreate(
+              requests: kDiscountRequests,
               product: _google,
               data: googleData(),
               draft: draft(DateTime(2026, 12, 10), DateTime(2026, 12, 16)),
@@ -768,6 +775,7 @@ void main() {
     test('un precio con fecha previo lo rechaza el plan de Apple', () {
       expect(
           () => buildCreate(
+              requests: kDiscountRequests,
               product: _apple,
               data: appleData([
                 entry('USA', 'p-usa-1.99', null, null),
@@ -790,7 +798,10 @@ void main() {
       ]).single;
       expect(
           () => buildRemove(
-              product: _apple, data: appleData(_plain), discount: j),
+              requests: kDiscountRequests,
+              product: _apple,
+              data: appleData(_plain),
+              discount: j),
           throwsA(isA<StateError>().having((e) => e.message, 'message',
               contains('Creado fuera de Store Desk'))));
     });
@@ -812,7 +823,11 @@ void main() {
               offers: const [],
               nowUtc: _now)
           .single;
-      final plan = buildRemove(product: _apple, data: data, discount: d);
+      final plan = buildRemove(
+          requests: kDiscountRequests,
+          product: _apple,
+          data: data,
+          discount: d);
       expect(plan.store, Store.apple);
       expect(plan.writes, hasLength(1));
     });
@@ -820,6 +835,7 @@ void main() {
     test('Google: desactiva la oferta, también si es de la consola', () {
       final ds = readGoogle(fixtureOffers());
       final plan = buildRemove(
+          requests: kDiscountRequests,
           product: _google,
           data: googleData(),
           discount: ds[0],

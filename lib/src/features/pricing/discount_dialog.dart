@@ -594,6 +594,7 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
       }
       try {
         _plans[t.store] = buildCreate(
+          requests: kDiscountRequests,
           product: t.product,
           data: t.data!,
           draft: draft,
