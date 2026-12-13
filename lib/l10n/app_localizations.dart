@@ -4079,7 +4079,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseVersionCodes.
   ///
   /// In es, this message translates to:
-  /// **'versionCodes'**
+  /// **'Códigos de versión'**
   String get releaseVersionCodes;
 
   /// No description provided for @releaseVersionCodesHint.
@@ -4181,7 +4181,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseConfirmNote.
   ///
   /// In es, this message translates to:
-  /// **'No se publica nada. En Google Play queda un borrador en producción; el resto de cambios de la edición se envía a revisión. Con la publicación gestionada activada, nada se publica hasta que pulses «Publicar» en Play Console.'**
+  /// **'No se publica nada. En Google Play la versión queda en borrador en el carril elegido; el resto de cambios de la edición se envía a revisión. Con la publicación gestionada activada, nada se publica hasta que pulses «Publicar» en Play Console.'**
   String get releaseConfirmNote;
 
   /// No description provided for @releaseStoreChanged.
@@ -4241,8 +4241,8 @@ abstract class AppLocalizations {
   /// No description provided for @releaseStepGoogleDraft.
   ///
   /// In es, this message translates to:
-  /// **'Borrador en producción: {name}'**
-  String releaseStepGoogleDraft(String name);
+  /// **'{track}, en borrador: {name}'**
+  String releaseStepGoogleDraft(String track, String name);
 
   /// No description provided for @releaseStepGoogleReplaces.
   ///
@@ -5207,44 +5207,44 @@ abstract class AppLocalizations {
 
   /// No description provided for @shotsGoogleStageNote.
   ///
-  /// In en, this message translates to:
-  /// **'Google Play uploads and validates these slots in a temporary edit. Do not run this during another Play deployment. Nothing is sent for review until you confirm again. Selected App Store slots are applied normally.'**
+  /// In es, this message translates to:
+  /// **'Google Play sube y valida estas ranuras en una edición temporal. No lo hagas durante otro despliegue de Play. No se envía nada a revisión hasta que vuelvas a confirmar. Las ranuras de App Store seleccionadas se aplican normalmente.'**
   String get shotsGoogleStageNote;
 
   /// No description provided for @shotsApplyAppleNote.
   ///
-  /// In en, this message translates to:
-  /// **'The screenshots currently in these App Store slots will be replaced.'**
+  /// In es, this message translates to:
+  /// **'Se sustituyen las capturas que hay ahora en estas ranuras de App Store.'**
   String get shotsApplyAppleNote;
 
   /// No description provided for @shotsGoogleStageAction.
   ///
-  /// In en, this message translates to:
-  /// **'Upload and validate'**
+  /// In es, this message translates to:
+  /// **'Subir y validar'**
   String get shotsGoogleStageAction;
 
   /// No description provided for @shotsGoogleStageReady.
   ///
-  /// In en, this message translates to:
-  /// **'All selected Google Play slots were uploaded and validated in one temporary edit. They have not been sent for review. The edit can expire or be invalidated by another change.'**
+  /// In es, this message translates to:
+  /// **'Todas las ranuras de Google Play seleccionadas se han subido y validado en una edición temporal. No se han enviado a revisión. La edición puede caducar o invalidarse si se hace otro cambio.'**
   String get shotsGoogleStageReady;
 
   /// No description provided for @shotsGoogleReviewAction.
   ///
-  /// In en, this message translates to:
-  /// **'Send to Google Play for review'**
+  /// In es, this message translates to:
+  /// **'Enviar a revisión en Google Play'**
   String get shotsGoogleReviewAction;
 
   /// No description provided for @shotsGoogleKeepDraft.
   ///
-  /// In en, this message translates to:
-  /// **'Keep local draft'**
+  /// In es, this message translates to:
+  /// **'Conservar borrador local'**
   String get shotsGoogleKeepDraft;
 
   /// No description provided for @shotsGoogleKeptDraft.
   ///
-  /// In en, this message translates to:
-  /// **'Not sent. The local draft is kept.'**
+  /// In es, this message translates to:
+  /// **'No se ha enviado. Se conserva el borrador local.'**
   String get shotsGoogleKeptDraft;
 
   /// No description provided for @shotsSendingTitle.
@@ -6201,17 +6201,17 @@ abstract class AppLocalizations {
   /// **'Con cambio de respaldo'**
   String get pricingFilterFallback;
 
-  /// No description provided for @pricingPendingSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}'**
-  String pricingPendingSummary(int count, String product, String store);
-
   /// No description provided for @pricingPendingStore.
   ///
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product}'**
   String pricingPendingStore(int count, String product);
+
+  /// No description provided for @pricingPendingSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 territorio} other{{count} territorios}} de {product} en {store}'**
+  String pricingPendingSummary(int count, String product, String store);
 
   /// No description provided for @pricingPendingNone.
   ///
@@ -6404,6 +6404,115 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo descargar: {error}'**
   String rateDownloadFailed(String error);
+
+  /// No description provided for @coreGoogleBundleMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede leer el .aab: {path}. Vuelve a elegirlo.'**
+  String coreGoogleBundleMissing(String path);
+
+  /// No description provided for @coreGoogleBundleChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'El .aab {file} ha cambiado desde que lo elegiste. No se ha subido. Vuelve a elegirlo.'**
+  String coreGoogleBundleChanged(String file);
+
+  /// No description provided for @coreGoogleBundleUnreadable.
+  ///
+  /// In es, this message translates to:
+  /// **'{file} no es un Android App Bundle (.aab) que Store Desk sepa leer.'**
+  String coreGoogleBundleUnreadable(String file);
+
+  /// No description provided for @releaseGoogleTrack.
+  ///
+  /// In es, this message translates to:
+  /// **'Carril'**
+  String get releaseGoogleTrack;
+
+  /// No description provided for @releaseGoogleTrackHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'La versión queda en borrador en este carril. La lanzas tú desde Play Console.'**
+  String get releaseGoogleTrackHelp;
+
+  /// No description provided for @releaseBundleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'App bundle (.aab)'**
+  String get releaseBundleTitle;
+
+  /// No description provided for @releaseBundleHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional. Se sube al aplicar y su versionCode se añade a la versión. Sin .aab, elige un versionCode que ya esté en Google Play.'**
+  String get releaseBundleHelp;
+
+  /// No description provided for @releaseBundlePick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir .aab…'**
+  String get releaseBundlePick;
+
+  /// No description provided for @releaseBundleRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el .aab'**
+  String get releaseBundleRemove;
+
+  /// No description provided for @releaseBundleReading.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo el .aab…'**
+  String get releaseBundleReading;
+
+  /// No description provided for @releaseBundleInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'{file} · {package} · versionCode {code} · {size}'**
+  String releaseBundleInfo(
+      String file, String package, String code, String size);
+
+  /// No description provided for @releaseStepGoogleUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir {file}'**
+  String releaseStepGoogleUpload(String file);
+
+  /// No description provided for @releaseBlockAlreadyInTrack.
+  ///
+  /// In es, this message translates to:
+  /// **'El versionCode {code} ya está en este carril.'**
+  String releaseBlockAlreadyInTrack(String code);
+
+  /// No description provided for @releaseBlockNoTrack.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un carril de Google Play.'**
+  String get releaseBlockNoTrack;
+
+  /// No description provided for @releaseBlockBundleOtherPackage.
+  ///
+  /// In es, this message translates to:
+  /// **'El .aab es de otra app ({package}).'**
+  String releaseBlockBundleOtherPackage(String package);
+
+  /// No description provided for @releaseBlockBundleAlreadyUploaded.
+  ///
+  /// In es, this message translates to:
+  /// **'El versionCode {code} ya está subido a Google Play: quita el .aab y elige ese versionCode.'**
+  String releaseBlockBundleAlreadyUploaded(String code);
+
+  /// No description provided for @releaseBlockBundleCodeNotInRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'El versionCode {code} del .aab no está marcado en la versión.'**
+  String releaseBlockBundleCodeNotInRelease(String code);
+
+  /// No description provided for @releaseSkipBundleCodeChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Google leyó otro versionCode en el .aab: no se ha cambiado nada.'**
+  String get releaseSkipBundleCodeChanged;
 }
 
 class _AppLocalizationsDelegate

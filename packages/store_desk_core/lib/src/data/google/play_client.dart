@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io' show File, FileSystemException, RandomAccessFile;
+
+import 'package:crypto/crypto.dart' show sha256;
 
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:http/http.dart' as http;
@@ -370,9 +373,11 @@ class PlayClient
     try {
       final j = await _req('GET', '$editPath/tracks');
       final releases = <GoogleTrackRelease>[];
+      final names = <String>[];
       for (final t in ((j['tracks'] as List?) ?? const []).whereType<Map>()) {
         final track = t['track'];
         if (track is! String || track.isEmpty) continue;
+        names.add(track);
         releases.addAll(trackReleasesFromJson(track, t));
       }
       // Los AAB subidos solo ayudan a elegir versionCodes al preparar una
@@ -388,7 +393,8 @@ class PlayClient
       } on ApiException {
         bundles = const [];
       }
-      snapshot = GoogleTracksSnapshot(releases, bundleVersionCodes: bundles);
+      snapshot = GoogleTracksSnapshot(releases,
+          bundleVersionCodes: bundles, trackNames: names);
     } catch (e, st) {
       readError = e;
       readStack = st;
@@ -546,6 +552,134 @@ class PlayClient
     }
     final j = jsonDecode(r.body) as Map<String, dynamic>;
     return _shot((j['image'] as Map?) ?? const {});
+  }
+
+  // ------------------------------------------------- App bundles (.aab)
+
+  /// Trozo de cada envío al subir un .aab: múltiplo de 256 KiB, como pide
+  /// la subida reanudable de Google.
+  static const kBundleChunk = 8 * 1024 * 1024;
+
+  static String _bundlesUploadUrl(String pkg, String editId) =>
+      '$_uploadBase/${encodeListingSegment(pkg)}/edits/'
+      '${_editSegment(editId)}/bundles?uploadType=resumable';
+
+  /// La subida de [file] tal como se enseña en Simular: describe el archivo,
+  /// no lleva sus bytes. La envía [uploadBundle].
+  /// https://developers.google.com/android-publisher/api-ref/rest/v3/edits.bundles/upload
+  static WriteRequest uploadBundleRequest(
+          String pkg, String editId, GoogleBundleFile file) =>
+      WriteRequest('POST', _bundlesUploadUrl(pkg, editId), {
+        'file': file.fileName,
+        'bytes': file.size,
+        'sha256': file.sha256,
+        'versionCode': file.versionCode,
+      });
+
+  /// Sube el .aab de [file] a la edición [editId] por trozos (subida
+  /// reanudable: un corte de red sigue donde se quedó) y devuelve el
+  /// versionCode que Google le reconoce. Antes comprueba que el archivo es
+  /// el mismo que se eligió (tamaño y SHA-256). [onBytes] avisa del avance.
+  Future<String> uploadBundle(
+      String packageName, String editId, GoogleBundleFile file,
+      {void Function(int sent, int total)? onBytes}) async {
+    final f = File(file.path);
+    final int size;
+    final String? digest;
+    try {
+      // Con el sandbox de macOS, el permiso de leer un archivo elegido dura
+      // lo que dura la app abierta.
+      size = await f.length();
+      digest = size == file.size
+          ? (await sha256.bind(f.openRead()).first).toString()
+          : null;
+    } on FileSystemException {
+      throw ApiException.coded(
+          0, CoreText(CoreCode.googleBundleMissing, [file.path]));
+    }
+    if (digest != file.sha256) {
+      throw ApiException.coded(
+          0, CoreText(CoreCode.googleBundleChanged, [file.fileName]));
+    }
+    final start = Uri.parse(_bundlesUploadUrl(packageName, editId));
+    final session = await sendWithRetry(() async {
+      final req = http.Request('POST', start)
+        ..headers['Authorization'] = 'Bearer ${await _bearer()}'
+        ..headers['X-Upload-Content-Type'] = 'application/octet-stream'
+        ..headers['X-Upload-Content-Length'] = '$size';
+      return http.Response.fromStream(await _http.send(req));
+    }, method: 'POST', wait: _retryDelay, uri: start);
+    if (session.statusCode >= 400) {
+      throw ApiException.fromGoogle(session.statusCode, session.body);
+    }
+    final location = session.headers['location'];
+    final target = location == null ? null : Uri.tryParse(location);
+    if (target == null || target.host != start.host) {
+      throw ApiException(0, 'Google no devolvió dónde subir el .aab.');
+    }
+
+    final raf = await f.open();
+    try {
+      var offset = 0;
+      onBytes?.call(0, size);
+      while (true) {
+        var retrying = false;
+        final r = await sendWithRetry(() async {
+          if (retrying) {
+            // Tras un fallo, se pregunta a Google cuánto recibió.
+            final q = await _putUpload(target, 'bytes */$size', const []);
+            if (q.statusCode == 200 || q.statusCode == 201) return q;
+            if (q.statusCode != 308) return q;
+            offset = _uploadedUpTo(q);
+          }
+          retrying = true;
+          final bytes = await _readChunk(raf, offset, size);
+          final end = offset + bytes.length - 1;
+          return _putUpload(target, 'bytes $offset-$end/$size', bytes);
+        }, method: 'PUT', wait: _retryDelay, uri: target);
+        if (r.statusCode == 308) {
+          offset = _uploadedUpTo(r);
+          onBytes?.call(offset, size);
+          continue;
+        }
+        if (r.statusCode >= 400) {
+          throw ApiException.fromGoogle(r.statusCode, r.body);
+        }
+        onBytes?.call(size, size);
+        final j = jsonDecode(r.body);
+        final code = j is Map ? j['versionCode'] : null;
+        if (code == null) {
+          throw ApiException(0, 'Google no devolvió el versionCode del .aab.');
+        }
+        return '$code';
+      }
+    } finally {
+      await raf.close();
+    }
+  }
+
+  Future<http.Response> _putUpload(
+      Uri target, String range, List<int> bytes) async {
+    final req = http.Request('PUT', target)
+      ..headers['Authorization'] = 'Bearer ${await _bearer()}'
+      ..headers['Content-Range'] = range
+      ..headers['Content-Type'] = 'application/octet-stream'
+      ..bodyBytes = bytes;
+    return http.Response.fromStream(await _http.send(req));
+  }
+
+  /// Primer byte que Google aún no tiene, según la cabecera `Range` de un
+  /// 308 («bytes=0-1234»). Sin cabecera, no tiene ninguno.
+  static int _uploadedUpTo(http.Response r) {
+    final m = RegExp(r'bytes=0-(\d+)').firstMatch(r.headers['range'] ?? '');
+    return m == null ? 0 : int.parse(m.group(1)!) + 1;
+  }
+
+  static Future<List<int>> _readChunk(
+      RandomAccessFile raf, int offset, int size) async {
+    await raf.setPosition(offset);
+    final n = (size - offset).clamp(0, kBundleChunk);
+    return raf.read(n);
   }
 
   // ---------------------------------------------------- Informes (storage)

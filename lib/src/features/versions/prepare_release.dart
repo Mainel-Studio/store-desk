@@ -14,6 +14,9 @@ import '../../l10n.dart';
 import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../listing/listing_flow.dart';
+import 'package:file_selector/file_selector.dart' show XFile;
+
+import 'versions_overview.dart' show versionTrackLabel;
 import 'versions_page.dart' show versionPlatformLabel;
 import 'release_controller.dart';
 import 'release_labels.dart';
@@ -215,7 +218,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
           context,
           title: l.releaseApplying,
           units: l.writeProgressRequests,
-          detail: (p) => p.store?.label,
+          detail: (p) => [p.store?.label, p.target].nonNulls.join(' · '),
           work: work,
         ),
       );
@@ -541,17 +544,85 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     return '${b.version} · ${MaterialLocalizations.of(context).formatShortDate(d)}';
   }
 
+  Future<void> _pickBundle() async {
+    final l = context.l10n;
+    final XFile? picked;
+    try {
+      picked = await ref.read(bundleFilePickerProvider)();
+    } catch (e) {
+      _showError(e);
+      return;
+    }
+    if (picked == null || !mounted) return;
+    try {
+      await _progress(
+          l.releaseBundleReading, () => _controller.setBundle(picked!.path));
+    } catch (e) {
+      _showError(e);
+    }
+  }
+
+  Widget _bundleRow(ReleaseDraft draft) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final b = draft.googleBundle;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l.releaseBundleTitle),
+      const SizedBox(height: DeskSpace.xs),
+      if (b == null)
+        OutlinedButton.icon(
+          key: const ValueKey('release-bundle-pick'),
+          onPressed: _pickBundle,
+          icon: const Icon(Icons.upload_file, size: DeskSize.smallIcon),
+          label: Text(l.releaseBundlePick),
+        )
+      else
+        Row(children: [
+          const Icon(Icons.android, size: DeskSize.smallIcon),
+          const SizedBox(width: DeskSpace.xs),
+          Flexible(
+            child: Text(
+              l.releaseBundleInfo(
+                  b.fileName, b.packageName, b.versionCode, _megabytes(b.size)),
+              key: const ValueKey('release-bundle-info'),
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('release-bundle-change'),
+            tooltip: l.releaseBundlePick,
+            icon: const Icon(Icons.swap_horiz, size: DeskSize.smallIcon),
+            onPressed: _pickBundle,
+          ),
+          IconButton(
+            key: const ValueKey('release-bundle-remove'),
+            tooltip: l.releaseBundleRemove,
+            icon: const Icon(Icons.close, size: DeskSize.smallIcon),
+            onPressed: _controller.removeBundle,
+          ),
+        ]),
+      const SizedBox(height: DeskSpace.xxs),
+      Text(l.releaseBundleHelp, style: theme.textTheme.bodySmall),
+    ]);
+  }
+
+  static String _megabytes(int bytes) =>
+      '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+
   Widget _googleSection(ReleaseDraft draft, GoogleTracksSnapshot? tracks) {
     final l = context.l10n;
     final on = draft.google;
-    final inProduction = <String>{
-      for (final r
-          in tracks?.inTrack('production') ?? const <GoogleTrackRelease>[])
+    final track = draft.googleTrack;
+    final trackChoices = {
+      ...(tracks?.selectableTracks ?? kGoogleStandardTracks),
+      track,
+    }.toList();
+    final inTrack = <String>{
+      for (final r in tracks?.inTrack(track) ?? const <GoogleTrackRelease>[])
         if (r.status != 'draft') ...r.versionCodes
     };
     final available = [
       for (final c in tracks?.bundleVersionCodes ?? const <String>[])
-        if (!inProduction.contains(c)) c
+        if (!inTrack.contains(c)) c
     ]..sort((a, b) => (int.tryParse(b) ?? 0).compareTo(int.tryParse(a) ?? 0));
     return DeskGroup(children: [
       DeskRow(
@@ -567,6 +638,29 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
           padding: const EdgeInsets.all(DeskSpace.sm),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text(l.releaseGoogleTrack),
+              const SizedBox(width: DeskSpace.sm),
+              DropdownButton<String>(
+                key: const ValueKey('release-google-track'),
+                value: track,
+                items: [
+                  for (final t in trackChoices)
+                    DropdownMenuItem(
+                        key: ValueKey('release-track-$t'),
+                        value: t,
+                        child: Text(versionTrackLabel(l, t))),
+                ],
+                onChanged: (t) {
+                  if (t != null) _update((d) => d.copyWith(googleTrack: t));
+                },
+              ),
+            ]),
+            Text(l.releaseGoogleTrackHelp,
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: DeskSpace.md),
+            _bundleRow(draft),
+            const SizedBox(height: DeskSpace.md),
             Text(l.releaseVersionCodes),
             const SizedBox(height: DeskSpace.xs),
             if (available.isNotEmpty)
@@ -622,7 +716,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     final platform = draft.applePlatform;
     final liveNotes = <String, String>{
       for (final r
-          in tracks?.inTrack('production') ?? const <GoogleTrackRelease>[])
+          in tracks?.inTrack(draft.googleTrack) ?? const <GoogleTrackRelease>[])
         if (r.status != 'draft') ...r.releaseNotes
     };
     // App Store: los idiomas de la versión. Google Play: los que ya tienen

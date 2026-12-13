@@ -182,9 +182,25 @@ puede ir justo después de la fase 2.
 
 ## Non-goals / out of scope
 
-- **Subir binarios** (IPA/AAB). Store Desk usa las builds y versionCodes que ya están en la tienda
-  (subidos por Xcode Cloud, Xcode, Transporter o CI). Ver punto a aclarar 1.
-- TestFlight y pistas de prueba más allá de leerlas como origen de versionCodes.
+- **Subir binarios de App Store** (IPA). Store Desk usa las builds que ya están en App Store Connect
+  (subidas por Xcode Cloud, Xcode, Transporter o CI). Ver punto a aclarar 1. El AAB de Google Play
+  sí se sube desde 2026-12-13: ver «Subir .aab a Google Play».
+- TestFlight.
+
+## Subir .aab a Google Play (añadido 2026-12-13)
+
+Manel lo pidió el 2026-12-13: subir el .aab desde «Preparar versión» y elegir el carril.
+
+- **CA-B1.** Given «Preparar en Google Play», When Manel elige carril (prueba interna, cerrada,
+  abierta, producción o una pista cerrada propia), Then el lanzamiento se prepara en ese carril.
+- **CA-B2.** When Manel elige un .aab, Then Store Desk lee en el Mac su paquete y versionCode, y el
+  versionCode entra en la versión. Elegir no sube nada.
+- **CA-B3.** Simular enseña la subida (archivo, versionCode) y el borrador en el carril, sin enviar nada.
+- **CA-B4.** Un .aab de otra app, con un versionCode ya subido o sin marcar en la versión, bloquea.
+- **CA-B5.** Aplicar abre una edición, sube el .aab por trozos (subida reanudable), pone el
+  lanzamiento **en borrador** en el carril y confirma. Si el archivo cambió desde que se eligió, o
+  Google lee otro versionCode, no se cambia nada y la edición se borra.
+- **CA-B6.** Store Desk nunca lanza la versión: siempre queda en borrador; se lanza desde Play Console.
 - Primera publicación de una app nueva (alta de la app, clasificación por edad, privacidad, datos de
   seguridad de Google).
 - Páginas de producto personalizadas, experimentos de ficha y eventos dentro de la app.
@@ -281,3 +297,5 @@ de cada fase la hace Manel desde su Mac con una app y una versión que él elija
 - 2026-12-10 — borrador inicial a partir de la petición de Manel, para aprobar antes de implementar.
 - 2026-12-10 — Manel la aprueba con el orden de fases propuesto: capturas en la fase 5 y Store Desk
   no sube binarios (puntos 1 y 2 resueltos con la recomendación).
+- 2026-12-13 — Manel pide subir el .aab a Google Play eligiendo el carril. Se añade «Subir .aab a
+  Google Play» (CA-B1 a CA-B6); los IPA de App Store siguen fuera.

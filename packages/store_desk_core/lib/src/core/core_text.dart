@@ -24,6 +24,9 @@ enum CoreCode {
   notServiceAccount,
   adMobRelink,
   keychainSaveFailed,
+  googleBundleMissing,
+  googleBundleChanged,
+  googleBundleUnreadable,
 
   // Product list issues.
   missingCredentials,
@@ -284,5 +287,12 @@ String _spanish(CoreText t) {
     CoreCode.discountRecordDeleteFailed =>
       'Se retiró en ${Store.apple.label} pero no se pudo '
           'borrar el registro local: ${s(0)}.',
+    CoreCode.googleBundleMissing =>
+      'No se puede leer el .aab: ${s(0)}. Vuelve a elegirlo.',
+    CoreCode.googleBundleChanged =>
+      'El .aab ${s(0)} ha cambiado desde que lo elegiste. No se ha subido. '
+          'Vuelve a elegirlo.',
+    CoreCode.googleBundleUnreadable =>
+      '${s(0)} no es un Android App Bundle (.aab) que Store Desk sepa leer.',
   };
 }

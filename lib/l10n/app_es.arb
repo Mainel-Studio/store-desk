@@ -2008,7 +2008,7 @@
       }
     }
   },
-  "releaseConfirmNote": "No se publica nada. En Google Play queda un borrador en producción; el resto de cambios de la edición se envía a revisión. Con la publicación gestionada activada, nada se publica hasta que pulses «Publicar» en Play Console.",
+  "releaseConfirmNote": "No se publica nada. En Google Play la versión queda en borrador en el carril elegido; el resto de cambios de la edición se envía a revisión. Con la publicación gestionada activada, nada se publica hasta que pulses «Publicar» en Play Console.",
   "releaseStoreChanged": "Las tiendas cambiaron mientras confirmabas. No se ha enviado nada: vuelve a simular.",
   "releaseResultTitle": "Resultado",
   "releaseStepCreateVersion": "Crear la versión {version} ({platform})",
@@ -2049,9 +2049,12 @@
   "releaseStepPhasedOn": "Activar el despliegue en 7 días",
   "releaseStepPhasedOff": "Quitar el despliegue en 7 días",
   "releaseStepGoogleEdit": "Abrir una edición",
-  "releaseStepGoogleDraft": "Borrador en producción: {name}",
+  "releaseStepGoogleDraft": "{track}, en borrador: {name}",
   "@releaseStepGoogleDraft": {
     "placeholders": {
+      "track": {
+        "type": "String"
+      },
       "name": {
         "type": "String"
       }
@@ -3136,5 +3139,95 @@
   "plrDownloaded": "{count, plural, =1{1 índice descargado} other{{count} índices descargados}} (datos de {year}) · {missing, plural, =0{todos los países al día} =1{1 país sin dato, se queda como estaba} other{{missing} países sin dato, se quedan como estaban}}. Revisa y guarda como versión nueva.",
   "@plrDownloaded": {"placeholders": {"count": {"type": "int"}, "year": {"type": "String"}, "missing": {"type": "int"}}},
   "rateDownloadFailed": "No se pudo descargar: {error}",
-  "@rateDownloadFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@rateDownloadFailed": {"placeholders": {"error": {"type": "String"}}},
+  "coreGoogleBundleMissing": "No se puede leer el .aab: {path}. Vuelve a elegirlo.",
+  "@coreGoogleBundleMissing": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "coreGoogleBundleChanged": "El .aab {file} ha cambiado desde que lo elegiste. No se ha subido. Vuelve a elegirlo.",
+  "@coreGoogleBundleChanged": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "coreGoogleBundleUnreadable": "{file} no es un Android App Bundle (.aab) que Store Desk sepa leer.",
+  "@coreGoogleBundleUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseGoogleTrack": "Carril",
+  "releaseGoogleTrackHelp": "La versión queda en borrador en este carril. La lanzas tú desde Play Console.",
+  "releaseBundleTitle": "App bundle (.aab)",
+  "releaseBundleHelp": "Opcional. Se sube al aplicar y su versionCode se añade a la versión. Sin .aab, elige un versionCode que ya esté en Google Play.",
+  "releaseBundlePick": "Elegir .aab…",
+  "releaseBundleRemove": "Quitar el .aab",
+  "releaseBundleReading": "Leyendo el .aab…",
+  "releaseBundleInfo": "{file} · {package} · versionCode {code} · {size}",
+  "@releaseBundleInfo": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseStepGoogleUpload": "Subir {file}",
+  "@releaseStepGoogleUpload": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockAlreadyInTrack": "El versionCode {code} ya está en este carril.",
+  "@releaseBlockAlreadyInTrack": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockNoTrack": "Elige un carril de Google Play.",
+  "releaseBlockBundleOtherPackage": "El .aab es de otra app ({package}).",
+  "@releaseBlockBundleOtherPackage": {
+    "placeholders": {
+      "package": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockBundleAlreadyUploaded": "El versionCode {code} ya está subido a Google Play: quita el .aab y elige ese versionCode.",
+  "@releaseBlockBundleAlreadyUploaded": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseBlockBundleCodeNotInRelease": "El versionCode {code} del .aab no está marcado en la versión.",
+  "@releaseBlockBundleCodeNotInRelease": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseSkipBundleCodeChanged": "Google leyó otro versionCode en el .aab: no se ha cambiado nada."
 }

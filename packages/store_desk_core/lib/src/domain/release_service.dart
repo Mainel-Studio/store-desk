@@ -18,6 +18,7 @@ enum ReleaseStepKind {
   applePhasedOn,
   applePhasedOff,
   googleInsertEdit,
+  googleUploadBundle,
   googleUpdateTrack,
   googleCommit,
 }
@@ -29,10 +30,14 @@ class ReleaseStep {
     required this.request,
     this.before,
     this.after,
+    this.track,
   });
   final Store store;
   final ReleaseStepKind kind;
   final WriteRequest request;
+
+  /// Pista de Google del lanzamiento (`googleUpdateTrack`).
+  final String? track;
 
   /// Lo que hay y lo que quedará, en texto, para la confirmación.
   final String? before;
@@ -114,10 +119,10 @@ class ReleasePlan {
   /// Versión editable de App Store que se prepara; null si se crea.
   final AppleStoreVersion? appleVersion;
 
-  /// Borrador de producción de Google que el nuevo sustituye.
+  /// Borrador de la pista de Google que el nuevo sustituye.
   final GoogleTrackRelease? googleReplacedDraft;
 
-  /// Lanzamientos de producción que se conservan tal cual.
+  /// Lanzamientos de la pista que se conservan tal cual.
   final List<GoogleTrackRelease> googleKept;
 
   bool get isEmpty => listing.steps.isEmpty && steps.isEmpty;
@@ -234,30 +239,55 @@ ReleasePlan planRelease(
   // ---------------------------------------------------------- Google Play
   if (draft.google) {
     final pkg = app.googlePackage;
+    final track = draft.googleTrack.trim();
+    final bundle = draft.googleBundle;
     if (pkg == null) {
       blockers.add(const ReleaseBlocker(Store.google, 'noGoogleApp'));
     } else if (googleTracks == null) {
       blockers.add(const ReleaseBlocker(Store.google, 'noGoogleReading'));
+    } else if (track.isEmpty) {
+      blockers.add(const ReleaseBlocker(Store.google, 'noTrack'));
     } else {
-      final production = googleTracks.inTrack('production');
+      final inTrack = googleTracks.inTrack(track);
       kept = [
-        for (final r in production)
+        for (final r in inTrack)
           if (r.status != 'draft') r
       ];
-      replaced = production.where((r) => r.status == 'draft').firstOrNull;
+      replaced = inTrack.where((r) => r.status == 'draft').firstOrNull;
       final before = blockers.length;
       final codes = draft.googleVersionCodes;
+      if (bundle != null) {
+        if (bundle.packageName != pkg) {
+          blockers.add(ReleaseBlocker(
+              Store.google, 'bundleOtherPackage', bundle.packageName));
+        }
+        if (googleTracks.bundleVersionCodes.contains(bundle.versionCode)) {
+          // Google no deja subir dos veces el mismo versionCode: se elige
+          // el que ya está sin subir nada.
+          blockers.add(ReleaseBlocker(
+              Store.google, 'bundleAlreadyUploaded', bundle.versionCode));
+        }
+        if (!codes.contains(bundle.versionCode)) {
+          blockers.add(ReleaseBlocker(
+              Store.google, 'bundleCodeNotInRelease', bundle.versionCode));
+        }
+      }
       if (codes.isEmpty) {
         blockers.add(const ReleaseBlocker(Store.google, 'noVersionCodes'));
       }
       for (final c in codes) {
         if (int.tryParse(c) == null) {
           blockers.add(ReleaseBlocker(Store.google, 'badVersionCode', c));
+        } else if (c == bundle?.versionCode) {
+          // El que se sube ahora: aún no está en Google Play.
         } else if (googleTracks.bundleVersionCodes.isNotEmpty &&
             !googleTracks.bundleVersionCodes.contains(c)) {
           blockers.add(ReleaseBlocker(Store.google, 'unknownVersionCode', c));
         } else if (kept.any((r) => r.versionCodes.contains(c))) {
-          blockers.add(ReleaseBlocker(Store.google, 'alreadyInProduction', c));
+          blockers.add(ReleaseBlocker(
+              Store.google,
+              track == 'production' ? 'alreadyInProduction' : 'alreadyInTrack',
+              c));
         }
       }
       for (final e in draft.googleNotes.entries) {
@@ -272,7 +302,9 @@ ReleasePlan planRelease(
       }
       if (blockers.length == before) {
         final release = googleDraftRelease(draft);
-        if (replaced != null && _deepEq(replaced.raw, release)) {
+        if (bundle == null &&
+            replaced != null &&
+            _deepEq(replaced.raw, release)) {
           skipped.add(const ReleaseSkip(Store.google, 'unchanged'));
         } else {
           steps
@@ -281,13 +313,24 @@ ReleasePlan planRelease(
               kind: ReleaseStepKind.googleInsertEdit,
               request: requests.google.insertEdit(pkg),
             ))
+            ..addAll([
+              if (bundle != null)
+                ReleaseStep(
+                  store: Store.google,
+                  kind: ReleaseStepKind.googleUploadBundle,
+                  request:
+                      requests.google.uploadBundle(pkg, kGoogleEditId, bundle),
+                  after: '${bundle.fileName} · ${bundle.versionCode}',
+                ),
+            ])
             ..add(ReleaseStep(
               store: Store.google,
               kind: ReleaseStepKind.googleUpdateTrack,
-              request: requests.google.updateTrack(pkg, kGoogleEditId,
-                  'production', [for (final r in kept) r.raw!, release]),
+              request: requests.google.updateTrack(pkg, kGoogleEditId, track,
+                  [for (final r in kept) r.raw!, release]),
               before: replaced == null ? null : _googleLabel(replaced),
               after: '${release['name'] ?? codes.join(', ')}',
+              track: track,
             ))
             ..add(ReleaseStep(
               store: Store.google,
@@ -446,8 +489,15 @@ class ReleaseApplyResult {
 
 typedef AppleVersionsReread = Future<List<AppleStoreVersion>> Function();
 typedef GoogleTrackReread = Future<List<GoogleTrackRelease>> Function(
-    String editId);
+    String editId, String track);
 typedef GoogleEditDelete = Future<void> Function(String editId);
+
+/// Sube el .aab a la edición abierta y devuelve el versionCode que Google
+/// le reconoce.
+/// [onBytes] avisa de lo subido.
+typedef GoogleBundleUpload = Future<String> Function(
+    String editId, GoogleBundleFile file,
+    {void Function(int sent, int total)? onBytes});
 
 ApiException _asApi(Object e) => e is ApiException ? e : ApiException(0, '$e');
 
@@ -457,7 +507,9 @@ ApiException _asApi(Object e) => e is ApiException ? e : ApiException(0, '$e');
 ///
 /// App Store: si la versión se crea aquí, su id se busca releyendo las
 /// versiones ([appleVersions]); cada paso falla o sale por su cuenta.
-/// Google: dentro de la edición nueva se relee producción ([googleTrack]);
+/// Google: si hay .aab, se sube primero ([googleUpload]) y su versionCode
+/// tiene que ser el leído al elegirlo. Dentro de la edición se relee la
+/// pista del lanzamiento ([googleTrack]);
 /// si lo que no es borrador ya no es lo simulado, no se envía nada y la
 /// edición se borra ([googleDeleteEdit]). Un fallo antes del commit también
 /// la borra; un commit sin respuesta clara no (podría estar aplicado).
@@ -469,6 +521,7 @@ Future<ReleaseApplyResult> applyRelease(
   required ListingSender googleSend,
   required GoogleTrackReread googleTrack,
   required GoogleEditDelete googleDeleteEdit,
+  GoogleBundleUpload? googleUpload,
   required ReleaseRequests requests,
   WriteProgressFn? onProgress,
 }) async {
@@ -556,8 +609,8 @@ Future<ReleaseApplyResult> applyRelease(
   ];
   ApiException? cleanup;
   if (google.isNotEmpty) {
-    cleanup = await _applyGoogle(
-        plan, google, results, googleSend, googleTrack, googleDeleteEdit);
+    cleanup = await _applyGoogle(plan, google, results, googleSend, googleTrack,
+        googleDeleteEdit, googleUpload, meter);
   }
   meter.finish();
   return ReleaseApplyResult(
@@ -571,6 +624,8 @@ Future<ApiException?> _applyGoogle(
   ListingSender send,
   GoogleTrackReread readTrack,
   GoogleEditDelete deleteEdit,
+  GoogleBundleUpload? upload,
+  WriteProgressMeter meter,
 ) async {
   final start = results.length;
   String? editId;
@@ -595,8 +650,33 @@ Future<ApiException?> _applyGoogle(
         continue;
       }
       final values = {kGoogleEditId: editId!};
+      if (s.kind == ReleaseStepKind.googleUploadBundle) {
+        final file = plan.draft.googleBundle!;
+        if (upload == null) {
+          throw StateError('No hay cómo subir el .aab.');
+        }
+        final code = await countedSend<GoogleBundleFile, String>(
+            (f) => upload(editId!, f,
+                onBytes: (sent, total) => meter.at(
+                    store: Store.google,
+                    target: '.aab ${total <= 0 ? 0 : sent * 100 ~/ total} %',
+                    batch: meter.done + 1,
+                    batches: meter.total)),
+            meter,
+            Store.google)(file);
+        if (code != file.versionCode) {
+          results.add(ReleaseStepResult(
+              step: s,
+              outcome: ReleaseStepOutcome.conflict,
+              reason: 'bundleCodeChanged'));
+          stopReason = 'bundleCodeChanged';
+          continue;
+        }
+        results.add(ReleaseStepResult(step: s, outcome: ReleaseStepOutcome.ok));
+        continue;
+      }
       if (s.kind == ReleaseStepKind.googleUpdateTrack) {
-        final fresh = await readTrack(editId);
+        final fresh = await readTrack(editId, s.track ?? 'production');
         final now = [
           for (final r in fresh)
             if (r.status != 'draft') r.raw
@@ -675,7 +755,9 @@ ReleaseDraft? releaseDraftAfterApply(ReleaseDraft d, ReleaseApplyResult r) {
         google: false,
         googleVersionCodes: const [],
         googleName: () => null,
-        googleNotes: const {});
+        googleNotes: const {},
+        googleTrack: 'production',
+        googleBundle: () => null);
   }
   return next.apple || next.google ? next : null;
 }
@@ -719,6 +801,7 @@ List<HistoryEntry> releaseHistoryEntries(
         'version': plan.draft.versionString,
         'before': s.before ?? '',
         'after': s.after ?? '',
+        if (s.track != null) 'track': s.track,
         'ok': unknown ? null : ok,
         if (unknown) 'outcome': 'unknown',
         'message': ok

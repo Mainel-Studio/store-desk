@@ -1,4 +1,5 @@
 import '../core/models.dart';
+import '../core/releases.dart';
 import 'listing_writing.dart';
 
 // Puertos de la escritura de versiones. El dominio decide qué se prepara
@@ -19,6 +20,10 @@ abstract interface class AppleReleaseRequests {
 /// Las peticiones de versión de Google Play, dentro de una edición.
 abstract interface class GoogleReleaseRequests {
   WriteRequest insertEdit(String pkg);
+
+  /// Subida de un .aab a la edición. La petición describe el archivo (no
+  /// lleva los bytes): quien aplica lo sube con el cliente de la tienda.
+  WriteRequest uploadBundle(String pkg, String editId, GoogleBundleFile file);
   WriteRequest updateTrack(String pkg, String editId, String track,
       List<Map<String, Object?>> releases);
   WriteRequest commit(String pkg, String editId);

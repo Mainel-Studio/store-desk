@@ -2706,7 +2706,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releaseConfirmNote =>
-      'Nothing is released. On Google Play a production draft is left; the other changes in the edit are sent for review. With managed publishing on, nothing goes live until you press «Publish» in Play Console.';
+      'Nothing is released. On Google Play the release is left as a draft on the chosen track; the other changes in the edit are sent for review. With managed publishing on, nothing goes live until you press «Publish» in Play Console.';
 
   @override
   String get releaseStoreChanged =>
@@ -2745,8 +2745,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get releaseStepGoogleEdit => 'Open an edit';
 
   @override
-  String releaseStepGoogleDraft(String name) {
-    return 'Production draft: $name';
+  String releaseStepGoogleDraft(String track, String name) {
+    return '$track, as a draft: $name';
   }
 
   @override
@@ -4107,17 +4107,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pricingFilterFallback => 'Fallback exchange rate';
 
   @override
-  String pricingPendingSummary(int count, String product, String store) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count regions',
-      one: '1 region',
-    );
-    return '$_temp0 of $product on $store';
-  }
-
-  @override
   String pricingPendingStore(int count, String product) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4126,6 +4115,17 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 region',
     );
     return '$_temp0 of $product';
+  }
+
+  @override
+  String pricingPendingSummary(int count, String product, String store) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regions',
+      one: '1 region',
+    );
+    return '$_temp0 of $product on $store';
   }
 
   @override
@@ -4285,4 +4285,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String rateDownloadFailed(String error) {
     return 'Couldn\'t download: $error';
   }
+
+  @override
+  String coreGoogleBundleMissing(String path) {
+    return 'The .aab cannot be read: $path. Pick it again.';
+  }
+
+  @override
+  String coreGoogleBundleChanged(String file) {
+    return 'The .aab $file has changed since you picked it. It was not uploaded. Pick it again.';
+  }
+
+  @override
+  String coreGoogleBundleUnreadable(String file) {
+    return '$file is not an Android App Bundle (.aab) that Store Desk can read.';
+  }
+
+  @override
+  String get releaseGoogleTrack => 'Track';
+
+  @override
+  String get releaseGoogleTrackHelp =>
+      'The release is left as a draft on this track. You roll it out yourself from Play Console.';
+
+  @override
+  String get releaseBundleTitle => 'App bundle (.aab)';
+
+  @override
+  String get releaseBundleHelp =>
+      'Optional. It is uploaded when you apply, and its versionCode is added to the release. Without an .aab, pick a versionCode already on Google Play.';
+
+  @override
+  String get releaseBundlePick => 'Choose .aab…';
+
+  @override
+  String get releaseBundleRemove => 'Remove the .aab';
+
+  @override
+  String get releaseBundleReading => 'Reading the .aab…';
+
+  @override
+  String releaseBundleInfo(
+      String file, String package, String code, String size) {
+    return '$file · $package · versionCode $code · $size';
+  }
+
+  @override
+  String releaseStepGoogleUpload(String file) {
+    return 'Upload $file';
+  }
+
+  @override
+  String releaseBlockAlreadyInTrack(String code) {
+    return 'versionCode $code is already on this track.';
+  }
+
+  @override
+  String get releaseBlockNoTrack => 'Choose a Google Play track.';
+
+  @override
+  String releaseBlockBundleOtherPackage(String package) {
+    return 'The .aab belongs to another app ($package).';
+  }
+
+  @override
+  String releaseBlockBundleAlreadyUploaded(String code) {
+    return 'versionCode $code is already uploaded to Google Play: remove the .aab and pick that versionCode.';
+  }
+
+  @override
+  String releaseBlockBundleCodeNotInRelease(String code) {
+    return 'The .aab versionCode $code is not selected in the release.';
+  }
+
+  @override
+  String get releaseSkipBundleCodeChanged =>
+      'Google read a different versionCode in the .aab: nothing was changed.';
 }
