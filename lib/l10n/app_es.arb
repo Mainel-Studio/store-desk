@@ -1986,7 +1986,7 @@
   "releaseGoogleName": "Nombre del lanzamiento",
   "releaseNotesTitle": "Novedades",
   "releaseCopyFromApple": "Copiar de App Store",
-  "releaseNoLocales": "No hay idiomas: lee la ficha de App Store o escribe las notas de Google en Textos.",
+  "releaseNoLocales": "No hay idiomas: abre Textos para leer la ficha de Google Play o de App Store.",
   "releaseDiscard": "Descartar borrador",
   "releaseDiscardTitle": "¿Descartar el borrador de versión?",
   "releaseDiscardBody": "Se borra lo que has preparado en este Mac. Las novedades de App Store siguen en Textos. No se envía nada a las tiendas.",

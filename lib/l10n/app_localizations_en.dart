@@ -2666,7 +2666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get releaseNoLocales =>
-      'No languages: read the App Store listing or write the Google notes in Texts.';
+      'No languages yet: open Texts to read the Google Play or App Store listing.';
 
   @override
   String get releaseDiscard => 'Discard draft';

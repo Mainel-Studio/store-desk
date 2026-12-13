@@ -2665,7 +2665,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releaseNoLocales =>
-      'No hay idiomas: lee la ficha de App Store o escribe las notas de Google en Textos.';
+      'No hay idiomas: abre Textos para leer la ficha de Google Play o de App Store.';
 
   @override
   String get releaseDiscard => 'Descartar borrador';

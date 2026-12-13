@@ -951,7 +951,7 @@
   "releaseGoogleName": "Release name",
   "releaseNotesTitle": "What's new",
   "releaseCopyFromApple": "Copy from App Store",
-  "releaseNoLocales": "No languages: read the App Store listing or write the Google notes in Texts.",
+  "releaseNoLocales": "No languages yet: open Texts to read the Google Play or App Store listing.",
   "releaseDiscard": "Discard draft",
   "releaseDiscardTitle": "Discard the version draft?",
   "releaseDiscardBody": "What you prepared on this Mac is deleted. The App Store what's new stays in Texts. Nothing is sent to the stores.",

@@ -4109,7 +4109,7 @@ abstract class AppLocalizations {
   /// No description provided for @releaseNoLocales.
   ///
   /// In es, this message translates to:
-  /// **'No hay idiomas: lee la ficha de App Store o escribe las notas de Google en Textos.'**
+  /// **'No hay idiomas: abre Textos para leer la ficha de Google Play o de App Store.'**
   String get releaseNoLocales;
 
   /// No description provided for @releaseDiscard.

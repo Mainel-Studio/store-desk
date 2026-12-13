@@ -95,12 +95,15 @@ class _Harness {
   late _MemoryStore store;
 
   Future<void> open(WidgetTester tester, ReleaseDraft draft,
-      {String opener = 'versions-prepare'}) async {
+      {String opener = 'versions-prepare',
+      Map<String, CachedGoogleListing> googleListing = const {}}) async {
     tester.view.physicalSize = const Size(1400, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    store = _MemoryStore(
-        LocalData(apps: const [_app], releaseDrafts: {'a1': draft}));
+    store = _MemoryStore(LocalData(
+        apps: const [_app],
+        releaseDrafts: {'a1': draft},
+        googleListingCache: googleListing));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         localStoreProvider.overrideWithValue(store),
@@ -302,6 +305,50 @@ void main() {
     ]);
     expect(h.deleted, isEmpty);
     expect(h.store.data.releaseDrafts, isEmpty);
+  });
+
+  testWidgets(
+      'las notas de versión de Google salen con los idiomas de su ficha '
+      'y viajan con el .aab', (tester) async {
+    final h = _Harness();
+    await h.open(tester, ReleaseDraft(versionString: '2.3.0', google: true),
+        googleListing: {
+          'a1': CachedGoogleListing(
+              snapshot: GoogleListingSnapshot(locales: const {
+                'en-US': {},
+                'fr-FR': {},
+              }),
+              readAt: DateTime.utc(2026, 12, 13)),
+        });
+    for (final loc in ['en-US', 'fr-FR']) {
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('release-notes-google')),
+              matching: find.byWidgetPredicate((w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key as ValueKey<String>)
+                      .value
+                      .startsWith('release-google-notes-$loc-'))),
+          findsOneWidget,
+          reason: loc);
+    }
+    await tester.tap(find.byKey(const ValueKey('release-bundle-pick')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byWidgetPredicate((w) =>
+                w.key is ValueKey<String> &&
+                (w.key as ValueKey<String>)
+                    .value
+                    .startsWith('release-google-notes-fr-FR-')),
+            matching: find.byType(TextField)),
+        'Mode sombre.');
+    await tester.pumpAndSettle();
+    final d = h.store.data.releaseDrafts['a1']!;
+    expect(d.googleNotes, {'fr-FR': 'Mode sombre.'});
+    expect(googleDraftRelease(d)['releaseNotes'], [
+      {'language': 'fr-FR', 'text': 'Mode sombre.'}
+    ]);
   });
 
   testWidgets('quitar el .aab quita también su versionCode', (tester) async {

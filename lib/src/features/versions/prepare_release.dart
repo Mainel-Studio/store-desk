@@ -380,7 +380,10 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
           _storeHeading(Store.google),
           _googleSection(draft, tracks),
           if (draft.google)
-            _notesSection(Store.google, draft, texts, listing, tracks),
+            _notesSection(Store.google, draft, texts, listing, tracks,
+                googleLanguages:
+                    local?.googleListingCache[app.id]?.snapshot.locales.keys ??
+                        const <String>[]),
           const SizedBox(height: DeskSpace.xl),
         ],
         Wrap(spacing: DeskSpace.sm, runSpacing: DeskSpace.sm, children: [
@@ -710,7 +713,8 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
   /// Las novedades de una tienda, un campo por idioma. Cada tienda lleva
   /// las suyas dentro de su bloque: no se mezclan en una misma fila.
   Widget _notesSection(Store store, ReleaseDraft draft, ListingDraft texts,
-      AppleListingSnapshot? listing, GoogleTracksSnapshot? tracks) {
+      AppleListingSnapshot? listing, GoogleTracksSnapshot? tracks,
+      {Iterable<String> googleLanguages = const []}) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final platform = draft.applePlatform;
@@ -719,13 +723,18 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
           in tracks?.inTrack(draft.googleTrack) ?? const <GoogleTrackRelease>[])
         if (r.status != 'draft') ...r.releaseNotes
     };
-    // App Store: los idiomas de la versión. Google Play: los que ya tienen
-    // novedades y, si también se prepara App Store, los de allí, para poder
+    // App Store: los idiomas de la versión. Google Play: los de su ficha
+    // (última lectura guardada), los que ya tienen novedades en cualquier
+    // carril y, si también se prepara App Store, los de allí, para poder
     // copiarlas.
     final locales = <String>{
       if (draft.apple) ...?listing?.locales.keys,
       if (store == Store.google) ...draft.googleNotes.keys,
       if (store == Store.google) ...liveNotes.keys,
+      if (store == Store.google) ...googleLanguages,
+      if (store == Store.google)
+        for (final r in tracks?.releases ?? const <GoogleTrackRelease>[])
+          ...r.releaseNotes.keys,
     }.toList()
       ..sort();
     DraftKey key(String locale) => DraftKey(
