@@ -585,3 +585,11 @@ final googleShotsProvider = FutureProvider.autoDispose
   _keepFor(ref, kStoreReadCache);
   return snap;
 });
+
+/// Fuente pública de tipos de cambio para Ajustes › PPP (sin clave).
+final exchangeRateSourceProvider =
+    Provider<ExchangeRateSource>((ref) => ExchangeRateApiClient());
+
+/// Fuente pública de índices de nivel de precios para Ajustes › PPP.
+final priceLevelSourceProvider =
+    Provider<PriceLevelSource>((ref) => WorldBankClient());

@@ -1464,6 +1464,12 @@
   "shotsSelEmpty": "Empty slot…",
   "shotsSelEmptyTitle": "Empty a slot?",
   "shotsSelEmptyBody": "Choose the slot to leave empty in {count, plural, =1{1 language} other{{count} languages}} ({locales}). Applying removes its images from the store. Undo it with “Leave as in the store”.",
-  "shotsSelEmptyNothing": "That slot is already empty in the store for the selected languages."
+  "shotsSelEmptyNothing": "That slot is already empty in the store for the selected languages.",
+  "downloadFx": "Download current rates",
+  "downloadPlr": "Download from the World Bank",
+  "downloadNeedsOwnTable": "To download exchange rates or indices, duplicate this PPP: the built-in one can't be edited.",
+  "rateSourcesAttribution": "Free public sources, no key: exchange rates by ExchangeRate-API (exchangerate-api.com, once a day) and the World Bank price level index (PA.NUS.GDP.PLI, CC BY 4.0). Downloaded values aren't kept until «Save as new version».",
+  "fxDownloaded": "{count, plural, =1{1 exchange rate downloaded} other{{count} exchange rates downloaded}} ({date}) · {missing, plural, =0{every currency up to date} =1{1 currency without data, left as it was} other{{missing} currencies without data, left as they were}}. Review and save as a new version.",
+  "plrDownloaded": "{count, plural, =1{1 index downloaded} other{{count} indices downloaded}} ({year} data) · {missing, plural, =0{every country up to date} =1{1 country without data, left as it was} other{{missing} countries without data, left as they were}}. Review and save as a new version.",
+  "rateDownloadFailed": "Couldn't download: {error}"
 }
-

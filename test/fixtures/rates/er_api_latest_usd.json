@@ -1,0 +1,19 @@
+{
+  "result": "success",
+  "provider": "https://www.exchangerate-api.com",
+  "documentation": "https://www.exchangerate-api.com/docs/free",
+  "terms_of_use": "https://www.exchangerate-api.com/terms",
+  "time_last_update_unix": 1765497751,
+  "time_last_update_utc": "Fri, 12 Dec 2025 00:02:31 +0000",
+  "time_next_update_unix": 1765584621,
+  "time_next_update_utc": "Sat, 13 Dec 2025 00:10:21 +0000",
+  "time_eol_unix": 0,
+  "base_code": "USD",
+  "rates": {
+    "USD": 1,
+    "EUR": 0.851234,
+    "JPY": 155.4321,
+    "NGN": 1455.5,
+    "XYZ": 2.5
+  }
+}

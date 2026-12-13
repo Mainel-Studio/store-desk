@@ -50,7 +50,7 @@ LocalData _withTable({String? defaultId, List<LinkedApp> apps = const []}) {
 }
 
 Future<_MemoryStore> _openTables(WidgetTester tester, LocalData data,
-    {bool failSaves = false}) async {
+    {bool failSaves = false, List<Override> extra = const []}) async {
   tester.view.physicalSize = const Size(1280, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -59,6 +59,7 @@ Future<_MemoryStore> _openTables(WidgetTester tester, LocalData data,
     overrides: [
       localStoreProvider.overrideWithValue(store),
       credentialsProvider.overrideWith(_NoCredentials.new),
+      ...extra,
     ],
     child: const StoreDeskApp(),
   ));
@@ -78,6 +79,29 @@ Future<void> _tapKey(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
   await tester.tap(f);
   await tester.pumpAndSettle();
+}
+
+class _FakeFx implements ExchangeRateSource {
+  _FakeFx({this.fail = false});
+  final bool fail;
+  @override
+  String get name => 'fx';
+  @override
+  Future<FxDownload> latestPerUsd() async {
+    if (fail) throw ApiException(429, 'ExchangeRate-API: rate limited');
+    return (
+      perUsd: const {'USD': 1.0, 'EUR': 0.91, 'XXX': 3.0},
+      updated: DateTime.utc(2026, 12, 12),
+    );
+  }
+}
+
+class _FakePlr implements PriceLevelSource {
+  @override
+  String get name => 'plr';
+  @override
+  Future<PriceLevelDownload> latestPriceLevels() async =>
+      (byIso3: const {'USA': 1.0, 'ESP': 0.645}, years: const {'ESP': 2025});
 }
 
 void main() {
@@ -101,6 +125,53 @@ void main() {
     await _tapKey(tester, 'save-rate-version');
     expect(store.data.rateTable('wb')!.versions, hasLength(2));
     expect(find.text('Sin cambios: no se crea versión nueva.'), findsOneWidget);
+  });
+
+  testWidgets('descargar mezcla en los editores y no guarda hasta guardar',
+      (tester) async {
+    final store =
+        await _openTables(tester, _withTable(defaultId: 'wb'), extra: [
+      exchangeRateSourceProvider.overrideWithValue(_FakeFx()),
+      priceLevelSourceProvider.overrideWithValue(_FakePlr()),
+    ]);
+    await _tapKey(tester, 'download-plr');
+    final plr = tester.widget<TextField>(_plrEditor()).controller!.text;
+    expect(plr, contains('ES;0.645'));
+    expect(plr, contains('MX;0.5'), reason: 'lo que no llega se queda');
+    expect(find.textContaining('2 índices descargados (datos de 2025)'),
+        findsOneWidget);
+
+    await _tapKey(tester, 'download-fx');
+    final fx = tester
+        .widget<TextField>(find.byKey(const ValueKey('import-fx-editor')))
+        .controller!
+        .text;
+    expect(fx, contains('EUR;0.91'));
+    expect(fx, isNot(contains('XXX')));
+    expect(find.textContaining('1 tipo de cambio descargado'), findsOneWidget);
+    expect(store.data.rateTable('wb')!.versions, hasLength(1),
+        reason: 'descargar no guarda');
+
+    await _tapKey(tester, 'save-rate-version');
+    final latest = store.data.rateTable('wb')!.latest;
+    expect(latest.plr['ES'], 0.645);
+    expect(latest.fx['EUR'], 0.91);
+  });
+
+  testWidgets('si la descarga falla se ve el error de la fuente',
+      (tester) async {
+    await _openTables(tester, _withTable(defaultId: 'wb'), extra: [
+      exchangeRateSourceProvider.overrideWithValue(_FakeFx(fail: true)),
+    ]);
+    await _tapKey(tester, 'download-fx');
+    expect(find.textContaining('No se pudo descargar'), findsOneWidget);
+    expect(find.textContaining('rate limited'), findsOneWidget);
+  });
+
+  testWidgets('la PPP de fábrica no ofrece descargar', (tester) async {
+    await _openTables(tester, const LocalData());
+    expect(find.byKey(const ValueKey('download-fx')), findsNothing);
+    expect(find.textContaining('duplica esta PPP'), findsOneWidget);
   });
 
   testWidgets('si no se puede guardar, se ve el error y la tabla sigue igual',

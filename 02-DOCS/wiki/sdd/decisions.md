@@ -446,3 +446,20 @@ topic: sdd
   `ScreenshotsController`, `ReleaseController`) y en `ApplyFlow`; los widgets se quedan con
   diálogos y avisos.
 - **Enmienda de la constitución v1.1.0** (principios 7 y 8) para que digan esto.
+
+## 2026-12-13 — Descarga de tipos de cambio e índices de nivel de precios
+
+- **Fuentes públicas, gratuitas y sin clave**, tras dos puertos (`ExchangeRateSource`,
+  `PriceLevelSource`) con un adaptador cada uno en `adapters/rates/`.
+- **Tipos de cambio: ExchangeRate-API, acceso abierto** (`open.er-api.com/v6/latest/USD`,
+  https://www.exchangerate-api.com/docs/free). Una vez al día, ~160 monedas, pide atribución (la
+  pantalla la enseña). Se descartaron los tipos de referencia del BCE y frankfurter: unas 30
+  monedas, y Google Play cobra en muchas más (NGN, VND, PKR…).
+- **Índices: Banco Mundial, PA.NUS.GDP.PLI** («Price level index (GDP)», EE. UU. = 100, CC BY 4.0,
+  https://data.worldbank.org/indicator/PA.NUS.GDP.PLI), dividido entre 100. El indicador clásico
+  PA.NUS.PPPC.RF (EE. UU. = 1) está en los archivos del Banco y la API responde «not found».
+- **No son conexiones**: no llevan credenciales ni tarjeta en Cuentas, así que no entran en
+  `kConnections`; la app las monta en `providers.dart`, como `kPricePlanners`.
+- **Descargar no guarda**: los valores se mezclan en el editor de la PPP elegida como un CSV
+  importado; se guardan con «Guardar como versión nueva», que avisa de los valores muy alejados de
+  los de fábrica. La PPP de fábrica no ofrece descargar: hay que duplicarla.

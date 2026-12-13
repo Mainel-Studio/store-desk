@@ -6362,6 +6362,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esa ranura ya está vacía en la tienda en los idiomas seleccionados.'**
   String get shotsSelEmptyNothing;
+
+  /// No description provided for @downloadFx.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar tipos actuales'**
+  String get downloadFx;
+
+  /// No description provided for @downloadPlr.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar del Banco Mundial'**
+  String get downloadPlr;
+
+  /// No description provided for @downloadNeedsOwnTable.
+  ///
+  /// In es, this message translates to:
+  /// **'Para descargar tipos de cambio o índices, duplica esta PPP: la de fábrica no se edita.'**
+  String get downloadNeedsOwnTable;
+
+  /// No description provided for @rateSourcesAttribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuentes públicas sin clave: tipos de cambio de ExchangeRate-API (exchangerate-api.com, una vez al día) e índice de nivel de precios del Banco Mundial (PA.NUS.GDP.PLI, CC BY 4.0). Lo descargado no se guarda hasta «Guardar como versión nueva».'**
+  String get rateSourcesAttribution;
+
+  /// No description provided for @fxDownloaded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 tipo de cambio descargado} other{{count} tipos de cambio descargados}} ({date}) · {missing, plural, =0{todas las monedas al día} =1{1 moneda sin dato, se queda como estaba} other{{missing} monedas sin dato, se quedan como estaban}}. Revisa y guarda como versión nueva.'**
+  String fxDownloaded(int count, String date, int missing);
+
+  /// No description provided for @plrDownloaded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 índice descargado} other{{count} índices descargados}} (datos de {year}) · {missing, plural, =0{todos los países al día} =1{1 país sin dato, se queda como estaba} other{{missing} países sin dato, se quedan como estaban}}. Revisa y guarda como versión nueva.'**
+  String plrDownloaded(int count, String year, int missing);
+
+  /// No description provided for @rateDownloadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo descargar: {error}'**
+  String rateDownloadFailed(String error);
 }
 
 class _AppLocalizationsDelegate
