@@ -4243,4 +4243,59 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get shotsSelEmptyNothing =>
       'Esa ranura ya está vacía en la tienda en los idiomas seleccionados.';
+
+  @override
+  String get downloadFx => 'Descargar tipos actuales';
+
+  @override
+  String get downloadPlr => 'Descargar del Banco Mundial';
+
+  @override
+  String get downloadNeedsOwnTable =>
+      'Para descargar tipos de cambio o índices, duplica esta PPP: la de fábrica no se edita.';
+
+  @override
+  String get rateSourcesAttribution =>
+      'Fuentes públicas sin clave: tipos de cambio de ExchangeRate-API (exchangerate-api.com, una vez al día) e índice de nivel de precios del Banco Mundial (PA.NUS.GDP.PLI, CC BY 4.0). Lo descargado no se guarda hasta «Guardar como versión nueva».';
+
+  @override
+  String fxDownloaded(int count, String date, int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tipos de cambio descargados',
+      one: '1 tipo de cambio descargado',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing monedas sin dato, se quedan como estaban',
+      one: '1 moneda sin dato, se queda como estaba',
+      zero: 'todas las monedas al día',
+    );
+    return '$_temp0 ($date) · $_temp1. Revisa y guarda como versión nueva.';
+  }
+
+  @override
+  String plrDownloaded(int count, String year, int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count índices descargados',
+      one: '1 índice descargado',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing países sin dato, se quedan como estaban',
+      one: '1 país sin dato, se queda como estaba',
+      zero: 'todos los países al día',
+    );
+    return '$_temp0 (datos de $year) · $_temp1. Revisa y guarda como versión nueva.';
+  }
+
+  @override
+  String rateDownloadFailed(String error) {
+    return 'No se pudo descargar: $error';
+  }
 }

@@ -4230,4 +4230,59 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get shotsSelEmptyNothing =>
       'That slot is already empty in the store for the selected languages.';
+
+  @override
+  String get downloadFx => 'Download current rates';
+
+  @override
+  String get downloadPlr => 'Download from the World Bank';
+
+  @override
+  String get downloadNeedsOwnTable =>
+      'To download exchange rates or indices, duplicate this PPP: the built-in one can\'t be edited.';
+
+  @override
+  String get rateSourcesAttribution =>
+      'Free public sources, no key: exchange rates by ExchangeRate-API (exchangerate-api.com, once a day) and the World Bank price level index (PA.NUS.GDP.PLI, CC BY 4.0). Downloaded values aren\'t kept until «Save as new version».';
+
+  @override
+  String fxDownloaded(int count, String date, int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exchange rates downloaded',
+      one: '1 exchange rate downloaded',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing currencies without data, left as they were',
+      one: '1 currency without data, left as it was',
+      zero: 'every currency up to date',
+    );
+    return '$_temp0 ($date) · $_temp1. Review and save as a new version.';
+  }
+
+  @override
+  String plrDownloaded(int count, String year, int missing) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count indices downloaded',
+      one: '1 index downloaded',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      missing,
+      locale: localeName,
+      other: '$missing countries without data, left as they were',
+      one: '1 country without data, left as it was',
+      zero: 'every country up to date',
+    );
+    return '$_temp0 ($year data) · $_temp1. Review and save as a new version.';
+  }
+
+  @override
+  String rateDownloadFailed(String error) {
+    return 'Couldn\'t download: $error';
+  }
 }

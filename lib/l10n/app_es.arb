@@ -3126,6 +3126,15 @@
       }
     }
   },
-  "shotsSelEmptyNothing": "Esa ranura ya está vacía en la tienda en los idiomas seleccionados."
+  "shotsSelEmptyNothing": "Esa ranura ya está vacía en la tienda en los idiomas seleccionados.",
+  "downloadFx": "Descargar tipos actuales",
+  "downloadPlr": "Descargar del Banco Mundial",
+  "downloadNeedsOwnTable": "Para descargar tipos de cambio o índices, duplica esta PPP: la de fábrica no se edita.",
+  "rateSourcesAttribution": "Fuentes públicas sin clave: tipos de cambio de ExchangeRate-API (exchangerate-api.com, una vez al día) e índice de nivel de precios del Banco Mundial (PA.NUS.GDP.PLI, CC BY 4.0). Lo descargado no se guarda hasta «Guardar como versión nueva».",
+  "fxDownloaded": "{count, plural, =1{1 tipo de cambio descargado} other{{count} tipos de cambio descargados}} ({date}) · {missing, plural, =0{todas las monedas al día} =1{1 moneda sin dato, se queda como estaba} other{{missing} monedas sin dato, se quedan como estaban}}. Revisa y guarda como versión nueva.",
+  "@fxDownloaded": {"placeholders": {"count": {"type": "int"}, "date": {"type": "String"}, "missing": {"type": "int"}}},
+  "plrDownloaded": "{count, plural, =1{1 índice descargado} other{{count} índices descargados}} (datos de {year}) · {missing, plural, =0{todos los países al día} =1{1 país sin dato, se queda como estaba} other{{missing} países sin dato, se quedan como estaban}}. Revisa y guarda como versión nueva.",
+  "@plrDownloaded": {"placeholders": {"count": {"type": "int"}, "year": {"type": "String"}, "missing": {"type": "int"}}},
+  "rateDownloadFailed": "No se pudo descargar: {error}",
+  "@rateDownloadFailed": {"placeholders": {"error": {"type": "String"}}}
 }
-

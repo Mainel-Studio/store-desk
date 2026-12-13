@@ -29,6 +29,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
   final _plr = TextEditingController();
   final _fx = TextEditingController();
   String Function(AppLocalizations)? _msg;
+  bool _downloading = false;
 
   static final _isoCodes = {for (final c in kCountries) c.iso2};
 
@@ -182,6 +183,54 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
     });
   }
 
+  /// Descarga valores de una fuente pública y los mezcla en el editor, como
+  /// un CSV importado: no se guarda nada hasta «Guardar como versión nueva»,
+  /// que avisa de los valores muy alejados de los de fábrica.
+  Future<void> _download(
+      TextEditingController target,
+      Set<String> codes,
+      Future<RateSyncResult> Function() fetch,
+      String Function(AppLocalizations, RateSyncResult) done) async {
+    final key = _loadedKey;
+    setState(() {
+      _downloading = true;
+      _msg = null;
+    });
+    try {
+      final result = await fetch();
+      // Si mientras tanto se cambió de tabla o de versión, no se mezcla.
+      if (!mounted || _loadedKey != key) return;
+      final merged =
+          mergeRateLines(target.text, result.lines, validCodes: codes);
+      setState(() {
+        target.text = merged.text;
+        _msg = (l) => done(l, result);
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() => _msg = (l) => l.rateDownloadFailed(errorText(l, e)));
+      }
+    } finally {
+      if (mounted) setState(() => _downloading = false);
+    }
+  }
+
+  Future<void> _downloadFx(MaterialLocalizations materialL) => _download(
+      _fx,
+      kKnownCurrencies,
+      () async => fxSyncResult(
+          await ref.read(exchangeRateSourceProvider).latestPerUsd()),
+      (l, r) => l.fxDownloaded(r.values.length,
+          materialL.formatMediumDate(r.updated!.toLocal()), r.missing.length));
+
+  Future<void> _downloadPlr() => _download(
+      _plr,
+      _isoCodes,
+      () async => plrSyncResult(
+          await ref.read(priceLevelSourceProvider).latestPriceLevels()),
+      (l, r) => l.plrDownloaded(
+          r.values.length, '${r.year ?? '—'}', r.missing.length));
+
   Future<void> _delete(LocalData local, String id) async {
     final l = context.l10n;
     final table = local.rateTable(id)!;
@@ -259,7 +308,10 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
     }
 
     Widget editor(String title, String format, TextEditingController c,
-            Set<String> codes, String importKey) =>
+            Set<String> codes, String importKey,
+            {required String downloadKey,
+            required String downloadLabel,
+            required VoidCallback onDownload}) =>
         // Como mucho 320: en una ventana estrecha se encoge.
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 320),
@@ -284,13 +336,23 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
               if (!readOnly)
                 Padding(
                   padding: const EdgeInsets.all(DeskSpace.xs),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      key: ValueKey(importKey),
-                      onPressed: () => _import(c, codes),
-                      child: Text(l.importCsv),
-                    ),
+                  child: Wrap(
+                    spacing: DeskSpace.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      TextButton(
+                        key: ValueKey(importKey),
+                        onPressed: () => _import(c, codes),
+                        child: Text(l.importCsv),
+                      ),
+                      TextButton.icon(
+                        key: ValueKey(downloadKey),
+                        icon: const Icon(Icons.cloud_download_outlined,
+                            size: DeskSize.icon),
+                        onPressed: _downloading ? null : onDownload,
+                        label: Text(downloadLabel),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -386,9 +448,22 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
           ),
           if (!builtIn) const SizedBox(height: DeskSpace.xl),
           Wrap(spacing: DeskSpace.xl, runSpacing: DeskSpace.xl, children: [
-            editor(l.plrTitle, l.plrFormat, _plr, _isoCodes, 'import-plr'),
-            editor(l.fxTitle, l.fxFormat, _fx, kKnownCurrencies, 'import-fx'),
+            editor(l.plrTitle, l.plrFormat, _plr, _isoCodes, 'import-plr',
+                downloadKey: 'download-plr',
+                downloadLabel: l.downloadPlr,
+                onDownload: _downloadPlr),
+            editor(l.fxTitle, l.fxFormat, _fx, kKnownCurrencies, 'import-fx',
+                downloadKey: 'download-fx',
+                downloadLabel: l.downloadFx,
+                onDownload: () => _downloadFx(materialL)),
           ]),
+          if (readOnly) ...[
+            const SizedBox(height: DeskSpace.sm),
+            Text(l.downloadNeedsOwnTable, style: theme.textTheme.bodySmall),
+          ] else ...[
+            const SizedBox(height: DeskSpace.sm),
+            Text(l.rateSourcesAttribution, style: theme.textTheme.bodySmall),
+          ],
           const SizedBox(height: DeskSpace.lg),
           Wrap(
             spacing: DeskSpace.xs,
