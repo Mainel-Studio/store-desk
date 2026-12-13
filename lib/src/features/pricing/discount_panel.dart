@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import 'discount_dialog.dart';
 import '../../l10n.dart';
@@ -162,7 +163,7 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
         confirmLabel: l.forget);
     if (!ok || !mounted) return;
     try {
-      await ref.read(localDataProvider.notifier).forgetAppleDiscount(r);
+      await ref.read(discountRecordsProvider).forget(r);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

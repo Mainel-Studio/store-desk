@@ -9,6 +9,7 @@ import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../l10n_locales.dart';
+import 'screenshots_labels.dart';
 
 // «Capturas: todos los idiomas» (rediseño, fase 1): un idioma por fila y,
 // por columnas, los dispositivos de cada tienda con el estado de cada
@@ -452,4 +453,95 @@ class _ShotsMatrixState extends State<ShotsMatrix> {
       ),
     );
   }
+}
+
+/// Tipos de Google que la matriz enseña sin pedir todos los dispositivos.
+const kGoogleMainShotTypes = {
+  'phoneScreenshots',
+  'sevenInchScreenshots',
+  'tenInchScreenshots',
+};
+
+/// Qué enseña la matriz de una tienda: los tipos que se pueden elegir, el
+/// elegido y las columnas. [hidden] dice si quedan dispositivos sin usar
+/// fuera de la vista (se ven con «todos los dispositivos»).
+({
+  List<String> kinds,
+  String kind,
+  List<ShotMatrixColumn> apple,
+  List<ShotMatrixColumn> google,
+  bool hidden,
+}) shotMatrixLayout(
+  AppLocalizations l, {
+  required Store store,
+  required AppScreenshots shots,
+  required AppleShotsState? apple,
+  required GoogleShotsSnapshot? google,
+  required String wantedKind,
+  required bool allDevices,
+}) {
+  // Solo los tipos de la tienda que se ve.
+  final kinds = [
+    'shots',
+    if (store == Store.apple)
+      for (final k in [kAppleHeader, kAppleSearch])
+        if (apple?.groups.any((g) => g.placementType == k) ?? false) k,
+    if (store == Store.google) ...kGooglePromoTypes,
+  ];
+  final kind = kinds.contains(wantedKind) ? wantedKind : 'shots';
+  final googlePromo = kGooglePromoTypes.contains(kind);
+
+  // Columnas de App Store: los grupos del tipo, como en el editor.
+  var hidden = false;
+  final appleColumns = <ShotMatrixColumn>[];
+  if (store == Store.apple && apple != null && !googlePromo) {
+    final type = kind == 'shots' ? kAppleScreenshot : kind;
+    for (final g in sortAppleShotGroups([
+      for (final g in apple.groups)
+        if (g.placementType == type) g
+    ])) {
+      final used = shots.draft.keys
+              .any((k) => k.store == Store.apple && k.slot == g.slotId) ||
+          apple.localeIds.keys
+              .any((loc) => apple.inSlot(loc, g.slotId).isNotEmpty);
+      if (!allDevices && !g.main && !used) {
+        hidden = true;
+        continue;
+      }
+      appleColumns.add(ShotMatrixColumn(
+          Store.apple,
+          g.slotId,
+          g.required
+              ? '${appleDeviceName(l, g, g.id)}\n${l.shotsRequired}'
+              : appleDeviceName(l, g, g.id)));
+    }
+  }
+
+  // Columnas de Google Play: los tipos de captura o el promocional.
+  final googleColumns = <ShotMatrixColumn>[];
+  if (store == Store.google && (kind == 'shots' || googlePromo)) {
+    for (final t in googlePromo ? [kind] : kGoogleShotTypes) {
+      final used =
+          shots.draft.keys.any((k) => k.store == Store.google && k.slot == t) ||
+              (google?.shots.entries
+                      .any((e) => e.key.$2 == t && e.value.isNotEmpty) ??
+                  false);
+      if (!googlePromo &&
+          !allDevices &&
+          !kGoogleMainShotTypes.contains(t) &&
+          !used) {
+        hidden = true;
+        continue;
+      }
+      googleColumns
+          .add(ShotMatrixColumn(Store.google, t, googleShotTypeLabel(l, t)));
+    }
+  }
+  return (
+    kinds: kinds,
+    kind: kind,
+    apple: appleColumns,
+    google: googleColumns,
+    hidden: hidden,
+  );
 }

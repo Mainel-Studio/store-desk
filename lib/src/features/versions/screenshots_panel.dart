@@ -13,10 +13,10 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'screenshots_controller.dart';
 import 'screenshots_copy_dialog.dart';
+import 'screenshots_dialogs.dart';
 import 'screenshots_locale_view.dart';
 import 'screenshots_matrix.dart';
 import 'screenshots_pieces.dart';
-import 'versions_page.dart' show versionPlatformLabel;
 import 'screenshots_labels.dart';
 
 export 'screenshots_labels.dart';
@@ -192,75 +192,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       return;
     }
     if (!mounted) return;
-    await _showPlan(plan);
-  }
-
-  Future<void> _showPlan(ShotPlan plan) {
-    final l = context.l10n;
-    final shots = _shots();
-    return showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        key: const ValueKey('shots-plan-dialog'),
-        title: Text(l.releaseSimulateTitle),
-        content: SizedBox(
-          width: 720,
-          height: 480,
-          child: SelectionArea(
-            child: ListView(children: [
-              Text(l.simulationNothingSent),
-              const SizedBox(height: DeskSpace.sm),
-              ShotPlanView(plan: plan, shots: shots),
-            ]),
-          ),
-        ),
-        actions: [
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
-        ],
-      ),
-    );
-  }
-
-  Future<bool> _confirm(ShotPlan plan) async {
-    final l = context.l10n;
-    final shots = _shots();
-    final hasGoogle = plan.changes.any((s) => s.slot.store == Store.google);
-    final hasApple = plan.changes.any((s) => s.slot.store == Store.apple);
-    return await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            key: const ValueKey('shots-confirm-dialog'),
-            title: Text(l.shotsConfirmTitle(app.name)),
-            content: SizedBox(
-              width: 720,
-              height: 520,
-              child: SelectionArea(
-                child: ListView(children: [
-                  Text(
-                      hasGoogle
-                          ? l.shotsGoogleStageNote
-                          : l.shotsApplyAppleNote,
-                      style: TextStyle(color: DeskStatus.of(ctx).warning)),
-                  const SizedBox(height: DeskSpace.sm),
-                  ShotPlanView(plan: plan, shots: shots),
-                ]),
-              ),
-            ),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l.cancel)),
-              FilledButton(
-                  key: const ValueKey('shots-confirm-apply'),
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(hasGoogle && !hasApple
-                      ? l.shotsGoogleStageAction
-                      : l.apply)),
-            ],
-          ),
-        ) ??
-        false;
+    await showShotPlanDialog(context, plan, _shots());
   }
 
   Future<bool> _confirmGoogleReview(
@@ -271,36 +203,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final l = context.l10n;
     final plan = ShotPlan(
         original.changes.where((s) => s.slot.store == Store.google).toList());
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        key: const ValueKey('shots-google-review-dialog'),
-        title: Text('${app.name} · ${l.shotsGoogleReviewAction}'),
-        content: SizedBox(
-          width: 720,
-          height: 480,
-          child: ListView(children: [
-            Text(l.shotsGoogleStageReady),
-            const SizedBox(height: DeskSpace.sm),
-            Text(l.shotsConfirmNote),
-            const SizedBox(height: DeskSpace.sm),
-            ShotPlanView(plan: plan, shots: staged),
-          ]),
-        ),
-        actions: [
-          TextButton(
-            key: const ValueKey('shots-google-keep-draft'),
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l.shotsGoogleKeepDraft),
-          ),
-          FilledButton(
-            key: const ValueKey('shots-google-send-review'),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.shotsGoogleReviewAction),
-          ),
-        ],
-      ),
-    );
+    final confirmed =
+        await confirmGoogleShotReview(context, app.name, plan, staged);
     if (confirmed != true || !mounted) return false;
     // Un borrador modificado en paralelo no es el que se ha confirmado.
     if (!plan.changes
@@ -323,7 +227,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     try {
       outcome = await flow.run(
         reading: (work) => _progress(l.releaseReading, work),
-        confirm: (r) async => mounted && await _confirm(r.$1) && mounted,
+        confirm: (r) async =>
+            mounted &&
+            await confirmShotPlan(context, app.name, r.$1, _shots()) &&
+            mounted,
         sending: (confirmed, work) => runWithWriteProgress(
           context,
           title: confirmed.$1.changes.any((s) => s.slot.store == Store.google)
@@ -344,7 +251,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       case ApplyDeclined():
         return;
       case ApplyNothingToSend(:final plan):
-        await _showPlan(plan.$1);
+        await showShotPlanDialog(context, plan.$1, _shots());
       case ApplyStoreChanged():
         await showDialog<void>(
           context: context,
@@ -363,70 +270,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           if (outcome.draftError != null)
             l.listingSaveError(errorText(l, outcome.draftError!)),
         ];
-        await _showResult(result, run.used!, warnings);
+        await showShotResultDialog(context, result, run.used!, warnings);
         if (!mounted) return;
         controller.rereadAfter(platform);
     }
-  }
-
-  Future<void> _showResult(
-      ShotApplyResult r, AppScreenshots shots, List<String> warnings) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final status = DeskStatus.of(context);
-    Widget row(String title, bool? ok, String detail) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: DeskSpace.xxs),
-          child: Text(
-            detail.isEmpty ? title : '$title: $detail',
-            style: TextStyle(
-                color: ok == true
-                    ? status.success
-                    : ok == false
-                        ? theme.colorScheme.error
-                        : status.warning),
-          ),
-        );
-    final rows = <Widget>[
-      for (final s in r.slots)
-        row(
-            shotSlotLine(l, s.plan.slot),
-            s.outcome == ShotOutcome.ok
-                ? true
-                : s.outcome == ShotOutcome.failed
-                    ? false
-                    : null,
-            [
-              switch (s.outcome) {
-                ShotOutcome.ok => l.listingStatusApplied,
-                ShotOutcome.failed => l.listingStatusFailed(
-                    s.error == null ? '' : errorText(l, s.error!)),
-                ShotOutcome.conflict => l.listingStatusConflict,
-                ShotOutcome.skipped => l.listingStatusSkipped(''),
-              },
-              if (s.reason == 'googleReviewNotConfirmed')
-                l.shotsGoogleKeptDraft
-              else if (s.reason != null)
-                shotIssueText(l, s.reason!, shots),
-            ].where((x) => x.trim().isNotEmpty).join(' · ')),
-      if (r.googleCleanupError != null)
-        row(Store.google.label, false, errorText(l, r.googleCleanupError!)),
-      for (final w in warnings) row(w, false, ''),
-    ];
-    return showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        key: const ValueKey('shots-result-dialog'),
-        title: Text(l.releaseResultTitle),
-        content: SizedBox(
-            width: 720,
-            height: 420,
-            child: SelectionArea(child: ListView(children: rows))),
-        actions: [
-          FilledButton(
-              onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
-        ],
-      ),
-    );
   }
 
   // ------------------------------------------------------------ Vista
@@ -555,8 +402,9 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     if (locale == null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (appleAsync != null)
-          ..._appleNotices(appleAsync, platforms, platform),
-        if (googleAsync != null) ..._googleNotices(googleAsync),
+          ...appleShotNotices(context, appleAsync, platforms, platform,
+              onPlatform: (p) => setState(() => _platform = p)),
+        if (googleAsync != null) ...googleShotNotices(context, googleAsync),
         Text(context.l10n.shotsNoLocales),
       ]);
     }
@@ -570,9 +418,11 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       google: googleAsync,
       appleNotices: appleAsync == null
           ? const []
-          : _appleNotices(appleAsync, platforms, platform),
-      googleNotices:
-          googleAsync == null ? const [] : _googleNotices(googleAsync),
+          : appleShotNotices(context, appleAsync, platforms, platform,
+              onPlatform: (p) => setState(() => _platform = p)),
+      googleNotices: googleAsync == null
+          ? const []
+          : googleShotNotices(context, googleAsync),
       initialSlot: _opened,
       onLocale: (v) => setState(() => _locale = v),
       onStore: (v) => setState(() => _store = v),
@@ -629,7 +479,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           slots: [
             for (final t in kGoogleImageTypes)
               ShotCopySlot(t, googleShotTypeLabel(l, t),
-                  main: _kGoogleMainTypes.contains(t)),
+                  main: kGoogleMainShotTypes.contains(t)),
           ],
           inStore: (loc, slot) => google?.of(loc, slot).length ?? 0,
         ),
@@ -686,23 +536,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       return;
     }
     final locales = {for (final k in keys) k.locale}.toList()..sort();
-    final ok = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l.shotsSelLeaveTitle),
-            content: Text(l.shotsSelLeaveBody(keys.length, locales.join(', '))),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: Text(l.cancel)),
-              FilledButton(
-                  key: const ValueKey('shots-sel-leave-confirm'),
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l.shotsLeaveAsStore)),
-            ],
-          ),
-        ) ??
-        false;
+    final ok = await confirmLeaveShotSelection(context, keys.length, locales);
     if (!ok) return;
     await _update((s) => keys.fold(s, (a, k) => a.withoutSlot(k)));
     if (mounted) setState(() => _selected = const {});
@@ -715,48 +549,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final columns = _matrixColumns;
     if (columns.isEmpty) return;
     final locales = _selected.toList()..sort();
-    var pick = columns.first;
-    final chosen = await showDialog<ShotMatrixColumn>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setInner) => AlertDialog(
-          title: Text(l.shotsSelEmptyTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.shotsSelEmptyBody(locales.length, locales.join(', '))),
-                const SizedBox(height: DeskSpace.sm),
-                RadioGroup<ShotMatrixColumn>(
-                  groupValue: pick,
-                  onChanged: (v) => setInner(() => pick = v ?? pick),
-                  child: Column(children: [
-                    for (final (i, c) in columns.indexed)
-                      RadioListTile<ShotMatrixColumn>(
-                        key: ValueKey('shots-sel-empty-$i'),
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        value: c,
-                        title: Text(
-                            '${c.store.label} · ${c.label.replaceAll('\n', ' · ')}'),
-                      ),
-                  ]),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-            FilledButton(
-                key: const ValueKey('shots-sel-empty-confirm'),
-                onPressed: () => Navigator.pop(ctx, pick),
-                child: Text(l.shotsSelEmpty)),
-          ],
-        ),
-      ),
-    );
+    final chosen = await pickShotColumnToEmpty(context, columns, locales);
     if (chosen == null) return;
     // Solo los idiomas que la tienda tiene: con imágenes en la tienda, la
     // ranura queda vacía; sin ninguna, basta con quitar lo del borrador.
@@ -849,59 +642,18 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         _hasGoogle ? ref.watch(googleShotsProvider(app.id)) : null;
     final google = googleAsync?.valueOrNull;
 
-    // Solo los tipos de la tienda que se ve.
-    final kinds = [
-      'shots',
-      if (store == Store.apple)
-        for (final k in [kAppleHeader, kAppleSearch])
-          if (apple?.groups.any((g) => g.placementType == k) ?? false) k,
-      if (store == Store.google) ...kGooglePromoTypes,
-    ];
-    final kind = kinds.contains(_matrixKind) ? _matrixKind : 'shots';
-    final googlePromo = kGooglePromoTypes.contains(kind);
-
-    // Columnas de App Store: los grupos del tipo, como en el editor.
-    var hidden = false;
-    final appleColumns = <ShotMatrixColumn>[];
-    if (store == Store.apple && apple != null && !googlePromo) {
-      final type = kind == 'shots' ? kAppleScreenshot : kind;
-      for (final g in sortAppleShotGroups([
-        for (final g in apple.groups)
-          if (g.placementType == type) g
-      ])) {
-        final used = shots.draft.keys
-                .any((k) => k.store == Store.apple && k.slot == g.slotId) ||
-            apple.localeIds.keys
-                .any((loc) => apple.inSlot(loc, g.slotId).isNotEmpty);
-        if (!_allDevices && !g.main && !used) {
-          hidden = true;
-          continue;
-        }
-        appleColumns.add(ShotMatrixColumn(Store.apple, g.slotId,
-            _columnLabel(appleDeviceName(l, g, g.id), g.required)));
-      }
-    }
-
-    // Columnas de Google Play: los tipos de captura o el promocional.
-    final googleColumns = <ShotMatrixColumn>[];
-    if (store == Store.google && (kind == 'shots' || googlePromo)) {
-      for (final t in googlePromo ? [kind] : kGoogleShotTypes) {
-        final used = shots.draft.keys
-                .any((k) => k.store == Store.google && k.slot == t) ||
-            (google?.shots.entries
-                    .any((e) => e.key.$2 == t && e.value.isNotEmpty) ??
-                false);
-        if (!googlePromo &&
-            !_allDevices &&
-            !_kGoogleMainTypes.contains(t) &&
-            !used) {
-          hidden = true;
-          continue;
-        }
-        googleColumns
-            .add(ShotMatrixColumn(Store.google, t, googleShotTypeLabel(l, t)));
-      }
-    }
+    final layout = shotMatrixLayout(l,
+        store: store,
+        shots: shots,
+        apple: apple,
+        google: google,
+        wantedKind: _matrixKind,
+        allDevices: _allDevices);
+    final kinds = layout.kinds;
+    final kind = layout.kind;
+    final hidden = layout.hidden;
+    final appleColumns = layout.apple;
+    final googleColumns = layout.google;
 
     _matrixColumns = [...appleColumns, ...googleColumns];
     _matrixCell = (s) => shotCellStatus(s, shots, apple: apple, google: google);
@@ -942,9 +694,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           ),
         ),
       if (store == Store.apple && appleAsync != null)
-        ..._appleNotices(appleAsync, platforms, platform),
+        ...appleShotNotices(context, appleAsync, platforms, platform,
+            onPlatform: (p) => setState(() => _platform = p)),
       if (store == Store.google && googleAsync != null)
-        ..._googleNotices(googleAsync),
+        ...googleShotNotices(context, googleAsync),
       if (kinds.length > 1)
         Padding(
           padding: const EdgeInsets.only(bottom: DeskSpace.md),
@@ -981,55 +734,4 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       ),
     ]);
   }
-
-  String _columnLabel(String name, bool required) =>
-      required ? '$name\n${context.l10n.shotsRequired}' : name;
-
-  List<Widget> _appleNotices(AsyncValue<AppleShotsState?> async,
-      List<String> platforms, String? platform) {
-    final l = context.l10n;
-    final state = async.valueOrNull;
-    return [
-      if (platforms.length > 1)
-        Padding(
-          padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-          child: Wrap(spacing: DeskSpace.xs, children: [
-            for (final p in platforms)
-              ChoiceChip(
-                label: Text(versionPlatformLabel(p)),
-                selected: platform == p,
-                onSelected: (_) => setState(() => _platform = p),
-              ),
-          ]),
-        ),
-      if (async.isLoading) const LinearProgressIndicator(),
-      if (async.hasError)
-        ShotNotice(l.shotsReadError(errorText(l, async.error!)), error: true),
-      if (state == null && async.hasValue) ShotNotice(l.shotsNoAppleVersion),
-      if (state != null)
-        ShotNotice(
-          state.editable
-              ? l.shotsAppleEditable(state.versionString)
-              : l.shotsAppleNotEditable(state.versionString),
-          warning: !state.editable,
-        ),
-    ];
-  }
-
-  List<Widget> _googleNotices(AsyncValue<GoogleShotsSnapshot?> async) {
-    final l = context.l10n;
-    return [
-      ShotNotice(l.shotsGoogleWholeListing, warning: true),
-      if (async.isLoading) const LinearProgressIndicator(),
-      if (async.hasError)
-        ShotNotice(l.shotsReadError(errorText(l, async.error!)), error: true),
-    ];
-  }
 }
-
-/// Tipos de Google que la matriz enseña sin pedir todos los dispositivos.
-const _kGoogleMainTypes = {
-  'phoneScreenshots',
-  'sevenInchScreenshots',
-  'tenInchScreenshots',
-};

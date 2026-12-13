@@ -11,6 +11,7 @@ import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
 import '../../l10n.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../listing/listing_flow.dart';
 import 'versions_page.dart' show versionPlatformLabel;
@@ -83,9 +84,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
         false;
     if (!ok) return;
     try {
-      await ref
-          .read(localDataProvider.notifier)
-          .mutateOrRevert((d) => withReleaseDraft(d, app.id, null));
+      await ref.read(releaseDraftsProvider).change(app.id, (_) => null);
     } catch (e) {
       _snack(l.listingSaveError(errorText(l, e)));
       return;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/report_cache.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 
 final _log = deskLogger('app');
@@ -166,12 +167,7 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
       }
       state = AsyncData(fresh);
       error.state = null;
-      await ref.read(localDataProvider.notifier).mutate((d) => d.apps.any((a) =>
-              a.id == arg &&
-              a.appleAppId == app.appleAppId &&
-              a.googlePackage == app.googlePackage)
-          ? d.copyWith(overviews: {...d.overviews, arg: fresh})
-          : d);
+      await ref.read(overviewSnapshotsProvider).keep(app, fresh);
     } catch (e) {
       // La foto que había sigue a la vista; la página enseña el fallo.
       if (!gone()) error.state = e;

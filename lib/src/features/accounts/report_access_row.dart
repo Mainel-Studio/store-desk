@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart'
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../overview/overview_provider.dart';
 
@@ -116,8 +117,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
     try {
       try {
         await ref
-            .read(localDataProvider.notifier)
-            .mutateOrRevert((d) => widget.write(d, value));
+            .read(settingsStoreProvider)
+            .setReportAccess((d) => widget.write(d, value));
       } catch (e) {
         if (mounted) {
           setState(() => _status = (l) => l.reportsSaveFailed(errorText(l, e)));

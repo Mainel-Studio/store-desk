@@ -65,4 +65,21 @@ void main() {
       expect(text, isNot(contains('admob_card.dart')), reason: path);
     }
   });
+
+  test('las pantallas guardan por su repositorio, no en los datos enteros', () {
+    // Solo dos guardados cruzan temas a propósito, para que sean todo o nada:
+    // textos + versión tras un envío, y textos + capturas al importar.
+    const whole = {
+      'versions/release_controller.dart',
+      'listing/draft_import_flow.dart',
+    };
+    final features = Directory('lib/src/features');
+    final direct = <String>{
+      for (final f in features.listSync(recursive: true).whereType<File>())
+        if (f.path.endsWith('.dart') &&
+            f.readAsStringSync().contains('localDataProvider.notifier'))
+          f.path.substring(features.path.length + 1).replaceAll(r'\', '/'),
+    };
+    expect(direct, whole);
+  });
 }

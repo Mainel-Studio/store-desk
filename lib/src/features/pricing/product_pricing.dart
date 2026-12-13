@@ -12,6 +12,7 @@ import '../../design_system/desk_layout.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/store_theme.dart';
 import '../../design_system/write_progress_view.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 import 'discount_panel.dart';
 import '../../l10n.dart';
@@ -143,7 +144,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
       final gone = table != null &&
           table != kBuiltInRateTableId &&
           local?.rateTable(table) == null;
-      ref.read(localDataProvider.notifier).upsertApp(current.copyWith(
+      ref.read(appCatalogProvider).save(current.copyWith(
             settings: gone ? _settings.withRateTable(null) : _settings,
             basePrices: {...current.basePrices, p.key: _baseUsd},
           ));
@@ -661,7 +662,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     // Todo lo que el historial necesita se toma antes de escribir en las
     // tiendas: si la página se cierra mientras tanto, `ref` y `widget` ya no
     // sirven, pero la entrada se guarda igual (las tiendas sí cambiaron).
-    final history = ref.read(localDataProvider.notifier);
+    final history = ref.read(historyLogProvider);
     final app = widget.app;
     final product = p;
     // La tabla con la que se calcularon las filas, como texto: borrarla o
@@ -723,7 +724,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
           rateTableVersion: rates.version,
         ),
       ],
-      saveHistory: history.addHistory,
+      saveHistory: history.add,
       saveDraft: (_, __) async {},
     );
 

@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
+import '../../local_repositories.dart';
 import '../../providers.dart';
 
 /// Nombre visible de una tabla: la integrada se traduce.
@@ -59,9 +60,9 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
     _fx.text = _fxText(rates);
   }
 
-  Future<bool> _mutate(LocalData Function(LocalData) change) async {
+  Future<bool> _mutate(Future<void> Function(RateTables tables) change) async {
     try {
-      await ref.read(localDataProvider.notifier).mutateOrRevert(change);
+      await change(ref.read(rateTablesProvider));
       return true;
     } catch (_) {
       if (mounted) {
@@ -82,13 +83,8 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
 
   Future<void> _create(String name, RateSet from) async {
     final id = _newId();
-    final ok = await _mutate((d) => d.createRateTable(
-        id: id,
-        name: name,
-        source: '',
-        plr: from.plr,
-        fx: from.fx,
-        now: DateTime.now()));
+    final ok = await _mutate((t) => t.create(
+        id: id, name: name, plr: from.plr, fx: from.fx, now: DateTime.now()));
     if (ok && mounted) _select(id);
   }
 
@@ -147,18 +143,15 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
     if (!await _confirmFarValues(before?.ratesFor(id), plr, fx)) return;
     if (!mounted) return;
     final name = _name.text.trim();
-    var after = before;
-    final ok = await _mutate((d) {
-      final table = d.rateTable(id)!;
-      var next = d.renameRateTable(id,
-          name: name.isEmpty ? table.name : name, source: _source.text.trim());
-      next = next.saveRateVersion(id, plr: plr, fx: fx, now: DateTime.now());
-      after = next;
-      return next;
-    });
+    RateTable? newT;
+    final ok = await _mutate((t) async => newT = await t.saveDetails(id,
+        name: name,
+        source: _source.text.trim(),
+        plr: plr,
+        fx: fx,
+        now: DateTime.now()));
     if (!ok || !mounted) return;
     final oldT = before?.rateTable(id);
-    final newT = after?.rateTable(id);
     final newN = newT?.latest.number;
     final detailsChanged =
         oldT?.name != newT?.name || oldT?.source != newT?.source;
@@ -213,7 +206,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
       ),
     );
     if (ok != true || !mounted) return;
-    if (await _mutate((d) => d.deleteRateTable(id)) && mounted) {
+    if (await _mutate((t) => t.delete(id)) && mounted) {
       _select(ref.read(localDataProvider).valueOrNull?.defaultRateTableId ??
           kBuiltInRateTableId);
     }
@@ -419,7 +412,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
                 key: const ValueKey('default-rate-table'),
                 onPressed: id == local.defaultRateTableId
                     ? null
-                    : () => _mutate((d) => d.setDefaultRateTable(id)),
+                    : () => _mutate((t) => t.setDefault(id)),
                 child: Text(l.useAsDefault),
               ),
               if (!builtIn)

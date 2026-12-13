@@ -73,3 +73,170 @@ class HistoryLog {
 
 final historyLogProvider = Provider<HistoryLog>(
     (ref) => HistoryLog(() => ref.read(localDataProvider.notifier)));
+
+LocalDataNotifier Function() _storeOf(Ref ref) =>
+    () => ref.read(localDataProvider.notifier);
+
+/// Las apps enlazadas: alta, baja, y unir o separar sus tiendas.
+class AppCatalog {
+  AppCatalog(this._store);
+  final LocalDataNotifier Function() _store;
+
+  /// Guarda la app: la añade o sustituye a la que tenía su id.
+  Future<void> save(LinkedApp app) => _store().upsertApp(app);
+
+  Future<void> remove(String appId) => _store().deleteApp(appId);
+
+  /// De qué tienda sale el icono. Sobre la app guardada en este momento.
+  Future<void> setIconStore(String appId, Store store) =>
+      _store().mutate((d) => d.copyWith(apps: [
+            for (final a in d.apps)
+              if (a.id == appId) a.copyWith(iconStore: store) else a
+          ]));
+
+  /// Añade lo elegido al importar desde las tiendas.
+  Future<void> import(List<ImportChoice> choices, String Function() newId) =>
+      _store()
+          .mutate((d) => d.copyWith(apps: applyImport(d.apps, choices, newId)));
+
+  /// Separa una app en dos, una por tienda. El borrador y la caché de
+  /// Google viajan con su tienda. Si la app ya no está, no hace nada.
+  Future<void> split(String appId, String newId) => _store().mutate((d) {
+        final current = d.apps.where((a) => a.id == appId).firstOrNull;
+        if (current == null) return d;
+        return d
+            .copyWith(apps: replaceAfterSplit(d.apps, splitApp(current, newId)))
+            .splitListingData(current.id, newId);
+      });
+
+  /// Une [other] a [app]. Se decide sobre las versiones guardadas en este
+  /// momento: si alguna ya no está o ya no se pueden unir, no hace nada.
+  Future<void> merge(LinkedApp app, LinkedApp other) => _store().mutate((d) {
+        LinkedApp? now(LinkedApp a) =>
+            a.id.isEmpty ? a : d.apps.where((x) => x.id == a.id).firstOrNull;
+        final origin = now(app);
+        final second = now(other);
+        if (origin == null || second == null || !canMerge(origin, second)) {
+          return d;
+        }
+        return d
+            .copyWith(
+                apps: replaceAfterMerge(
+                    d.apps, mergeApps(origin, second), second.id))
+            .mergeListingData(origin.id, second.id);
+      });
+}
+
+final appCatalogProvider =
+    Provider<AppCatalog>((ref) => AppCatalog(_storeOf(ref)));
+
+/// Los descuentos de Apple que Store Desk recuerda haber creado. Regla: se
+/// guarda SOLO tras enviar con éxito su plan de creación; se olvida tras una
+/// retirada correcta, o a mano cuando quedó obsoleto.
+class DiscountRecords {
+  DiscountRecords(this._store);
+  final LocalDataNotifier Function() _store;
+
+  Future<void> add(AppleDiscountRecord r) => _store().addAppleDiscount(r);
+  Future<void> forget(AppleDiscountRecord r) => _store().forgetAppleDiscount(r);
+}
+
+final discountRecordsProvider =
+    Provider<DiscountRecords>((ref) => DiscountRecords(_storeOf(ref)));
+
+/// Los ajustes generales de la app.
+class SettingsStore {
+  SettingsStore(this._store);
+  final LocalDataNotifier Function() _store;
+
+  Future<void> setAppearance(Appearance v) =>
+      _store().mutate((d) => d.copyWith(appearance: v));
+  Future<void> setLanguage(AppLanguage v) =>
+      _store().mutate((d) => d.copyWith(language: v));
+  Future<void> setUseStoreFx(bool v) =>
+      _store().mutate((d) => d.copyWith(useStoreFx: v));
+  Future<void> setPreserveCurrentSubscribers(bool v) =>
+      _store().mutate((d) => d.copyWith(preserveCurrentSubscribers: v));
+  Future<void> setGoogleRegionsVersion(String v) =>
+      _store().mutate((d) => d.copyWith(googleRegionsVersion: v));
+
+  /// Si no se puede guardar, el interruptor vuelve a como estaba.
+  Future<void> setMcpServerEnabled(bool on) =>
+      _store().mutateOrRevert((d) => d.copyWith(mcpServerEnabled: on));
+
+  /// Un dato de acceso a informes de una cuenta (número de proveedor,
+  /// bucket…): cada fila de Cuentas sabe cuál es el suyo.
+  Future<void> setReportAccess(LocalData Function(LocalData) write) =>
+      _store().mutateOrRevert(write);
+}
+
+final settingsStoreProvider =
+    Provider<SettingsStore>((ref) => SettingsStore(_storeOf(ref)));
+
+/// Las tablas de tipos de cambio y poder adquisitivo del usuario. Si un
+/// cambio no se puede guardar, todo vuelve a como estaba y lanza.
+class RateTables {
+  RateTables(this._store);
+  final LocalDataNotifier Function() _store;
+
+  Future<void> create({
+    required String id,
+    required String name,
+    required Map<String, double> plr,
+    required Map<String, double> fx,
+    required DateTime now,
+  }) =>
+      _store().mutateOrRevert((d) => d.createRateTable(
+          id: id, name: name, source: '', plr: plr, fx: fx, now: now));
+
+  /// Guarda nombre, fuente y valores; un nombre vacío deja el que había.
+  /// Devuelve la tabla como quedó.
+  Future<RateTable?> saveDetails(
+    String id, {
+    required String name,
+    required String source,
+    required Map<String, double> plr,
+    required Map<String, double> fx,
+    required DateTime now,
+  }) async {
+    RateTable? after;
+    await _store().mutateOrRevert((d) {
+      final table = d.rateTable(id)!;
+      final next = d
+          .renameRateTable(id,
+              name: name.isEmpty ? table.name : name, source: source)
+          .saveRateVersion(id, plr: plr, fx: fx, now: now);
+      after = next.rateTable(id);
+      return next;
+    });
+    return after;
+  }
+
+  Future<void> delete(String id) =>
+      _store().mutateOrRevert((d) => d.deleteRateTable(id));
+
+  Future<void> setDefault(String id) =>
+      _store().mutateOrRevert((d) => d.setDefaultRateTable(id));
+}
+
+final rateTablesProvider =
+    Provider<RateTables>((ref) => RateTables(_storeOf(ref)));
+
+/// Las cifras del Resumen guardadas por app.
+class OverviewSnapshots {
+  OverviewSnapshots(this._store);
+  final LocalDataNotifier Function() _store;
+
+  /// Guarda las cifras leídas para [app], salvo que mientras tanto la app
+  /// se haya quitado o enlazado a otra ficha: serían de otra app.
+  Future<void> keep(LinkedApp app, AppOverview fresh) =>
+      _store().mutate((d) => d.apps.any((a) =>
+              a.id == app.id &&
+              a.appleAppId == app.appleAppId &&
+              a.googlePackage == app.googlePackage)
+          ? d.copyWith(overviews: {...d.overviews, app.id: fresh})
+          : d);
+}
+
+final overviewSnapshotsProvider =
+    Provider<OverviewSnapshots>((ref) => OverviewSnapshots(_storeOf(ref)));
