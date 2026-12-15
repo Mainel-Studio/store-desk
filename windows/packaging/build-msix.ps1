@@ -3,10 +3,24 @@ param(
     [string] $PackageName = $env:MSIX_PACKAGE_NAME,
     [string] $Publisher = $env:MSIX_PUBLISHER,
     [string] $PublisherDisplayName = $env:MSIX_PUBLISHER_DISPLAY_NAME,
-    [string] $PackageVersion = '1.0.0.0'
+    [string] $PackageVersion = ''
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Sin -PackageVersion, la versión sale de pubspec.yaml: 1.2.3+45 pasa a 1.2.3.0.
+# Microsoft Store reserva la cuarta parte, que debe ser 0.
+if ([string]::IsNullOrWhiteSpace($PackageVersion)) {
+    $pubspec = Join-Path $PSScriptRoot '../../pubspec.yaml'
+    $line = Get-Content -LiteralPath $pubspec |
+        Where-Object { $_ -match '\Aversion:\s*' } |
+        Select-Object -First 1
+    if ($line -notmatch '\Aversion:\s*(\d+)\.(\d+)\.(\d+)(\+\d+)?\s*\z') {
+        throw 'pubspec.yaml needs a version such as 1.2.3+4.'
+    }
+    $PackageVersion = '{0}.{1}.{2}.0' -f [int]$Matches[1], [int]$Matches[2], [int]$Matches[3]
+    Write-Host "MSIX package version from pubspec.yaml: $PackageVersion"
+}
 
 if ($PackageName -notmatch '\A[A-Za-z0-9.-]{3,50}\z') {
     throw 'Set MSIX_PACKAGE_NAME to Package/Identity/Name from Partner Center.'
