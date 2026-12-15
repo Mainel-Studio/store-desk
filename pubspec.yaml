@@ -39,6 +39,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/branding/app_icon.png
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/JetBrainsMono-OFL.txt
   fonts:

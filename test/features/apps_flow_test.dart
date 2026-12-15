@@ -172,6 +172,33 @@ void main() {
     expect(_pricingList, findsNothing);
   });
 
+  testWidgets(
+      'Store Desk › About del menú de macOS abre Acerca de con la versión',
+      (tester) async {
+    await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+
+    Future<void> about() =>
+        tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+            'store_desk/menu',
+            const StandardMethodCodec().encodeMethodCall(const MethodCall(
+                'openAbout', {'version': '1.0.2', 'build': '7'})),
+            (_) {});
+    await about();
+    await tester.pumpAndSettle();
+    expect(find.text('Versión 1.0.2 (7)'), findsOneWidget);
+    // Pedirlo otra vez con la pantalla abierta no abre una segunda.
+    await about();
+    await tester.pumpAndSettle();
+    expect(find.text('Versión 1.0.2 (7)'), findsOneWidget);
+
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Versión 1.0.2 (7)'), findsNothing);
+    await about();
+    await tester.pumpAndSettle();
+    expect(find.text('Versión 1.0.2 (7)'), findsOneWidget);
+  });
+
   testWidgets('el selector de la barra lateral abre una app y vuelve a todas',
       (tester) async {
     const tiles = LinkedApp(id: 'b', name: 'Demo Tiles', appleAppId: '222');

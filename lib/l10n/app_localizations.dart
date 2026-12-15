@@ -254,6 +254,36 @@ abstract class AppLocalizations {
   /// **'Ajustes'**
   String get settings;
 
+  /// No description provided for @aboutVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Precios, textos, capturas y versiones de tus apps en App Store y Google Play.'**
+  String get aboutDescription;
+
+  /// No description provided for @aboutCopyright.
+  ///
+  /// In es, this message translates to:
+  /// **'© 2026 Mainel Studio. Licencia GPL-3.0.'**
+  String get aboutCopyright;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get aboutClose;
+
   /// No description provided for @kindApp.
   ///
   /// In es, this message translates to:

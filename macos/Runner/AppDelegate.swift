@@ -17,4 +17,18 @@ class AppDelegate: FlutterAppDelegate {
     (mainFlutterWindow as? MainFlutterWindow)?.menuChannel?
       .invokeMethod("openSettings", arguments: nil)
   }
+
+  /// Store Desk › About Store Desk opens the app's own About screen, with the
+  /// version and build from the bundle (pubspec.yaml `version:`).
+  @IBAction func openAbout(_ sender: Any?) {
+    mainFlutterWindow?.makeKeyAndOrderFront(nil)
+    let info = Bundle.main.infoDictionary ?? [:]
+    (mainFlutterWindow as? MainFlutterWindow)?.menuChannel?
+      .invokeMethod(
+        "openAbout",
+        arguments: [
+          "version": info["CFBundleShortVersionString"] as? String ?? "",
+          "build": info["CFBundleVersion"] as? String ?? "",
+        ])
+  }
 }
