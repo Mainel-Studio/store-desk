@@ -364,7 +364,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
           onDiscard:
               empty ? null : () => _update((s) => s.copyWith(draft: const {})),
           onSimulate: empty ? null : _simulate,
-          onApply: empty ? null : _apply,
+          // En la demo no se envía nada a las tiendas.
+          onApply: empty || ref.watch(demoModeProvider) ? null : _apply,
           discardKey: const ValueKey('shots-discard'),
           simulateKey: const ValueKey('shots-simulate'),
           applyKey: const ValueKey('shots-apply'),

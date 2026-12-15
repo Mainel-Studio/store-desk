@@ -88,7 +88,11 @@ void main() {
       ...demoOverrides(),
       demoControlsProvider.overrideWithValue((active: true, change: (_) {})),
     ]);
-    await tester.tap(find.text('Demo Notes').first);
+    // El último «Demo Notes» es la cabecera de la app; los de antes son sus
+    // borradores pendientes.
+    await tester.ensureVisible(find.text('Demo Notes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demo Notes').last);
     await tester.pumpAndSettle();
 
     expect(find.byKey(_menu), findsOneWidget);

@@ -1782,7 +1782,7 @@
   "@overviewNotLinkedHint": {"description": "Pie de la tarjeta de una tienda no enlazada en el Resumen."},
   "demoMode": "Modo demo",
   "demoModeHelp": "Explora datos de ejemplo con la publicación en tiendas desactivada.",
-  "demoAccountsUnavailable": "Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.",
+  "demoAccountsUnavailable": "Modo demo: estas cuentas son simuladas y los cambios no se guardan. Desactiva el modo demo en General para gestionar tus cuentas reales.",
   "portfolioTotals": "Totales de todas las apps",
   "portfolioPeriod": "Periodo",
   "portfolioWeek": "7 días",

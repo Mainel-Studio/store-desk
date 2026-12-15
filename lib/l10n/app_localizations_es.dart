@@ -2256,7 +2256,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get demoAccountsUnavailable =>
-      'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.';
+      'Modo demo: estas cuentas son simuladas y los cambios no se guardan. Desactiva el modo demo en General para gestionar tus cuentas reales.';
 
   @override
   String get portfolioTotals => 'Totales de todas las apps';

@@ -106,7 +106,9 @@ void main() {
       await nav('History');
       expect(find.text('Demo Focus Plus Monthly'), findsOneWidget);
       await nav('Overview');
-      await tap(find.text('Demo Notes').first);
+      // El último «Demo Notes» es la cabecera de la app; los de antes son
+      // sus borradores pendientes.
+      await tap(find.text('Demo Notes').last);
       await nav('Pricing');
 
       final productKey = find.byKey(const ValueKey('group-subscription'));
@@ -173,8 +175,14 @@ void main() {
       await switchMode();
       final restoredDemo =
           ProviderScope.containerOf(tester.element(find.text('Demo mode')));
-      expect(restoredDemo.read(localDataProvider).valueOrNull!.listingDrafts,
-          isEmpty);
+      // La demo vuelve a su estado inicial: el borrador de ejemplo, sin
+      // el cambio de nombre de antes.
+      final restoredDraft = restoredDemo
+          .read(localDataProvider)
+          .valueOrNull!
+          .listingDrafts['demo-notes']!;
+      expect(restoredDraft.edits.keys.map((k) => k.field),
+          isNot(contains(ListingField.appleName)));
       expect(tester.takeException(), isNull);
     });
   }

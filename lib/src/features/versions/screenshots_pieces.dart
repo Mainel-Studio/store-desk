@@ -69,11 +69,18 @@ class ShotStoreThumb extends StatelessWidget {
           borderRadius: BorderRadius.circular(4),
           child: u == null
               ? _placeholder(context)
-              : Image.network(u,
-                  width: _thumbW,
-                  height: _thumbH,
-                  fit: BoxFit.contain,
-                  errorBuilder: (c, _, __) => _placeholder(c)),
+              // Las del modo demo son ficheros locales, sin red.
+              : u.startsWith('file:')
+                  ? Image.file(File.fromUri(Uri.parse(u)),
+                      width: _thumbW,
+                      height: _thumbH,
+                      fit: BoxFit.contain,
+                      errorBuilder: (c, _, __) => _placeholder(c))
+                  : Image.network(u,
+                      width: _thumbW,
+                      height: _thumbH,
+                      fit: BoxFit.contain,
+                      errorBuilder: (c, _, __) => _placeholder(c)),
         ),
         Text(shot.label,
             maxLines: 1,

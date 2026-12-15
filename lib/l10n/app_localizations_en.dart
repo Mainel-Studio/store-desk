@@ -2258,7 +2258,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoAccountsUnavailable =>
-      'Demo connections are simulated. Turn off demo mode in General to manage accounts.';
+      'Demo mode: these accounts are simulated and changes are not saved. Turn off demo mode in General to manage your real accounts.';
 
   @override
   String get portfolioTotals => 'Totals across apps';

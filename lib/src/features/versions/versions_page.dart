@@ -77,11 +77,15 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       applePlatform: platform,
     );
 
+    // La demo no tiene clientes, pero sus cuentas cuentan como conectadas.
+    final demo = ref.watch(demoModeProvider);
     final notices = <Widget>[
       ..._storeNotices(Store.apple, apple, (s) => s.appleError,
-          linked: _hasApple, connected: ref.watch(ascClientProvider) != null),
+          linked: _hasApple,
+          connected: demo || ref.watch(ascClientProvider) != null),
       ..._storeNotices(Store.google, google, (s) => s.googleError,
-          linked: _hasGoogle, connected: ref.watch(playClientProvider) != null),
+          linked: _hasGoogle,
+          connected: demo || ref.watch(playClientProvider) != null),
       if (g?.cacheError != null)
         _Notice(l.versionsCacheError(errorText(l, g!.cacheError!)),
             warning: true),
