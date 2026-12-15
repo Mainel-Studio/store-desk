@@ -109,6 +109,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings => 'Ajustes';
 
   @override
+  String aboutVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get aboutDescription =>
+      'Precios, textos, capturas y versiones de tus apps en App Store y Google Play.';
+
+  @override
+  String get aboutCopyright => '© 2026 Mainel Studio. Licencia GPL-3.0.';
+
+  @override
+  String get aboutLicenses => 'Licencias';
+
+  @override
+  String get aboutClose => 'Cerrar';
+
+  @override
   String get kindApp => 'App';
 
   @override

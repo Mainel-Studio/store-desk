@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'features/apps/app_icon.dart';
 import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
 import 'features/accounts/accounts_page.dart' show kConnectionUis;
 import 'features/apps/apps_page.dart';
+import 'features/about/about_dialog.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
 import 'features/settings/settings_page.dart';
@@ -82,15 +84,27 @@ class _ShellState extends ConsumerState<_Shell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   static _ShellState? _menuOwner;
+  // About Store Desk twice from the menu shows a single screen.
+  bool _aboutOpen = false;
 
   @override
   void initState() {
     super.initState();
-    // Store Desk › Settings… (⌘,) opens Ajustes.
+    // Store Desk › Settings… (⌘,) opens Ajustes; About Store Desk, the
+    // app's own About screen with the bundle's version.
     _menuOwner = this;
     menuChannel.setMethodCallHandler((call) async {
-      if (call.method == 'openSettings' && mounted) {
-        setState(() => _page = _Page.settings);
+      if (!mounted) return;
+      switch (call.method) {
+        case 'openSettings':
+          setState(() => _page = _Page.settings);
+        case 'openAbout':
+          if (!_aboutOpen) {
+            _aboutOpen = true;
+            unawaited(showDeskAbout(
+                    context, DeskVersion.fromArguments(call.arguments))
+                .whenComplete(() => _aboutOpen = false));
+          }
       }
     });
   }

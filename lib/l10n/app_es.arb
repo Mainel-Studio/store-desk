@@ -50,6 +50,18 @@
   "openStoreAccounts": "Abrir cuentas de las tiendas",
   "settingsShortcut": "Ajustes (⌘,)",
   "settings": "Ajustes",
+  "aboutVersion": "Versión {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDescription": "Precios, textos, capturas y versiones de tus apps en App Store y Google Play.",
+  "aboutCopyright": "© 2026 Mainel Studio. Licencia GPL-3.0.",
+  "aboutLicenses": "Licencias",
+  "aboutClose": "Cerrar",
   "kindApp": "App",
   "kindIap": "Producto",
   "kindSubscription": "Suscripción",
