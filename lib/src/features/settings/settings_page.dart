@@ -74,7 +74,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     Widget content() =>
         IndexedStack(key: _contentKey, index: _tab.index, children: [
           if (demo)
-            DeskEmptyState(message: l.demoAccountsUnavailable)
+            // Las cuentas de la demo se ven conectadas; cambiarlas no
+            // toca el llavero.
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    DeskSpace.xl, DeskSpace.xs, DeskSpace.xl, DeskSpace.xs),
+                child: Text(l.demoAccountsUnavailable,
+                    key: const ValueKey('demo-accounts-notice'),
+                    style: theme.textTheme.bodySmall),
+              ),
+              const Expanded(child: AccountsPage()),
+            ])
           else
             const AccountsPage(),
           const _GeneralSettings(),

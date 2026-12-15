@@ -382,20 +382,25 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           alignment: AlignmentDirectional.centerStart,
           child: Padding(
             padding: const EdgeInsets.only(bottom: DeskSpace.sm),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(l.listingPlatform),
-              const SizedBox(width: DeskSpace.sm),
-              SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final p in apple.platforms)
-                    ButtonSegment(
-                        value: p, label: Text(listingPlatformName(p))),
-                ],
-                selected: {apple.platform ?? apple.platforms.first},
-                onSelectionChanged: (v) => setState(() => _platform = v.first),
-              ),
-            ]),
+            // Wrap: en un teléfono estrecho el selector baja de línea.
+            child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: DeskSpace.sm,
+                runSpacing: DeskSpace.xs,
+                children: [
+                  Text(l.listingPlatform),
+                  SegmentedButton<String>(
+                    showSelectedIcon: false,
+                    segments: [
+                      for (final p in apple.platforms)
+                        ButtonSegment(
+                            value: p, label: Text(listingPlatformName(p))),
+                    ],
+                    selected: {apple.platform ?? apple.platforms.first},
+                    onSelectionChanged: (v) =>
+                        setState(() => _platform = v.first),
+                  ),
+                ]),
           ),
         ));
       }

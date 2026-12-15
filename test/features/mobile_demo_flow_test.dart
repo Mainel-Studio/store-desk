@@ -20,7 +20,11 @@ void main() {
       demoControlsProvider.overrideWithValue((active: true, change: (_) {})),
     ], child: const StoreDeskApp()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Demo Notes').first);
+    // El último «Demo Notes» es la cabecera de la app; los de antes son sus
+    // borradores pendientes.
+    await tester.ensureVisible(find.text('Demo Notes').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Demo Notes').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('mobile-open-navigation')));
     await tester.pumpAndSettle();
@@ -50,13 +54,18 @@ void main() {
         matching: find.text('Languages')));
     await tester.pumpAndSettle();
     final locale = find.byKey(const ValueKey('locale-header-apple-en-US'));
+    // La barra de cambios pendientes tapa el final de la pantalla: se sube
+    // el idioma hasta arriba antes de tocarlo.
     await tester.ensureVisible(locale);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.tap(locale);
     await tester.pumpAndSettle();
     final name = find.descendant(
         of: find.byKey(const ValueKey('cell-apple-en-US-appleName')),
         matching: find.byType(TextField));
-    await tester.ensureVisible(name);
+    await Scrollable.ensureVisible(tester.element(name), alignment: 0.2);
+    await tester.pumpAndSettle();
     await tester.enterText(name, 'Changed demo');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('listing-store-google')));

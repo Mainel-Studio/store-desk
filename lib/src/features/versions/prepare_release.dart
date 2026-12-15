@@ -397,7 +397,8 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
               child: Text(l.simulate)),
           FilledButton(
               key: const ValueKey('release-apply'),
-              onPressed: _apply,
+              // En la demo no se envía nada a las tiendas.
+              onPressed: ref.watch(demoModeProvider) ? null : _apply,
               child: Text(l.apply)),
         ]),
       ],

@@ -822,7 +822,7 @@
   "overviewNotLinkedHint": "This app is not linked to this store.",
   "demoMode": "Demo mode",
   "demoModeHelp": "Explore sample data with store publishing disabled.",
-  "demoAccountsUnavailable": "Demo connections are simulated. Turn off demo mode in General to manage accounts.",
+  "demoAccountsUnavailable": "Demo mode: these accounts are simulated and changes are not saved. Turn off demo mode in General to manage your real accounts.",
   "portfolioTotals": "Totals across apps",
   "portfolioPeriod": "Date range",
   "portfolioWeek": "7 days",

@@ -3419,7 +3419,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoAccountsUnavailable.
   ///
   /// In es, this message translates to:
-  /// **'Las conexiones son simuladas. Desactiva el modo demo en General para gestionar las cuentas.'**
+  /// **'Modo demo: estas cuentas son simuladas y los cambios no se guardan. Desactiva el modo demo en General para gestionar tus cuentas reales.'**
   String get demoAccountsUnavailable;
 
   /// No description provided for @portfolioTotals.
