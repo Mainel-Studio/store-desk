@@ -1,7 +1,7 @@
 name: store_desk
 description: Gestión de precios de App Store y Google Play con ajuste por poder adquisitivo.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.2+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
