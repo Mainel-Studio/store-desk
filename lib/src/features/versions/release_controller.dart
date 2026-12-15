@@ -73,6 +73,40 @@ class ReleaseController {
     }
   }
 
+  /// Lee el .aab de [path] y lo pone en el borrador, con su versionCode
+  /// (sustituye al .aab de antes, si lo había). Devuelve lo leído.
+  Future<GoogleBundleFile> setBundle(String path) async {
+    final file = await _ref.read(releaseOpsProvider).inspectBundle(path);
+    await update((d) {
+      final old = d.googleBundle?.versionCode;
+      final codes = [
+        for (final c in d.googleVersionCodes)
+          if (c != old && c != file.versionCode) c
+      ];
+      return d.copyWith(
+        googleBundle: () => file,
+        googleVersionCodes: [...codes, file.versionCode],
+        googleName: d.googleName == null ||
+                (old != null && d.googleName == '$old (${d.versionString})')
+            ? () => '${file.versionCode} (${d.versionString})'
+            : null,
+      );
+    });
+    return file;
+  }
+
+  /// Quita el .aab del borrador, y su versionCode.
+  Future<void> removeBundle() => update((d) {
+        final old = d.googleBundle?.versionCode;
+        return d.copyWith(
+          googleBundle: () => null,
+          googleVersionCodes: [
+            for (final c in d.googleVersionCodes)
+              if (c != old) c
+          ],
+        );
+      });
+
   /// Relee las tiendas y calcula el plan con el borrador de ahora.
   Future<ReleasePlan> computeFresh() async {
     final draft = current();
@@ -132,8 +166,10 @@ class ReleaseController {
         appleListingReread: reread,
         appleVersions: () => ops.appleVersions(appRef.appleAppId!),
         googleSend: senders.google,
-        googleTrack: (editId) => ops.googleProduction(pkg, editId),
+        googleTrack: (editId, track) => ops.googleTrack(pkg, editId, track),
         googleDeleteEdit: (editId) => ops.googleDeleteEdit(pkg, editId),
+        googleUpload: (editId, file, {onBytes}) =>
+            ops.googleUploadBundle(pkg, editId, file, onBytes: onBytes),
         onProgress: report,
       ),
       history: (plan, res) {

@@ -38,6 +38,10 @@ CoreText _sample(CoreCode code) => CoreText(
           'offers'
         ],
       CoreCode.keychainSaveFailed => ['security: -25300'],
+      CoreCode.googleBundleMissing => ['/Users/x/app-release.aab'],
+      CoreCode.googleBundleChanged || CoreCode.googleBundleUnreadable => [
+          'app-release.aab'
+        ],
       CoreCode.missingCredentials || CoreCode.missingStoreKey => [Store.google],
       CoreCode.storeUnavailable => [Store.apple, 503],
       CoreCode.planKeptDated => [
@@ -229,6 +233,12 @@ const _cliSpanish = <CoreCode, String>{
       'El descuento se aplicó en App Store pero no se pudo guardar el registro local: El calendario de Apple cambió. Recarga el producto y revisa los precios.. Store Desk no podrá retirarlo; retíralo desde App Store Connect.',
   CoreCode.discountRecordDeleteFailed:
       'Se retiró en App Store pero no se pudo borrar el registro local: El calendario de Apple cambió. Recarga el producto y revisa los precios..',
+  CoreCode.googleBundleMissing:
+      'No se puede leer el .aab: /Users/x/app-release.aab. Vuelve a elegirlo.',
+  CoreCode.googleBundleChanged:
+      'El .aab app-release.aab ha cambiado desde que lo elegiste. No se ha subido. Vuelve a elegirlo.',
+  CoreCode.googleBundleUnreadable:
+      'app-release.aab no es un Android App Bundle (.aab) que Store Desk sepa leer.',
 };
 
 /// Spanish accents and punctuation that must not reach the English UI.
@@ -245,6 +255,8 @@ Set<String> _words(String text) => {
 /// syntax and true cognates. Fixed on purpose: computing it from the English
 /// file would let Spanish leaked into that file whitelist itself.
 const _sharedWords = {
+  'aab',
+  'bundle',
   'admob',
   'a',
   'android',

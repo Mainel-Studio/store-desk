@@ -1,4 +1,5 @@
 import '../core/models.dart';
+import '../core/releases.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
 import '../ports/release_writing.dart';
@@ -33,6 +34,10 @@ class PlayReleaseRequests implements GoogleReleaseRequests {
 
   @override
   WriteRequest insertEdit(String pkg) => PlayClient.insertEditRequest(pkg);
+
+  @override
+  WriteRequest uploadBundle(String pkg, String editId, GoogleBundleFile file) =>
+      PlayClient.uploadBundleRequest(pkg, editId, file);
 
   @override
   WriteRequest updateTrack(String pkg, String editId, String track,

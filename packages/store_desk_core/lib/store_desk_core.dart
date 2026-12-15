@@ -34,6 +34,7 @@ export 'src/core/releases.dart';
 export 'src/core/screenshots.dart';
 export 'src/core/write_progress.dart';
 export 'src/data/apple/asc_client.dart';
+export 'src/data/google/aab_reader.dart';
 export 'src/data/google/play_client.dart';
 export 'src/data/local/ad_history_file.dart';
 export 'src/data/local/catalog_reader.dart';

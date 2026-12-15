@@ -1,3 +1,4 @@
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -79,6 +80,14 @@ GoogleTracksSnapshot _tracks() => GoogleTracksSnapshot(
       bundleVersionCodes: const ['41', '43'],
     );
 
+GoogleBundleFile _bundle(String path) => GoogleBundleFile(
+    path: path,
+    packageName: 'com.example.orbit',
+    versionCode: '44',
+    versionName: '2.3.0',
+    size: 3 * 1024 * 1024,
+    sha256: 'ab' * 32);
+
 class _Harness {
   final sent = <String>[];
   final deleted = <String>[];
@@ -86,12 +95,15 @@ class _Harness {
   late _MemoryStore store;
 
   Future<void> open(WidgetTester tester, ReleaseDraft draft,
-      {String opener = 'versions-prepare'}) async {
+      {String opener = 'versions-prepare',
+      Map<String, CachedGoogleListing> googleListing = const {}}) async {
     tester.view.physicalSize = const Size(1400, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    store = _MemoryStore(
-        LocalData(apps: const [_app], releaseDrafts: {'a1': draft}));
+    store = _MemoryStore(LocalData(
+        apps: const [_app],
+        releaseDrafts: {'a1': draft},
+        googleListingCache: googleListing));
     await tester.pumpWidget(ProviderScope(
       overrides: [
         localStoreProvider.overrideWithValue(store),
@@ -119,14 +131,21 @@ class _Harness {
             return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
           },
         )),
+        bundleFilePickerProvider
+            .overrideWithValue(() async => XFile('/Users/m/app-release.aab')),
         releaseOpsProvider.overrideWithValue((
           appleVersions: (_) async => [if (created) _created, _live],
           appleBuilds: (appId, version, platform) async => const [
                 AppleBuildRef(id: 'build-77', version: '77'),
               ],
-          googleProduction: (pkg, editId) async =>
-              _tracks().inTrack('production'),
+          googleTrack: (pkg, editId, track) async => _tracks().inTrack(track),
           googleDeleteEdit: (pkg, editId) async => deleted.add(editId),
+          googleUploadBundle: (pkg, editId, file, {onBytes}) async {
+            sent.add('UPLOAD ${file.fileName}');
+            onBytes?.call(file.size, file.size);
+            return file.versionCode;
+          },
+          inspectBundle: (path) async => _bundle(path),
         )),
       ],
       child: MaterialApp(
@@ -209,7 +228,7 @@ void main() {
     expect(find.text('App Store · Novedades de App Store (es-ES)'),
         findsOneWidget);
     expect(find.text('App Store · Build: 77'), findsOneWidget);
-    expect(find.text('Google Play · Borrador en producción: 43 (2.3.0)'),
+    expect(find.text('Google Play · Producción, en borrador: 43 (2.3.0)'),
         findsOneWidget);
     expect(h.sent, isEmpty, reason: 'Simular no envía nada');
     await tester.tap(find.text('Cerrar'));
@@ -239,6 +258,113 @@ void main() {
         reason: 'todo aplicado: no queda borrador');
     expect(
         h.store.data.history.map((e) => e.kind).toSet(), {'texts', 'versions'});
+  });
+
+  testWidgets(
+      'sube un .aab y deja el borrador en el carril elegido, sin '
+      'lanzarlo', (tester) async {
+    final h = _Harness();
+    await h.open(tester, ReleaseDraft(versionString: '2.3.0', google: true));
+
+    // Carril: prueba interna.
+    await tester.tap(find.byKey(const ValueKey('release-google-track')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('release-track-internal')).last);
+    await tester.pumpAndSettle();
+    expect(h.store.data.releaseDrafts['a1']!.googleTrack, 'internal');
+
+    // El .aab se lee al elegirlo: su versionCode entra en la versión.
+    await tester.tap(find.byKey(const ValueKey('release-bundle-pick')));
+    await tester.pumpAndSettle();
+    final d = h.store.data.releaseDrafts['a1']!;
+    expect(d.googleBundle, _bundle('/Users/m/app-release.aab'));
+    expect(d.googleVersionCodes, ['44']);
+    expect(d.googleName, '44 (2.3.0)');
+    expect(find.byKey(const ValueKey('release-bundle-info')), findsOneWidget);
+    expect(h.sent, isEmpty, reason: 'elegir no sube nada');
+
+    await tester.tap(find.byKey(const ValueKey('release-simulate')));
+    await tester.pumpAndSettle();
+    expect(
+        find.text('Google Play · Subir app-release.aab · 44'), findsOneWidget);
+    expect(find.text('Google Play · Pruebas internas, en borrador: 44 (2.3.0)'),
+        findsOneWidget);
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('release-apply')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('release-confirm-apply')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('release-result-dialog')), findsOneWidget);
+    expect(h.sent, [
+      'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits',
+      'UPLOAD app-release.aab',
+      'PUT https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1/tracks/internal',
+      'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.example.orbit/edits/e1:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+    ]);
+    expect(h.deleted, isEmpty);
+    expect(h.store.data.releaseDrafts, isEmpty);
+  });
+
+  testWidgets(
+      'las notas de versión de Google salen con los idiomas de su ficha '
+      'y viajan con el .aab', (tester) async {
+    final h = _Harness();
+    await h.open(tester, ReleaseDraft(versionString: '2.3.0', google: true),
+        googleListing: {
+          'a1': CachedGoogleListing(
+              snapshot: GoogleListingSnapshot(locales: const {
+                'en-US': {},
+                'fr-FR': {},
+              }),
+              readAt: DateTime.utc(2026, 12, 13)),
+        });
+    for (final loc in ['en-US', 'fr-FR']) {
+      expect(
+          find.descendant(
+              of: find.byKey(const ValueKey('release-notes-google')),
+              matching: find.byWidgetPredicate((w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key as ValueKey<String>)
+                      .value
+                      .startsWith('release-google-notes-$loc-'))),
+          findsOneWidget,
+          reason: loc);
+    }
+    await tester.tap(find.byKey(const ValueKey('release-bundle-pick')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byWidgetPredicate((w) =>
+                w.key is ValueKey<String> &&
+                (w.key as ValueKey<String>)
+                    .value
+                    .startsWith('release-google-notes-fr-FR-')),
+            matching: find.byType(TextField)),
+        'Mode sombre.');
+    await tester.pumpAndSettle();
+    final d = h.store.data.releaseDrafts['a1']!;
+    expect(d.googleNotes, {'fr-FR': 'Mode sombre.'});
+    expect(googleDraftRelease(d)['releaseNotes'], [
+      {'language': 'fr-FR', 'text': 'Mode sombre.'}
+    ]);
+  });
+
+  testWidgets('quitar el .aab quita también su versionCode', (tester) async {
+    final h = _Harness();
+    await h.open(tester, ReleaseDraft(versionString: '2.3.0', google: true));
+    await tester.tap(find.byKey(const ValueKey('release-bundle-pick')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('release-code-43')));
+    await tester.pumpAndSettle();
+    expect(h.store.data.releaseDrafts['a1']!.googleVersionCodes, ['44', '43']);
+    await tester.tap(find.byKey(const ValueKey('release-bundle-remove')));
+    await tester.pumpAndSettle();
+    final d = h.store.data.releaseDrafts['a1']!;
+    expect(d.googleBundle, isNull);
+    expect(d.googleVersionCodes, ['43']);
+    expect(find.byKey(const ValueKey('release-bundle-pick')), findsOneWidget);
   });
 
   testWidgets('con un bloqueo, Aplicar enseña el motivo y no envía nada',

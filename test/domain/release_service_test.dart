@@ -95,6 +95,25 @@ ReleaseDraft _draft({String version = '2.3.0', Map<String, String>? notes}) =>
       googleNotes: notes ?? const {'es-ES': 'Novedades.'},
     );
 
+GoogleBundleFile _aab({String pkg = 'com.x', String code = '44'}) =>
+    GoogleBundleFile(
+        path: '/tmp/app.aab',
+        packageName: pkg,
+        versionCode: code,
+        versionName: '2.3.0',
+        size: 1000,
+        sha256: 'ab' * 32);
+
+ReleaseDraft _bundleDraft(
+        {GoogleBundleFile? bundle,
+        List<String> codes = const ['44'],
+        String track = 'beta'}) =>
+    _draft().copyWith(
+        googleTrack: track,
+        googleBundle: () => bundle ?? _aab(),
+        googleVersionCodes: codes,
+        googleName: () => '44 (2.3.0)');
+
 ListingDraft _texts() => ListingDraft().withEdit(
     const DraftKey(
         store: Store.apple,
@@ -322,6 +341,90 @@ void main() {
           contains(const ReleaseBlocker(Store.google, 'readingOutdated')));
     });
 
+    test('.aab: se sube en la edición y el borrador va al carril elegido', () {
+      final p = _planNew(draft: _bundleDraft(), tracks: _tracks());
+      expect(p.blockers, isEmpty);
+      final google = p.steps.where((s) => s.store == Store.google).toList();
+      expect(google.map((s) => s.kind), [
+        ReleaseStepKind.googleInsertEdit,
+        ReleaseStepKind.googleUploadBundle,
+        ReleaseStepKind.googleUpdateTrack,
+        ReleaseStepKind.googleCommit,
+      ]);
+      final upload = google[1].request;
+      expect(upload.url,
+          'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/com.x/edits/$kGoogleEditId/bundles?uploadType=resumable');
+      expect(upload.body['versionCode'], '44');
+      final put = google[2];
+      expect(put.track, 'beta');
+      expect(put.request.url, endsWith('/edits/$kGoogleEditId/tracks/beta'));
+      expect(put.request.body['releases'], [
+        {
+          'name': '44 (2.3.0)',
+          'versionCodes': ['44'],
+          'status': 'draft',
+          'releaseNotes': [
+            {'language': 'es-ES', 'text': 'Novedades.'}
+          ],
+        }
+      ]);
+      expect(_anySubmission(p), isFalse);
+    });
+
+    test('.aab de otra app, ya subido o sin marcar: bloquea', () {
+      ReleasePlan plan(GoogleBundleFile b, List<String> codes) => _planNew(
+          draft: _bundleDraft(bundle: b, codes: codes), tracks: _tracks());
+      expect(
+          plan(_aab(pkg: 'com.other'), ['44']).blockers,
+          contains(const ReleaseBlocker(
+              Store.google, 'bundleOtherPackage', 'com.other')));
+      expect(
+          plan(_aab(code: '43'), ['43']).blockers,
+          contains(const ReleaseBlocker(
+              Store.google, 'bundleAlreadyUploaded', '43')));
+      expect(
+          plan(_aab(), ['43']).blockers,
+          contains(const ReleaseBlocker(
+              Store.google, 'bundleCodeNotInRelease', '44')));
+    });
+
+    test('un .aab no deja el plan vacío aunque el borrador sea igual', () {
+      final d = _bundleDraft(track: 'production');
+      final same = _rel({...googleDraftRelease(d)});
+      final p = _planNew(
+          draft: d,
+          tracks: GoogleTracksSnapshot([..._tracks().releases, same],
+              bundleVersionCodes: const ['41', '42', '43']));
+      expect(p.skipped,
+          isNot(contains(const ReleaseSkip(Store.google, 'unchanged'))));
+      expect(p.steps.map((s) => s.kind),
+          contains(ReleaseStepKind.googleUploadBundle));
+    });
+
+    test('en otro carril, lo de producción no cuenta y viceversa', () {
+      // El 41 está en producción, no en beta: se puede usar en beta.
+      final p = _planNew(
+          draft: _draft()
+              .copyWith(googleTrack: 'beta', googleVersionCodes: const ['41']));
+      expect(p.blockers, isEmpty);
+      // En un carril que ya lo tiene, bloquea con su propio motivo.
+      final q = _planNew(
+          draft: _draft()
+              .copyWith(googleTrack: 'qa', googleVersionCodes: const ['41']),
+          tracks: GoogleTracksSnapshot([
+            ..._tracks().releases,
+            PlayClient.trackReleasesFromJson('qa', {
+              'releases': [_raw('41 (2.2.0)', '41', 'completed')]
+            }).single,
+          ], bundleVersionCodes: const [
+            '41',
+            '42',
+            '43'
+          ]));
+      expect(q.blockers,
+          [const ReleaseBlocker(Store.google, 'alreadyInTrack', '41')]);
+    });
+
     test('sin lecturas no hay plan', () {
       final p = planRelease(requests: kReleaseRequests, _app, draft: _draft());
       expect(p.blockers.map((b) => b.reason),
@@ -335,8 +438,10 @@ void main() {
     late bool trackChanged;
     late int? commitStatus;
     late bool createFails;
+    late String? uploadedCode;
 
     setUp(() {
+      uploadedCode = null;
       sent = [];
       deleted = [];
       trackChanged = false;
@@ -375,8 +480,15 @@ void main() {
             }
             return w.url.endsWith('/edits') ? {'id': 'edit-9'} : {};
           },
-          googleTrack: (id) async {
+          googleUpload: (id, file, {onBytes}) async {
             expect(id, 'edit-9');
+            sent.add('UPLOAD ${file.path}');
+            onBytes?.call(file.size ~/ 2, file.size);
+            return uploadedCode ?? file.versionCode;
+          },
+          googleTrack: (id, track) async {
+            expect(id, 'edit-9');
+            if (track != 'production') return [];
             return [
               _rel(_raw(
                   '41 (2.2.0)', '41', 'inProgress', trackChanged ? 0.5 : 0.2)),
@@ -447,6 +559,71 @@ void main() {
       commitStatus = 400;
       final r = await apply(_planNew());
       expect(r.perStep.last.outcome, ReleaseStepOutcome.failed);
+      expect(deleted, ['edit-9']);
+    });
+
+    test('.aab: sube, pone el borrador en el carril y confirma', () async {
+      final progress = <WriteProgress>[];
+      final r = await applyRelease(
+        requests: kReleaseRequests,
+        _planNew(draft: _bundleDraft()),
+        appleSend: (w) async => w.url.endsWith('/v1/appStoreVersions')
+            ? {
+                'data': {'id': 'ver-230'}
+              }
+            : {},
+        appleListingReread: () async => _listing(
+            editable: const AppleVersionRef(
+                id: 'ver-230',
+                platform: 'IOS',
+                versionString: '2.3.0',
+                state: 'PREPARE_FOR_SUBMISSION'),
+            locId: 'vl-es-230'),
+        appleVersions: () async =>
+            [_v('ver-230', '2.3.0', 'PREPARE_FOR_SUBMISSION'), _live],
+        googleSend: (w) async {
+          sent.add('${w.method} ${w.url}');
+          return w.url.endsWith('/edits') ? {'id': 'edit-9'} : {};
+        },
+        googleUpload: (id, file, {onBytes}) async {
+          sent.add('UPLOAD ${file.path}');
+          onBytes?.call(file.size ~/ 2, file.size);
+          return file.versionCode;
+        },
+        googleTrack: (id, track) async {
+          expect(track, 'beta');
+          return [];
+        },
+        googleDeleteEdit: (id) async => deleted.add(id),
+        onProgress: progress.add,
+      );
+      final google = r.perStep.where((s) => s.step.store == Store.google);
+      expect(google.map((s) => s.outcome), everyElement(ReleaseStepOutcome.ok));
+      expect(sent.where((s) => !s.contains('appstoreconnect')).toList(), [
+        'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.x/edits',
+        'UPLOAD /tmp/app.aab',
+        'PUT https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.x/edits/edit-9/tracks/beta',
+        'POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.x/edits/edit-9:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW',
+      ]);
+      expect(progress.map((p) => p.target), contains('.aab 50 %'));
+      expect(deleted, isEmpty);
+      final left = releaseDraftAfterApply(_bundleDraft(), r);
+      expect(left?.googleBundle, isNull);
+      expect(left?.googleTrack ?? 'production', 'production');
+    });
+
+    test('si Google lee otro versionCode en el .aab, no se cambia nada',
+        () async {
+      uploadedCode = '45';
+      final r = await apply(_planNew(draft: _bundleDraft()));
+      final google =
+          r.perStep.where((s) => s.step.store == Store.google).toList();
+      expect(google[1].outcome, ReleaseStepOutcome.conflict);
+      expect(google[1].reason, 'bundleCodeChanged');
+      expect(google.skip(2).map((s) => s.reason),
+          everyElement('bundleCodeChanged'));
+      expect(sent.where((s) => s.contains('/tracks/') || s.contains(':commit')),
+          isEmpty);
       expect(deleted, ['edit-9']);
     });
 

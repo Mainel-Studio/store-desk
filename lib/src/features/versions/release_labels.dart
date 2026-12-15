@@ -4,6 +4,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../listing/listing_flow.dart';
+import 'versions_overview.dart' show versionTrackLabel;
 import 'versions_page.dart' show versionPlatformLabel;
 
 // Los textos de «Preparar versión»: líneas del plan y del historial,
@@ -46,8 +47,11 @@ String releaseStepLine(AppLocalizations l, ReleaseStep s) {
     ReleaseStepKind.applePhasedOn => l.releaseStepPhasedOn,
     ReleaseStepKind.applePhasedOff => l.releaseStepPhasedOff,
     ReleaseStepKind.googleInsertEdit => l.releaseStepGoogleEdit,
+    ReleaseStepKind.googleUploadBundle =>
+      l.releaseStepGoogleUpload(s.after ?? ''),
     ReleaseStepKind.googleUpdateTrack => [
-        l.releaseStepGoogleDraft(s.after ?? ''),
+        l.releaseStepGoogleDraft(
+            versionTrackLabel(l, s.track ?? 'production'), s.after ?? ''),
         if (s.before != null) l.releaseStepGoogleReplaces(s.before!),
       ].join(' · '),
     ReleaseStepKind.googleCommit => l.releaseStepGoogleCommit,
@@ -68,6 +72,7 @@ String releaseHistoryLine(AppLocalizations l, Map<String, dynamic> d) {
         request: const WriteRequest('GET', '', {}),
         before: before.isEmpty ? null : before,
         after: '${d['after'] ?? ''}',
+        track: d['track'] as String?,
       ));
 }
 
@@ -84,6 +89,12 @@ String releaseReasonText(AppLocalizations l, String reason, [String? detail]) {
     'badVersionCode' => l.releaseBlockBadVersionCode(d),
     'unknownVersionCode' => l.releaseBlockUnknownVersionCode(d),
     'alreadyInProduction' => l.releaseBlockAlreadyInProduction(d),
+    'alreadyInTrack' => l.releaseBlockAlreadyInTrack(d),
+    'noTrack' => l.releaseBlockNoTrack,
+    'bundleOtherPackage' => l.releaseBlockBundleOtherPackage(d),
+    'bundleAlreadyUploaded' => l.releaseBlockBundleAlreadyUploaded(d),
+    'bundleCodeNotInRelease' => l.releaseBlockBundleCodeNotInRelease(d),
+    'bundleCodeChanged' => l.releaseSkipBundleCodeChanged,
     'notesTooLong' => l.releaseBlockNotesTooLong(d),
     'readingOutdated' => l.releaseBlockReadingOutdated,
     'unchanged' ||

@@ -459,8 +459,11 @@ typedef ReleaseOps = ({
   Future<List<AppleBuildRef>> Function(
       String appId, String version, String platform) appleBuilds,
   Future<List<GoogleTrackRelease>> Function(
-      String pkg, String editId) googleProduction,
+      String pkg, String editId, String track) googleTrack,
   Future<void> Function(String pkg, String editId) googleDeleteEdit,
+  Future<String> Function(String pkg, String editId, GoogleBundleFile file,
+      {void Function(int sent, int total)? onBytes}) googleUploadBundle,
+  Future<GoogleBundleFile> Function(String path) inspectBundle,
 });
 
 final releaseOpsProvider = Provider<ReleaseOps>((ref) {
@@ -474,9 +477,12 @@ final releaseOpsProvider = Provider<ReleaseOps>((ref) {
     appleVersions: (appId) => needAsc().listVersions(appId),
     appleBuilds: (appId, version, platform) =>
         needAsc().listBuilds(appId, version, platform),
-    googleProduction: (pkg, editId) =>
-        needPlay().readTrackInEdit(pkg, editId, 'production'),
+    googleTrack: (pkg, editId, track) =>
+        needPlay().readTrackInEdit(pkg, editId, track),
     googleDeleteEdit: (pkg, editId) => needPlay().deleteEdit(pkg, editId),
+    googleUploadBundle: (pkg, editId, file, {onBytes}) =>
+        needPlay().uploadBundle(pkg, editId, file, onBytes: onBytes),
+    inspectBundle: inspectAab,
   );
 });
 
@@ -486,6 +492,12 @@ final appleBuildsProvider = FutureProvider.autoDispose
   final (appId, version, platform) = k;
   return ref.watch(releaseOpsProvider).appleBuilds(appId, version, platform);
 });
+
+/// Elige un Android App Bundle (.aab). Los tests lo sustituyen.
+final bundleFilePickerProvider = Provider<Future<XFile?> Function()>(
+    (ref) => () => openFile(acceptedTypeGroups: const [
+          XTypeGroup(label: 'Android App Bundle', extensions: ['aab']),
+        ]));
 
 // ------------------------------------------------- Capturas (fase 5)
 
