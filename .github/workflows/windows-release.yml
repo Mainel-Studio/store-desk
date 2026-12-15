@@ -8,9 +8,9 @@ on:
         type: boolean
         default: false
       package_version:
-        description: Versión de paquete MSIX (Major.Minor.Build.0)
+        description: Versión de paquete MSIX (Major.Minor.Build.0). Vacío = la de pubspec.yaml
         type: string
-        default: '1.0.0.0'
+        default: ''
 
 permissions:
   contents: read

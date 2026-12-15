@@ -27,12 +27,12 @@ En Partner Center abre el producto reservado **Store Desk → Product management
 | `MSIX_PUBLISHER` | **Package/Identity/Publisher** (la cadena completa, incluido `CN=`) |
 | `MSIX_PUBLISHER_DISPLAY_NAME` | **Package/Properties/PublisherDisplayName** |
 
-Marca `package_msix` al lanzar el flujo. Ajusta `package_version` con una versión de cuatro partes terminada en cero y mayor que la última enviada a la tienda. El valor inicial del flujo es `1.0.0.0`. El flujo aplica la identidad al manifiesto mediante XML y ejecuta MakeAppx, la herramienta de empaquetado del Windows SDK. Descarga **StoreDesk-MSIX-x64** para obtener `StoreDesk-x64.msix`.
+Marca `package_msix` al lanzar el flujo. Deja `package_version` vacío para usar la versión de `pubspec.yaml`: `1.0.0+1` pasa a `1.0.0.0`, porque Microsoft Store reserva la cuarta parte y exige 0. Escribe una versión de cuatro partes terminada en cero solo si necesitas otra. La versión debe ser mayor que la última enviada a la tienda. El ejecutable `store_desk.exe` ya toma su versión de `pubspec.yaml` al compilar. El flujo aplica la identidad al manifiesto mediante XML y ejecuta MakeAppx, la herramienta de empaquetado del Windows SDK. Descarga **StoreDesk-MSIX-x64** para obtener `StoreDesk-x64.msix`.
 
-En Windows puedes ejecutar el mismo empaquetado desde PowerShell. Define las tres variables de entorno con los valores reales y ejecuta este comando después de compilar Release. El paquete se guarda en `build/windows/x64/msix`.
+En Windows puedes ejecutar el mismo empaquetado desde PowerShell. Define las tres variables de entorno con los valores reales y ejecuta este comando después de compilar Release. Sin `-PackageVersion`, el script toma la versión de `pubspec.yaml`. El paquete se guarda en `build/windows/x64/msix`.
 
 ```powershell
-./windows/packaging/build-msix.ps1 -PackageVersion '1.0.0.0'
+./windows/packaging/build-msix.ps1
 ```
 
 MakeAppx valida el manifiesto durante el empaquetado. Para inspeccionar el resultado, el siguiente comando lo extrae en `msix-inspect`. Usa el ejecutable MakeAppx del Windows SDK en tu PATH. Compara `Identity` y `PublisherDisplayName` del manifiesto extraído con Partner Center.
