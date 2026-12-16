@@ -80,7 +80,23 @@ Run `./build/store-desk prices preview --help` for the pricing options. Omit `--
 
 ### MCP
 
-Add the server to a compatible client using the absolute path to the compiled executable. For clients that use an `mcpServers` configuration:
+**Recommended for agents: the MCP served by the app.** Turn it on in Settings → Accounts → MCP, copy the URL and key shown there, and add it to your client. It runs only while the app is open, listens only on this Mac and never asks for Keychain access, because the app reads the keys itself. For clients that use an `mcpServers` configuration:
+
+```json
+{
+  "mcpServers": {
+    "store-desk": {
+      "type": "http",
+      "url": "http://127.0.0.1:37650/mcp",
+      "headers": { "Authorization": "Bearer <key from Settings>" }
+    }
+  }
+}
+```
+
+With Claude Code: `claude mcp add --transport http store-desk http://127.0.0.1:37650/mcp --header "Authorization: Bearer <key from Settings>"`.
+
+**Standalone, over stdio**, works with the app closed, but macOS asks before each key it reads (choose **Allow**, not **Always Allow**). Use the absolute path to the compiled executable:
 
 ```json
 {
@@ -93,7 +109,7 @@ Add the server to a compatible client using the absolute path to the compiled ex
 }
 ```
 
-The server exposes `list_apps`, `list_products`, and `preview_prices`. It runs locally over standard input and output (`stdio`) and opens no listening port. Store Desk includes no AI model. Your MCP client receives the results it requests.
+Both are read-only: they list apps, products, texts, versions, screenshots and ad revenue, and preview prices and texts, but never write to the stores. Store Desk includes no AI model. Your MCP client receives the results it requests.
 
 ## How pricing works
 
