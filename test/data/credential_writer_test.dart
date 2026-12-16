@@ -1,12 +1,15 @@
 @TestOn('!windows')
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/credential_writer.dart';
+import 'package:store_desk/src/features/accounts/admob_card.dart'
+    show admobLocalHistoryFor;
 import 'package:store_desk/src/l10n.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -43,6 +46,67 @@ void main() {
       'admob.credentials',
       'mcp.key',
     ]);
+  });
+
+  group('macOS keychain access (security review 2026-12-16)', () {
+    final swift =
+        File('macos/Runner/MainFlutterWindow.swift').readAsStringSync();
+
+    test('new items no longer trust /usr/bin/security', () {
+      // That access list let any program of the user read every key without
+      // a prompt. Only the app reads them silently now.
+      expect(swift, isNot(contains('SecTrustedApplicationCreateFromPath')));
+      expect(swift, isNot(contains('kSecAttrAccess as String')));
+      expect(swift, isNot(contains('/usr/bin/security"')));
+    });
+
+    test('existing items are migrated at launch and the channel reads', () {
+      expect(swift, contains('Self.migrateCredentialAccess()'));
+      expect(swift, contains('case "read":'));
+      expect(swift, contains('case "delete":'));
+    });
+
+    test('the app reads through the native channel, not `security`', () async {
+      messenger.setMockMethodCallHandler(CredentialWriter.channel,
+          (call) async {
+        calls.add(call);
+        return call.method == 'read' ? 'PEM' : null;
+      });
+      expect(await CredentialWriter.read(CredentialWriter.applePem), 'PEM');
+      expect(
+          await CredentialWriter.readOrThrow(CredentialWriter.mcpKey), 'PEM');
+      await CredentialWriter.delete(CredentialWriter.applePem);
+      expect(calls.map((c) => c.method), ['read', 'read', 'delete']);
+    });
+
+    test('a failed read is missing for read, an error for readOrThrow',
+        () async {
+      messenger.setMockMethodCallHandler(CredentialWriter.channel,
+          (call) async {
+        throw PlatformException(code: 'keychain_read_failed', details: -25308);
+      });
+      expect(await CredentialWriter.read(CredentialWriter.applePem), isNull);
+      await expectLater(CredentialWriter.readOrThrow(CredentialWriter.mcpKey),
+          throwsA(isA<KeychainException>()));
+    });
+
+    test('the AdMob history on the Mac reads its account through the app',
+        () async {
+      const creds = AdMobCredentials(
+          clientId: 'cid',
+          clientSecret: 'secret',
+          refreshToken: 'refresh',
+          publisherId: 'pub-7');
+      final asked = <String>[];
+      CredentialWriter.readOverride = (account) async {
+        asked.add(account);
+        return jsonEncode(creds.toJson());
+      };
+      addTearDown(() => CredentialWriter.readOverride = null);
+      final local = admobLocalHistoryFor(windows: false);
+      expect(await local.publisher(), 'pub-7');
+      expect(asked, [CredentialWriter.admobCredentials]);
+    });
   });
 
   test('a credential is written through the native channel', () async {

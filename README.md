@@ -103,7 +103,7 @@ A preview lists the planned requests without sending them. The desktop app asks 
 
 ## Local data
 
-On macOS, the desktop app, CLI, and MCP share a catalog and the credentials in the macOS login Keychain for the same user. CLI and MCP work with the desktop app closed. Store Desk connects directly to the relevant store when it authenticates or needs live product and price data. See the [account setup guide](docs/account-setup.md) for storage paths and Keychain access.
+On macOS, the desktop app, CLI, and MCP share a catalog and the credentials in the macOS login Keychain for the same user. CLI and MCP work with the desktop app closed; macOS asks before they read a key. Store Desk connects directly to the relevant store when it authenticates or needs live product and price data. See the [account setup guide](docs/account-setup.md) for storage paths and Keychain access.
 
 ## Contributing and license
 

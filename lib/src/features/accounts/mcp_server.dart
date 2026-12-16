@@ -44,9 +44,7 @@ final mcpKeyStoreProvider = Provider<
           // Solo «no existe» da null: un fallo al leer no debe crear una
           // clave nueva y dejar fuera a los agentes ya configurados.
           // En Windows, el almacén cifrado ya lanza si no puede leer.
-          read: () => Platform.isWindows
-              ? CredentialWriter.read(CredentialWriter.mcpKey)
-              : Keychain.readOrThrow(CredentialWriter.mcpKey),
+          read: () => CredentialWriter.readOrThrow(CredentialWriter.mcpKey),
           write: (key) => CredentialWriter.write(CredentialWriter.mcpKey, key),
         ));
 

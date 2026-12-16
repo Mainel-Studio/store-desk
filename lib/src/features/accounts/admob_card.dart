@@ -206,7 +206,9 @@ LocalAdHistory admobLocalHistoryFor({
   ReportCacheStore Function()? appStore,
   Future<String?> Function()? publisher,
 }) {
-  if (!windows && !ios) return LocalAdHistory.macOS();
+  if (!windows && !ios) {
+    return LocalAdHistory.macOS(readSecret: CredentialWriter.read);
+  }
   return LocalAdHistory(
     (appStore ?? AppReportCacheStore.new)(),
     publisher ??

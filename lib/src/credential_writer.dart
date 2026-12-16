@@ -4,10 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage_windows/flutter_secure_storage_windows.dart';
 import 'package:store_desk_core/store_desk_core.dart'
-    show CoreCode, CoreText, Keychain, KeychainException;
+    show CoreCode, CoreText, KeychainException;
 
-/// Credential storage. macOS shares the login keychain with the CLI and MCP.
-/// iOS uses the device keychain through [channel]. Windows uses a
+/// Credential storage. macOS and iOS use the keychain through [channel]: on
+/// macOS only this app reads the items without a prompt, and the CLI and MCP
+/// get the macOS one (security review 2026-12-16). Windows uses a
 /// DPAPI-encrypted store scoped to the Windows user.
 class CredentialWriter {
   static final _windows = FlutterSecureStorageWindows();
@@ -38,27 +39,41 @@ class CredentialWriter {
   @visibleForTesting
   static Future<String?> Function(String account)? readOverride;
 
-  static Future<String?> read(String account) => readOverride != null
-      ? readOverride!(account)
-      : Platform.isWindows
-          ? _windows.read(key: account, options: _windowsOptions)
-          : Platform.isIOS
-              ? readNative(account)
-              : Keychain.read(account);
+  static Future<String?> read(String account) async {
+    if (readOverride != null) return readOverride!(account);
+    if (Platform.isWindows) {
+      return _windows.read(key: account, options: _windowsOptions);
+    }
+    if (Platform.isIOS) return readNative(account);
+    // macOS keeps the old contract: a locked or unreadable keychain reads as
+    // missing, as it did through `/usr/bin/security`.
+    try {
+      return await readNative(account);
+    } on KeychainException {
+      return null;
+    }
+  }
+
+  /// Like [read], but only a missing item gives null: a locked keychain or
+  /// a denied read throws [KeychainException] (spec mcp-en-ajustes).
+  static Future<String?> readOrThrow(String account) {
+    if (readOverride != null) return readOverride!(account);
+    return Platform.isWindows
+        ? _windows.read(key: account, options: _windowsOptions)
+        : readNative(account);
+  }
 
   static Future<void> delete(String account) => Platform.isWindows
       ? _windows.delete(key: account, options: _windowsOptions)
-      : Platform.isIOS
-          ? deleteNative(account)
-          : Keychain.delete(account);
+      : deleteNative(account);
 
-  /// iOS keychain read. Channel failures become [KeychainException]s that
+  /// Keychain read on macOS and iOS. Channel failures become [KeychainException]s that
   /// carry only the native error code, never the stored value.
   @visibleForTesting
   static Future<String?> readNative(String account) =>
       _native(() => channel.invokeMethod<String>('read', {'account': account}));
 
-  /// iOS keychain delete, with the same error contract as [readNative].
+  /// Keychain delete on macOS and iOS, with the same error contract as [readNative].
   @visibleForTesting
   static Future<void> deleteNative(String account) =>
       _native(() => channel.invokeMethod<void>('delete', {'account': account}));
