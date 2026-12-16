@@ -4,7 +4,7 @@
 Lee las pantallas que pinta capture_test.dart (raw/<idioma>-<aspecto>/) y
 pone cada una en una ventana de macOS o de Windows 11, delante de un fondo
 de escritorio (pintado aquí, sin imágenes de terceros), con la barra de
-menús de macOS o la barra de tareas de Windows:
+menús de macOS o la barra de tareas de Windows y un título encima:
 
   macOS   -> 2880x1800 (Mac App Store, 16:10)
   Windows -> 3840x2160 (Microsoft Store, 16:9)
@@ -93,6 +93,58 @@ def windows_window(content, dark):
     return win, int(8 * PT)
 
 
+CAPTIONS = {
+    "all-apps": {
+        "en": ("All your apps at a glance",
+               "Downloads, revenue and ads from the App Store and Google Play"),
+        "es": ("Todas tus apps de un vistazo",
+               "Descargas, ingresos y anuncios de App Store y Google Play"),
+    },
+    "app-overview": {
+        "en": ("Both stores, side by side",
+               "Each app with its App Store and Google Play figures"),
+        "es": ("Las dos tiendas, lado a lado",
+               "Cada app con sus datos de App Store y Google Play"),
+    },
+    "pricing": {
+        "en": ("Fair prices in every country",
+               "Adjust by purchasing power and apply them all at once"),
+        "es": ("Precios justos en cada país",
+               "Ajusta por poder adquisitivo y aplícalos de una vez"),
+    },
+    "texts": {
+        "en": ("Your listing in every language",
+               "Edit descriptions, keywords and promo text side by side"),
+        "es": ("Tu ficha en todos los idiomas",
+               "Edita descripciones, palabras clave y texto promocional"),
+    },
+    "screenshots": {
+        "en": ("Screenshots under control",
+               "See what is missing for each device and language"),
+        "es": ("Capturas bajo control",
+               "Ve qué falta en cada dispositivo e idioma"),
+    },
+    "screenshots-detail": {
+        "en": ("Drop in images from your library",
+               "Store Desk checks sizes before anything is sent"),
+        "es": ("Añade imágenes desde tu biblioteca",
+               "Store Desk comprueba las medidas antes de enviar nada"),
+    },
+    "versions": {
+        "en": ("Prepare new versions in both stores",
+               "Builds, tracks and release notes, ready for review"),
+        "es": ("Prepara versiones en las dos tiendas",
+               "Builds, pistas y novedades, listas para revisión"),
+    },
+    "history": {
+        "en": ("Every change, on record",
+               "Know what was applied, when and to which app"),
+        "es": ("Cada cambio, registrado",
+               "Sabe qué se aplicó, cuándo y en qué app"),
+    },
+}
+
+
 WALLPAPERS = {
     # (capas de arriba abajo, cielo arriba y abajo, semilla)
     ("macos", "light"): ([(238, 150, 120), (214, 96, 112), (150, 70, 140),
@@ -166,6 +218,26 @@ def frosted(canvas, box, tint, alpha):
     canvas.paste(region, box[:2])
 
 
+def draw_caption(canvas, caption, top, unit, dark):
+    """Título y subtítulo centrados, con una sombra suave para leerse."""
+    title, subtitle = caption
+    cw = canvas.width
+    tf = font(84 * unit, "Bold")
+    sf = font(44 * unit, "Medium")
+    sub_y = top + 112 * unit
+    fg = (255, 255, 255) if dark else (24, 20, 40)
+    sub = (225, 222, 240) if dark else (60, 56, 80)
+    glow = Image.new("L", canvas.size, 0)
+    g = ImageDraw.Draw(glow)
+    g.text((cw / 2, top), title, font=tf, anchor="mt", fill=150)
+    g.text((cw / 2, sub_y), subtitle, font=sf, anchor="mt", fill=150)
+    glow = glow.filter(ImageFilter.GaussianBlur(18 * unit))
+    canvas.paste((0, 0, 0) if dark else (255, 255, 255), (0, 0), glow)
+    d = ImageDraw.Draw(canvas)
+    d.text((cw / 2, top), title, font=tf, anchor="mt", fill=fg)
+    d.text((cw / 2, sub_y), subtitle, font=sf, anchor="mt", fill=sub)
+
+
 def place_window(canvas, win, radius, x, y, unit):
     shadow = Image.new("L", canvas.size, 0)
     ImageDraw.Draw(shadow).rounded_rectangle(
@@ -176,7 +248,7 @@ def place_window(canvas, win, radius, x, y, unit):
     canvas.paste(win, (x, y), rounded_mask(win.size, radius))
 
 
-def mac_desktop(raw, lang, dark):
+def mac_desktop(raw, lang, dark, caption):
     size = (2880, 1800)  # 1440x900 pt a 2x
     canvas = desktop_background("macos", dark, size)
     bar = 48
@@ -194,15 +266,17 @@ def mac_desktop(raw, lang, dark):
     d.text((size[0] - 40, bar / 2), clock, font=f, anchor="rm", fill=fg)
 
     win, radius = mac_window(raw, dark)
-    scale = 2304 / win.width
-    win = win.resize((2304, int(win.height * scale)), Image.LANCZOS)
+    draw_caption(canvas, caption, bar + 66, 1, dark)
+    scale = 2100 / win.width
+    win = win.resize((2100, int(win.height * scale)), Image.LANCZOS)
     x = (size[0] - win.width) // 2
-    y = bar + (size[1] - bar - win.height) // 2
+    below = 290  # bajo los títulos
+    y = below + (size[1] - below - win.height) // 2
     place_window(canvas, win, int(radius * scale), x, y, 1)
     return canvas
 
 
-def windows_desktop(raw, lang, dark):
+def windows_desktop(raw, lang, dark, caption):
     size = (3840, 2160)  # 1920x1080 a escala 200 %
     canvas = desktop_background("windows", dark, size)
     bar = 96
@@ -250,10 +324,12 @@ def windows_desktop(raw, lang, dark):
     d.text((size[0] - 40, cy + 18), day, font=f, anchor="rm", fill=fg)
 
     win, radius = windows_window(raw, dark)
-    scale = 2720 / win.width
-    win = win.resize((2720, int(win.height * scale)), Image.LANCZOS)
+    draw_caption(canvas, caption, 96, 1.2, dark)
+    scale = 2400 / win.width
+    win = win.resize((2400, int(win.height * scale)), Image.LANCZOS)
     x = (size[0] - win.width) // 2
-    y = (top - win.height) // 2
+    below = 330  # bajo los títulos
+    y = below + (top - below - win.height) // 2
     place_window(canvas, win, int(radius * scale), x, y, 1.2)
     return canvas
 
@@ -267,7 +343,9 @@ def main():
         for png in sorted(folder.glob("*.png")):
             raw = Image.open(png).convert("RGB")
             for platform, build in targets.items():
-                image = build(raw, lang, appearance == "dark")
+                screen = png.stem.split("-", 1)[1]
+                image = build(raw, lang, appearance == "dark",
+                              CAPTIONS[screen][lang])
                 dest = out / platform / lang / appearance / png.name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 image.save(dest, optimize=True)
