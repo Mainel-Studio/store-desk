@@ -1,0 +1,22 @@
+# Dependabot (security review 2026-12-16). Weekly and grouped, to keep the
+# number of PRs (and CI minutes) low.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: pub
+    directories:
+      - /
+      - /packages/store_desk_core
+      - /packages/store_desk_tools
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      pub:
+        patterns: ['*']
