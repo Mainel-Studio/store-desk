@@ -6,8 +6,8 @@
 //   flutter test tool/store_screenshots/capture_test.dart --update-goldens
 //   python3 tool/store_screenshots/compose.py
 //
-// compose.py pone cada captura dentro de una ventana de macOS o de Windows,
-// con un título encima, al tamaño que pide cada tienda.
+// compose.py pone cada captura en una ventana de macOS o de Windows, delante
+// de un fondo de escritorio, al tamaño que pide cada tienda.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
