@@ -142,4 +142,6 @@ test/**/failures/
 
 # Capturas de tienda generadas (tool/store_screenshots)
 tool/store_screenshots/raw/
+tool/store_screenshots/raw-mobile/
 tool/store_screenshots/out/
+tool/store_screenshots/out-mobile/
