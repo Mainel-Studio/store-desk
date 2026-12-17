@@ -4379,4 +4379,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get releaseSkipBundleCodeChanged =>
       'Google read a different versionCode in the .aab: nothing was changed.';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get helpShortcut => 'Help (⌘?)';
+
+  @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get helpSubtitle => 'How Store Desk works, step by step.';
+
+  @override
+  String get helpSearch => 'Search help';
+
+  @override
+  String get helpNoMatches => 'No topic matches the search.';
+
+  @override
+  String get helpLoadError => 'The guide could not be opened.';
+
+  @override
+  String get helpTopics => 'Topics';
+
+  @override
+  String helpNext(String topic) {
+    return 'Next: $topic';
+  }
 }

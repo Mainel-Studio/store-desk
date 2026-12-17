@@ -6543,6 +6543,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Google leyó otro versionCode en el .aab: no se ha cambiado nada.'**
   String get releaseSkipBundleCodeChanged;
+
+  /// No description provided for @help.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda'**
+  String get help;
+
+  /// No description provided for @helpShortcut.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda (⌘?)'**
+  String get helpShortcut;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda'**
+  String get helpTitle;
+
+  /// No description provided for @helpSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo funciona Store Desk, paso a paso.'**
+  String get helpSubtitle;
+
+  /// No description provided for @helpSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en la ayuda'**
+  String get helpSearch;
+
+  /// No description provided for @helpNoMatches.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún tema coincide con la búsqueda.'**
+  String get helpNoMatches;
+
+  /// No description provided for @helpLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la guía.'**
+  String get helpLoadError;
+
+  /// No description provided for @helpTopics.
+  ///
+  /// In es, this message translates to:
+  /// **'Temas'**
+  String get helpTopics;
+
+  /// No description provided for @helpNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente: {topic}'**
+  String helpNext(String topic);
 }
 
 class _AppLocalizationsDelegate

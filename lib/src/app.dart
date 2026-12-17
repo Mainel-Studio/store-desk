@@ -14,6 +14,7 @@ import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
 import 'features/accounts/accounts_page.dart' show kConnectionUis;
 import 'features/apps/apps_page.dart';
 import 'features/about/about_dialog.dart';
+import 'features/help/help_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
 import 'features/settings/settings_page.dart';
@@ -68,7 +69,7 @@ class _Shell extends ConsumerStatefulWidget {
 
 /// Top-level places in the shell. [workspace] shows the open app's option,
 /// or the app list when no app is open.
-enum _Page { workspace, history, settings }
+enum _Page { workspace, history, settings, help }
 
 /// Commands from the native macOS menu bar (macos/Runner/AppDelegate.swift).
 const menuChannel = MethodChannel('store_desk/menu');
@@ -98,6 +99,8 @@ class _ShellState extends ConsumerState<_Shell> {
       switch (call.method) {
         case 'openSettings':
           setState(() => _page = _Page.settings);
+        case 'openHelp':
+          setState(() => _page = _Page.help);
         case 'openAbout':
           if (!_aboutOpen) {
             _aboutOpen = true;
@@ -215,7 +218,7 @@ class _ShellState extends ConsumerState<_Shell> {
       _Page.workspace =>
         app == null ? homeOptions.indexOf(home) : appOptions.indexOf(_option),
       _Page.history => workspaceCount,
-      _Page.settings => null,
+      _Page.settings || _Page.help => null,
     };
     final strings = context.l10n;
     final target = Theme.of(context).platform;
@@ -276,6 +279,20 @@ class _ShellState extends ConsumerState<_Shell> {
               _page = _Page.settings;
               _accountsRequest++;
             });
+          },
+        ),
+        _NavItem(
+          key: const ValueKey('nav-help'),
+          expanded: mobile || _expanded,
+          selected: _page == _Page.help,
+          icon: Icons.help_outline,
+          selectedIcon: Icons.help,
+          label: strings.help,
+          // ⌘? only exists on macOS, in the Help menu.
+          tooltip: Platform.isMacOS ? strings.helpShortcut : strings.help,
+          onTap: () {
+            closeMobileNavigation();
+            setState(() => _page = _Page.help);
           },
         ),
         Padding(
@@ -353,6 +370,7 @@ class _ShellState extends ConsumerState<_Shell> {
                         AppsPage(option: _option, home: home),
                         const HistoryPage(),
                         SettingsPage(accountsRequest: _accountsRequest),
+                        const HelpPage(),
                       ]),
                     ),
                   ),
@@ -738,6 +756,7 @@ class _NavGroupMark extends StatelessWidget {
 /// rows given [badge] carry the attention dot.
 class _NavItem extends StatelessWidget {
   const _NavItem({
+    super.key,
     required this.expanded,
     required this.selected,
     required this.icon,
