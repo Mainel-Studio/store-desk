@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
@@ -31,10 +32,24 @@ Future<void> showDeskAbout(BuildContext context, DeskVersion version) =>
       builder: (_) => DeskAboutDialog(version: version),
     );
 
+/// Mainel Studio's website, linked from the About screen.
+final Uri mainelStudioSite = Uri.https('mainelstudio.com');
+
+/// Opens [uri] in the system browser; tests swap it for a fake.
+typedef DeskUrlOpener = Future<bool> Function(Uri uri);
+
+Future<bool> openInBrowser(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
 class DeskAboutDialog extends StatelessWidget {
-  const DeskAboutDialog({super.key, required this.version});
+  const DeskAboutDialog({
+    super.key,
+    required this.version,
+    this.openUrl = openInBrowser,
+  });
 
   final DeskVersion version;
+  final DeskUrlOpener openUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +84,17 @@ class DeskAboutDialog extends StatelessWidget {
               Text(l.aboutCopyright,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-              const SizedBox(height: DeskSpace.xl),
+              Tooltip(
+                message: l.aboutWebsiteTooltip,
+                child: Semantics(
+                  link: true,
+                  child: TextButton(
+                    onPressed: () => openUrl(mainelStudioSite),
+                    child: Text(mainelStudioSite.host),
+                  ),
+                ),
+              ),
+              const SizedBox(height: DeskSpace.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

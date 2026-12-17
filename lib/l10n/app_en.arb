@@ -29,6 +29,7 @@
   "aboutVersion": "Version {version}",
   "aboutDescription": "Prices, texts, screenshots and versions of your apps on the App Store and Google Play.",
   "aboutCopyright": "© 2026 Mainel Studio. GPL-3.0 license.",
+  "aboutWebsiteTooltip": "Open the Mainel Studio website",
   "aboutLicenses": "Licenses",
   "aboutClose": "Close",
   "kindApp": "App",
