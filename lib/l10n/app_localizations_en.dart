@@ -120,6 +120,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutCopyright => '© 2026 Mainel Studio. GPL-3.0 license.';
 
   @override
+  String get aboutWebsiteTooltip => 'Open the Mainel Studio website';
+
+  @override
   String get aboutLicenses => 'Licenses';
 
   @override
