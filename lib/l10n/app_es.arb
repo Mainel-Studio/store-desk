@@ -3241,5 +3241,15 @@
       }
     }
   },
-  "releaseSkipBundleCodeChanged": "Google leyó otro versionCode en el .aab: no se ha cambiado nada."
+  "releaseSkipBundleCodeChanged": "Google leyó otro versionCode en el .aab: no se ha cambiado nada.",
+  "help": "Ayuda",
+  "helpShortcut": "Ayuda (⌘?)",
+  "helpTitle": "Ayuda",
+  "helpSubtitle": "Cómo funciona Store Desk, paso a paso.",
+  "helpSearch": "Buscar en la ayuda",
+  "helpNoMatches": "Ningún tema coincide con la búsqueda.",
+  "helpLoadError": "No se pudo abrir la guía.",
+  "helpTopics": "Temas",
+  "helpNext": "Siguiente: {topic}",
+  "@helpNext": {"placeholders": {"topic": {"type": "String"}}}
 }

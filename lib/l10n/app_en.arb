@@ -1494,5 +1494,14 @@
   "releaseBlockBundleOtherPackage": "The .aab belongs to another app ({package}).",
   "releaseBlockBundleAlreadyUploaded": "versionCode {code} is already uploaded to Google Play: remove the .aab and pick that versionCode.",
   "releaseBlockBundleCodeNotInRelease": "The .aab versionCode {code} is not selected in the release.",
-  "releaseSkipBundleCodeChanged": "Google read a different versionCode in the .aab: nothing was changed."
+  "releaseSkipBundleCodeChanged": "Google read a different versionCode in the .aab: nothing was changed.",
+  "help": "Help",
+  "helpShortcut": "Help (⌘?)",
+  "helpTitle": "Help",
+  "helpSubtitle": "How Store Desk works, step by step.",
+  "helpSearch": "Search help",
+  "helpNoMatches": "No topic matches the search.",
+  "helpLoadError": "The guide could not be opened.",
+  "helpTopics": "Topics",
+  "helpNext": "Next: {topic}"
 }

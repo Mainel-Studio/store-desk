@@ -4392,4 +4392,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get releaseSkipBundleCodeChanged =>
       'Google leyó otro versionCode en el .aab: no se ha cambiado nada.';
+
+  @override
+  String get help => 'Ayuda';
+
+  @override
+  String get helpShortcut => 'Ayuda (⌘?)';
+
+  @override
+  String get helpTitle => 'Ayuda';
+
+  @override
+  String get helpSubtitle => 'Cómo funciona Store Desk, paso a paso.';
+
+  @override
+  String get helpSearch => 'Buscar en la ayuda';
+
+  @override
+  String get helpNoMatches => 'Ningún tema coincide con la búsqueda.';
+
+  @override
+  String get helpLoadError => 'No se pudo abrir la guía.';
+
+  @override
+  String get helpTopics => 'Temas';
+
+  @override
+  String helpNext(String topic) {
+    return 'Siguiente: $topic';
+  }
 }

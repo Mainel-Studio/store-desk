@@ -40,6 +40,8 @@ flutter:
   generate: true
   assets:
     - assets/branding/app_icon.png
+    - assets/help/help_es.md
+    - assets/help/help_en.md
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/JetBrainsMono-OFL.txt
   fonts:
