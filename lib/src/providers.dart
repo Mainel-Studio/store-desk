@@ -18,6 +18,10 @@ final demoControlsProvider =
 final demoModeProvider =
     Provider<bool>((ref) => ref.watch(demoControlsProvider)?.active ?? false);
 
+/// La franja «Modo demo» sobre el contenido. Las capturas para las tiendas
+/// (tool/store_screenshots) la quitan y dejan el resto de la demo igual.
+final demoBannerProvider = Provider<bool>((ref) => ref.watch(demoModeProvider));
+
 final pricingReaderProvider =
     Provider.autoDispose.family<PricingReader, Store>((ref, store) {
   return PricingReader(

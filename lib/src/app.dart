@@ -346,7 +346,7 @@ class _ShellState extends ConsumerState<_Shell> {
               child: Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: Column(children: [
-                  if (ref.watch(demoModeProvider))
+                  if (ref.watch(demoBannerProvider))
                     Material(
                       color: Theme.of(context).colorScheme.secondaryContainer,
                       child: Padding(
