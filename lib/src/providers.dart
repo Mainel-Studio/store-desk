@@ -583,6 +583,30 @@ final bundleFilePickerProvider = Provider<Future<XFile?> Function()>(
           XTypeGroup(label: 'Android App Bundle', extensions: ['aab']),
         ]));
 
+/// Elige un paquete de Windows (.msix, .msixbundle…). Los tests lo
+/// sustituyen.
+final msixFilePickerProvider = Provider<Future<XFile?> Function()>(
+    (ref) => () => openFile(acceptedTypeGroups: const [
+          XTypeGroup(label: 'MSIX', extensions: [
+            'msix',
+            'msixbundle',
+            'msixupload',
+            'appx',
+            'appxbundle',
+            'appxupload',
+          ]),
+        ]));
+
+/// Envío en curso y último publicado de Microsoft Store de una app.
+final microsoftSubmissionsProvider = FutureProvider.autoDispose
+    .family<MicrosoftSubmissionPair?, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  final id = app?.microsoftStoreId;
+  final ms = ref.watch(msClientProvider);
+  if (id == null || id.isEmpty || ms == null) return null;
+  return readMicrosoftSubmissions(ms, id);
+});
+
 // ------------------------------------------------- Capturas (fase 5)
 
 /// Biblioteca de imágenes de capturas. Los tests la apuntan a otra carpeta.

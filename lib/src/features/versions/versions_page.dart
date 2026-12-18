@@ -9,6 +9,7 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'prepare_release.dart';
 import 'versions_overview.dart';
+import 'microsoft_submission_card.dart';
 
 export 'versions_overview.dart' show versionPlatformLabel;
 
@@ -143,6 +144,8 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
                 DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, DeskSpace.xl),
             children: [
               ...notices,
+              if (app.linkedTo(Store.microsoft))
+                MicrosoftSubmissionCard(app: app),
               if (platforms.length > 1)
                 Padding(
                   padding: const EdgeInsets.only(bottom: DeskSpace.md),

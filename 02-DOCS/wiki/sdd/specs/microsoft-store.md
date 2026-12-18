@@ -33,7 +33,12 @@ mismo sitio que App Store y Google Play: cifras, ficha, imágenes, precios y ver
    Versiones o desde Partner Center. Con un envío ya confirmado (en certificación, publicándose…)
    no se envía nada y se dice por qué. Las imágenes van con la subida del ZIP (fase del MSIX).
 5. Poner precios por país con los niveles de Microsoft (fases siguientes).
-6. Subir el MSIX desde Versiones (fase siguiente).
+6. En Versiones, una tarjeta de Microsoft Store enseña el envío en curso (estado, paquetes y
+   errores de Microsoft) y el último publicado. «Subir paquete MSIX» elige un .msix (o bundle),
+   lo añade al envío editable (o a uno nuevo), sube el ZIP a la URL SAS del envío (Put Blob en
+   `*.blob.core.windows.net`) y guarda el envío con publicación manual. «Enviar a certificación»
+   pide confirmar, pone `targetPublishMode: Manual` si hace falta y hace el commit. Las dos
+   acciones quedan en el historial.
 
 ## Lo que debe respetar
 
@@ -66,6 +71,10 @@ mismo sitio que App Store y Google Play: cifras, ficha, imágenes, precios y ver
   características de 200, 7 palabras clave de 40 y 21 palabras), plan con envío nuevo o
   pendiente, envío ocupado, conflicto con lo leído, idioma nuevo sin descripción, y el PUT con el
   envío entero y los textos nuevos.
+- Versiones (`test/microsoft/microsoft_submission_test.dart` y `..._card_test.dart`): ZIP que
+  `unzip -t` da por bueno, CRC-32, subida con envío nuevo y con uno en certificación, commit con
+  publicación manual, Put Blob solo a Azure Blob Storage, y la tarjeta confirmando antes de
+  enviar.
 - Prueba real en el Mac de Manel con su cuenta (pendiente).
 
 ## API (verificada el 2026-12-18)

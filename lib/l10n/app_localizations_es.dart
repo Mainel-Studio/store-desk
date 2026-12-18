@@ -4530,4 +4530,96 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get listingMicrosoftNoTitle =>
       'El nombre de la app es uno de sus nombres reservados y se cambia en Partner Center.';
+
+  @override
+  String get msSubmissionTitle => 'Envío de Microsoft Store';
+
+  @override
+  String get msSubmissionNone => 'No hay ningún envío en curso.';
+
+  @override
+  String msSubmissionPending(String status) {
+    return 'Envío en curso: $status';
+  }
+
+  @override
+  String get msSubmissionPublished => 'Último publicado';
+
+  @override
+  String get msStatusDraft => 'sin enviar (se puede cambiar)';
+
+  @override
+  String get msStatusInReview => 'en certificación';
+
+  @override
+  String get msStatusPublishing => 'certificado, publicándose';
+
+  @override
+  String msStatusFailed(String status) {
+    return 'falló ($status)';
+  }
+
+  @override
+  String get msStatusPublished => 'publicado';
+
+  @override
+  String msPackages(String list) {
+    return 'Paquetes: $list';
+  }
+
+  @override
+  String get msNoPackages => 'Sin paquetes.';
+
+  @override
+  String get msUploadPackage => 'Subir paquete MSIX';
+
+  @override
+  String get msCommit => 'Enviar a certificación';
+
+  @override
+  String msCommitConfirmTitle(String app) {
+    return '¿Enviar $app a certificación de Microsoft?';
+  }
+
+  @override
+  String get msCommitConfirmBody =>
+      'Microsoft certificará el envío en curso con todo lo que lleva (textos, precios y paquetes). La publicación es manual: cuando lo apruebe, no sale hasta que lo publiques en Partner Center.';
+
+  @override
+  String msUploadConfirmTitle(String file) {
+    return '¿Subir $file a Microsoft Store?';
+  }
+
+  @override
+  String get msUploadConfirmBody =>
+      'Se añade al envío en curso (o a uno nuevo, copia del último publicado). No se envía a certificación.';
+
+  @override
+  String get msUploading => 'Subiendo el paquete…';
+
+  @override
+  String get msUploaded =>
+      'Paquete subido al envío. Envíalo a certificación cuando esté listo.';
+
+  @override
+  String get msCommitted => 'Enviado a certificación.';
+
+  @override
+  String msHistoryUpload(String file) {
+    return 'Paquete subido a Microsoft Store: $file';
+  }
+
+  @override
+  String get msHistoryCommit =>
+      'Microsoft Store: enviado a certificación (publicación manual)';
+
+  @override
+  String msHistoryName(String app) {
+    return '$app · envío de Microsoft Store';
+  }
+
+  @override
+  String msIssues(String list) {
+    return 'Microsoft dice: $list';
+  }
 }
