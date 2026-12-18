@@ -212,6 +212,7 @@ class _AppEntry extends ConsumerWidget {
         appId: app.id,
         apple: placeholder(Store.apple, app.appleAppId),
         google: placeholder(Store.google, app.googlePackage),
+        microsoft: placeholder(Store.microsoft, app.microsoftStoreId),
         refreshedAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true));
   }
 
@@ -405,7 +406,7 @@ class _PortfolioHeader extends ConsumerWidget {
             for (final MapEntry(key: store, value: e) in error.entries) ...[
               const SizedBox(height: DeskSpace.sm),
               Text(
-                  '${store == Store.apple ? 'App Store' : 'Google Play'}: '
+                  '${store.label}: '
                   '${l.overviewRefreshFailed(errorText(l, e))}',
                   key: ValueKey('metrics-error-${store.name}'),
                   style: theme.textTheme.bodySmall

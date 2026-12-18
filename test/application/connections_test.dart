@@ -16,7 +16,7 @@ void main() {
     }
     expect(kConnections.secrets.toSet(), hasLength(kConnections.secrets.length),
         reason: 'dos conexiones no comparten cuenta del llavero');
-    expect(kConnections.byId('microsoft'), isNull);
+    expect(kConnections.byId('microsoft'), same(microsoftConnection));
   });
 
   test('cada tienda del dominio tiene exactamente una conexión', () {
@@ -50,6 +50,8 @@ void main() {
     expect(
         googlePlayConnection.secrets, [CredentialWriter.googleServiceAccount]);
     expect(admobConnection.secrets, [CredentialWriter.admobCredentials]);
+    expect(
+        microsoftConnection.secrets, [CredentialWriter.microsoftCredentials]);
   });
 
   test('toda conexión del registro tiene su tarjeta en Cuentas, en orden', () {

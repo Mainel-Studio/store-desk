@@ -42,6 +42,7 @@ Future<void> _saveSnapshot(
       data: data,
       apple: histories.apple,
       google: histories.google,
+      microsoft: histories.microsoft,
       now: read(overviewClockProvider)(),
       adHistory: read(admobHistoryProvider).valueOrNull));
 }

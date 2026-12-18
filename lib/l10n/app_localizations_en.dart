@@ -4411,4 +4411,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String helpNext(String topic) {
     return 'Next: $topic';
   }
+
+  @override
+  String get overviewNoStoreLinked =>
+      'This app isn\'t linked to any store. Link it in Apps.';
+
+  @override
+  String get overviewNoAccount => 'This store\'s account isn\'t connected';
+
+  @override
+  String get coreNotMicrosoftCredentials =>
+      'The Microsoft credential is incomplete (tenant ID, client ID or client secret).';
+
+  @override
+  String get microsoftKeyHelp =>
+      'In Partner Center, Account settings › User management › Microsoft Entra applications: add an application with the Manager role and create a key. Copy the tenant ID, client ID and key here.';
+
+  @override
+  String get microsoftTenantId => 'Tenant ID';
+
+  @override
+  String get microsoftClientId => 'Client ID';
+
+  @override
+  String get microsoftClientSecret => 'Client secret';
+
+  @override
+  String get microsoftSecretKept => 'Saved. Leave it empty to keep it.';
+
+  @override
+  String get microsoftMissingFields =>
+      'Enter the tenant ID, client ID and client secret.';
+
+  @override
+  String get connectMicrosoftToLink =>
+      'Connect Microsoft Store in Settings › Accounts to link the app.';
+
+  @override
+  String get appInPartnerCenter => 'App in Partner Center';
+
+  @override
+  String microsoftAppsError(String error) {
+    return 'Couldn\'t read the Partner Center apps: $error';
+  }
 }

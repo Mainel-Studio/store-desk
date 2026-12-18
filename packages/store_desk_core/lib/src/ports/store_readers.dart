@@ -1,4 +1,5 @@
 import '../core/listing_text.dart';
+import '../core/microsoft_reports.dart';
 import '../core/releases.dart';
 
 // Puertos de lectura de las tiendas, uno por capacidad. El dominio pide lo
@@ -44,4 +45,19 @@ abstract interface class GoogleReportsSource {
   Future<List<String>> productionReleaseStatuses(String packageName);
   Future<List<String>> listReports(String bucket, String prefix);
   Future<List<int>> downloadReport(String bucket, String object);
+}
+
+/// Lo que el Resumen y el histórico de cifras leen de Microsoft Store: el
+/// estado de la app y la API de análisis.
+abstract interface class MicrosoftReportsSource {
+  Future<MicrosoftApp> app(String storeId);
+
+  /// Adquisiciones de la app y de sus complementos, por día, entre [from] y
+  /// [through] (incluidos).
+  Future<MicrosoftFigures> acquisitions(
+      String storeId, DateTime from, DateTime through);
+
+  /// Valoraciones por día entre [from] y [through] (incluidos).
+  Future<List<MicrosoftRatingDay>> ratings(
+      String storeId, DateTime from, DateTime through);
 }

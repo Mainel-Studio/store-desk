@@ -6,6 +6,7 @@
 
 import '../core/desk_log.dart';
 import '../core/metrics_history.dart';
+import '../core/microsoft_reports.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/api_exception.dart';
@@ -723,6 +724,85 @@ Future<MetricsSync> syncGoogleHistory({
   return (
     history: MetricsHistory(
         store: Store.google,
+        products: products,
+        syncedAt: obsolete() ? previous?.syncedAt : now),
+    error: error,
+  );
+}
+
+/// Refresca el histórico local de Microsoft Store de [storeIds]: descargas e
+/// ingresos por día (app y complementos) y la puntuación acumulada al final
+/// de cada día. La API de análisis responde al momento, así que no pasa por
+/// la copia local de informes. [range] por defecto es todo. Nunca lanza: un
+/// fallo deja sus días como fallidos y llega en `error`.
+Future<MetricsSync> syncMicrosoftHistory({
+  required MicrosoftReportsSource source,
+  required Iterable<String> storeIds,
+  required DateTime now,
+  MetricsHistory? previous,
+  DayWindow? range,
+  bool Function()? isObsolete,
+}) async {
+  bool obsolete() => isObsolete?.call() ?? false;
+  final today = _utcDay(now);
+  final from = range?.from ?? DateTime.utc(2012);
+  final through = range?.through ?? today;
+  Object? error;
+  final products = <String, ProductHistory>{...?previous?.products};
+  for (final id in storeIds.toSet()) {
+    if (obsolete()) break;
+    ProductHistory fresh;
+    try {
+      final figures = await source.acquisitions(id, from, through);
+      final last = figures.lastDay;
+      final start =
+          range?.from ?? (figures.days.isEmpty ? null : figures.days.first.day);
+      final byDay = {for (final d in figures.days) d.day: d};
+      final downloads = <Span<int>>[];
+      final revenue = <Span<Map<String, double>>>[];
+      if (start != null && last != null && !last.isBefore(start)) {
+        // Un día sin filas es un día sin adquisiciones: cero, no un hueco.
+        for (final day
+            in _dates(start, last.isAfter(through) ? through : last)) {
+          final d = byDay[day];
+          downloads.add(Span(day, day, d?.downloads ?? 0));
+          revenue.add(Span(day, day, {'USD': d?.usd ?? 0}));
+        }
+      }
+      final pending = last == null || !last.isBefore(through)
+          ? const <DateTime>{}
+          : _dates(DateTime.utc(last.year, last.month, last.day + 1), through)
+              .toSet();
+      List<RatingPoint> ratings = const [];
+      try {
+        // La media es de todas las valoraciones: se piden desde el principio.
+        ratings = microsoftRatingPoints(
+            await source.ratings(id, DateTime.utc(2012), today));
+      } catch (e) {
+        error ??= e;
+        _log.warning('Microsoft: fallo en valoraciones $id', e);
+      }
+      fresh = ProductHistory(
+        downloads: MetricSeries(spans: downloads, pending: pending),
+        revenue: MetricSeries(spans: revenue, pending: pending),
+        ratings: ratings,
+      );
+    } catch (e) {
+      error ??= e;
+      _log.warning('Microsoft: fallo en adquisiciones $id', e);
+      final failed =
+          range == null ? const <DateTime>{} : _dates(from, through).toSet();
+      fresh = ProductHistory(
+        downloads: MetricSeries(failed: failed),
+        revenue: MetricSeries(failed: failed),
+      );
+    }
+    final before = previous?.products[id];
+    products[id] = before == null ? fresh : before.merge(fresh);
+  }
+  return (
+    history: MetricsHistory(
+        store: Store.microsoft,
         products: products,
         syncedAt: obsolete() ? previous?.syncedAt : now),
     error: error,

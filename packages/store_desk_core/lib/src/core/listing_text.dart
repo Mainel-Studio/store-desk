@@ -496,6 +496,7 @@ Map<DraftKey, List<ListingIssue>> validateListing({
     return switch (k.store) {
       Store.apple => apple?.locales[k.locale]?.values[k.field],
       Store.google => google?.locales[k.locale]?[k.field],
+      Store.microsoft => null,
     };
   }
 

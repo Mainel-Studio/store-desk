@@ -1,4 +1,5 @@
 import '../core/local_data.dart';
+import '../core/microsoft_reports.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
 import '../core/rate_tables.dart';
@@ -23,6 +24,7 @@ Future<AppOverview> refreshOverview({
   required LocalData data,
   required AppleReportsSource? asc,
   required GoogleReportsSource? play,
+  MicrosoftReportsSource? microsoft,
   required DateTime now,
   AppOverview? previous,
   ReportLibrary? reports,
@@ -33,13 +35,25 @@ Future<AppOverview> refreshOverview({
       number: rates.version, date: now, plr: rates.plr, fx: rates.fx);
   final appleId = app.appleAppId;
   final pkg = app.googlePackage;
+  final storeId = app.microsoftStoreId;
+  // Sin id, la app no está en esa tienda; con id y sin cuenta, la tarjeta
+  // se ve con el aviso de conectar la cuenta.
   final results = await Future.wait([
-    appleId == null || asc == null
+    appleId == null
         ? Future.value(const StoreOverview.notLinked(Store.apple))
-        : _apple(library, asc, appleId, data.appleVendorNumber, table, now),
-    pkg == null || play == null
+        : asc == null
+            ? Future.value(const StoreOverview.noAccount(Store.apple))
+            : _apple(library, asc, appleId, data.appleVendorNumber, table, now),
+    pkg == null
         ? Future.value(const StoreOverview.notLinked(Store.google))
-        : _google(library, play, pkg, data.googleReportsBucket, table, now),
+        : play == null
+            ? Future.value(const StoreOverview.noAccount(Store.google))
+            : _google(library, play, pkg, data.googleReportsBucket, table, now),
+    storeId == null || storeId.isEmpty
+        ? Future.value(const StoreOverview.notLinked(Store.microsoft))
+        : microsoft == null
+            ? Future.value(const StoreOverview.noAccount(Store.microsoft))
+            : _microsoft(microsoft, storeId, now),
   ]);
   return mergeOverview(
     previous,
@@ -47,6 +61,7 @@ Future<AppOverview> refreshOverview({
       appId: app.id,
       apple: results[0],
       google: results[1],
+      microsoft: results[2],
       refreshedAt: now,
     ),
   );
@@ -474,4 +489,86 @@ Future<ReportAccess> checkGoogleReportsAccess(
     if (e.status == 401 || e.status == 403) return ReportAccess.noPermission;
     rethrow;
   }
+}
+
+// ----------------------------------------------------------- Microsoft Store
+
+/// Desde cuándo se piden las valoraciones: Microsoft solo da recuentos por
+/// día, así que la media sale de todas las que hay desde el principio.
+final kMicrosoftRatingsFrom = DateTime.utc(2012, 1, 1);
+
+/// Días de adquisiciones que se piden: los 30 de la ventana, los 30
+/// anteriores para comparar y unos de margen por el retraso de los datos.
+const _microsoftLookbackDays = 70;
+
+Future<StoreOverview> _microsoft(
+    MicrosoftReportsSource ms, String storeId, DateTime now) async {
+  final published = await _metric<bool>(() async {
+    final app = await ms.app(storeId);
+    return Value(app.published);
+  });
+  if (published case Value(value: false)) {
+    return StoreOverview(
+      store: Store.microsoft,
+      linked: true,
+      published: published,
+      downloads: const Unavailable(UnavailableReason.notPublished),
+      revenue: const Unavailable(UnavailableReason.notPublished),
+      rating: const Unavailable(UnavailableReason.notPublished),
+    );
+  }
+  final today = DateTime.utc(now.year, now.month, now.day);
+  final rating = _metric<Rating>(() async {
+    final days = await ms.ratings(storeId, kMicrosoftRatingsFrom, today);
+    final r = microsoftRating(days);
+    return r == null
+        ? const Unavailable(UnavailableReason.noRatings)
+        : Value(r);
+  });
+  Metric<int> downloads;
+  Metric<Revenue> revenue;
+  DateTime? dataUntil;
+  int? previousDownloads;
+  Revenue? previousRevenue;
+  try {
+    final figures = await ms.acquisitions(
+        storeId,
+        DateTime.utc(
+            today.year, today.month, today.day - _microsoftLookbackDays),
+        today);
+    final last = figures.lastDay ?? _yesterday(now);
+    dataUntil = last;
+    ({int n, double usd}) sum(List<DateTime> window) {
+      final keys = {for (final d in window) d};
+      var n = 0;
+      var usd = 0.0;
+      for (final d in figures.days) {
+        if (!keys.contains(d.day)) continue;
+        n += d.downloads;
+        usd += d.usd;
+      }
+      return (n: n, usd: usd);
+    }
+
+    final current = sum(window30(last));
+    final before = sum(previousWindow30(last));
+    downloads = Value(current.n);
+    revenue = Value(Revenue(usd: current.usd, unconverted: const {}));
+    previousDownloads = before.n;
+    previousRevenue = Revenue(usd: before.usd, unconverted: const {});
+  } catch (e) {
+    downloads = _failure<int>(e);
+    revenue = _failure<Revenue>(e);
+  }
+  return StoreOverview(
+    store: Store.microsoft,
+    linked: true,
+    published: published,
+    downloads: downloads,
+    revenue: revenue,
+    rating: await rating,
+    dataUntil: dataUntil,
+    previousDownloads: previousDownloads,
+    previousRevenue: previousRevenue,
+  );
 }

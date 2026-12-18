@@ -4424,4 +4424,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String helpNext(String topic) {
     return 'Siguiente: $topic';
   }
+
+  @override
+  String get overviewNoStoreLinked =>
+      'Esta app no está enlazada a ninguna tienda. Enlázala en Apps.';
+
+  @override
+  String get overviewNoAccount => 'Falta conectar la cuenta de esta tienda';
+
+  @override
+  String get coreNotMicrosoftCredentials =>
+      'Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).';
+
+  @override
+  String get microsoftKeyHelp =>
+      'En Partner Center, Configuración de la cuenta › Administración de usuarios › Aplicaciones de Microsoft Entra: añade una aplicación con el rol Manager y crea una clave. Copia aquí el ID de inquilino, el ID de cliente y la clave.';
+
+  @override
+  String get microsoftTenantId => 'ID de inquilino';
+
+  @override
+  String get microsoftClientId => 'ID de cliente';
+
+  @override
+  String get microsoftClientSecret => 'Clave secreta';
+
+  @override
+  String get microsoftSecretKept => 'Guardada. Déjala vacía para conservarla.';
+
+  @override
+  String get microsoftMissingFields =>
+      'Escribe el ID de inquilino, el ID de cliente y la clave secreta.';
+
+  @override
+  String get connectMicrosoftToLink =>
+      'Conecta Microsoft Store en Ajustes › Cuentas para enlazar la app.';
+
+  @override
+  String get appInPartnerCenter => 'App en Partner Center';
+
+  @override
+  String microsoftAppsError(String error) {
+    return 'No se pudieron leer las apps de Partner Center: $error';
+  }
 }

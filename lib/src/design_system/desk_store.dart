@@ -39,6 +39,11 @@ class StoreIdentity {
           Icons.shop,
           dark ? DeskBrand.accent : const Color(0xff1f7a34),
         ),
+      // El azul de Microsoft; en oscuro, el claro de Fluent para que se lea.
+      Store.microsoft => (
+          Icons.window,
+          dark ? const Color(0xff60cdff) : const Color(0xff0067b8),
+        ),
     };
     return StoreIdentity(
       store: store,

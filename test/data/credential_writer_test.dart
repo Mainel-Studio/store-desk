@@ -40,6 +40,7 @@ void main() {
       'apple.keyId',
       'apple.p8',
       'google.serviceAccount',
+      'microsoft.credentials',
       'admob.credentials',
       'mcp.key',
     ]);

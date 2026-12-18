@@ -65,8 +65,8 @@ class _Sender implements PriceSender {
 
 void main() {
   test('cada tienda de precios tiene su plan en kPricePlanners', () {
-    for (final store in Store.values) {
-      expect(kPricePlanners.of(store).store, store);
+    for (final c in kConnections.having(ConnectionCapability.pricing)) {
+      expect(kPricePlanners.of(c.store!).store, c.store);
     }
     expect({for (final p in kPricePlanners.all) p.store},
         hasLength(kPricePlanners.all.length),

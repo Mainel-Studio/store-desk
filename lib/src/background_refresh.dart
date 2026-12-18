@@ -52,6 +52,7 @@ Future<bool> refreshForWidgets(Reader read,
         data: data,
         apple: histories.apple,
         google: histories.google,
+        microsoft: histories.microsoft,
         now: read(overviewClockProvider)(),
         adHistory: await read(admobHistoryProvider.future)));
     return read(metricsSyncErrorProvider).isEmpty;

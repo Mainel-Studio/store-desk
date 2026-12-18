@@ -28,6 +28,7 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
       TextEditingController(text: widget.existing?.googlePackage ?? '');
   late String? _appleId = widget.existing?.appleAppId;
   late String? _bundle = widget.existing?.bundleId;
+  late String? _storeId = widget.existing?.microsoftStoreId;
   bool _confirmDelete = false;
   String? _pkgStatus;
 
@@ -69,8 +70,10 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
       appleAppId: _appleId,
       bundleId: _bundle,
       googlePackage: pkg.isEmpty ? null : pkg,
+      microsoftStoreId: _storeId,
       clearApple: _appleId == null,
       clearGoogle: pkg.isEmpty,
+      clearMicrosoft: _storeId == null,
     );
     await ref.read(appCatalogProvider).save(app);
     selectAppAndProduct(ref, app.id, null);
@@ -164,6 +167,8 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
                   padding: const EdgeInsets.only(top: DeskSpace.xs),
                   child: Text(_pkgStatus!,
                       style: Theme.of(context).textTheme.bodySmall)),
+            const SizedBox(height: DeskSpace.md),
+            _microsoftField(context),
           ],
         ),
       ),
@@ -183,5 +188,39 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
         FilledButton(onPressed: _save, child: Text(context.l10n.save)),
       ],
     );
+  }
+
+  /// La app en Partner Center. Sin cuenta conectada, se conserva la que
+  /// hubiera y se explica dónde conectarla.
+  Widget _microsoftField(BuildContext context) {
+    final l = context.l10n;
+    if (ref.watch(msClientProvider) == null) {
+      return Text(_storeId == null
+          ? l.connectMicrosoftToLink
+          : '${l.appInPartnerCenter}: $_storeId');
+    }
+    return ref.watch(microsoftAppsProvider).when(
+          loading: () => const LinearProgressIndicator(),
+          error: (e, _) => Text(l.microsoftAppsError(errorText(l, e))),
+          data: (list) => DeskField(
+            label: l.appInPartnerCenter,
+            child: DeskSelect<String?>(
+              key: const ValueKey('microsoft-app'),
+              width: double.infinity,
+              value: list.any((a) => a.id == _storeId) ? _storeId : null,
+              options: {
+                null: l.notLinked,
+                for (final a in list) a.id: '${a.name} · ${a.id}',
+              },
+              onChanged: (id) => setState(() {
+                _storeId = id;
+                final sel = list.where((a) => a.id == id).firstOrNull;
+                if (sel != null && _name.text.trim().isEmpty) {
+                  _name.text = sel.name;
+                }
+              }),
+            ),
+          ),
+        );
   }
 }

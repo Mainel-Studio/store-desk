@@ -142,7 +142,8 @@ void main() {
             of: find.byKey(const ValueKey('overview-app-a')),
             matching: find.text('App Store')),
         findsOneWidget);
-    expect(find.text('No enlazada'), findsOneWidget);
+    // Una tienda en la que la app no está no tiene tarjeta.
+    expect(find.text('No enlazada'), findsNothing);
     // Fotos recientes: no se pide nada a las tiendas.
     expect(_refresher.asked, isEmpty);
   });

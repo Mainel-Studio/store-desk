@@ -26,6 +26,8 @@ ListingDraft pruneUnchanged(
       case Store.google:
         final loc = google?.locales[k.locale];
         return loc == null ? null : (loc[k.field] ?? '');
+      case Store.microsoft:
+        return null;
     }
   }
 
