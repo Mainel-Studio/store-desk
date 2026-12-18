@@ -4467,4 +4467,67 @@ class AppLocalizationsEs extends AppLocalizations {
   String microsoftAppsError(String error) {
     return 'No se pudieron leer las apps de Partner Center: $error';
   }
+
+  @override
+  String get listingFieldMicrosoftDescription => 'Descripción';
+
+  @override
+  String get listingFieldMicrosoftShortDescription => 'Descripción corta';
+
+  @override
+  String get listingFieldMicrosoftFeatures => 'Características (una por línea)';
+
+  @override
+  String get listingFieldMicrosoftKeywords => 'Palabras clave (una por línea)';
+
+  @override
+  String get listingFieldMicrosoftReleaseNotes => 'Novedades de esta versión';
+
+  @override
+  String get listingStepCreateSubmission =>
+      'Crear un envío en Partner Center (copia del último publicado)';
+
+  @override
+  String get listingStepUpdateSubmissionListing =>
+      'Cambiar los textos del envío (sin enviarlo a certificación)';
+
+  @override
+  String get listingReasonNoMicrosoftApp =>
+      'La app no está vinculada a Microsoft Store.';
+
+  @override
+  String get listingReasonNoMicrosoftReading =>
+      'No se pudo leer Microsoft Store.';
+
+  @override
+  String get listingReasonMicrosoftNotPublished =>
+      'La app aún no tiene ningún envío en Microsoft Store: el primero se hace desde Partner Center.';
+
+  @override
+  String listingReasonMicrosoftBusy(String status) {
+    return 'Hay un envío de Microsoft Store en curso ($status): no se puede cambiar hasta que acabe.';
+  }
+
+  @override
+  String listingTooManyLines(String detail) {
+    return 'Demasiadas líneas ($detail)';
+  }
+
+  @override
+  String listingLineTooLong(String detail) {
+    return 'Línea demasiado larga: $detail';
+  }
+
+  @override
+  String listingTooManyWords(String detail) {
+    return 'Demasiadas palabras en total ($detail)';
+  }
+
+  @override
+  String get listingMicrosoftPending =>
+      'Los cambios van a un envío pendiente de Partner Center. No se envía a certificación: eso se hace desde Versiones o desde Partner Center.';
+
+  @override
+  String get listingMicrosoftNoTitle =>
+      'El nombre de la app es uno de sus nombres reservados y se cambia en Partner Center.';
 }

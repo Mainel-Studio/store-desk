@@ -31,9 +31,28 @@ abstract interface class GoogleListingRequests {
   WriteRequest commit(String pkg, String editId);
 }
 
+/// Las peticiones de textos de Microsoft Store, sobre un envío
+/// (submission) que se crea o se reutiliza y que nunca se confirma aquí.
+abstract interface class MicrosoftListingRequests {
+  /// Crea un envío nuevo, copia del último publicado.
+  WriteRequest createSubmission(String storeId);
+
+  /// Lee un envío (para cambiarlo entero con [updateSubmission]).
+  WriteRequest getSubmission(String storeId, String submissionId);
+
+  /// Sustituye el envío por [submission] (el envío leído con los cambios).
+  WriteRequest updateSubmission(
+      String storeId, String submissionId, Map<String, dynamic> submission);
+}
+
 /// Las peticiones de textos de cada tienda.
 class ListingRequests {
-  const ListingRequests({required this.apple, required this.google});
+  const ListingRequests({
+    required this.apple,
+    required this.google,
+    required this.microsoft,
+  });
   final AppleListingRequests apple;
   final GoogleListingRequests google;
+  final MicrosoftListingRequests microsoft;
 }

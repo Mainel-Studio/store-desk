@@ -6672,6 +6672,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudieron leer las apps de Partner Center: {error}'**
   String microsoftAppsError(String error);
+
+  /// No description provided for @listingFieldMicrosoftDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get listingFieldMicrosoftDescription;
+
+  /// No description provided for @listingFieldMicrosoftShortDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción corta'**
+  String get listingFieldMicrosoftShortDescription;
+
+  /// No description provided for @listingFieldMicrosoftFeatures.
+  ///
+  /// In es, this message translates to:
+  /// **'Características (una por línea)'**
+  String get listingFieldMicrosoftFeatures;
+
+  /// No description provided for @listingFieldMicrosoftKeywords.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabras clave (una por línea)'**
+  String get listingFieldMicrosoftKeywords;
+
+  /// No description provided for @listingFieldMicrosoftReleaseNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades de esta versión'**
+  String get listingFieldMicrosoftReleaseNotes;
+
+  /// No description provided for @listingStepCreateSubmission.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear un envío en Partner Center (copia del último publicado)'**
+  String get listingStepCreateSubmission;
+
+  /// No description provided for @listingStepUpdateSubmissionListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar los textos del envío (sin enviarlo a certificación)'**
+  String get listingStepUpdateSubmissionListing;
+
+  /// No description provided for @listingReasonNoMicrosoftApp.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no está vinculada a Microsoft Store.'**
+  String get listingReasonNoMicrosoftApp;
+
+  /// No description provided for @listingReasonNoMicrosoftReading.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer Microsoft Store.'**
+  String get listingReasonNoMicrosoftReading;
+
+  /// No description provided for @listingReasonMicrosoftNotPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'La app aún no tiene ningún envío en Microsoft Store: el primero se hace desde Partner Center.'**
+  String get listingReasonMicrosoftNotPublished;
+
+  /// No description provided for @listingReasonMicrosoftBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un envío de Microsoft Store en curso ({status}): no se puede cambiar hasta que acabe.'**
+  String listingReasonMicrosoftBusy(String status);
+
+  /// No description provided for @listingTooManyLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiadas líneas ({detail})'**
+  String listingTooManyLines(String detail);
+
+  /// No description provided for @listingLineTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea demasiado larga: {detail}'**
+  String listingLineTooLong(String detail);
+
+  /// No description provided for @listingTooManyWords.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiadas palabras en total ({detail})'**
+  String listingTooManyWords(String detail);
+
+  /// No description provided for @listingMicrosoftPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Los cambios van a un envío pendiente de Partner Center. No se envía a certificación: eso se hace desde Versiones o desde Partner Center.'**
+  String get listingMicrosoftPending;
+
+  /// No description provided for @listingMicrosoftNoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre de la app es uno de sus nombres reservados y se cambia en Partner Center.'**
+  String get listingMicrosoftNoTitle;
 }
 
 class _AppLocalizationsDelegate

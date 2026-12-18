@@ -4454,4 +4454,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String microsoftAppsError(String error) {
     return 'Couldn\'t read the Partner Center apps: $error';
   }
+
+  @override
+  String get listingFieldMicrosoftDescription => 'Description';
+
+  @override
+  String get listingFieldMicrosoftShortDescription => 'Short description';
+
+  @override
+  String get listingFieldMicrosoftFeatures => 'Product features (one per line)';
+
+  @override
+  String get listingFieldMicrosoftKeywords => 'Keywords (one per line)';
+
+  @override
+  String get listingFieldMicrosoftReleaseNotes => 'What\'s new in this version';
+
+  @override
+  String get listingStepCreateSubmission =>
+      'Create a Partner Center submission (copy of the last published one)';
+
+  @override
+  String get listingStepUpdateSubmissionListing =>
+      'Change the submission texts (without sending it to certification)';
+
+  @override
+  String get listingReasonNoMicrosoftApp =>
+      'The app is not linked to Microsoft Store.';
+
+  @override
+  String get listingReasonNoMicrosoftReading =>
+      'Microsoft Store could not be read.';
+
+  @override
+  String get listingReasonMicrosoftNotPublished =>
+      'The app has no Microsoft Store submission yet: the first one is made in Partner Center.';
+
+  @override
+  String listingReasonMicrosoftBusy(String status) {
+    return 'A Microsoft Store submission is in progress ($status): it can\'t be changed until it finishes.';
+  }
+
+  @override
+  String listingTooManyLines(String detail) {
+    return 'Too many lines ($detail)';
+  }
+
+  @override
+  String listingLineTooLong(String detail) {
+    return 'Line too long: $detail';
+  }
+
+  @override
+  String listingTooManyWords(String detail) {
+    return 'Too many words in total ($detail)';
+  }
+
+  @override
+  String get listingMicrosoftPending =>
+      'Changes go to a pending Partner Center submission. It is not sent to certification: do that from Versions or from Partner Center.';
+
+  @override
+  String get listingMicrosoftNoTitle =>
+      'The app name is one of its reserved names and is changed in Partner Center.';
 }

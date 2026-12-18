@@ -130,6 +130,7 @@ class _Harness {
             sent.add('${w.method} ${w.url}');
             return w.url.endsWith('/edits') ? {'id': 'e1'} : {};
           },
+          microsoft: (w) async => throw StateError('sin Microsoft'),
         )),
         bundleFilePickerProvider
             .overrideWithValue(() async => XFile('/Users/m/app-release.aab')),

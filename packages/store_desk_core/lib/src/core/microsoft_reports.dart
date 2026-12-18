@@ -70,6 +70,7 @@ class MicrosoftApp {
     this.packageIdentityName,
     this.published = false,
     this.pendingSubmissionId,
+    this.publishedSubmissionId,
   });
 
   /// Store ID (9N…).
@@ -85,6 +86,9 @@ class MicrosoftApp {
   /// Envío en curso (sin publicar), si lo hay.
   final String? pendingSubmissionId;
 
+  /// Último envío publicado, si lo hay.
+  final String? publishedSubmissionId;
+
   factory MicrosoftApp.fromJson(Map<String, dynamic> j) => MicrosoftApp(
         id: '${j['id'] ?? ''}',
         name: '${j['primaryName'] ?? ''}',
@@ -92,6 +96,9 @@ class MicrosoftApp {
         published: j['lastPublishedApplicationSubmission'] is Map,
         pendingSubmissionId:
             (j['pendingApplicationSubmission'] as Map?)?['id']?.toString(),
+        publishedSubmissionId:
+            (j['lastPublishedApplicationSubmission'] as Map?)?['id']
+                ?.toString(),
       );
 }
 

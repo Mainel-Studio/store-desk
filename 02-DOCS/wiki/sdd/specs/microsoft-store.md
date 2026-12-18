@@ -25,7 +25,13 @@ mismo sitio que App Store y Google Play: cifras, ficha, imágenes, precios y ver
 3. Ver en el Resumen de la app y en el de todas las apps las descargas, los ingresos y la
    puntuación de Microsoft Store. Solo se enseñan las tarjetas de las tiendas en las que está la
    app; una tienda enlazada sin cuenta conectada enseña el aviso de conectarla.
-4. Editar los textos e imágenes de la ficha de Microsoft por idioma (fases siguientes).
+4. Editar en Textos la ficha de Microsoft por idioma: descripción, descripción corta,
+   características y palabras clave (una por línea) y novedades. El nombre es un nombre reservado
+   y se cambia en Partner Center. Aplicar crea un envío (copia del último publicado) o reutiliza
+   el pendiente si aún está en `PendingCommit`, pone los textos y lo guarda con un PUT del envío
+   entero, con `targetPublishMode: Manual`. No lo confirma: se envía a certificación desde
+   Versiones o desde Partner Center. Con un envío ya confirmado (en certificación, publicándose…)
+   no se envía nada y se dice por qué. Las imágenes van con la subida del ZIP (fase del MSIX).
 5. Poner precios por país con los niveles de Microsoft (fases siguientes).
 6. Subir el MSIX desde Versiones (fase siguiente).
 
@@ -56,6 +62,10 @@ mismo sitio que App Store y Google Play: cifras, ficha, imágenes, precios y ver
 - Resumen e histórico con una fuente falsa: ventana de 30 días hasta el último día completo
   (`DataFreshnessTimestamp` − 1), comparación con los 30 anteriores, días sin filas = 0, días
   posteriores pendientes.
+- Textos (`test/microsoft/microsoft_listing_test.dart`): listas una por línea, límites (20
+  características de 200, 7 palabras clave de 40 y 21 palabras), plan con envío nuevo o
+  pendiente, envío ocupado, conflicto con lo leído, idioma nuevo sin descripción, y el PUT con el
+  envío entero y los textos nuevos.
 - Prueba real en el Mac de Manel con su cuenta (pendiente).
 
 ## API (verificada el 2026-12-18)
@@ -72,3 +82,7 @@ mismo sitio que App Store y Google Play: cifras, ficha, imágenes, precios y ver
   precio pagado incluye el impuesto (en el ejemplo de Microsoft, 3,99 con 0,66 de IVA). No hay
   reembolsos en esta API: la regla «ingresos menos reembolsos» no se puede cumplir del todo.
 - Envíos: https://learn.microsoft.com/windows/uwp/monetize/manage-app-submissions
+- Límites de la ficha: https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info
+  (descripción 10 000, novedades 1500, descripción corta 1000, 20 características de 200) y
+  https://learn.microsoft.com/windows/apps/publish/publish-your-app/add-additional-information
+  (7 palabras clave de 40 caracteres, 21 palabras en total).

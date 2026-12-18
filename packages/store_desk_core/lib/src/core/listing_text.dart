@@ -1,7 +1,7 @@
 import 'models.dart';
 
 /// Dónde vive un campo de la ficha en la tienda (decide cuándo es editable).
-enum ListingScope { appInfo, version, always, google }
+enum ListingScope { appInfo, version, always, google, microsoft }
 
 /// Campos de texto de la ficha, por tienda, con su límite y su clave de API.
 enum ListingField {
@@ -23,7 +23,27 @@ enum ListingField {
   googleShortDescription(
       Store.google, 80, ListingScope.google, 'shortDescription'),
   googleFullDescription(
-      Store.google, 4000, ListingScope.google, 'fullDescription');
+      Store.google, 4000, ListingScope.google, 'fullDescription'),
+
+  /// Descripción de Microsoft Store (texto sin formato, hasta 10 000).
+  microsoftDescription(
+      Store.microsoft, 10000, ListingScope.microsoft, 'description'),
+
+  /// Descripción corta (Xbox y algunas vistas; se ven 270 primeros).
+  microsoftShortDescription(
+      Store.microsoft, 1000, ListingScope.microsoft, 'shortDescription'),
+
+  /// Características: una por línea, hasta 20 de 200 caracteres.
+  microsoftFeatures(Store.microsoft, kMicrosoftMaxFeatures * 201 - 1,
+      ListingScope.microsoft, 'features'),
+
+  /// Palabras clave: una por línea, hasta 7 de 40 caracteres y 21 palabras.
+  microsoftKeywords(Store.microsoft, kMicrosoftMaxKeywords * 41 - 1,
+      ListingScope.microsoft, 'keywords'),
+
+  /// Novedades de esta versión (antes «Notas de la versión»).
+  microsoftReleaseNotes(
+      Store.microsoft, 1500, ListingScope.microsoft, 'releaseNotes');
 
   const ListingField(this.store, this.limit, this.scope, this.apiKey);
 
@@ -38,7 +58,24 @@ enum ListingField {
 
   static List<ListingField> forStore(Store s) =>
       values.where((f) => f.store == s).toList(growable: false);
+
+  /// En Microsoft Store el campo es una lista: en Store Desk, una por línea.
+  bool get isLineList => this == microsoftFeatures || this == microsoftKeywords;
 }
+
+// Límites de Microsoft Store (Partner Center, «Add and edit Store listing
+// info» y «Add additional information»).
+const kMicrosoftMaxFeatures = 20;
+const kMicrosoftFeatureLength = 200;
+const kMicrosoftMaxKeywords = 7;
+const kMicrosoftKeywordLength = 40;
+const kMicrosoftKeywordWords = 21;
+
+/// Las líneas no vacías de un campo de lista, sin espacios en los extremos.
+List<String> listingLines(String s) => [
+      for (final l in s.split('\n'))
+        if (l.trim().isNotEmpty) l.trim(),
+    ];
 
 /// Longitud como la cuenta la tienda: runas Unicode, no bytes ni unidades UTF-16.
 int listingLength(String s) => s.runes.length;
@@ -189,6 +226,90 @@ class AppleListingSnapshot {
     );
   }
 }
+
+/// Lectura de la ficha de Microsoft Store (inmutable). Los textos son los del
+/// envío pendiente si hay uno; si no, los del último publicado.
+class MicrosoftListingSnapshot {
+  MicrosoftListingSnapshot({
+    required this.storeId,
+    this.submissionId,
+    this.pendingSubmissionId,
+    this.pendingStatus,
+    Map<String, Map<ListingField, String>> locales = const {},
+  }) : locales = Map.unmodifiable({
+          for (final e in locales.entries) e.key: _frozen(e.value),
+        });
+
+  /// ID de Microsoft Store de la app (9N...).
+  final String storeId;
+
+  /// Envío del que salen los textos.
+  final String? submissionId;
+
+  /// Envío en curso, si lo hay.
+  final String? pendingSubmissionId;
+
+  /// Estado del envío en curso (PendingCommit, Certification...).
+  final String? pendingStatus;
+  final Map<String, Map<ListingField, String>> locales;
+
+  /// Se puede escribir: no hay envío en curso o aún está sin confirmar.
+  bool get editable =>
+      pendingSubmissionId == null || pendingStatus == kMicrosoftPendingCommit;
+
+  Map<String, Object?> toJson() => {
+        'storeId': storeId,
+        'submissionId': submissionId,
+        'pendingSubmissionId': pendingSubmissionId,
+        'pendingStatus': pendingStatus,
+        'locales': {
+          for (final e in locales.entries) e.key: _valuesToJson(e.value),
+        },
+      };
+
+  factory MicrosoftListingSnapshot.fromJson(Map<String, Object?> j) =>
+      MicrosoftListingSnapshot(
+        storeId: j['storeId'] as String,
+        submissionId: j['submissionId'] as String?,
+        pendingSubmissionId: j['pendingSubmissionId'] as String?,
+        pendingStatus: j['pendingStatus'] as String?,
+        locales: {
+          for (final e in ((j['locales'] as Map?) ?? const {}).entries)
+            e.key as String: _valuesFromJson(e.value),
+        },
+      );
+}
+
+/// Publicación manual de un envío: certificado, espera a que se publique a
+/// mano en Partner Center.
+const kMicrosoftManualPublish = 'Manual';
+
+/// Estado de un envío de Microsoft Store que aún se puede cambiar.
+const kMicrosoftPendingCommit = 'PendingCommit';
+
+/// Los textos de un idioma de un envío de Microsoft (`listings[idioma]`).
+/// Las listas (características, palabras clave) quedan una por línea.
+Map<ListingField, String> microsoftListingTexts(Object? listing) {
+  final base = (listing is Map ? listing['baseListing'] : null);
+  if (base is! Map) return const {};
+  final out = <ListingField, String>{};
+  for (final f in ListingField.forStore(Store.microsoft)) {
+    final v = base[f.apiKey];
+    if (v is String) {
+      out[f] = v;
+    } else if (v is List) {
+      out[f] = [
+        for (final x in v)
+          if (x is String) x
+      ].join('\n');
+    }
+  }
+  return out;
+}
+
+/// El valor que espera la API para [f] a partir del texto del borrador.
+Object microsoftApiValue(ListingField f, String text) =>
+    f.isLineList ? listingLines(text) : text;
 
 /// Lectura de la ficha de Google Play (inmutable).
 class GoogleListingSnapshot {
@@ -418,7 +539,7 @@ bool fieldEditable(
 ) {
   final pending = draft.pendingVersion != null;
   return switch (f.scope) {
-    ListingScope.google => true,
+    ListingScope.google || ListingScope.microsoft => true,
     ListingScope.appInfo => (apple?.infoEditable ?? false) || pending,
     ListingScope.version => (apple?.versionEditable ?? false) || pending,
     ListingScope.always =>
@@ -434,7 +555,16 @@ enum ListingIssueKind {
   spaceAfterComma(false),
 
   /// Idioma nuevo de App Store sin URL de privacidad o de soporte.
-  missingUrl(false);
+  missingUrl(false),
+
+  /// Lista de Microsoft con más líneas de las que admite (detalle: n/máx).
+  tooManyLines(true),
+
+  /// Una línea de una lista de Microsoft pasa del límite (detalle: línea).
+  lineTooLong(true),
+
+  /// Las palabras clave de Microsoft suman más de 21 palabras (detalle: n).
+  tooManyWords(true);
 
   const ListingIssueKind(this.blocking);
 
@@ -475,16 +605,42 @@ const _googleRequired = [
   ListingField.googleShortDescription,
   ListingField.googleFullDescription,
 ];
+const _microsoftRequired = [ListingField.microsoftDescription];
 
 final _wordSplit = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 Set<String> _words(String s) =>
     s.toLowerCase().split(_wordSplit).where((w) => w.isNotEmpty).toSet();
 
+/// Problemas de una lista de Microsoft (características o palabras clave).
+List<ListingIssue> microsoftListIssues(ListingField f, String value) {
+  final lines = listingLines(value);
+  final (max, length) = f == ListingField.microsoftFeatures
+      ? (kMicrosoftMaxFeatures, kMicrosoftFeatureLength)
+      : (kMicrosoftMaxKeywords, kMicrosoftKeywordLength);
+  return [
+    if (lines.length > max)
+      ListingIssue(ListingIssueKind.tooManyLines, '${lines.length}/$max'),
+    for (final l in lines)
+      if (listingLength(l) > length)
+        ListingIssue(
+            ListingIssueKind.lineTooLong, '$l (${listingLength(l)}/$length)'),
+    if (f == ListingField.microsoftKeywords)
+      if (lines
+              .expand((l) => l.split(_wordSplit))
+              .where((w) => w.isNotEmpty)
+              .length
+          case final n when n > kMicrosoftKeywordWords)
+        ListingIssue(
+            ListingIssueKind.tooManyWords, '$n/$kMicrosoftKeywordWords'),
+  ];
+}
+
 /// Valida el borrador: errores (bloquean) y avisos (no bloquean) por celda.
 Map<DraftKey, List<ListingIssue>> validateListing({
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
   required ListingDraft draft,
 }) {
   final out = <DraftKey, List<ListingIssue>>{};
@@ -496,7 +652,7 @@ Map<DraftKey, List<ListingIssue>> validateListing({
     return switch (k.store) {
       Store.apple => apple?.locales[k.locale]?.values[k.field],
       Store.google => google?.locales[k.locale]?[k.field],
-      Store.microsoft => null,
+      Store.microsoft => microsoft?.locales[k.locale]?[k.field],
     };
   }
 
@@ -510,6 +666,12 @@ Map<DraftKey, List<ListingIssue>> validateListing({
           '${listingLength(e.value.value)}/${k.field.limit}',
         ),
       );
+    }
+    if (k.field.isLineList) {
+      for (final i in microsoftListIssues(k.field, e.value.value)) {
+        add(k, i);
+      }
+      continue;
     }
     if (k.field != ListingField.appleKeywords) continue;
 
@@ -555,7 +717,11 @@ Map<DraftKey, List<ListingIssue>> validateListing({
 
   for (final nl in draft.newLocales.keys) {
     final (store, locale) = nl;
-    final required = store == Store.apple ? _appleRequired : _googleRequired;
+    final required = switch (store) {
+      Store.apple => _appleRequired,
+      Store.google => _googleRequired,
+      Store.microsoft => _microsoftRequired,
+    };
     for (final f in required) {
       final key = DraftKey(
         store: store,
@@ -588,16 +754,17 @@ Map<DraftKey, List<ListingIssue>> validateListing({
 }
 
 /// Reparte un borrador al separar una app: Apple (ediciones, idiomas nuevos
-/// y versión pendiente) se queda con la original; Google, con la nueva.
+/// y versión pendiente) y Microsoft se quedan con la original; Google, con
+/// la nueva.
 (ListingDraft apple, ListingDraft google) splitListingDraft(ListingDraft d) => (
       ListingDraft(
         edits: {
           for (final e in d.edits.entries)
-            if (e.key.store == Store.apple) e.key: e.value,
+            if (e.key.store != Store.google) e.key: e.value,
         },
         newLocales: {
           for (final e in d.newLocales.entries)
-            if (e.key.$1 == Store.apple) e.key: e.value,
+            if (e.key.$1 != Store.google) e.key: e.value,
         },
         pendingVersion: d.pendingVersion,
       ),
@@ -640,6 +807,9 @@ const kNewVersionId = '{versión nueva}';
 /// Id de la edición de Google Play que abre el mismo Aplicar (plan §0).
 const kGoogleEditId = '{edición}';
 
+/// Id del envío de Microsoft Store que crea (o reutiliza) el mismo Aplicar.
+const kMicrosoftSubmissionId = '{envío}';
+
 /// Id de la localización de [locale] en la versión que crea el mismo Aplicar.
 String newVersionLocId(String locale) {
   if (locale.isEmpty || locale.contains(RegExp(r'[{}/]'))) {
@@ -661,7 +831,7 @@ String newInfoLocId(String locale) {
 }
 
 final _placeholderPattern =
-    RegExp(r'\{(?:(?:versión|info) nueva(?:/[^{}/]+)?|edición)\}');
+    RegExp(r'\{(?:(?:versión|info) nueva(?:/[^{}/]+)?|edición|envío)\}');
 
 /// True si [s] es exactamente un marcador.
 bool isListingPlaceholder(String s) {

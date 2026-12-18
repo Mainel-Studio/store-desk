@@ -11,6 +11,7 @@ ListingDraft pruneUnchanged(
   ListingDraft d, {
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
 }) {
   String? current(DraftKey k) {
     switch (k.store) {
@@ -27,7 +28,8 @@ ListingDraft pruneUnchanged(
         final loc = google?.locales[k.locale];
         return loc == null ? null : (loc[k.field] ?? '');
       case Store.microsoft:
-        return null;
+        final loc = microsoft?.locales[k.locale];
+        return loc == null ? null : (loc[k.field] ?? '');
     }
   }
 
@@ -63,20 +65,28 @@ ListingPreview previewListingPlan(
   LinkedApp app, {
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
   required ListingDraft draft,
   required ListingRequests requests,
 }) {
-  final pruned = pruneUnchanged(draft, apple: apple, google: google);
+  final pruned =
+      pruneUnchanged(draft, apple: apple, google: google, microsoft: microsoft);
   final plan = reconcile(
     planListingChanges(app,
-        apple: apple, google: google, draft: pruned, requests: requests),
+        apple: apple,
+        google: google,
+        microsoft: microsoft,
+        draft: pruned,
+        requests: requests),
     apple: apple,
     google: google,
+    microsoft: microsoft,
   );
   final known = {for (final s in plan.skipped) s.key};
   final missing = <ListingSkip>[
-    for (final e
-        in validateListing(apple: apple, google: google, draft: pruned).entries)
+    for (final e in validateListing(
+            apple: apple, google: google, microsoft: microsoft, draft: pruned)
+        .entries)
       for (final i in e.value)
         if (i.kind == ListingIssueKind.missingRequired &&
             !pruned.edits.containsKey(e.key) &&

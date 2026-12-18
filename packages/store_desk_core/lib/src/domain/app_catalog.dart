@@ -195,6 +195,7 @@ LinkedApp mergeApps(LinkedApp origin, LinkedApp other) {
     appleAppId: apple.appleAppId,
     bundleId: apple.bundleId,
     googlePackage: google.googlePackage,
+    microsoftStoreId: origin.microsoftStoreId ?? other.microsoftStoreId,
     basePrices: {...other.basePrices, ...origin.basePrices},
   );
 }

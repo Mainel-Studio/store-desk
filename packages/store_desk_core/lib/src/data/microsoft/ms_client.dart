@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../core/api_exception.dart';
+import '../../core/listing_text.dart';
+import '../../core/models.dart';
 import '../../core/microsoft_reports.dart';
 import '../../ports/store_readers.dart';
 import '../retry_policy.dart';
@@ -16,7 +18,8 @@ import '../retry_policy.dart';
 /// - Token: https://learn.microsoft.com/windows/uwp/monetize/access-analytics-data-using-windows-store-services
 /// - Apps: https://learn.microsoft.com/windows/uwp/monetize/get-all-apps
 /// - Análisis: get-app-acquisitions, get-in-app-acquisitions, get-app-ratings
-class MsClient implements MicrosoftReportsSource {
+/// - Envíos: https://learn.microsoft.com/windows/uwp/monetize/manage-app-submissions
+class MsClient implements MicrosoftReportsSource, MicrosoftListingReader {
   MsClient(this.creds,
       {http.Client? httpClient,
       Future<void> Function(Duration)? retryDelay,
@@ -111,6 +114,58 @@ class MsClient implements MicrosoftReportsSource {
   @override
   Future<MicrosoftApp> app(String storeId) async => MicrosoftApp.fromJson(
       await get('applications/${Uri.encodeComponent(storeId)}'));
+
+  // ------------------------------------------------------------- Envíos
+
+  static String _app(String storeId) =>
+      '$base/applications/${encodeListingSegment(storeId)}';
+
+  /// Crea un envío nuevo, copia del último publicado (sin cuerpo).
+  static WriteRequest createSubmissionRequest(String storeId) =>
+      WriteRequest('POST', '${_app(storeId)}/submissions', const {});
+
+  /// Lee un envío entero. [submissionId] puede ser un marcador.
+  static WriteRequest getSubmissionRequest(
+          String storeId, String submissionId) =>
+      WriteRequest('GET',
+          '${_app(storeId)}/submissions/${_segment(submissionId)}', const {});
+
+  /// Sustituye un envío por [submission]. [submissionId] puede ser un
+  /// marcador.
+  static WriteRequest updateSubmissionRequest(String storeId,
+          String submissionId, Map<String, dynamic> submission) =>
+      WriteRequest('PUT',
+          '${_app(storeId)}/submissions/${_segment(submissionId)}', submission);
+
+  static String _segment(String id) =>
+      isListingPlaceholder(id) ? id : encodeListingSegment(id);
+
+  /// Envía una petición construida aquí (o resuelta desde un plan).
+  Future<Map<String, dynamic>> send(WriteRequest w) =>
+      call(w.method, Uri.parse(w.url),
+          body: w.method == 'GET' || w.method == 'DELETE' ? null : w.body);
+
+  @override
+  Future<MicrosoftListingSnapshot> listing(String storeId) async {
+    final a = await app(storeId);
+    final source = a.pendingSubmissionId ?? a.publishedSubmissionId;
+    if (source == null) {
+      return MicrosoftListingSnapshot(storeId: storeId);
+    }
+    final sub = await send(getSubmissionRequest(storeId, source));
+    final listings = sub['listings'];
+    return MicrosoftListingSnapshot(
+      storeId: storeId,
+      submissionId: source,
+      pendingSubmissionId: a.pendingSubmissionId,
+      pendingStatus: a.pendingSubmissionId == null ? null : '${sub['status']}',
+      locales: {
+        if (listings is Map)
+          for (final e in listings.entries)
+            '${e.key}': microsoftListingTexts(e.value),
+      },
+    );
+  }
 
   // ------------------------------------------------------------ Análisis
 

@@ -1,6 +1,7 @@
 import '../core/models.dart';
 import '../data/apple/asc_client.dart';
 import '../data/google/play_client.dart';
+import '../data/microsoft/ms_client.dart';
 import '../ports/listing_writing.dart';
 
 /// Las peticiones de textos de App Store Connect.
@@ -57,8 +58,27 @@ class PlayListingRequests implements GoogleListingRequests {
       PlayClient.commitRequest(pkg, editId);
 }
 
+/// Las peticiones de textos de Microsoft Store (envíos de Partner Center).
+class MsListingRequests implements MicrosoftListingRequests {
+  const MsListingRequests();
+
+  @override
+  WriteRequest createSubmission(String storeId) =>
+      MsClient.createSubmissionRequest(storeId);
+
+  @override
+  WriteRequest getSubmission(String storeId, String submissionId) =>
+      MsClient.getSubmissionRequest(storeId, submissionId);
+
+  @override
+  WriteRequest updateSubmission(String storeId, String submissionId,
+          Map<String, dynamic> submission) =>
+      MsClient.updateSubmissionRequest(storeId, submissionId, submission);
+}
+
 /// Las peticiones de textos de las tiendas que hay.
 const kListingRequests = ListingRequests(
   apple: AscListingRequests(),
   google: PlayListingRequests(),
+  microsoft: MsListingRequests(),
 );
