@@ -1,10 +1,10 @@
 # Getting started {#start}
 
-Store Desk manages your App Store and Google Play apps in one place: regional prices, discounts, listing texts, screenshots, versions and metrics.
+Store Desk manages your App Store, Google Play and Microsoft Store apps in one place: regional prices, discounts, listing texts, screenshots, versions and metrics.
 
 ## The basic flow
 
-1. Connect your accounts in **Settings › Accounts** (App Store Connect, Google Play or both).
+1. Connect your accounts in **Settings › Accounts** (App Store Connect, Google Play, Microsoft Store or the ones you use).
 2. In **Apps**, click **Fetch apps** to bring in your apps from the stores.
 3. Pick an app in the switcher at the top of the sidebar. You will see its sections: **Overview**, **Pricing**, **Listing** (Texts and Screenshots & images) and **Versions**.
 4. Make your changes. They are saved as a **draft** on this device.
@@ -17,6 +17,7 @@ Store Desk manages your App Store and Google Play apps in one place: regional pr
 - It sends nothing until you click **Apply** and confirm.
 - It does not submit App Store versions for review and does not release versions. You do that in App Store Connect and Play Console.
 - On Google Play, a release always stays as a draft on the track you chose. You roll it out from Play Console.
+- On Microsoft Store, changes go to a Partner Center submission with **manual publishing**. It only goes to certification when you click **Send to certification** in Versions, and it doesn't go live until you publish it in Partner Center.
 
 > On Google Play, text and screenshot changes are sent for review when you apply them, because Google does not let you save them without sending them. With managed publishing turned on (Play Console › Publishing overview), they are not published until you click «Publish» there.
 
@@ -29,7 +30,7 @@ Store Desk manages your App Store and Google Play apps in one place: regional pr
 
 # Set up your accounts {#accounts}
 
-Store Desk works with one store or with both. Accounts are set up in **Settings › Accounts**.
+Store Desk works with one store or with several. Accounts are set up in **Settings › Accounts**.
 
 ## App Store Connect
 
@@ -48,6 +49,17 @@ If the test fails, check that both IDs belong to the same key and that the key i
 4. In Store Desk, click **Choose JSON and save** and pick the file.
 
 So that **Fetch apps** can list your Google apps, also enable the **Google Play Developer Reporting API** in the same Google Cloud project (APIs & Services › Library). Without it, you can type the Android package by hand when you create the app.
+
+## Microsoft Store
+
+Microsoft uses a Microsoft Entra ID application associated with your Partner Center account.
+
+1. In Partner Center, open **Account settings › User management › Microsoft Entra applications** and click **Add Microsoft Entra applications** (or create a new one).
+2. Give it the **Manager** role. Without it, Store Desk can read but not change anything.
+3. Open the application and click **Add key**. Write down the **tenant ID**, the **client ID** and the **client secret**. The secret is shown only once and expires: when it does, create another one and change it here.
+4. In Store Desk, enter the three values under **Microsoft Store** and click **Test and save**. Store Desk lists your apps to check that it works.
+
+Microsoft Store only appears in the sidebar when it is connected.
 
 ## Where keys are stored
 
@@ -107,7 +119,7 @@ Click **New app**, give it a name, pick the App Store Connect app and type the *
 
 In each app's actions menu:
 
-- **Edit**: change the name or the link with each store.
+- **Edit**: change the name or the link with each store. This is where you link the **Microsoft Store** app (you pick its Partner Center app).
 - **Choose icon…** and **Refresh icon**: if each store has a different icon, choose which one Store Desk uses.
 - **Merge with a Google Play app…** or **with an App Store app…**: join two apps that are the same.
 - **Split**: divide an app into two, one per store.
@@ -124,7 +136,9 @@ With «All apps» picked, **Overview** shows the totals for all your apps and a 
 - **Date range**: 7 days, 30 days, 90 days, 1 year or All. Each figure is compared with the previous period.
 - **Revenue** is always revenue minus refunds, on every screen.
 - **Google Play downloads** count every install, reinstalls included.
-- **Rating**: on the App Store, the average of the countries where you have downloads; on Google Play, the average Google reports.
+- **Rating**: on the App Store, the average of the countries where you have downloads; on Google Play, the average Google reports; on Microsoft Store, the average of all star ratings.
+- **Microsoft Store**: app downloads and revenue from the app and its add-ons, without taxes and in US dollars. Microsoft doesn't give refunds in its API, so they are not subtracted.
+- Only the cards of the stores the app is in are shown. If a store is linked but its account is not connected, the card says so.
 - **Not applied yet** lists the drafts of every app that you have not applied.
 
 ## How data is updated
@@ -208,6 +222,7 @@ In **Texts** you edit each store's listing texts, per language.
 
 - **App Store**: name, subtitle, privacy policy URL and support URL (whole listing); description, keywords and promotional text (version).
 - **Google Play**: title, short description and full description.
+- **Microsoft Store**: description, short description, product features and keywords (one per line) and what's new in this version. The name is one of your reserved names and is changed in Partner Center.
 - **What's new** is written in **Versions**, when you prepare the version.
 
 Each field carries a tag: **Version** (ships with that version) or **Whole listing** (changes for everyone as soon as it is approved).
@@ -229,6 +244,14 @@ On the App Store, description, keywords and what's new can only change while a v
 **Simulate** shows what will be sent, what is left out and why, and the **conflicts**: texts that changed in the store after you started editing. **Apply** reads the store again and does not send a field that changed in the meantime.
 
 > Reading Google Play opens and closes an edit. If someone has another edit open with the same account, it may be interrupted.
+
+## Microsoft Store
+
+Texts are read from the Partner Center submission in progress or, if there is none, from the last published one. When you apply, Store Desk creates a new submission (a copy of the last published one) or uses the one not sent yet, puts the texts in it and saves it with manual publishing. **It does not send it to certification**: you do that in **Versions** or in Partner Center, when the submission has everything you want.
+
+Limits: 20 features of 200 characters and 7 keywords of 40 characters, with 21 words in total.
+
+> If a submission is already in certification, nothing can change until it finishes. And if you edit in Partner Center a submission that Store Desk created, Microsoft no longer lets the API change it: finish that submission there.
 
 # Import draft (listings from a folder) {#import}
 
@@ -368,6 +391,13 @@ Then **Simulate** and **Apply**. On the App Store the version is created and its
 
 **Discard draft** deletes what you prepared on this device, without touching the stores.
 
+## Microsoft Store
+
+If the app is on Microsoft Store, its card appears at the top: the submission in progress (its status, its packages and what Microsoft says) and the last published one.
+
+- **Upload MSIX package**: pick the .msix (or .msixbundle) and confirm. It is added to the submission not sent yet (or a new one) and uploaded to Partner Center. It is not sent to certification.
+- **Send to certification**: sends the submission in progress, with everything in it (texts, packages…), to Microsoft certification with **manual publishing**. When Microsoft approves it, you publish it in Partner Center.
+
 # Drafts and «Not applied yet» {#drafts}
 
 Everything you change in Texts, Screenshots & images and Versions is saved as a draft on this device until you apply it. You can quit Store Desk and carry on another day.
@@ -428,6 +458,12 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 - **My apps are not listed**: enable the Google Play Developer Reporting API or type the package by hand.
 - **No Google revenue**: the service account lacks the «View financial data» permission.
 
+## Microsoft Store
+
+- **«A submission is in progress»**: the submission is already in certification or publishing. Wait until it finishes.
+- **The API can't change the submission**: it was edited in Partner Center. Finish or delete it there.
+- **It doesn't connect**: check that the Entra ID application has the Manager role in Partner Center and that the client secret hasn't expired.
+
 ## App Store
 
 - **Read-only fields**: prepare a new version (in Texts or in Versions).
@@ -443,7 +479,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 
 # Your data {#data}
 
-- Store Desk connects directly to App Store Connect, Google Play and AdMob. There is no server in between.
+- Store Desk connects directly to App Store Connect, Google Play, Microsoft Partner Center and AdMob. There is no server in between.
 - Keys go to the Keychain (or, on Windows, encrypted for your user).
 - Apps, settings, drafts and history live in a local file. On the Mac: `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - Images you add to the library are copied into Store Desk's folder.

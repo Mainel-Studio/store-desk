@@ -25,6 +25,7 @@ const demoApps = [
       appleAppId: '111',
       bundleId: 'com.example.demonotes',
       googlePackage: 'com.example.demonotes',
+      microsoftStoreId: demoMicrosoftStoreId,
     ),
     color: 0x2A1AAE,
     glyph: 0,
@@ -319,6 +320,59 @@ GoogleListingSnapshot demoGoogleListing(LinkedApp app) => GoogleListingSnapshot(
             ListingField.googleFullDescription: _copy(app, locale).$2,
           },
       },
+    );
+
+/// Store ID de Microsoft Store de Demo Notes (la única en las tres tiendas).
+const demoMicrosoftStoreId = '9NDEMONOTES1';
+
+/// Ficha de Microsoft Store de ejemplo: del envío sin enviar.
+MicrosoftListingSnapshot demoMicrosoftListing(LinkedApp app) =>
+    MicrosoftListingSnapshot(
+      storeId: app.microsoftStoreId ?? demoMicrosoftStoreId,
+      submissionId: '1152921505699999999',
+      pendingSubmissionId: '1152921505699999999',
+      pendingStatus: 'PendingCommit',
+      locales: {
+        for (final (ms, from) in const [('en-us', 'en-US'), ('es-es', 'es-ES')])
+          ms: {
+            ListingField.microsoftDescription: _copy(app, from).$2,
+            ListingField.microsoftShortDescription: _copy(app, from).$1,
+            ListingField.microsoftFeatures: ms == 'en-us'
+                ? 'Shared notebooks\nFast search\nDark theme'
+                : 'Cuadernos compartidos\nBúsqueda rápida\nTema oscuro',
+            ListingField.microsoftKeywords: ms == 'en-us'
+                ? 'notes\nnotebook\njournal'
+                : 'notas\ncuaderno\ndiario',
+          },
+      },
+    );
+
+/// Envíos de Microsoft Store de ejemplo: uno sin enviar con el MSIX nuevo y
+/// el último publicado.
+MicrosoftSubmissionPair demoMicrosoftSubmissions() => MicrosoftSubmissionPair(
+      pending: MicrosoftSubmission.fromJson(const {
+        'id': '1152921505699999999',
+        'status': 'PendingCommit',
+        'targetPublishMode': 'Manual',
+        'applicationPackages': [
+          {
+            'fileName': 'DemoNotes_2.4.0.0_x64.msix',
+            'version': '2.4.0.0',
+            'architecture': 'X64',
+          }
+        ],
+      }),
+      published: MicrosoftSubmission.fromJson(const {
+        'id': '1152921505688888888',
+        'status': 'Published',
+        'applicationPackages': [
+          {
+            'fileName': 'DemoNotes_2.3.1.0_x64.msix',
+            'version': '2.3.1.0',
+            'architecture': 'X64',
+          }
+        ],
+      }),
     );
 
 /// Borrador de textos de Demo Notes: un texto promocional nuevo y las

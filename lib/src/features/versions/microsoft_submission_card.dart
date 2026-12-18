@@ -166,7 +166,10 @@ class _MicrosoftSubmissionCardState
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final connected = ref.watch(msClientProvider) != null;
+    // La demo no tiene cliente, pero su cuenta cuenta como conectada; y en la
+    // demo no se escribe nada.
+    final demo = ref.watch(demoModeProvider);
+    final connected = demo || ref.watch(msClientProvider) != null;
     final read = connected
         ? ref.watch(microsoftSubmissionsProvider(app.id))
         : const AsyncValue<MicrosoftSubmissionPair?>.data(null);

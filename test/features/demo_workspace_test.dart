@@ -151,7 +151,13 @@ void main() {
         of: find.byKey(const ValueKey('cell-apple-en-US-appleName')),
         matching: find.byType(TextField),
       );
-      if (input.evaluate().isEmpty) await tap(locale);
+      if (input.evaluate().isEmpty) {
+        // Con tres tiendas, el selector ocupa más y el idioma puede quedar
+        // por debajo en ventanas pequeñas.
+        await tester.ensureVisible(locale);
+        await tester.pumpAndSettle();
+        await tap(locale);
+      }
       await tester.enterText(input, 'Edited Demo Notes');
       await tester.pumpAndSettle();
       final ctx = tester.element(input);

@@ -1,10 +1,10 @@
 # Primeros pasos {#start}
 
-Store Desk gestiona tus apps de App Store y Google Play desde un solo sitio: precios regionales, descuentos, textos de la ficha, capturas, versiones y métricas.
+Store Desk gestiona tus apps de App Store, Google Play y Microsoft Store desde un solo sitio: precios regionales, descuentos, textos de la ficha, capturas, versiones y métricas.
 
 ## El recorrido básico
 
-1. Conecta tus cuentas en **Ajustes › Cuentas** (App Store Connect, Google Play o las dos).
+1. Conecta tus cuentas en **Ajustes › Cuentas** (App Store Connect, Google Play, Microsoft Store o las que uses).
 2. En **Apps**, pulsa **Recuperar apps** para traer las apps de las tiendas.
 3. Elige una app en el selector de arriba de la barra lateral. Verás sus secciones: **Resumen**, **Precios**, **Ficha** (Textos y Capturas e imágenes) y **Versiones**.
 4. Haz los cambios. Se guardan como **borrador** en este equipo.
@@ -17,6 +17,7 @@ Store Desk gestiona tus apps de App Store y Google Play desde un solo sitio: pre
 - No envía nada sin que pulses **Aplicar** y confirmes.
 - No envía versiones de App Store a revisión ni publica versiones. Eso lo haces tú en App Store Connect y Play Console.
 - En Google Play, una versión queda siempre en borrador en el carril elegido. La lanzas tú desde Play Console.
+- En Microsoft Store, los cambios van a un envío de Partner Center con **publicación manual**. Solo va a certificación cuando pulsas **Enviar a certificación** en Versiones, y no sale hasta que lo publicas en Partner Center.
 
 > En Google Play, los cambios de textos y capturas sí se envían a revisión al aplicar, porque Google no deja guardarlos sin enviarlos. Si tienes activada la publicación gestionada (Play Console › Resumen de publicación), no se publican hasta que pulses «Publicar» allí.
 
@@ -29,7 +30,7 @@ Store Desk gestiona tus apps de App Store y Google Play desde un solo sitio: pre
 
 # Configurar las cuentas {#accounts}
 
-Store Desk funciona con una sola tienda o con las dos. Las cuentas se configuran en **Ajustes › Cuentas**.
+Store Desk funciona con una sola tienda o con varias. Las cuentas se configuran en **Ajustes › Cuentas**.
 
 ## App Store Connect
 
@@ -48,6 +49,17 @@ Si la prueba falla, revisa que los dos ID sean de la misma clave y que la clave 
 4. En Store Desk, pulsa **Elegir JSON y guardar** y elige el archivo.
 
 Para que **Recuperar apps** pueda listar tus apps de Google, activa también la **Google Play Developer Reporting API** en el mismo proyecto de Google Cloud (APIs y servicios › Biblioteca). Si no la activas, puedes escribir el package de Android a mano al crear la app.
+
+## Microsoft Store
+
+Microsoft usa una aplicación de Microsoft Entra ID asociada a tu cuenta de Partner Center.
+
+1. En Partner Center, abre **Configuración de la cuenta › Administración de usuarios › Aplicaciones de Microsoft Entra** y pulsa **Agregar aplicaciones de Microsoft Entra** (o crea una nueva).
+2. Dale el rol **Administrador** (Manager). Sin él, Store Desk puede leer pero no cambiar nada.
+3. Abre la aplicación y pulsa **Agregar clave**. Anota el **ID de inquilino**, el **ID de cliente** y la **clave secreta**. La clave solo se ve una vez y caduca: cuando caduque, crea otra y cámbiala aquí.
+4. En Store Desk, escribe los tres datos en **Microsoft Store** y pulsa **Probar y guardar**. Store Desk lista tus apps para comprobar que funciona.
+
+Microsoft Store solo aparece en la barra lateral cuando está conectada.
 
 ## Dónde se guardan las claves
 
@@ -107,7 +119,7 @@ Pulsa **Nueva app**, ponle nombre, elige la app de App Store Connect y escribe e
 
 En el menú de acciones de cada app:
 
-- **Editar**: cambia el nombre o los enlaces con cada tienda.
+- **Editar**: cambia el nombre o los enlaces con cada tienda. Aquí se enlaza la app de **Microsoft Store** (eliges su app de Partner Center).
 - **Elegir icono…** y **Actualizar icono**: si cada tienda tiene un icono distinto, eliges cuál usa Store Desk.
 - **Unir con una app de Google Play…** o **de App Store…**: junta dos apps que son la misma.
 - **Separar**: divide una app en dos, una por tienda.
@@ -124,7 +136,9 @@ Con «Todas las apps» elegido, **Resumen** muestra los totales de todas tus app
 - **Periodo**: 7 días, 30 días, 90 días, 1 año o Todo. Cada cifra se compara con el periodo anterior.
 - **Ingresos** son siempre ingresos menos reembolsos, en todas las pantallas.
 - **Descargas de Google Play** cuentan todas las instalaciones, reinstalaciones incluidas.
-- **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google.
+- **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google; en Microsoft Store, la media de todas las valoraciones por estrellas.
+- **Microsoft Store**: descargas de la app e ingresos de la app y sus complementos, sin impuestos y en dólares. Microsoft no da los reembolsos en su API, así que no se restan.
+- Solo se ven las tarjetas de las tiendas en las que está la app. Si una tienda está enlazada pero su cuenta no está conectada, la tarjeta lo dice.
 - **Pendiente de aplicar** lista los borradores de todas las apps que aún no has aplicado.
 
 ## Cómo se actualizan los datos
@@ -208,6 +222,7 @@ En **Textos** editas los textos de la ficha de cada tienda, por idioma.
 
 - **App Store**: nombre, subtítulo, URL de la política de privacidad y URL de soporte (de toda la ficha); descripción, palabras clave y texto promocional (de la versión).
 - **Google Play**: título, descripción corta y descripción completa.
+- **Microsoft Store**: descripción, descripción corta, características y palabras clave (una por línea) y novedades de esta versión. El nombre es uno de tus nombres reservados y se cambia en Partner Center.
 - Las **novedades** se escriben en **Versiones**, al preparar la versión.
 
 Cada campo lleva una etiqueta: **Versión** (sale con esa versión) o **Toda la ficha** (cambia para todos en cuanto se aprueba).
@@ -229,6 +244,14 @@ En App Store, la descripción, las palabras clave y las novedades solo se pueden
 **Simular** muestra lo que se enviará, lo que no se incluye y por qué, y los **conflictos**: textos que cambiaron en la tienda después de que empezaras a editar. **Aplicar** vuelve a leer la tienda y no envía un campo que haya cambiado entretanto.
 
 > Leer Google Play abre y cierra una edición. Si alguien tiene otra edición abierta con la misma cuenta, puede interrumpirla.
+
+## Microsoft Store
+
+Los textos se leen del envío en curso de Partner Center o, si no hay, del último publicado. Al aplicar, Store Desk crea un envío nuevo (copia del último publicado) o usa el que está sin enviar, pone los textos y lo guarda con publicación manual. **No lo envía a certificación**: eso lo haces en **Versiones** o en Partner Center, cuando el envío tenga todo lo que quieres.
+
+Límites: 20 características de 200 caracteres y 7 palabras clave de 40 caracteres, con 21 palabras en total.
+
+> Si un envío ya está en certificación, no se puede cambiar nada hasta que termine. Y si editas en Partner Center un envío que creó Store Desk, Microsoft ya no deja cambiarlo desde la API: termina ese envío allí.
 
 # Importar borrador (fichas desde una carpeta) {#import}
 
@@ -368,6 +391,13 @@ Luego **Simular** y **Aplicar**. En App Store se crea la versión y se rellenan 
 
 **Descartar borrador** borra lo preparado en este equipo, sin tocar las tiendas.
 
+## Microsoft Store
+
+Si la app está en Microsoft Store, arriba aparece su tarjeta: el envío en curso (su estado, sus paquetes y lo que dice Microsoft) y el último publicado.
+
+- **Subir paquete MSIX**: elige el .msix (o .msixbundle) y confirma. Se añade al envío sin enviar (o a uno nuevo) y se sube a Partner Center. No se envía a certificación.
+- **Enviar a certificación**: manda el envío en curso, con todo lo que lleva (textos, paquetes…), a certificación de Microsoft con **publicación manual**. Cuando Microsoft lo apruebe, lo publicas tú en Partner Center.
+
 # Borradores y «Pendiente de aplicar» {#drafts}
 
 Todo lo que cambias en Textos, Capturas e imágenes y Versiones se guarda como borrador en este equipo hasta que lo aplicas. Puedes cerrar Store Desk y seguir otro día.
@@ -428,6 +458,12 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 - **No se listan mis apps**: activa la Google Play Developer Reporting API o escribe el package a mano.
 - **Sin ingresos de Google**: falta el permiso «Ver datos financieros» de la cuenta de servicio.
 
+## Microsoft Store
+
+- **«Hay un envío en curso»**: el envío ya está en certificación o publicándose. Espera a que acabe.
+- **La API no puede cambiar el envío**: se editó en Partner Center. Termínalo o bórralo allí.
+- **No se conecta**: revisa que la aplicación de Entra ID tenga el rol Administrador en Partner Center y que la clave secreta no haya caducado.
+
 ## App Store
 
 - **Campos en solo lectura**: prepara una versión nueva (en Textos o en Versiones).
@@ -443,7 +479,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 
 # Tus datos {#data}
 
-- Store Desk se conecta directamente a App Store Connect, Google Play y AdMob. No hay ningún servidor intermedio.
+- Store Desk se conecta directamente a App Store Connect, Google Play, Microsoft Partner Center y AdMob. No hay ningún servidor intermedio.
 - Las claves van al llavero (o, en Windows, cifradas para tu usuario).
 - Las apps, los ajustes, los borradores y el historial están en un archivo local. En el Mac: `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - Las imágenes que añades a la biblioteca se copian a la carpeta de Store Desk.

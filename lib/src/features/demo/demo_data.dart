@@ -28,6 +28,13 @@ List<Override> demoOverrides() {
     credentialsProvider.overrideWith(_DemoCredentials.new),
     ascClientProvider.overrideWithValue(null),
     playClientProvider.overrideWithValue(null),
+    msClientProvider.overrideWithValue(null),
+    microsoftAppsProvider.overrideWith((ref) async => [
+          for (final app in demoLinkedApps)
+            if (app.microsoftStoreId != null)
+              MicrosoftApp(
+                  id: app.microsoftStoreId!, name: app.name, published: true),
+        ]),
     // Demo data never reads or writes the local copy of reports.
     reportLibraryProvider.overrideWithValue(ReportLibrary()),
     appIconsProvider.overrideWith((ref, appId) async {
@@ -83,10 +90,7 @@ List<Override> demoOverrides() {
       return PortfolioOverview(window, {
         for (final app in demoLinkedApps)
           app.id: {
-            for (final store in [
-              _overview(app, now).apple,
-              _overview(app, now).google
-            ])
+            for (final store in _overview(app, now).stores)
               if (store.linked) store.store: sample(store)
           },
       }, availableWindow: (
@@ -128,7 +132,19 @@ List<Override> demoOverrides() {
           googleReadAt: now);
     }),
 
+    microsoftListingProvider.overrideWith((ref, id) async {
+      final app = demoAppById(id)?.app;
+      return ListingSnapshots(
+          microsoft: app?.microsoftStoreId == null
+              ? null
+              : demoMicrosoftListing(app!));
+    }),
+
     // Versiones.
+    microsoftSubmissionsProvider.overrideWith((ref, id) async =>
+        demoAppById(id)?.app.microsoftStoreId == null
+            ? null
+            : demoMicrosoftSubmissions()),
     appleVersionsProvider.overrideWith((ref, id) async {
       final app = demoAppById(id)?.app;
       if (app?.appleAppId == null) return const ReleaseSnapshots();
@@ -299,6 +315,7 @@ class _DemoCredentials extends CredentialsNotifier {
   Future<Credentials> build() async => const Credentials(
         apple: AppleCredentials('demo-issuer', 'demo-key', ''),
         google: GoogleCredentials('demo@example.invalid', '', ''),
+        microsoft: MicrosoftCredentials('demo-tenant', 'demo-client', ''),
         admob: AdMobCredentials(
           clientId: 'demo',
           clientSecret: '',
@@ -320,6 +337,14 @@ class _DemoCredentials extends CredentialsNotifier {
 
   @override
   Future<void> clearGoogle() async {}
+
+  @override
+  Future<void> saveMicrosoft(MicrosoftCredentials creds,
+          {Future<void> Function(MicrosoftCredentials)? check}) async =>
+      throw UnsupportedError('Demo accounts are read-only.');
+
+  @override
+  Future<void> clearMicrosoft() async {}
 }
 
 /// Histórico de AdMob en memoria: arranca con el de ejemplo y guarda las
@@ -436,6 +461,10 @@ AppOverview _overview(LinkedApp app, DateTime now) {
     'com.example.demobudget' => (7350, 642.90, 4.4, 391, 7610, 702.35),
     _ => null,
   };
+  final microsoft = switch (app.microsoftStoreId) {
+    demoMicrosoftStoreId => (2140, 418.30, 4.7, 96, 1980, 389.10),
+    _ => null,
+  };
   final yesterday = DateTime.utc(now.year, now.month, now.day - 1);
 
   StoreOverview card(Store store, _Figures? figures) {
@@ -458,6 +487,7 @@ AppOverview _overview(LinkedApp app, DateTime now) {
     appId: app.id,
     apple: card(Store.apple, apple),
     google: card(Store.google, google),
+    microsoft: card(Store.microsoft, microsoft),
     refreshedAt: now,
   );
 }
