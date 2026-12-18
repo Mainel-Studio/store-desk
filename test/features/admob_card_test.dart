@@ -419,7 +419,7 @@ void main() {
     expect(inAdMob(DeskGroup), findsOneWidget);
     expect(inAdMob(AccountHeaderRow), findsOneWidget);
     expect(inAdMob(AccountCardActions), findsOneWidget);
-    expect(find.byType(AccountHeaderRow), findsNWidgets(3));
+    expect(find.byType(AccountHeaderRow), findsNWidgets(4));
   });
 
   group('Exportar para el iPhone', () {

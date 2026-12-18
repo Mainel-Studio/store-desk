@@ -28,6 +28,14 @@ void main() {
     expect(rows.last.state, AccountState.failing);
   });
 
+  test('Microsoft Store solo sale si está conectada', () {
+    expect(
+        accountStatusRows(const Credentials(
+                microsoft: MicrosoftCredentials('t', 'c', 's')))
+            .map((r) => r.label),
+        ['App Store', 'Google Play', 'Microsoft Store']);
+  });
+
   test('las tiendas siguen como antes: conectada o sin conectar', () {
     final rows = accountStatusRows(const Credentials(), failing: {'admob'});
     expect(rows.map((r) => r.state),

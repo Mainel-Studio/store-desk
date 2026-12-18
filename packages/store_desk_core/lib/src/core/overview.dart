@@ -284,8 +284,10 @@ class AppOverview {
   List<StoreOverview> get stores => [for (final s in Store.values) of(s)];
 
   /// Solo las tiendas enlazadas: el Resumen no enseña tarjetas vacías.
-  List<StoreOverview> get linkedStores =>
-      [for (final s in stores) if (s.linked) s];
+  List<StoreOverview> get linkedStores => [
+        for (final s in stores)
+          if (s.linked) s
+      ];
 
   Map<String, dynamic> toJson() => {
         'appId': appId,

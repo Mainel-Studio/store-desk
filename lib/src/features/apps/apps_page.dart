@@ -207,8 +207,7 @@ List<String> storeIds(LinkedApp a) => [
       if (a.appleAppId != null) 'App Store: ${a.bundleId ?? a.appleAppId}',
       if (a.googlePackage != null && a.googlePackage!.isNotEmpty)
         'Google Play: ${a.googlePackage}',
-      if (a.linkedTo(Store.microsoft))
-        'Microsoft Store: ${a.microsoftStoreId}',
+      if (a.linkedTo(Store.microsoft)) 'Microsoft Store: ${a.microsoftStoreId}',
     ];
 
 /// Iconos de las tiendas en las que está la app.

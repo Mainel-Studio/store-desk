@@ -6612,6 +6612,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta conectar la cuenta de esta tienda'**
   String get overviewNoAccount;
+
+  /// Error: credencial de Microsoft incompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).'**
+  String get coreNotMicrosoftCredentials;
+
+  /// Ayuda de la tarjeta de Microsoft Store en Cuentas.
+  ///
+  /// In es, this message translates to:
+  /// **'En Partner Center, Configuración de la cuenta › Administración de usuarios › Aplicaciones de Microsoft Entra: añade una aplicación con el rol Manager y crea una clave. Copia aquí el ID de inquilino, el ID de cliente y la clave.'**
+  String get microsoftKeyHelp;
+
+  /// Campo de la credencial de Microsoft (Entra ID tenant).
+  ///
+  /// In es, this message translates to:
+  /// **'ID de inquilino'**
+  String get microsoftTenantId;
+
+  /// Campo de la credencial de Microsoft (Entra ID client).
+  ///
+  /// In es, this message translates to:
+  /// **'ID de cliente'**
+  String get microsoftClientId;
+
+  /// Campo de la credencial de Microsoft (Entra ID client secret).
+  ///
+  /// In es, this message translates to:
+  /// **'Clave secreta'**
+  String get microsoftClientSecret;
+
+  /// Bajo el campo de la clave secreta de Microsoft cuando ya hay una guardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardada. Déjala vacía para conservarla.'**
+  String get microsoftSecretKept;
+
+  /// Aviso al guardar la credencial de Microsoft incompleta.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el ID de inquilino, el ID de cliente y la clave secreta.'**
+  String get microsoftMissingFields;
+
+  /// Editor de app: sin cuenta de Microsoft.
+  ///
+  /// In es, this message translates to:
+  /// **'Conecta Microsoft Store en Ajustes › Cuentas para enlazar la app.'**
+  String get connectMicrosoftToLink;
+
+  /// Editor de app: campo para elegir la app de Microsoft Store.
+  ///
+  /// In es, this message translates to:
+  /// **'App en Partner Center'**
+  String get appInPartnerCenter;
+
+  /// Editor de app: error al listar las apps de Microsoft.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer las apps de Partner Center: {error}'**
+  String microsoftAppsError(String error);
 }
 
 class _AppLocalizationsDelegate

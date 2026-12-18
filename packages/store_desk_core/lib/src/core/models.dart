@@ -302,8 +302,10 @@ class LinkedApp {
   bool linkedTo(Store store) => (idIn(store) ?? '').isNotEmpty;
 
   /// Las tiendas enlazadas, en el orden de [Store.values].
-  List<Store> get linkedStores =>
-      [for (final s in Store.values) if (linkedTo(s)) s];
+  List<Store> get linkedStores => [
+        for (final s in Store.values)
+          if (linkedTo(s)) s
+      ];
 
   LinkedApp copyWith({
     String? name,
@@ -326,9 +328,8 @@ class LinkedApp {
         bundleId: clearApple ? null : (bundleId ?? this.bundleId),
         googlePackage:
             clearGoogle ? null : (googlePackage ?? this.googlePackage),
-        microsoftStoreId: clearMicrosoft
-            ? null
-            : (microsoftStoreId ?? this.microsoftStoreId),
+        microsoftStoreId:
+            clearMicrosoft ? null : (microsoftStoreId ?? this.microsoftStoreId),
         settings: settings ?? this.settings,
         basePrices: basePrices ?? this.basePrices,
         iconStore: clearIconStore ? null : (iconStore ?? this.iconStore),

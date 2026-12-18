@@ -1506,5 +1506,16 @@
   "helpTopics": "Topics",
   "helpNext": "Next: {topic}",
   "overviewNoStoreLinked": "This app isn't linked to any store. Link it in Apps.",
-  "overviewNoAccount": "This store's account isn't connected"
+  "overviewNoAccount": "This store's account isn't connected",
+  "coreNotMicrosoftCredentials": "The Microsoft credential is incomplete (tenant ID, client ID or client secret).",
+  "microsoftKeyHelp": "In Partner Center, Account settings › User management › Microsoft Entra applications: add an application with the Manager role and create a key. Copy the tenant ID, client ID and key here.",
+  "microsoftTenantId": "Tenant ID",
+  "microsoftClientId": "Client ID",
+  "microsoftClientSecret": "Client secret",
+  "microsoftSecretKept": "Saved. Leave it empty to keep it.",
+  "microsoftMissingFields": "Enter the tenant ID, client ID and client secret.",
+  "connectMicrosoftToLink": "Connect Microsoft Store in Settings › Accounts to link the app.",
+  "appInPartnerCenter": "App in Partner Center",
+  "microsoftAppsError": "Couldn't read the Partner Center apps: {error}",
+  "@microsoftAppsError": {"placeholders": {"error": {"type": "String"}}}
 }

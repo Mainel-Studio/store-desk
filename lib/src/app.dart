@@ -524,7 +524,8 @@ class _AppSwitcher extends ConsumerWidget {
 enum AccountState { connected, notConnected, failing, serving }
 
 /// The accounts listed at the foot of the sidebar, one per connection of the
-/// registry. A store is always listed. A service (AdMob) only appears once
+/// registry. A store is listed even when it is not connected, unless its
+/// [ConnectionUi.listedWhenOff] is false (Microsoft Store). A service (AdMob) only appears once
 /// it is connected: green while it works, red when its id is in [failing].
 /// The MCP server only appears while it is switched on: green while it
 /// serves, red when it could not start (spec mcp-en-ajustes).
@@ -540,7 +541,7 @@ List<({String label, AccountState state})> accountStatusRows(Credentials? creds,
                 ? AccountState.failing
                 : AccountState.connected
           )
-        else if (ui.connection.kind == ConnectionKind.store)
+        else if (ui.connection.kind == ConnectionKind.store && ui.listedWhenOff)
           (label: ui.connection.name, state: AccountState.notConnected),
       if (mcp == McpStatus.listening)
         (label: 'MCP', state: AccountState.serving)

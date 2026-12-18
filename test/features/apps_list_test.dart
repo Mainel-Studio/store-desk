@@ -108,10 +108,9 @@ void main() {
     await _open(tester);
     expect(_pills(tester, 'a'),
         ['2 borradores sin aplicar', 'App Store', 'Google Play']);
-    expect(_pills(tester, 'b'),
-        ['Al día', 'App Store', 'Google Play: sin vincular']);
-    expect(_pills(tester, 'c'),
-        ['Al día', 'App Store: sin vincular', 'Google Play']);
+    expect(_pills(tester, 'b'), ['Al día', 'App Store'],
+        reason: 'una tienda en la que no está no se nombra');
+    expect(_pills(tester, 'c'), ['Al día', 'Google Play']);
     final pending = tester.widget<DeskStatusPill>(find
         .descendant(
             of: find.byKey(const ValueKey('app-row-a')),

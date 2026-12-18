@@ -107,12 +107,16 @@ class Credentials {
   /// enlazada. Viaja con las demás para que los tests que sustituyen
   /// [credentialsProvider] no lleguen al llavero.
   final AdMobCredentials? admob;
+
+  /// Credencial de Microsoft Store (cuenta `microsoft.credentials`).
+  final MicrosoftCredentials? microsoft;
   const Credentials(
       {this.apple,
       this.google,
       this.googleJson,
       this.hasAppleStored = false,
-      this.admob});
+      this.admob,
+      this.microsoft});
 }
 
 class CredentialsNotifier extends AsyncNotifier<Credentials> {
@@ -139,6 +143,16 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
         admob = null;
       }
     }
+    final msRaw =
+        await CredentialWriter.read(CredentialWriter.microsoftCredentials);
+    MicrosoftCredentials? microsoft;
+    if (msRaw != null) {
+      try {
+        microsoft = MicrosoftCredentials.parse(msRaw);
+      } on FormatException {
+        microsoft = null;
+      }
+    }
     GoogleCredentials? g;
     if (gJson != null) {
       try {
@@ -153,7 +167,38 @@ class CredentialsNotifier extends AsyncNotifier<Credentials> {
       googleJson: gJson,
       hasAppleStored: issuer != null || keyId != null || pem != null,
       admob: admob,
+      microsoft: microsoft,
     );
+  }
+
+  /// Comprueba la credencial de Microsoft pidiendo la lista de apps y, si
+  /// Partner Center la acepta, la guarda. [check] se sustituye en las
+  /// pruebas.
+  Future<void> saveMicrosoft(MicrosoftCredentials creds,
+      {Future<void> Function(MicrosoftCredentials)? check}) async {
+    if (!creds.complete) {
+      throw CoreFormatException(
+          const CoreText(CoreCode.notMicrosoftCredentials));
+    }
+    await (check ?? _checkMicrosoft)(creds);
+    await _writeCredential(
+        CredentialWriter.microsoftCredentials, creds.toJson());
+    ref.invalidateSelf();
+    await future;
+  }
+
+  static Future<void> _checkMicrosoft(MicrosoftCredentials creds) async {
+    final client = MsClient(creds);
+    try {
+      await client.listApps();
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<void> clearMicrosoft() async {
+    await CredentialWriter.delete(CredentialWriter.microsoftCredentials);
+    ref.invalidateSelf();
   }
 
   Future<void> saveApple(String issuer, String keyId, String pem) async {
@@ -215,12 +260,27 @@ final playClientProvider = Provider<PlayClient?>((ref) {
   return client;
 });
 
+final msClientProvider = Provider<MsClient?>((ref) {
+  final c = ref.watch(credentialsProvider).valueOrNull?.microsoft;
+  if (c == null) return null;
+  final client = MsClient(c);
+  ref.onDispose(client.close);
+  return client;
+});
+
 // ---------------------------------------------------------------- Tiendas
 
 final appleAppsProvider = FutureProvider<List<AppleApp>>((ref) async {
   final asc = ref.watch(ascClientProvider);
   if (asc == null) return const [];
   return asc.listApps();
+});
+
+/// Apps de la cuenta de Partner Center (Microsoft Store).
+final microsoftAppsProvider = FutureProvider<List<MicrosoftApp>>((ref) async {
+  final ms = ref.watch(msClientProvider);
+  if (ms == null) return const [];
+  return ms.listApps();
 });
 
 /// Apps de la cuenta de Google Play (servicio de informes).

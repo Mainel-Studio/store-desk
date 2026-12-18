@@ -74,6 +74,7 @@ CoreText _sample(CoreCode code) => CoreText(
       CoreCode.appleScheduleChanged ||
       CoreCode.googleRepeatedAppsPage ||
       CoreCode.googleOffersRepeatedToken ||
+      CoreCode.notMicrosoftCredentials ||
       CoreCode.notServiceAccount ||
       CoreCode.adMobRelink ||
       CoreCode.planNotSent ||
@@ -233,6 +234,8 @@ const _cliSpanish = <CoreCode, String>{
       'El descuento se aplicó en App Store pero no se pudo guardar el registro local: El calendario de Apple cambió. Recarga el producto y revisa los precios.. Store Desk no podrá retirarlo; retíralo desde App Store Connect.',
   CoreCode.discountRecordDeleteFailed:
       'Se retiró en App Store pero no se pudo borrar el registro local: El calendario de Apple cambió. Recarga el producto y revisa los precios..',
+  CoreCode.notMicrosoftCredentials:
+      "Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).",
   CoreCode.googleBundleMissing:
       'No se puede leer el .aab: /Users/x/app-release.aab. Vuelve a elegirlo.',
   CoreCode.googleBundleChanged:
@@ -283,6 +286,8 @@ const _sharedWords = {
   'legacyerror',
   'list',
   'local',
+  'microsoft',
+  'id',
   'mm',
   'nextpagetoken',
   'no',

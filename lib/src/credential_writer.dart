@@ -21,6 +21,10 @@ class CredentialWriter {
   static const googleServiceAccount = 'google.serviceAccount';
   static const admobCredentials = 'admob.credentials';
 
+  /// Credencial de Microsoft Store (Partner Center): un JSON con el ID de
+  /// inquilino, el de cliente y la clave secreta.
+  static const microsoftCredentials = 'microsoft.credentials';
+
   /// La clave del servidor MCP de la app (spec mcp-en-ajustes).
   static const mcpKey = 'mcp.key';
 
@@ -30,6 +34,7 @@ class CredentialWriter {
     appleKeyId,
     applePem,
     googleServiceAccount,
+    microsoftCredentials,
     admobCredentials,
     mcpKey,
   ];

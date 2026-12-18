@@ -131,6 +131,7 @@ WidgetSnapshot buildWidgetSnapshot({
   required LocalData data,
   required MetricsHistory? apple,
   required MetricsHistory? google,
+  MetricsHistory? microsoft,
   required DateTime now,
   AdHistory? adHistory,
 }) {
@@ -153,12 +154,13 @@ WidgetSnapshot buildWidgetSnapshot({
 
   for (final (store, history) in [
     (Store.apple, apple),
-    (Store.google, google)
+    (Store.google, google),
+    (Store.microsoft, microsoft),
   ]) {
     var linked = false, anyDownloads = false, anyRevenue = false;
     for (final app in data.apps) {
-      final id = store == Store.apple ? app.appleAppId : app.googlePackage;
-      if (id == null || !seen.add((store, id))) continue;
+      final id = app.idIn(store);
+      if (id == null || id.isEmpty || !seen.add((store, id))) continue;
       linked = true;
       final product = history?.products[id];
       if (product == null) continue;

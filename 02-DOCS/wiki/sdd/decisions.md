@@ -463,3 +463,22 @@ topic: sdd
 - **Descargar no guarda**: los valores se mezclan en el editor de la PPP elegida como un CSV
   importado; se guardan con «Guardar como versión nueva», que avisa de los valores muy alejados de
   los de fábrica. La PPP de fábrica no ofrece descargar: hay que duplicarla.
+
+## 2026-12-18 — Microsoft Store (spec microsoft-store)
+
+- **Tercera tienda en el dominio** (`Store.microsoft`) y conexión en el registro, con su tarjeta en
+  Cuentas. Las capacidades se apuntan cuando su adaptador está hecho, así que una pantalla que
+  aún no la sabe usar no la ofrece.
+- **Solo las tiendas enlazadas**: el Resumen (de una app y de todas) y la lista de Apps ya no
+  enseñan tarjetas ni píldoras de tiendas en las que la app no está (petición de Manel). Una app
+  enlazada a una tienda sin cuenta conectada sí enseña su tarjeta, con el aviso de conectarla
+  (`UnavailableReason.noAccount`); antes se veía como «no enlazada». Microsoft Store tampoco sale
+  en la barra lateral mientras no esté conectada (`ConnectionUi.listedWhenOff`).
+- **Credencial en un solo JSON** (`microsoft.credentials`), como AdMob: tres textos, sin archivo.
+  Se comprueba listando las apps antes de guardar.
+- **API clásica de análisis** (`/v1.0/my/analytics/*`) y no la de informes programados de
+  Partner Center Insights: responde al momento, día a día, sin crear consultas ni esperar CSV.
+  No pasa por la copia local de informes; el histórico local se guarda igual que el de las otras
+  tiendas, en su espacio (`microsoft-<hash del inquilino>`).
+- **Ingresos sin impuestos** (precio pagado − impuesto) y en US$ de Microsoft; sin reembolsos
+  porque la API no los da.

@@ -34,6 +34,8 @@ final overviewRefresherProvider = Provider<OverviewRefresher>((ref) {
           data: data,
           asc: asc,
           play: play,
+          // Microsoft se lee al llamar: la firma la comparten las pruebas.
+          microsoft: ref.read(msClientProvider),
           now: now,
           previous: previous,
           reports: reports);
@@ -52,8 +54,10 @@ final reportLibraryProvider = Provider<ReportLibrary>((ref) => ReportLibrary(
       keeps: (space) {
         final data = ref.read(localDataProvider).valueOrNull;
         if (data == null) return true;
+        final tenant = ref.read(credentialsProvider).valueOrNull?.microsoft;
         return space == appleReportSpace(data.appleVendorNumber ?? '') ||
-            space == googleReportSpace(data.googleReportsBucket ?? '');
+            space == googleReportSpace(data.googleReportsBucket ?? '') ||
+            (tenant != null && space == microsoftReportSpace(tenant.tenantId));
       },
     ));
 
@@ -194,9 +198,10 @@ final overviewProvider =
 /// Los históricos locales de las dos cuentas de informes (spec
 /// historico-local-metricas). Null en una tienda sin cuenta guardada.
 class MetricsHistories {
-  const MetricsHistories({this.apple, this.google});
+  const MetricsHistories({this.apple, this.google, this.microsoft});
   final MetricsHistory? apple;
   final MetricsHistory? google;
+  final MetricsHistory? microsoft;
 }
 
 /// Si el histórico local se está descargando ahora mismo.
@@ -243,6 +248,9 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
           d.valueOrNull?.appleVendorNumber,
           d.valueOrNull?.googleReportsBucket,
         )));
+    // La cuenta de Microsoft es su inquilino; las claves llegan del llavero.
+    final tenant = ref.watch(
+        credentialsProvider.select((c) => c.valueOrNull?.microsoft?.tenantId));
     final library = ref.watch(reportLibraryProvider);
     Future<MetricsHistory?> load(String? account, String space) async {
       if (account == null || account.isEmpty) return null;
@@ -260,6 +268,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     final saved = MetricsHistories(
       apple: await load(vendor, appleReportSpace(vendor ?? '')),
       google: await load(bucket, googleReportSpace(bucket ?? '')),
+      microsoft: await load(tenant, microsoftReportSpace(tenant ?? '')),
     );
     if (life.closed) return saved;
     final data = await ref.read(localDataProvider.future);
@@ -283,7 +292,12 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
         data.apps.any((a) => a.appleAppId != null);
     final google = data.googleReportsBucket?.isNotEmpty == true &&
         data.apps.any((a) => a.googlePackage != null);
-    return (apple && h.apple == null) || (google && h.google == null);
+    final microsoft =
+        ref.read(credentialsProvider).valueOrNull?.microsoft != null &&
+            data.apps.any((a) => a.linkedTo(Store.microsoft));
+    return (apple && h.apple == null) ||
+        (google && h.google == null) ||
+        (microsoft && h.microsoft == null);
   }
 
   /// Si hay que preguntar a las tiendas: nunca se ha hecho, lo guardado
@@ -293,6 +307,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     for (final (history, ids) in [
       (h.apple, data.apps.map((a) => a.appleAppId)),
       (h.google, data.apps.map((a) => a.googlePackage)),
+      (h.microsoft, data.apps.map((a) => a.microsoftStoreId)),
     ]) {
       if (history == null) continue;
       final at = history.syncedAt;
@@ -352,18 +367,24 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       final library = ref.read(reportLibraryProvider);
       final appleSpace = appleReportSpace(data.appleVendorNumber ?? '');
       final googleSpace = googleReportSpace(data.googleReportsBucket ?? '');
+      final msTenant =
+          ref.read(credentialsProvider).valueOrNull?.microsoft?.tenantId;
+      final microsoftSpace = microsoftReportSpace(msTenant ?? '');
       // Tomadas antes de preguntar: si la cuenta se borra mientras tanto, lo
       // que llegue no se guarda.
       final appleGeneration = library.historyGeneration(appleSpace);
       final googleGeneration = library.historyGeneration(googleSpace);
+      final microsoftGeneration = library.historyGeneration(microsoftSpace);
       final result = await syncPortfolioHistories(
         library: library,
         data: data,
         asc: ref.read(ascClientProvider),
         play: ref.read(playClientProvider),
+        microsoft: ref.read(msClientProvider),
         now: ref.read(overviewClockProvider)(),
         apple: previous.apple,
         google: previous.google,
+        microsoftHistory: previous.microsoft,
         force: force,
         isObsolete: () => life.closed,
       );
@@ -371,6 +392,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       final failures = <Store, Object>{
         if (result.apple?.error case final e?) Store.apple: e,
         if (result.google?.error case final e?) Store.google: e,
+        if (result.microsoft?.error case final e?) Store.microsoft: e,
       };
       // Cada tienda se guarda por su lado: un fallo al guardar una no
       // impide enseñar ni guardar la otra.
@@ -391,6 +413,10 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
           Store.apple, result.apple?.history, appleSpace, appleGeneration);
       final google = await keep(
           Store.google, result.google?.history, googleSpace, googleGeneration);
+      final microsoft = msTenant == null
+          ? null
+          : await keep(Store.microsoft, result.microsoft?.history,
+              microsoftSpace, microsoftGeneration);
       if (life.closed) {
         _log.fine('refresco descartado: la pantalla cambió');
         return null;
@@ -400,11 +426,13 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
           '${watch.elapsedMilliseconds} ms'
           '${failures.isEmpty ? '' : ', fallos en ${failures.keys.map((s) => s.name).join(', ')}'}');
       return MetricsHistories(
-          apple: apple ?? previous.apple, google: google ?? previous.google);
+          apple: apple ?? previous.apple,
+          google: google ?? previous.google,
+          microsoft: microsoft ?? previous.microsoft);
     } catch (e, st) {
       _log.severe('refresco del histórico: falla', e, st);
       if (!life.closed) {
-        error.state = {Store.apple: e, Store.google: e};
+        error.state = {Store.apple: e, Store.google: e, Store.microsoft: e};
       }
       return null;
     } finally {
@@ -434,6 +462,7 @@ final portfolioOverviewProvider = FutureProvider.autoDispose
       data: data,
       apple: histories.apple,
       google: histories.google,
+      microsoft: histories.microsoft,
       period: period,
       now: now);
 });
