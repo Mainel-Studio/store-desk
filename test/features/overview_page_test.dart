@@ -196,8 +196,9 @@ void main() {
     expect(find.text('1.234'), findsNWidgets(2));
   });
 
-  testWidgets('CA-4 y CA-5: no enlazada y no publicada en gris',
-      (tester) async {
+  testWidgets(
+      'CA-4 y CA-5: una tienda no enlazada no tiene tarjeta; no publicada '
+      'en gris', (tester) async {
     await _open(
         tester,
         _data(_shot(
@@ -208,9 +209,14 @@ void main() {
               revenue: const Unavailable(UnavailableReason.notPublished),
               rating: const Unavailable(UnavailableReason.notPublished)),
         )));
-    expect(find.text('No enlazada'), findsOneWidget);
+    expect(find.text('No enlazada'), findsNothing);
+    expect(
+        find.descendant(
+            of: find.byType(OverviewCards), matching: find.byIcon(Icons.apple)),
+        findsNothing);
+    expect(find.byIcon(Icons.shop), findsOneWidget);
     expect(find.text('No publicada'), findsOneWidget);
-    expect(find.text('—'), findsNWidgets(6));
+    expect(find.text('—'), findsNWidgets(3));
   });
 
   testWidgets(
@@ -374,13 +380,42 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('no enlazada: el pie lo explica y el guion se lee',
+  testWidgets('ninguna tienda enlazada: un aviso en lugar de tarjetas',
       (tester) async {
-    final semantics = tester.ensureSemantics();
-    await _open(tester,
-        _data(_shot(google: const StoreOverview.notLinked(Store.google))));
+    await _open(
+        tester,
+        _data(_shot(
+            apple: const StoreOverview.notLinked(Store.apple),
+            google: const StoreOverview.notLinked(Store.google))));
+    expect(find.byKey(const ValueKey('overview-no-store')), findsOneWidget);
     expect(
-        find.text('Esta app no está enlazada a esta tienda.'), findsOneWidget);
+        find.descendant(
+            of: find.byType(OverviewCards), matching: find.byIcon(Icons.apple)),
+        findsNothing);
+    expect(
+        find.descendant(
+            of: find.byType(OverviewCards), matching: find.byIcon(Icons.shop)),
+        findsNothing);
+  });
+
+  testWidgets('sin cuenta conectada: el motivo y el enlace a Cuentas',
+      (tester) async {
+    await _open(tester,
+        _data(_shot(google: const StoreOverview.noAccount(Store.google))));
+    expect(find.byIcon(Icons.shop), findsOneWidget);
+    expect(find.text('Falta conectar la cuenta de esta tienda'), findsWidgets);
+    expect(find.text('Ajustes › Cuentas'), findsWidgets);
+  });
+
+  testWidgets('sin cifras: el guion se lee', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(
+        tester,
+        _data(_shot(
+            google: _store(Store.google,
+                downloads: const Unavailable(UnavailableReason.notPublished),
+                revenue: const Unavailable(UnavailableReason.notPublished),
+                rating: const Unavailable(UnavailableReason.notPublished)))));
     final dashes = tester.widgetList<Text>(find.text('—')).toList();
     expect(dashes, hasLength(3));
     expect(dashes.map((t) => t.semanticsLabel), everyElement('No disponible'));

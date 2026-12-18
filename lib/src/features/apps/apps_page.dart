@@ -128,10 +128,6 @@ class _AppRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final linked = {
-      Store.apple: app.appleAppId != null,
-      Store.google: (app.googlePackage ?? '').isNotEmpty,
-    };
     final ids = storeIds(app).join(' · ');
     return MergeSemantics(
       child: InkWell(
@@ -168,21 +164,15 @@ class _AppRow extends ConsumerWidget {
                               label: l.appsPendingDrafts(pending))
                           : DeskStatusPill(
                               state: DeskCellState.same, label: l.appsUpToDate),
-                      for (final MapEntry(key: store, value: on)
-                          in linked.entries)
+                      // Solo las tiendas en las que está: con tres tiendas,
+                      // «sin tal tienda» en cada fila sería ruido.
+                      for (final store in app.linkedStores)
                         Row(mainAxisSize: MainAxisSize.min, children: [
-                          if (on) ...[
-                            const DeskStatusDot(state: DeskCellState.same),
-                            const SizedBox(width: DeskSpace.xxs),
-                          ],
+                          const DeskStatusDot(state: DeskCellState.same),
+                          const SizedBox(width: DeskSpace.xxs),
                           Flexible(
                             child: DeskStatusPill(
-                                state: on
-                                    ? DeskCellState.same
-                                    : DeskCellState.absent,
-                                label: on
-                                    ? store.label
-                                    : l.appsStoreNotLinked(store.label)),
+                                state: DeskCellState.same, label: store.label),
                           ),
                         ]),
                     ],
@@ -217,6 +207,8 @@ List<String> storeIds(LinkedApp a) => [
       if (a.appleAppId != null) 'App Store: ${a.bundleId ?? a.appleAppId}',
       if (a.googlePackage != null && a.googlePackage!.isNotEmpty)
         'Google Play: ${a.googlePackage}',
+      if (a.linkedTo(Store.microsoft))
+        'Microsoft Store: ${a.microsoftStoreId}',
     ];
 
 /// Iconos de las tiendas en las que está la app.
@@ -238,6 +230,10 @@ class StoreIcons extends StatelessWidget {
           Tooltip(
               message: 'Google Play',
               child: Icon(Icons.android, size: DeskSize.icon, color: color)),
+        if (app.linkedTo(Store.microsoft))
+          Tooltip(
+              message: Store.microsoft.label,
+              child: Icon(Icons.window, size: DeskSize.icon, color: color)),
       ],
     );
   }

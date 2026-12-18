@@ -24,6 +24,10 @@ enum UnavailableReason {
   noPermission,
   noRatings,
   noPeriodData,
+
+  /// La app está enlazada a la tienda, pero la cuenta de la tienda no está
+  /// conectada en Ajustes › Cuentas.
+  noAccount,
 }
 
 /// Una cifra del Overview: un valor, un hueco en gris con su motivo, o un
@@ -185,6 +189,18 @@ class StoreOverview {
         _ => null,
       };
 
+  /// App enlazada a la tienda sin la cuenta conectada: la tarjeta se ve, con
+  /// el aviso de conectar la cuenta.
+  const StoreOverview.noAccount(this.store)
+      : linked = true,
+        published = const Unavailable(UnavailableReason.noAccount),
+        downloads = const Unavailable(UnavailableReason.noAccount),
+        revenue = const Unavailable(UnavailableReason.noAccount),
+        rating = const Unavailable(UnavailableReason.noAccount),
+        dataUntil = null,
+        previousDownloads = null,
+        previousRevenue = null;
+
   /// Tienda sin enlazar: todo en gris, sin fecha de datos.
   const StoreOverview.notLinked(this.store)
       : linked = false,
@@ -246,19 +262,36 @@ class AppOverview {
   final String appId;
   final StoreOverview apple;
   final StoreOverview google;
+  final StoreOverview microsoft;
   final DateTime refreshedAt;
 
   const AppOverview({
     required this.appId,
     required this.apple,
     required this.google,
+    this.microsoft = const StoreOverview.notLinked(Store.microsoft),
     required this.refreshedAt,
   });
+
+  /// Lo de esa tienda.
+  StoreOverview of(Store store) => switch (store) {
+        Store.apple => apple,
+        Store.google => google,
+        Store.microsoft => microsoft,
+      };
+
+  /// Todas las tiendas, en el orden de [Store.values].
+  List<StoreOverview> get stores => [for (final s in Store.values) of(s)];
+
+  /// Solo las tiendas enlazadas: el Resumen no enseña tarjetas vacías.
+  List<StoreOverview> get linkedStores =>
+      [for (final s in stores) if (s.linked) s];
 
   Map<String, dynamic> toJson() => {
         'appId': appId,
         'apple': apple.toJson(),
         'google': google.toJson(),
+        'microsoft': microsoft.toJson(),
         'refreshedAt': refreshedAt.toIso8601String(),
       };
 
@@ -276,6 +309,8 @@ class AppOverview {
         apple: StoreOverview.fromJson(json['apple'] ?? const {}, Store.apple),
         google:
             StoreOverview.fromJson(json['google'] ?? const {}, Store.google),
+        microsoft: StoreOverview.fromJson(
+            json['microsoft'] ?? const {}, Store.microsoft),
         refreshedAt: _parseIsoUtc(json['refreshedAt']),
       );
     } on FormatException {
@@ -861,5 +896,6 @@ AppOverview mergeOverview(AppOverview? previous, AppOverview fresh) =>
       appId: fresh.appId,
       apple: _mergeStore(previous?.apple, fresh.apple),
       google: _mergeStore(previous?.google, fresh.google),
+      microsoft: _mergeStore(previous?.microsoft, fresh.microsoft),
       refreshedAt: fresh.refreshedAt,
     );

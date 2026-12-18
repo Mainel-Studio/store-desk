@@ -76,6 +76,7 @@ class _FixturePricing extends PricingReader {
             QueryIssue('store_unavailable', 'No se pudo consultar Google Play.',
                 store: 'google'),
           ], hasResult: false),
+        Store.microsoft => const StoreProducts([], [], hasResult: true),
       };
 
   @override

@@ -3252,5 +3252,9 @@
   "helpLoadError": "No se pudo abrir la guía.",
   "helpTopics": "Temas",
   "helpNext": "Siguiente: {topic}",
-  "@helpNext": {"placeholders": {"topic": {"type": "String"}}}
+  "@helpNext": {"placeholders": {"topic": {"type": "String"}}},
+  "overviewNoStoreLinked": "Esta app no está enlazada a ninguna tienda. Enlázala en Apps.",
+  "@overviewNoStoreLinked": {"description": "Resumen de una app sin ninguna tienda enlazada."},
+  "overviewNoAccount": "Falta conectar la cuenta de esta tienda",
+  "@overviewNoAccount": {"description": "Cifra del Resumen: la app está enlazada a la tienda pero la cuenta no está conectada."}
 }

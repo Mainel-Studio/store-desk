@@ -6600,6 +6600,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Siguiente: {topic}'**
   String helpNext(String topic);
+
+  /// Resumen de una app sin ninguna tienda enlazada.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app no está enlazada a ninguna tienda. Enlázala en Apps.'**
+  String get overviewNoStoreLinked;
+
+  /// Cifra del Resumen: la app está enlazada a la tienda pero la cuenta no está conectada.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta conectar la cuenta de esta tienda'**
+  String get overviewNoAccount;
 }
 
 class _AppLocalizationsDelegate

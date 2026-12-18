@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
@@ -161,10 +162,18 @@ class OverviewCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        // Solo las tiendas enlazadas: una tarjeta vacía de una tienda en la
+        // que la app no está no dice nada.
         final cards = [
-          (store: overview.apple, title: 'App Store'),
-          (store: overview.google, title: 'Google Play'),
+          for (final s in overview.linkedStores)
+            (store: s, title: s.store.label),
         ];
+        if (cards.isEmpty) {
+          return Text(context.l10n.overviewNoStoreLinked,
+              key: const ValueKey('overview-no-store'),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant));
+        }
         // Los anuncios de cada tienda: en el Resumen de la app, siempre; en
         // el de todas las apps, cuando ya hay periodo.
         final adsAppId = portfolioMetrics == null || adsWindow != null
@@ -335,10 +344,14 @@ class _CardBand extends ConsumerWidget {
     // la tienda, que acaban en su último día con datos).
     final adsApp = adsAppId;
     final until = store.dataUntil;
-    final platform =
-        store.store == Store.apple ? AdPlatform.ios : AdPlatform.android;
+    final platform = switch (store.store) {
+      Store.apple => AdPlatform.ios,
+      Store.google => AdPlatform.android,
+      // AdMob no tiene plataforma de Windows.
+      Store.microsoft => null,
+    };
     final adsIn = adsWindow;
-    final ads = adsApp == null
+    final ads = adsApp == null || platform == null
         ? null
         : adsIn != null
             ? ref.watch(adsForStoreInProvider((adsApp, platform, adsIn)))
@@ -348,7 +361,7 @@ class _CardBand extends ConsumerWidget {
     return [
       Row(children: [
         ExcludeSemantics(
-          child: Icon(store.store == Store.apple ? Icons.apple : Icons.android,
+          child: Icon(StoreIdentity.of(context, store.store).icon,
               size: DeskSize.icon,
               color: linked ? theme.colorScheme.onSurface : muted),
         ),
@@ -832,6 +845,7 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
         UnavailableReason.missingVendor => l.overviewMissingVendor,
         UnavailableReason.missingBucket => l.overviewMissingBucket,
         UnavailableReason.noPermission => l.overviewNoPermission,
+        UnavailableReason.noAccount => l.overviewNoAccount,
         _ => null,
       };
       if (reason == UnavailableReason.noPeriodData) {

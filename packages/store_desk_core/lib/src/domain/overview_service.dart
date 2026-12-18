@@ -33,13 +33,19 @@ Future<AppOverview> refreshOverview({
       number: rates.version, date: now, plr: rates.plr, fx: rates.fx);
   final appleId = app.appleAppId;
   final pkg = app.googlePackage;
+  // Sin id, la app no está en esa tienda; con id y sin cuenta, la tarjeta
+  // se ve con el aviso de conectar la cuenta.
   final results = await Future.wait([
-    appleId == null || asc == null
+    appleId == null
         ? Future.value(const StoreOverview.notLinked(Store.apple))
-        : _apple(library, asc, appleId, data.appleVendorNumber, table, now),
-    pkg == null || play == null
+        : asc == null
+            ? Future.value(const StoreOverview.noAccount(Store.apple))
+            : _apple(library, asc, appleId, data.appleVendorNumber, table, now),
+    pkg == null
         ? Future.value(const StoreOverview.notLinked(Store.google))
-        : _google(library, play, pkg, data.googleReportsBucket, table, now),
+        : play == null
+            ? Future.value(const StoreOverview.noAccount(Store.google))
+            : _google(library, play, pkg, data.googleReportsBucket, table, now),
   ]);
   return mergeOverview(
     previous,

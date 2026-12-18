@@ -177,7 +177,12 @@ class _HistoryTile extends StatelessWidget {
       HistoryOutcome.failed => (DeskCellState.problem, l.historyFailedOutcome),
     };
     return ExpansionTile(
-      leading: Icon(h.store == Store.apple ? Icons.apple : Icons.android,
+      leading: Icon(
+          switch (h.store) {
+            Store.apple => Icons.apple,
+            Store.google => Icons.android,
+            Store.microsoft => Icons.window,
+          },
           size: DeskSize.icon),
       // En un teléfono las píldoras se recortan antes que desbordar.
       title: Row(children: [

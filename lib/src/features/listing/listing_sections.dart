@@ -122,7 +122,10 @@ class ListingToolbar extends StatelessWidget {
             semanticLabel: l.listingStoreMenu,
             selected: shownStore,
             onSelected: (s) => onStore(s),
-            options: [for (final s in Store.values) storeOption(s)],
+            options: [
+              for (final s in Store.values)
+                if (pending.containsKey(s)) storeOption(s)
+            ],
           ),
           Wrap(
             spacing: DeskSpace.xs,

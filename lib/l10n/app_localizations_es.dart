@@ -4424,4 +4424,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String helpNext(String topic) {
     return 'Siguiente: $topic';
   }
+
+  @override
+  String get overviewNoStoreLinked =>
+      'Esta app no está enlazada a ninguna tienda. Enlázala en Apps.';
+
+  @override
+  String get overviewNoAccount => 'Falta conectar la cuenta de esta tienda';
 }

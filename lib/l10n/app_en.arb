@@ -1504,5 +1504,7 @@
   "helpNoMatches": "No topic matches the search.",
   "helpLoadError": "The guide could not be opened.",
   "helpTopics": "Topics",
-  "helpNext": "Next: {topic}"
+  "helpNext": "Next: {topic}",
+  "overviewNoStoreLinked": "This app isn't linked to any store. Link it in Apps.",
+  "overviewNoAccount": "This store's account isn't connected"
 }
