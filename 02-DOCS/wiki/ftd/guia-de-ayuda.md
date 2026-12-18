@@ -1,7 +1,9 @@
 ---
 author: Manel Fernandez
 branch: claude/project-thread-e2ikxp
-status: in-progress
+status: done
+merged: 2026-12-18
+pr: #81
 ---
 # Guía de ayuda dentro de la app
 
@@ -48,5 +50,4 @@ tengan los mismos temas en el mismo orden.
 - `flutter analyze`: «No issues found!».
 
 ## Next
-
-Revisión de Manel en el Mac.
+Fusionado en main el 2026-12-18 (bfdc421).
