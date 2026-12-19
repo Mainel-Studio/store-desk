@@ -472,6 +472,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 
 ## In general
 
+- **Choosing a .p8 or JSON does nothing**: if the file is in iCloud and not downloaded, Store Desk cannot read it and says so after 15 seconds. In Finder, right-click it › **Download Now** and choose it again.
 - **The store is busy (503)**: Store Desk sends in batches and retries on its own.
 - **«The store changed»**: someone changed something in the store while you were editing. Nothing was sent: simulate again.
 - **macOS asks for Keychain permission**: click «Always Allow» so Store Desk can read its keys.

@@ -472,6 +472,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 
 ## En general
 
+- **Elegir un .p8 o un JSON no hace nada**: si el archivo está en iCloud sin descargar, Store Desk no puede leerlo y a los 15 segundos lo dice. En Finder, haz clic derecho sobre él › **Descargar ahora** y vuelve a elegirlo.
 - **La tienda está ocupada (503)**: Store Desk envía por lotes y reintenta solo.
 - **«La tienda cambió»**: alguien cambió algo en la tienda mientras editabas. No se envió nada: vuelve a simular.
 - **macOS pide permiso para el llavero**: pulsa «Permitir siempre» para que Store Desk pueda leer sus claves.

@@ -18,7 +18,11 @@ import '../../widget_bridge.dart' show kMetricsAutoRefresh;
 import '../overview/overview_provider.dart'
     show kMetricsHistoryLife, overviewClockProvider;
 import 'accounts_page.dart'
-    show AccountCardActions, AccountHeaderRow, credentialFilePickerProvider;
+    show
+        AccountCardActions,
+        AccountHeaderRow,
+        credentialFilePickerProvider,
+        readCredentialFile;
 import 'admob_association.dart';
 
 // Tarjeta de AdMob en Ajustes → Cuentas (spec admob-ciclo2, widgets-anuncios).
@@ -363,10 +367,12 @@ class _AdMobBody extends ConsumerWidget {
       if (file == null) return;
       // Una credencial ocupa menos de 1 KB: un fichero grande no lo es.
       if (await file.length() > 64 * 1024) throw const FormatException('size');
-      final parsed = AdMobCredentials.parse(await file.readAsString());
+      final parsed = AdMobCredentials.parse(await readCredentialFile(file));
       await ref.read(admobVaultProvider).save(parsed);
     } on FormatException {
       if (context.mounted) _snack(context, l.admobNoMacCredential);
+    } on TimeoutException {
+      if (context.mounted) _snack(context, l.credentialFileReadError);
     } catch (e) {
       if (context.mounted) {
         _snack(context, l.admobLinkFailed(errorText(l, e)));
