@@ -63,8 +63,8 @@ jobs:
           name: StoreDesk-Windows-x64
           path: build/windows/x64/runner/Release/
           if-no-files-found: error
-          # Descárgalo antes de 7 días: el plan gratuito solo incluye 0,5 GB de almacenamiento de Actions.
-          retention-days: 7
+          # Descárgalo antes de 3 días: el plan gratuito solo incluye 0,5 GB de almacenamiento de Actions.
+          retention-days: 3
 
       - name: Package MSIX
         if: inputs.package_msix
@@ -82,5 +82,5 @@ jobs:
           name: StoreDesk-MSIX-x64
           path: build/windows/x64/msix/StoreDesk-x64.msix
           if-no-files-found: error
-          # Descárgalo antes de 7 días: el plan gratuito solo incluye 0,5 GB de almacenamiento de Actions.
-          retention-days: 7
+          # Descárgalo antes de 3 días: el plan gratuito solo incluye 0,5 GB de almacenamiento de Actions.
+          retention-days: 3
