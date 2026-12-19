@@ -282,7 +282,7 @@
   "keysInIosKeychain": "Las claves se guardan en el llavero de este dispositivo, nunca en archivos de la app.",
   "windowsCredentialsReadError": "No se pudieron leer las credenciales guardadas.",
   "windowsCredentialsStorage": "Windows cifra estas claves para tu cuenta de usuario.",
-  "credentialFileReadError": "No se pudo abrir o leer el archivo de credenciales.",
+  "credentialFileReadError": "No se pudo abrir o leer el archivo de credenciales. Si está en iCloud, descárgalo primero (Finder › Descargar ahora).",
   "chooseP8FileError": "Elige un archivo .p8.",
   "invalidGoogleCredentialFile": "Elige un archivo JSON válido de una cuenta de servicio de Google Play.",
   "p8Key": "Clave .p8",

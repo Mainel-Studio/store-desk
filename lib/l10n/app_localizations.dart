@@ -734,7 +734,7 @@ abstract class AppLocalizations {
   /// No description provided for @credentialFileReadError.
   ///
   /// In es, this message translates to:
-  /// **'No se pudo abrir o leer el archivo de credenciales.'**
+  /// **'No se pudo abrir o leer el archivo de credenciales. Si está en iCloud, descárgalo primero (Finder › Descargar ahora).'**
   String get credentialFileReadError;
 
   /// No description provided for @chooseP8FileError.

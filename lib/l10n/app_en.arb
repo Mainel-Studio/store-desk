@@ -106,7 +106,7 @@
   "keysInIosKeychain": "Keys are stored in this device's keychain, never in app files.",
   "windowsCredentialsReadError": "Could not read stored credentials.",
   "windowsCredentialsStorage": "Windows encrypts these keys for your user account.",
-  "credentialFileReadError": "Could not open or read the credential file.",
+  "credentialFileReadError": "Could not open or read the credential file. If it is in iCloud, download it first (Finder › Download Now).",
   "chooseP8FileError": "Choose a .p8 file.",
   "invalidGoogleCredentialFile": "Choose a valid Google Play service account JSON file.",
   "p8Key": ".p8 key",

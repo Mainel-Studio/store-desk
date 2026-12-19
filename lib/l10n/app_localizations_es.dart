@@ -422,7 +422,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get credentialFileReadError =>
-      'No se pudo abrir o leer el archivo de credenciales.';
+      'No se pudo abrir o leer el archivo de credenciales. Si está en iCloud, descárgalo primero (Finder › Descargar ahora).';
 
   @override
   String get chooseP8FileError => 'Elige un archivo .p8.';

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -58,6 +59,14 @@ Future<void> _tap(WidgetTester tester, String label) async {
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
+}
+
+/// Un fichero de iCloud sin descargar: la lectura no termina nunca.
+class _NeverReads extends XFile {
+  _NeverReads(super.path);
+  @override
+  Future<String> readAsString({Encoding encoding = utf8}) =>
+      Completer<String>().future;
 }
 
 XFile _synthetic(String name, [String content = 'synthetic']) =>
@@ -125,7 +134,9 @@ void main() {
     await _openAccounts(
         tester, (_) async => throw StateError('sensitive-marker'));
     await _tap(tester, 'Choose JSON and save');
-    expect(find.text('Could not open or read the credential file.'),
+    expect(
+        find.text(
+            'Could not open or read the credential file. If it is in iCloud, download it first (Finder › Download Now).'),
         findsOneWidget);
     expect(find.textContaining('sensitive-marker'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -154,8 +165,29 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     });
     await tester.pumpAndSettle();
-    expect(find.text('No se pudo abrir o leer el archivo de credenciales.'),
+    expect(
+        find.text(
+            'No se pudo abrir o leer el archivo de credenciales. Si está en iCloud, descárgalo primero (Finder › Descargar ahora).'),
         findsOneWidget);
     expect(find.textContaining('sensitive-marker'), findsNothing);
+  });
+
+  testWidgets(
+      'a file that never finishes reading (iCloud) frees the buttons '
+      'and says what to do', (tester) async {
+    await _openAccounts(tester, (_) async => _NeverReads('AuthKey_TEST12.p8'),
+        platform: TargetPlatform.macOS);
+    final choose = find.text('Choose .p8');
+    await tester.ensureVisible(choose);
+    await tester.tap(choose);
+    await tester.pump();
+    FilledButton save() => tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Test and save').first);
+    expect(save().onPressed, isNull);
+    await tester.pump(const Duration(seconds: 16));
+    expect(save().onPressed, isNotNull);
+    expect(find.textContaining('If it is in iCloud, download it first'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

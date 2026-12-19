@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
@@ -19,6 +20,14 @@ import '../overview/overview_provider.dart' show metricsSyncErrorProvider;
 import 'report_access_row.dart';
 
 /// Opens the platform file picker for a single credentials file.
+/// Lee el texto de una credencial elegida, con tiempo máximo: un fichero de
+/// iCloud sin descargar deja la lectura esperando para siempre y la tarjeta
+/// se quedaba con los botones desactivados (Manel, 2026-12-19). Pasado
+/// [timeout] lanza [TimeoutException], que se muestra como «no se pudo leer».
+Future<String> readCredentialFile(XFile file,
+        {Duration timeout = const Duration(seconds: 15)}) =>
+    file.readAsString().timeout(timeout);
+
 final credentialFilePickerProvider =
     Provider<Future<XFile?> Function(XTypeGroup)>((ref) {
   return (group) => openFile(acceptedTypeGroups: [group]);
@@ -196,7 +205,7 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
         setState(() => _status = (l) => l.chooseP8FileError);
         return;
       }
-      final text = await f.readAsString();
+      final text = await readCredentialFile(f);
       if (!mounted) return;
       setState(() {
         _pem = text;
@@ -360,7 +369,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
           setState(() => _status = (l) => l.invalidGoogleCredentialFile);
           return;
         }
-        json = await f.readAsString();
+        json = await readCredentialFile(f);
       } catch (_) {
         if (mounted) setState(() => _status = (l) => l.credentialFileReadError);
         return;
