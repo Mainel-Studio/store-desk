@@ -32,7 +32,7 @@ mismo sitio que App Store y Google Play: cifras, ficha, imágenes, precios y ver
    entero, con `targetPublishMode: Manual`. No lo confirma: se envía a certificación desde
    Versiones o desde Partner Center. Con un envío ya confirmado (en certificación, publicándose…)
    no se envía nada y se dice por qué. Las imágenes van con la subida del ZIP (fase del MSIX).
-5. Poner precios por país con los niveles de Microsoft (fases siguientes).
+5. Precios por país con los niveles de Microsoft: aplazado (Manel, 2026-12-19) mientras no haya apps ni complementos de pago en Microsoft Store. La API no da la tabla de niveles; hará falta el .csv de «ver tabla de conversión» de Partner Center.
 6. En Versiones, una tarjeta de Microsoft Store enseña el envío en curso (estado, paquetes y
    errores de Microsoft) y el último publicado. «Subir paquete MSIX» elige un .msix (o bundle),
    lo añade al envío editable (o a uno nuevo), sube el ZIP a la URL SAS del envío (Put Blob en
