@@ -28,7 +28,7 @@ class _PricingPageState extends ConsumerState<PricingPage> {
     final products = ref.watch(productsProvider);
     final selKey = ref.watch(currentProductKeyProvider);
     StoreProduct? product;
-    for (final p in products.valueOrNull?.products ?? const <StoreProduct>[]) {
+    for (final p in products.value?.products ?? const <StoreProduct>[]) {
       // Una app gratuita o sin precio no se edita (aunque venga recordada).
       if (p.key == selKey && p.editable) product = p;
     }

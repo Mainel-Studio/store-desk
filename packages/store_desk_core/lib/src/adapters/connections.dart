@@ -39,6 +39,19 @@ const googlePlayConnection = ConnectionDescriptor(
   },
 );
 
+/// Microsoft Store (Partner Center). Lo que sabe hacer crece por fases: cada
+/// capacidad se apunta aquí cuando su adaptador está hecho.
+const microsoftConnection = ConnectionDescriptor(
+  id: 'microsoft',
+  kind: ConnectionKind.store,
+  name: 'Microsoft Store',
+  store: Store.microsoft,
+  secrets: ['microsoft.credentials'],
+  capabilities: {
+    ConnectionCapability.reports,
+  },
+);
+
 /// AdMob: ingresos por anuncios. No es una tienda.
 const admobConnection = ConnectionDescriptor(
   id: 'admob',
@@ -52,5 +65,6 @@ const admobConnection = ConnectionDescriptor(
 const kConnections = ConnectionRegistry([
   appleConnection,
   googlePlayConnection,
+  microsoftConnection,
   admobConnection,
 ]);

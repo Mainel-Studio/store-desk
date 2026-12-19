@@ -74,19 +74,19 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
     // Un acceso a informes nuevo o cambiado vuelve a pedir las cifras.
     ref.listen(
         localDataProvider.select((d) => (
-              d.valueOrNull?.appleVendorNumber,
-              d.valueOrNull?.googleReportsBucket,
-              d.valueOrNull?.defaultRateTableId,
-              d.valueOrNull?.rateTables,
-              d.valueOrNull?.apps
+              d.value?.appleVendorNumber,
+              d.value?.googleReportsBucket,
+              d.value?.defaultRateTableId,
+              d.value?.rateTables,
+              d.value?.apps
                   .map((a) => (a.id, a.appleAppId, a.googlePackage).toString())
                   .join('|'),
             )), (previous, next) {
       if (previous != null && previous != next) _refreshAll(force: true);
     });
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
+    final creds = ref.watch(credentialsProvider).value;
     final refreshing = ref.watch(metricsSyncingProvider) ||
         apps.any((a) => ref.watch(overviewRefreshingProvider(a.id)));
     final historyError = ref.watch(metricsSyncErrorProvider);
@@ -94,7 +94,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
         apps.isEmpty ? null : ref.watch(portfolioOverviewProvider(_period));
     // «Pendiente de aplicar» va entre los totales y la primera app.
     final pending = ref.watch(localDataProvider.select((d) {
-      final data = d.valueOrNull;
+      final data = d.value;
       return data != null && pendingDrafts(data).isNotEmpty;
     }));
     final firstApp = pending ? 2 : 1;
@@ -212,6 +212,7 @@ class _AppEntry extends ConsumerWidget {
         appId: app.id,
         apple: placeholder(Store.apple, app.appleAppId),
         google: placeholder(Store.google, app.googlePackage),
+        microsoft: placeholder(Store.microsoft, app.microsoftStoreId),
         refreshedAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true));
   }
 
@@ -219,7 +220,7 @@ class _AppEntry extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    final snapshot = ref.watch(overviewProvider(app.id)).valueOrNull;
+    final snapshot = ref.watch(overviewProvider(app.id)).value;
     final hasPeriodData =
         metrics.values.any((m) => m.downloads != null || m.revenue != null);
     final overview = snapshot ?? (hasPeriodData ? _periodOnly() : null);
@@ -405,7 +406,7 @@ class _PortfolioHeader extends ConsumerWidget {
             for (final MapEntry(key: store, value: e) in error.entries) ...[
               const SizedBox(height: DeskSpace.sm),
               Text(
-                  '${store == Store.apple ? 'App Store' : 'Google Play'}: '
+                  '${store.label}: '
                   '${l.overviewRefreshFailed(errorText(l, e))}',
                   key: ValueKey('metrics-error-${store.name}'),
                   style: theme.textTheme.bodySmall

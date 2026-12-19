@@ -309,6 +309,68 @@ void main() {
     });
   });
 
+  group('unir y separar con cualquier tienda', () {
+    const apple = LinkedApp(
+        id: 'a', name: 'Store Desk', appleAppId: '111', bundleId: 'com.x');
+    const ms = LinkedApp(
+        id: 'm',
+        name: 'Otro nombre',
+        microsoftStoreId: '9N1',
+        basePrices: {'microsoft:app:x': 2.0});
+    const google = LinkedApp(id: 'g', name: 'G', googlePackage: 'com.x');
+
+    test('Apple con Microsoft, desde cualquiera de las dos', () {
+      expect(canMerge(apple, ms), isTrue);
+      expect(canMerge(ms, apple), isTrue);
+      final m = mergeApps(ms, apple);
+      expect(m.id, 'm');
+      expect(m.appleAppId, '111');
+      expect(m.bundleId, 'com.x');
+      expect(m.microsoftStoreId, '9N1');
+      expect(m.linkedStores, [Store.apple, Store.microsoft]);
+    });
+
+    test('una app de dos tiendas se une con la tercera', () {
+      final ag = mergeApps(apple, google);
+      expect(missingStores(ag), [Store.microsoft]);
+      expect(canMerge(ag, ms), isTrue);
+      final all = mergeApps(ms, ag);
+      expect(all.linkedStores, Store.values);
+      expect(missingStores(all), isEmpty);
+    });
+
+    test('no se unen si comparten alguna tienda', () {
+      final ag = mergeApps(apple, google);
+      expect(canMerge(ag, apple.copyWith(name: 'x')), isFalse);
+      expect(canMerge(ag, const LinkedApp(id: 'e', name: 'vacía')), isFalse);
+    });
+
+    test('separar Microsoft deja el resto en la original', () {
+      final all = mergeApps(mergeApps(apple, google), ms);
+      final (rest, gone) = splitApp(all, 'n', store: Store.microsoft);
+      expect(rest.linkedStores, [Store.apple, Store.google]);
+      expect(rest.basePrices, isEmpty);
+      expect(gone.id, 'n');
+      expect(gone.linkedStores, [Store.microsoft]);
+      expect(gone.basePrices, {'microsoft:app:x': 2.0});
+    });
+
+    test('separar Apple se lleva también el bundle id', () {
+      final am = mergeApps(apple, ms);
+      final (rest, gone) = splitApp(am, 'n', store: Store.apple);
+      expect(rest.appleAppId, isNull);
+      expect(rest.bundleId, isNull);
+      expect(rest.microsoftStoreId, '9N1');
+      expect(gone.appleAppId, '111');
+      expect(gone.bundleId, 'com.x');
+    });
+
+    test('separar una tienda en la que no está es un error', () {
+      expect(() => splitApp(mergeApps(apple, ms), 'n', store: Store.google),
+          throwsArgumentError);
+    });
+  });
+
   group('replaceAfterMerge / replaceAfterSplit', () {
     test('unir quita la otra y deja la unida en el sitio de la de origen', () {
       const a = LinkedApp(id: 'a', name: 'A', appleAppId: '1');
@@ -325,6 +387,53 @@ void main() {
       const b = LinkedApp(id: 'b', name: 'B');
       final out = replaceAfterSplit(const [a, b], splitApp(a, 'n'));
       expect(out.map((x) => x.id), ['a', 'n', 'b']);
+    });
+  });
+
+  group('Microsoft Store al recuperar', () {
+    const ms = MicrosoftApp(id: '9N1', name: 'orbit notes ');
+    const other = MicrosoftApp(id: '9N2', name: 'Solo Windows');
+
+    test('se propone unida a la app que se llama igual', () {
+      final cs = buildCandidates(
+          const [], const [_pulseA], const [_pulseG], const [ms, other]);
+      final orbit = cs.firstWhere((c) => c.apple != null);
+      expect(orbit.google, isNotNull);
+      expect(orbit.microsoft?.id, '9N1');
+      expect(orbit.suggested, isTrue);
+      final solo = cs.firstWhere((c) => c.microsoft?.id == '9N2');
+      expect(solo.apple, isNull);
+      expect(solo.name, 'Solo Windows');
+
+      final apps =
+          applyImport(const [], [for (final c in cs) _pick(c)], _ids());
+      expect(apps.map((a) => (a.name, a.microsoftStoreId)),
+          [('Orbit Notes', '9N1'), ('Solo Windows', '9N2')]);
+      expect(apps.first.googlePackage, 'com.example.orbit');
+    });
+
+    test('separadas: cada tienda en su app', () {
+      final cs =
+          buildCandidates(const [], const [_pulseA], const [], const [ms]);
+      final apps = applyImport(
+          const [], [for (final c in cs) _pick(c, merge: false)], _ids());
+      expect(apps.map((a) => (a.appleAppId, a.microsoftStoreId)),
+          [('111', null), (null, '9N1')]);
+    });
+
+    test('completa una app registrada con su nombre, y no la repite', () {
+      const reg = LinkedApp(id: 'r', name: 'Orbit Notes', appleAppId: '111');
+      final cs =
+          buildCandidates(const [reg], const [_pulseA], const [], const [ms]);
+      final c = cs.single;
+      expect(c.existing?.id, 'r');
+      expect(c.alreadyAdded, isFalse);
+      final apps = applyImport(const [reg], [_pick(c)], _ids());
+      expect(apps.single.microsoftStoreId, '9N1');
+
+      final again =
+          buildCandidates(apps, const [_pulseA], const [], const [ms]);
+      expect(again.single.alreadyAdded, isTrue);
     });
   });
 }

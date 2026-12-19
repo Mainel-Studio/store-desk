@@ -27,7 +27,7 @@ jobs:
       FLUTTER_REVISION: ab2912035e160d9cad6306df307576da6128ebdb
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -58,11 +58,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Windows Release
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: StoreDesk-Windows-x64
           path: build/windows/x64/runner/Release/
           if-no-files-found: error
+          # Descárgalo antes de 7 días: el plan gratuito solo incluye 0,5 GB de almacenamiento de Actions.
+          retention-days: 7
 
       - name: Package MSIX
         if: inputs.package_msix
@@ -75,8 +77,10 @@ jobs:
 
       - name: Upload MSIX
         if: inputs.package_msix
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: StoreDesk-MSIX-x64
           path: build/windows/x64/msix/StoreDesk-x64.msix
           if-no-files-found: error
+          # Descárgalo antes de 7 días: el plan gratuito solo incluye 0,5 GB de almacenamiento de Actions.
+          retention-days: 7

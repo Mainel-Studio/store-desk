@@ -15,7 +15,7 @@ import 'admob_card.dart';
 /// El histórico guardado, o null si no hay cuenta enlazada. Sin red.
 final admobHistoryProvider = FutureProvider<AdHistory?>((ref) async {
   if (!ref.watch(admobCanSyncProvider)) return null;
-  if (ref.watch(admobCredentialsProvider).valueOrNull == null) return null;
+  if (ref.watch(admobCredentialsProvider).value == null) return null;
   return ref.watch(admobLocalHistoryProvider).read();
 });
 
@@ -70,8 +70,8 @@ class AdMobAssociationPanel extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final history = ref.watch(admobHistoryProvider).valueOrNull;
-    final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
+    final history = ref.watch(admobHistoryProvider).value;
+    final apps = ref.watch(localDataProvider).value?.apps ?? const [];
     if (history == null || history.apps.isEmpty) {
       return Text(l.admobNoLinkedApps);
     }
@@ -164,9 +164,9 @@ class AdMobUnassignedBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final history = ref.watch(admobHistoryProvider).valueOrNull;
+    final history = ref.watch(admobHistoryProvider).value;
     if (history == null) return const SizedBox.shrink();
-    final apps = ref.watch(localDataProvider).valueOrNull?.apps ?? const [];
+    final apps = ref.watch(localDataProvider).value?.apps ?? const [];
     final today = DateTime.now().toUtc();
     final count = adRevenueByApp(history, apps, (from: today, through: today))
         .unassigned

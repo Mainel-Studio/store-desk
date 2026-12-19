@@ -284,6 +284,15 @@ class AppScreenshots {
         appleAssets: store == Store.apple ? appleAssets : const {},
       );
 
+  /// Todo menos lo de [store] en el borrador (la biblioteca va entera).
+  AppScreenshots withoutStore(Store store) => copyWith(
+        draft: {
+          for (final e in draft.entries)
+            if (e.key.store != store) e.key: e.value
+        },
+        appleAssets: store == Store.apple ? const {} : appleAssets,
+      );
+
   /// Al unir dos apps: lo de esta gana; se suman las imágenes, las ranuras
   /// que esta no tiene y los assets de App Store.
   AppScreenshots fillFrom(AppScreenshots other) => AppScreenshots(

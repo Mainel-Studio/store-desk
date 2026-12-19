@@ -8,6 +8,7 @@ import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../support/open_section.dart';
+import 'help_page_test.dart' show helpTopicsOverride;
 
 class _MemoryStore extends LocalStore {
   _MemoryStore(this.data);
@@ -51,6 +52,7 @@ Future<_MemoryStore> _open(WidgetTester tester, LocalData data,
   await tester.pumpWidget(ProviderScope(
     overrides: [
       localStoreProvider.overrideWithValue(store),
+      helpTopicsOverride,
       credentialsProvider.overrideWith(_Connected.new),
       productsProvider
           .overrideWith((ref) async => const ProductsResult([_coins])),
@@ -172,6 +174,28 @@ void main() {
     expect(_pricingList, findsNothing);
   });
 
+  testWidgets('Ayuda se abre desde la barra lateral y desde el menú de macOS',
+      (tester) async {
+    await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+    final topic = find.byKey(const ValueKey('help-topic-start'));
+    expect(topic, findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('nav-help')));
+    await tester.pumpAndSettle();
+    expect(topic, findsOneWidget);
+
+    // Vuelve a la app y abre la ayuda con Ayuda › Ayuda de Store Desk (⌘?).
+    await openSection(tester, 'Precios');
+    expect(topic, findsNothing);
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'store_desk/menu',
+        const StandardMethodCodec()
+            .encodeMethodCall(const MethodCall('openHelp')),
+        (_) {});
+    await tester.pumpAndSettle();
+    expect(topic, findsOneWidget);
+  });
+
   testWidgets(
       'Store Desk › About del menú de macOS abre Acerca de con la versión',
       (tester) async {
@@ -246,7 +270,7 @@ void main() {
 
     expect(find.text('App Store: 2 apps.'), findsOneWidget);
     expect(find.text('Google Play: 1 app.'), findsOneWidget);
-    expect(find.text('Misma app en las dos tiendas'), findsOneWidget);
+    expect(find.text('Misma app en varias tiendas'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Orbit Notes'));
     await tester.pumpAndSettle();
@@ -286,13 +310,34 @@ void main() {
         await _open(tester, const LocalData(apps: [both], lastAppId: 'a'));
     await tester.tap(find.byTooltip('Acciones de la app'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Separar').last);
+    expect(find.text('Separar App Store…'), findsOneWidget);
+    await tester.tap(find.text('Separar Google Play…'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Separar'));
     await tester.pumpAndSettle();
     expect(store.data.apps, hasLength(2));
     expect(store.data.apps.first.googlePackage, isNull);
     expect(store.data.apps.last.googlePackage, 'com.example.orbit');
+  });
+
+  testWidgets(
+      'unir funciona entre cualquier tienda, aunque el nombre no '
+      'coincida', (tester) async {
+    const apple = LinkedApp(
+        id: 'a', name: 'Store Desk', appleAppId: '111', bundleId: 'b');
+    const ms =
+        LinkedApp(id: 'm', name: 'Store Desk: ASO', microsoftStoreId: '9N1');
+    final store =
+        await _open(tester, const LocalData(apps: [apple, ms], lastAppId: 'a'));
+    await tester.tap(find.byTooltip('Acciones de la app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unir con una app de otra tienda…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Store Desk: ASO'));
+    await tester.pumpAndSettle();
+    expect(store.data.apps, hasLength(1));
+    expect(store.data.apps.single.appleAppId, '111');
+    expect(store.data.apps.single.microsoftStoreId, '9N1');
   });
 
   testWidgets('CA-13: quitar pide confirmación y vuelve a la lista',

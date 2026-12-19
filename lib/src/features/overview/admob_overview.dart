@@ -128,9 +128,9 @@ Map<String, double>? _add(Map<String, double>? total, Map<String, double>? v) {
 /// app enlazada de esa plataforma.
 final adsForStoreProvider =
     Provider.family<AdsFigure?, (String, AdPlatform, DateTime)>((ref, key) {
-  final history = ref.watch(admobHistoryProvider).valueOrNull;
+  final history = ref.watch(admobHistoryProvider).value;
   if (history == null) return null;
-  final data = ref.watch(localDataProvider).valueOrNull;
+  final data = ref.watch(localDataProvider).value;
   if (data == null) return null;
   // La tabla de la app, la misma con la que se convierten sus ventas.
   final app = data.apps.where((a) => a.id == key.$1).firstOrNull;
@@ -142,9 +142,9 @@ final adsForStoreProvider =
 /// apps. Null sin cuenta de AdMob o sin app enlazada de esa plataforma.
 final adsForStoreInProvider =
     Provider.family<AdsFigure?, (String, AdPlatform, AdsWindow)>((ref, key) {
-  final history = ref.watch(admobHistoryProvider).valueOrNull;
+  final history = ref.watch(admobHistoryProvider).value;
   if (history == null) return null;
-  final data = ref.watch(localDataProvider).valueOrNull;
+  final data = ref.watch(localDataProvider).value;
   if (data == null) return null;
   // La tabla predeterminada, la misma del Resumen de todas las apps.
   return adsForStoreIn(
@@ -154,9 +154,9 @@ final adsForStoreInProvider =
 /// Anuncios de todas las apps en un periodo del Resumen de todas las apps.
 final adsPortfolioTotalProvider =
     Provider.family<AdsFigure?, AdsWindow>((ref, window) {
-  final history = ref.watch(admobHistoryProvider).valueOrNull;
+  final history = ref.watch(admobHistoryProvider).value;
   if (history == null) return null;
-  final data = ref.watch(localDataProvider).valueOrNull;
+  final data = ref.watch(localDataProvider).value;
   if (data == null) return null;
   return adsPortfolioTotal(history, data.apps, window, adsRateTable(data));
 });

@@ -44,6 +44,10 @@ String _fnv64(String value) {
 
 String appleReportSpace(String vendor) => 'apple-${_fnv64(vendor.trim())}';
 String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
+
+/// La cuenta de Partner Center: su inquilino de Entra ID.
+String microsoftReportSpace(String tenantId) =>
+    'microsoft-${_fnv64(tenantId.trim())}';
 String admobReportSpace(String publisher) =>
     'admob-${_fnv64(publisher.trim())}';
 

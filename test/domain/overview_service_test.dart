@@ -687,11 +687,22 @@ void main() {
     expect(g.requests, isEmpty);
   });
 
-  test('sin credenciales de una tienda cuenta como no enlazada', () async {
+  test('sin credenciales: enlazada, con el aviso de conectar la cuenta',
+      () async {
     final o = await refreshOverview(
         app: both, data: data, asc: null, play: null, now: _now);
-    expect(o.apple.linked, isFalse);
-    expect(o.google.linked, isFalse);
+    for (final s in [o.apple, o.google]) {
+      expect(s.linked, isTrue);
+      for (final m in [s.published, s.downloads, s.revenue, s.rating]) {
+        expect(
+            m,
+            isA<Unavailable>()
+                .having((u) => u.reason, 'r', UnavailableReason.noAccount));
+      }
+    }
+    // Microsoft: la app no tiene Store ID, así que no está enlazada.
+    expect(o.microsoft.linked, isFalse);
+    expect(o.linkedStores.map((s) => s.store), [Store.apple, Store.google]);
   });
 
   test('no publicada: cifras en gris sin pedir ventas ni informes', () async {

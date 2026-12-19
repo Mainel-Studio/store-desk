@@ -20,7 +20,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
         overrides: [
           ...demoOverrides(),
-          selectedAppIdProvider.overrideWith((ref) => 'demo-notes'),
+          selectedAppIdProvider.overrideWith(() => ValueState('demo-notes')),
         ],
         child: MaterialApp(
           locale: const Locale('en'),

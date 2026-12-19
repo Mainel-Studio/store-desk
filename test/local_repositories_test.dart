@@ -131,7 +131,7 @@ void main() {
     test('separar una app que ya no está no cambia nada', () async {
       final apps = c.read(appCatalogProvider);
       await apps.save(a);
-      await apps.split('zz', 'nuevo');
+      await apps.split('zz', 'nuevo', Store.google);
       expect([for (final x in store.data.apps) x.id], ['a']);
     });
 

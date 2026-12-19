@@ -62,7 +62,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [
       localStoreProvider.overrideWithValue(_OneStore()),
       credentialsProvider.overrideWith(_Credentials.new),
-      selectedAppIdProvider.overrideWith((ref) => 'one'),
+      selectedAppIdProvider.overrideWith(() => ValueState('one')),
     ], child: const StoreDeskApp()));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));

@@ -160,6 +160,10 @@ Widget _scope(_Harness h, Widget child) => ProviderScope(
             h.sent.add(w);
             return h.respond(w);
           },
+          microsoft: (w) async {
+            h.sent.add(w);
+            return h.respond(w);
+          },
         )),
       ],
       child: child,

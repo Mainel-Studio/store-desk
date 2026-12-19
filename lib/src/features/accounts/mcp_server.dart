@@ -78,8 +78,8 @@ class McpServerController extends Notifier<McpState> {
   McpState build() {
     final supported = ref.watch(mcpSupportedProvider);
     final demo = ref.watch(demoModeProvider);
-    final enabled = ref.watch(localDataProvider
-        .select((d) => d.valueOrNull?.mcpServerEnabled ?? false));
+    final enabled = ref.watch(
+        localDataProvider.select((d) => d.value?.mcpServerEnabled ?? false));
     ref.onDispose(_stop);
     if (!supported || !enabled) return const McpState(McpStatus.off);
     if (demo) return const McpState(McpStatus.demo);

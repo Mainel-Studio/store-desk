@@ -15,6 +15,7 @@ Future<void> showImportDialog(BuildContext context, WidgetRef ref) async {
   // Cada vez, la lista fresca.
   ref.invalidate(appleAppsProvider);
   ref.invalidate(googleAppsProvider);
+  ref.invalidate(microsoftAppsProvider);
   await showDialog<void>(context: context, builder: (_) => const _Import());
 }
 
@@ -25,7 +26,7 @@ class _Import extends ConsumerStatefulWidget {
 }
 
 String _key(ImportCandidate c) =>
-    '${c.apple?.id ?? ''}|${c.google?.packageName ?? ''}';
+    '${c.apple?.id ?? ''}|${c.google?.packageName ?? ''}|${c.microsoft?.id ?? ''}';
 
 class _ImportState extends ConsumerState<_Import> {
   final Set<String> _selected = {};
@@ -48,16 +49,17 @@ class _ImportState extends ConsumerState<_Import> {
 
   @override
   Widget build(BuildContext context) {
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final creds = ref.watch(credentialsProvider).value;
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
     final apple = ref.watch(appleAppsProvider);
     final google = ref.watch(googleAppsProvider);
-    final loading = apple.isLoading || google.isLoading;
+    final microsoft = ref.watch(microsoftAppsProvider);
+    final loading = apple.isLoading || google.isLoading || microsoft.isLoading;
     final cs = loading
         ? const <ImportCandidate>[]
-        : buildCandidates(apps, apple.valueOrNull ?? const [],
-            google.valueOrNull ?? const []);
+        : buildCandidates(apps, apple.value ?? const [],
+            google.value ?? const [], microsoft.value ?? const []);
     final toAdd =
         cs.where((c) => !c.alreadyAdded && _selected.contains(_key(c)));
     final error = Theme.of(context).colorScheme.error;
@@ -97,6 +99,9 @@ class _ImportState extends ConsumerState<_Import> {
             status('App Store', creds?.apple != null, apple),
             status('Google Play', creds?.google != null, google,
                 hint: l.importGoogleHint),
+            // Microsoft solo cuando está conectada: es opcional.
+            if (creds?.microsoft != null)
+              status(Store.microsoft.label, true, microsoft),
             const SizedBox(height: DeskSpace.xs),
             Expanded(
               child: DeskListBox(
@@ -140,6 +145,7 @@ class _ImportState extends ConsumerState<_Import> {
     final ids = [
       if (c.apple != null) 'App Store: ${c.apple!.bundleId}',
       if (c.google != null) 'Google Play: ${c.google!.packageName}',
+      if (c.microsoft != null) '${Store.microsoft.label}: ${c.microsoft!.id}',
     ].join(' · ');
     final note = c.alreadyAdded
         ? context.l10n.alreadyInStoreDeskTitle
@@ -162,6 +168,8 @@ class _ImportState extends ConsumerState<_Import> {
             if (c.apple != null) const Icon(Icons.apple, size: DeskSize.icon),
             if (c.google != null)
               const Icon(Icons.android, size: DeskSize.icon),
+            if (c.microsoft != null)
+              const Icon(Icons.window, size: DeskSize.icon),
           ]),
         ),
         if (c.suggested && !c.alreadyAdded)

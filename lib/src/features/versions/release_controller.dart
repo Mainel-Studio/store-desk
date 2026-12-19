@@ -44,7 +44,7 @@ class ReleaseController {
   ReleaseDraft current() {
     final saved = _ref.read(releaseDraftsProvider).of(app.id);
     final platforms =
-        _ref.read(appleVersionsProvider(app.id)).valueOrNull?.applePlatforms ??
+        _ref.read(appleVersionsProvider(app.id)).value?.applePlatforms ??
             const <String>[];
     return saved ?? initial(platforms);
   }

@@ -65,6 +65,39 @@ class ApiException implements Exception, CodedError {
         : ApiException(status, body);
   }
 
+  /// Error de Partner Center (Microsoft Store services) o de Entra ID al
+  /// pedir el token. El servicio devuelve `message` (y a veces un
+  /// `innererror` con el detalle); Entra ID, `error_description`.
+  factory ApiException.fromMicrosoft(int status, String body) {
+    try {
+      final j = jsonDecode(body);
+      if (j is Map) {
+        final inner = j['innererror'];
+        if (inner is Map && inner['message'] != null) {
+          final data = inner['data'];
+          final extra =
+              data is List && data.isNotEmpty ? ' ${data.join(' ')}' : '';
+          return ApiException(status, '${inner['message']}$extra');
+        }
+        if (j['message'] != null) {
+          return ApiException(status, '${j['message']}');
+        }
+        if (j['error_description'] != null) {
+          // Entra ID añade traza y fecha en líneas aparte: solo la primera.
+          return ApiException(
+              status, '${j['error_description']}'.split('\n').first.trim());
+        }
+        final err = j['error'];
+        if (err is Map && err['message'] != null) {
+          return ApiException(status, '${err['message']}');
+        }
+      }
+    } catch (_) {}
+    return body.isEmpty
+        ? ApiException.coded(status, CoreText(CoreCode.httpError, [status]))
+        : ApiException(status, body);
+  }
+
   @override
   String toString() => status > 0 ? '($status) $message' : message;
 }

@@ -308,71 +308,75 @@ class LocalData {
   }
 
   /// Reparte borrador, caché y foto del Resumen al separar una app: lo de
-  /// Apple se queda en [originalId]; lo de Google pasa a [newId].
-  LocalData splitListingData(String originalId, String newId) {
+  /// [store] (por defecto Google Play) pasa a [newId]; el resto se queda en
+  /// [originalId].
+  LocalData splitListingData(String originalId, String newId,
+      {Store store = Store.google}) {
     final shot = overviews[originalId];
+    StoreOverview part(Store s, bool moved) =>
+        (s == store) == moved ? shot!.of(s) : StoreOverview.notLinked(s);
+    AppOverview half(String id, bool moved) => AppOverview(
+          appId: id,
+          apple: part(Store.apple, moved),
+          google: part(Store.google, moved),
+          microsoft: part(Store.microsoft, moved),
+          refreshedAt: shot!.refreshedAt,
+        );
     final data = shot == null
         ? this
         : copyWith(overviews: {
             ...overviews,
-            originalId: AppOverview(
-              appId: originalId,
-              apple: shot.apple,
-              google: StoreOverview.notLinked(Store.google),
-              refreshedAt: shot.refreshedAt,
-            ),
-            newId: AppOverview(
-              appId: newId,
-              apple: StoreOverview.notLinked(Store.apple),
-              google: shot.google,
-              refreshedAt: shot.refreshedAt,
-            ),
+            originalId: half(originalId, false),
+            newId: half(newId, true),
           });
     final tracks = googleTracksCache[originalId];
-    var moved = tracks == null
+    var moved = tracks == null || store != Store.google
         ? data
         : data.copyWith(
             googleTracksCache: {...googleTracksCache}
               ..remove(originalId)
               ..[newId] = tracks);
     final release = releaseDrafts[originalId];
-    if (release != null) {
+    // Microsoft no tiene borrador de versión: con ella todo se queda.
+    if (release != null && store != Store.microsoft) {
       final drafts = Map.of(releaseDrafts)..remove(originalId);
       final apple = release.appleOnly;
       final google = release.googleOnly;
-      if (apple != null) drafts[originalId] = apple;
-      if (google != null) drafts[newId] = google;
+      final kept = store == Store.apple ? google : apple;
+      final gone = store == Store.apple ? apple : google;
+      if (kept != null) drafts[originalId] = kept;
+      if (gone != null) drafts[newId] = gone;
       moved = moved.copyWith(releaseDrafts: drafts);
     }
     final shots = screenshots[originalId];
     if (shots != null) {
-      // La biblioteca va a las dos; App Store se queda y Google pasa.
+      // La biblioteca va a las dos; lo de [store] pasa a la nueva.
       moved = moved.copyWith(screenshots: {
         ...screenshots,
-        originalId: shots.onlyStore(Store.apple),
-        newId: shots.onlyStore(Store.google),
+        originalId: shots.withoutStore(store),
+        newId: shots.onlyStore(store),
       });
     }
-    return moved._splitListing(originalId, newId);
+    return moved._splitListing(originalId, newId, store);
   }
 
-  LocalData _splitListing(String originalId, String newId) {
+  LocalData _splitListing(String originalId, String newId, Store store) {
     final draft = listingDrafts[originalId];
     final cached = googleListingCache[originalId];
     if (draft == null && cached == null) return this;
     final drafts = Map.of(listingDrafts);
     if (draft != null) {
-      final (apple, google) = splitListingDraft(draft);
+      final (rest, gone) = splitListingDraft(draft, store: store);
       // Un borrador vacío no se guarda.
-      if (apple.isEmpty) {
+      if (rest.isEmpty) {
         drafts.remove(originalId);
       } else {
-        drafts[originalId] = apple;
+        drafts[originalId] = rest;
       }
-      if (!google.isEmpty) drafts[newId] = google;
+      if (!gone.isEmpty) drafts[newId] = gone;
     }
     final cache = Map.of(googleListingCache);
-    if (cached != null) {
+    if (cached != null && store == Store.google) {
       cache.remove(originalId);
       cache[newId] = cached;
     }

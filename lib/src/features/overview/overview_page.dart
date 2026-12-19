@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
@@ -52,8 +53,8 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     // Un acceso a informes nuevo o cambiado vuelve a pedir las cifras.
     ref.listen(
         localDataProvider.select((d) => (
-              d.valueOrNull?.appleVendorNumber,
-              d.valueOrNull?.googleReportsBucket,
+              d.value?.appleVendorNumber,
+              d.value?.googleReportsBucket,
             )), (previous, next) {
       if (previous != null && previous != next) {
         ref.read(overviewProvider(id).notifier).refresh(force: true);
@@ -62,7 +63,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     final shot = ref.watch(overviewProvider(id));
     final refreshing = ref.watch(overviewRefreshingProvider(id));
     final error = ref.watch(overviewRefreshErrorProvider(id));
-    final overview = shot.valueOrNull;
+    final overview = shot.value;
     return ListView(
       padding: const EdgeInsets.only(bottom: DeskSpace.xl),
       children: [
@@ -134,7 +135,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
 
 bool _hasPending(WidgetRef ref, String appId) =>
     ref.watch(localDataProvider.select((d) {
-      final data = d.valueOrNull;
+      final data = d.value;
       return data != null && pendingDrafts(data, appId: appId).isNotEmpty;
     }));
 
@@ -161,10 +162,18 @@ class OverviewCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        // Solo las tiendas enlazadas: una tarjeta vacía de una tienda en la
+        // que la app no está no dice nada.
         final cards = [
-          (store: overview.apple, title: 'App Store'),
-          (store: overview.google, title: 'Google Play'),
+          for (final s in overview.linkedStores)
+            (store: s, title: s.store.label),
         ];
+        if (cards.isEmpty) {
+          return Text(context.l10n.overviewNoStoreLinked,
+              key: const ValueKey('overview-no-store'),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant));
+        }
         // Los anuncios de cada tienda: en el Resumen de la app, siempre; en
         // el de todas las apps, cuando ya hay periodo.
         final adsAppId = portfolioMetrics == null || adsWindow != null
@@ -335,10 +344,14 @@ class _CardBand extends ConsumerWidget {
     // la tienda, que acaban en su último día con datos).
     final adsApp = adsAppId;
     final until = store.dataUntil;
-    final platform =
-        store.store == Store.apple ? AdPlatform.ios : AdPlatform.android;
+    final platform = switch (store.store) {
+      Store.apple => AdPlatform.ios,
+      Store.google => AdPlatform.android,
+      // AdMob no tiene plataforma de Windows.
+      Store.microsoft => null,
+    };
     final adsIn = adsWindow;
-    final ads = adsApp == null
+    final ads = adsApp == null || platform == null
         ? null
         : adsIn != null
             ? ref.watch(adsForStoreInProvider((adsApp, platform, adsIn)))
@@ -348,7 +361,7 @@ class _CardBand extends ConsumerWidget {
     return [
       Row(children: [
         ExcludeSemantics(
-          child: Icon(store.store == Store.apple ? Icons.apple : Icons.android,
+          child: Icon(StoreIdentity.of(context, store.store).icon,
               size: DeskSize.icon,
               color: linked ? theme.colorScheme.onSurface : muted),
         ),
@@ -832,6 +845,7 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
         UnavailableReason.missingVendor => l.overviewMissingVendor,
         UnavailableReason.missingBucket => l.overviewMissingBucket,
         UnavailableReason.noPermission => l.overviewNoPermission,
+        UnavailableReason.noAccount => l.overviewNoAccount,
         _ => null,
       };
       if (reason == UnavailableReason.noPeriodData) {
@@ -850,7 +864,7 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
                   minimumSize: const Size(0, DeskSize.compactRow),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               onPressed: () =>
-                  ref.read(openAccountsRequestProvider.notifier).state++,
+                  ref.read(openAccountsRequestProvider.notifier).value++,
               child: Text(l.overviewOpenAccounts),
             ),
           ],

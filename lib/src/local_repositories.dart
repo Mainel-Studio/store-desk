@@ -43,7 +43,7 @@ AppRecords<T> _records<T>(
   required LocalData Function(LocalData, String, T?) put,
 }) =>
     AppRecords<T>(
-      snapshot: () => ref.read(localDataProvider).valueOrNull,
+      snapshot: () => ref.read(localDataProvider).value,
       store: () => ref.read(localDataProvider.notifier),
       get: get,
       put: put,
@@ -99,14 +99,22 @@ class AppCatalog {
       _store()
           .mutate((d) => d.copyWith(apps: applyImport(d.apps, choices, newId)));
 
-  /// Separa una app en dos, una por tienda. El borrador y la caché de
-  /// Google viajan con su tienda. Si la app ya no está, no hace nada.
-  Future<void> split(String appId, String newId) => _store().mutate((d) {
+  /// Separa [store] de una app en una nueva. Borradores, cachés y la foto
+  /// del Resumen de esa tienda viajan con ella. Si la app ya no está o ya no
+  /// está en esa tienda, no hace nada.
+  Future<void> split(String appId, String newId, Store store) =>
+      _store().mutate((d) {
         final current = d.apps.where((a) => a.id == appId).firstOrNull;
-        if (current == null) return d;
+        if (current == null ||
+            current.linkedStores.length < 2 ||
+            !current.linkedTo(store)) {
+          return d;
+        }
         return d
-            .copyWith(apps: replaceAfterSplit(d.apps, splitApp(current, newId)))
-            .splitListingData(current.id, newId);
+            .copyWith(
+                apps: replaceAfterSplit(
+                    d.apps, splitApp(current, newId, store: store)))
+            .splitListingData(current.id, newId, store: store);
       });
 
   /// Une [other] a [app]. Se decide sobre las versiones guardadas en este

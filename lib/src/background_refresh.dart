@@ -45,13 +45,14 @@ Future<bool> refreshForWidgets(Reader read,
     // se sabe si hay AdMob: el widget se queda con lo último, anuncios
     // incluidos, en vez de perderlos.
     if (read(credentialsProvider).hasError) return false;
-    final histories = read(metricsHistoryProvider).valueOrNull;
+    final histories = read(metricsHistoryProvider).value;
     if (histories == null) return false;
     final data = await read(localDataProvider.future);
     await WidgetBridge.save(buildWidgetSnapshot(
         data: data,
         apple: histories.apple,
         google: histories.google,
+        microsoft: histories.microsoft,
         now: read(overviewClockProvider)(),
         adHistory: await read(admobHistoryProvider.future)));
     return read(metricsSyncErrorProvider).isEmpty;
@@ -66,7 +67,7 @@ Future<bool> refreshForWidgets(Reader read,
 @pragma('vm:entry-point')
 Future<void> backgroundRefreshMain() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final container = ProviderContainer();
+  final container = ProviderContainer(retry: noRetry);
   final ok = await refreshForWidgets(container.read);
   container.dispose();
   await WidgetBridge.channel.invokeMethod<void>('backgroundDone', {'ok': ok});

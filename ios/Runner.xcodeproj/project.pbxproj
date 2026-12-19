@@ -503,7 +503,7 @@
 				DEVELOPMENT_TEAM = MJ9P3QK34V;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Store Desktop";
+				INFOPLIST_KEY_CFBundleDisplayName = StoreDesk;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -576,7 +576,7 @@
 				DEVELOPMENT_TEAM = MJ9P3QK34V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ../widgets/StoreDeskWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Store Desk";
+				INFOPLIST_KEY_CFBundleDisplayName = StoreDesk;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -606,7 +606,7 @@
 				DEVELOPMENT_TEAM = MJ9P3QK34V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ../widgets/StoreDeskWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Store Desk";
+				INFOPLIST_KEY_CFBundleDisplayName = StoreDesk;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -637,7 +637,7 @@
 				DEVELOPMENT_TEAM = MJ9P3QK34V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ../widgets/StoreDeskWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Store Desk";
+				INFOPLIST_KEY_CFBundleDisplayName = StoreDesk;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -782,7 +782,7 @@
 				DEVELOPMENT_TEAM = MJ9P3QK34V;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Store Desktop";
+				INFOPLIST_KEY_CFBundleDisplayName = StoreDesk;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -810,7 +810,7 @@
 				DEVELOPMENT_TEAM = MJ9P3QK34V;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Store Desktop";
+				INFOPLIST_KEY_CFBundleDisplayName = StoreDesk;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

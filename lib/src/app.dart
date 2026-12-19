@@ -14,6 +14,7 @@ import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
 import 'features/accounts/accounts_page.dart' show kConnectionUis;
 import 'features/apps/apps_page.dart';
 import 'features/about/about_dialog.dart';
+import 'features/help/help_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
 import 'features/settings/settings_page.dart';
@@ -27,10 +28,10 @@ class StoreDeskApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(localDataProvider.select(
-      (state) => state.valueOrNull?.appearance ?? Appearance.system,
+      (state) => state.value?.appearance ?? Appearance.system,
     ));
     final language = ref.watch(localDataProvider.select(
-      (state) => state.valueOrNull?.language ?? AppLanguage.system,
+      (state) => state.value?.language ?? AppLanguage.system,
     ));
     return MaterialApp(
       title: 'Store Desk',
@@ -68,7 +69,7 @@ class _Shell extends ConsumerStatefulWidget {
 
 /// Top-level places in the shell. [workspace] shows the open app's option,
 /// or the app list when no app is open.
-enum _Page { workspace, history, settings }
+enum _Page { workspace, history, settings, help }
 
 /// Commands from the native macOS menu bar (macos/Runner/AppDelegate.swift).
 const menuChannel = MethodChannel('store_desk/menu');
@@ -98,6 +99,8 @@ class _ShellState extends ConsumerState<_Shell> {
       switch (call.method) {
         case 'openSettings':
           setState(() => _page = _Page.settings);
+        case 'openHelp':
+          setState(() => _page = _Page.help);
         case 'openAbout':
           if (!_aboutOpen) {
             _aboutOpen = true;
@@ -112,7 +115,7 @@ class _ShellState extends ConsumerState<_Shell> {
   /// Vuelve al espacio de la app; si se venía de otro sitio, lo avisa.
   void _enterWorkspace() {
     if (_page != _Page.workspace) {
-      ref.read(workspaceVisitProvider.notifier).state++;
+      ref.read(workspaceVisitProvider.notifier).value++;
     }
     _page = _Page.workspace;
   }
@@ -182,7 +185,7 @@ class _ShellState extends ConsumerState<_Shell> {
     final (textsPending, shotsPending, versionsPending) = app == null
         ? (false, false, false)
         : ref.watch(localDataProvider.select((d) {
-            final data = d.valueOrNull;
+            final data = d.value;
             final kinds = {
               if (data != null)
                 for (final p in pendingDrafts(data, appId: app.id)) p.kind,
@@ -199,13 +202,13 @@ class _ShellState extends ConsumerState<_Shell> {
       if (versionsPending) AppOption.versions,
     };
     // Sin apps no hay nada que resumir: solo Apps, para crearlas o traerlas.
-    final noApps = ref.watch(
-        localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty ?? true));
+    final noApps = ref
+        .watch(localDataProvider.select((d) => d.value?.apps.isEmpty ?? true));
     final homeOptions = noApps ? const [HomeOption.apps] : HomeOption.values;
     // Ya cargado y sin apps se está en Apps: al traer las primeras, la vista
     // sigue ahí y no salta al Resumen sin pedirlo.
     if (ref.watch(
-        localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty == true))) {
+        localDataProvider.select((d) => d.value?.apps.isEmpty == true))) {
       _home = HomeOption.apps;
     }
     final home = homeOptions.contains(_home) ? _home : homeOptions.first;
@@ -215,7 +218,7 @@ class _ShellState extends ConsumerState<_Shell> {
       _Page.workspace =>
         app == null ? homeOptions.indexOf(home) : appOptions.indexOf(_option),
       _Page.history => workspaceCount,
-      _Page.settings => null,
+      _Page.settings || _Page.help => null,
     };
     final strings = context.l10n;
     final target = Theme.of(context).platform;
@@ -278,6 +281,20 @@ class _ShellState extends ConsumerState<_Shell> {
             });
           },
         ),
+        _NavItem(
+          key: const ValueKey('nav-help'),
+          expanded: mobile || _expanded,
+          selected: _page == _Page.help,
+          icon: Icons.help_outline,
+          selectedIcon: Icons.help,
+          label: strings.help,
+          // ⌘? only exists on macOS, in the Help menu.
+          tooltip: Platform.isMacOS ? strings.helpShortcut : strings.help,
+          onTap: () {
+            closeMobileNavigation();
+            setState(() => _page = _Page.help);
+          },
+        ),
         Padding(
           padding: const EdgeInsets.only(bottom: DeskSpace.xxs),
           child: _NavItem(
@@ -329,7 +346,7 @@ class _ShellState extends ConsumerState<_Shell> {
               child: Material(
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: Column(children: [
-                  if (ref.watch(demoModeProvider))
+                  if (ref.watch(demoBannerProvider))
                     Material(
                       color: Theme.of(context).colorScheme.secondaryContainer,
                       child: Padding(
@@ -353,6 +370,7 @@ class _ShellState extends ConsumerState<_Shell> {
                         AppsPage(option: _option, home: home),
                         const HistoryPage(),
                         SettingsPage(accountsRequest: _accountsRequest),
+                        const HelpPage(),
                       ]),
                     ),
                   ),
@@ -418,7 +436,7 @@ class _AppSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
     final current = ref.watch(selectedAppProvider);
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
@@ -506,7 +524,8 @@ class _AppSwitcher extends ConsumerWidget {
 enum AccountState { connected, notConnected, failing, serving }
 
 /// The accounts listed at the foot of the sidebar, one per connection of the
-/// registry. A store is always listed. A service (AdMob) only appears once
+/// registry. A store is listed even when it is not connected, unless its
+/// [ConnectionUi.listedWhenOff] is false (Microsoft Store). A service (AdMob) only appears once
 /// it is connected: green while it works, red when its id is in [failing].
 /// The MCP server only appears while it is switched on: green while it
 /// serves, red when it could not start (spec mcp-en-ajustes).
@@ -522,7 +541,7 @@ List<({String label, AccountState state})> accountStatusRows(Credentials? creds,
                 ? AccountState.failing
                 : AccountState.connected
           )
-        else if (ui.connection.kind == ConnectionKind.store)
+        else if (ui.connection.kind == ConnectionKind.store && ui.listedWhenOff)
           (label: ui.connection.name, state: AccountState.notConnected),
       if (mcp == McpStatus.listening)
         (label: 'MCP', state: AccountState.serving)
@@ -539,7 +558,7 @@ class _ConnectionStatus extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final creds = ref.watch(credentialsProvider).value;
     final strings = context.l10n;
     final theme = Theme.of(context);
     final ok = DeskStatus.of(context).success;
@@ -738,6 +757,7 @@ class _NavGroupMark extends StatelessWidget {
 /// rows given [badge] carry the attention dot.
 class _NavItem extends StatelessWidget {
   const _NavItem({
+    super.key,
     required this.expanded,
     required this.selected,
     required this.icon,

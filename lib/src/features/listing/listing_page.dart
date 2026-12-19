@@ -251,14 +251,21 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         MediaQuery.sizeOf(context).width < 700;
     final apple = ref.watch(appleListingProvider(_key));
     final google = ref.watch(googleListingProvider(app.id));
-    final draft = ref.watch(localDataProvider
-            .select((a) => a.valueOrNull?.listingDrafts[app.id])) ??
+    final hasMicrosoft = app.linkedTo(Store.microsoft);
+    final microsoft = hasMicrosoft
+        ? ref.watch(microsoftListingProvider(app.id))
+        : const AsyncValue<ListingSnapshots>.data(ListingSnapshots());
+    final draft = ref.watch(
+            localDataProvider.select((a) => a.value?.listingDrafts[app.id])) ??
         ListingDraft();
-    final a = apple.valueOrNull?.apple;
-    final g = google.valueOrNull?.google;
+    final a = apple.value?.apple;
+    final g = google.value?.google;
     final pending = {
       Store.apple: listingStorePending(Store.apple, draft, apple: a),
       Store.google: listingStorePending(Store.google, draft, google: g),
+      if (hasMicrosoft)
+        Store.microsoft: listingStorePending(Store.microsoft, draft,
+            microsoft: microsoft.value?.microsoft),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -270,6 +277,9 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               onPressed: () {
                 ref.invalidate(appleListingProvider(_key));
                 ref.invalidate(googleListingProvider(app.id));
+                if (hasMicrosoft) {
+                  ref.invalidate(microsoftListingProvider(app.id));
+                }
               },
               icon: const Icon(Icons.refresh, size: DeskSize.smallIcon),
               label: Text(l.listingReload),
@@ -279,6 +289,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         ListingToolbar(
           appleRead: apple,
           googleRead: google,
+          microsoftRead: microsoft,
           draft: draft,
           pending: pending,
           shownStore: _shownStore,
@@ -296,11 +307,13 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             children: [
               if (_shownStore == Store.apple)
                 _asyncSection(apple, (s) => _appleSection(s, g, draft))
+              else if (_shownStore == Store.microsoft)
+                _asyncSection(microsoft, (s) => _microsoftSection(s, draft))
               else ...[
-                if (google.valueOrNull?.cacheError != null)
+                if (google.value?.cacheError != null)
                   ListingNotice(
                       l.listingCacheError(
-                          errorText(l, google.valueOrNull!.cacheError!)),
+                          errorText(l, google.value!.cacheError!)),
                       warning: true),
                 _asyncSection(google, (s) => _googleSection(s, a, draft)),
               ],
@@ -543,6 +556,53 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     );
   }
 
+  Widget _microsoftSection(ListingSnapshots s, ListingDraft draft) {
+    final l = context.l10n;
+    final ms = s.microsoft;
+    final validation = validateListing(microsoft: ms, draft: draft);
+    final children = <Widget>[];
+    if (s.microsoftError != null) {
+      children.add(ListingNotice(
+          l.listingStoreError(
+              Store.microsoft.label, errorText(l, s.microsoftError!)),
+          error: true));
+    } else if (ms == null) {
+      children.add(ListingNotice(l.listingNotConnected));
+    } else if (ms.submissionId == null) {
+      children.add(ListingNotice(l.listingReasonMicrosoftNotPublished));
+    } else {
+      children.add(ListingNotice(ms.editable
+          ? l.listingMicrosoftPending
+          : l.listingReasonMicrosoftBusy(ms.pendingStatus ?? '')));
+      children.add(ListingNotice(l.listingMicrosoftNoTitle));
+      final fresh = <String>{
+        for (final k in draft.newLocales.keys)
+          if (k.$1 == Store.microsoft && !ms.locales.containsKey(k.$2)) k.$2,
+      };
+      final locales = <String>[...ms.locales.keys, ...fresh]..sort();
+      if (locales.isEmpty) {
+        children.add(ListingNotice(l.listingNoLocales));
+      } else {
+        children.add(_panes(
+          store: Store.microsoft,
+          platform: null,
+          locales: locales,
+          fresh: fresh,
+          values: (loc) => ms.locales[loc] ?? const {},
+          draft: draft,
+          validation: validation,
+          editable: (_) => ms.editable,
+          version: null,
+        ));
+      }
+    }
+    return KeyedSubtree(
+      key: const ValueKey('store-microsoft'),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
+
   /// La lista de idiomas y el idioma elegido de una tienda, con lo que la
   /// página recuerda: idioma elegido por tienda y filtro.
   Widget _panes({
@@ -573,7 +633,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         onUpdate: _update,
         onDiscardLocale: (loc) => _discardLocale(store, platform, loc),
         onEditNotes: () =>
-            ref.read(openVersionsRequestProvider.notifier).state++,
+            ref.read(openVersionsRequestProvider.notifier).value++,
       );
 
   /// Copia la URL de privacidad y la de soporte de un idioma a otros: a los

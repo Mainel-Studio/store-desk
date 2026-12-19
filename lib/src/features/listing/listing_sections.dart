@@ -28,6 +28,7 @@ class ListingToolbar extends StatelessWidget {
     super.key,
     required this.appleRead,
     required this.googleRead,
+    this.microsoftRead = const AsyncValue.data(ListingSnapshots()),
     required this.draft,
     required this.pending,
     required this.shownStore,
@@ -40,6 +41,7 @@ class ListingToolbar extends StatelessWidget {
 
   final AsyncValue<ListingSnapshots> appleRead;
   final AsyncValue<ListingSnapshots> googleRead;
+  final AsyncValue<ListingSnapshots> microsoftRead;
   final ListingDraft draft;
   final Map<Store, ListingStorePending> pending;
 
@@ -59,18 +61,24 @@ class ListingToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final draft = this.draft;
-    final apple = appleRead.valueOrNull?.apple;
-    final google = googleRead.valueOrNull?.google;
-    final validation =
-        validateListing(apple: apple, google: google, draft: draft);
+    final apple = appleRead.value?.apple;
+    final google = googleRead.value?.google;
+    final microsoft = microsoftRead.value?.microsoft;
+    final validation = validateListing(
+        apple: apple, google: google, microsoft: microsoft, draft: draft);
     final applePlatform = draft.pendingVersion?.platform ?? apple?.platform;
     bool shown(DraftKey k) =>
         k.platform == (k.store == Store.apple ? applePlatform : null);
     bool hasIssues(Store s) => validation.entries
         .any((e) => e.key.store == s && shown(e.key) && e.value.isNotEmpty);
-    bool readFailed(Store s) => s == Store.apple
-        ? appleRead.hasError || appleRead.valueOrNull?.appleError != null
-        : googleRead.hasError || googleRead.valueOrNull?.googleError != null;
+    bool readFailed(Store s) => switch (s) {
+          Store.apple =>
+            appleRead.hasError || appleRead.value?.appleError != null,
+          Store.google =>
+            googleRead.hasError || googleRead.value?.googleError != null,
+          Store.microsoft => microsoftRead.hasError ||
+              microsoftRead.value?.microsoftError != null,
+        };
 
     DeskStoreOption storeOption(Store s) {
       final p = pending[s]!;
@@ -100,7 +108,11 @@ class ListingToolbar extends StatelessWidget {
     }
 
     final store = shownStore;
-    final read = store == Store.apple ? apple != null : google != null;
+    final read = switch (store) {
+      Store.apple => apple != null,
+      Store.google => google != null,
+      Store.microsoft => microsoft?.editable ?? false,
+    };
     final appleLocales = apple == null
         ? 0
         : {
@@ -122,7 +134,10 @@ class ListingToolbar extends StatelessWidget {
             semanticLabel: l.listingStoreMenu,
             selected: shownStore,
             onSelected: (s) => onStore(s),
-            options: [for (final s in Store.values) storeOption(s)],
+            options: [
+              for (final s in Store.values)
+                if (pending.containsKey(s)) storeOption(s)
+            ],
           ),
           Wrap(
             spacing: DeskSpace.xs,

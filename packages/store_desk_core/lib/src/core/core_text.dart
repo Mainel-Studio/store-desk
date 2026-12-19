@@ -90,6 +90,7 @@ enum CoreCode {
   missingStoreKey,
   discountRecordSaveFailed,
   discountRecordDeleteFailed,
+  notMicrosoftCredentials,
 }
 
 /// A user-visible message: a [code] and its [args]. [es] is the Spanish text
@@ -287,6 +288,8 @@ String _spanish(CoreText t) {
     CoreCode.discountRecordDeleteFailed =>
       'Se retiró en ${Store.apple.label} pero no se pudo '
           'borrar el registro local: ${s(0)}.',
+    CoreCode.notMicrosoftCredentials =>
+      'Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).',
     CoreCode.googleBundleMissing =>
       'No se puede leer el .aab: ${s(0)}. Vuelve a elegirlo.',
     CoreCode.googleBundleChanged =>

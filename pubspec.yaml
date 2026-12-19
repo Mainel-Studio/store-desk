@@ -1,7 +1,7 @@
 name: store_desk
 description: Gestión de precios de App Store y Google Play con ajuste por poder adquisitivo.
 publish_to: 'none'
-version: 1.0.2+1
+version: 1.0.3+1
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -16,20 +16,21 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  flutter_riverpod: ^2.6.1
-  http: ^1.2.2
+  flutter_riverpod: ^3.5.0
+  http: ^1.7.0
   flutter_secure_storage_windows: ^4.2.2
   file_selector: ^1.0.3
   path_provider: ^2.1.4
   crypto: ^3.0.3
   material_ui: ^1.11.1
-  cupertino_ui: ^1.1.7
+  cupertino_ui: ^1.1.8
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   fake_async: ^1.3.0
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
 
 flutter:
   # iOS and macOS plugins resolve through Swift Package Manager, never
@@ -40,6 +41,8 @@ flutter:
   generate: true
   assets:
     - assets/branding/app_icon.png
+    - assets/help/help_es.md
+    - assets/help/help_en.md
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/JetBrainsMono-OFL.txt
   fonts:

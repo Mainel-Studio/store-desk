@@ -1,0 +1,486 @@
+# Primeros pasos {#start}
+
+Store Desk gestiona tus apps de App Store, Google Play y Microsoft Store desde un solo sitio: precios regionales, descuentos, textos de la ficha, capturas, versiones y métricas.
+
+## El recorrido básico
+
+1. Conecta tus cuentas en **Ajustes › Cuentas** (App Store Connect, Google Play, Microsoft Store o las que uses).
+2. En **Apps**, pulsa **Recuperar apps** para traer las apps de las tiendas.
+3. Elige una app en el selector de arriba de la barra lateral. Verás sus secciones: **Resumen**, **Precios**, **Ficha** (Textos y Capturas e imágenes) y **Versiones**.
+4. Haz los cambios. Se guardan como **borrador** en este equipo.
+5. Pulsa **Simular** para ver exactamente qué peticiones se enviarían. No se envía nada.
+6. Pulsa **Aplicar** y confirma. Store Desk vuelve a leer la tienda justo antes de enviar.
+7. Revisa el resultado en **Historial**.
+
+## Lo que Store Desk nunca hace
+
+- No envía nada sin que pulses **Aplicar** y confirmes.
+- No envía versiones de App Store a revisión ni publica versiones. Eso lo haces tú en App Store Connect y Play Console.
+- En Google Play, una versión queda siempre en borrador en el carril elegido. La lanzas tú desde Play Console.
+- En Microsoft Store, los cambios van a un envío de Partner Center con **publicación manual**. Solo va a certificación cuando pulsas **Enviar a certificación** en Versiones, y no sale hasta que lo publicas en Partner Center.
+
+> En Google Play, los cambios de textos y capturas sí se envían a revisión al aplicar, porque Google no deja guardarlos sin enviarlos. Si tienes activada la publicación gestionada (Play Console › Resumen de publicación), no se publican hasta que pulses «Publicar» allí.
+
+## La barra lateral
+
+- Arriba, el selector de app. «Todas las apps» muestra el Resumen general y la lista de apps.
+- Un punto junto a una sección indica que tiene un borrador sin aplicar.
+- Abajo ves el estado de cada cuenta (verde: conectada; gris: sin conectar; rojo: con error). Al pulsarlo se abre **Ajustes › Cuentas**.
+- **Ayuda** abre esta guía. En el Mac también está en el menú **Ayuda** (⌘?).
+
+# Configurar las cuentas {#accounts}
+
+Store Desk funciona con una sola tienda o con varias. Las cuentas se configuran en **Ajustes › Cuentas**.
+
+## App Store Connect
+
+1. En App Store Connect, ve a **Usuarios y acceso › Integraciones › App Store Connect API**.
+2. Crea una **clave de equipo** con rol **App Manager** o **Admin**. Las claves de equipo valen para todas las apps de la cuenta.
+3. Anota el **Issuer ID** y el **Key ID** y descarga el archivo **.p8**. Apple solo deja descargarlo una vez: guárdalo en un sitio seguro.
+4. En Store Desk, escribe el Issuer ID y el Key ID, pulsa **Elegir .p8**, elige el archivo y pulsa **Probar y guardar**.
+
+Si la prueba falla, revisa que los dos ID sean de la misma clave y que la clave no esté revocada.
+
+## Google Play
+
+1. En Google Cloud, crea un proyecto (o usa uno que tengas) y activa la **Google Play Android Developer API**.
+2. Crea una **cuenta de servicio** y descarga su clave en formato **JSON**.
+3. En Play Console, ve a **Usuarios y permisos**, invita el correo de la cuenta de servicio y dale acceso a tus apps con permiso para gestionar productos, precios y la ficha de la tienda.
+4. En Store Desk, pulsa **Elegir JSON y guardar** y elige el archivo.
+
+Para que **Recuperar apps** pueda listar tus apps de Google, activa también la **Google Play Developer Reporting API** en el mismo proyecto de Google Cloud (APIs y servicios › Biblioteca). Si no la activas, puedes escribir el package de Android a mano al crear la app.
+
+## Microsoft Store
+
+Microsoft usa una aplicación de Microsoft Entra ID asociada a tu cuenta de Partner Center.
+
+1. En Partner Center, abre **Configuración de la cuenta › Administración de usuarios › Aplicaciones de Microsoft Entra** y pulsa **Agregar aplicaciones de Microsoft Entra** (o crea una nueva).
+2. Dale el rol **Administrador** (Manager). Sin él, Store Desk puede leer pero no cambiar nada.
+3. Abre la aplicación y pulsa **Agregar clave**. Anota el **ID de inquilino**, el **ID de cliente** y la **clave secreta**. La clave solo se ve una vez y caduca: cuando caduque, crea otra y cámbiala aquí.
+4. En Store Desk, escribe los tres datos en **Microsoft Store** y pulsa **Probar y guardar**. Store Desk lista tus apps para comprobar que funciona.
+
+Microsoft Store solo aparece en la barra lateral cuando está conectada.
+
+## Dónde se guardan las claves
+
+- En el Mac, en el llavero de macOS, nunca en archivos de la app. macOS puede pedirte permiso la primera vez que Store Desk lee una clave.
+- En el iPhone y el iPad, en el llavero del dispositivo.
+- En Windows, cifradas para tu cuenta de usuario.
+
+Para cambiar una clave, pulsa **Cambiar .p8** o **Cambiar JSON**. Para quitarla de este equipo, pulsa **Quitar**.
+
+# Informes para el Resumen {#reports}
+
+Las descargas, los ingresos y las puntuaciones del Resumen salen de los informes de cada tienda. Para leerlos, cada cuenta necesita un dato más en **Ajustes › Cuentas**.
+
+## App Store: número de vendedor
+
+1. En App Store Connect, abre **Pagos e informes financieros** y copia tu **número de vendedor** (solo cifras).
+2. En Store Desk, escríbelo en **Número de vendedor** y pulsa **Guardar y comprobar**.
+
+Si dice que no hay informes de los últimos 7 días, revisa el número. Si dice que la clave no tiene permiso, la clave necesita acceso a informes de ventas.
+
+## Google Play: bucket de informes
+
+1. En Play Console, abre **Descargar informes** y pulsa **Copiar URI de Cloud Storage**. Es algo como `gs://pubsite_prod_…`.
+2. En Store Desk, pégalo en **Bucket de informes** y pulsa **Guardar y comprobar**.
+
+Para leer los **ingresos** de Google, la cuenta de servicio necesita además el permiso de cuenta **Ver datos financieros** en Play Console. Sin él, las descargas y las puntuaciones funcionan, pero los ingresos no.
+
+## Copia local de informes
+
+Los informes ya descargados se guardan en este equipo y solo se piden los que faltan. **Borrar copia local** obliga a descargarlos otra vez. Cuidado: Apple solo conserva los informes diarios y mensuales durante un tiempo limitado; los que la tienda ya no tiene no se pueden recuperar.
+
+# AdMob {#admob}
+
+AdMob añade los ingresos por anuncios al Resumen. Es solo lectura.
+
+1. En **Ajustes › Cuentas › AdMob**, pulsa **Enlazar AdMob** e inicia sesión con tu cuenta de Google en el navegador.
+2. Cuando lleguen los datos, pulsa **Asociar apps** para decir a qué app de Store Desk corresponde cada app de AdMob. Las que coinciden se asocian solas. Puedes **Ignorar** las que no quieras ver.
+3. **Actualizar** vuelve a pedir los datos.
+
+Para usar AdMob en el iPhone sin volver a enlazar, en el Mac pulsa **Exportar** (fila «Usar en el iPhone»), pasa el archivo al iPhone por AirDrop o iCloud Drive, impórtalo con **Importar desde el Mac** y borra el archivo después. El archivo no va cifrado y da acceso de lectura a tu cuenta.
+
+**Desenlazar** borra la credencial de este equipo. Los ingresos ya guardados se conservan.
+
+# Apps {#apps}
+
+La página **Apps** (con «Todas las apps» elegido) lista las apps que gestiona Store Desk.
+
+## Traer las apps de las tiendas
+
+Pulsa **Recuperar apps**. Store Desk lee las apps de cada tienda conectada y te deja elegir cuáles añadir. Si una app está en App Store y Google Play con el mismo identificador, Store Desk propone unirlas en una sola («Misma app en varias tiendas»). Una app de Microsoft Store se propone unida a la que se llama igual, porque Partner Center no tiene bundle id. Puedes dejarlas **Separadas**.
+
+## Crear una app a mano
+
+Pulsa **Nueva app**, ponle nombre, elige la app de App Store Connect y escribe el **package de Android**. **Probar** comprueba que la cuenta de Google tiene acceso a ese package.
+
+## Acciones de una app
+
+En el menú de acciones de cada app:
+
+- **Editar**: cambia el nombre o los enlaces con cada tienda. Aquí se enlaza la app de **Microsoft Store** (eliges su app de Partner Center).
+- **Elegir icono…** y **Actualizar icono**: si cada tienda tiene un icono distinto, eliges cuál usa Store Desk.
+- **Unir con una app de otra tienda…**: junta dos apps que son la misma, sean de la tienda que sean y aunque se llamen distinto. Aparecen las apps registradas y las de tus cuentas de las tiendas en las que esta app aún no está.
+- **Separar App Store…**, **Separar Google Play…**, **Separar Microsoft Store…**: saca esa tienda a una app nueva; el resto se queda en esta.
+- **Quitar de Store Desk**: la quita de Store Desk. Las tiendas no cambian y su historial se conserva.
+
+> Una app de Store Desk es un ID de Apple y un package de Google. Una app universal (iOS y macOS en el mismo registro de Apple) es una sola app. Una app de Mac con un registro propio es otra app distinta.
+
+# Resumen y métricas {#overview}
+
+## Resumen de todas las apps
+
+Con «Todas las apps» elegido, **Resumen** muestra los totales de todas tus apps y una tarjeta por app con descargas, ingresos y puntuación.
+
+- **Periodo**: 7 días, 30 días, 90 días, 1 año o Todo. Cada cifra se compara con el periodo anterior.
+- **Ingresos** son siempre ingresos menos reembolsos, en todas las pantallas.
+- **Descargas de Google Play** cuentan todas las instalaciones, reinstalaciones incluidas.
+- **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google; en Microsoft Store, la media de todas las valoraciones por estrellas.
+- **Microsoft Store**: descargas de la app e ingresos de la app y sus complementos, sin impuestos y en dólares. Microsoft no da los reembolsos en su API, así que no se restan.
+- Solo se ven las tarjetas de las tiendas en las que está la app. Si una tienda está enlazada pero su cuenta no está conectada, la tarjeta lo dice.
+- **Pendiente de aplicar** lista los borradores de todas las apps que aún no has aplicado.
+
+## Cómo se actualizan los datos
+
+La primera vez que una cuenta tiene acceso a los informes, Store Desk descarga todo el histórico y lo guarda por días en este equipo. Después solo pide lo nuevo. Cambiar de periodo no usa la red: solo filtra los datos guardados. **Actualizar** (o **Actualizar todas**) fuerza una lectura nueva.
+
+Las tiendas publican los informes con retraso: «Datos hasta el…» indica el último día disponible.
+
+## Resumen de una app
+
+Al elegir una app se abre su Resumen: estado de publicación en cada tienda, cifras del periodo y lo pendiente de aplicar en esa app.
+
+# Precios {#pricing}
+
+En **Precios** ajustas el precio de la app, de los productos (compras dentro de la app) y de las suscripciones en cada país.
+
+## Cómo calcula Store Desk el precio
+
+Para cada país, Store Desk parte de un **precio base en US$**, lo ajusta por **poder adquisitivo** (paridad de poder de compra, PPP) y lo convierte a la moneda local.
+
+- **Factor mín.** y **Factor máx.** limitan cuánto puede bajar o subir el precio respecto al base.
+- **Terminación**: automática, siempre en ,99 o en números redondos.
+- En Apple se elige el **punto de precio** real más cercano. En Google se redondea y se respetan los límites de la tienda (activa **Límite de 10.000 US$** si tu cuenta de Google admite precios más altos).
+- Por defecto se usan los **tipos de cambio de cada tienda**. Si una tienda no da el suyo, se usa el de la tabla PPP y la fila lo avisa: revísala antes de aplicar.
+- Cada app usa la tabla PPP predeterminada, salvo que elijas otra en Precios.
+
+## Cambiar precios
+
+1. Elige un producto en la lista de la izquierda.
+2. Escribe el precio base y ajusta los factores y la terminación.
+3. La tabla muestra para cada país el precio actual, el propuesto y la diferencia. Usa la búsqueda y los filtros (Con cambios, Sin tipo de cambio, Con cambio de respaldo).
+4. Marca los territorios que quieres cambiar (**Todos** o **Ninguno** para ir rápido).
+5. Pulsa **Simular** para ver las peticiones y luego **Aplicar**.
+
+**Exportar CSV** guarda la tabla en un archivo.
+
+## Lo que conviene saber
+
+- **Apple, compras dentro de la app**: se envía el calendario de precios completo. Los precios manuales que no marques se conservan, y los precios con fecha (descuentos o cambios programados) también.
+- **Apple, suscripciones**: por defecto los suscriptores actuales conservan su precio. Se cambia en **Ajustes › General**.
+- **Google**: solo se cambian las regiones que el producto ya tiene configuradas. En suscripciones, el precio nuevo es para suscriptores nuevos; la migración de los actuales se hace en Play Console.
+- El precio de la app en Google Play se gestiona en Play Console. Las apps gratis no se editan.
+
+# Descuentos {#discounts}
+
+Los descuentos temporales se crean desde **Precios**, con el producto elegido: **Mostrar descuentos › Nuevo descuento**.
+
+1. Escribe el **porcentaje** (de 1 a 99), el **primer día** y el **último día** (incluido). Los días se interpretan en la zona horaria que se indica, igual para las dos tiendas.
+2. Elige las **tiendas**.
+3. Revisa la tabla: las filas con ⚠ tienen un descuento real que se aleja más de 5 puntos del pedido o están en el precio mínimo de la tienda.
+4. Pulsa **Simular** y luego **Aplicar**.
+
+Límites:
+
+- Un descuento dura como mucho un año y empieza como pronto mañana (hora del Pacífico en App Store).
+- Solo puede haber un descuento programado o activo por producto.
+- En App Store, el producto debe estar aprobado.
+- De momento no hay descuentos para el precio de la app ni para suscripciones.
+
+Para quitar un descuento, retíralo desde su fila en la lista de descuentos y confirma con **Retirar**. Un descuento creado fuera de Store Desk se retira desde App Store Connect.
+
+# Tablas PPP {#ppp}
+
+En **Ajustes › PPP** están los índices de nivel de precios por país y los tipos de cambio de respaldo que usa el cálculo de precios.
+
+- **Por defecto** son los valores de fábrica. Es de solo lectura: **Duplicar** crea una copia que sí puedes cambiar.
+- **Nueva PPP** crea una tabla nueva. **Usar por defecto** la hace la predeterminada para todas las apps.
+- Cada cambio guardado crea una **versión nueva**. Puedes abrir versiones anteriores; guardar una crea otra versión con esos valores.
+- **Importar CSV…** carga valores en formato `ISO;valor` (índices, EE. UU. = 1) o `MONEDA;unidades por 1 US$` (tipos de cambio).
+- **Descargar tipos actuales** (ExchangeRate-API) y **Descargar del Banco Mundial** (índice de nivel de precios) traen datos públicos. Solo funcionan en una tabla tuya, no en la de fábrica.
+
+Si un valor es más del doble o menos de la mitad del de fábrica (o un tipo de cambio más del triple o menos de un tercio), Store Desk pide confirmación por si es un error al teclear.
+
+El Historial guarda qué tabla y versión se usó en cada cambio de precios.
+
+# Textos de la ficha {#texts}
+
+En **Textos** editas los textos de la ficha de cada tienda, por idioma.
+
+## Qué campos hay
+
+- **App Store**: nombre, subtítulo, URL de la política de privacidad y URL de soporte (de toda la ficha); descripción, palabras clave y texto promocional (de la versión).
+- **Google Play**: título, descripción corta y descripción completa.
+- **Microsoft Store**: descripción, descripción corta, características y palabras clave (una por línea) y novedades de esta versión. El nombre es uno de tus nombres reservados y se cambia en Partner Center.
+- Las **novedades** se escriben en **Versiones**, al preparar la versión.
+
+Cada campo lleva una etiqueta: **Versión** (sale con esa versión) o **Toda la ficha** (cambia para todos en cuanto se aprueba).
+
+## Campos en solo lectura
+
+En App Store, la descripción, las palabras clave y las novedades solo se pueden cambiar si hay una versión en preparación. El nombre y el subtítulo, si hay información de app editable. Para desbloquearlos, pulsa **Preparar versión**, escribe el número y aplica: la versión se crea al aplicar, junto con los textos.
+
+## Editar
+
+- La lista de idiomas muestra cuáles tienen cambios o avisos. Usa los filtros **Con cambios** y **Con avisos**.
+- Store Desk avisa de lo que la tienda rechazaría: textos que pasan del límite, campos obligatorios vacíos, palabras clave repetidas o que ya están en el nombre, espacios junto a las comas.
+- **Añadir idioma…** da de alta un idioma nuevo; puedes copiar los textos de otro.
+- **Copiar URL a otros idiomas…** rellena las URL de privacidad y de soporte en los idiomas que no las tienen.
+- **Descartar** vuelve un campo, un idioma o todo el borrador al texto de la tienda.
+
+## Simular y aplicar
+
+**Simular** muestra lo que se enviará, lo que no se incluye y por qué, y los **conflictos**: textos que cambiaron en la tienda después de que empezaras a editar. **Aplicar** vuelve a leer la tienda y no envía un campo que haya cambiado entretanto.
+
+> Leer Google Play abre y cierra una edición. Si alguien tiene otra edición abierta con la misma cuenta, puede interrumpirla.
+
+## Microsoft Store
+
+Los textos se leen del envío en curso de Partner Center o, si no hay, del último publicado. Al aplicar, Store Desk crea un envío nuevo (copia del último publicado) o usa el que está sin enviar, pone los textos y lo guarda con publicación manual. **No lo envía a certificación**: eso lo haces en **Versiones** o en Partner Center, cuando el envío tenga todo lo que quieres.
+
+Límites: 20 características de 200 caracteres y 7 palabras clave de 40 caracteres, con 21 palabras en total.
+
+> Si un envío ya está en certificación, no se puede cambiar nada hasta que termine. Y si editas en Partner Center un envío que creó Store Desk, Microsoft ya no deja cambiarlo desde la API: termina ese envío allí.
+
+# Importar borrador (fichas desde una carpeta) {#import}
+
+**Importar borrador…**, en **Textos**, carga de una vez los textos y las imágenes de una app desde una carpeta del disco. Sirve para preparar una versión con muchos idiomas sin rellenar campo a campo. No se envía nada a las tiendas: después revisas, simulas y aplicas como siempre.
+
+## Estructura de la carpeta
+
+```
+<carpeta>/
+├── fichas.json                  textos (obligatorio)
+├── es/                          un idioma, como en el JSON
+│   ├── app-store/
+│   │   ├── iphone/              capturas de iPhone
+│   │   ├── ipad-13/             capturas de iPad 13"
+│   │   ├── header.png           cabecera (opcional)
+│   │   └── search-results.png   búsqueda (opcional)
+│   └── google-play/
+│       ├── 01-….png             capturas de teléfono
+│       ├── tablet-7/            tablet 7" (opcional)
+│       ├── tablet-10/           tablet 10" (opcional)
+│       └── feature-graphic.png  gráfico destacado (opcional)
+└── ja/ …
+```
+
+- El nombre de cada carpeta de idioma tiene que coincidir con una clave del JSON (`es`, `ja`, `zh-Hans`…). Las carpetas que no coinciden se ignoran. Pueden estar a cualquier profundidad.
+- Imágenes PNG o JPEG, de hasta 50 MB. Se colocan por orden de nombre: numéralas (`01-`, `02-`…).
+- Todo es opcional menos el JSON. Una carpeta que solo tiene `google-play/` solo cambia las imágenes de Google Play.
+
+## El JSON de textos
+
+Store Desk lee el primer `.json` de la carpeta con esta forma (hasta 5 MB). La clave de primer nivel es el idioma:
+
+```
+{
+  "es": {
+    "ios_locale": "es-ES",
+    "play_locale": "es-ES",
+    "ios": {
+      "name": "…", "subtitle": "…",
+      "keywords": "…,…,…", "promo": "…",
+      "description": "…", "whats_new": "…",
+      "privacy_url": "…", "support_url": "…"
+    },
+    "play": { "title": "…", "short": "…", "full": "…" }
+  }
+}
+```
+
+- `ios_locale` es el código de App Store (`es-ES`, `ja`, `zh-Hans`…) y `play_locale` el de Google Play (`es-ES`, `ja-JP`…). Sin uno de ellos, ese idioma no se toca en esa tienda. Hace falta al menos uno.
+- Cualquier campo se puede omitir. Los vacíos se ignoran.
+- Las notas de versión de Google Play no van aquí: se escriben en **Versiones**.
+
+## Dónde va cada imagen
+
+- `app-store/iphone/` y `app-store/ipad-13/`: al primer tamaño de iPhone o de iPad que acepte todas las imágenes, hasta 10.
+- `app-store/header.*`: cabecera de la página de producto (3840×1646 o 5244×2950, PNG sin transparencia).
+- `app-store/search-results.*`: imagen de resultados de búsqueda (de 1920×1280 a 3840×2560, o 5244×2950).
+- `google-play/*`: capturas de teléfono, de 2 a 8.
+- `google-play/tablet-7/` y `tablet-10/`: capturas de tablet, hasta 8.
+- `google-play/feature-graphic.*`: gráfico destacado, 1024×500.
+
+## Qué hace la importación
+
+1. Elige la carpeta. Store Desk la lee junto con las fichas actuales de las tiendas.
+2. Un resumen muestra cuántos campos de texto, idiomas nuevos, ranuras e imágenes se importan, y los avisos de lo que se salta. Si algo no cuadra, cancela: no se guarda nada hasta que pulses **Guardar en el borrador**.
+3. Cada texto entra en el borrador como un cambio sobre el valor actual de la tienda. Los idiomas que la tienda no tiene se añaden como idiomas nuevos. Cada ranura importada sustituye a la del borrador; lo demás se conserva.
+
+> En App Store, los textos necesitan una versión editable o una versión preparada en Store Desk. Prepárala antes de importar.
+
+## Orden para aplicar
+
+1. **Textos › Simular › Aplicar**, para que los idiomas nuevos existan en cada tienda.
+2. **Capturas e imágenes › Aplicar**, primero App Store y luego Google Play.
+3. Envía la versión a revisión tú mismo en App Store Connect y Play Console.
+
+Para llenar una segunda ranura del mismo tipo (por ejemplo otro tamaño de iPhone), importa otra carpeta que solo tenga el JSON y las carpetas `iphone`. Cada importación sustituye solo las ranuras que llena.
+
+# Capturas e imágenes {#screenshots}
+
+En **Capturas e imágenes** gestionas las capturas y las imágenes promocionales de cada tienda, por idioma y dispositivo.
+
+## La matriz
+
+La vista principal es una tabla: una fila por idioma y una columna por dispositivo. Cada celda indica si está igual que en la tienda, si tiene un borrador sin aplicar, si falta una obligatoria, si una imagen no sirve o si el idioma no existe en esa tienda. Usa la búsqueda, los filtros (**Con cambios**, **Incompletos**, **Con problemas**) y **Solo dispositivos principales** para centrarte.
+
+Puedes seleccionar varios idiomas y:
+
+- **Copiar capturas desde otro idioma…**
+- **Vaciar ranura…**: deja vacía una columna; al aplicar se quitan de la tienda sus imágenes. Útil para dejar un tamaño que ya no usas.
+- **Dejar como en la tienda**: quita del borrador lo que habías cambiado.
+
+## Editar un idioma
+
+Pulsa un idioma para abrir su editor. Cada dispositivo es un grupo plegable que muestra lo que hay en la tienda y el borrador. La **biblioteca** de la derecha guarda tus imágenes (se copian a Store Desk); filtra solo las que sirven para el grupo abierto. Puedes ordenar, sacar o añadir imágenes, traerlas de otro idioma o usar las de App Store en Google Play.
+
+## Imágenes promocionales
+
+- **App Store**: cabecera de la página de producto e imagen de resultados de búsqueda, una por dispositivo. Van con la versión en preparación y solo se ven en iOS y iPadOS 27 o posterior.
+- **Google Play**: gráfico destacado (1024×500), icono (512×512) y banner de TV (solo apps de Android TV).
+
+## Aplicar
+
+- **App Store**: se sustituyen las capturas de las ranuras que cambian. La versión tiene que estar en preparación. App Store tarda un poco en procesar cada imagen.
+- **Google Play**: primero **Subir y validar**, que prueba las ranuras en una edición temporal sin enviar nada. Después eliges **Enviar a revisión en Google Play** o **Conservar borrador local**.
+
+Si App Store aún procesa las imágenes o algo queda a medias, la ranura lo dice: vuelve a aplicar en unos minutos.
+
+# Versiones {#versions}
+
+**Versiones** muestra las versiones de la app en cada tienda y te deja preparar la siguiente. Store Desk prepara la versión; nunca la envía a revisión ni la publica.
+
+## Ver las versiones
+
+Cada tienda tiene su tarjeta con el estado de la versión (en preparación, en revisión, lista para publicar, publicada…), la build o los códigos de versión, el tipo de publicación y el porcentaje de despliegue. Debajo, **Contenido de la versión por idioma** resume novedades, capturas, imágenes promocionales y textos, y lista los idiomas que piden atención.
+
+## Preparar una versión nueva
+
+Pulsa **Preparar versión nueva** y escribe el **número de versión**. Después, para cada tienda:
+
+**App Store**
+
+- **Plataforma** (si la app tiene varias).
+- **Build**: elige una ya procesada. Store Desk no sube binarios de Apple: súbela antes con Xcode o Transporter.
+- **Publicación**: manual, al aprobarse o programada (con fecha).
+- **Despliegue en 7 días**: activar o quitar el lanzamiento gradual.
+- **Novedades** por idioma.
+
+**Google Play**
+
+- **Carril**: producción, pruebas abiertas, cerradas, internas o uno propio.
+- **App bundle (.aab)**, opcional: se sube al aplicar y su versionCode se añade a la versión. Sin .aab, marca un versionCode que ya esté en Google Play.
+- **Nombre del lanzamiento** y **novedades** por idioma (hasta 500 caracteres). **Copiar de App Store** reutiliza las de Apple.
+
+Luego **Simular** y **Aplicar**. En App Store se crea la versión y se rellenan sus datos. En Google Play la versión queda **en borrador** en el carril elegido; la lanzas tú desde Play Console.
+
+> En el Mac, el permiso para leer el .aab dura mientras Store Desk está abierto. Si cierras la app antes de aplicar, vuelve a elegir el archivo.
+
+**Descartar borrador** borra lo preparado en este equipo, sin tocar las tiendas.
+
+## Microsoft Store
+
+Si la app está en Microsoft Store, arriba aparece su tarjeta: el envío en curso (su estado, sus paquetes y lo que dice Microsoft) y el último publicado.
+
+- **Subir paquete MSIX**: elige el .msix (o .msixbundle) y confirma. Se añade al envío sin enviar (o a uno nuevo) y se sube a Partner Center. No se envía a certificación.
+- **Enviar a certificación**: manda el envío en curso, con todo lo que lleva (textos, paquetes…), a certificación de Microsoft con **publicación manual**. Cuando Microsoft lo apruebe, lo publicas tú en Partner Center.
+
+# Borradores y «Pendiente de aplicar» {#drafts}
+
+Todo lo que cambias en Textos, Capturas e imágenes y Versiones se guarda como borrador en este equipo hasta que lo aplicas. Puedes cerrar Store Desk y seguir otro día.
+
+- En la barra lateral, un punto marca las secciones con borrador.
+- **Pendiente de aplicar**, en el Resumen, lista los borradores de todas las apps; **Abrir** te lleva a cada uno.
+- La barra **Pendiente de aplicar** de cada pantalla resume lo que cambiará y tiene **Descartar**.
+- Los borradores no se comparten entre equipos: lo que preparas en el Mac no aparece en el iPhone.
+
+# Historial {#history}
+
+**Historial** guarda todo lo que se ha enviado a las tiendas, agrupado por día: precios, descuentos, textos, versiones y capturas.
+
+- Filtra por tipo, busca por app o detalle, o marca **Solo con fallos**.
+- Cada entrada indica si se aplicó, quedó parcial o falló. Ábrela para ver el detalle de cada petición.
+- El historial es local: no se borra al quitar una app.
+
+# Ajustes {#settings}
+
+## General
+
+- **Apariencia**: sistema, claro u oscuro.
+- **Idioma**: sistema, español o inglés.
+- **Usar los tipos de cambio de cada tienda**: si se desactiva, se usan los de la tabla PPP.
+- **Mantener el precio a los suscriptores actuales de Apple**: si se desactiva, las bajadas se aplican a todos y las subidas piden su consentimiento.
+- **Versión de regiones de Google Play**: solo de respaldo; cámbiala si Google pide una más reciente.
+- **Copiar copia de seguridad**: copia al portapapeles tus datos locales (apps, ajustes, tablas, historial). No incluye las claves.
+- **Modo demo**: ver más abajo.
+
+## Modo demo
+
+Con el **Modo demo** activado, Store Desk muestra apps de ejemplo con datos inventados y la publicación en tiendas desactivada. Sirve para explorar la app o hacer capturas sin tocar tus cuentas. Al desactivarlo (o al reiniciar la app) vuelves a tus datos.
+
+# Agentes de IA (MCP) {#mcp}
+
+El **servidor MCP** deja que los agentes de IA de este ordenador (Claude, Cursor…) consulten tus apps, productos, precios, textos, versiones y capturas. Es **solo lectura**: un agente no puede cambiar nada en las tiendas.
+
+1. En **Ajustes › Cuentas › Servidor MCP**, activa **Atender a los agentes de IA**.
+2. En **Cómo conectar un agente**, copia el bloque de tu agente (Claude Code, Cursor u otros, Claude Desktop). Ya lleva la dirección y la clave.
+3. Pégalo en la configuración del agente.
+
+- Solo funciona con Store Desk abierto y solo desde este ordenador.
+- No compartas la clave. **Nueva clave** invalida la anterior al momento; tendrás que actualizarla en cada agente.
+- Si dice que el puerto está ocupado, cierra el otro programa que lo usa y pulsa **Reintentar**.
+
+# Widgets {#widgets}
+
+Store Desk tiene widgets para el escritorio del Mac y la pantalla de inicio del iPhone y el iPad, en tamaño pequeño y mediano. Muestran descargas e ingresos del periodo que elijas (hoy, 7 días, 30 días, 90 días o este mes), la comparación con el periodo anterior y cuántos borradores tienes sin aplicar.
+
+Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cuando para que se actualicen.
+
+# Problemas frecuentes {#troubleshooting}
+
+## Google Play
+
+- **«Envía esta app a revisión automáticamente»**: Google no deja guardar cambios sin enviarlos en algunas apps. No se ha aplicado nada. Revisa Play Console › Resumen de publicación.
+- **Límite diario de Google**: Google limita las consultas y los cambios guardados por día. Se renuevan a medianoche de California (hacia las 9:00 en España).
+- **No se listan mis apps**: activa la Google Play Developer Reporting API o escribe el package a mano.
+- **Sin ingresos de Google**: falta el permiso «Ver datos financieros» de la cuenta de servicio.
+
+## Microsoft Store
+
+- **«Hay un envío en curso»**: el envío ya está en certificación o publicándose. Espera a que acabe.
+- **La API no puede cambiar el envío**: se editó en Partner Center. Termínalo o bórralo allí.
+- **No se conecta**: revisa que la aplicación de Entra ID tenga el rol Administrador en Partner Center y que la clave secreta no haya caducado.
+
+## App Store
+
+- **Campos en solo lectura**: prepara una versión nueva (en Textos o en Versiones).
+- **«App Store aún procesa las imágenes»**: espera unos minutos y vuelve a aplicar.
+- **No hay builds**: sube la build con Xcode o Transporter y espera a que termine de procesarse.
+
+## En general
+
+- **La tienda está ocupada (503)**: Store Desk envía por lotes y reintenta solo.
+- **«La tienda cambió»**: alguien cambió algo en la tienda mientras editabas. No se envió nada: vuelve a simular.
+- **macOS pide permiso para el llavero**: pulsa «Permitir siempre» para que Store Desk pueda leer sus claves.
+- **No se pudo leer el archivo de datos locales**: Store Desk guarda una copia del archivo tal como estaba y te dice dónde.
+
+# Tus datos {#data}
+
+- Store Desk se conecta directamente a App Store Connect, Google Play, Microsoft Partner Center y AdMob. No hay ningún servidor intermedio.
+- Las claves van al llavero (o, en Windows, cifradas para tu usuario).
+- Las apps, los ajustes, los borradores y el historial están en un archivo local. En el Mac: `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
+- Las imágenes que añades a la biblioteca se copian a la carpeta de Store Desk.
+- Store Desk no incluye ningún modelo de IA. Un agente conectado por MCP solo recibe lo que pide.

@@ -5,7 +5,8 @@ import 'pricing_engine.dart';
 /// Avance de una carga larga: elementos hechos y total.
 typedef ProgressCallback = void Function(int done, int total);
 
-enum Store { apple, google }
+/// Las tiendas con las que trabaja Store Desk. El orden es el de la interfaz.
+enum Store { apple, google, microsoft }
 
 /// Tipo de producto. `app`: el precio de la propia app (solo App Store).
 enum ProductKind { app, iap, subscription }
@@ -20,7 +21,11 @@ extension ProductKindLabel on ProductKind {
 }
 
 extension StoreLabel on Store {
-  String get label => this == Store.apple ? 'App Store' : 'Google Play';
+  String get label => switch (this) {
+        Store.apple => 'App Store',
+        Store.google => 'Google Play',
+        Store.microsoft => 'Microsoft Store',
+      };
 }
 
 class AppleCredentials {
@@ -255,13 +260,16 @@ class PriceRow {
       (current == null || (current!.amount - proposed!.amount).abs() > 0.0001);
 }
 
-/// Registro local de una app (une App Store y Google Play).
+/// Registro local de una app (une App Store, Google Play y Microsoft Store).
 class LinkedApp {
   final String id;
   final String name;
   final String? appleAppId;
   final String? bundleId;
   final String? googlePackage;
+
+  /// Microsoft Store: el Store ID de la app en Partner Center (9N…).
+  final String? microsoftStoreId;
   final PricingSettings settings;
 
   /// Precio base en USD por clave de producto.
@@ -277,21 +285,63 @@ class LinkedApp {
     this.appleAppId,
     this.bundleId,
     this.googlePackage,
+    this.microsoftStoreId,
     this.settings = const PricingSettings(),
     this.basePrices = const {},
     this.iconStore,
   });
+
+  /// El identificador de la app en esa tienda; null si no está enlazada.
+  String? idIn(Store store) => switch (store) {
+        Store.apple => appleAppId,
+        Store.google => googlePackage,
+        Store.microsoft => microsoftStoreId,
+      };
+
+  /// Está enlazada a esa tienda.
+  bool linkedTo(Store store) => (idIn(store) ?? '').isNotEmpty;
+
+  /// Las tiendas enlazadas, en el orden de [Store.values].
+  List<Store> get linkedStores => [
+        for (final s in Store.values)
+          if (linkedTo(s)) s
+      ];
+
+  /// Copia con el enlace a [store] tomado de [from] (sus identificadores,
+  /// o ninguno si [from] no está en esa tienda). Unir y separar apps solo
+  /// pasan por aquí y por [withoutStore], así que una tienda nueva solo
+  /// toca estos dos métodos e [idIn].
+  LinkedApp withStoreFrom(Store store, LinkedApp from) => switch (store) {
+        Store.apple => from.linkedTo(store)
+            ? copyWith(appleAppId: from.appleAppId, bundleId: from.bundleId)
+            : withoutStore(store),
+        Store.google => from.linkedTo(store)
+            ? copyWith(googlePackage: from.googlePackage)
+            : withoutStore(store),
+        Store.microsoft => from.linkedTo(store)
+            ? copyWith(microsoftStoreId: from.microsoftStoreId)
+            : withoutStore(store),
+      };
+
+  /// Copia sin el enlace a [store].
+  LinkedApp withoutStore(Store store) => copyWith(
+        clearApple: store == Store.apple,
+        clearGoogle: store == Store.google,
+        clearMicrosoft: store == Store.microsoft,
+      );
 
   LinkedApp copyWith({
     String? name,
     String? appleAppId,
     String? bundleId,
     String? googlePackage,
+    String? microsoftStoreId,
     PricingSettings? settings,
     Map<String, double>? basePrices,
     Store? iconStore,
     bool clearApple = false,
     bool clearGoogle = false,
+    bool clearMicrosoft = false,
     bool clearIconStore = false,
   }) =>
       LinkedApp(
@@ -301,6 +351,8 @@ class LinkedApp {
         bundleId: clearApple ? null : (bundleId ?? this.bundleId),
         googlePackage:
             clearGoogle ? null : (googlePackage ?? this.googlePackage),
+        microsoftStoreId:
+            clearMicrosoft ? null : (microsoftStoreId ?? this.microsoftStoreId),
         settings: settings ?? this.settings,
         basePrices: basePrices ?? this.basePrices,
         iconStore: clearIconStore ? null : (iconStore ?? this.iconStore),
@@ -312,6 +364,7 @@ class LinkedApp {
         'appleAppId': appleAppId,
         'bundleId': bundleId,
         'googlePackage': googlePackage,
+        if (microsoftStoreId != null) 'microsoftStoreId': microsoftStoreId,
         'settings': settings.toJson(),
         'basePrices': basePrices,
         if (iconStore != null) 'iconStore': iconStore!.name,
@@ -323,6 +376,7 @@ class LinkedApp {
         appleAppId: j['appleAppId'] as String?,
         bundleId: j['bundleId'] as String?,
         googlePackage: j['googlePackage'] as String?,
+        microsoftStoreId: j['microsoftStoreId'] as String?,
         settings: PricingSettings.fromJson(
             (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {}),
         basePrices: ((j['basePrices'] as Map?) ?? const {})
@@ -385,7 +439,8 @@ class HistoryEntry {
         appId: j['appId'] as String? ?? '',
         productKey: j['productKey'] as String? ?? '',
         productName: j['productName'] as String? ?? '',
-        store: (j['store'] == 'google') ? Store.google : Store.apple,
+        store: Store.values.where((s) => s.name == j['store']).firstOrNull ??
+            Store.apple,
         changed: (j['changed'] as num?)?.toInt() ?? 0,
         failed: (j['failed'] as num?)?.toInt() ?? 0,
         details: ((j['details'] as List?) ?? const [])

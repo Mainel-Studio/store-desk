@@ -23,6 +23,12 @@ String listingFieldLabel(AppLocalizations l, ListingField f) => switch (f) {
       ListingField.googleShortDescription =>
         l.listingFieldGoogleShortDescription,
       ListingField.googleFullDescription => l.listingFieldGoogleFullDescription,
+      ListingField.microsoftDescription => l.listingFieldMicrosoftDescription,
+      ListingField.microsoftShortDescription =>
+        l.listingFieldMicrosoftShortDescription,
+      ListingField.microsoftFeatures => l.listingFieldMicrosoftFeatures,
+      ListingField.microsoftKeywords => l.listingFieldMicrosoftKeywords,
+      ListingField.microsoftReleaseNotes => l.listingFieldMicrosoftReleaseNotes,
     };
 
 String _fieldByName(AppLocalizations l, String name) {
@@ -43,6 +49,13 @@ String listingReasonText(AppLocalizations l, String reason) {
     'noAppleReading' => l.listingReasonNoAppleReading,
     'noGoogleApp' => l.listingReasonNoGoogleApp,
     'noGoogleReading' => l.listingReasonNoGoogleReading,
+    'noMicrosoftApp' => l.listingReasonNoMicrosoftApp,
+    'noMicrosoftReading' => l.listingReasonNoMicrosoftReading,
+    'microsoftNotPublished' => l.listingReasonMicrosoftNotPublished,
+    'microsoftSubmissionBusy' => l.listingReasonMicrosoftBusy(detail),
+    'tooManyLines' => l.listingTooManyLines(detail),
+    'lineTooLong' => l.listingLineTooLong(detail),
+    'tooManyWords' => l.listingTooManyWords(detail),
     'unknownLocale' => l.listingReasonUnknownLocale,
     'noLocalizationId' => l.listingReasonNoLocalizationId,
     'platformMismatch' => l.listingReasonPlatformMismatch(detail),
@@ -82,6 +95,7 @@ class ListingComputed {
     this.missing = const [],
     this.appleError,
     this.googleError,
+    this.microsoftError,
   });
   final ListingPlan plan;
 
@@ -90,6 +104,7 @@ class ListingComputed {
   final List<ListingSkip> missing;
   final Object? appleError;
   final Object? googleError;
+  final Object? microsoftError;
 
   List<ListingSkip> get skipped => [...plan.skipped, ...missing];
   bool get hasSteps => plan.steps.isNotEmpty;
@@ -100,14 +115,17 @@ ListingComputed computeListingPlan(
   required ListingDraft draft,
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
   Object? appleError,
   Object? googleError,
+  Object? microsoftError,
 }) {
   final preview = previewListingPlan(
       requests: kListingRequests,
       app,
       apple: apple,
       google: google,
+      microsoft: microsoft,
       draft: draft);
   return ListingComputed(
     plan: preview.plan,
@@ -115,6 +133,7 @@ ListingComputed computeListingPlan(
     missing: preview.missing,
     appleError: appleError,
     googleError: googleError,
+    microsoftError: microsoftError,
   );
 }
 
@@ -145,6 +164,9 @@ String listingStepTitle(AppLocalizations l, ListingStep s) => switch (s.kind) {
       ListingStepKind.patchListing => l.listingStepPatchListing,
       ListingStepKind.validate => l.listingStepValidate,
       ListingStepKind.commit => l.listingStepCommit,
+      ListingStepKind.createSubmission => l.listingStepCreateSubmission,
+      ListingStepKind.updateSubmissionListing =>
+        l.listingStepUpdateSubmissionListing,
     };
 
 String _cellName(AppLocalizations l, DraftKey k) =>
@@ -171,6 +193,13 @@ class ListingSummary {
         case ListingStepKind.createVersionLoc:
         case ListingStepKind.putListing:
           for (final loc in {for (final c in s.changes) c.key.locale}) {
+            additions.add(l.listingConfirmAddLocale(loc, s.store.label));
+          }
+        case ListingStepKind.updateSubmissionListing:
+          for (final loc in {
+            for (final c in s.changes)
+              if (c.before == null) c.key.locale
+          }) {
             additions.add(l.listingConfirmAddLocale(loc, s.store.label));
           }
         default:
@@ -226,6 +255,7 @@ class ListingPlanView extends StatelessWidget {
         for (final e in [
           (Store.apple, computed.appleError),
           (Store.google, computed.googleError),
+          (Store.microsoft, computed.microsoftError),
         ])
           if (e.$2 != null)
             Padding(
@@ -371,6 +401,8 @@ Future<bool> showListingConfirmDialog(BuildContext context,
                   _Warning(l.listingConfirmMissingUrls(
                       localesMissingUrls(plan).join(', '))),
                 if (hasGoogle) _Warning(l.listingConfirmGoogleWarning),
+                if (plan.steps.any((s) => s.store == Store.microsoft))
+                  _Warning(l.listingMicrosoftPending),
                 _Warning(l.listingConfirmNote),
                 ListingPlanView(computed: computed),
               ]),

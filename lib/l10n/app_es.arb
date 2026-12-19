@@ -60,21 +60,40 @@
   },
   "aboutDescription": "Precios, textos, capturas y versiones de tus apps en App Store y Google Play.",
   "aboutCopyright": "© 2026 Mainel Studio. Licencia GPL-3.0.",
+  "aboutWebsiteTooltip": "Abrir la web de Mainel Studio",
   "aboutLicenses": "Licencias",
   "aboutClose": "Cerrar",
   "kindApp": "App",
   "kindIap": "Producto",
   "kindSubscription": "Suscripción",
   "cancel": "Cancelar",
-  "splitAppTitle": "Separar «{name}»",
-  "@splitAppTitle": {
+  "splitStoreTitle": "Separar {store}",
+  "@splitStoreTitle": {
     "placeholders": {
-      "name": {
+      "store": {
         "type": "String"
       }
     }
   },
-  "splitAppBody": "Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.",
+  "splitStoreBody": "Quedarán dos apps: esta con {rest} y una nueva con {store}. Los precios base y los borradores de {store} se van con la nueva.",
+  "@splitStoreBody": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "splitStore": "Separar {store}…",
+  "@splitStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "split": "Separar",
   "removeAppTitle": "Quitar «{name}»",
   "@removeAppTitle": {
@@ -92,8 +111,7 @@
   "edit": "Editar",
   "chooseIcon": "Elegir icono…",
   "refreshIcon": "Actualizar icono",
-  "mergeWithGoogle": "Unir con una app de Google Play…",
-  "mergeWithApple": "Unir con una app de App Store…",
+  "mergeWithOther": "Unir con una app de otra tienda…",
   "removeFromStoreDesk": "Quitar de Store Desk",
   "differentSettings": "Ajustes distintos",
   "mergeLosesSettingsBody": "«{other}» tiene sus propios ajustes de cálculo. Se conservan los de «{app}» y se pierden los de «{other}». Los precios base de las dos se conservan.",
@@ -209,7 +227,7 @@
       }
     }
   },
-  "sameAppBothStores": "Misma app en las dos tiendas",
+  "sameAppBothStores": "Misma app en varias tiendas",
   "separate": "Separadas",
   "iconOfApp": "Icono de «{name}»",
   "@iconOfApp": {
@@ -3241,5 +3259,91 @@
       }
     }
   },
-  "releaseSkipBundleCodeChanged": "Google leyó otro versionCode en el .aab: no se ha cambiado nada."
+  "releaseSkipBundleCodeChanged": "Google leyó otro versionCode en el .aab: no se ha cambiado nada.",
+  "help": "Ayuda",
+  "helpShortcut": "Ayuda (⌘?)",
+  "helpTitle": "Ayuda",
+  "helpSubtitle": "Cómo funciona Store Desk, paso a paso.",
+  "helpSearch": "Buscar en la ayuda",
+  "helpNoMatches": "Ningún tema coincide con la búsqueda.",
+  "helpLoadError": "No se pudo abrir la guía.",
+  "helpTopics": "Temas",
+  "helpNext": "Siguiente: {topic}",
+  "@helpNext": {"placeholders": {"topic": {"type": "String"}}},
+  "overviewNoStoreLinked": "Esta app no está enlazada a ninguna tienda. Enlázala en Apps.",
+  "@overviewNoStoreLinked": {"description": "Resumen de una app sin ninguna tienda enlazada."},
+  "overviewNoAccount": "Falta conectar la cuenta de esta tienda",
+  "@overviewNoAccount": {"description": "Cifra del Resumen: la app está enlazada a la tienda pero la cuenta no está conectada."},
+  "coreNotMicrosoftCredentials": "Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).",
+  "@coreNotMicrosoftCredentials": {"description": "Error: credencial de Microsoft incompleta."},
+  "microsoftKeyHelp": "En Partner Center, Configuración de la cuenta › Administración de usuarios › Aplicaciones de Microsoft Entra: añade una aplicación con el rol Manager y crea una clave. Copia aquí el ID de inquilino, el ID de cliente y la clave.",
+  "@microsoftKeyHelp": {"description": "Ayuda de la tarjeta de Microsoft Store en Cuentas."},
+  "microsoftTenantId": "ID de inquilino",
+  "@microsoftTenantId": {"description": "Campo de la credencial de Microsoft (Entra ID tenant)."},
+  "microsoftClientId": "ID de cliente",
+  "@microsoftClientId": {"description": "Campo de la credencial de Microsoft (Entra ID client)."},
+  "microsoftClientSecret": "Clave secreta",
+  "@microsoftClientSecret": {"description": "Campo de la credencial de Microsoft (Entra ID client secret)."},
+  "microsoftSecretKept": "Guardada. Déjala vacía para conservarla.",
+  "@microsoftSecretKept": {"description": "Bajo el campo de la clave secreta de Microsoft cuando ya hay una guardada."},
+  "microsoftMissingFields": "Escribe el ID de inquilino, el ID de cliente y la clave secreta.",
+  "@microsoftMissingFields": {"description": "Aviso al guardar la credencial de Microsoft incompleta."},
+  "connectMicrosoftToLink": "Conecta Microsoft Store en Ajustes › Cuentas para enlazar la app.",
+  "@connectMicrosoftToLink": {"description": "Editor de app: sin cuenta de Microsoft."},
+  "appInPartnerCenter": "App en Partner Center",
+  "@appInPartnerCenter": {"description": "Editor de app: campo para elegir la app de Microsoft Store."},
+  "microsoftAppsError": "No se pudieron leer las apps de Partner Center: {error}",
+  "@microsoftAppsError": {"description": "Editor de app: error al listar las apps de Microsoft.", "placeholders": {"error": {"type": "String"}}},
+  "listingFieldMicrosoftDescription": "Descripción",
+  "listingFieldMicrosoftShortDescription": "Descripción corta",
+  "listingFieldMicrosoftFeatures": "Características (una por línea)",
+  "listingFieldMicrosoftKeywords": "Palabras clave (una por línea)",
+  "listingFieldMicrosoftReleaseNotes": "Novedades de esta versión",
+  "listingStepCreateSubmission": "Crear un envío en Partner Center (copia del último publicado)",
+  "listingStepUpdateSubmissionListing": "Cambiar los textos del envío (sin enviarlo a certificación)",
+  "listingReasonNoMicrosoftApp": "La app no está vinculada a Microsoft Store.",
+  "listingReasonNoMicrosoftReading": "No se pudo leer Microsoft Store.",
+  "listingReasonMicrosoftNotPublished": "La app aún no tiene ningún envío en Microsoft Store: el primero se hace desde Partner Center.",
+  "listingReasonMicrosoftBusy": "Hay un envío de Microsoft Store en curso ({status}): no se puede cambiar hasta que acabe.",
+  "@listingReasonMicrosoftBusy": {"placeholders": {"status": {"type": "String"}}},
+  "listingTooManyLines": "Demasiadas líneas ({detail})",
+  "@listingTooManyLines": {"placeholders": {"detail": {"type": "String"}}},
+  "listingLineTooLong": "Línea demasiado larga: {detail}",
+  "@listingLineTooLong": {"placeholders": {"detail": {"type": "String"}}},
+  "listingTooManyWords": "Demasiadas palabras en total ({detail})",
+  "@listingTooManyWords": {"placeholders": {"detail": {"type": "String"}}},
+  "listingMicrosoftPending": "Los cambios van a un envío pendiente de Partner Center. No se envía a certificación: eso se hace desde Versiones o desde Partner Center.",
+  "listingMicrosoftNoTitle": "El nombre de la app es uno de sus nombres reservados y se cambia en Partner Center.",
+  "msSubmissionTitle": "Envío de Microsoft Store",
+  "msSubmissionNone": "No hay ningún envío en curso.",
+  "msSubmissionPending": "Envío en curso: {status}",
+  "@msSubmissionPending": {"placeholders": {"status": {"type": "String"}}},
+  "msSubmissionPublished": "Último publicado",
+  "msStatusDraft": "sin enviar (se puede cambiar)",
+  "msStatusInReview": "en certificación",
+  "msStatusPublishing": "certificado, publicándose",
+  "msStatusFailed": "falló ({status})",
+  "@msStatusFailed": {"placeholders": {"status": {"type": "String"}}},
+  "msStatusPublished": "publicado",
+  "msPackages": "Paquetes: {list}",
+  "@msPackages": {"placeholders": {"list": {"type": "String"}}},
+  "msNoPackages": "Sin paquetes.",
+  "msUploadPackage": "Subir paquete MSIX",
+  "msCommit": "Enviar a certificación",
+  "msCommitConfirmTitle": "¿Enviar {app} a certificación de Microsoft?",
+  "@msCommitConfirmTitle": {"placeholders": {"app": {"type": "String"}}},
+  "msCommitConfirmBody": "Microsoft certificará el envío en curso con todo lo que lleva (textos, precios y paquetes). La publicación es manual: cuando lo apruebe, no sale hasta que lo publiques en Partner Center.",
+  "msUploadConfirmTitle": "¿Subir {file} a Microsoft Store?",
+  "@msUploadConfirmTitle": {"placeholders": {"file": {"type": "String"}}},
+  "msUploadConfirmBody": "Se añade al envío en curso (o a uno nuevo, copia del último publicado). No se envía a certificación.",
+  "msUploading": "Subiendo el paquete…",
+  "msUploaded": "Paquete subido al envío. Envíalo a certificación cuando esté listo.",
+  "msCommitted": "Enviado a certificación.",
+  "msHistoryUpload": "Paquete subido a Microsoft Store: {file}",
+  "@msHistoryUpload": {"placeholders": {"file": {"type": "String"}}},
+  "msHistoryCommit": "Microsoft Store: enviado a certificación (publicación manual)",
+  "msHistoryName": "{app} · envío de Microsoft Store",
+  "@msHistoryName": {"placeholders": {"app": {"type": "String"}}},
+  "msIssues": "Microsoft dice: {list}",
+  "@msIssues": {"placeholders": {"list": {"type": "String"}}}
 }

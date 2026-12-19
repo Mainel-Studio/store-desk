@@ -121,6 +121,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutCopyright => '© 2026 Mainel Studio. Licencia GPL-3.0.';
 
   @override
+  String get aboutWebsiteTooltip => 'Abrir la web de Mainel Studio';
+
+  @override
   String get aboutLicenses => 'Licencias';
 
   @override
@@ -139,13 +142,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cancel => 'Cancelar';
 
   @override
-  String splitAppTitle(String name) {
-    return 'Separar «$name»';
+  String splitStoreTitle(String store) {
+    return 'Separar $store';
   }
 
   @override
-  String get splitAppBody =>
-      'Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.';
+  String splitStoreBody(String rest, String store) {
+    return 'Quedarán dos apps: esta con $rest y una nueva con $store. Los precios base y los borradores de $store se van con la nueva.';
+  }
+
+  @override
+  String splitStore(String store) {
+    return 'Separar $store…';
+  }
 
   @override
   String get split => 'Separar';
@@ -182,10 +191,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get refreshIcon => 'Actualizar icono';
 
   @override
-  String get mergeWithGoogle => 'Unir con una app de Google Play…';
-
-  @override
-  String get mergeWithApple => 'Unir con una app de App Store…';
+  String get mergeWithOther => 'Unir con una app de otra tienda…';
 
   @override
   String get removeFromStoreDesk => 'Quitar de Store Desk';
@@ -318,7 +324,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get sameAppBothStores => 'Misma app en las dos tiendas';
+  String get sameAppBothStores => 'Misma app en varias tiendas';
 
   @override
   String get separate => 'Separadas';
@@ -4392,4 +4398,231 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get releaseSkipBundleCodeChanged =>
       'Google leyó otro versionCode en el .aab: no se ha cambiado nada.';
+
+  @override
+  String get help => 'Ayuda';
+
+  @override
+  String get helpShortcut => 'Ayuda (⌘?)';
+
+  @override
+  String get helpTitle => 'Ayuda';
+
+  @override
+  String get helpSubtitle => 'Cómo funciona Store Desk, paso a paso.';
+
+  @override
+  String get helpSearch => 'Buscar en la ayuda';
+
+  @override
+  String get helpNoMatches => 'Ningún tema coincide con la búsqueda.';
+
+  @override
+  String get helpLoadError => 'No se pudo abrir la guía.';
+
+  @override
+  String get helpTopics => 'Temas';
+
+  @override
+  String helpNext(String topic) {
+    return 'Siguiente: $topic';
+  }
+
+  @override
+  String get overviewNoStoreLinked =>
+      'Esta app no está enlazada a ninguna tienda. Enlázala en Apps.';
+
+  @override
+  String get overviewNoAccount => 'Falta conectar la cuenta de esta tienda';
+
+  @override
+  String get coreNotMicrosoftCredentials =>
+      'Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).';
+
+  @override
+  String get microsoftKeyHelp =>
+      'En Partner Center, Configuración de la cuenta › Administración de usuarios › Aplicaciones de Microsoft Entra: añade una aplicación con el rol Manager y crea una clave. Copia aquí el ID de inquilino, el ID de cliente y la clave.';
+
+  @override
+  String get microsoftTenantId => 'ID de inquilino';
+
+  @override
+  String get microsoftClientId => 'ID de cliente';
+
+  @override
+  String get microsoftClientSecret => 'Clave secreta';
+
+  @override
+  String get microsoftSecretKept => 'Guardada. Déjala vacía para conservarla.';
+
+  @override
+  String get microsoftMissingFields =>
+      'Escribe el ID de inquilino, el ID de cliente y la clave secreta.';
+
+  @override
+  String get connectMicrosoftToLink =>
+      'Conecta Microsoft Store en Ajustes › Cuentas para enlazar la app.';
+
+  @override
+  String get appInPartnerCenter => 'App en Partner Center';
+
+  @override
+  String microsoftAppsError(String error) {
+    return 'No se pudieron leer las apps de Partner Center: $error';
+  }
+
+  @override
+  String get listingFieldMicrosoftDescription => 'Descripción';
+
+  @override
+  String get listingFieldMicrosoftShortDescription => 'Descripción corta';
+
+  @override
+  String get listingFieldMicrosoftFeatures => 'Características (una por línea)';
+
+  @override
+  String get listingFieldMicrosoftKeywords => 'Palabras clave (una por línea)';
+
+  @override
+  String get listingFieldMicrosoftReleaseNotes => 'Novedades de esta versión';
+
+  @override
+  String get listingStepCreateSubmission =>
+      'Crear un envío en Partner Center (copia del último publicado)';
+
+  @override
+  String get listingStepUpdateSubmissionListing =>
+      'Cambiar los textos del envío (sin enviarlo a certificación)';
+
+  @override
+  String get listingReasonNoMicrosoftApp =>
+      'La app no está vinculada a Microsoft Store.';
+
+  @override
+  String get listingReasonNoMicrosoftReading =>
+      'No se pudo leer Microsoft Store.';
+
+  @override
+  String get listingReasonMicrosoftNotPublished =>
+      'La app aún no tiene ningún envío en Microsoft Store: el primero se hace desde Partner Center.';
+
+  @override
+  String listingReasonMicrosoftBusy(String status) {
+    return 'Hay un envío de Microsoft Store en curso ($status): no se puede cambiar hasta que acabe.';
+  }
+
+  @override
+  String listingTooManyLines(String detail) {
+    return 'Demasiadas líneas ($detail)';
+  }
+
+  @override
+  String listingLineTooLong(String detail) {
+    return 'Línea demasiado larga: $detail';
+  }
+
+  @override
+  String listingTooManyWords(String detail) {
+    return 'Demasiadas palabras en total ($detail)';
+  }
+
+  @override
+  String get listingMicrosoftPending =>
+      'Los cambios van a un envío pendiente de Partner Center. No se envía a certificación: eso se hace desde Versiones o desde Partner Center.';
+
+  @override
+  String get listingMicrosoftNoTitle =>
+      'El nombre de la app es uno de sus nombres reservados y se cambia en Partner Center.';
+
+  @override
+  String get msSubmissionTitle => 'Envío de Microsoft Store';
+
+  @override
+  String get msSubmissionNone => 'No hay ningún envío en curso.';
+
+  @override
+  String msSubmissionPending(String status) {
+    return 'Envío en curso: $status';
+  }
+
+  @override
+  String get msSubmissionPublished => 'Último publicado';
+
+  @override
+  String get msStatusDraft => 'sin enviar (se puede cambiar)';
+
+  @override
+  String get msStatusInReview => 'en certificación';
+
+  @override
+  String get msStatusPublishing => 'certificado, publicándose';
+
+  @override
+  String msStatusFailed(String status) {
+    return 'falló ($status)';
+  }
+
+  @override
+  String get msStatusPublished => 'publicado';
+
+  @override
+  String msPackages(String list) {
+    return 'Paquetes: $list';
+  }
+
+  @override
+  String get msNoPackages => 'Sin paquetes.';
+
+  @override
+  String get msUploadPackage => 'Subir paquete MSIX';
+
+  @override
+  String get msCommit => 'Enviar a certificación';
+
+  @override
+  String msCommitConfirmTitle(String app) {
+    return '¿Enviar $app a certificación de Microsoft?';
+  }
+
+  @override
+  String get msCommitConfirmBody =>
+      'Microsoft certificará el envío en curso con todo lo que lleva (textos, precios y paquetes). La publicación es manual: cuando lo apruebe, no sale hasta que lo publiques en Partner Center.';
+
+  @override
+  String msUploadConfirmTitle(String file) {
+    return '¿Subir $file a Microsoft Store?';
+  }
+
+  @override
+  String get msUploadConfirmBody =>
+      'Se añade al envío en curso (o a uno nuevo, copia del último publicado). No se envía a certificación.';
+
+  @override
+  String get msUploading => 'Subiendo el paquete…';
+
+  @override
+  String get msUploaded =>
+      'Paquete subido al envío. Envíalo a certificación cuando esté listo.';
+
+  @override
+  String get msCommitted => 'Enviado a certificación.';
+
+  @override
+  String msHistoryUpload(String file) {
+    return 'Paquete subido a Microsoft Store: $file';
+  }
+
+  @override
+  String get msHistoryCommit =>
+      'Microsoft Store: enviado a certificación (publicación manual)';
+
+  @override
+  String msHistoryName(String app) {
+    return '$app · envío de Microsoft Store';
+  }
+
+  @override
+  String msIssues(String list) {
+    return 'Microsoft dice: $list';
+  }
 }

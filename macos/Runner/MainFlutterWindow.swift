@@ -12,7 +12,7 @@ class MainFlutterWindow: NSWindow {
   static let widgetGroup = "MJ9P3QK34V.com.mainelstudio.store-desk"
   private static let credentialAccounts = [
     "apple.issuer", "apple.keyId", "apple.p8", "google.serviceAccount",
-    "admob.credentials", "mcp.key",
+    "admob.credentials", "microsoft.credentials", "mcp.key",
   ]
 
   override func awakeFromNib() {

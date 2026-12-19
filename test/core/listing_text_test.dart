@@ -53,6 +53,11 @@ void main() {
         ListingField.googleTitle: 30,
         ListingField.googleShortDescription: 80,
         ListingField.googleFullDescription: 4000,
+        ListingField.microsoftDescription: 10000,
+        ListingField.microsoftShortDescription: 1000,
+        ListingField.microsoftFeatures: 4019,
+        ListingField.microsoftKeywords: 286,
+        ListingField.microsoftReleaseNotes: 1500,
       });
       expect(ListingField.appleName.scope, ListingScope.appInfo);
       expect(ListingField.appleKeywords.scope, ListingScope.version);
@@ -67,6 +72,9 @@ void main() {
       expect(ListingField.appleSupportUrl.apiKey, 'supportUrl');
       expect(ListingField.forStore(Store.apple).length, 8);
       expect(ListingField.forStore(Store.google).length, 3);
+      expect(ListingField.forStore(Store.microsoft).length, 5);
+      expect(ListingField.microsoftFeatures.isLineList, isTrue);
+      expect(ListingField.microsoftDescription.isLineList, isFalse);
     });
 
     test('listingLength cuenta runas, no unidades UTF-16', () {
@@ -95,7 +103,9 @@ void main() {
     });
 
     test('multibyte exacto en el límite pasa en cada campo', () {
-      for (final f in ListingField.values) {
+      // Las listas de Microsoft tienen además límite por línea (sus tests
+      // están en test/microsoft/microsoft_listing_test.dart).
+      for (final f in ListingField.values.where((f) => !f.isLineList)) {
         final k = f.store == Store.apple ? ak(f) : gk(f);
         final at = ListingDraft().withEdit(k, '', 'ñ' * f.limit);
         expect(validateListing(draft: at), isEmpty, reason: f.name);

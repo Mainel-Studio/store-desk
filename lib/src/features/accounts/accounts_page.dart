@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
@@ -36,7 +37,13 @@ class ConnectionUi {
     this.failing,
     this.keepAlive,
     this.backgroundSync,
+    this.listedWhenOff = true,
   });
+
+  /// Una tienda sin conectar sale en la barra lateral como «sin conectar»
+  /// si esto es cierto; si no, solo sale cuando está conectada (las tiendas
+  /// que no todo el mundo usa, como Microsoft Store).
+  final bool listedWhenOff;
 
   final ConnectionDescriptor connection;
 
@@ -70,6 +77,12 @@ final kConnectionUis = <ConnectionUi>[
     connection: googlePlayConnection,
     connected: (c) => c.google != null,
     card: (c) => _GoogleCard(current: c.google),
+  ),
+  ConnectionUi(
+    connection: microsoftConnection,
+    connected: (c) => c.microsoft != null,
+    card: (c) => _MicrosoftCard(current: c.microsoft),
+    listedWhenOff: false,
   ),
   ConnectionUi(
     connection: admobConnection,
@@ -434,6 +447,129 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
             icon: const Icon(Icons.file_open_outlined),
             label: Text(current != null ? l.changeJson : l.chooseJsonAndSave),
           ),
+        ),
+        if (_status != null)
+          Padding(
+            padding: const EdgeInsets.only(top: DeskSpace.xs),
+            child: SelectableText(_status!(l),
+                style: Theme.of(context).textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+}
+
+/// Microsoft Store: la aplicación de Entra ID asociada a Partner Center.
+/// Son tres textos (no hay archivo de clave), así que se escriben aquí.
+class _MicrosoftCard extends ConsumerStatefulWidget {
+  const _MicrosoftCard({this.current});
+  final MicrosoftCredentials? current;
+  @override
+  ConsumerState<_MicrosoftCard> createState() => _MicrosoftCardState();
+}
+
+class _MicrosoftCardState extends ConsumerState<_MicrosoftCard> {
+  late final _tenant =
+      TextEditingController(text: widget.current?.tenantId ?? '');
+  late final _client =
+      TextEditingController(text: widget.current?.clientId ?? '');
+  final _secret = TextEditingController();
+  String Function(AppLocalizations)? _status;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _tenant.dispose();
+    _client.dispose();
+    _secret.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    // La clave guardada no se enseña: sin escribir otra, se conserva.
+    final secret = _secret.text.trim().isEmpty
+        ? widget.current?.clientSecret ?? ''
+        : _secret.text.trim();
+    final creds =
+        MicrosoftCredentials(_tenant.text.trim(), _client.text.trim(), secret);
+    if (!creds.complete) {
+      setState(() => _status = (l) => l.microsoftMissingFields);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _status = (l) => l.testing;
+    });
+    try {
+      await ref.read(credentialsProvider.notifier).saveMicrosoft(creds);
+      ref.invalidate(microsoftAppsProvider);
+      _secret.clear();
+      if (mounted) setState(() => _status = (l) => l.connectedAndSaved);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _status = (l) => l.notWorking(errorText(l, e)));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final connected = widget.current != null;
+    Widget field(TextEditingController c, String hint, Key key,
+            {bool obscure = false}) =>
+        SizedBox(
+          width: 300,
+          child: TextField(
+              key: key,
+              controller: c,
+              obscureText: obscure,
+              style: DeskType.technical,
+              decoration: InputDecoration(hintText: hint)),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeskGroup(
+          children: [
+            AccountHeaderRow(
+              icon: Icons.window,
+              title: 'Microsoft Partner Center',
+              help: l.microsoftKeyHelp,
+              connected: connected,
+              warning: accountHasWarning(ref, Store.microsoft),
+            ),
+            DeskRow(
+              title: l.microsoftTenantId,
+              trailing: field(_tenant, l.microsoftTenantId,
+                  const ValueKey('microsoft-tenant')),
+            ),
+            DeskRow(
+              title: l.microsoftClientId,
+              trailing: field(_client, l.microsoftClientId,
+                  const ValueKey('microsoft-client')),
+            ),
+            DeskRow(
+              title: l.microsoftClientSecret,
+              subtitle: connected ? l.microsoftSecretKept : null,
+              trailing: field(_secret, l.microsoftClientSecret,
+                  const ValueKey('microsoft-secret'),
+                  obscure: true),
+            ),
+          ],
+        ),
+        const SizedBox(height: DeskSpace.sm),
+        AccountCardActions(
+          onRemove: connected
+              ? () => _removeCredentials(context,
+                  () => ref.read(credentialsProvider.notifier).clearMicrosoft())
+              : null,
+          primary: FilledButton(
+              key: const ValueKey('microsoft-save'),
+              onPressed: _busy ? null : _save,
+              child: Text(l.testAndSave)),
         ),
         if (_status != null)
           Padding(

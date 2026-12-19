@@ -90,7 +90,7 @@ void main() {
     test('volver a la lista olvida la app y no reabre la recordada', () async {
       final c = await open(const LocalData(
           apps: [_a, _b], lastAppId: 'b', lastProductKey: 'apple:iap:1'));
-      c.read(selectedAppIdProvider.notifier).state = null;
+      c.read(selectedAppIdProvider.notifier).value = null;
       await c.read(localDataProvider.notifier).rememberSelection(null, null);
       expect(c.read(selectedAppProvider), isNull);
       expect(c.read(currentProductKeyProvider), isNull);
@@ -100,7 +100,7 @@ void main() {
         () async {
       final c = await open(const LocalData(
           apps: [_a, _b], lastAppId: 'b', lastProductKey: 'apple:iap:1'));
-      c.read(selectedAppIdProvider.notifier).state = 'a';
+      c.read(selectedAppIdProvider.notifier).value = 'a';
       expect(c.read(selectedAppProvider)?.id, 'a');
       expect(c.read(currentProductKeyProvider), isNull);
     });

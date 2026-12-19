@@ -202,7 +202,7 @@ Future<void> runDraftImport(BuildContext context, WidgetRef ref, LinkedApp app,
         hasGoogle: app.googlePackage?.isNotEmpty ?? false,
       );
 
-  final local = ref.read(localDataProvider).valueOrNull;
+  final local = ref.read(localDataProvider).value;
   if (local == null) return;
   final base = compute(local);
   final preview = DraftImportResult(

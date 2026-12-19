@@ -39,7 +39,7 @@ class ListingController {
   /// Descarta un idioma. En App Store con varias plataformas, solo la que se
   /// ve.
   Future<void> discardLocale(Store store, String? platform, String locale) =>
-      update((d) => store == Store.google
+      update((d) => store != Store.apple
           ? d.discardLocale(store, locale)
           : d.copyWith(
               edits: Map.of(d.edits)
@@ -52,19 +52,23 @@ class ListingController {
   /// Relee las dos tiendas y calcula el plan con el borrador de ahora. Lo que
   /// ya coincide con la tienda sale del borrador guardado (T011 nota e).
   Future<ListingComputed> computeFresh(ListingKey key) async {
-    final (a, g) = await (
+    final (a, g, m) = await (
       _ref.refresh(appleListingProvider(key).future),
       _ref.refresh(googleListingProvider(app.id).future),
+      _ref.refresh(microsoftListingProvider(app.id).future),
     ).wait;
     final now = draft;
     final computed = computeListingPlan(app,
         draft: now,
         apple: a.apple,
         google: g.google,
+        microsoft: m.microsoft,
         appleError: a.appleError,
-        googleError: g.googleError);
+        googleError: g.googleError,
+        microsoftError: m.microsoftError);
     if (!identical(computed.draft, now)) {
-      await update((d) => pruneUnchanged(d, apple: a.apple, google: g.google));
+      await update((d) => pruneUnchanged(d,
+          apple: a.apple, google: g.google, microsoft: m.microsoft));
     }
     return computed;
   }
@@ -94,6 +98,7 @@ class ListingController {
           c.plan,
           appleSend: senders.apple,
           googleSend: senders.google,
+          microsoftSend: senders.microsoft,
           appleReread: reread,
           onProgress: report),
       history: (_, res) => textsHistory(l, appRef, res, DateTime.now()),
@@ -112,19 +117,16 @@ class ListingController {
     if (plan.steps.any((s) => s.store == Store.google)) {
       _ref.invalidate(googleListingProvider(app.id));
     }
+    if (plan.steps.any((s) => s.store == Store.microsoft)) {
+      _ref.invalidate(microsoftListingProvider(app.id));
+    }
   }
 
   /// Idiomas que hay en la tienda (de donde se puede copiar) y los que aún
   /// se pueden añadir.
   ({List<String> inStore, List<String> options}) localeChoices(
       Store store, ListingKey key) {
-    final a = _ref.read(appleListingProvider(key)).valueOrNull?.apple;
-    final g = _ref.read(googleListingProvider(app.id)).valueOrNull?.google;
-    final inStore = [
-      ...store == Store.apple
-          ? (a?.locales.keys ?? const <String>[])
-          : (g?.locales.keys ?? const <String>[])
-    ];
+    final inStore = [...?_storeLocales(store, key)?.keys];
     final taken = {
       ...inStore,
       for (final k in draft.newLocales.keys)
@@ -133,9 +135,11 @@ class ListingController {
     return (
       inStore: inStore,
       options: [
-        for (final loc in store == Store.apple
-            ? kAppleListingLocales
-            : kGoogleListingLocales)
+        for (final loc in switch (store) {
+          Store.apple => kAppleListingLocales,
+          Store.google => kGoogleListingLocales,
+          Store.microsoft => kMicrosoftListingLocales,
+        })
           if (!taken.contains(loc)) loc,
       ],
     );
@@ -146,8 +150,7 @@ class ListingController {
   /// antes de aplicar.
   Future<void> addLocale(Store store, ListingKey key, String locale,
       {String? copyFrom}) {
-    final a = _ref.read(appleListingProvider(key)).valueOrNull?.apple;
-    final g = _ref.read(googleListingProvider(app.id)).valueOrNull?.google;
+    final a = _ref.read(appleListingProvider(key)).value?.apple;
     final platform = store == Store.apple
         ? (draft.pendingVersion?.platform ?? a?.platform)
         : null;
@@ -155,8 +158,7 @@ class ListingController {
       var next = d.withNewLocale(store, locale, copyFrom);
       final from = copyFrom;
       if (from == null) return next;
-      final source =
-          store == Store.apple ? a?.locales[from]?.values : g?.locales[from];
+      final source = _storeLocales(store, key)?[from];
       for (final f in ListingField.forStore(store)) {
         final srcKey =
             DraftKey(store: store, platform: platform, locale: from, field: f);
@@ -170,6 +172,26 @@ class ListingController {
       }
       return next;
     });
+  }
+
+  /// Los textos leídos de [store], por idioma (null si aún no se han leído).
+  Map<String, Map<ListingField, String>>? _storeLocales(
+      Store store, ListingKey key) {
+    switch (store) {
+      case Store.apple:
+        final a = _ref.read(appleListingProvider(key)).value?.apple;
+        return a == null
+            ? null
+            : {for (final e in a.locales.entries) e.key: e.value.values};
+      case Store.google:
+        return _ref.read(googleListingProvider(app.id)).value?.google?.locales;
+      case Store.microsoft:
+        return _ref
+            .read(microsoftListingProvider(app.id))
+            .value
+            ?.microsoft
+            ?.locales;
+    }
   }
 
   /// La versión que se propone al preparar una nueva.

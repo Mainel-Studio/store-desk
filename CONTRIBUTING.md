@@ -40,3 +40,7 @@ Use [synthetic fixtures](test/fixtures/README.md) and mock store responses for t
 ## Open a pull request
 
 Explain what changed, how to reproduce or verify it, and which tests you ran. Update the documentation when a change affects commands, configuration, supported stores, or what users see. Keep existing copyright and license notices. Project code is distributed under [GPL-3.0-only](LICENSE).
+
+### Contributor License Agreement
+
+Before your first pull request can be merged, you need to sign the [Contributor License Agreement](CLA.md). A bot asks you in the pull request; reply with the comment it shows. You keep the copyright in your work. The agreement lets Mainel Studio also ship your contribution in the app stores, whose terms are not compatible with the GPL alone.

@@ -206,6 +206,7 @@ PortfolioOverview summarizePortfolio({
   required LocalData data,
   required MetricsHistory? apple,
   required MetricsHistory? google,
+  MetricsHistory? microsoft,
   required PortfolioPeriod period,
   required DateTime now,
 }) {
@@ -223,8 +224,9 @@ PortfolioOverview summarizePortfolio({
     for (final (store, id, history) in [
       (Store.apple, app.appleAppId, apple),
       (Store.google, app.googlePackage, google),
+      (Store.microsoft, app.microsoftStoreId, microsoft),
     ]) {
-      if (id == null || !seen.add((store, id))) continue;
+      if (id == null || id.isEmpty || !seen.add((store, id))) continue;
       final product = history?.products[id];
       if (product == null) {
         figures[store] = const PortfolioMetrics();
@@ -292,6 +294,7 @@ Future<PortfolioOverview> readPortfolioOverview({
   required LocalData data,
   required AppleReportsSource? asc,
   required GoogleReportsSource? play,
+  MicrosoftReportsSource? microsoft,
   required PortfolioPeriod period,
   required DateTime now,
   bool Function()? isObsolete,
@@ -305,6 +308,7 @@ Future<PortfolioOverview> readPortfolioOverview({
       data: data,
       asc: asc,
       play: play,
+      microsoft: microsoft,
       now: now,
       range: range,
       isObsolete: isObsolete);
@@ -313,6 +317,7 @@ Future<PortfolioOverview> readPortfolioOverview({
       data: data,
       apple: histories.apple?.history,
       google: histories.google?.history,
+      microsoft: histories.microsoft?.history,
       period: period,
       now: now);
 }
@@ -320,14 +325,17 @@ Future<PortfolioOverview> readPortfolioOverview({
 /// Refresca los históricos de las dos cuentas de [data] a la vez, para todas
 /// sus apps enlazadas. Una tienda sin cliente o sin cuenta de informes queda
 /// en null. Nunca lanza.
-Future<({MetricsSync? apple, MetricsSync? google})> syncPortfolioHistories({
+Future<({MetricsSync? apple, MetricsSync? google, MetricsSync? microsoft})>
+    syncPortfolioHistories({
   required ReportLibrary library,
   required LocalData data,
   required AppleReportsSource? asc,
   required GoogleReportsSource? play,
+  MicrosoftReportsSource? microsoft,
   required DateTime now,
   MetricsHistory? apple,
   MetricsHistory? google,
+  MetricsHistory? microsoftHistory,
   PortfolioWindow? range,
   bool force = false,
   bool Function()? isObsolete,
@@ -339,6 +347,10 @@ Future<({MetricsSync? apple, MetricsSync? google})> syncPortfolioHistories({
   final packages = {
     for (final a in data.apps)
       if (a.googlePackage case final id?) id
+  };
+  final storeIds = {
+    for (final a in data.apps)
+      if (a.microsoftStoreId case final id? when id.isNotEmpty) id
   };
   final vendor = data.appleVendorNumber;
   final bucket = data.googleReportsBucket;
@@ -367,6 +379,15 @@ Future<({MetricsSync? apple, MetricsSync? google})> syncPortfolioHistories({
             force: force,
             isObsolete: isObsolete)
         : Future<MetricsSync?>.value(),
+    storeIds.isNotEmpty && microsoft != null
+        ? syncMicrosoftHistory(
+            source: microsoft,
+            storeIds: storeIds,
+            now: now,
+            previous: microsoftHistory,
+            range: range,
+            isObsolete: isObsolete)
+        : Future<MetricsSync?>.value(),
   ]);
-  return (apple: results[0], google: results[1]);
+  return (apple: results[0], google: results[1], microsoft: results[2]);
 }

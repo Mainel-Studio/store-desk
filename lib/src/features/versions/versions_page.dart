@@ -9,6 +9,7 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'prepare_release.dart';
 import 'versions_overview.dart';
+import 'microsoft_submission_card.dart';
 
 export 'versions_overview.dart' show versionPlatformLabel;
 
@@ -59,7 +60,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
 
   void _prepare() => setState(() => _preparing = true);
 
-  void _goTexts() => ref.read(openTextsRequestProvider.notifier).state++;
+  void _goTexts() => ref.read(openTextsRequestProvider.notifier).value++;
 
   @override
   Widget build(BuildContext context) {
@@ -67,8 +68,8 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     final apple = ref.watch(appleVersionsProvider(app.id));
     final google = ref.watch(googleTracksProvider(app.id));
     final loading = apple.isLoading || google.isLoading;
-    final a = apple.valueOrNull;
-    final g = google.valueOrNull;
+    final a = apple.value;
+    final g = google.value;
     final platforms = a?.applePlatforms ?? const <String>[];
     final platform = platforms.contains(_platform) ? _platform : null;
     final rows = buildVersionRows(
@@ -143,6 +144,8 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
                 DeskSpace.xl, DeskSpace.sm, DeskSpace.xl, DeskSpace.xl),
             children: [
               ...notices,
+              if (app.linkedTo(Store.microsoft))
+                MicrosoftSubmissionCard(app: app),
               if (platforms.length > 1)
                 Padding(
                   padding: const EdgeInsets.only(bottom: DeskSpace.md),
@@ -252,7 +255,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     if (!_hasApple && !_hasGoogle) return const [];
     final l = context.l10n;
     final version = selected?.version;
-    final local = ref.watch(localDataProvider).valueOrNull;
+    final local = ref.watch(localDataProvider).value;
     final shots = local?.screenshots[app.id] ?? AppScreenshots();
     final texts = local?.listingDrafts[app.id] ?? ListingDraft();
     final release = local?.releaseDrafts[app.id];
@@ -260,12 +263,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     AppleShotsState? appleShots;
     AppleListingSnapshot? appleListing;
     if (_hasApple && appleRead) {
-      final s =
-          ref.watch(appleShotsProvider((app.id, applePlatform))).valueOrNull;
-      final t = ref
-          .watch(appleListingProvider((app.id, applePlatform)))
-          .valueOrNull
-          ?.apple;
+      final s = ref.watch(appleShotsProvider((app.id, applePlatform))).value;
+      final t =
+          ref.watch(appleListingProvider((app.id, applePlatform))).value?.apple;
       // Solo valen si son de esta versión.
       if (current && version != null && s?.versionString == version) {
         appleShots = s;
@@ -417,7 +417,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
     if (!connected) {
       return [_Notice('${store.label}: ${l.listingNotConnected}')];
     }
-    final data = v.valueOrNull;
+    final data = v.value;
     final e = v.hasError ? v.error : (data == null ? null : error(data));
     if (e == null) return const [];
     return [

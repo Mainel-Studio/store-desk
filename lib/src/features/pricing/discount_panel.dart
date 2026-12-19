@@ -177,7 +177,7 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final local = ref.watch(localDataProvider).valueOrNull;
+    final local = ref.watch(localDataProvider).value;
     final ds = local == null || _loading || _error != null
         ? const <Discount>[]
         : _discounts(local);

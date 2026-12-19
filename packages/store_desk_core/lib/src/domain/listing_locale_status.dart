@@ -94,17 +94,24 @@ ListingStorePending listingStorePending(
   ListingDraft draft, {
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
 }) {
   final platform = store == Store.apple
       ? draft.pendingVersion?.platform ?? apple?.platform
       : null;
-  String? current(DraftKey k) => store == Store.apple
-      ? (apple == null ? null : apple.locales[k.locale]?.values[k.field] ?? '')
-      : (google == null ? null : google.locales[k.locale]?[k.field] ?? '');
+  String? current(DraftKey k) => switch (store) {
+        Store.apple =>
+          apple == null ? null : apple.locales[k.locale]?.values[k.field] ?? '',
+        Store.google =>
+          google == null ? null : google.locales[k.locale]?[k.field] ?? '',
+        Store.microsoft => microsoft == null
+            ? null
+            : microsoft.locales[k.locale]?[k.field] ?? '',
+      };
   final changed = [
     for (final e in draft.edits.entries)
       if (e.key.store == store &&
-          (store == Store.google || e.key.platform == platform) &&
+          (store != Store.apple || e.key.platform == platform) &&
           e.value.value != current(e.key))
         e.key
   ];
