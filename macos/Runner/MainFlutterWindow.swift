@@ -162,6 +162,12 @@ class MainFlutterWindow: NSWindow {
   }
 
   private static func writeCredential(account: String, value: String) -> OSStatus {
+    let status = writeModern(account: account, value: value)
+    log("write \(account): \(status)")
+    return status
+  }
+
+  private static func writeModern(account: String, value: String) -> OSStatus {
     let values = [kSecValueData as String: payload(value)]
     let update = SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary)
     if update == errSecMissingEntitlement {
@@ -206,6 +212,7 @@ class MainFlutterWindow: NSWindow {
   /// hidden by a failure of the new keychain.
   private static func readCredential(account: String) -> ReadResult {
     let modern = read(identity(account))
+    log("read \(account): data protection keychain \(describe(modern))")
     if case .found = modern { return modern }
     let legacy = read(legacyIdentity(account))
     if case .missing = legacy, case .failed(let code) = modern {
@@ -215,9 +222,18 @@ class MainFlutterWindow: NSWindow {
     return legacy
   }
 
+  private static func describe(_ r: ReadResult) -> String {
+    switch r {
+    case .found: return "found"
+    case .missing: return "missing"
+    case .unreadable: return "unreadable"
+    case .failed(let code): return "failed \(code)"
+    }
+  }
+
   /// Status codes only, never a value: they show in the `flutter run` output.
   private static func log(_ message: String) {
-    NSLog("StoreDesk keychain: %@", message)
+    NSLog("StoreDesk keychain: \(message)")
   }
 
   private static func read(_ identity: [String: Any]) -> ReadResult {
