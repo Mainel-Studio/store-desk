@@ -150,7 +150,7 @@ class ListingController {
   /// antes de aplicar.
   Future<void> addLocale(Store store, ListingKey key, String locale,
       {String? copyFrom}) {
-    final a = _ref.read(appleListingProvider(key)).valueOrNull?.apple;
+    final a = _ref.read(appleListingProvider(key)).value?.apple;
     final platform = store == Store.apple
         ? (draft.pendingVersion?.platform ?? a?.platform)
         : null;
@@ -179,20 +179,16 @@ class ListingController {
       Store store, ListingKey key) {
     switch (store) {
       case Store.apple:
-        final a = _ref.read(appleListingProvider(key)).valueOrNull?.apple;
+        final a = _ref.read(appleListingProvider(key)).value?.apple;
         return a == null
             ? null
             : {for (final e in a.locales.entries) e.key: e.value.values};
       case Store.google:
-        return _ref
-            .read(googleListingProvider(app.id))
-            .valueOrNull
-            ?.google
-            ?.locales;
+        return _ref.read(googleListingProvider(app.id)).value?.google?.locales;
       case Store.microsoft:
         return _ref
             .read(microsoftListingProvider(app.id))
-            .valueOrNull
+            .value
             ?.microsoft
             ?.locales;
     }

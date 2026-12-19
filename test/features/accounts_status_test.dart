@@ -101,8 +101,8 @@ void main() {
         admobVaultProvider.overrideWithValue(_Vault()),
         admobOnMacProvider.overrideWithValue(true),
         admobLastSyncProvider.overrideWith((ref) async => null),
-        admobSyncFailedProvider.overrideWith((ref) => admobFailed),
-        metricsSyncErrorProvider.overrideWith((ref) => syncErrors),
+        admobSyncFailedProvider.overrideWith(() => ValueState(admobFailed)),
+        metricsSyncErrorProvider.overrideWith(() => ValueState(syncErrors)),
         mcpSupportedProvider.overrideWithValue(false),
       ],
       child: MaterialApp(

@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/local_store.dart';

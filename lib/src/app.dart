@@ -28,10 +28,10 @@ class StoreDeskApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(localDataProvider.select(
-      (state) => state.valueOrNull?.appearance ?? Appearance.system,
+      (state) => state.value?.appearance ?? Appearance.system,
     ));
     final language = ref.watch(localDataProvider.select(
-      (state) => state.valueOrNull?.language ?? AppLanguage.system,
+      (state) => state.value?.language ?? AppLanguage.system,
     ));
     return MaterialApp(
       title: 'Store Desk',
@@ -115,7 +115,7 @@ class _ShellState extends ConsumerState<_Shell> {
   /// Vuelve al espacio de la app; si se venía de otro sitio, lo avisa.
   void _enterWorkspace() {
     if (_page != _Page.workspace) {
-      ref.read(workspaceVisitProvider.notifier).state++;
+      ref.read(workspaceVisitProvider.notifier).value++;
     }
     _page = _Page.workspace;
   }
@@ -185,7 +185,7 @@ class _ShellState extends ConsumerState<_Shell> {
     final (textsPending, shotsPending, versionsPending) = app == null
         ? (false, false, false)
         : ref.watch(localDataProvider.select((d) {
-            final data = d.valueOrNull;
+            final data = d.value;
             final kinds = {
               if (data != null)
                 for (final p in pendingDrafts(data, appId: app.id)) p.kind,
@@ -202,13 +202,13 @@ class _ShellState extends ConsumerState<_Shell> {
       if (versionsPending) AppOption.versions,
     };
     // Sin apps no hay nada que resumir: solo Apps, para crearlas o traerlas.
-    final noApps = ref.watch(
-        localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty ?? true));
+    final noApps = ref
+        .watch(localDataProvider.select((d) => d.value?.apps.isEmpty ?? true));
     final homeOptions = noApps ? const [HomeOption.apps] : HomeOption.values;
     // Ya cargado y sin apps se está en Apps: al traer las primeras, la vista
     // sigue ahí y no salta al Resumen sin pedirlo.
     if (ref.watch(
-        localDataProvider.select((d) => d.valueOrNull?.apps.isEmpty == true))) {
+        localDataProvider.select((d) => d.value?.apps.isEmpty == true))) {
       _home = HomeOption.apps;
     }
     final home = homeOptions.contains(_home) ? _home : homeOptions.first;
@@ -436,7 +436,7 @@ class _AppSwitcher extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
     final current = ref.watch(selectedAppProvider);
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
@@ -558,7 +558,7 @@ class _ConnectionStatus extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final creds = ref.watch(credentialsProvider).value;
     final strings = context.l10n;
     final theme = Theme.of(context);
     final ok = DeskStatus.of(context).success;

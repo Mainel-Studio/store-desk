@@ -60,11 +60,11 @@ void openPendingDraft(WidgetRef ref, PendingDraft d) {
   }
   switch (d.kind) {
     case PendingDraftKind.texts:
-      ref.read(openTextsRequestProvider.notifier).state++;
+      ref.read(openTextsRequestProvider.notifier).value++;
     case PendingDraftKind.screenshots:
       openScreenshots(ref);
     case PendingDraftKind.release:
-      ref.read(openVersionsRequestProvider.notifier).state++;
+      ref.read(openVersionsRequestProvider.notifier).value++;
   }
 }
 
@@ -80,7 +80,7 @@ class PendingDraftsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(localDataProvider).valueOrNull;
+    final data = ref.watch(localDataProvider).value;
     if (data == null) return const SizedBox.shrink();
     final drafts = pendingDrafts(data, appId: appId);
     if (drafts.isEmpty) return const SizedBox.shrink();

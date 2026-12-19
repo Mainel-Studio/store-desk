@@ -21,7 +21,8 @@ const _devices = {
   'ipad': (size: Size(1032, 1376), ratio: 2.0, top: 24.0, bottom: 20.0),
 };
 
-final _demoActive = StateProvider<bool>((ref) => false);
+final _demoActive =
+    NotifierProvider<ValueState<bool>, bool>(() => ValueState(false));
 
 void main() {
   for (final device in _devices.entries) {
@@ -96,7 +97,7 @@ void main() {
           tester.state<NavigatorState>(find.byType(Navigator).first).maybePop();
           ProviderScope.containerOf(tester.element(find.byType(StoreDeskApp)))
               .read(_demoActive.notifier)
-              .state = true;
+              .value = true;
           await nav(Icons.new_releases_outlined);
           await shot('versions');
           await nav(Icons.history);

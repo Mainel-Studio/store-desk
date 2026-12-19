@@ -44,7 +44,7 @@ final iconDownloaderProvider = Provider<IconDownloader>((ref) {
 final appIconsProvider =
     FutureProvider.family<AppIcons, String>((ref, appId) async {
   final ids = ref.watch(localDataProvider.select((s) {
-    final a = s.valueOrNull?.apps.where((x) => x.id == appId).firstOrNull;
+    final a = s.value?.apps.where((x) => x.id == appId).firstOrNull;
     final pkg = a?.googlePackage;
     return (
       apple: a?.appleAppId,
@@ -135,7 +135,7 @@ class AppIconView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bytes =
-        ref.watch(appIconsProvider(app.id)).valueOrNull?.pick(app.iconStore);
+        ref.watch(appIconsProvider(app.id)).value?.pick(app.iconStore);
     final fallback = DeskAppMonogram(name: app.name, size: size);
     if (bytes == null) return fallback;
     return ExcludeSemantics(

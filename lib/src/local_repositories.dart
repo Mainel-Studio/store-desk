@@ -43,7 +43,7 @@ AppRecords<T> _records<T>(
   required LocalData Function(LocalData, String, T?) put,
 }) =>
     AppRecords<T>(
-      snapshot: () => ref.read(localDataProvider).valueOrNull,
+      snapshot: () => ref.read(localDataProvider).value,
       store: () => ref.read(localDataProvider.notifier),
       get: get,
       put: put,

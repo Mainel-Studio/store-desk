@@ -27,7 +27,8 @@ import 'pricing_table.dart';
 /// calculado al abrirlo: la lista de productos lo enseña y nunca lee la
 /// tienda para saberlo.
 final pricingChangesProvider =
-    StateProvider<Map<String, int>>((ref) => const {});
+    NotifierProvider<ValueState<Map<String, int>>, Map<String, int>>(
+        () => ValueState(const {}));
 
 /// Filtros de la tabla de precios regionales.
 enum _RegionFilter { all, changes, noRate, fallback }
@@ -139,7 +140,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
           : (current.googlePackage ?? '').isNotEmpty;
       if (!stillHere) return;
       // Una tabla borrada en Ajustes mientras tanto no se vuelve a guardar.
-      final local = ref.read(localDataProvider).valueOrNull;
+      final local = ref.read(localDataProvider).value;
       final table = _settings.rateTableId;
       final gone = table != null &&
           table != kBuiltInRateTableId &&
@@ -168,7 +169,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         ),
       );
     }
-    final local = ref.watch(localDataProvider).valueOrNull;
+    final local = ref.watch(localDataProvider).value;
     if (local == null || _data == null) return const SizedBox.shrink();
 
     final demo = ref.watch(demoModeProvider);
@@ -496,8 +497,8 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final notifier = ref.read(pricingChangesProvider.notifier);
-      if (notifier.state[key] == count) return;
-      notifier.state = {...notifier.state, key: count};
+      if (notifier.value[key] == count) return;
+      notifier.value = {...notifier.value, key: count};
     });
   }
 

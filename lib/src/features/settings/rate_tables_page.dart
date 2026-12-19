@@ -140,7 +140,7 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
   Future<void> _save(String id) async {
     final plr = parseRateLines(_plr.text, validCodes: _isoCodes).values;
     final fx = parseRateLines(_fx.text, validCodes: kKnownCurrencies).values;
-    final before = ref.read(localDataProvider).valueOrNull;
+    final before = ref.read(localDataProvider).value;
     if (!await _confirmFarValues(before?.ratesFor(id), plr, fx)) return;
     if (!mounted) return;
     final name = _name.text.trim();
@@ -256,14 +256,14 @@ class _RateTablesState extends ConsumerState<RateTablesSettings> {
     );
     if (ok != true || !mounted) return;
     if (await _mutate((t) => t.delete(id)) && mounted) {
-      _select(ref.read(localDataProvider).valueOrNull?.defaultRateTableId ??
+      _select(ref.read(localDataProvider).value?.defaultRateTableId ??
           kBuiltInRateTableId);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final local = ref.watch(localDataProvider).valueOrNull;
+    final local = ref.watch(localDataProvider).value;
     if (local == null) return const Center(child: CircularProgressIndicator());
     final l = context.l10n;
     final theme = Theme.of(context);

@@ -53,8 +53,8 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     // Un acceso a informes nuevo o cambiado vuelve a pedir las cifras.
     ref.listen(
         localDataProvider.select((d) => (
-              d.valueOrNull?.appleVendorNumber,
-              d.valueOrNull?.googleReportsBucket,
+              d.value?.appleVendorNumber,
+              d.value?.googleReportsBucket,
             )), (previous, next) {
       if (previous != null && previous != next) {
         ref.read(overviewProvider(id).notifier).refresh(force: true);
@@ -63,7 +63,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     final shot = ref.watch(overviewProvider(id));
     final refreshing = ref.watch(overviewRefreshingProvider(id));
     final error = ref.watch(overviewRefreshErrorProvider(id));
-    final overview = shot.valueOrNull;
+    final overview = shot.value;
     return ListView(
       padding: const EdgeInsets.only(bottom: DeskSpace.xl),
       children: [
@@ -135,7 +135,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
 
 bool _hasPending(WidgetRef ref, String appId) =>
     ref.watch(localDataProvider.select((d) {
-      final data = d.valueOrNull;
+      final data = d.value;
       return data != null && pendingDrafts(data, appId: appId).isNotEmpty;
     }));
 
@@ -864,7 +864,7 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
                   minimumSize: const Size(0, DeskSize.compactRow),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               onPressed: () =>
-                  ref.read(openAccountsRequestProvider.notifier).state++,
+                  ref.read(openAccountsRequestProvider.notifier).value++,
               child: Text(l.overviewOpenAccounts),
             ),
           ],

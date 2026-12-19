@@ -129,8 +129,8 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
 
   AppScreenshots get shots => widget.shots;
   String get locale => widget.locale;
-  AppleShotsState? get _apple => widget.apple?.valueOrNull;
-  GoogleShotsSnapshot? get _google => widget.google?.valueOrNull;
+  AppleShotsState? get _apple => widget.apple?.value;
+  GoogleShotsSnapshot? get _google => widget.google?.value;
 
   void _activate(Store store, String slot) {
     if (_activeStore == store && _activeSlot == slot) return;

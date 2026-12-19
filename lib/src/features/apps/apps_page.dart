@@ -64,12 +64,12 @@ class _AppList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
+    final creds = ref.watch(credentialsProvider).value;
     final connected = creds?.apple != null || creds?.google != null;
     final strings = context.l10n;
     // Borradores sin aplicar por app: lo mismo que «Pendiente de aplicar».
-    final data = ref.watch(localDataProvider).valueOrNull;
+    final data = ref.watch(localDataProvider).value;
     final pending = <String, int>{};
     for (final d
         in data == null ? const <PendingDraft>[] : pendingDrafts(data)) {

@@ -13,8 +13,9 @@ import '../overview/overview_provider.dart';
 /// Lo último que dijo «Guardar y comprobar» en esta sesión, por cuenta
 /// (`apple` o `google`). Solo para la píldora de la cabecera de la cuenta:
 /// no se guarda ni se vuelve a comprobar solo.
-final reportAccessResultProvider =
-    StateProvider<Map<String, ReportAccess>>((ref) => const {});
+final reportAccessResultProvider = NotifierProvider<
+    ValueState<Map<String, ReportAccess>>,
+    Map<String, ReportAccess>>(() => ValueState(const {}));
 
 /// Campo de un acceso a informes del Resumen (número de vendedor o bucket)
 /// con «Guardar y comprobar» (CA-12). No es un secreto: va a los datos
@@ -70,9 +71,9 @@ class ReportAccessRow extends ConsumerStatefulWidget {
 
 class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   late final _field = TextEditingController(
-      text: widget.read(
-              ref.read(localDataProvider).valueOrNull ?? const LocalData()) ??
-          '');
+      text:
+          widget.read(ref.read(localDataProvider).value ?? const LocalData()) ??
+              '');
   String Function(AppLocalizations)? _status;
   bool _busy = false;
 
@@ -90,13 +91,13 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
     final key = widget.accessKey;
     if (key == null) return;
     final notifier = ref.read(reportAccessResultProvider.notifier);
-    final next = {...notifier.state};
+    final next = {...notifier.value};
     if (result == null) {
       next.remove(key);
     } else {
       next[key] = result;
     }
-    notifier.state = next;
+    notifier.value = next;
   }
 
   Future<void> _saveAndCheck() async {
@@ -107,8 +108,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       return;
     }
     _field.text = value ?? '';
-    final previous = widget
-        .read(ref.read(localDataProvider).valueOrNull ?? const LocalData());
+    final previous =
+        widget.read(ref.read(localDataProvider).value ?? const LocalData());
     final library = ref.read(reportLibraryProvider);
     setState(() {
       _busy = true;
@@ -162,8 +163,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
 
   Future<void> _clearCopy() async {
     final clear = widget.clearCopy;
-    final saved = widget
-        .read(ref.read(localDataProvider).valueOrNull ?? const LocalData());
+    final saved =
+        widget.read(ref.read(localDataProvider).value ?? const LocalData());
     if (clear == null || saved == null || _busy) return;
     final l = context.l10n;
     final ok = await showDialog<bool>(
@@ -197,13 +198,13 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final hasSaved = widget.read(
-            ref.watch(localDataProvider).valueOrNull ?? const LocalData()) !=
-        null;
+    final hasSaved =
+        widget.read(ref.watch(localDataProvider).value ?? const LocalData()) !=
+            null;
     // Si Cuentas se abrió antes de cargar los datos, el campo toma el valor
     // guardado al llegar (sin pisar lo que ya se haya escrito).
     ref.listen(localDataProvider, (_, next) {
-      final saved = next.valueOrNull == null ? null : widget.read(next.value!);
+      final saved = next.value == null ? null : widget.read(next.value!);
       if (!_edited && saved != null && _field.text.isEmpty) {
         _field.text = saved;
       }

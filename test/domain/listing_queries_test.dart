@@ -216,7 +216,7 @@ void main() {
       c.listen(googleListingProvider('a1'), (_, __) {});
       final r = await c.read(googleListingProvider('a1').future);
       expect(r.cacheError, isA<FileSystemException>());
-      final mem = c.read(localDataProvider).valueOrNull;
+      final mem = c.read(localDataProvider).value;
       expect(mem, isNotNull);
       expect(mem!.googleListingCache.containsKey('a1'), isFalse);
     });

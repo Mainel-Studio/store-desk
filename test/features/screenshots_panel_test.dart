@@ -277,7 +277,7 @@ void main() {
     expect(find.byKey(const ValueKey('shots-to-matrix')), findsNothing);
     final container = ProviderScope.containerOf(
         tester.element(find.byKey(const ValueKey('screenshots-panel'))));
-    container.read(openScreenshotsRequestProvider.notifier).state =
+    container.read(openScreenshotsRequestProvider.notifier).value =
         const ScreenshotsRequest(1, locale: 'es-ES', store: Store.apple);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('shots-to-matrix')), findsOneWidget,

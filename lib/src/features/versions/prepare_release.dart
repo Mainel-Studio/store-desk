@@ -329,9 +329,9 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final local = ref.watch(localDataProvider).valueOrNull;
-    final versions = ref.watch(appleVersionsProvider(app.id)).valueOrNull;
-    final tracks = ref.watch(googleTracksProvider(app.id)).valueOrNull?.google;
+    final local = ref.watch(localDataProvider).value;
+    final versions = ref.watch(appleVersionsProvider(app.id)).value;
+    final tracks = ref.watch(googleTracksProvider(app.id)).value?.google;
     final platforms = versions?.applePlatforms ?? const <String>[];
     final draft =
         local?.releaseDrafts[app.id] ?? _controller.initial(platforms);
@@ -339,7 +339,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
     final listing = draft.apple
         ? ref
             .watch(appleListingProvider((app.id, draft.applePlatform)))
-            .valueOrNull
+            .value
             ?.apple
         : null;
 
@@ -430,11 +430,10 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
         : null;
     final buildOptions = <String?, String>{
       null: l.releaseBuildNone,
-      for (final b in builds?.valueOrNull ?? const <AppleBuildRef>[])
+      for (final b in builds?.value ?? const <AppleBuildRef>[])
         b.id: _buildLabel(b),
       if (draft.appleBuildId != null &&
-          !(builds?.valueOrNull ?? const [])
-              .any((b) => b.id == draft.appleBuildId))
+          !(builds?.value ?? const []).any((b) => b.id == draft.appleBuildId))
         draft.appleBuildId: draft.appleBuildVersion ?? draft.appleBuildId!,
     };
     final date = draft.appleEarliestReleaseDate?.toLocal();
@@ -469,7 +468,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
               ? null
               : builds.hasError
                   ? l.releaseBuildError(errorText(l, builds.error!))
-                  : (builds.valueOrNull?.isEmpty ?? false)
+                  : (builds.value?.isEmpty ?? false)
                       ? l.releaseBuildEmpty(draft.versionString)
                       : null,
           trailing: DeskSelect<String?>(
@@ -477,7 +476,7 @@ class _PrepareReleasePanelState extends ConsumerState<PrepareReleasePanel> {
             value: draft.appleBuildId,
             options: buildOptions,
             onChanged: (id) {
-              final b = (builds?.valueOrNull ?? const <AppleBuildRef>[])
+              final b = (builds?.value ?? const <AppleBuildRef>[])
                   .where((b) => b.id == id)
                   .firstOrNull;
               _update((d) => d.copyWith(
