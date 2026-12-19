@@ -201,16 +201,23 @@ class MainFlutterWindow: NSWindow {
     case failed(OSStatus)
   }
 
-  /// Data protection keychain first; the login keychain only while an item
-  /// has not been migrated yet (that one can still prompt).
+  /// Data protection keychain first; the login keychain when the item is not
+  /// there or that keychain cannot be used by this build, so a key is never
+  /// hidden by a failure of the new keychain.
   private static func readCredential(account: String) -> ReadResult {
     let modern = read(identity(account))
-    switch modern {
-    case .missing, .failed(errSecMissingEntitlement):
-      return read(legacyIdentity(account))
-    default:
+    if case .found = modern { return modern }
+    let legacy = read(legacyIdentity(account))
+    if case .missing = legacy, case .failed(let code) = modern {
+      log("read \(account): data protection keychain failed \(code)")
       return modern
     }
+    return legacy
+  }
+
+  /// Status codes only, never a value: they show in the `flutter run` output.
+  private static func log(_ message: String) {
+    NSLog("StoreDesk keychain: %@", message)
   }
 
   private static func read(_ identity: [String: Any]) -> ReadResult {
@@ -248,28 +255,42 @@ class MainFlutterWindow: NSWindow {
 
   private static func migrate(_ account: String) -> Bool {
     let spare = legacyIdentity("\(account).migrating")
-    var value: String?
     switch read(identity(account)) {
     case .found:
       break
-    case .failed:
+    case .failed(let code):
+      log("migrate \(account): data protection keychain read failed \(code)")
       return false
     case .missing, .unreadable:
+      var value: String?
       switch read(legacyIdentity(account)) {
       case .found(let old): value = old
-      case .failed: return false
+      case .failed(let code):
+        log("migrate \(account): login keychain read failed \(code)")
+        return false
       case .missing, .unreadable:
         if case .found(let old) = read(spare) { value = old }
       }
-      if let value {
-        let added = add(account, value)
-        guard added == errSecSuccess || added == errSecDuplicateItem else { return false }
+      guard let value else { return true }
+      let added = add(account, value)
+      guard added == errSecSuccess || added == errSecDuplicateItem else {
+        log("migrate \(account): data protection keychain add failed \(added)")
+        return false
+      }
+      // The old copy goes only once the new one reads back the same value.
+      guard case .found(let copy) = read(identity(account)), copy == value else {
+        log("migrate \(account): new copy does not read back, old one kept")
+        return false
       }
     }
     for old in [legacyIdentity(account), spare] {
       let deleted = SecItemDelete(old as CFDictionary)
-      if deleted != errSecSuccess && deleted != errSecItemNotFound { return false }
+      if deleted != errSecSuccess && deleted != errSecItemNotFound {
+        log("migrate \(account): old copy delete failed \(deleted)")
+        return false
+      }
     }
+    log("migrate \(account): done")
     return true
   }
 }
