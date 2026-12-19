@@ -185,6 +185,21 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
   bool _busy = false;
   bool _picking = false;
 
+  /// La persona pulsó «Cambiar». Sin cuenta guardada el formulario se ve
+  /// siempre.
+  bool _editing = false;
+  bool get _showForm => _editing || widget.current == null;
+
+  /// Deja el formulario como estaba guardado y vuelve al estado.
+  void _cancelEdit() => setState(() {
+        _issuer.text = widget.current?.issuerId ?? '';
+        _keyId.text = widget.current?.keyId ?? '';
+        _pem = null;
+        _pemName = null;
+        _status = null;
+        _editing = false;
+      });
+
   @override
   void dispose() {
     _issuer.dispose();
@@ -248,7 +263,14 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
           .read(credentialsProvider.notifier)
           .saveApple(creds.issuerId, creds.keyId, pem);
       ref.invalidate(appleAppsProvider);
-      setState(() => _status = (l) => l.connectedAndSaved);
+      if (mounted) {
+        setState(() {
+          _status = (l) => l.connectedAndSaved;
+          _editing = false;
+          _pem = null;
+          _pemName = null;
+        });
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _status = (l) => l.notWorking(errorText(l, e)));
@@ -261,7 +283,13 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final connected = widget.current != null;
+    final current = widget.current;
+    final connected = current != null;
+    final form = _showForm;
+    final remove = widget.hasStored
+        ? () => _removeCredentials(context, 'App Store Connect',
+            () => ref.read(credentialsProvider.notifier).clearApple())
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -270,69 +298,85 @@ class _AppleCardState extends ConsumerState<_AppleCard> {
             AccountHeaderRow(
               icon: Icons.apple,
               title: 'App Store Connect',
-              help: l.appleKeyHelp,
+              help: form ? l.appleKeyHelp : 'Key ID ${current!.keyId}',
               connected: connected,
               warning: accountHasWarning(ref, Store.apple),
             ),
-            DeskRow(
-              title: 'Issuer ID',
-              trailing: SizedBox(
-                width: 300,
-                child: TextField(
-                    controller: _issuer,
-                    style: DeskType.technical,
-                    decoration: const InputDecoration(hintText: 'Issuer ID')),
+            if (!form)
+              AccountStatsRow(
+                store: Store.apple,
+                source: l.reportsVendorNumber,
+                read: (d) => d.appleVendorNumber,
+              )
+            else ...[
+              DeskRow(
+                title: 'Issuer ID',
+                trailing: SizedBox(
+                  width: 300,
+                  child: TextField(
+                      controller: _issuer,
+                      style: DeskType.technical,
+                      decoration: const InputDecoration(hintText: 'Issuer ID')),
+                ),
               ),
-            ),
-            DeskRow(
-              title: 'Key ID',
-              trailing: SizedBox(
-                width: 300,
-                child: TextField(
-                    controller: _keyId,
-                    style: DeskType.technical,
-                    decoration: const InputDecoration(hintText: 'Key ID')),
+              DeskRow(
+                title: 'Key ID',
+                trailing: SizedBox(
+                  width: 300,
+                  child: TextField(
+                      controller: _keyId,
+                      style: DeskType.technical,
+                      decoration: const InputDecoration(hintText: 'Key ID')),
+                ),
               ),
-            ),
-            DeskRow(
-              title: l.p8Key,
-              subtitle: _pemName,
-              trailing: OutlinedButton(
-                onPressed: _busy || _picking ? null : _pick,
-                child: Text(
-                    connected && _pemName == null ? l.changeP8 : l.chooseP8),
+              DeskRow(
+                title: l.p8Key,
+                subtitle: _pemName,
+                trailing: OutlinedButton(
+                  onPressed: _busy || _picking ? null : _pick,
+                  child: Text(
+                      connected && _pemName == null ? l.changeP8 : l.chooseP8),
+                ),
               ),
-            ),
-            ReportAccessRow(
-              title: l.reportsVendorNumber,
-              help: l.reportsVendorHelp,
-              fieldKey: const ValueKey('vendor-number'),
-              read: (d) => d.appleVendorNumber,
-              write: (d, v) => d.withReportAccess(
-                  appleVendorNumber: v,
-                  googleReportsBucket: d.googleReportsBucket),
-              normalize: normalizeVendorNumber,
-              isValid: isValidVendorNumber,
-              invalidMessage: (l) => l.reportsVendorInvalid,
-              check: (ref) {
-                final asc = ref.read(ascClientProvider);
-                if (asc == null) return null;
-                return (v) => checkAppleSalesAccess(asc, v, DateTime.now());
-              },
-              clearCopy: (library, vendor) => library.clearApple(vendor),
-              accessKey: Store.apple.name,
-            ),
+              ReportAccessRow(
+                title: l.reportsVendorNumber,
+                help: l.reportsVendorHelp,
+                fieldKey: const ValueKey('vendor-number'),
+                read: (d) => d.appleVendorNumber,
+                write: (d, v) => d.withReportAccess(
+                    appleVendorNumber: v,
+                    googleReportsBucket: d.googleReportsBucket),
+                normalize: normalizeVendorNumber,
+                isValid: isValidVendorNumber,
+                invalidMessage: (l) => l.reportsVendorInvalid,
+                check: (ref) {
+                  final asc = ref.read(ascClientProvider);
+                  if (asc == null) return null;
+                  return (v) => checkAppleSalesAccess(asc, v, DateTime.now());
+                },
+                clearCopy: (library, vendor) => library.clearApple(vendor),
+                accessKey: Store.apple.name,
+              ),
+            ],
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
         AccountCardActions(
-          onRemove: widget.hasStored
-              ? () => _removeCredentials(context,
-                  () => ref.read(credentialsProvider.notifier).clearApple())
+          onRemove: remove,
+          secondary: form && connected
+              ? TextButton(
+                  onPressed: _busy ? null : _cancelEdit, child: Text(l.cancel))
               : null,
-          primary: FilledButton(
-              onPressed: _busy || _picking ? null : _save,
-              child: Text(l.testAndSave)),
+          primary: form
+              ? FilledButton(
+                  onPressed: _busy || _picking ? null : _save,
+                  child: Text(l.testAndSave))
+              : AccountChangeButton(
+                  store: Store.apple,
+                  onPressed: () => setState(() {
+                        _editing = true;
+                        _status = null;
+                      })),
         ),
         if (_status != null)
           Padding(
@@ -355,6 +399,9 @@ class _GoogleCard extends ConsumerStatefulWidget {
 class _GoogleCardState extends ConsumerState<_GoogleCard> {
   String Function(AppLocalizations)? _status;
   bool _busy = false;
+
+  /// La persona pulsó «Cambiar». Sin cuenta el formulario se ve siempre.
+  bool _editing = false;
 
   Future<void> _pickAndSave() async {
     if (_busy) return;
@@ -398,7 +445,10 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
       if (!mounted) return;
       await ref.read(credentialsProvider.notifier).saveGoogle(json);
       if (mounted) {
-        setState(() => _status = (l) => l.connectedAs(creds.clientEmail));
+        setState(() {
+          _status = (l) => l.connectedAs(creds.clientEmail);
+          _editing = false;
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -413,6 +463,7 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final current = widget.current;
+    final form = _editing || current == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -421,46 +472,72 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
             AccountHeaderRow(
               icon: Icons.android,
               title: 'Google Play Console',
-              help: l.googleKeyHelp,
+              help: form ? l.googleKeyHelp : current.clientEmail,
               connected: current != null,
               warning: accountHasWarning(ref, Store.google),
             ),
-            if (current != null)
-              DeskRow(
-                title: l.account(current.clientEmail),
+            if (!form)
+              AccountStatsRow(
+                store: Store.google,
+                source: l.reportsBucket,
+                read: (d) => d.googleReportsBucket,
+              )
+            else ...[
+              if (current != null)
+                DeskRow(
+                  title: l.account(current.clientEmail),
+                ),
+              ReportAccessRow(
+                title: l.reportsBucket,
+                help: l.reportsBucketHelp,
+                fieldKey: const ValueKey('reports-bucket'),
+                read: (d) => d.googleReportsBucket,
+                write: (d, v) => d.withReportAccess(
+                    appleVendorNumber: d.appleVendorNumber,
+                    googleReportsBucket: v),
+                normalize: normalizeReportsBucket,
+                isValid: isValidReportsBucket,
+                invalidMessage: (l) => l.reportsBucketInvalid,
+                check: (ref) {
+                  final play = ref.read(playClientProvider);
+                  if (play == null) return null;
+                  return (v) => checkGoogleReportsAccess(play, v);
+                },
+                clearCopy: (library, bucket) => library.clearGoogle(bucket),
+                accessKey: Store.google.name,
               ),
-            ReportAccessRow(
-              title: l.reportsBucket,
-              help: l.reportsBucketHelp,
-              fieldKey: const ValueKey('reports-bucket'),
-              read: (d) => d.googleReportsBucket,
-              write: (d, v) => d.withReportAccess(
-                  appleVendorNumber: d.appleVendorNumber,
-                  googleReportsBucket: v),
-              normalize: normalizeReportsBucket,
-              isValid: isValidReportsBucket,
-              invalidMessage: (l) => l.reportsBucketInvalid,
-              check: (ref) {
-                final play = ref.read(playClientProvider);
-                if (play == null) return null;
-                return (v) => checkGoogleReportsAccess(play, v);
-              },
-              clearCopy: (library, bucket) => library.clearGoogle(bucket),
-              accessKey: Store.google.name,
-            ),
+            ],
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
         AccountCardActions(
           onRemove: current != null
-              ? () => _removeCredentials(context,
+              ? () => _removeCredentials(context, 'Google Play Console',
                   () => ref.read(credentialsProvider.notifier).clearGoogle())
               : null,
-          primary: FilledButton.icon(
-            onPressed: _busy ? null : _pickAndSave,
-            icon: const Icon(Icons.file_open_outlined),
-            label: Text(current != null ? l.changeJson : l.chooseJsonAndSave),
-          ),
+          secondary: form && current != null
+              ? TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                            _editing = false;
+                            _status = null;
+                          }),
+                  child: Text(l.cancel))
+              : null,
+          primary: form
+              ? FilledButton.icon(
+                  onPressed: _busy ? null : _pickAndSave,
+                  icon: const Icon(Icons.file_open_outlined),
+                  label: Text(
+                      current != null ? l.changeJson : l.chooseJsonAndSave),
+                )
+              : AccountChangeButton(
+                  store: Store.google,
+                  onPressed: () => setState(() {
+                        _editing = true;
+                        _status = null;
+                      })),
         ),
         if (_status != null)
           Padding(
@@ -491,6 +568,17 @@ class _MicrosoftCardState extends ConsumerState<_MicrosoftCard> {
   String Function(AppLocalizations)? _status;
   bool _busy = false;
 
+  /// La persona pulsó «Cambiar». Sin cuenta el formulario se ve siempre.
+  bool _editing = false;
+
+  void _cancelEdit() => setState(() {
+        _tenant.text = widget.current?.tenantId ?? '';
+        _client.text = widget.current?.clientId ?? '';
+        _secret.clear();
+        _status = null;
+        _editing = false;
+      });
+
   @override
   void dispose() {
     _tenant.dispose();
@@ -518,7 +606,12 @@ class _MicrosoftCardState extends ConsumerState<_MicrosoftCard> {
       await ref.read(credentialsProvider.notifier).saveMicrosoft(creds);
       ref.invalidate(microsoftAppsProvider);
       _secret.clear();
-      if (mounted) setState(() => _status = (l) => l.connectedAndSaved);
+      if (mounted) {
+        setState(() {
+          _status = (l) => l.connectedAndSaved;
+          _editing = false;
+        });
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _status = (l) => l.notWorking(errorText(l, e)));
@@ -543,6 +636,7 @@ class _MicrosoftCardState extends ConsumerState<_MicrosoftCard> {
               style: DeskType.technical,
               decoration: InputDecoration(hintText: hint)),
         );
+    final form = _editing || !connected;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -551,39 +645,54 @@ class _MicrosoftCardState extends ConsumerState<_MicrosoftCard> {
             AccountHeaderRow(
               icon: Icons.window,
               title: 'Microsoft Partner Center',
-              help: l.microsoftKeyHelp,
+              help: form
+                  ? l.microsoftKeyHelp
+                  : '${l.microsoftClientId}: ${widget.current!.clientId}',
               connected: connected,
               warning: accountHasWarning(ref, Store.microsoft),
             ),
-            DeskRow(
-              title: l.microsoftTenantId,
-              trailing: field(_tenant, l.microsoftTenantId,
-                  const ValueKey('microsoft-tenant')),
-            ),
-            DeskRow(
-              title: l.microsoftClientId,
-              trailing: field(_client, l.microsoftClientId,
-                  const ValueKey('microsoft-client')),
-            ),
-            DeskRow(
-              title: l.microsoftClientSecret,
-              subtitle: connected ? l.microsoftSecretKept : null,
-              trailing: field(_secret, l.microsoftClientSecret,
-                  const ValueKey('microsoft-secret'),
-                  obscure: true),
-            ),
+            if (form) ...[
+              DeskRow(
+                title: l.microsoftTenantId,
+                trailing: field(_tenant, l.microsoftTenantId,
+                    const ValueKey('microsoft-tenant')),
+              ),
+              DeskRow(
+                title: l.microsoftClientId,
+                trailing: field(_client, l.microsoftClientId,
+                    const ValueKey('microsoft-client')),
+              ),
+              DeskRow(
+                title: l.microsoftClientSecret,
+                subtitle: connected ? l.microsoftSecretKept : null,
+                trailing: field(_secret, l.microsoftClientSecret,
+                    const ValueKey('microsoft-secret'),
+                    obscure: true),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
         AccountCardActions(
           onRemove: connected
-              ? () => _removeCredentials(context,
+              ? () => _removeCredentials(context, 'Microsoft Partner Center',
                   () => ref.read(credentialsProvider.notifier).clearMicrosoft())
               : null,
-          primary: FilledButton(
-              key: const ValueKey('microsoft-save'),
-              onPressed: _busy ? null : _save,
-              child: Text(l.testAndSave)),
+          secondary: form && connected
+              ? TextButton(
+                  onPressed: _busy ? null : _cancelEdit, child: Text(l.cancel))
+              : null,
+          primary: form
+              ? FilledButton(
+                  key: const ValueKey('microsoft-save'),
+                  onPressed: _busy ? null : _save,
+                  child: Text(l.testAndSave))
+              : AccountChangeButton(
+                  store: Store.microsoft,
+                  onPressed: () => setState(() {
+                        _editing = true;
+                        _status = null;
+                      })),
         ),
         if (_status != null)
           Padding(
@@ -596,15 +705,99 @@ class _MicrosoftCardState extends ConsumerState<_MicrosoftCard> {
   }
 }
 
+/// Quita la cuenta [name] tras pedir confirmación: borrar la clave no se
+/// puede deshacer desde la app (Manel, 2026-12-19).
 Future<void> _removeCredentials(
-    BuildContext context, Future<void> Function() remove) async {
+    BuildContext context, String name, Future<void> Function() remove) async {
   final messenger = ScaffoldMessenger.of(context);
   final l = context.l10n;
+  if (!await confirmRemoveAccount(context, name)) return;
   try {
     await remove();
   } catch (error) {
     messenger.showSnackBar(
         SnackBar(content: Text(l.keychainError(errorText(l, error)))));
+  }
+}
+
+/// Pregunta antes de quitar la cuenta [name]. Verdadero si se confirma.
+Future<bool> confirmRemoveAccount(BuildContext context, String name) async {
+  final l = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.removeAccountTitle(name)),
+      content: SizedBox(width: 420, child: Text(l.removeAccountBody)),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+        FilledButton(
+            key: const ValueKey('confirm-remove-account'),
+            style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+                foregroundColor: Theme.of(ctx).colorScheme.onError),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.remove)),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
+/// «Cambiar»: abre el formulario de una cuenta ya guardada.
+class AccountChangeButton extends StatelessWidget {
+  const AccountChangeButton(
+      {super.key, required this.store, required this.onPressed});
+  final Store store;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+        key: ValueKey('account-change-${store.name}'),
+        onPressed: onPressed,
+        icon: const Icon(Icons.edit_outlined, size: DeskSize.smallIcon),
+        label: Text(context.l10n.accountChange),
+      );
+}
+
+/// Fila de estado de las estadísticas del Resumen de una cuenta: si tiene
+/// su dato de informes (número de vendedor, bucket) y si funciona. No
+/// enseña el dato: para verlo o cambiarlo, «Cambiar».
+class AccountStatsRow extends ConsumerWidget {
+  const AccountStatsRow(
+      {super.key,
+      required this.store,
+      required this.source,
+      required this.read});
+  final Store store;
+
+  /// Qué dato las activa («Número de vendedor»).
+  final String source;
+  final String? Function(LocalData) read;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final on =
+        read(ref.watch(localDataProvider).value ?? const LocalData()) != null;
+    final warning = on && accountHasWarning(ref, store);
+    final state = !on
+        ? DeskCellState.absent
+        : warning
+            ? DeskCellState.missing
+            : DeskCellState.same;
+    return DeskRow(
+      title: l.accountStats,
+      subtitle: source,
+      trailing: _AccountStatus(
+          key: ValueKey('account-stats-${store.name}'),
+          state: state,
+          text: !on
+              ? l.accountStatsOff
+              : warning
+                  ? l.accountStatsWarning
+                  : l.accountStatsOn),
+    );
   }
 }
 
@@ -683,7 +876,7 @@ class AccountHeaderRow extends StatelessWidget {
 /// Estado de una cuenta: punto y píldora con los colores de las pantallas
 /// de revisión.
 class _AccountStatus extends StatelessWidget {
-  const _AccountStatus({required this.state, required this.text});
+  const _AccountStatus({super.key, required this.state, required this.text});
   final DeskCellState state;
   final String text;
 
@@ -703,9 +896,16 @@ class _AccountStatus extends StatelessWidget {
 /// actions on the trailing side.
 class AccountCardActions extends StatelessWidget {
   const AccountCardActions(
-      {super.key, required this.primary, this.onRemove, this.removeLabel});
+      {super.key,
+      required this.primary,
+      this.secondary,
+      this.onRemove,
+      this.removeLabel});
 
   final Widget primary;
+
+  /// Botón junto al principal (p. ej. «Cancelar» mientras se cambia).
+  final Widget? secondary;
   final VoidCallback? onRemove;
 
   /// Text of the remove button; «Eliminar» when null.
@@ -721,6 +921,10 @@ class AccountCardActions extends StatelessWidget {
             child: Text(removeLabel ?? context.l10n.remove),
           ),
         const Spacer(),
+        if (secondary != null) ...[
+          secondary!,
+          const SizedBox(width: DeskSpace.xs),
+        ],
         primary,
       ]);
 }

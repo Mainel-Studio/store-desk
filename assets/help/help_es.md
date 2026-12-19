@@ -78,7 +78,12 @@ En el Mac, el iPhone y el iPad, **Ajustes › Cuentas › Sincronizar claves con
 - Al desactivarla, las claves se quedan solo en este dispositivo y se borran de iCloud: los demás dispositivos dejan de tenerlas.
 - Necesitas el Llavero de iCloud activado. La clave del servidor MCP no se sincroniza.
 
-Para cambiar una clave, pulsa **Cambiar .p8** o **Cambiar JSON**. Para quitarla de este equipo, pulsa **Quitar**.
+## Ver y cambiar una cuenta
+
+Una cuenta conectada solo muestra su estado: si está **Conectada**, qué clave usa y si las **Estadísticas del Resumen** están **Activadas** (con el número de vendedor o el bucket de informes) o **Sin configurar**. Los datos no se ven ni se pueden tocar sin querer.
+
+- Para ver o cambiar los datos, pulsa **Cambiar**. Ahí puedes elegir otro .p8 o JSON, escribir el número de vendedor o el bucket y pulsar **Probar y guardar**. **Cancelar** cierra el formulario sin guardar.
+- Para quitar la clave de este equipo, pulsa **Quitar**. Store Desk te pide confirmación antes de borrarla.
 
 # Informes para el Resumen {#reports}
 

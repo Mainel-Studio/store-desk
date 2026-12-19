@@ -78,7 +78,12 @@ On the Mac, iPhone and iPad, **Settings › Accounts › Sync keys with iCloud**
 - When you turn it off, the keys stay only on this device and are deleted from iCloud: the other devices lose them.
 - iCloud Keychain must be on. The MCP server key is never synced.
 
-To change a key, click **Change .p8** or **Change JSON**. To remove it from this device, click **Remove**.
+## View and change an account
+
+A connected account only shows its status: whether it is **Connected**, which key it uses, and whether **Overview statistics** are **On** (with the vendor number or the reports bucket) or **Not set up**. Its details stay hidden, so you can't change them by accident.
+
+- To see or change the details, click **Change**. There you can choose another .p8 or JSON, type the vendor number or the bucket and click **Test and save**. **Cancel** closes the form without saving.
+- To remove the key from this device, click **Remove**. Store Desk asks you to confirm before deleting it.
 
 # Reports for the Overview {#reports}
 

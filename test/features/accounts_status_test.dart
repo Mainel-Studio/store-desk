@@ -68,6 +68,7 @@ void main() {
     bool admob = false,
     bool admobFailed = false,
     Map<Store, Object> syncErrors = const {},
+    LocalData data = const LocalData(),
     Size size = const Size(1280, 1400),
     bool mobile = false,
   }) async {
@@ -82,7 +83,7 @@ void main() {
         'svc@example.invalid', keys.rsaPem, 'https://oauth2.test/token');
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        localStoreProvider.overrideWithValue(_MemoryStore(const LocalData())),
+        localStoreProvider.overrideWithValue(_MemoryStore(data)),
         credentialsProvider.overrideWith(() => _Creds(Credentials(
               apple: apple ? AppleCredentials('issuer', 'KEY', 'pem') : null,
               google: google ? googleCreds : null,
@@ -151,6 +152,8 @@ void main() {
       (tester) async {
     await open(tester);
     expect(header(tester, 'Google Play Console').label, 'Conectada');
+    await tester.tap(find.byKey(const ValueKey('account-change-google')));
+    await tester.pumpAndSettle();
     await tester.enterText(
         find.byKey(const ValueKey('reports-bucket')), 'pubsite_prod_rev_42');
     await tester.tap(find.descendant(
@@ -168,6 +171,64 @@ void main() {
     expect(
         header(tester, 'Google Play Console').label, 'Conectada, con un aviso');
     expect(header(tester, 'App Store Connect').label, 'Conectada');
+  });
+
+  DeskStatusPill stats(WidgetTester tester, Store store) =>
+      tester.widget<DeskStatusPill>(find.descendant(
+          of: find.byKey(ValueKey('account-stats-${store.name}')),
+          matching: find.byType(DeskStatusPill)));
+
+  // Manel, 2026-12-19: una cuenta conectada muestra su estado, no sus
+  // datos; para verlos o editarlos hay que pulsar «Cambiar».
+  testWidgets('conectada: solo el estado, sin campos ni datos', (tester) async {
+    await open(tester,
+        data: const LocalData(googleReportsBucket: 'pubsite_prod_rev_42'));
+    // Solo quedan los de Microsoft, que no está conectada.
+    expect(find.byKey(const ValueKey('vendor-number')), findsNothing);
+    expect(find.byKey(const ValueKey('reports-bucket')), findsNothing);
+    expect(find.widgetWithText(TextField, 'Issuer ID'), findsNothing);
+    expect(find.text('pubsite_prod_rev_42'), findsNothing);
+    expect(find.text('issuer'), findsNothing);
+    expect(find.text('Key ID KEY'), findsOneWidget);
+    expect(find.text('svc@example.invalid'), findsOneWidget);
+    expect(stats(tester, Store.apple).label, 'Sin configurar');
+    expect(stats(tester, Store.google).label, 'Activadas');
+    expect(find.byKey(const ValueKey('account-change-apple')), findsOneWidget);
+    expect(find.byKey(const ValueKey('account-change-google')), findsOneWidget);
+  });
+
+  testWidgets('«Cambiar» abre el formulario y «Cancelar» lo cierra',
+      (tester) async {
+    await open(tester);
+    await tester.tap(find.byKey(const ValueKey('account-change-apple')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('vendor-number')), findsOneWidget);
+    expect(find.text('issuer'), findsOneWidget);
+    await tester.enterText(find.text('issuer'), 'otro');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('vendor-number')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('account-change-apple')));
+    await tester.pumpAndSettle();
+    // Lo escrito sin guardar se descarta.
+    expect(find.text('issuer'), findsOneWidget);
+    expect(find.text('otro'), findsNothing);
+  });
+
+  testWidgets('sin conectar: el formulario se ve directamente', (tester) async {
+    await open(tester, google: false);
+    expect(find.byKey(const ValueKey('reports-bucket')), findsOneWidget);
+    expect(find.byKey(const ValueKey('account-change-google')), findsNothing);
+    expect(find.text('Elegir JSON y guardar'), findsOneWidget);
+  });
+
+  testWidgets('estadísticas activadas pero sin permiso: con un aviso',
+      (tester) async {
+    await open(tester,
+        data: const LocalData(appleVendorNumber: '85'),
+        syncErrors: {Store.apple: Exception('401')});
+    expect(stats(tester, Store.apple).label, 'Con un aviso');
+    expect(stats(tester, Store.apple).state, DeskCellState.missing);
   });
 
   testWidgets('a 390 px en iPhone sin desbordes', (tester) async {

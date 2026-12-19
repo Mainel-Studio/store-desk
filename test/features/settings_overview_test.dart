@@ -115,7 +115,22 @@ void main() {
     await open(tester, credentials: _FailingDelete.new);
     await tester.tap(find.text('Quitar').first);
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('confirm-remove-account')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('keychain_delete_failed'), findsOneWidget);
+  });
+
+  testWidgets('quitar una cuenta pide confirmación y se puede cancelar',
+      (tester) async {
+    await open(tester, credentials: _FailingDelete.new);
+    await tester.tap(find.text('Quitar').first);
+    await tester.pumpAndSettle();
+    expect(
+        find.text('¿Quitar la cuenta de App Store Connect?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    // Cancelar no llega a borrar: no hay error del llavero.
+    expect(find.textContaining('keychain_delete_failed'), findsNothing);
   });
 
   testWidgets('partially stored Apple credentials can be removed',

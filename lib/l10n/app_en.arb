@@ -1612,5 +1612,12 @@
   "icloudSyncOffTitle": "Stop syncing keys?",
   "icloudSyncOffBody": "Keys will be saved only on this device and deleted from iCloud Keychain. Other devices that used them will lose them and you will need to link the accounts there again.",
   "icloudSyncOffConfirm": "Stop syncing",
-  "icloudSyncFailed": "Could not change syncing. Your keys are as they were."
+  "icloudSyncFailed": "Could not change syncing. Your keys are as they were.",
+  "accountChange": "Change",
+  "accountStats": "Overview statistics",
+  "accountStatsOn": "On",
+  "accountStatsOff": "Not set up",
+  "accountStatsWarning": "Needs attention",
+  "removeAccountTitle": "Remove the {name} account?",
+  "removeAccountBody": "Its key will be deleted from this computer, and also from your other devices if you sync keys with iCloud. Your apps, drafts and history stay. To connect it again you will have to choose the key again."
 }
