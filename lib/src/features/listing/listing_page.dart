@@ -255,17 +255,17 @@ class _ListingPageState extends ConsumerState<ListingPage> {
     final microsoft = hasMicrosoft
         ? ref.watch(microsoftListingProvider(app.id))
         : const AsyncValue<ListingSnapshots>.data(ListingSnapshots());
-    final draft = ref.watch(localDataProvider
-            .select((a) => a.valueOrNull?.listingDrafts[app.id])) ??
+    final draft = ref.watch(
+            localDataProvider.select((a) => a.value?.listingDrafts[app.id])) ??
         ListingDraft();
-    final a = apple.valueOrNull?.apple;
-    final g = google.valueOrNull?.google;
+    final a = apple.value?.apple;
+    final g = google.value?.google;
     final pending = {
       Store.apple: listingStorePending(Store.apple, draft, apple: a),
       Store.google: listingStorePending(Store.google, draft, google: g),
       if (hasMicrosoft)
         Store.microsoft: listingStorePending(Store.microsoft, draft,
-            microsoft: microsoft.valueOrNull?.microsoft),
+            microsoft: microsoft.value?.microsoft),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -310,10 +310,10 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               else if (_shownStore == Store.microsoft)
                 _asyncSection(microsoft, (s) => _microsoftSection(s, draft))
               else ...[
-                if (google.valueOrNull?.cacheError != null)
+                if (google.value?.cacheError != null)
                   ListingNotice(
                       l.listingCacheError(
-                          errorText(l, google.valueOrNull!.cacheError!)),
+                          errorText(l, google.value!.cacheError!)),
                       warning: true),
                 _asyncSection(google, (s) => _googleSection(s, a, draft)),
               ],

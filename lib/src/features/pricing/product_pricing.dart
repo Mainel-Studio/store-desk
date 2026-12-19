@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
@@ -139,7 +140,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
           : (current.googlePackage ?? '').isNotEmpty;
       if (!stillHere) return;
       // Una tabla borrada en Ajustes mientras tanto no se vuelve a guardar.
-      final local = ref.read(localDataProvider).valueOrNull;
+      final local = ref.read(localDataProvider).value;
       final table = _settings.rateTableId;
       final gone = table != null &&
           table != kBuiltInRateTableId &&
@@ -168,7 +169,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         ),
       );
     }
-    final local = ref.watch(localDataProvider).valueOrNull;
+    final local = ref.watch(localDataProvider).value;
     if (local == null || _data == null) return const SizedBox.shrink();
 
     final demo = ref.watch(demoModeProvider);

@@ -49,17 +49,17 @@ class _ImportState extends ConsumerState<_Import> {
 
   @override
   Widget build(BuildContext context) {
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final creds = ref.watch(credentialsProvider).value;
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
     final apple = ref.watch(appleAppsProvider);
     final google = ref.watch(googleAppsProvider);
     final microsoft = ref.watch(microsoftAppsProvider);
     final loading = apple.isLoading || google.isLoading || microsoft.isLoading;
     final cs = loading
         ? const <ImportCandidate>[]
-        : buildCandidates(apps, apple.valueOrNull ?? const [],
-            google.valueOrNull ?? const [], microsoft.valueOrNull ?? const []);
+        : buildCandidates(apps, apple.value ?? const [],
+            google.value ?? const [], microsoft.value ?? const []);
     final toAdd =
         cs.where((c) => !c.alreadyAdded && _selected.contains(_key(c)));
     final error = Theme.of(context).colorScheme.error;

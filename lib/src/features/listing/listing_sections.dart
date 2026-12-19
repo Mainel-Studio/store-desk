@@ -61,9 +61,9 @@ class ListingToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final draft = this.draft;
-    final apple = appleRead.valueOrNull?.apple;
-    final google = googleRead.valueOrNull?.google;
-    final microsoft = microsoftRead.valueOrNull?.microsoft;
+    final apple = appleRead.value?.apple;
+    final google = googleRead.value?.google;
+    final microsoft = microsoftRead.value?.microsoft;
     final validation = validateListing(
         apple: apple, google: google, microsoft: microsoft, draft: draft);
     final applePlatform = draft.pendingVersion?.platform ?? apple?.platform;
@@ -73,11 +73,11 @@ class ListingToolbar extends StatelessWidget {
         .any((e) => e.key.store == s && shown(e.key) && e.value.isNotEmpty);
     bool readFailed(Store s) => switch (s) {
           Store.apple =>
-            appleRead.hasError || appleRead.valueOrNull?.appleError != null,
+            appleRead.hasError || appleRead.value?.appleError != null,
           Store.google =>
-            googleRead.hasError || googleRead.valueOrNull?.googleError != null,
+            googleRead.hasError || googleRead.value?.googleError != null,
           Store.microsoft => microsoftRead.hasError ||
-              microsoftRead.valueOrNull?.microsoftError != null,
+              microsoftRead.value?.microsoftError != null,
         };
 
     DeskStoreOption storeOption(Store s) {

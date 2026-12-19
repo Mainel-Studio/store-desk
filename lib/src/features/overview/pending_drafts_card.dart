@@ -80,7 +80,7 @@ class PendingDraftsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(localDataProvider).valueOrNull;
+    final data = ref.watch(localDataProvider).value;
     if (data == null) return const SizedBox.shrink();
     final drafts = pendingDrafts(data, appId: appId);
     if (drafts.isEmpty) return const SizedBox.shrink();

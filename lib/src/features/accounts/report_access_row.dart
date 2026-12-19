@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart'
     show LocalData, ReportAccess, ReportLibrary;
@@ -70,9 +71,9 @@ class ReportAccessRow extends ConsumerStatefulWidget {
 
 class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   late final _field = TextEditingController(
-      text: widget.read(
-              ref.read(localDataProvider).valueOrNull ?? const LocalData()) ??
-          '');
+      text:
+          widget.read(ref.read(localDataProvider).value ?? const LocalData()) ??
+              '');
   String Function(AppLocalizations)? _status;
   bool _busy = false;
 
@@ -107,8 +108,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
       return;
     }
     _field.text = value ?? '';
-    final previous = widget
-        .read(ref.read(localDataProvider).valueOrNull ?? const LocalData());
+    final previous =
+        widget.read(ref.read(localDataProvider).value ?? const LocalData());
     final library = ref.read(reportLibraryProvider);
     setState(() {
       _busy = true;
@@ -162,8 +163,8 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
 
   Future<void> _clearCopy() async {
     final clear = widget.clearCopy;
-    final saved = widget
-        .read(ref.read(localDataProvider).valueOrNull ?? const LocalData());
+    final saved =
+        widget.read(ref.read(localDataProvider).value ?? const LocalData());
     if (clear == null || saved == null || _busy) return;
     final l = context.l10n;
     final ok = await showDialog<bool>(
@@ -197,13 +198,13 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final hasSaved = widget.read(
-            ref.watch(localDataProvider).valueOrNull ?? const LocalData()) !=
-        null;
+    final hasSaved =
+        widget.read(ref.watch(localDataProvider).value ?? const LocalData()) !=
+            null;
     // Si Cuentas se abrió antes de cargar los datos, el campo toma el valor
     // guardado al llegar (sin pisar lo que ya se haya escrito).
     ref.listen(localDataProvider, (_, next) {
-      final saved = next.valueOrNull == null ? null : widget.read(next.value!);
+      final saved = next.value == null ? null : widget.read(next.value!);
       if (!_edited && saved != null && _field.text.isEmpty) {
         _field.text = saved;
       }

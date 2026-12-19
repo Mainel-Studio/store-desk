@@ -184,7 +184,7 @@ List<Widget> appleShotNotices(
     String? platform,
     {required ValueChanged<String> onPlatform}) {
   final l = context.l10n;
-  final state = async.valueOrNull;
+  final state = async.value;
   return [
     if (platforms.length > 1)
       Padding(

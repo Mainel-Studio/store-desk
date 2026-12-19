@@ -111,8 +111,8 @@ class _McpCardState extends ConsumerState<McpCard> {
     final theme = Theme.of(context);
     final mcp = ref.watch(mcpServerProvider);
     final demo = ref.watch(demoModeProvider);
-    final enabled = ref.watch(localDataProvider
-        .select((d) => d.valueOrNull?.mcpServerEnabled ?? false));
+    final enabled = ref.watch(
+        localDataProvider.select((d) => d.value?.mcpServerEnabled ?? false));
     final key = mcp.key;
     final shownKey = key == null ? null : (_showKey ? key : _mask);
     final problem = switch (mcp.failure) {

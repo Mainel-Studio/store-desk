@@ -104,7 +104,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final icons = ref.watch(appIconsProvider(app.id)).valueOrNull;
+    final icons = ref.watch(appIconsProvider(app.id)).value;
     final linked = app.linkedStores;
     // On a phone the menu button takes the back button's place (the app
     // list is in the menu) and the header is compact.
@@ -230,7 +230,7 @@ class _MergeDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final apps =
-        ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
+        ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
     // Se busca en todas las tiendas a las que esta app aún no está
     // enlazada, sean las que sean.
     final fetched = [
@@ -246,7 +246,7 @@ class _MergeDialog extends ConsumerWidget {
     bool registered(LinkedApp a) =>
         apps.any((x) => a.linkedStores.any((s) => x.idIn(s) == a.idIn(s)));
     for (final f in fetched) {
-      for (final candidate in f.valueOrNull ?? const <LinkedApp>[]) {
+      for (final candidate in f.value ?? const <LinkedApp>[]) {
         if (!registered(candidate)) options.add(candidate);
       }
     }

@@ -306,7 +306,7 @@ Future<DiscountTarget> loadDiscountTarget(
       app: app,
       product: p,
       records: () =>
-          ref.read(localDataProvider).valueOrNull?.appleDiscounts ?? const [],
+          ref.read(localDataProvider).value?.appleDiscounts ?? const [],
       now: () => ref.read(discountClockProvider)(),
     );
     final reason = prepared.blockReason;

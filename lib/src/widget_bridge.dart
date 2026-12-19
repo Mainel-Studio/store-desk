@@ -44,7 +44,7 @@ Future<void> _saveSnapshot(
       google: histories.google,
       microsoft: histories.microsoft,
       now: read(overviewClockProvider)(),
-      adHistory: read(admobHistoryProvider).valueOrNull));
+      adHistory: read(admobHistoryProvider).value));
 }
 
 /// Si esta plataforma tiene widgets.
@@ -67,9 +67,9 @@ final widgetSyncProvider = Provider<void>((ref) {
   ref.onDispose(() => WidgetBridge.channel.setMethodCallHandler(null));
   ref.listen<AsyncValue<MetricsHistories>>(metricsHistoryProvider,
       (_, next) async {
-    final histories = next.valueOrNull;
+    final histories = next.value;
     if (histories == null) return;
-    final data = ref.read(localDataProvider).valueOrNull;
+    final data = ref.read(localDataProvider).value;
     if (data == null) return;
     await _saveSnapshot(ref.read, histories, data);
   }, fireImmediately: true);
@@ -77,23 +77,23 @@ final widgetSyncProvider = Provider<void>((ref) {
   // resumen se vuelve a guardar con ellos.
   ref.listen<AsyncValue<AdHistory?>>(admobHistoryProvider, (prev, next) async {
     // Sin cuenta, el histórico es null antes y después: nada que guardar.
-    if (next.isLoading || identical(next.valueOrNull, prev?.valueOrNull)) {
+    if (next.isLoading || identical(next.value, prev?.value)) {
       return;
     }
-    final histories = ref.read(metricsHistoryProvider).valueOrNull;
-    final data = ref.read(localDataProvider).valueOrNull;
+    final histories = ref.read(metricsHistoryProvider).value;
+    final data = ref.read(localDataProvider).value;
     if (histories == null || data == null) return;
     await _saveSnapshot(ref.read, histories, data);
   });
   // Los borradores por aplicar viven en los datos locales: si cambia cuántos
   // hay, el resumen se vuelve a guardar. Otros cambios no lo tocan.
   ref.listen<AsyncValue<LocalData>>(localDataProvider, (prev, next) async {
-    final data = next.valueOrNull;
+    final data = next.value;
     if (data == null) return;
-    final before = prev?.valueOrNull;
+    final before = prev?.value;
     final count = pendingDrafts(data).length;
     if (before != null && pendingDrafts(before).length == count) return;
-    final histories = ref.read(metricsHistoryProvider).valueOrNull;
+    final histories = ref.read(metricsHistoryProvider).value;
     if (histories == null) return;
     await _saveSnapshot(ref.read, histories, data);
   });

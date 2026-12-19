@@ -162,7 +162,7 @@ void main() {
       await tester.pumpAndSettle();
       final ctx = tester.element(input);
       final demo = ProviderScope.containerOf(ctx);
-      expect(demo.read(localDataProvider).valueOrNull!.listingDrafts,
+      expect(demo.read(localDataProvider).value!.listingDrafts,
           contains('demo-notes'));
       expect(demo.read(ascClientProvider), isNull);
       expect(demo.read(playClientProvider), isNull);
@@ -185,7 +185,7 @@ void main() {
       // el cambio de nombre de antes.
       final restoredDraft = restoredDemo
           .read(localDataProvider)
-          .valueOrNull!
+          .value!
           .listingDrafts['demo-notes']!;
       expect(restoredDraft.edits.keys.map((k) => k.field),
           isNot(contains(ListingField.appleName)));

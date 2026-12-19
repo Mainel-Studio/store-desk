@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/report_cache.dart';
@@ -52,9 +53,9 @@ final reportLibraryProvider = Provider<ReportLibrary>((ref) => ReportLibrary(
       store: ref.watch(reportCacheStoreProvider),
       clock: ref.watch(overviewClockProvider),
       keeps: (space) {
-        final data = ref.read(localDataProvider).valueOrNull;
+        final data = ref.read(localDataProvider).value;
         if (data == null) return true;
-        final tenant = ref.read(credentialsProvider).valueOrNull?.microsoft;
+        final tenant = ref.read(credentialsProvider).value?.microsoft;
         return space == appleReportSpace(data.appleVendorNumber ?? '') ||
             space == googleReportSpace(data.googleReportsBucket ?? '') ||
             (tenant != null && space == microsoftReportSpace(tenant.tenantId));
@@ -83,7 +84,12 @@ final overviewRefreshErrorProvider =
 ///
 /// El proveedor vive toda la sesión: la página llama a [refresh] cada vez que
 /// se abre, para que una foto que se hizo antigua mientras tanto se renueve.
-class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
+class OverviewNotifier extends AsyncNotifier<AppOverview?> {
+  OverviewNotifier(this.arg);
+
+  /// La app de esta foto.
+  final String arg;
+
   /// Vida actual del proveedor: cada `build` estrena una y la anterior
   /// queda cerrada, así un refresco de una vida pasada no escribe nada.
   _Life _life = _Life();
@@ -93,7 +99,8 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
   bool _forceAgain = false;
 
   @override
-  Future<AppOverview?> build(String appId) async {
+  Future<AppOverview?> build() async {
+    final appId = arg;
     final life = _life = _Life();
     _forceAgain = false;
     Timer? timer;
@@ -107,9 +114,8 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
     // La foto guardada puede cambiar fuera de este proveedor (al separar o
     // unir apps): lo que se ve la sigue sin esperar al siguiente refresco.
     ref.listen<AppOverview?>(
-        localDataProvider.select((d) => d.valueOrNull?.overviews[appId]),
-        (_, next) {
-      if (!life.closed && next != null && !identical(next, state.valueOrNull)) {
+        localDataProvider.select((d) => d.value?.overviews[appId]), (_, next) {
+      if (!life.closed && next != null && !identical(next, state.value)) {
         state = AsyncData(next);
       }
     });
@@ -133,7 +139,7 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
       return;
     }
     final now = ref.read(overviewClockProvider)();
-    final current = state.valueOrNull;
+    final current = state.value;
     if (!force && current != null && !isStale(current.refreshedAt, now)) {
       return;
     }
@@ -160,7 +166,7 @@ class OverviewNotifier extends FamilyAsyncNotifier<AppOverview?, String> {
       // Si la app se borró mientras tanto, la foto no se enseña ni se guarda.
       // Si cambiaron sus tiendas (p. ej. al separarla), la foto ya no le
       // corresponde: se tira y vale la que dejó ese cambio.
-      final latest = ref.read(localDataProvider).valueOrNull;
+      final latest = ref.read(localDataProvider).value;
       if (latest != null) {
         final now = latest.apps.where((a) => a.id == arg).firstOrNull;
         if (now == null ||
@@ -245,12 +251,12 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     if (life.closed) return const MetricsHistories();
     // Otra cuenta es otro histórico.
     final (vendor, bucket) = ref.watch(localDataProvider.select((d) => (
-          d.valueOrNull?.appleVendorNumber,
-          d.valueOrNull?.googleReportsBucket,
+          d.value?.appleVendorNumber,
+          d.value?.googleReportsBucket,
         )));
     // La cuenta de Microsoft es su inquilino; las claves llegan del llavero.
-    final tenant = ref.watch(
-        credentialsProvider.select((c) => c.valueOrNull?.microsoft?.tenantId));
+    final tenant = ref
+        .watch(credentialsProvider.select((c) => c.value?.microsoft?.tenantId));
     final library = ref.watch(reportLibraryProvider);
     Future<MetricsHistory?> load(String? account, String space) async {
       if (account == null || account.isEmpty) return null;
@@ -292,9 +298,8 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
         data.apps.any((a) => a.appleAppId != null);
     final google = data.googleReportsBucket?.isNotEmpty == true &&
         data.apps.any((a) => a.googlePackage != null);
-    final microsoft =
-        ref.read(credentialsProvider).valueOrNull?.microsoft != null &&
-            data.apps.any((a) => a.linkedTo(Store.microsoft));
+    final microsoft = ref.read(credentialsProvider).value?.microsoft != null &&
+        data.apps.any((a) => a.linkedTo(Store.microsoft));
     return (apple && h.apple == null) ||
         (google && h.google == null) ||
         (microsoft && h.microsoft == null);
@@ -333,7 +338,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       _log.fine('refresco ya en marcha${force ? ': se repetirá forzado' : ''}');
       return;
     }
-    final current = state.valueOrNull;
+    final current = state.value;
     if (current == null) return;
     if (!force) {
       final data = await ref.read(localDataProvider.future);
@@ -367,8 +372,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       final library = ref.read(reportLibraryProvider);
       final appleSpace = appleReportSpace(data.appleVendorNumber ?? '');
       final googleSpace = googleReportSpace(data.googleReportsBucket ?? '');
-      final msTenant =
-          ref.read(credentialsProvider).valueOrNull?.microsoft?.tenantId;
+      final msTenant = ref.read(credentialsProvider).value?.microsoft?.tenantId;
       final microsoftSpace = microsoftReportSpace(msTenant ?? '');
       // Tomadas antes de preguntar: si la cuenta se borra mientras tanto, lo
       // que llegue no se guarda.

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -243,7 +244,7 @@ bool admobSyncDue(AdHistory? saved, DateTime now) {
 /// deja [admobSyncFailedProvider] en verdadero.
 final admobAutoRefreshProvider = Provider<void>((ref) {
   if (!ref.watch(admobCanSyncProvider)) return;
-  final creds = ref.watch(admobCredentialsProvider).valueOrNull;
+  final creds = ref.watch(admobCredentialsProvider).value;
   if (creds == null) return;
   var closed = false;
   Future<void> run() async {
@@ -276,7 +277,7 @@ final admobLinkingProvider = StateProvider<bool>((ref) => false);
 
 final admobLastSyncProvider = FutureProvider<DateTime?>((ref) async {
   if (!ref.watch(admobCanSyncProvider)) return null;
-  if (ref.watch(admobCredentialsProvider).valueOrNull == null) return null;
+  if (ref.watch(admobCredentialsProvider).value == null) return null;
   return (await ref.watch(admobLocalHistoryProvider).read())?.syncedAt;
 });
 
@@ -447,7 +448,7 @@ class _AdMobBody extends ConsumerWidget {
     final last = ref.watch(admobLastSyncProvider);
     final linking = ref.watch(admobLinkingProvider);
     final c = creds;
-    final when = last.valueOrNull;
+    final when = last.value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

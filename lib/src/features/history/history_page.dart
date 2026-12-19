@@ -57,8 +57,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final history = ref.watch(localDataProvider).valueOrNull?.history ??
-        const <HistoryEntry>[];
+    final history =
+        ref.watch(localDataProvider).value?.history ?? const <HistoryEntry>[];
     // Posición contada desde la más vieja: no cambia al llegar entradas
     // nuevas (van delante), así cada entrada conserva si estaba abierta.
     final index = {

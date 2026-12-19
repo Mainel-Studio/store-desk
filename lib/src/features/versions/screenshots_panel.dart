@@ -173,7 +173,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
 
   String? _currentPlatform() {
     final platforms =
-        ref.read(appleVersionsProvider(app.id)).valueOrNull?.applePlatforms ??
+        ref.read(appleVersionsProvider(app.id)).value?.applePlatforms ??
             const <String>[];
     return platforms.contains(_platform) ? _platform : platforms.firstOrNull;
   }
@@ -281,7 +281,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final local = ref.watch(localDataProvider).valueOrNull;
+    final local = ref.watch(localDataProvider).value;
     final shots = local?.screenshots[app.id] ?? AppScreenshots();
     final stores = [
       if (_hasApple) Store.apple,
@@ -290,7 +290,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final store = stores.contains(_store) ? _store! : stores.firstOrNull;
 
     final platforms =
-        ref.watch(appleVersionsProvider(app.id)).valueOrNull?.applePlatforms ??
+        ref.watch(appleVersionsProvider(app.id)).value?.applePlatforms ??
             const <String>[];
     final platform =
         platforms.contains(_platform) ? _platform : platforms.firstOrNull;
@@ -393,8 +393,8 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final googleAsync =
         _hasGoogle ? ref.watch(googleShotsProvider(app.id)) : null;
     final locales = shotLocales(shots,
-        apple: appleAsync?.valueOrNull,
-        google: googleAsync?.valueOrNull,
+        apple: appleAsync?.value,
+        google: googleAsync?.value,
         stores: {
           if (_hasApple) Store.apple,
           if (_hasGoogle) Store.google,
@@ -445,10 +445,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         }.toList()
           ..sort();
     final apple = _hasApple
-        ? ref.read(appleShotsProvider((app.id, _currentPlatform()))).valueOrNull
+        ? ref.read(appleShotsProvider((app.id, _currentPlatform()))).value
         : null;
     final google =
-        _hasGoogle ? ref.read(googleShotsProvider(app.id)).valueOrNull : null;
+        _hasGoogle ? ref.read(googleShotsProvider(app.id)).value : null;
     return [
       if (_hasApple)
         ShotCopyStore(
@@ -638,10 +638,10 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final l = context.l10n;
     final appleAsync =
         _hasApple ? ref.watch(appleShotsProvider((app.id, platform))) : null;
-    final apple = appleAsync?.valueOrNull;
+    final apple = appleAsync?.value;
     final googleAsync =
         _hasGoogle ? ref.watch(googleShotsProvider(app.id)) : null;
-    final google = googleAsync?.valueOrNull;
+    final google = googleAsync?.value;
 
     final layout = shotMatrixLayout(l,
         store: store,

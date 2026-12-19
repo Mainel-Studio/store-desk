@@ -261,7 +261,7 @@ class _NewDiscountState extends ConsumerState<NewDiscountDialog> {
     final draft =
         DiscountDraft(percent: pct ?? 0, startDay: _start, endDay: _end);
     final nowUtc = _now.toUtc();
-    final local = ref.read(localDataProvider).valueOrNull;
+    final local = ref.read(localDataProvider).value;
     for (final t in _targets) {
       if (!_selected.contains(t.store) || !t.usable) continue;
       if (pct == null) continue;

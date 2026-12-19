@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -16,7 +17,7 @@ class StoreDeskWorkspace extends StatefulWidget {
 }
 
 class _StoreDeskWorkspaceState extends State<StoreDeskWorkspace> {
-  late final _live = ProviderContainer(overrides: [
+  late final _live = ProviderContainer(retry: noRetry, overrides: [
     ...widget.liveOverrides,
     demoControlsProvider.overrideWithValue((active: false, change: _setDemo)),
   ]);
@@ -51,6 +52,7 @@ class _StoreDeskWorkspaceState extends State<StoreDeskWorkspace> {
         child: const StoreDeskApp(),
       );
     }
-    return ProviderScope(overrides: demo, child: const StoreDeskApp());
+    return ProviderScope(
+        retry: noRetry, overrides: demo, child: const StoreDeskApp());
   }
 }

@@ -173,7 +173,7 @@ class _MicrosoftSubmissionCardState
     final read = connected
         ? ref.watch(microsoftSubmissionsProvider(app.id))
         : const AsyncValue<MicrosoftSubmissionPair?>.data(null);
-    final pair = read.valueOrNull;
+    final pair = read.value;
     final pending = pair?.pending;
     final canUpload =
         connected && !_busy && (pending == null || pending.editable);

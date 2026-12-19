@@ -94,7 +94,7 @@ void main() {
     final scope = ProviderScope.containerOf(tester.element(side));
     expect(scope.read(ascClientProvider), isNull);
     expect(scope.read(playClientProvider), isNull);
-    final data = scope.read(localDataProvider).valueOrNull!;
+    final data = scope.read(localDataProvider).value!;
     expect(data.screenshots['demo-notes']!.draft.keys.map((s) => s.store),
         containsAll([Store.apple, Store.google]));
     expect(tester.takeException(), isNull);

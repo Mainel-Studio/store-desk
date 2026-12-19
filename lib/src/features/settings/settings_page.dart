@@ -44,7 +44,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final demo = ref.watch(demoModeProvider);
-    final creds = ref.watch(credentialsProvider).valueOrNull;
+    final creds = ref.watch(credentialsProvider).value;
     final noKeys = creds != null && creds.apple == null && creds.google == null;
     final l = context.l10n;
     final theme = Theme.of(context);
@@ -229,7 +229,7 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
             ),
           ]);
     final localState = ref.watch(localDataProvider);
-    final local = localState.valueOrNull;
+    final local = localState.value;
     if (local == null) {
       return Padding(
         padding: const EdgeInsets.all(DeskSpace.xl),
