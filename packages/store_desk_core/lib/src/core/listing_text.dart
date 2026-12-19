@@ -753,30 +753,33 @@ Map<DraftKey, List<ListingIssue>> validateListing({
   return out;
 }
 
-/// Reparte un borrador al separar una app: Apple (ediciones, idiomas nuevos
-/// y versión pendiente) y Microsoft se quedan con la original; Google, con
-/// la nueva.
-(ListingDraft apple, ListingDraft google) splitListingDraft(ListingDraft d) => (
+/// Reparte un borrador al separar una app: lo de [store] (por defecto
+/// Google Play) va a la nueva; el resto, con la versión pendiente de Apple
+/// si Apple no se va, se queda en la original.
+(ListingDraft rest, ListingDraft moved) splitListingDraft(ListingDraft d,
+        {Store store = Store.google}) =>
+    (
       ListingDraft(
         edits: {
           for (final e in d.edits.entries)
-            if (e.key.store != Store.google) e.key: e.value,
+            if (e.key.store != store) e.key: e.value,
         },
         newLocales: {
           for (final e in d.newLocales.entries)
-            if (e.key.$1 != Store.google) e.key: e.value,
+            if (e.key.$1 != store) e.key: e.value,
         },
-        pendingVersion: d.pendingVersion,
+        pendingVersion: store == Store.apple ? null : d.pendingVersion,
       ),
       ListingDraft(
         edits: {
           for (final e in d.edits.entries)
-            if (e.key.store == Store.google) e.key: e.value,
+            if (e.key.store == store) e.key: e.value,
         },
         newLocales: {
           for (final e in d.newLocales.entries)
-            if (e.key.$1 == Store.google) e.key: e.value,
+            if (e.key.$1 == store) e.key: e.value,
         },
+        pendingVersion: store == Store.apple ? d.pendingVersion : null,
       ),
     );
 

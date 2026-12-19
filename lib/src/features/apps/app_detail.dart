@@ -64,12 +64,16 @@ class _AppDetailState extends ConsumerState<AppDetail> {
   String _newId() =>
       'a${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
 
-  Future<void> _split() async {
-    final ok = await _confirm(context.l10n.splitAppTitle(app.name),
-        context.l10n.splitAppBody, context.l10n.split);
+  Future<void> _split(Store store) async {
+    final rest = [
+      for (final s in app.linkedStores)
+        if (s != store) s.label
+    ].join(', ');
+    final ok = await _confirm(context.l10n.splitStoreTitle(store.label),
+        context.l10n.splitStoreBody(rest, store.label), context.l10n.split);
     if (!ok) return;
     final newId = _newId();
-    await ref.read(appCatalogProvider).split(app.id, newId);
+    await ref.read(appCatalogProvider).split(app.id, newId, store);
     ref.invalidate(productsProvider);
   }
 
@@ -101,9 +105,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
   @override
   Widget build(BuildContext context) {
     final icons = ref.watch(appIconsProvider(app.id)).valueOrNull;
-    final both = app.appleAppId != null &&
-        app.googlePackage != null &&
-        app.googlePackage!.isNotEmpty;
+    final linked = app.linkedStores;
     // On a phone the menu button takes the back button's place (the app
     // list is in the menu) and the header is compact.
     final phone = DeskNavigationMenu.of(context) != null;
@@ -162,11 +164,12 @@ class _AppDetailState extends ConsumerState<AppDetail> {
             PopupMenuButton<String>(
               tooltip: context.l10n.appActions,
               onSelected: (v) => switch (v) {
+                _ when v.startsWith('split:') =>
+                  _split(Store.values.byName(v.substring(6))),
                 'edit' => showAppEditor(context, ref, app),
                 'icon' => showIconChoiceDialog(context, ref, app, icons!),
                 'refreshIcon' => refreshAppIcons(ref, app.id),
                 'merge' => showMergeDialog(context, ref, app),
-                'split' => _split(),
                 _ => _remove(),
               },
               itemBuilder: (_) => [
@@ -178,15 +181,14 @@ class _AppDetailState extends ConsumerState<AppDetail> {
                   PopupMenuItem(
                       value: 'refreshIcon',
                       child: Text(context.l10n.refreshIcon)),
-                if (!both)
+                if (missingStores(app).isNotEmpty)
                   PopupMenuItem(
-                      value: 'merge',
-                      child: Text(app.appleAppId != null
-                          ? context.l10n.mergeWithGoogle
-                          : context.l10n.mergeWithApple)),
-                if (both)
-                  PopupMenuItem(
-                      value: 'split', child: Text(context.l10n.split)),
+                      value: 'merge', child: Text(context.l10n.mergeWithOther)),
+                if (linked.length > 1)
+                  for (final s in linked)
+                    PopupMenuItem(
+                        value: 'split:${s.name}',
+                        child: Text(context.l10n.splitStore(s.label))),
                 PopupMenuItem(
                     value: 'remove',
                     child: Text(context.l10n.removeFromStoreDesk)),
@@ -213,7 +215,8 @@ class _AppDetailState extends ConsumerState<AppDetail> {
   }
 }
 
-/// Une [app] con otra de la otra tienda: una ya registrada o una recuperada.
+/// Une [app] con otra de cualquier tienda en la que no esté: una ya
+/// registrada o una de la cuenta de esa tienda.
 Future<void> showMergeDialog(
     BuildContext context, WidgetRef ref, LinkedApp app) async {
   await showDialog<void>(
@@ -228,31 +231,27 @@ class _MergeDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final apps =
         ref.watch(localDataProvider).valueOrNull?.apps ?? const <LinkedApp>[];
-    final wantGoogle = app.appleAppId != null;
-    final fetched = wantGoogle
-        ? ref.watch(googleAppsProvider)
-        : ref.watch(appleAppsProvider);
+    // Se busca en todas las tiendas a las que esta app aún no está
+    // enlazada, sean las que sean.
+    final fetched = [
+      for (final s in missingStores(app)) ref.watch(storeAppsProvider(s))
+    ];
+    final loading = fetched.any((f) => f.isLoading);
+    final error = fetched.where((f) => f.hasError).firstOrNull?.error;
 
     final options = <LinkedApp>[
       for (final a in apps)
         if (canMerge(app, a)) a,
     ];
-    bool registered(LinkedApp a) => apps.any((x) =>
-        (a.appleAppId != null && x.appleAppId == a.appleAppId) ||
-        (a.googlePackage != null && x.googlePackage == a.googlePackage));
-    for (final f in fetched.valueOrNull ?? const []) {
-      final candidate = f is GoogleApp
-          ? LinkedApp(
-              id: '',
-              name: f.displayName.isEmpty ? f.packageName : f.displayName,
-              googlePackage: f.packageName)
-          : LinkedApp(
-              id: '',
-              name: (f as AppleApp).name,
-              appleAppId: f.id,
-              bundleId: f.bundleId);
-      if (!registered(candidate)) options.add(candidate);
+    bool registered(LinkedApp a) =>
+        apps.any((x) => a.linkedStores.any((s) => x.idIn(s) == a.idIn(s)));
+    for (final f in fetched) {
+      for (final candidate in f.valueOrNull ?? const <LinkedApp>[]) {
+        if (!registered(candidate)) options.add(candidate);
+      }
     }
+    options
+        .sort((x, y) => x.name.toLowerCase().compareTo(y.name.toLowerCase()));
 
     Future<void> merge(LinkedApp other) async {
       if (mergeLosesSettings(app, other)) {
@@ -287,11 +286,9 @@ class _MergeDialog extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (fetched.isLoading) const LinearProgressIndicator(),
-            if (fetched.hasError)
-              Text(
-                  context.l10n
-                      .storeListError(errorText(context.l10n, fetched.error!)),
+            if (loading) const LinearProgressIndicator(),
+            if (error != null)
+              Text(context.l10n.storeListError(errorText(context.l10n, error)),
                   style: TextStyle(color: Theme.of(context).colorScheme.error)),
             Expanded(
               child: DeskListBox(

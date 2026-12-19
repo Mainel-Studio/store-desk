@@ -252,66 +252,79 @@ List<LinkedApp> applyImport(List<LinkedApp> registered,
   return apps;
 }
 
-bool _isApple(LinkedApp a) => a.appleAppId != null;
 bool _isGoogle(LinkedApp a) =>
     a.googlePackage != null && a.googlePackage!.isNotEmpty;
 
-/// Se pueden unir si cada una está en una sola tienda y no en la misma.
+/// Se pueden unir si las dos están en alguna tienda y no comparten ninguna:
+/// sirve para cualquier combinación de tiendas (App Store, Google Play,
+/// Microsoft Store…), sin importar desde cuál se empiece.
 bool canMerge(LinkedApp origin, LinkedApp other) =>
     origin.id != other.id &&
-    (_isApple(origin) != _isGoogle(origin)) &&
-    (_isApple(other) != _isGoogle(other)) &&
-    _isApple(origin) != _isApple(other);
+    origin.linkedStores.isNotEmpty &&
+    other.linkedStores.isNotEmpty &&
+    !origin.linkedStores.any(other.linkedTo);
+
+/// Las tiendas a las que [app] aún no está enlazada: con apps de ellas se
+/// puede unir.
+List<Store> missingStores(LinkedApp app) => [
+      for (final s in Store.values)
+        if (!app.linkedTo(s)) s
+    ];
 
 /// La otra app tiene ajustes de cálculo propios, que se perderían al unir.
 bool mergeLosesSettings(LinkedApp origin, LinkedApp other) =>
     jsonEncode(other.settings.toJson()) !=
     jsonEncode(const PricingSettings().toJson());
 
-/// Une [other] en [origin]: se conservan id, nombre y ajustes de [origin], y
-/// se juntan los precios base (cada clave lleva su tienda, no chocan).
+/// Une [other] en [origin]: se conservan id, nombre y ajustes de [origin],
+/// cada tienda viene de la app que la tiene y se juntan los precios base
+/// (cada clave lleva su tienda, no chocan).
 LinkedApp mergeApps(LinkedApp origin, LinkedApp other) {
   if (!canMerge(origin, other)) {
-    throw ArgumentError('Solo se unen una app de Apple y una de Google.');
+    throw ArgumentError('Solo se unen apps de tiendas distintas.');
   }
-  final apple = _isApple(origin) ? origin : other;
-  final google = _isGoogle(origin) ? origin : other;
-  return origin.copyWith(
-    appleAppId: apple.appleAppId,
-    bundleId: apple.bundleId,
-    googlePackage: google.googlePackage,
-    microsoftStoreId: origin.microsoftStoreId ?? other.microsoftStoreId,
-    basePrices: {...other.basePrices, ...origin.basePrices},
-  );
+  var merged =
+      origin.copyWith(basePrices: {...other.basePrices, ...origin.basePrices});
+  for (final s in other.linkedStores) {
+    merged = merged.withStoreFrom(s, other);
+  }
+  return merged;
 }
 
-/// Separa una app unida: la original se queda con Apple; la nueva, con
-/// Google, sus precios base de Google y una copia de los ajustes.
-(LinkedApp, LinkedApp) splitApp(LinkedApp app, String newId) {
-  if (!_isApple(app) || !_isGoogle(app)) {
-    throw ArgumentError('Solo se separa una app que está en las dos tiendas.');
+/// La tienda que se separa por defecto: la última enlazada (con App Store y
+/// Google Play, Google Play).
+Store defaultSplitStore(LinkedApp app) => app.linkedStores.last;
+
+/// Separa [store] de una app enlazada a varias tiendas: la original se queda
+/// con el resto; la nueva, con esa tienda, sus precios base y una copia de
+/// los ajustes. Sin [store], la de [defaultSplitStore].
+(LinkedApp, LinkedApp) splitApp(LinkedApp app, String newId, {Store? store}) {
+  if (app.linkedStores.length < 2) {
+    throw ArgumentError('Solo se separa una app que está en varias tiendas.');
   }
-  bool isGoogleKey(String k) => k.startsWith('${Store.google.name}:');
+  final moved = store ?? defaultSplitStore(app);
+  if (!app.linkedTo(moved)) {
+    throw ArgumentError('La app no está en ${moved.name}.');
+  }
+  bool isMovedKey(String k) => k.startsWith('${moved.name}:');
   // Cada mitad conserva el icono elegido solo si es de su tienda.
-  final apple = app.copyWith(
-      clearGoogle: true,
-      clearIconStore: app.iconStore == Store.google,
-      basePrices: {
-        for (final e in app.basePrices.entries)
-          if (!isGoogleKey(e.key)) e.key: e.value
-      });
-  final google = LinkedApp(
+  final rest = app
+      .withoutStore(moved)
+      .copyWith(clearIconStore: app.iconStore == moved, basePrices: {
+    for (final e in app.basePrices.entries)
+      if (!isMovedKey(e.key)) e.key: e.value
+  });
+  final separated = LinkedApp(
     id: newId,
     name: app.name,
-    googlePackage: app.googlePackage,
     settings: app.settings,
     basePrices: {
       for (final e in app.basePrices.entries)
-        if (isGoogleKey(e.key)) e.key: e.value
+        if (isMovedKey(e.key)) e.key: e.value
     },
-    iconStore: app.iconStore == Store.google ? Store.google : null,
-  );
-  return (apple, google);
+    iconStore: app.iconStore == moved ? moved : null,
+  ).withStoreFrom(moved, app);
+  return (rest, separated);
 }
 
 /// Lista tras unir: la unida ocupa el sitio de la de origen y la otra sale.

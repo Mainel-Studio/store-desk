@@ -142,13 +142,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cancel => 'Cancelar';
 
   @override
-  String splitAppTitle(String name) {
-    return 'Separar «$name»';
+  String splitStoreTitle(String store) {
+    return 'Separar $store';
   }
 
   @override
-  String get splitAppBody =>
-      'Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.';
+  String splitStoreBody(String rest, String store) {
+    return 'Quedarán dos apps: esta con $rest y una nueva con $store. Los precios base y los borradores de $store se van con la nueva.';
+  }
+
+  @override
+  String splitStore(String store) {
+    return 'Separar $store…';
+  }
 
   @override
   String get split => 'Separar';
@@ -185,10 +191,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get refreshIcon => 'Actualizar icono';
 
   @override
-  String get mergeWithGoogle => 'Unir con una app de Google Play…';
-
-  @override
-  String get mergeWithApple => 'Unir con una app de App Store…';
+  String get mergeWithOther => 'Unir con una app de otra tienda…';
 
   @override
   String get removeFromStoreDesk => 'Quitar de Store Desk';

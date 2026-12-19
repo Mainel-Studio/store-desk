@@ -290,6 +290,34 @@ final googleAppsProvider = FutureProvider<List<GoogleApp>>((ref) async {
   return play.listApps();
 });
 
+/// Las apps de la cuenta de [store] como apps sin registrar (id vacío),
+/// listas para unir con una registrada. Una tienda nueva solo añade aquí su
+/// caso; el diálogo de unir no cambia.
+final storeAppsProvider =
+    FutureProvider.family<List<LinkedApp>, Store>((ref, store) async {
+  switch (store) {
+    case Store.apple:
+      return [
+        for (final a in await ref.watch(appleAppsProvider.future))
+          LinkedApp(
+              id: '', name: a.name, appleAppId: a.id, bundleId: a.bundleId)
+      ];
+    case Store.google:
+      return [
+        for (final g in await ref.watch(googleAppsProvider.future))
+          LinkedApp(
+              id: '',
+              name: g.displayName.isEmpty ? g.packageName : g.displayName,
+              googlePackage: g.packageName)
+      ];
+    case Store.microsoft:
+      return [
+        for (final m in await ref.watch(microsoftAppsProvider.future))
+          LinkedApp(id: '', name: m.name, microsoftStoreId: m.id)
+      ];
+  }
+});
+
 final selectedAppIdProvider = StateProvider<String?>((ref) => null);
 
 /// Cada incremento pide al shell abrir Ajustes › Cuentas (desde el Resumen).

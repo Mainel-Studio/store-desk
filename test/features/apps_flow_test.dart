@@ -310,13 +310,34 @@ void main() {
         await _open(tester, const LocalData(apps: [both], lastAppId: 'a'));
     await tester.tap(find.byTooltip('Acciones de la app'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Separar').last);
+    expect(find.text('Separar App Store…'), findsOneWidget);
+    await tester.tap(find.text('Separar Google Play…'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Separar'));
     await tester.pumpAndSettle();
     expect(store.data.apps, hasLength(2));
     expect(store.data.apps.first.googlePackage, isNull);
     expect(store.data.apps.last.googlePackage, 'com.example.orbit');
+  });
+
+  testWidgets(
+      'unir funciona entre cualquier tienda, aunque el nombre no '
+      'coincida', (tester) async {
+    const apple = LinkedApp(
+        id: 'a', name: 'Store Desk', appleAppId: '111', bundleId: 'b');
+    const ms =
+        LinkedApp(id: 'm', name: 'Store Desk: ASO', microsoftStoreId: '9N1');
+    final store =
+        await _open(tester, const LocalData(apps: [apple, ms], lastAppId: 'a'));
+    await tester.tap(find.byTooltip('Acciones de la app'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unir con una app de otra tienda…'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Store Desk: ASO'));
+    await tester.pumpAndSettle();
+    expect(store.data.apps, hasLength(1));
+    expect(store.data.apps.single.appleAppId, '111');
+    expect(store.data.apps.single.microsoftStoreId, '9N1');
   });
 
   testWidgets('CA-13: quitar pide confirmación y vuelve a la lista',

@@ -311,17 +311,23 @@ abstract class AppLocalizations {
   /// **'Cancelar'**
   String get cancel;
 
-  /// No description provided for @splitAppTitle.
+  /// No description provided for @splitStoreTitle.
   ///
   /// In es, this message translates to:
-  /// **'Separar «{name}»'**
-  String splitAppTitle(String name);
+  /// **'Separar {store}'**
+  String splitStoreTitle(String store);
 
-  /// No description provided for @splitAppBody.
+  /// No description provided for @splitStoreBody.
   ///
   /// In es, this message translates to:
-  /// **'Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.'**
-  String get splitAppBody;
+  /// **'Quedarán dos apps: esta con {rest} y una nueva con {store}. Los precios base y los borradores de {store} se van con la nueva.'**
+  String splitStoreBody(String rest, String store);
+
+  /// No description provided for @splitStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Separar {store}…'**
+  String splitStore(String store);
 
   /// No description provided for @split.
   ///
@@ -383,17 +389,11 @@ abstract class AppLocalizations {
   /// **'Actualizar icono'**
   String get refreshIcon;
 
-  /// No description provided for @mergeWithGoogle.
+  /// No description provided for @mergeWithOther.
   ///
   /// In es, this message translates to:
-  /// **'Unir con una app de Google Play…'**
-  String get mergeWithGoogle;
-
-  /// No description provided for @mergeWithApple.
-  ///
-  /// In es, this message translates to:
-  /// **'Unir con una app de App Store…'**
-  String get mergeWithApple;
+  /// **'Unir con una app de otra tienda…'**
+  String get mergeWithOther;
 
   /// No description provided for @removeFromStoreDesk.
   ///
