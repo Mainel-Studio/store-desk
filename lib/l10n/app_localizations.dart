@@ -572,7 +572,7 @@ abstract class AppLocalizations {
   /// No description provided for @sameAppBothStores.
   ///
   /// In es, this message translates to:
-  /// **'Misma app en las dos tiendas'**
+  /// **'Misma app en varias tiendas'**
   String get sameAppBothStores;
 
   /// No description provided for @separate.
@@ -6672,6 +6672,246 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudieron leer las apps de Partner Center: {error}'**
   String microsoftAppsError(String error);
+
+  /// No description provided for @listingFieldMicrosoftDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get listingFieldMicrosoftDescription;
+
+  /// No description provided for @listingFieldMicrosoftShortDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción corta'**
+  String get listingFieldMicrosoftShortDescription;
+
+  /// No description provided for @listingFieldMicrosoftFeatures.
+  ///
+  /// In es, this message translates to:
+  /// **'Características (una por línea)'**
+  String get listingFieldMicrosoftFeatures;
+
+  /// No description provided for @listingFieldMicrosoftKeywords.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabras clave (una por línea)'**
+  String get listingFieldMicrosoftKeywords;
+
+  /// No description provided for @listingFieldMicrosoftReleaseNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Novedades de esta versión'**
+  String get listingFieldMicrosoftReleaseNotes;
+
+  /// No description provided for @listingStepCreateSubmission.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear un envío en Partner Center (copia del último publicado)'**
+  String get listingStepCreateSubmission;
+
+  /// No description provided for @listingStepUpdateSubmissionListing.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar los textos del envío (sin enviarlo a certificación)'**
+  String get listingStepUpdateSubmissionListing;
+
+  /// No description provided for @listingReasonNoMicrosoftApp.
+  ///
+  /// In es, this message translates to:
+  /// **'La app no está vinculada a Microsoft Store.'**
+  String get listingReasonNoMicrosoftApp;
+
+  /// No description provided for @listingReasonNoMicrosoftReading.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer Microsoft Store.'**
+  String get listingReasonNoMicrosoftReading;
+
+  /// No description provided for @listingReasonMicrosoftNotPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'La app aún no tiene ningún envío en Microsoft Store: el primero se hace desde Partner Center.'**
+  String get listingReasonMicrosoftNotPublished;
+
+  /// No description provided for @listingReasonMicrosoftBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un envío de Microsoft Store en curso ({status}): no se puede cambiar hasta que acabe.'**
+  String listingReasonMicrosoftBusy(String status);
+
+  /// No description provided for @listingTooManyLines.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiadas líneas ({detail})'**
+  String listingTooManyLines(String detail);
+
+  /// No description provided for @listingLineTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea demasiado larga: {detail}'**
+  String listingLineTooLong(String detail);
+
+  /// No description provided for @listingTooManyWords.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiadas palabras en total ({detail})'**
+  String listingTooManyWords(String detail);
+
+  /// No description provided for @listingMicrosoftPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Los cambios van a un envío pendiente de Partner Center. No se envía a certificación: eso se hace desde Versiones o desde Partner Center.'**
+  String get listingMicrosoftPending;
+
+  /// No description provided for @listingMicrosoftNoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre de la app es uno de sus nombres reservados y se cambia en Partner Center.'**
+  String get listingMicrosoftNoTitle;
+
+  /// No description provided for @msSubmissionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío de Microsoft Store'**
+  String get msSubmissionTitle;
+
+  /// No description provided for @msSubmissionNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay ningún envío en curso.'**
+  String get msSubmissionNone;
+
+  /// No description provided for @msSubmissionPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío en curso: {status}'**
+  String msSubmissionPending(String status);
+
+  /// No description provided for @msSubmissionPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'Último publicado'**
+  String get msSubmissionPublished;
+
+  /// No description provided for @msStatusDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'sin enviar (se puede cambiar)'**
+  String get msStatusDraft;
+
+  /// No description provided for @msStatusInReview.
+  ///
+  /// In es, this message translates to:
+  /// **'en certificación'**
+  String get msStatusInReview;
+
+  /// No description provided for @msStatusPublishing.
+  ///
+  /// In es, this message translates to:
+  /// **'certificado, publicándose'**
+  String get msStatusPublishing;
+
+  /// No description provided for @msStatusFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'falló ({status})'**
+  String msStatusFailed(String status);
+
+  /// No description provided for @msStatusPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'publicado'**
+  String get msStatusPublished;
+
+  /// No description provided for @msPackages.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquetes: {list}'**
+  String msPackages(String list);
+
+  /// No description provided for @msNoPackages.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin paquetes.'**
+  String get msNoPackages;
+
+  /// No description provided for @msUploadPackage.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir paquete MSIX'**
+  String get msUploadPackage;
+
+  /// No description provided for @msCommit.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a certificación'**
+  String get msCommit;
+
+  /// No description provided for @msCommitConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Enviar {app} a certificación de Microsoft?'**
+  String msCommitConfirmTitle(String app);
+
+  /// No description provided for @msCommitConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Microsoft certificará el envío en curso con todo lo que lleva (textos, precios y paquetes). La publicación es manual: cuando lo apruebe, no sale hasta que lo publiques en Partner Center.'**
+  String get msCommitConfirmBody;
+
+  /// No description provided for @msUploadConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Subir {file} a Microsoft Store?'**
+  String msUploadConfirmTitle(String file);
+
+  /// No description provided for @msUploadConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añade al envío en curso (o a uno nuevo, copia del último publicado). No se envía a certificación.'**
+  String get msUploadConfirmBody;
+
+  /// No description provided for @msUploading.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo el paquete…'**
+  String get msUploading;
+
+  /// No description provided for @msUploaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete subido al envío. Envíalo a certificación cuando esté listo.'**
+  String get msUploaded;
+
+  /// No description provided for @msCommitted.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviado a certificación.'**
+  String get msCommitted;
+
+  /// No description provided for @msHistoryUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Paquete subido a Microsoft Store: {file}'**
+  String msHistoryUpload(String file);
+
+  /// No description provided for @msHistoryCommit.
+  ///
+  /// In es, this message translates to:
+  /// **'Microsoft Store: enviado a certificación (publicación manual)'**
+  String get msHistoryCommit;
+
+  /// No description provided for @msHistoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'{app} · envío de Microsoft Store'**
+  String msHistoryName(String app);
+
+  /// No description provided for @msIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Microsoft dice: {list}'**
+  String msIssues(String list);
 }
 
 class _AppLocalizationsDelegate

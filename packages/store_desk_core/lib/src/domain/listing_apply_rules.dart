@@ -53,6 +53,18 @@ bool _attrsCover(Map confirmed, Map fresh) =>
     _fixedAttrs.every((k) => confirmed.containsKey(k) == fresh.containsKey(k));
 
 bool _bodyCovers(Map confirmed, Map fresh) {
+  final cl = confirmed['listings'];
+  final fl = fresh['listings'];
+  if (cl is Map || fl is Map) {
+    // Microsoft: `listings.{idioma}.baseListing` puede perder campos.
+    if (cl is! Map || fl is! Map) return false;
+    if (cl.length != 1 || fl.length != 1) return _deepEq(cl, fl);
+    final lang = cl.keys.single;
+    if (!fl.containsKey(lang)) return false;
+    final cb = (cl[lang] as Map)['baseListing'];
+    final fb = (fl[lang] as Map)['baseListing'];
+    return cb is Map && fb is Map && _attrsCover(cb, fb);
+  }
   final cd = confirmed['data'];
   final fd = fresh['data'];
   if (cd is Map || fd is Map) {
@@ -88,7 +100,9 @@ ListingDraft draftAfterApply(ListingDraft d, ListingApplyResult r) {
       next = next.discardField(c.key);
       if (s.kind == ListingStepKind.createInfoLoc ||
           s.kind == ListingStepKind.createVersionLoc ||
-          s.kind == ListingStepKind.putListing) {
+          s.kind == ListingStepKind.putListing ||
+          (s.kind == ListingStepKind.updateSubmissionListing &&
+              c.before == null)) {
         created.add((s.store, c.key.locale));
       }
     }

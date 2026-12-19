@@ -313,7 +313,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sameAppBothStores => 'Same app in both stores';
+  String get sameAppBothStores => 'Same app in more than one store';
 
   @override
   String get separate => 'Separate';
@@ -4453,5 +4453,160 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String microsoftAppsError(String error) {
     return 'Couldn\'t read the Partner Center apps: $error';
+  }
+
+  @override
+  String get listingFieldMicrosoftDescription => 'Description';
+
+  @override
+  String get listingFieldMicrosoftShortDescription => 'Short description';
+
+  @override
+  String get listingFieldMicrosoftFeatures => 'Product features (one per line)';
+
+  @override
+  String get listingFieldMicrosoftKeywords => 'Keywords (one per line)';
+
+  @override
+  String get listingFieldMicrosoftReleaseNotes => 'What\'s new in this version';
+
+  @override
+  String get listingStepCreateSubmission =>
+      'Create a Partner Center submission (copy of the last published one)';
+
+  @override
+  String get listingStepUpdateSubmissionListing =>
+      'Change the submission texts (without sending it to certification)';
+
+  @override
+  String get listingReasonNoMicrosoftApp =>
+      'The app is not linked to Microsoft Store.';
+
+  @override
+  String get listingReasonNoMicrosoftReading =>
+      'Microsoft Store could not be read.';
+
+  @override
+  String get listingReasonMicrosoftNotPublished =>
+      'The app has no Microsoft Store submission yet: the first one is made in Partner Center.';
+
+  @override
+  String listingReasonMicrosoftBusy(String status) {
+    return 'A Microsoft Store submission is in progress ($status): it can\'t be changed until it finishes.';
+  }
+
+  @override
+  String listingTooManyLines(String detail) {
+    return 'Too many lines ($detail)';
+  }
+
+  @override
+  String listingLineTooLong(String detail) {
+    return 'Line too long: $detail';
+  }
+
+  @override
+  String listingTooManyWords(String detail) {
+    return 'Too many words in total ($detail)';
+  }
+
+  @override
+  String get listingMicrosoftPending =>
+      'Changes go to a pending Partner Center submission. It is not sent to certification: do that from Versions or from Partner Center.';
+
+  @override
+  String get listingMicrosoftNoTitle =>
+      'The app name is one of its reserved names and is changed in Partner Center.';
+
+  @override
+  String get msSubmissionTitle => 'Microsoft Store submission';
+
+  @override
+  String get msSubmissionNone => 'No submission in progress.';
+
+  @override
+  String msSubmissionPending(String status) {
+    return 'Submission in progress: $status';
+  }
+
+  @override
+  String get msSubmissionPublished => 'Last published';
+
+  @override
+  String get msStatusDraft => 'not sent (can be changed)';
+
+  @override
+  String get msStatusInReview => 'in certification';
+
+  @override
+  String get msStatusPublishing => 'certified, publishing';
+
+  @override
+  String msStatusFailed(String status) {
+    return 'failed ($status)';
+  }
+
+  @override
+  String get msStatusPublished => 'published';
+
+  @override
+  String msPackages(String list) {
+    return 'Packages: $list';
+  }
+
+  @override
+  String get msNoPackages => 'No packages.';
+
+  @override
+  String get msUploadPackage => 'Upload MSIX package';
+
+  @override
+  String get msCommit => 'Send to certification';
+
+  @override
+  String msCommitConfirmTitle(String app) {
+    return 'Send $app to Microsoft certification?';
+  }
+
+  @override
+  String get msCommitConfirmBody =>
+      'Microsoft will certify the submission in progress with everything in it (texts, prices and packages). Publishing is manual: once approved, it doesn\'t go live until you publish it in Partner Center.';
+
+  @override
+  String msUploadConfirmTitle(String file) {
+    return 'Upload $file to Microsoft Store?';
+  }
+
+  @override
+  String get msUploadConfirmBody =>
+      'It is added to the submission in progress (or a new one, copied from the last published). It is not sent to certification.';
+
+  @override
+  String get msUploading => 'Uploading the package…';
+
+  @override
+  String get msUploaded =>
+      'Package uploaded to the submission. Send it to certification when ready.';
+
+  @override
+  String get msCommitted => 'Sent to certification.';
+
+  @override
+  String msHistoryUpload(String file) {
+    return 'Package uploaded to Microsoft Store: $file';
+  }
+
+  @override
+  String get msHistoryCommit =>
+      'Microsoft Store: sent to certification (manual publishing)';
+
+  @override
+  String msHistoryName(String app) {
+    return '$app · Microsoft Store submission';
+  }
+
+  @override
+  String msIssues(String list) {
+    return 'Microsoft says: $list';
   }
 }

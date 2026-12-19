@@ -60,6 +60,7 @@ String releaseStepLine(AppLocalizations l, ReleaseStep s) {
 
 /// Un detalle del historial `versions` en una línea.
 String releaseHistoryLine(AppLocalizations l, Map<String, dynamic> d) {
+  if (d['step'] == 'microsoftSubmission') return Store.microsoft.label;
   final kind =
       ReleaseStepKind.values.where((k) => k.name == d['step']).firstOrNull;
   if (kind == null) return '${d['step']}';

@@ -12,6 +12,8 @@ class ListingSnapshots {
     this.google,
     this.googleError,
     this.googleReadAt,
+    this.microsoft,
+    this.microsoftError,
     this.cacheError,
   });
 
@@ -20,6 +22,8 @@ class ListingSnapshots {
   final GoogleListingSnapshot? google;
   final Object? googleError;
   final DateTime? googleReadAt;
+  final MicrosoftListingSnapshot? microsoft;
+  final Object? microsoftError;
 
   /// No se pudo guardar la lectura de Google en la caché. Las lecturas siguen
   /// siendo válidas; la pantalla puede avisar.
@@ -32,6 +36,7 @@ Future<ListingSnapshots> loadListingSnapshots(
   LinkedApp app, {
   AppleListingReader? asc,
   GoogleListingReader? play,
+  MicrosoftListingReader? microsoft,
   String? applePlatform,
   DateTime Function()? now,
 }) async {
@@ -43,13 +48,20 @@ Future<ListingSnapshots> loadListingSnapshots(
   final googleRead = (play == null || pkg == null)
       ? Future<GoogleListingSnapshot?>.value(null)
       : play.readListings(pkg);
+  final msId = app.microsoftStoreId;
+  final msRead = (microsoft == null || msId == null || msId.isEmpty)
+      ? Future<MicrosoftListingSnapshot?>.value(null)
+      : microsoft.listing(msId);
 
   AppleListingSnapshot? apple;
   Object? appleError;
   GoogleListingSnapshot? google;
   Object? googleError;
   DateTime? googleReadAt;
+  MicrosoftListingSnapshot? ms;
+  Object? msError;
   await Future.wait([
+    msRead.then<void>((v) => ms = v, onError: (Object e) => msError = e),
     appleRead.then<void>((v) => apple = v,
         onError: (Object e) => appleError = e),
     googleRead.then<void>((v) {
@@ -63,6 +75,8 @@ Future<ListingSnapshots> loadListingSnapshots(
     google: google,
     googleError: googleError,
     googleReadAt: googleReadAt,
+    microsoft: ms,
+    microsoftError: msError,
   );
 }
 

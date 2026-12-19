@@ -61,3 +61,9 @@ abstract interface class MicrosoftReportsSource {
   Future<List<MicrosoftRatingDay>> ratings(
       String storeId, DateTime from, DateTime through);
 }
+
+/// Lectura de la ficha de Microsoft Store (del envío en curso o del último
+/// publicado).
+abstract interface class MicrosoftListingReader {
+  Future<MicrosoftListingSnapshot> listing(String storeId);
+}

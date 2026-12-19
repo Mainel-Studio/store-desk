@@ -270,7 +270,7 @@ void main() {
 
     expect(find.text('App Store: 2 apps.'), findsOneWidget);
     expect(find.text('Google Play: 1 app.'), findsOneWidget);
-    expect(find.text('Misma app en las dos tiendas'), findsOneWidget);
+    expect(find.text('Misma app en varias tiendas'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Orbit Notes'));
     await tester.pumpAndSettle();

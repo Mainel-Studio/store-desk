@@ -15,6 +15,12 @@ enum ListingStepKind {
   patchListing,
   validate,
   commit,
+
+  /// Microsoft: crea el envío (copia del último publicado).
+  createSubmission,
+
+  /// Microsoft: cambia los textos de un idioma del envío.
+  updateSubmissionListing,
 }
 
 /// Un cambio de una celda dentro de un paso. [before] es la base del
@@ -140,6 +146,7 @@ const _googleRequired = [
   ListingField.googleShortDescription,
   ListingField.googleFullDescription,
 ];
+const _microsoftRequired = [ListingField.microsoftDescription];
 
 int _cmpKey(DraftKey a, DraftKey b) {
   final c = a.locale.compareTo(b.locale);
@@ -156,14 +163,18 @@ ListingPlan planListingChanges(
   LinkedApp app, {
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
   required ListingDraft draft,
   required ListingRequests requests,
 }) {
-  final issues = validateListing(apple: apple, google: google, draft: draft);
+  final issues = validateListing(
+      apple: apple, google: google, microsoft: microsoft, draft: draft);
   final skipped = <ListingSkip>[];
   final steps = <ListingStep>[
     ..._planApple(app, apple, draft, issues, skipped, requests.apple),
     ..._planGoogle(app, google, draft, issues, skipped, requests.google),
+    ..._planMicrosoft(
+        app, microsoft, draft, issues, skipped, requests.microsoft),
   ];
   skipped.sort((a, b) => a.key.toKeyString().compareTo(b.key.toKeyString()));
   return ListingPlan(steps: steps, skipped: skipped);
@@ -478,6 +489,110 @@ List<ListingStep> _planGoogle(
   ];
 }
 
+/// Microsoft: un paso por idioma sobre un envío. Si no hay envío en curso,
+/// el primero lo crea; si hay uno ya confirmado (en certificación o
+/// publicándose), no se puede cambiar nada hasta que acabe.
+List<ListingStep> _planMicrosoft(
+  LinkedApp app,
+  MicrosoftListingSnapshot? snap,
+  ListingDraft draft,
+  Map<DraftKey, List<ListingIssue>> issues,
+  List<ListingSkip> skipped,
+  MicrosoftListingRequests requests,
+) {
+  final edits = _editsOf(Store.microsoft, draft);
+  final storeId = app.microsoftStoreId;
+  final why = storeId == null || storeId.isEmpty
+      ? 'noMicrosoftApp'
+      : snap == null
+          ? 'noMicrosoftReading'
+          : snap.submissionId == null
+              ? 'microsoftNotPublished'
+              : !snap.editable
+                  ? 'microsoftSubmissionBusy: ${snap.pendingStatus}'
+                  : null;
+  if (why != null) {
+    for (final e in edits) {
+      skipped.add(ListingSkip(key: e.key, reason: why));
+    }
+    return const [];
+  }
+  final id = storeId!;
+  final byLocale = <String, List<MapEntry<DraftKey, DraftValue>>>{};
+  for (final e in edits) {
+    final blocked = _blocking(issues, e.key);
+    if (blocked != null) {
+      skipped.add(ListingSkip(key: e.key, reason: blocked));
+    } else {
+      (byLocale[e.key.locale] ??= []).add(e);
+    }
+  }
+  final steps = <ListingStep>[];
+  for (final locale in byLocale.keys.toList()..sort()) {
+    final cells = byLocale[locale]!;
+    final isNew = !snap!.locales.containsKey(locale);
+    if (isNew && !draft.newLocales.containsKey((Store.microsoft, locale))) {
+      for (final e in cells) {
+        skipped.add(ListingSkip(key: e.key, reason: 'unknownLocale'));
+      }
+      continue;
+    }
+    if (isNew) {
+      final have = {
+        for (final e in cells)
+          if (e.value.value.trim().isNotEmpty) e.key.field
+      };
+      final missing = [
+        for (final f in _microsoftRequired)
+          if (!have.contains(f)) f
+      ];
+      if (missing.isNotEmpty) {
+        for (final e in cells) {
+          skipped.add(ListingSkip(
+              key: e.key,
+              reason:
+                  'newLocaleIncomplete: ${missing.map((f) => f.name).join(', ')}'));
+        }
+        continue;
+      }
+    }
+    steps.add(ListingStep(
+      store: Store.microsoft,
+      kind: ListingStepKind.updateSubmissionListing,
+      request: requests.updateSubmission(
+          id, snap.pendingSubmissionId ?? kMicrosoftSubmissionId, {
+        // Store Desk no publica: tras certificarse, sale cuando Manel diga.
+        'targetPublishMode': kMicrosoftManualPublish,
+        'listings': {
+          locale: {
+            'baseListing': {
+              for (final e in cells)
+                e.key.field.apiKey:
+                    microsoftApiValue(e.key.field, e.value.value),
+            },
+          },
+        },
+      }),
+      changes: [
+        for (final e in cells)
+          ListingChange(
+              key: e.key,
+              before: isNew ? null : e.value.base,
+              after: e.value.value)
+      ],
+    ));
+  }
+  if (steps.isEmpty) return const [];
+  return [
+    if (snap!.pendingSubmissionId == null)
+      ListingStep(
+          store: Store.microsoft,
+          kind: ListingStepKind.createSubmission,
+          request: requests.createSubmission(id)),
+    ...steps,
+  ];
+}
+
 // ------------------------------------------------------------ Reconcile
 
 const _createKinds = {
@@ -494,7 +609,12 @@ const _createKinds = {
   DraftKey k,
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
 ) {
+  if (k.store == Store.microsoft) {
+    final l = microsoft!.locales[k.locale];
+    return (exists: l != null, value: l?[k.field]);
+  }
   if (k.store == Store.google) {
     final l = google!.locales[k.locale];
     return (exists: l != null, value: l?[k.field]);
@@ -516,6 +636,21 @@ WriteRequest _withoutFields(ListingStep step, Set<String> gone) {
   final r = step.request;
   Map<String, dynamic> copy(Map<String, dynamic> m) =>
       {for (final e in m.entries) e.key: e.value};
+  if (step.kind == ListingStepKind.updateSubmissionListing) {
+    final listings = (r.body['listings'] as Map).cast<String, dynamic>();
+    return WriteRequest(r.method, r.url, {
+      ...r.body,
+      'listings': {
+        for (final e in listings.entries)
+          e.key: {
+            ...(e.value as Map).cast<String, dynamic>(),
+            'baseListing': copy(((e.value as Map)['baseListing'] as Map)
+                .cast<String, dynamic>())
+              ..removeWhere((k, _) => gone.contains(k)),
+          },
+      },
+    });
+  }
   if (step.kind == ListingStepKind.patchListing) {
     return WriteRequest(r.method, r.url,
         {...copy(r.body)}..removeWhere((k, _) => gone.contains(k)));
@@ -533,6 +668,7 @@ ListingPlan reconcile(
   ListingPlan plan, {
   AppleListingSnapshot? apple,
   GoogleListingSnapshot? google,
+  MicrosoftListingSnapshot? microsoft,
 }) {
   final conflicts = [...plan.conflicts];
   final steps = <ListingStep>[];
@@ -540,7 +676,11 @@ ListingPlan reconcile(
   // quería cambiar pasa a conflictos y sus pasos se caen.
   final unchecked = <Store>{
     for (final st in Store.values)
-      if ((st == Store.apple ? apple == null : google == null) &&
+      if (switch (st) {
+            Store.apple => apple == null,
+            Store.google => google == null,
+            Store.microsoft => microsoft == null,
+          } &&
           plan.steps.any((s) => s.store == st))
         st
   };
@@ -558,10 +698,12 @@ ListingPlan reconcile(
     }
     final kept = <ListingChange>[];
     for (final c in s.changes) {
-      final f = _fresh(s.kind, c.key, apple, google);
-      final conflict = _createKinds.contains(s.kind)
-          ? f.exists
-          : !f.exists || (c.before ?? '') != (f.value ?? '');
+      final f = _fresh(s.kind, c.key, apple, google, microsoft);
+      final creates = _createKinds.contains(s.kind) ||
+          (s.kind == ListingStepKind.updateSubmissionListing &&
+              c.before == null);
+      final conflict =
+          creates ? f.exists : !f.exists || (c.before ?? '') != (f.value ?? '');
       if (conflict) {
         conflicts.add(ListingConflict(
             key: c.key, base: c.before, current: f.value, mine: c.after));
@@ -593,6 +735,9 @@ ListingPlan reconcile(
         s.kind == ListingStepKind.insertEdit ||
         s.kind == ListingStepKind.validate ||
         s.kind == ListingStepKind.commit);
+  }
+  if (!steps.any((s) => s.kind == ListingStepKind.updateSubmissionListing)) {
+    steps.removeWhere((s) => s.kind == ListingStepKind.createSubmission);
   }
   return ListingPlan(steps: steps, skipped: plan.skipped, conflicts: conflicts);
 }
@@ -644,6 +789,7 @@ Future<ListingApplyResult> applyListingChanges(
   ListingPlan plan, {
   required ListingSender appleSend,
   required ListingSender googleSend,
+  ListingSender? microsoftSend,
   required ListingReread appleReread,
   required ListingRequests requests,
   WriteProgressFn? onProgress,
@@ -655,6 +801,13 @@ Future<ListingApplyResult> applyListingChanges(
       countedSend(appleSend, meter, Store.apple), appleReread, requests.apple);
   final google = await _applyGoogle(
       plan, results, countedSend(googleSend, meter, Store.google));
+  await _applyMicrosoft(
+      plan,
+      results,
+      microsoftSend == null
+          ? null
+          : countedSend(microsoftSend, meter, Store.microsoft),
+      requests.microsoft);
   meter.finish();
   return ListingApplyResult(
     perStep: [for (final r in results) r!],
@@ -1046,4 +1199,116 @@ Future<ApiException?> _applyGoogle(
     return _asApiException(e);
   }
   return null;
+}
+
+/// Microsoft: se crea el envío (o se lee el que está en curso y se comprueba
+/// que aún se puede cambiar), se ponen en él los textos de cada idioma y se
+/// sustituye entero con un PUT. El envío no se confirma: queda pendiente
+/// para enviarlo a certificación desde Versiones o desde Partner Center.
+Future<void> _applyMicrosoft(
+  ListingPlan plan,
+  List<ListingStepResult?> results,
+  ListingSender? send,
+  MicrosoftListingRequests requests,
+) async {
+  final idx = [
+    for (var i = 0; i < plan.steps.length; i++)
+      if (plan.steps[i].store == Store.microsoft) i
+  ];
+  if (idx.isEmpty) return;
+  if (send == null) {
+    for (final i in idx) {
+      results[i] = _skip(plan.steps[i], 'noMicrosoftReading');
+    }
+    return;
+  }
+  final create =
+      idx.where((i) => plan.steps[i].kind == ListingStepKind.createSubmission);
+  final updates = [
+    for (final i in idx)
+      if (plan.steps[i].kind == ListingStepKind.updateSubmissionListing) i
+  ];
+  if (updates.isEmpty) {
+    for (final i in idx) {
+      results[i] = _skip(plan.steps[i], 'storeChanged');
+    }
+    return;
+  }
+  Map<String, dynamic> submission;
+  String submissionId;
+  try {
+    if (create.isNotEmpty) {
+      final i = create.first;
+      submission = await send(plan.steps[i].request);
+      final id = submission['id'];
+      if (id is! String || id.isEmpty) {
+        throw ApiException(0, 'Microsoft no devolvió el id del envío.');
+      }
+      submissionId = id;
+      results[i] = ListingStepResult(
+          step: plan.steps[i], outcome: ListingStepOutcome.ok);
+    } else {
+      final url = plan.steps[updates.first].request.url;
+      submissionId = Uri.parse(url).pathSegments.last;
+      submission = await send(
+          requests.getSubmission(_microsoftStoreIdOf(url), submissionId));
+      final status = submission['status'];
+      if (status != kMicrosoftPendingCommit) {
+        for (final i in updates) {
+          results[i] = _skip(plan.steps[i], 'microsoftSubmissionBusy: $status');
+        }
+        return;
+      }
+    }
+  } catch (e) {
+    for (final i in idx) {
+      results[i] ??= _fail(plan.steps[i], e);
+    }
+    return;
+  }
+
+  final listings = <String, dynamic>{
+    ...((submission['listings'] as Map?) ?? const {}).cast<String, dynamic>()
+  };
+  for (final i in updates) {
+    final delta =
+        (plan.steps[i].request.body['listings'] as Map).cast<String, dynamic>();
+    for (final e in delta.entries) {
+      final current = (listings[e.key] as Map?)?.cast<String, dynamic>() ??
+          <String, dynamic>{'platformOverrides': <String, dynamic>{}};
+      final base = <String, dynamic>{
+        ...((current['baseListing'] as Map?) ?? const {})
+            .cast<String, dynamic>(),
+        ...((e.value as Map)['baseListing'] as Map).cast<String, dynamic>(),
+      };
+      // Un idioma nuevo empieza sin imágenes: las capturas se añaden aparte.
+      base.putIfAbsent('images', () => <dynamic>[]);
+      listings[e.key] = {...current, 'baseListing': base};
+    }
+  }
+  // El envío vuelve entero, tal como se leyó, con solo los textos cambiados.
+  final body = <String, dynamic>{
+    ...submission,
+    'targetPublishMode': kMicrosoftManualPublish,
+    'listings': listings,
+  };
+  final storeId = _microsoftStoreIdOf(plan.steps[updates.first].request.url);
+  try {
+    await send(requests.updateSubmission(storeId, submissionId, body));
+    for (final i in updates) {
+      results[i] = ListingStepResult(
+          step: plan.steps[i], outcome: ListingStepOutcome.ok);
+    }
+  } catch (e) {
+    for (final i in updates) {
+      results[i] = _fail(plan.steps[i], e);
+    }
+  }
+}
+
+/// El Store ID de una URL de envío (`.../applications/{id}/submissions/...`).
+String _microsoftStoreIdOf(String url) {
+  final segs = Uri.parse(url).pathSegments;
+  final i = segs.indexOf('applications');
+  return segs[i + 1];
 }

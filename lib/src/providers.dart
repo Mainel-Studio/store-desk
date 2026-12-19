@@ -409,6 +409,15 @@ final googleListingProvider = FutureProvider.autoDispose
   return r;
 });
 
+/// Ficha de Microsoft Store de una app (del envío en curso o del último
+/// publicado). Solo rellena `microsoft` y `microsoftError`.
+final microsoftListingProvider = FutureProvider.autoDispose
+    .family<ListingSnapshots, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  if (app == null) return const ListingSnapshots();
+  return loadListingSnapshots(app, microsoft: ref.watch(msClientProvider));
+});
+
 /// Versiones de App Store de una app (gestion-de-versiones, fase 1). Solo
 /// rellena `apple` y `appleError`.
 final appleVersionsProvider = FutureProvider.autoDispose
@@ -447,11 +456,16 @@ final googleTracksProvider = FutureProvider.autoDispose
 
 /// Con qué envía «Textos» sus cambios. Los tests lo sustituyen: nunca llega
 /// a una tienda. Cada envío va a su propia tienda (`send` rechaza otras URLs).
-typedef ListingSenders = ({ListingSender apple, ListingSender google});
+typedef ListingSenders = ({
+  ListingSender apple,
+  ListingSender google,
+  ListingSender microsoft,
+});
 
 final listingSendersProvider = Provider<ListingSenders>((ref) {
   final asc = ref.watch(ascClientProvider);
   final play = ref.watch(playClientProvider);
+  final ms = ref.watch(msClientProvider);
   return (
     apple: (w) async {
       if (asc == null) throw StateError('App Store sin cuenta conectada.');
@@ -460,6 +474,12 @@ final listingSendersProvider = Provider<ListingSenders>((ref) {
     google: (w) async {
       if (play == null) throw StateError('Google Play sin cuenta conectada.');
       return play.send(w);
+    },
+    microsoft: (w) async {
+      if (ms == null) {
+        throw StateError('Microsoft Store sin cuenta conectada.');
+      }
+      return ms.send(w);
     },
   );
 });
@@ -562,6 +582,30 @@ final bundleFilePickerProvider = Provider<Future<XFile?> Function()>(
     (ref) => () => openFile(acceptedTypeGroups: const [
           XTypeGroup(label: 'Android App Bundle', extensions: ['aab']),
         ]));
+
+/// Elige un paquete de Windows (.msix, .msixbundle…). Los tests lo
+/// sustituyen.
+final msixFilePickerProvider = Provider<Future<XFile?> Function()>(
+    (ref) => () => openFile(acceptedTypeGroups: const [
+          XTypeGroup(label: 'MSIX', extensions: [
+            'msix',
+            'msixbundle',
+            'msixupload',
+            'appx',
+            'appxbundle',
+            'appxupload',
+          ]),
+        ]));
+
+/// Envío en curso y último publicado de Microsoft Store de una app.
+final microsoftSubmissionsProvider = FutureProvider.autoDispose
+    .family<MicrosoftSubmissionPair?, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  final id = app?.microsoftStoreId;
+  final ms = ref.watch(msClientProvider);
+  if (id == null || id.isEmpty || ms == null) return null;
+  return readMicrosoftSubmissions(ms, id);
+});
 
 // ------------------------------------------------- Capturas (fase 5)
 

@@ -27,6 +27,9 @@ String listingIssueText(AppLocalizations l, ListingIssue i) {
     ListingIssueKind.keywordInNameOrSubtitle => l.listingKeywordInTitle(d),
     ListingIssueKind.spaceAfterComma => l.listingSpaceAfterComma,
     ListingIssueKind.missingUrl => l.listingMissingUrl,
+    ListingIssueKind.tooManyLines => l.listingTooManyLines(d),
+    ListingIssueKind.lineTooLong => l.listingLineTooLong(d),
+    ListingIssueKind.tooManyWords => l.listingTooManyWords(d),
   };
 }
 

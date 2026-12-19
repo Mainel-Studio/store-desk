@@ -4,8 +4,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../core/api_exception.dart';
+import '../../core/listing_text.dart';
+import '../../core/models.dart';
 import '../../core/microsoft_reports.dart';
 import '../../ports/store_readers.dart';
+import '../../ports/submission_writing.dart';
 import '../retry_policy.dart';
 
 /// Cliente de Microsoft Store services (Partner Center): solo transporte.
@@ -16,7 +19,12 @@ import '../retry_policy.dart';
 /// - Token: https://learn.microsoft.com/windows/uwp/monetize/access-analytics-data-using-windows-store-services
 /// - Apps: https://learn.microsoft.com/windows/uwp/monetize/get-all-apps
 /// - Análisis: get-app-acquisitions, get-in-app-acquisitions, get-app-ratings
-class MsClient implements MicrosoftReportsSource {
+/// - Envíos: https://learn.microsoft.com/windows/uwp/monetize/manage-app-submissions
+class MsClient
+    implements
+        MicrosoftReportsSource,
+        MicrosoftListingReader,
+        MicrosoftSubmissions {
   MsClient(this.creds,
       {http.Client? httpClient,
       Future<void> Function(Duration)? retryDelay,
@@ -111,6 +119,121 @@ class MsClient implements MicrosoftReportsSource {
   @override
   Future<MicrosoftApp> app(String storeId) async => MicrosoftApp.fromJson(
       await get('applications/${Uri.encodeComponent(storeId)}'));
+
+  // ------------------------------------------------------------- Envíos
+
+  static String _app(String storeId) =>
+      '$base/applications/${encodeListingSegment(storeId)}';
+
+  /// Crea un envío nuevo, copia del último publicado (sin cuerpo).
+  static WriteRequest createSubmissionRequest(String storeId) =>
+      WriteRequest('POST', '${_app(storeId)}/submissions', const {});
+
+  /// Lee un envío entero. [submissionId] puede ser un marcador.
+  static WriteRequest getSubmissionRequest(
+          String storeId, String submissionId) =>
+      WriteRequest('GET',
+          '${_app(storeId)}/submissions/${_segment(submissionId)}', const {});
+
+  /// Sustituye un envío por [submission]. [submissionId] puede ser un
+  /// marcador.
+  static WriteRequest updateSubmissionRequest(String storeId,
+          String submissionId, Map<String, dynamic> submission) =>
+      WriteRequest('PUT',
+          '${_app(storeId)}/submissions/${_segment(submissionId)}', submission);
+
+  static String _segment(String id) =>
+      isListingPlaceholder(id) ? id : encodeListingSegment(id);
+
+  /// Envía una petición construida aquí (o resuelta desde un plan).
+  Future<Map<String, dynamic>> send(WriteRequest w) =>
+      call(w.method, Uri.parse(w.url),
+          body: w.method == 'GET' || w.method == 'DELETE' ? null : w.body);
+
+  @override
+  Future<Map<String, dynamic>> readApp(String storeId) =>
+      call('GET', Uri.parse(_app(storeId)));
+
+  @override
+  Future<Map<String, dynamic>> readSubmission(
+          String storeId, String submissionId) =>
+      send(getSubmissionRequest(storeId, submissionId));
+
+  @override
+  Future<Map<String, dynamic>> createSubmission(String storeId) =>
+      send(createSubmissionRequest(storeId));
+
+  @override
+  Future<Map<String, dynamic>> updateSubmission(String storeId,
+          String submissionId, Map<String, dynamic> submission) =>
+      send(updateSubmissionRequest(storeId, submissionId, submission));
+
+  @override
+  Future<Map<String, dynamic>> commitSubmission(
+          String storeId, String submissionId) =>
+      call(
+          'POST',
+          Uri.parse('${_app(storeId)}/submissions/'
+              '${encodeListingSegment(submissionId)}/commit'));
+
+  /// Sube el ZIP a la URL SAS del envío (Azure Blob Storage, «Put Blob»).
+  /// Solo a `https://*.blob.core.windows.net`: la URL no lleva el token de
+  /// Partner Center, lleva su propia firma.
+  @override
+  Future<void> uploadZip(String fileUploadUrl, List<int> zip,
+      {void Function(int sent, int total)? onProgress}) async {
+    final uri = Uri.parse(fileUploadUrl);
+    if (uri.scheme != 'https' || !uri.host.endsWith('.blob.core.windows.net')) {
+      throw ArgumentError.value(
+          uri.host, 'fileUploadUrl', 'no es de Azure Blob Storage');
+    }
+    final req = http.StreamedRequest('PUT', uri)
+      ..headers['x-ms-blob-type'] = 'BlockBlob'
+      // Desde 2019-12-12 un Put Blob admite hasta 5000 MiB.
+      ..headers['x-ms-version'] = '2020-04-08'
+      ..headers['Content-Type'] = 'application/zip'
+      ..contentLength = zip.length;
+    final done = _http.send(req);
+    const chunk = 1 << 20;
+    for (var i = 0; i < zip.length; i += chunk) {
+      final end = i + chunk < zip.length ? i + chunk : zip.length;
+      req.sink.add(zip.sublist(i, end));
+      onProgress?.call(end, zip.length);
+    }
+    await req.sink.close();
+    final r = await http.Response.fromStream(await done);
+    if (r.statusCode >= 400) {
+      throw ApiException(
+          r.statusCode,
+          'Azure Blob Storage rechazó la subida: ${r.reasonPhrase ?? ''} ${_xmlMessage(r.body)}'
+              .trim());
+    }
+  }
+
+  static String _xmlMessage(String body) =>
+      RegExp(r'<Message>([^<]*)</Message>').firstMatch(body)?.group(1) ?? '';
+
+  @override
+  Future<MicrosoftListingSnapshot> listing(String storeId) async {
+    final a = await app(storeId);
+    final source = a.pendingSubmissionId ?? a.publishedSubmissionId;
+    if (source == null) {
+      return MicrosoftListingSnapshot(storeId: storeId);
+    }
+    final sub = await send(getSubmissionRequest(storeId, source));
+    final listings = sub['listings'];
+    return MicrosoftListingSnapshot(
+      storeId: storeId,
+      submissionId: source,
+      pendingSubmissionId: a.pendingSubmissionId,
+      pendingStatus: a.pendingSubmissionId == null ? null : '${sub['status']}',
+      locales: {
+        if (listings is Map)
+          for (final e in listings.entries)
+            '${e.key}': microsoftListingTexts(e.value),
+      },
+    );
+  }
 
   // ------------------------------------------------------------ Análisis
 

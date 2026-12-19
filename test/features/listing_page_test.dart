@@ -934,4 +934,70 @@ void main() {
       expect(bar(Store.google), contains('Google Play: 1 idioma, 1 campo'));
     });
   });
+
+  testWidgets('Microsoft Store: se ve y se edita solo si la app está enlazada',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const ms = LinkedApp(
+        id: 'a1',
+        name: 'Orbit Notes',
+        googlePackage: 'com.example.orbit',
+        microsoftStoreId: '9NBLGGH4R315');
+    final store = _MemoryStore(const LocalData(apps: [ms]));
+    final h = _Harness(store);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        localStoreProvider.overrideWithValue(store),
+        credentialsProvider.overrideWith(_Connected.new),
+        appleListingProvider
+            .overrideWith((ref, key) async => const ListingSnapshots()),
+        googleListingProvider
+            .overrideWith((ref, appId) async => h.snaps((appId, null))),
+        microsoftListingProvider.overrideWith((ref, appId) async =>
+            ListingSnapshots(
+                microsoft: MicrosoftListingSnapshot(
+                    storeId: '9NBLGGH4R315',
+                    submissionId: '100',
+                    locales: {
+                  'en-us': {
+                    ListingField.microsoftDescription: 'Live MS description',
+                    ListingField.microsoftFeatures: 'One\nTwo',
+                  },
+                }))),
+      ],
+      child: MaterialApp(
+        theme: storeTheme(Brightness.light),
+        localizationsDelegates: deskLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
+        home: const Scaffold(body: ListingPage(app: ms)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await _reveal(tester, Store.microsoft, ['en-us']);
+    expect(find.byKey(const ValueKey('store-microsoft')), findsOneWidget);
+    expect(find.text('Live MS description'), findsOneWidget);
+    await tester.enterText(
+        _input(Store.microsoft, 'en-us', ListingField.microsoftDescription),
+        'Nueva descripción');
+    await tester.pumpAndSettle();
+    final draft = store.data.listingDrafts['a1']!;
+    expect(
+        draft
+            .edits[const DraftKey(
+                store: Store.microsoft,
+                locale: 'en-us',
+                field: ListingField.microsoftDescription)]
+            ?.value,
+        'Nueva descripción');
+  });
+
+  testWidgets('sin Microsoft enlazada no aparece en el selector',
+      (tester) async {
+    await _open(tester);
+    expect(find.byKey(const ValueKey('listing-store-microsoft')), findsNothing);
+    expect(find.byKey(const ValueKey('listing-store-google')), findsOneWidget);
+  });
 }
