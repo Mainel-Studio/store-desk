@@ -4756,4 +4756,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get icloudSyncFailed =>
       'Could not change syncing. Your keys are as they were.';
+
+  @override
+  String get accountChange => 'Change';
+
+  @override
+  String get accountStats => 'Overview statistics';
+
+  @override
+  String get accountStatsOn => 'On';
+
+  @override
+  String get accountStatsOff => 'Not set up';
+
+  @override
+  String get accountStatsWarning => 'Needs attention';
+
+  @override
+  String removeAccountTitle(String name) {
+    return 'Remove the $name account?';
+  }
+
+  @override
+  String get removeAccountBody =>
+      'Its key will be deleted from this computer, and also from your other devices if you sync keys with iCloud. Your apps, drafts and history stay. To connect it again you will have to choose the key again.';
 }

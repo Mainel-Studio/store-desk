@@ -3388,5 +3388,19 @@
   "icloudSyncOffTitle": "¿Dejar de sincronizar las claves?",
   "icloudSyncOffBody": "Las claves se guardarán solo en este dispositivo y se borrarán del Llavero de iCloud. Los otros dispositivos que las usaban dejarán de tenerlas y tendrás que enlazar allí las cuentas de nuevo.",
   "icloudSyncOffConfirm": "Dejar de sincronizar",
-  "icloudSyncFailed": "No se pudo cambiar la sincronización. Las claves siguen como estaban."
+  "icloudSyncFailed": "No se pudo cambiar la sincronización. Las claves siguen como estaban.",
+  "accountChange": "Cambiar",
+  "accountStats": "Estadísticas del Resumen",
+  "accountStatsOn": "Activadas",
+  "accountStatsOff": "Sin configurar",
+  "accountStatsWarning": "Con un aviso",
+  "removeAccountTitle": "¿Quitar la cuenta de {name}?",
+  "@removeAccountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAccountBody": "Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez."
 }

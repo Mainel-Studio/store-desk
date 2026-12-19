@@ -7170,6 +7170,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo cambiar la sincronización. Las claves siguen como estaban.'**
   String get icloudSyncFailed;
+
+  /// No description provided for @accountChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get accountChange;
+
+  /// No description provided for @accountStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas del Resumen'**
+  String get accountStats;
+
+  /// No description provided for @accountStatsOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activadas'**
+  String get accountStatsOn;
+
+  /// No description provided for @accountStatsOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin configurar'**
+  String get accountStatsOff;
+
+  /// No description provided for @accountStatsWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'Con un aviso'**
+  String get accountStatsWarning;
+
+  /// No description provided for @removeAccountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar la cuenta de {name}?'**
+  String removeAccountTitle(String name);
+
+  /// No description provided for @removeAccountBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez.'**
+  String get removeAccountBody;
 }
 
 class _AppLocalizationsDelegate

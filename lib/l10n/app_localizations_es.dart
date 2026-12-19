@@ -4769,4 +4769,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get icloudSyncFailed =>
       'No se pudo cambiar la sincronización. Las claves siguen como estaban.';
+
+  @override
+  String get accountChange => 'Cambiar';
+
+  @override
+  String get accountStats => 'Estadísticas del Resumen';
+
+  @override
+  String get accountStatsOn => 'Activadas';
+
+  @override
+  String get accountStatsOff => 'Sin configurar';
+
+  @override
+  String get accountStatsWarning => 'Con un aviso';
+
+  @override
+  String removeAccountTitle(String name) {
+    return '¿Quitar la cuenta de $name?';
+  }
+
+  @override
+  String get removeAccountBody =>
+      'Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez.';
 }
