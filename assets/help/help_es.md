@@ -121,8 +121,8 @@ En el menú de acciones de cada app:
 
 - **Editar**: cambia el nombre o los enlaces con cada tienda. Aquí se enlaza la app de **Microsoft Store** (eliges su app de Partner Center).
 - **Elegir icono…** y **Actualizar icono**: si cada tienda tiene un icono distinto, eliges cuál usa Store Desk.
-- **Unir con una app de Google Play…** o **de App Store…**: junta dos apps que son la misma.
-- **Separar**: divide una app en dos, una por tienda.
+- **Unir con una app de otra tienda…**: junta dos apps que son la misma, sean de la tienda que sean y aunque se llamen distinto. Aparecen las apps registradas y las de tus cuentas de las tiendas en las que esta app aún no está.
+- **Separar App Store…**, **Separar Google Play…**, **Separar Microsoft Store…**: saca esa tienda a una app nueva; el resto se queda en esta.
 - **Quitar de Store Desk**: la quita de Store Desk. Las tiendas no cambian y su historial se conserva.
 
 > Una app de Store Desk es un ID de Apple y un package de Google. Una app universal (iOS y macOS en el mismo registro de Apple) es una sola app. Una app de Mac con un registro propio es otra app distinta.

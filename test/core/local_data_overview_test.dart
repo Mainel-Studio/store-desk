@@ -195,6 +195,17 @@ void main() {
     expect(fresh.refreshedAt, orig.refreshedAt);
   });
 
+  test('splitListingData de Apple: Google se queda y la caché no se mueve', () {
+    final data = LocalData(
+        overviews: {'a1': overview('a1')}, googleListingCache: {'a1': cache()});
+    final split = data.splitListingData('a1', 'n1', store: Store.apple);
+    expect(split.overviews['a1']!.apple.linked, isFalse);
+    expect((split.overviews['a1']!.google.downloads as Value<int>).value, 9);
+    expect((split.overviews['n1']!.apple.downloads as Value<int>).value, 7);
+    expect(split.overviews['n1']!.google.linked, isFalse);
+    expect(split.googleListingCache.keys, ['a1']);
+  });
+
   test('mergeListingData con borrador en la que se va: la foto también se va',
       () {
     final data = LocalData(

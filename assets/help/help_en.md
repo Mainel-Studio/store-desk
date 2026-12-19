@@ -121,8 +121,8 @@ In each app's actions menu:
 
 - **Edit**: change the name or the link with each store. This is where you link the **Microsoft Store** app (you pick its Partner Center app).
 - **Choose icon…** and **Refresh icon**: if each store has a different icon, choose which one Store Desk uses.
-- **Merge with a Google Play app…** or **with an App Store app…**: join two apps that are the same.
-- **Split**: divide an app into two, one per store.
+- **Merge with an app from another store…**: join two apps that are the same, whatever their stores and even if their names differ. It lists registered apps and apps from your store accounts where this app isn't yet.
+- **Split off App Store…**, **Split off Google Play…**, **Split off Microsoft Store…**: move that store to a new app; the rest stays here.
 - **Remove from Store Desk**: removes it from Store Desk. The stores do not change and its history is kept.
 
 > A Store Desk app is one Apple ID and one Google package. A universal app (iOS and macOS in the same Apple record) is one app. A Mac app with its own record is a different app.

@@ -307,6 +307,29 @@ class LinkedApp {
           if (linkedTo(s)) s
       ];
 
+  /// Copia con el enlace a [store] tomado de [from] (sus identificadores,
+  /// o ninguno si [from] no está en esa tienda). Unir y separar apps solo
+  /// pasan por aquí y por [withoutStore], así que una tienda nueva solo
+  /// toca estos dos métodos e [idIn].
+  LinkedApp withStoreFrom(Store store, LinkedApp from) => switch (store) {
+        Store.apple => from.linkedTo(store)
+            ? copyWith(appleAppId: from.appleAppId, bundleId: from.bundleId)
+            : withoutStore(store),
+        Store.google => from.linkedTo(store)
+            ? copyWith(googlePackage: from.googlePackage)
+            : withoutStore(store),
+        Store.microsoft => from.linkedTo(store)
+            ? copyWith(microsoftStoreId: from.microsoftStoreId)
+            : withoutStore(store),
+      };
+
+  /// Copia sin el enlace a [store].
+  LinkedApp withoutStore(Store store) => copyWith(
+        clearApple: store == Store.apple,
+        clearGoogle: store == Store.google,
+        clearMicrosoft: store == Store.microsoft,
+      );
+
   LinkedApp copyWith({
     String? name,
     String? appleAppId,

@@ -67,15 +67,33 @@
   "kindIap": "Producto",
   "kindSubscription": "Suscripción",
   "cancel": "Cancelar",
-  "splitAppTitle": "Separar «{name}»",
-  "@splitAppTitle": {
+  "splitStoreTitle": "Separar {store}",
+  "@splitStoreTitle": {
     "placeholders": {
-      "name": {
+      "store": {
         "type": "String"
       }
     }
   },
-  "splitAppBody": "Quedarán dos apps: esta con App Store y una nueva con Google Play. Los precios base de Google se van con la nueva.",
+  "splitStoreBody": "Quedarán dos apps: esta con {rest} y una nueva con {store}. Los precios base y los borradores de {store} se van con la nueva.",
+  "@splitStoreBody": {
+    "placeholders": {
+      "rest": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "splitStore": "Separar {store}…",
+  "@splitStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
   "split": "Separar",
   "removeAppTitle": "Quitar «{name}»",
   "@removeAppTitle": {
@@ -93,8 +111,7 @@
   "edit": "Editar",
   "chooseIcon": "Elegir icono…",
   "refreshIcon": "Actualizar icono",
-  "mergeWithGoogle": "Unir con una app de Google Play…",
-  "mergeWithApple": "Unir con una app de App Store…",
+  "mergeWithOther": "Unir con una app de otra tienda…",
   "removeFromStoreDesk": "Quitar de Store Desk",
   "differentSettings": "Ajustes distintos",
   "mergeLosesSettingsBody": "«{other}» tiene sus propios ajustes de cálculo. Se conservan los de «{app}» y se pierden los de «{other}». Los precios base de las dos se conservan.",

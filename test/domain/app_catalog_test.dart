@@ -309,6 +309,68 @@ void main() {
     });
   });
 
+  group('unir y separar con cualquier tienda', () {
+    const apple = LinkedApp(
+        id: 'a', name: 'Store Desk', appleAppId: '111', bundleId: 'com.x');
+    const ms = LinkedApp(
+        id: 'm',
+        name: 'Otro nombre',
+        microsoftStoreId: '9N1',
+        basePrices: {'microsoft:app:x': 2.0});
+    const google = LinkedApp(id: 'g', name: 'G', googlePackage: 'com.x');
+
+    test('Apple con Microsoft, desde cualquiera de las dos', () {
+      expect(canMerge(apple, ms), isTrue);
+      expect(canMerge(ms, apple), isTrue);
+      final m = mergeApps(ms, apple);
+      expect(m.id, 'm');
+      expect(m.appleAppId, '111');
+      expect(m.bundleId, 'com.x');
+      expect(m.microsoftStoreId, '9N1');
+      expect(m.linkedStores, [Store.apple, Store.microsoft]);
+    });
+
+    test('una app de dos tiendas se une con la tercera', () {
+      final ag = mergeApps(apple, google);
+      expect(missingStores(ag), [Store.microsoft]);
+      expect(canMerge(ag, ms), isTrue);
+      final all = mergeApps(ms, ag);
+      expect(all.linkedStores, Store.values);
+      expect(missingStores(all), isEmpty);
+    });
+
+    test('no se unen si comparten alguna tienda', () {
+      final ag = mergeApps(apple, google);
+      expect(canMerge(ag, apple.copyWith(name: 'x')), isFalse);
+      expect(canMerge(ag, const LinkedApp(id: 'e', name: 'vacía')), isFalse);
+    });
+
+    test('separar Microsoft deja el resto en la original', () {
+      final all = mergeApps(mergeApps(apple, google), ms);
+      final (rest, gone) = splitApp(all, 'n', store: Store.microsoft);
+      expect(rest.linkedStores, [Store.apple, Store.google]);
+      expect(rest.basePrices, isEmpty);
+      expect(gone.id, 'n');
+      expect(gone.linkedStores, [Store.microsoft]);
+      expect(gone.basePrices, {'microsoft:app:x': 2.0});
+    });
+
+    test('separar Apple se lleva también el bundle id', () {
+      final am = mergeApps(apple, ms);
+      final (rest, gone) = splitApp(am, 'n', store: Store.apple);
+      expect(rest.appleAppId, isNull);
+      expect(rest.bundleId, isNull);
+      expect(rest.microsoftStoreId, '9N1');
+      expect(gone.appleAppId, '111');
+      expect(gone.bundleId, 'com.x');
+    });
+
+    test('separar una tienda en la que no está es un error', () {
+      expect(() => splitApp(mergeApps(apple, ms), 'n', store: Store.google),
+          throwsArgumentError);
+    });
+  });
+
   group('replaceAfterMerge / replaceAfterSplit', () {
     test('unir quita la otra y deja la unida en el sitio de la de origen', () {
       const a = LinkedApp(id: 'a', name: 'A', appleAppId: '1');
