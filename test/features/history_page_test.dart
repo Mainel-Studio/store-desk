@@ -183,6 +183,33 @@ void main() {
     expect(find.text('Precio fuera de rango'), findsOneWidget);
   });
 
+  testWidgets('nombre, resultado y hora alineados en todas las filas',
+      (tester) async {
+    await _open(tester);
+    double left(String text) => tester.getTopLeft(find.text(text).first).dx;
+    // Tipos de distinto largo («Capturas», «Textos», «Precios»…): el
+    // nombre empieza en el mismo sitio.
+    final names = [
+      'Atlas · capturas',
+      'Mosaico · textos',
+      'Atlas · Pro anual',
+      'Mosaico · Oferta de invierno',
+    ].map(left).toSet();
+    expect(names, hasLength(1));
+    // El resultado también, con o sin fondo.
+    final outcomes = {
+      for (final e in find.byType(DeskStatusDot).evaluate())
+        tester.getTopLeft(find.byWidget(e.widget)).dx
+    };
+    expect(outcomes, hasLength(1));
+    // La hora empieza donde empieza el texto del tipo.
+    final kind = tester.getTopLeft(find.text('Textos').last).dx;
+    final time = tester
+        .getTopLeft(find.textContaining(RegExp(r'^\d{1,2}:\d{2}')).first)
+        .dx;
+    expect(time, kind);
+  });
+
   testWidgets('a 390 px en iPhone sin desbordes', (tester) async {
     await _open(tester, size: const Size(390, 844), mobile: true);
     expect(find.text('Hoy'), findsOneWidget);

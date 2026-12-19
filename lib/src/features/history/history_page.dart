@@ -121,6 +121,13 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         ],
       ),
     );
+    final columns = _HistoryColumns.measure(context, [
+      for (final k in HistoryKind.values) _kindLabel(l, k)
+    ], [
+      l.historyApplied,
+      l.historyPartial,
+      l.historyFailedOutcome,
+    ]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -144,7 +151,8 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                                 _HistoryTile(
                                     key: ValueKey('history-entry-${index[h]}'),
                                     entry: h,
-                                    kind: _kindLabel(l, kinds[h]!)),
+                                    kind: _kindLabel(l, kinds[h]!),
+                                    columns: columns),
                             ],
                           ),
                         ],
@@ -156,12 +164,59 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   }
 }
 
+/// Ancho de las columnas «tipo» y «resultado» de las entradas, medido con
+/// la etiqueta más larga de cada una: así el nombre y el resultado empiezan
+/// en el mismo sitio en todas las filas, sea cual sea el tipo.
+class _HistoryColumns {
+  const _HistoryColumns({required this.kind, required this.outcome});
+  final double kind;
+  final double outcome;
+
+  /// Por debajo de este ancho de fila (teléfono) las columnas dejan de ser
+  /// fijas y las píldoras se recortan antes que desbordar.
+  double get minRow => kind + outcome + 160;
+
+  static _HistoryColumns measure(
+      BuildContext context, List<String> kinds, List<String> outcomes) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    double widest(List<String> labels, FontWeight weight) {
+      var width = 0.0;
+      for (final t in labels) {
+        painter.text = TextSpan(
+            text: t,
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: weight,
+                fontFeatures: const [FontFeature.tabularFigures()]));
+        painter.layout();
+        if (painter.width > width) width = painter.width;
+      }
+      return width.ceilToDouble() + DeskStatusPill.horizontalPadding * 2;
+    }
+
+    final kind = widest(kinds, FontWeight.w400);
+    // El resultado puede ir con fondo (letra más gruesa): se mide así.
+    final outcome = 8 + DeskSpace.xxs + widest(outcomes, FontWeight.w600);
+    painter.dispose();
+    return _HistoryColumns(kind: kind, outcome: outcome);
+  }
+}
+
 /// Una entrada: tienda, tipo, nombre y resultado; se abre para ver el
 /// detalle de siempre.
 class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({super.key, required this.entry, required this.kind});
+  const _HistoryTile(
+      {super.key,
+      required this.entry,
+      required this.kind,
+      required this.columns});
   final HistoryEntry entry;
   final String kind;
+  final _HistoryColumns columns;
 
   @override
   Widget build(BuildContext context) {
@@ -184,33 +239,62 @@ class _HistoryTile extends StatelessWidget {
             Store.microsoft => Icons.window,
           },
           size: DeskSize.icon),
-      // En un teléfono las píldoras se recortan antes que desbordar.
-      title: Row(children: [
-        Flexible(
-            child: DeskStatusPill(state: DeskCellState.absent, label: kind)),
-        const SizedBox(width: DeskSpace.xs),
-        Expanded(
-            flex: 3,
-            child: Text(h.productName, overflow: TextOverflow.ellipsis)),
-        const SizedBox(width: DeskSpace.xs),
-        DeskStatusDot(state: state),
-        const SizedBox(width: DeskSpace.xxs),
-        Flexible(child: DeskStatusPill(state: state, label: outcome)),
-      ]),
-      subtitle: Text([
-        time,
-        l.historyChanged(h.changed),
-        if (h.failed > 0) l.historyFailed(h.failed),
-        if ((h.kind == 'texts' ||
-                h.kind == 'versions' ||
-                h.kind == 'screenshots') &&
-            h.details.any((d) => d['outcome'] == 'unknown'))
-          l.historyUnknownOutcome,
-        if (h.rateTableName != null && h.rateTableVersion != null)
-          h.rateTableVersion == 0
-              ? l.historyTableFactory(h.rateTableName!)
-              : l.historyTable(h.rateTableName!, h.rateTableVersion!),
-      ].join(' · ')),
+      // Columnas fijas (tipo · nombre · resultado) para que todo quede
+      // alineado entre filas; en un teléfono las píldoras se recortan antes
+      // que desbordar.
+      title: LayoutBuilder(builder: (context, constraints) {
+        final fixed = constraints.maxWidth >= columns.minRow;
+        final kindPill =
+            DeskStatusPill(state: DeskCellState.absent, label: kind);
+        final outcomePill = Row(mainAxisSize: MainAxisSize.min, children: [
+          DeskStatusDot(state: state),
+          const SizedBox(width: DeskSpace.xxs),
+          Flexible(child: DeskStatusPill(state: state, label: outcome)),
+        ]);
+        return Row(children: [
+          if (fixed)
+            SizedBox(
+                width: columns.kind,
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: kindPill))
+          else
+            Flexible(child: kindPill),
+          const SizedBox(width: DeskSpace.xs),
+          Expanded(
+              flex: 3,
+              child: Text(h.productName, overflow: TextOverflow.ellipsis)),
+          const SizedBox(width: DeskSpace.xs),
+          if (fixed)
+            SizedBox(
+                width: columns.outcome,
+                child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: outcomePill))
+          else
+            Flexible(child: outcomePill),
+        ]);
+      }),
+      // El tipo va en una píldora con relleno a los lados: la segunda línea
+      // empieza donde empieza su texto.
+      subtitle: Padding(
+        padding: const EdgeInsetsDirectional.only(
+            start: DeskStatusPill.horizontalPadding),
+        child: Text([
+          time,
+          l.historyChanged(h.changed),
+          if (h.failed > 0) l.historyFailed(h.failed),
+          if ((h.kind == 'texts' ||
+                  h.kind == 'versions' ||
+                  h.kind == 'screenshots') &&
+              h.details.any((d) => d['outcome'] == 'unknown'))
+            l.historyUnknownOutcome,
+          if (h.rateTableName != null && h.rateTableVersion != null)
+            h.rateTableVersion == 0
+                ? l.historyTableFactory(h.rateTableName!)
+                : l.historyTable(h.rateTableName!, h.rateTableVersion!),
+        ].join(' · ')),
+      ),
       children: [
         if (h.kind == 'texts')
           for (final d in h.details) _TextsDetail(detail: d)
