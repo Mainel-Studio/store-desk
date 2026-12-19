@@ -163,7 +163,7 @@ class MainFlutterWindow: NSWindow {
 
   private static func writeCredential(account: String, value: String) -> OSStatus {
     let status = writeModern(account: account, value: value)
-    log("write \(account): \(status)")
+    if status != errSecSuccess { log("write \(account): \(status)") }
     return status
   }
 
@@ -212,7 +212,6 @@ class MainFlutterWindow: NSWindow {
   /// hidden by a failure of the new keychain.
   private static func readCredential(account: String) -> ReadResult {
     let modern = read(identity(account))
-    log("read \(account): data protection keychain \(describe(modern))")
     if case .found = modern { return modern }
     let legacy = read(legacyIdentity(account))
     if case .missing = legacy, case .failed(let code) = modern {
@@ -220,15 +219,6 @@ class MainFlutterWindow: NSWindow {
       return modern
     }
     return legacy
-  }
-
-  private static func describe(_ r: ReadResult) -> String {
-    switch r {
-    case .found: return "found"
-    case .missing: return "missing"
-    case .unreadable: return "unreadable"
-    case .failed(let code): return "failed \(code)"
-    }
   }
 
   /// Status codes only, never a value: they show in the `flutter run` output.
