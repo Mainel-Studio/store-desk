@@ -4625,4 +4625,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String msIssues(String list) {
     return 'Microsoft dice: $list';
   }
+
+  @override
+  String get icloudSyncTitle => 'Sincronizar claves con iCloud';
+
+  @override
+  String get icloudSyncOffHelp => 'Las claves están solo en este dispositivo.';
+
+  @override
+  String get icloudSyncOnHelp =>
+      'Las claves están en el Llavero de iCloud y las usan tus otros dispositivos con esta opción activada.';
+
+  @override
+  String get icloudSyncOnTitle => '¿Sincronizar las claves con iCloud?';
+
+  @override
+  String get icloudSyncOnBody =>
+      'Las claves de App Store Connect, Google Play, AdMob y Microsoft Store se guardarán en el Llavero de iCloud. Tus otros Mac, iPhone e iPad con el mismo Apple ID las usarán en cuanto activen también esta opción, con los mismos permisos.\n\nSi ya hay claves sincronizadas desde otro dispositivo, se usarán esas y se borrarán las de este.\n\nQuitar o cambiar una cuenta afectará a todos los dispositivos que sincronizan.\n\nSi quieres permisos distintos en el Mac y en el iPhone, crea cuentas distintas en cada tienda y deja esta opción desactivada.\n\nNecesitas el Llavero de iCloud activado (Ajustes › tu nombre › iCloud › Contraseñas y llavero). La clave del servidor MCP no se sincroniza.';
+
+  @override
+  String get icloudSyncOnConfirm => 'Sincronizar';
+
+  @override
+  String get icloudSyncOffTitle => '¿Dejar de sincronizar las claves?';
+
+  @override
+  String get icloudSyncOffBody =>
+      'Las claves se guardarán solo en este dispositivo y se borrarán del Llavero de iCloud. Los otros dispositivos que las usaban dejarán de tenerlas y tendrás que enlazar allí las cuentas de nuevo.';
+
+  @override
+  String get icloudSyncOffConfirm => 'Dejar de sincronizar';
+
+  @override
+  String get icloudSyncFailed =>
+      'No se pudo cambiar la sincronización. Las claves siguen como estaban.';
 }

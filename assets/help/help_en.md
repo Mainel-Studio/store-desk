@@ -67,6 +67,17 @@ Microsoft Store only appears in the sidebar when it is connected.
 - On iPhone and iPad, in the device Keychain.
 - On Windows, encrypted for your user account.
 
+### Sync keys with iCloud
+
+On the Mac, iPhone and iPad, **Settings › Accounts › Sync keys with iCloud** stores the keys in iCloud Keychain. It is off by default.
+
+- Your other devices with the same Apple ID use the same keys as soon as they turn the option on too. You don't need to link the accounts again.
+- Every device that syncs has the same permissions. If you want different permissions on the Mac and the iPhone (for example, read-only on the iPhone), create separate accounts in each store and leave the option off.
+- If synced keys from another device already exist when you turn it on, those are used and this device's keys are deleted.
+- Removing or changing an account affects every device that syncs.
+- When you turn it off, the keys stay only on this device and are deleted from iCloud: the other devices lose them.
+- iCloud Keychain must be on. The MCP server key is never synced.
+
 To change a key, click **Change .p8** or **Change JSON**. To remove it from this device, click **Remove**.
 
 # Reports for the Overview {#reports}

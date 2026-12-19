@@ -127,6 +127,74 @@ void main() {
     });
   });
 
+  group('iCloud Keychain sync (Manel, 2026-12-19)', () {
+    String block(String path) {
+      final swift = File(path).readAsStringSync();
+      final start = swift.indexOf('// BEGIN synced keychain');
+      final end = swift.indexOf('// END synced keychain');
+      if (start < 0 || end <= start) {
+        throw StateError('no synced keychain block in $path');
+      }
+      return swift.substring(start, end);
+    }
+
+    final mac = block('macos/Runner/MainFlutterWindow.swift');
+    final ios = block('ios/Runner/AppDelegate.swift');
+
+    test('the Mac and iOS share one copy of the synced keychain code', () {
+      expect(ios, mac);
+    });
+
+    test('synced items are their own, synchronizable and opt-in', () {
+      expect(mac, contains('"com.mainelstudio.storedesk.sync"'));
+      expect(mac, contains('kSecAttrSynchronizable as String: true'));
+      expect(mac, contains('kSecUseDataProtectionKeychain as String: true'));
+      expect(mac, contains('static let flag = "keychainICloudSync"'));
+      expect(mac, contains('localOnly: Set<String> = ["mcp.key"]'));
+      // Synced items cannot be ThisDeviceOnly.
+      expect(mac, isNot(contains('ThisDeviceOnly')));
+      for (final path in [
+        'macos/Runner/MainFlutterWindow.swift',
+        'ios/Runner/AppDelegate.swift',
+      ]) {
+        final swift = File(path).readAsStringSync();
+        expect(swift, contains('case "syncEnabled":'), reason: path);
+        expect(swift, contains('case "setSync":'), reason: path);
+        expect(swift, contains('SyncedKeychain.applies(to: account)'),
+            reason: path);
+      }
+    });
+
+    test('iOS uses the same keychain group as the Mac', () {
+      final xml = File('ios/Runner/Runner.entitlements').readAsStringSync();
+      expect(
+          RegExp(r'<key>keychain-access-groups</key>\s*<array>\s*'
+                  r'<string>\$\(AppIdentifierPrefix\)com\.mainelstudio\.store-desk</string>')
+              .hasMatch(xml),
+          isTrue);
+    });
+
+    test('the switch goes through the native channel', () async {
+      messenger.setMockMethodCallHandler(CredentialWriter.channel,
+          (call) async {
+        calls.add(call);
+        return call.method == 'syncEnabled' ? true : null;
+      });
+      expect(await CredentialWriter.syncEnabled(), isTrue);
+      await CredentialWriter.setSync(false);
+      expect(calls.map((c) => c.method), ['syncEnabled', 'setSync']);
+      expect(calls.last.arguments, {'enabled': 'false'});
+    });
+
+    test('a failed switch is an error the card can show', () async {
+      messenger.setMockMethodCallHandler(CredentialWriter.channel,
+          (call) async {
+        throw PlatformException(code: 'keychain_sync_failed', details: -34018);
+      });
+      await expectLater(CredentialWriter.setSync(true), throwsA(anything));
+    });
+  });
+
   test('a credential is written through the native channel', () async {
     messenger.setMockMethodCallHandler(CredentialWriter.channel, (call) async {
       calls.add(call);

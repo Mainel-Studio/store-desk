@@ -6912,6 +6912,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Microsoft dice: {list}'**
   String msIssues(String list);
+
+  /// No description provided for @icloudSyncTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar claves con iCloud'**
+  String get icloudSyncTitle;
+
+  /// No description provided for @icloudSyncOffHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves están solo en este dispositivo.'**
+  String get icloudSyncOffHelp;
+
+  /// No description provided for @icloudSyncOnHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves están en el Llavero de iCloud y las usan tus otros dispositivos con esta opción activada.'**
+  String get icloudSyncOnHelp;
+
+  /// No description provided for @icloudSyncOnTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Sincronizar las claves con iCloud?'**
+  String get icloudSyncOnTitle;
+
+  /// No description provided for @icloudSyncOnBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves de App Store Connect, Google Play, AdMob y Microsoft Store se guardarán en el Llavero de iCloud. Tus otros Mac, iPhone e iPad con el mismo Apple ID las usarán en cuanto activen también esta opción, con los mismos permisos.\n\nSi ya hay claves sincronizadas desde otro dispositivo, se usarán esas y se borrarán las de este.\n\nQuitar o cambiar una cuenta afectará a todos los dispositivos que sincronizan.\n\nSi quieres permisos distintos en el Mac y en el iPhone, crea cuentas distintas en cada tienda y deja esta opción desactivada.\n\nNecesitas el Llavero de iCloud activado (Ajustes › tu nombre › iCloud › Contraseñas y llavero). La clave del servidor MCP no se sincroniza.'**
+  String get icloudSyncOnBody;
+
+  /// No description provided for @icloudSyncOnConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizar'**
+  String get icloudSyncOnConfirm;
+
+  /// No description provided for @icloudSyncOffTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar de sincronizar las claves?'**
+  String get icloudSyncOffTitle;
+
+  /// No description provided for @icloudSyncOffBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves se guardarán solo en este dispositivo y se borrarán del Llavero de iCloud. Los otros dispositivos que las usaban dejarán de tenerlas y tendrás que enlazar allí las cuentas de nuevo.'**
+  String get icloudSyncOffBody;
+
+  /// No description provided for @icloudSyncOffConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de sincronizar'**
+  String get icloudSyncOffConfirm;
+
+  /// No description provided for @icloudSyncFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar la sincronización. Las claves siguen como estaban.'**
+  String get icloudSyncFailed;
 }
 
 class _AppLocalizationsDelegate
