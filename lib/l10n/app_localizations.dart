@@ -269,23 +269,221 @@ abstract class AppLocalizations {
   /// **'© 2026 Mainel Studio. Licencia GPL-3.0.'**
   String get aboutCopyright;
 
-  /// No description provided for @aboutWebsiteTooltip.
+  /// No description provided for @about.
   ///
   /// In es, this message translates to:
-  /// **'Abrir la web de Mainel Studio'**
-  String get aboutWebsiteTooltip;
+  /// **'Acerca de'**
+  String get about;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién hace Store Desk, su código y cómo participar.'**
+  String get aboutSubtitle;
+
+  /// No description provided for @aboutOpenInBrowser.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en el navegador'**
+  String get aboutOpenInBrowser;
+
+  /// No description provided for @aboutStudioBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk lo hace Mainel Studio, un estudio independiente de juegos y apps para móvil. Nació para gestionar nuestras propias apps en las tiendas.'**
+  String get aboutStudioBody;
+
+  /// No description provided for @aboutSiteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Web de Mainel Studio'**
+  String get aboutSiteTitle;
+
+  /// No description provided for @aboutOpenSourceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Código abierto'**
+  String get aboutOpenSourceTitle;
+
+  /// No description provided for @aboutOpenSourceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk es software libre con licencia GPL-3.0: puedes leer el código, compilarlo y modificarlo.'**
+  String get aboutOpenSourceBody;
+
+  /// No description provided for @aboutRepoTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Código fuente'**
+  String get aboutRepoTitle;
+
+  /// No description provided for @aboutLicenseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencia GPL-3.0'**
+  String get aboutLicenseTitle;
+
+  /// No description provided for @aboutLicenseSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué puedes hacer con el código'**
+  String get aboutLicenseSubtitle;
 
   /// No description provided for @aboutLicenses.
   ///
   /// In es, this message translates to:
-  /// **'Licencias'**
+  /// **'Licencias de terceros'**
   String get aboutLicenses;
 
-  /// No description provided for @aboutClose.
+  /// No description provided for @aboutLicensesSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cerrar'**
-  String get aboutClose;
+  /// **'Paquetes y fuentes que usa Store Desk'**
+  String get aboutLicensesSubtitle;
+
+  /// No description provided for @aboutCommunityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Errores y comunidad'**
+  String get aboutCommunityTitle;
+
+  /// No description provided for @aboutCommunityBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Al informar de un error, indica la versión de Store Desk, el sistema y los pasos para reproducirlo. No compartas claves, JSON de cuentas de servicio ni datos reales de tus apps.'**
+  String get aboutCommunityBody;
+
+  /// No description provided for @aboutReportBug.
+  ///
+  /// In es, this message translates to:
+  /// **'Informar de un error'**
+  String get aboutReportBug;
+
+  /// No description provided for @aboutReportBugSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre una issue en GitHub'**
+  String get aboutReportBugSubtitle;
+
+  /// No description provided for @aboutIssues.
+  ///
+  /// In es, this message translates to:
+  /// **'Issues abiertas'**
+  String get aboutIssues;
+
+  /// No description provided for @aboutIssuesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mira si alguien ya lo ha contado'**
+  String get aboutIssuesSubtitle;
+
+  /// No description provided for @aboutDiscussions.
+  ///
+  /// In es, this message translates to:
+  /// **'Comunidad'**
+  String get aboutDiscussions;
+
+  /// No description provided for @aboutDiscussionsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntas, ideas y propuestas en GitHub Discussions'**
+  String get aboutDiscussionsSubtitle;
+
+  /// No description provided for @aboutSecurity.
+  ///
+  /// In es, this message translates to:
+  /// **'Informar de una vulnerabilidad'**
+  String get aboutSecurity;
+
+  /// No description provided for @aboutSecuritySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En privado, nunca en una issue pública'**
+  String get aboutSecuritySubtitle;
+
+  /// No description provided for @aboutContributeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo contribuir'**
+  String get aboutContributeTitle;
+
+  /// No description provided for @aboutContributeStep1.
+  ///
+  /// In es, this message translates to:
+  /// **'Abre una issue o una discusión para comentar el cambio antes de programarlo.'**
+  String get aboutContributeStep1;
+
+  /// No description provided for @aboutContributeStep2.
+  ///
+  /// In es, this message translates to:
+  /// **'Haz un fork, crea una rama y envía un pull request con sus tests.'**
+  String get aboutContributeStep2;
+
+  /// No description provided for @aboutContributeStep3.
+  ///
+  /// In es, this message translates to:
+  /// **'En tu primer pull request, firma el acuerdo de contribución (CLA) que te pide el bot.'**
+  String get aboutContributeStep3;
+
+  /// No description provided for @aboutContributeAlso.
+  ///
+  /// In es, this message translates to:
+  /// **'También ayuda traducir textos, mejorar la ayuda o contarnos qué echas en falta.'**
+  String get aboutContributeAlso;
+
+  /// No description provided for @aboutContributeGuide.
+  ///
+  /// In es, this message translates to:
+  /// **'Guía para contribuir'**
+  String get aboutContributeGuide;
+
+  /// No description provided for @aboutContributeGuideSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo preparar el entorno y pasar los tests'**
+  String get aboutContributeGuideSubtitle;
+
+  /// No description provided for @aboutThanksTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias por usar Store Desk'**
+  String get aboutThanksTitle;
+
+  /// No description provided for @aboutThanksBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si Store Desk te ahorra tiempo, la mejor forma de darnos las gracias es probar nuestros juegos y apps, y dejarnos una valoración en la tienda.'**
+  String get aboutThanksBody;
+
+  /// No description provided for @aboutGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuestros juegos'**
+  String get aboutGames;
+
+  /// No description provided for @aboutGamesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos de puzles para iOS y Android'**
+  String get aboutGamesSubtitle;
+
+  /// No description provided for @aboutApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuestras apps'**
+  String get aboutApps;
+
+  /// No description provided for @aboutAppsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las apps de Mainel Studio'**
+  String get aboutAppsSubtitle;
 
   /// No description provided for @kindApp.
   ///

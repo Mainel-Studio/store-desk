@@ -477,6 +477,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 - **«La tienda cambió»**: alguien cambió algo en la tienda mientras editabas. No se envió nada: vuelve a simular.
 - **macOS pide permiso para el llavero**: solo pasa una vez, al mover las claves de una versión anterior. Pulsa «Permitir siempre».
 - **No se pudo leer el archivo de datos locales**: Store Desk guarda una copia del archivo tal como estaba y te dice dónde.
+- **Algo falla y no está en esta lista**: abre **Acerca de › Informar de un error** para contarlo en GitHub. Para dudas e ideas está **Acerca de › Comunidad**.
 
 # Tus datos {#data}
 

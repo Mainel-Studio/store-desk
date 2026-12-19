@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -13,7 +12,7 @@ import 'features/apps/app_icon.dart';
 import 'features/accounts/mcp_server.dart' show McpStatus, mcpServerProvider;
 import 'features/accounts/accounts_page.dart' show kConnectionUis;
 import 'features/apps/apps_page.dart';
-import 'features/about/about_dialog.dart';
+import 'features/about/about_page.dart';
 import 'features/help/help_page.dart';
 import 'features/history/history_page.dart';
 import 'features/local_data/local_data_notice.dart';
@@ -69,7 +68,7 @@ class _Shell extends ConsumerStatefulWidget {
 
 /// Top-level places in the shell. [workspace] shows the open app's option,
 /// or the app list when no app is open.
-enum _Page { workspace, history, settings, help }
+enum _Page { workspace, history, settings, help, about }
 
 /// Commands from the native macOS menu bar (macos/Runner/AppDelegate.swift).
 const menuChannel = MethodChannel('store_desk/menu');
@@ -85,14 +84,15 @@ class _ShellState extends ConsumerState<_Shell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   static _ShellState? _menuOwner;
-  // About Store Desk twice from the menu shows a single screen.
-  bool _aboutOpen = false;
+  // The bundle's version once the macOS menu has sent it; until then (and
+  // on every other platform) the one built in from pubspec.yaml.
+  DeskVersion _version = deskAppVersion;
 
   @override
   void initState() {
     super.initState();
     // Store Desk › Settings… (⌘,) opens Ajustes; About Store Desk, the
-    // app's own About screen with the bundle's version.
+    // Acerca de page with the bundle's version.
     _menuOwner = this;
     menuChannel.setMethodCallHandler((call) async {
       if (!mounted) return;
@@ -102,12 +102,11 @@ class _ShellState extends ConsumerState<_Shell> {
         case 'openHelp':
           setState(() => _page = _Page.help);
         case 'openAbout':
-          if (!_aboutOpen) {
-            _aboutOpen = true;
-            unawaited(showDeskAbout(
-                    context, DeskVersion.fromArguments(call.arguments))
-                .whenComplete(() => _aboutOpen = false));
-          }
+          final sent = DeskVersion.fromArguments(call.arguments);
+          setState(() {
+            if (sent.label.isNotEmpty) _version = sent;
+            _page = _Page.about;
+          });
       }
     });
   }
@@ -218,7 +217,7 @@ class _ShellState extends ConsumerState<_Shell> {
       _Page.workspace =>
         app == null ? homeOptions.indexOf(home) : appOptions.indexOf(_option),
       _Page.history => workspaceCount,
-      _Page.settings || _Page.help => null,
+      _Page.settings || _Page.help || _Page.about => null,
     };
     final strings = context.l10n;
     final target = Theme.of(context).platform;
@@ -293,6 +292,19 @@ class _ShellState extends ConsumerState<_Shell> {
           onTap: () {
             closeMobileNavigation();
             setState(() => _page = _Page.help);
+          },
+        ),
+        _NavItem(
+          key: const ValueKey('nav-about'),
+          expanded: mobile || _expanded,
+          selected: _page == _Page.about,
+          icon: Icons.info_outline,
+          selectedIcon: Icons.info,
+          label: strings.about,
+          tooltip: strings.about,
+          onTap: () {
+            closeMobileNavigation();
+            setState(() => _page = _Page.about);
           },
         ),
         Padding(
@@ -371,6 +383,7 @@ class _ShellState extends ConsumerState<_Shell> {
                         const HistoryPage(),
                         SettingsPage(accountsRequest: _accountsRequest),
                         const HelpPage(),
+                        AboutPage(version: _version),
                       ]),
                     ),
                   ),

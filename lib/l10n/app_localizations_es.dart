@@ -121,13 +121,123 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutCopyright => '© 2026 Mainel Studio. Licencia GPL-3.0.';
 
   @override
-  String get aboutWebsiteTooltip => 'Abrir la web de Mainel Studio';
+  String get about => 'Acerca de';
 
   @override
-  String get aboutLicenses => 'Licencias';
+  String get aboutTitle => 'Acerca de';
 
   @override
-  String get aboutClose => 'Cerrar';
+  String get aboutSubtitle =>
+      'Quién hace Store Desk, su código y cómo participar.';
+
+  @override
+  String get aboutOpenInBrowser => 'Abrir en el navegador';
+
+  @override
+  String get aboutStudioBody =>
+      'Store Desk lo hace Mainel Studio, un estudio independiente de juegos y apps para móvil. Nació para gestionar nuestras propias apps en las tiendas.';
+
+  @override
+  String get aboutSiteTitle => 'Web de Mainel Studio';
+
+  @override
+  String get aboutOpenSourceTitle => 'Código abierto';
+
+  @override
+  String get aboutOpenSourceBody =>
+      'Store Desk es software libre con licencia GPL-3.0: puedes leer el código, compilarlo y modificarlo.';
+
+  @override
+  String get aboutRepoTitle => 'Código fuente';
+
+  @override
+  String get aboutLicenseTitle => 'Licencia GPL-3.0';
+
+  @override
+  String get aboutLicenseSubtitle => 'Qué puedes hacer con el código';
+
+  @override
+  String get aboutLicenses => 'Licencias de terceros';
+
+  @override
+  String get aboutLicensesSubtitle => 'Paquetes y fuentes que usa Store Desk';
+
+  @override
+  String get aboutCommunityTitle => 'Errores y comunidad';
+
+  @override
+  String get aboutCommunityBody =>
+      'Al informar de un error, indica la versión de Store Desk, el sistema y los pasos para reproducirlo. No compartas claves, JSON de cuentas de servicio ni datos reales de tus apps.';
+
+  @override
+  String get aboutReportBug => 'Informar de un error';
+
+  @override
+  String get aboutReportBugSubtitle => 'Abre una issue en GitHub';
+
+  @override
+  String get aboutIssues => 'Issues abiertas';
+
+  @override
+  String get aboutIssuesSubtitle => 'Mira si alguien ya lo ha contado';
+
+  @override
+  String get aboutDiscussions => 'Comunidad';
+
+  @override
+  String get aboutDiscussionsSubtitle =>
+      'Preguntas, ideas y propuestas en GitHub Discussions';
+
+  @override
+  String get aboutSecurity => 'Informar de una vulnerabilidad';
+
+  @override
+  String get aboutSecuritySubtitle => 'En privado, nunca en una issue pública';
+
+  @override
+  String get aboutContributeTitle => 'Cómo contribuir';
+
+  @override
+  String get aboutContributeStep1 =>
+      'Abre una issue o una discusión para comentar el cambio antes de programarlo.';
+
+  @override
+  String get aboutContributeStep2 =>
+      'Haz un fork, crea una rama y envía un pull request con sus tests.';
+
+  @override
+  String get aboutContributeStep3 =>
+      'En tu primer pull request, firma el acuerdo de contribución (CLA) que te pide el bot.';
+
+  @override
+  String get aboutContributeAlso =>
+      'También ayuda traducir textos, mejorar la ayuda o contarnos qué echas en falta.';
+
+  @override
+  String get aboutContributeGuide => 'Guía para contribuir';
+
+  @override
+  String get aboutContributeGuideSubtitle =>
+      'Cómo preparar el entorno y pasar los tests';
+
+  @override
+  String get aboutThanksTitle => 'Gracias por usar Store Desk';
+
+  @override
+  String get aboutThanksBody =>
+      'Si Store Desk te ahorra tiempo, la mejor forma de darnos las gracias es probar nuestros juegos y apps, y dejarnos una valoración en la tienda.';
+
+  @override
+  String get aboutGames => 'Nuestros juegos';
+
+  @override
+  String get aboutGamesSubtitle => 'Juegos de puzles para iOS y Android';
+
+  @override
+  String get aboutApps => 'Nuestras apps';
+
+  @override
+  String get aboutAppsSubtitle => 'Todas las apps de Mainel Studio';
 
   @override
   String get kindApp => 'App';

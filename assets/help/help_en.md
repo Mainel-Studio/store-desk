@@ -477,6 +477,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 - **«The store changed»**: someone changed something in the store while you were editing. Nothing was sent: simulate again.
 - **macOS asks for Keychain permission**: this only happens once, while keys from an earlier version are moved. Click «Always Allow».
 - **The local data file could not be read**: Store Desk keeps a copy of the file as it was and tells you where.
+- **Something fails and it is not on this list**: open **About › Report a bug** to tell us on GitHub. For questions and ideas, use **About › Community**.
 
 # Your data {#data}
 

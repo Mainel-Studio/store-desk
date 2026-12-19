@@ -197,9 +197,15 @@ void main() {
   });
 
   testWidgets(
-      'Store Desk › About del menú de macOS abre Acerca de con la versión',
+      'Acerca de es una pantalla propia: se abre desde la barra lateral y '
+      'desde Store Desk › About del menú de macOS, con la versión del bundle',
       (tester) async {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
+
+    await tester.tap(find.byKey(const ValueKey('nav-about')));
+    await tester.pumpAndSettle();
+    expect(find.text('Cómo contribuir'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
 
     Future<void> about() =>
         tester.binding.defaultBinaryMessenger.handlePlatformMessage(
@@ -207,17 +213,14 @@ void main() {
             const StandardMethodCodec().encodeMethodCall(const MethodCall(
                 'openAbout', {'version': '1.0.2', 'build': '7'})),
             (_) {});
+    // Del menú, aunque se esté en otra pantalla.
+    await tester.tap(find.byKey(const ValueKey('nav-help')));
+    await tester.pumpAndSettle();
     await about();
     await tester.pumpAndSettle();
     expect(find.text('Versión 1.0.2 (7)'), findsOneWidget);
-    // Pedirlo otra vez con la pantalla abierta no abre una segunda.
-    await about();
-    await tester.pumpAndSettle();
-    expect(find.text('Versión 1.0.2 (7)'), findsOneWidget);
-
-    await tester.tap(find.text('Cerrar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Versión 1.0.2 (7)'), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    // Pedirlo otra vez no abre una segunda.
     await about();
     await tester.pumpAndSettle();
     expect(find.text('Versión 1.0.2 (7)'), findsOneWidget);
