@@ -633,7 +633,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         onUpdate: _update,
         onDiscardLocale: (loc) => _discardLocale(store, platform, loc),
         onEditNotes: () =>
-            ref.read(openVersionsRequestProvider.notifier).state++,
+            ref.read(openVersionsRequestProvider.notifier).value++,
       );
 
   /// Copia la URL de privacidad y la de soporte de un idioma a otros: a los

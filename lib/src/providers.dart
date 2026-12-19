@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -18,6 +17,26 @@ typedef Reader = T Function<T>(ProviderListenable<T> provider);
 /// tiendas se enseña tal cual y cada llamada repetida gastaría cuota de la
 /// API (sobre todo la de Google Play). Va en cada contenedor raíz.
 Duration? noRetry(int retryCount, Object error) => null;
+
+/// Un valor suelto que la interfaz cambia a mano: qué app está abierta, si
+/// algo está en marcha, un contador que pide abrir una pantalla…
+///
+/// Sustituye al `StateProvider` de Riverpod 2 (en Riverpod 3 es legacy): se
+/// lee con `ref.watch(p)` y se cambia con `ref.read(p.notifier).value = …`.
+class ValueState<T> extends Notifier<T> {
+  ValueState(this._initial);
+
+  final T _initial;
+
+  @override
+  T build() => _initial;
+
+  /// El valor de ahora.
+  T get value => state;
+
+  /// Cambia el valor y avisa a quien lo mire si es distinto (`==`).
+  set value(T next) => state = next;
+}
 
 final demoControlsProvider =
     Provider<({bool active, void Function(bool) change})?>((ref) => null);
@@ -325,14 +344,17 @@ final storeAppsProvider =
   }
 });
 
-final selectedAppIdProvider = StateProvider<String?>((ref) => null);
+final selectedAppIdProvider =
+    NotifierProvider<ValueState<String?>, String?>(() => ValueState(null));
 
 /// Cada incremento pide al shell abrir Ajustes › Cuentas (desde el Resumen).
-final openAccountsRequestProvider = StateProvider<int>((ref) => 0);
+final openAccountsRequestProvider =
+    NotifierProvider<ValueState<int>, int>(() => ValueState(0));
 
 /// Otra pantalla pide abrir «Textos» de la app abierta (p. ej. «Ir a Textos»
 /// en Versiones). Cada petición suma uno; el marco de la app lo escucha.
-final openTextsRequestProvider = StateProvider<int>((ref) => 0);
+final openTextsRequestProvider =
+    NotifierProvider<ValueState<int>, int>(() => ValueState(0));
 
 /// Qué abrir en «Capturas e imágenes»: el tipo de imagen, o un idioma en una
 /// tienda. [serial] distingue una petición de la anterior.
@@ -347,23 +369,26 @@ class ScreenshotsRequest {
 /// Otra pantalla pide abrir «Capturas e imágenes» de la app abierta (las
 /// filas de contenido de Versiones, lo pendiente del Resumen).
 final openScreenshotsRequestProvider =
-    StateProvider<ScreenshotsRequest>((ref) => const ScreenshotsRequest(0));
+    NotifierProvider<ValueState<ScreenshotsRequest>, ScreenshotsRequest>(
+        () => ValueState(const ScreenshotsRequest(0)));
 
 /// Pide abrir «Capturas e imágenes», en [kind] o en [locale] de [store].
 void openScreenshots(WidgetRef ref,
     {String? kind, String? locale, Store? store}) {
   final notifier = ref.read(openScreenshotsRequestProvider.notifier);
-  notifier.state = ScreenshotsRequest(notifier.state.serial + 1,
+  notifier.value = ScreenshotsRequest(notifier.value.serial + 1,
       kind: kind, locale: locale, store: store);
 }
 
 /// Otra pantalla pide abrir «Versiones» de la app abierta (p. ej. «Abrir» en
 /// lo pendiente del Resumen). Cada petición suma uno, como la de Textos.
-final openVersionsRequestProvider = StateProvider<int>((ref) => 0);
+final openVersionsRequestProvider =
+    NotifierProvider<ValueState<int>, int>(() => ValueState(0));
 
 /// Cada incremento dice que se vuelve al espacio de la app (desde Ajustes o
 /// Historial): el Resumen, que sigue montado, cuenta como abierto otra vez.
-final workspaceVisitProvider = StateProvider<int>((ref) => 0);
+final workspaceVisitProvider =
+    NotifierProvider<ValueState<int>, int>(() => ValueState(0));
 
 /// App abierta. Null: se ve la lista de apps.
 final selectedAppProvider = Provider<LinkedApp?>((ref) {
@@ -551,7 +576,8 @@ final productsProvider = FutureProvider<ProductsResult>((ref) async {
   );
 });
 
-final selectedProductKeyProvider = StateProvider<String?>((ref) => null);
+final selectedProductKeyProvider =
+    NotifierProvider<ValueState<String?>, String?>(() => ValueState(null));
 
 /// Producto elegido; al abrir la app, el último recordado.
 final currentProductKeyProvider = Provider<String?>((ref) {
@@ -562,8 +588,8 @@ final currentProductKeyProvider = Provider<String?>((ref) {
 
 /// Elige app y producto en esta sesión y los recuerda para la próxima.
 void selectAppAndProduct(WidgetRef ref, String? appId, String? productKey) {
-  ref.read(selectedAppIdProvider.notifier).state = appId;
-  ref.read(selectedProductKeyProvider.notifier).state = productKey;
+  ref.read(selectedAppIdProvider.notifier).value = appId;
+  ref.read(selectedProductKeyProvider.notifier).value = productKey;
   // Recordar es una comodidad: si el guardado falla, la sesión sigue igual.
   unawaited(ref
       .read(localDataProvider.notifier)

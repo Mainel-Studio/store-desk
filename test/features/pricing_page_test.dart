@@ -111,8 +111,8 @@ Future<void> _open(WidgetTester tester,
       pricingReaderProvider.overrideWith((ref, store) => const _Reader()),
       productsProvider.overrideWith(
           (ref) async => const ProductsResult([_lifetime, _coins])),
-      selectedAppIdProvider.overrideWith((ref) => 'a'),
-      selectedProductKeyProvider.overrideWith((ref) => _lifetime.key),
+      selectedAppIdProvider.overrideWith(() => ValueState('a')),
+      selectedProductKeyProvider.overrideWith(() => ValueState(_lifetime.key)),
     ],
     child: MaterialApp(
       locale: const Locale('es'),

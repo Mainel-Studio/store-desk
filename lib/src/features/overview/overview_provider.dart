@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../data/local/report_cache.dart';
@@ -72,12 +71,14 @@ final overviewClockProvider =
 
 /// Si el Resumen de una app se está actualizando ahora mismo.
 final overviewRefreshingProvider =
-    StateProvider.family<bool, String>((ref, appId) => false);
+    NotifierProvider.family<ValueState<bool>, bool, String>(
+        (appId) => ValueState(false));
 
 /// El último fallo al refrescar el Resumen de una app (no de una tienda:
 /// esos van dentro de cada cifra). Null si el último refresco fue bien.
 final overviewRefreshErrorProvider =
-    StateProvider.family<Object?, String>((ref, appId) => null);
+    NotifierProvider.family<ValueState<Object?>, Object?, String>(
+        (appId) => ValueState(null));
 
 /// La foto del Resumen de una app: la guardada al instante y, si falta o
 /// tiene más de una hora, otra nueva en segundo plano (CA-2, CA-15).
@@ -134,7 +135,7 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
     bool gone() => life.closed;
     if (gone()) return;
     final busy = ref.read(overviewRefreshingProvider(arg).notifier);
-    if (busy.state) {
+    if (busy.value) {
       if (force) _forceAgain = true;
       return;
     }
@@ -144,7 +145,7 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
       return;
     }
     final error = ref.read(overviewRefreshErrorProvider(arg).notifier);
-    busy.state = true;
+    busy.value = true;
     try {
       // Las claves salen del llavero sin esperar: sin ellas, la tienda
       // parecería no enlazada.
@@ -176,14 +177,14 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
         }
       }
       state = AsyncData(fresh);
-      error.state = null;
+      error.value = null;
       await ref.read(overviewSnapshotsProvider).keep(app, fresh);
     } catch (e) {
       // La foto que había sigue a la vista; la página enseña el fallo.
-      if (!gone()) error.state = e;
+      if (!gone()) error.value = e;
     } finally {
       if (!gone()) {
-        busy.state = false;
+        busy.value = false;
         if (_forceAgain) {
           _forceAgain = false;
           unawaited(refresh(force: true));
@@ -211,12 +212,14 @@ class MetricsHistories {
 }
 
 /// Si el histórico local se está descargando ahora mismo.
-final metricsSyncingProvider = StateProvider<bool>((ref) => false);
+final metricsSyncingProvider =
+    NotifierProvider<ValueState<bool>, bool>(() => ValueState(false));
 
 /// Los fallos del último refresco del histórico, por tienda: cada uno se ve
 /// aparte, para que el de una tienda no tape el de la otra. Vacío si fue bien.
 final metricsSyncErrorProvider =
-    StateProvider<Map<Store, Object>>((ref) => const {});
+    NotifierProvider<ValueState<Map<Store, Object>>, Map<Store, Object>>(
+        () => ValueState(const {}));
 
 /// Cada cuánto se vuelve a preguntar a las tiendas sin que nadie lo pida: los
 /// informes son diarios.
@@ -359,7 +362,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     final busy = ref.read(metricsSyncingProvider.notifier);
     final error = ref.read(metricsSyncErrorProvider.notifier);
     final token = _running = Object();
-    busy.state = true;
+    busy.value = true;
     final watch = Stopwatch()..start();
     _log.info('refresco del histórico: empieza${force ? ' (forzado)' : ''}');
     try {
@@ -425,7 +428,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
         _log.fine('refresco descartado: la pantalla cambió');
         return null;
       }
-      error.state = failures;
+      error.value = failures;
       _log.info('refresco del histórico: termina en '
           '${watch.elapsedMilliseconds} ms'
           '${failures.isEmpty ? '' : ', fallos en ${failures.keys.map((s) => s.name).join(', ')}'}');
@@ -436,13 +439,13 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
     } catch (e, st) {
       _log.severe('refresco del histórico: falla', e, st);
       if (!life.closed) {
-        error.state = {Store.apple: e, Store.google: e, Store.microsoft: e};
+        error.value = {Store.apple: e, Store.google: e, Store.microsoft: e};
       }
       return null;
     } finally {
       if (identical(_running, token)) {
         _running = null;
-        busy.state = false;
+        busy.value = false;
         if (_forceAgain && !life.closed) {
           _forceAgain = false;
           Timer(Duration.zero, () => sync(force: true));

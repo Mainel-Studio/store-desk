@@ -60,11 +60,11 @@ void openPendingDraft(WidgetRef ref, PendingDraft d) {
   }
   switch (d.kind) {
     case PendingDraftKind.texts:
-      ref.read(openTextsRequestProvider.notifier).state++;
+      ref.read(openTextsRequestProvider.notifier).value++;
     case PendingDraftKind.screenshots:
       openScreenshots(ref);
     case PendingDraftKind.release:
-      ref.read(openVersionsRequestProvider.notifier).state++;
+      ref.read(openVersionsRequestProvider.notifier).value++;
   }
 }
 

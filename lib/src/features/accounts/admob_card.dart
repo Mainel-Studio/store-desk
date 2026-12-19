@@ -4,7 +4,6 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -230,7 +229,8 @@ final admobLocalHistoryProvider = Provider<LocalAdHistory>((ref) =>
 
 /// Verdadero si la última sincronización de AdMob de esta sesión falló
 /// (la barra lateral la pinta en rojo).
-final admobSyncFailedProvider = StateProvider<bool>((ref) => false);
+final admobSyncFailedProvider =
+    NotifierProvider<ValueState<bool>, bool>(() => ValueState(false));
 
 /// Si toca pedir a AdMob: nunca se ha leído o lo guardado tiene más de
 /// [kMetricsHistoryLife], como las tiendas.
@@ -258,7 +258,7 @@ final admobAutoRefreshProvider = Provider<void>((ref) {
     if (err != null) {
       debugPrint('AdMob: la actualización falló: ${err.runtimeType}');
     }
-    ref.read(admobSyncFailedProvider.notifier).state = err != null;
+    ref.read(admobSyncFailedProvider.notifier).value = err != null;
     ref.invalidate(admobLastSyncProvider);
     ref.invalidate(admobHistoryProvider);
   }
@@ -273,7 +273,8 @@ final admobAutoRefreshProvider = Provider<void>((ref) {
 });
 
 /// Verdadero mientras se espera a que Google devuelva la vuelta del enlace.
-final admobLinkingProvider = StateProvider<bool>((ref) => false);
+final admobLinkingProvider =
+    NotifierProvider<ValueState<bool>, bool>(() => ValueState(false));
 
 final admobLastSyncProvider = FutureProvider<DateTime?>((ref) async {
   if (!ref.watch(admobCanSyncProvider)) return null;
@@ -320,13 +321,13 @@ class _AdMobBody extends ConsumerWidget {
 
   Future<void> _link(BuildContext context, WidgetRef ref) async {
     final l = context.l10n;
-    ref.read(admobLinkingProvider.notifier).state = true;
+    ref.read(admobLinkingProvider.notifier).value = true;
     try {
       final fresh = await ref.read(admobLinkProvider)();
       await ref.read(admobVaultProvider).save(fresh);
       _refresh(ref);
       final err = await ref.read(admobSyncOnceProvider)(fresh);
-      ref.read(admobSyncFailedProvider.notifier).state = err != null;
+      ref.read(admobSyncFailedProvider.notifier).value = err != null;
       if (err != null && context.mounted) {
         _snack(context, _errorFor(l, err, update: true));
       }
@@ -345,7 +346,7 @@ class _AdMobBody extends ConsumerWidget {
       if (context.mounted) _snack(context, _errorFor(l, e, update: false));
     } finally {
       ref.read(admobLinkSessionProvider).cancel = null;
-      ref.read(admobLinkingProvider.notifier).state = false;
+      ref.read(admobLinkingProvider.notifier).value = false;
     }
     _refresh(ref);
   }
@@ -411,7 +412,7 @@ class _AdMobBody extends ConsumerWidget {
     final c = creds;
     if (c == null) return;
     final err = await ref.read(admobSyncOnceProvider)(c);
-    ref.read(admobSyncFailedProvider.notifier).state = err != null;
+    ref.read(admobSyncFailedProvider.notifier).value = err != null;
     if (context.mounted && err != null) {
       _snack(context, _errorFor(context.l10n, err, update: true));
     }
@@ -536,7 +537,7 @@ Future<void> admobBackgroundSync(Reader read) async {
     final saved = await read(admobLocalHistoryProvider).read();
     if (!admobSyncDue(saved, read(overviewClockProvider)())) return;
     final err = await read(admobSyncOnceProvider)(creds);
-    read(admobSyncFailedProvider.notifier).state = err != null;
+    read(admobSyncFailedProvider.notifier).value = err != null;
   } catch (e) {
     deskLogger('app')
         .warning('refresco en segundo plano: AdMob ${e.runtimeType}');

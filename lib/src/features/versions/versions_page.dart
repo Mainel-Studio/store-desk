@@ -60,7 +60,7 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
 
   void _prepare() => setState(() => _preparing = true);
 
-  void _goTexts() => ref.read(openTextsRequestProvider.notifier).state++;
+  void _goTexts() => ref.read(openTextsRequestProvider.notifier).value++;
 
   @override
   Widget build(BuildContext context) {

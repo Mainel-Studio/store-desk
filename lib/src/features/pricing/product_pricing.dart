@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
@@ -28,7 +27,8 @@ import 'pricing_table.dart';
 /// calculado al abrirlo: la lista de productos lo enseña y nunca lee la
 /// tienda para saberlo.
 final pricingChangesProvider =
-    StateProvider<Map<String, int>>((ref) => const {});
+    NotifierProvider<ValueState<Map<String, int>>, Map<String, int>>(
+        () => ValueState(const {}));
 
 /// Filtros de la tabla de precios regionales.
 enum _RegionFilter { all, changes, noRate, fallback }
@@ -497,8 +497,8 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final notifier = ref.read(pricingChangesProvider.notifier);
-      if (notifier.state[key] == count) return;
-      notifier.state = {...notifier.state, key: count};
+      if (notifier.value[key] == count) return;
+      notifier.value = {...notifier.value, key: count};
     });
   }
 

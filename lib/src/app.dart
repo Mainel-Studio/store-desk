@@ -115,7 +115,7 @@ class _ShellState extends ConsumerState<_Shell> {
   /// Vuelve al espacio de la app; si se venía de otro sitio, lo avisa.
   void _enterWorkspace() {
     if (_page != _Page.workspace) {
-      ref.read(workspaceVisitProvider.notifier).state++;
+      ref.read(workspaceVisitProvider.notifier).value++;
     }
     _page = _Page.workspace;
   }

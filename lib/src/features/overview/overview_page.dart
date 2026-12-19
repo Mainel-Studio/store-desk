@@ -864,7 +864,7 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
                   minimumSize: const Size(0, DeskSize.compactRow),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               onPressed: () =>
-                  ref.read(openAccountsRequestProvider.notifier).state++,
+                  ref.read(openAccountsRequestProvider.notifier).value++,
               child: Text(l.overviewOpenAccounts),
             ),
           ],

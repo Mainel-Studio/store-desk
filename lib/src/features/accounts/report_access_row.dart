@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart'
     show LocalData, ReportAccess, ReportLibrary;
@@ -14,8 +13,9 @@ import '../overview/overview_provider.dart';
 /// Lo último que dijo «Guardar y comprobar» en esta sesión, por cuenta
 /// (`apple` o `google`). Solo para la píldora de la cabecera de la cuenta:
 /// no se guarda ni se vuelve a comprobar solo.
-final reportAccessResultProvider =
-    StateProvider<Map<String, ReportAccess>>((ref) => const {});
+final reportAccessResultProvider = NotifierProvider<
+    ValueState<Map<String, ReportAccess>>,
+    Map<String, ReportAccess>>(() => ValueState(const {}));
 
 /// Campo de un acceso a informes del Resumen (número de vendedor o bucket)
 /// con «Guardar y comprobar» (CA-12). No es un secreto: va a los datos
@@ -91,13 +91,13 @@ class _ReportAccessRowState extends ConsumerState<ReportAccessRow> {
     final key = widget.accessKey;
     if (key == null) return;
     final notifier = ref.read(reportAccessResultProvider.notifier);
-    final next = {...notifier.state};
+    final next = {...notifier.value};
     if (result == null) {
       next.remove(key);
     } else {
       next[key] = result;
     }
-    notifier.state = next;
+    notifier.value = next;
   }
 
   Future<void> _saveAndCheck() async {

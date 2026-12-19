@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
+import '../../providers.dart' show ValueState;
 import 'help_content.dart';
 
 /// Temas de la guía en un idioma, leídos del asset.
@@ -16,7 +16,8 @@ final helpTopicsProvider =
 
 /// Tema abierto en la ayuda; null, el primero. Otras pantallas pueden
 /// ponerlo para abrir la ayuda en un tema concreto.
-final helpTopicProvider = StateProvider<String?>((ref) => null);
+final helpTopicProvider =
+    NotifierProvider<ValueState<String?>, String?>(() => ValueState(null));
 
 /// Ayuda: guía de uso de Store Desk, con temas a la izquierda, búsqueda y
 /// el tema elegido a la derecha. En una ventana estrecha, primero la lista
@@ -46,7 +47,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
   }
 
   void _open(String id) {
-    ref.read(helpTopicProvider.notifier).state = id;
+    ref.read(helpTopicProvider.notifier).value = id;
     setState(() => _showTopic = true);
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }

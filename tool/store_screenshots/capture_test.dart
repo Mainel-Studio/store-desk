@@ -11,7 +11,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/app.dart' show SideNav, StoreDeskApp;
 import 'package:store_desk/src/features/demo/demo_data.dart';
@@ -20,7 +19,8 @@ import 'package:store_desk/src/providers.dart';
 const _logical = Size(1280, 800);
 const _ratio = 2.5;
 
-final _demoActive = StateProvider<bool>((ref) => false);
+final _demoActive =
+    NotifierProvider<ValueState<bool>, bool>(() => ValueState(false));
 
 void main() {
   for (final locale in const [Locale('en', 'US'), Locale('es', 'ES')]) {
@@ -91,7 +91,7 @@ void main() {
         await shot('screenshots-detail');
         ProviderScope.containerOf(tester.element(side))
             .read(_demoActive.notifier)
-            .state = true;
+            .value = true;
         await nav(Icons.new_releases_outlined);
         await shot('versions');
         await nav(Icons.history);
