@@ -110,7 +110,7 @@ AdMob adds ad revenue to the Overview. It is read-only.
 2. When the data arrives, click **Link apps** to say which Store Desk app each AdMob app belongs to. Apps that match are linked automatically. You can **Ignore** the ones you don't want to see.
 3. **Update** requests the data again.
 
-To use AdMob on the iPhone without linking again, on the Mac click **Export** (row «Use on iPhone»), move the file to the iPhone with AirDrop or iCloud Drive, import it with **Import from Mac** and delete the file afterwards. The file is not encrypted and gives read access to your account.
+To use AdMob on the iPhone without linking again, on the Mac click **Export** (row «Use on iPhone»), move the file to the iPhone with AirDrop or iCloud Drive, import it with **Import from Mac** and delete the file afterwards. The file is not encrypted and gives read access to your account. If **Sync keys with iCloud** is on on both devices, you don't need this: the iPhone already uses the Mac's AdMob account.
 
 **Unlink** deletes the credential from this device. Revenue already saved is kept.
 
@@ -492,7 +492,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 # Your data {#data}
 
 - Store Desk connects directly to App Store Connect, Google Play, Microsoft Partner Center and AdMob. There is no server in between.
-- Keys go to the Keychain (or, on Windows, encrypted for your user).
+- Keys go to the device Keychain (or, on Windows, encrypted for your user). They only leave it if you turn on **Sync keys with iCloud**: then they go to your iCloud Keychain, managed by Apple, and never to Mainel Studio.
 - Apps, settings, drafts and history live in a local file. On the Mac: `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - Images you add to the library are copied into Store Desk's folder.
 - Store Desk includes no AI model. An agent connected over MCP only receives what it asks for.
