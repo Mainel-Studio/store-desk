@@ -170,7 +170,7 @@ Apple in-app purchase changes can replace a price schedule, so review the preser
 
 ## Contributing, security and license
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the test commands and how to prepare a pull request. First-time contributors sign a short [Contributor License Agreement](CLA.md) in the pull request, and use the [security instructions](SECURITY.md) to report a vulnerability privately.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the test commands and how to prepare a pull request. First-time contributors sign a short [Contributor License Agreement](CLA.md) in the pull request. Use the [security instructions](SECURITY.md) to report a vulnerability privately.
 
 StoreDesk is licensed under [GPL-3.0-only](LICENSE). Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
