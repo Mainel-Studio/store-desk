@@ -63,7 +63,7 @@ Microsoft Store only appears in the sidebar when it is connected.
 
 ## Where keys are stored
 
-- On the Mac, in the macOS Keychain, never in the app's files. macOS may ask for permission the first time Store Desk reads a key.
+- On the Mac, in the protected macOS Keychain, never in the app's files. Only Store Desk can read them, and it never asks for permission. The first time you open a new version, it moves keys saved by earlier versions there, and macOS may ask once for each.
 - On iPhone and iPad, in the device Keychain.
 - On Windows, encrypted for your user account.
 
@@ -474,7 +474,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 
 - **The store is busy (503)**: Store Desk sends in batches and retries on its own.
 - **«The store changed»**: someone changed something in the store while you were editing. Nothing was sent: simulate again.
-- **macOS asks for Keychain permission**: click «Always Allow» so Store Desk can read its keys.
+- **macOS asks for Keychain permission**: this only happens once, while keys from an earlier version are moved. Click «Always Allow».
 - **The local data file could not be read**: Store Desk keeps a copy of the file as it was and tells you where.
 
 # Your data {#data}
