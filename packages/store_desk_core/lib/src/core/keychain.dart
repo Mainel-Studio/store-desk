@@ -4,7 +4,10 @@ import 'dart:io';
 import 'core_text.dart';
 
 /// Lee y borra secretos en el llavero de inicio de sesión de macOS usando la
-/// herramienta del sistema `security`. Se codifican en base64 porque
+/// herramienta del sistema `security`. Desde el análisis de seguridad del
+/// 2026-12-16 la app guarda las claves en el llavero de datos protegidos,
+/// que `security` no ve: la CLI y el MCP por stdio solo encuentran claves
+/// que la app aún no ha migrado. Los agentes usan el MCP de la app. Se codifican en base64 porque
 /// `security -w` devuelve en hexadecimal los valores con saltos de línea.
 class Keychain {
   static const _service = 'com.mainelstudio.storedesk';

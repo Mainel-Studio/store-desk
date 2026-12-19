@@ -26,13 +26,16 @@ class LocalAdHistory {
   /// La cuenta de AdMob, o null si no hay ninguna enlazada.
   final Future<String?> Function() publisher;
 
-  /// La copia de la app de macOS, que comparten la CLI y el MCP.
-  factory LocalAdHistory.macOS() {
+  /// La copia de la app de macOS, que comparten la CLI y el MCP. La cuenta se
+  /// lee con [readSecret]: la app pasa su lectura nativa del llavero; la CLI
+  /// y el MCP aparte usan [Keychain.read], que solo ve claves antiguas.
+  factory LocalAdHistory.macOS(
+      {Future<String?> Function(String account) readSecret = Keychain.read}) {
     return LocalAdHistory(
       FileReportCacheStore(
           Directory('${storeDeskSupportDirForThisUser()}/report_cache')),
       () async {
-        final raw = await Keychain.read(kAdMobKeychainAccount);
+        final raw = await readSecret(kAdMobKeychainAccount);
         if (raw == null) return null;
         try {
           return AdMobCredentials.parse(raw).publisherId;

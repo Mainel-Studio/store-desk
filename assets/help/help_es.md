@@ -63,7 +63,7 @@ Microsoft Store solo aparece en la barra lateral cuando está conectada.
 
 ## Dónde se guardan las claves
 
-- En el Mac, en el llavero de macOS, nunca en archivos de la app. macOS puede pedirte permiso la primera vez que Store Desk lee una clave.
+- En el Mac, en el llavero protegido de macOS, nunca en archivos de la app. Solo Store Desk puede leerlas y no te pide permiso. La primera vez que abres una versión nueva, mueve ahí las claves guardadas por versiones anteriores, y macOS puede preguntarte una vez por cada una.
 - En el iPhone y el iPad, en el llavero del dispositivo.
 - En Windows, cifradas para tu cuenta de usuario.
 
@@ -475,7 +475,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 - **Elegir un .p8 o un JSON no hace nada**: si el archivo está en iCloud sin descargar, Store Desk no puede leerlo y a los 15 segundos lo dice. En Finder, haz clic derecho sobre él › **Descargar ahora** y vuelve a elegirlo.
 - **La tienda está ocupada (503)**: Store Desk envía por lotes y reintenta solo.
 - **«La tienda cambió»**: alguien cambió algo en la tienda mientras editabas. No se envió nada: vuelve a simular.
-- **macOS pide permiso para el llavero**: pulsa «Permitir siempre» para que Store Desk pueda leer sus claves.
+- **macOS pide permiso para el llavero**: solo pasa una vez, al mover las claves de una versión anterior. Pulsa «Permitir siempre».
 - **No se pudo leer el archivo de datos locales**: Store Desk guarda una copia del archivo tal como estaba y te dice dónde.
 
 # Tus datos {#data}

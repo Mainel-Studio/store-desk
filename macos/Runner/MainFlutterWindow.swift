@@ -30,34 +30,9 @@ class MainFlutterWindow: NSWindow {
       name: "store_desk/keychain",
       binaryMessenger: flutterViewController.engine.binaryMessenger
     )
+    Self.migrateCredentialAccess()
     keychainChannel.setMethodCallHandler { call, result in
-      guard call.method == "write" else {
-        result(FlutterMethodNotImplemented)
-        return
-      }
-      guard
-        let arguments = call.arguments as? [String: String],
-        let account = arguments["account"],
-        Self.credentialAccounts.contains(account),
-        let value = arguments["value"],
-        !value.isEmpty
-      else {
-        result(FlutterError(code: "invalid_credential", message: "Credencial inválida.", details: nil))
-        return
-      }
-
-      let status = Self.writeCredential(account: account, value: value)
-      if status == errSecSuccess {
-        result(nil)
-      } else {
-        result(
-          FlutterError(
-            code: "keychain_write_failed",
-            message: "No se pudo guardar la credencial en el Llavero.",
-            details: status
-          )
-        )
-      }
+      Self.handleCredential(call, result: result)
     }
 
     let widgetsChannel = FlutterMethodChannel(
@@ -104,37 +79,224 @@ class MainFlutterWindow: NSWindow {
     result(nil)
   }
 
-  private static func writeCredential(account: String, value: String) -> OSStatus {
-    let identity: [String: Any] = [
+  /// `write`, `read` and `delete` on the keychain. Only the accounts in
+  /// [credentialAccounts] are accepted. Errors carry the OSStatus, never a value.
+  static func handleCredential(_ call: FlutterMethodCall, result: FlutterResult) {
+    guard
+      let arguments = call.arguments as? [String: String],
+      let account = arguments["account"],
+      Self.credentialAccounts.contains(account)
+    else {
+      result(FlutterError(code: "invalid_credential", message: "Credencial inválida.", details: nil))
+      return
+    }
+    let status: OSStatus
+    switch call.method {
+    case "write":
+      guard let value = arguments["value"], !value.isEmpty else {
+        result(FlutterError(code: "invalid_credential", message: "Credencial inválida.", details: nil))
+        return
+      }
+      status = writeCredential(account: account, value: value)
+    case "read":
+      switch readCredential(account: account) {
+      case .found(let value): result(value)
+      case .missing: result(nil)
+      case .unreadable:
+        result(FlutterError(code: "keychain_invalid_data", message: nil, details: nil))
+      case .failed(let code):
+        result(FlutterError(code: "keychain_read_failed", message: nil, details: Int(code)))
+      }
+      return
+    case "delete":
+      let deleted = SecItemDelete(identity(account) as CFDictionary)
+      let legacy = SecItemDelete(legacyIdentity(account) as CFDictionary)
+      status = deleted == errSecItemNotFound || deleted == errSecMissingEntitlement
+        ? (legacy == errSecItemNotFound ? errSecSuccess : legacy) : deleted
+    default:
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    if status == errSecSuccess {
+      result(nil)
+    } else if call.method == "write" {
+      result(
+        FlutterError(
+          code: "keychain_write_failed",
+          message: "No se pudo guardar la credencial en el Llavero.",
+          details: Int(status)))
+    } else {
+      result(FlutterError(code: "keychain_\(call.method)_failed", message: nil, details: Int(status)))
+    }
+  }
+
+  /// The data protection keychain (the iOS-style one): access goes by the
+  /// app's team and keychain-access-groups entitlement, not by an access list,
+  /// so the app never gets a prompt, not even after a rebuild, and no other
+  /// program can read the items (security review 2026-12-16). Items are not
+  /// synced and stay on this Mac.
+  private static func identity(_ account: String) -> [String: Any] {
+    [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: keychainService,
+      kSecAttrAccount as String: account,
+      kSecUseDataProtectionKeychain as String: true,
+    ]
+  }
+
+  /// The same item in the login (file) keychain, where 1.0.3 and earlier
+  /// saved it with an access list. Only read to migrate, or as a fallback if
+  /// the data protection keychain is not available to this build.
+  private static func legacyIdentity(_ account: String) -> [String: Any] {
+    [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: keychainService,
       kSecAttrAccount as String: account,
     ]
-    // Retain the existing encoding so older entries and the tools keep working.
-    let payload = Data(Data(value.utf8).base64EncodedString().utf8)
-    let values = [kSecValueData as String: payload]
-    let update = SecItemUpdate(identity as CFDictionary, values as CFDictionary)
+  }
+
+  /// Values are stored as base64 of their UTF-8 bytes, the encoding used
+  /// since the first version.
+  private static func payload(_ value: String) -> Data {
+    Data(Data(value.utf8).base64EncodedString().utf8)
+  }
+
+  private static func writeCredential(account: String, value: String) -> OSStatus {
+    let status = writeModern(account: account, value: value)
+    if status != errSecSuccess { log("write \(account): \(status)") }
+    return status
+  }
+
+  private static func writeModern(account: String, value: String) -> OSStatus {
+    let values = [kSecValueData as String: payload(value)]
+    let update = SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary)
+    if update == errSecMissingEntitlement {
+      return writeLegacy(account: account, value: value)
+    }
     if update != errSecItemNotFound { return update }
+    let added = add(account, value)
+    if added == errSecMissingEntitlement {
+      return writeLegacy(account: account, value: value)
+    }
+    return added == errSecDuplicateItem
+      ? SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary) : added
+  }
 
-    // CLI and MCP use the same /usr/bin/security reader as the original app.
-    // Trust that signed executable and this app, preserving the login keychain ACL.
-    var reader: SecTrustedApplication?
-    let readerStatus = SecTrustedApplicationCreateFromPath("/usr/bin/security", &reader)
-    guard readerStatus == errSecSuccess, let reader else { return readerStatus }
-    var app: SecTrustedApplication?
-    let appStatus = SecTrustedApplicationCreateFromPath(nil, &app)
-    guard appStatus == errSecSuccess, let app else { return appStatus }
-    var access: SecAccess?
-    let accessStatus = SecAccessCreate(
-      keychainService as CFString, [reader, app] as CFArray, &access
-    )
-    guard accessStatus == errSecSuccess, let access else { return accessStatus }
+  /// Fallback for a build without the entitlement: the login keychain with
+  /// the default access list (only this app reads it without a prompt).
+  private static func writeLegacy(account: String, value: String) -> OSStatus {
+    let values = [kSecValueData as String: payload(value)]
+    let update = SecItemUpdate(legacyIdentity(account) as CFDictionary, values as CFDictionary)
+    if update != errSecItemNotFound { return update }
+    var item = legacyIdentity(account)
+    item[kSecValueData as String] = payload(value)
+    return SecItemAdd(item as CFDictionary, nil)
+  }
 
-    var item = identity
-    item[kSecValueData as String] = payload
-    item[kSecAttrAccess as String] = access
-    let add = SecItemAdd(item as CFDictionary, nil)
-    return add == errSecDuplicateItem
-      ? SecItemUpdate(identity as CFDictionary, values as CFDictionary) : add
+  private static func add(_ account: String, _ value: String) -> OSStatus {
+    var item = identity(account)
+    item[kSecValueData as String] = payload(value)
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    return SecItemAdd(item as CFDictionary, nil)
+  }
+
+  private enum ReadResult {
+    case found(String)
+    case missing
+    case unreadable
+    case failed(OSStatus)
+  }
+
+  /// Data protection keychain first; the login keychain when the item is not
+  /// there or that keychain cannot be used by this build, so a key is never
+  /// hidden by a failure of the new keychain.
+  private static func readCredential(account: String) -> ReadResult {
+    let modern = read(identity(account))
+    if case .found = modern { return modern }
+    let legacy = read(legacyIdentity(account))
+    if case .missing = legacy, case .failed(let code) = modern {
+      log("read \(account): data protection keychain failed \(code)")
+      return modern
+    }
+    return legacy
+  }
+
+  /// Status codes only, never a value: they show in the `flutter run` output.
+  private static func log(_ message: String) {
+    NSLog("StoreDesk keychain: \(message)")
+  }
+
+  private static func read(_ identity: [String: Any]) -> ReadResult {
+    var query = identity
+    query[kSecReturnData as String] = true
+    query[kSecMatchLimit as String] = kSecMatchLimitOne
+    var item: CFTypeRef?
+    let status = SecItemCopyMatching(query as CFDictionary, &item)
+    if status == errSecItemNotFound { return .missing }
+    guard status == errSecSuccess else { return .failed(status) }
+    guard
+      let data = item as? Data,
+      let text = String(data: data, encoding: .utf8)?
+        .trimmingCharacters(in: .whitespacesAndNewlines),
+      let decoded = Data(base64Encoded: text),
+      let value = String(data: decoded, encoding: .utf8)
+    else { return .unreadable }
+    return value.isEmpty ? .missing : .found(value)
+  }
+
+  /// Moves each key from the login keychain to the data protection keychain,
+  /// once. The new copy is written before the old one is deleted, so a
+  /// failure loses nothing and is retried at the next launch. macOS may ask
+  /// once per key while it reads the old items. Also picks up `.migrating`
+  /// copies left by an earlier build of this branch.
+  static func migrateCredentialAccess(defaults: UserDefaults = .standard) {
+    let flag = "keychainDataProtection"
+    if defaults.bool(forKey: flag) { return }
+    var done = true
+    for account in credentialAccounts where !migrate(account) {
+      done = false
+    }
+    if done { defaults.set(true, forKey: flag) }
+  }
+
+  private static func migrate(_ account: String) -> Bool {
+    let spare = legacyIdentity("\(account).migrating")
+    switch read(identity(account)) {
+    case .found:
+      break
+    case .failed(let code):
+      log("migrate \(account): data protection keychain read failed \(code)")
+      return false
+    case .missing, .unreadable:
+      var value: String?
+      switch read(legacyIdentity(account)) {
+      case .found(let old): value = old
+      case .failed(let code):
+        log("migrate \(account): login keychain read failed \(code)")
+        return false
+      case .missing, .unreadable:
+        if case .found(let old) = read(spare) { value = old }
+      }
+      guard let value else { return true }
+      let added = add(account, value)
+      guard added == errSecSuccess || added == errSecDuplicateItem else {
+        log("migrate \(account): data protection keychain add failed \(added)")
+        return false
+      }
+      // The old copy goes only once the new one reads back the same value.
+      guard case .found(let copy) = read(identity(account)), copy == value else {
+        log("migrate \(account): new copy does not read back, old one kept")
+        return false
+      }
+    }
+    for old in [legacyIdentity(account), spare] {
+      let deleted = SecItemDelete(old as CFDictionary)
+      if deleted != errSecSuccess && deleted != errSecItemNotFound {
+        log("migrate \(account): old copy delete failed \(deleted)")
+        return false
+      }
+    }
+    log("migrate \(account): done")
+    return true
   }
 }

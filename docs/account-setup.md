@@ -22,6 +22,6 @@ See [Google's Play Developer API setup guide](https://developers.google.com/andr
 
 ## Storage and access
 
-The macOS login Keychain holds credentials under the service name `com.mainelstudio.storedesk`. macOS may ask you to authorize access to an existing entry. Run the desktop app, CLI, and MCP under the same macOS account so they can use the same Keychain entries.
+On macOS the desktop app keeps credentials in the data protection Keychain (service `com.mainelstudio.storedesk`), the same kind iOS apps use. Only Store Desk can read them, and it never shows a Keychain prompt, not even after a rebuild. The first time a new version opens, it moves the keys saved by earlier versions out of the login Keychain; macOS may ask once per key during that move. The standalone CLI and stdio MCP cannot read these keys: connect agents to the MCP served by the app (Settings → Accounts → MCP server).
 
 Linked apps, settings, and local history are stored in `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`. Keep that file and any exports private if they contain account or product details you do not want to share. An MCP client receives the catalog and pricing results it asks Store Desk to return.

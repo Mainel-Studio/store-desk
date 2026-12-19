@@ -122,6 +122,8 @@ mkdir -p build
 
 Run `./build/store-desk --help` for every command. Exit codes: `0` success, `1` failure, `2` invalid input, `3` partial result with a store-specific error.
 
+On macOS the store keys live in the app's protected Keychain, which the CLI cannot read: commands that only use the catalog work, and those that query a store report missing credentials. For live store data use the app or the MCP it serves.
+
 ### MCP
 
 There are two ways to connect an agent:
@@ -137,7 +139,7 @@ There are two ways to connect an agent:
   }
   ```
 
-  macOS asks for Keychain permission the first time it reads each key.
+  It reads only the catalog and local history: store keys stay in the app's protected Keychain, so live store queries need the app's MCP.
 
 Agents can list apps, products, texts, versions and screenshots, and preview prices and texts. StoreDesk includes no AI model: your client only receives the results it asks for.
 
@@ -150,7 +152,7 @@ Apple in-app purchase changes can replace a price schedule, so review the preser
 ## Local data and privacy
 
 - StoreDesk connects only to App Store Connect, Google Play, AdMob, plus public sources for exchange rates (open.er-api.com) and purchasing-power data (World Bank) when you sync the tables. There is no analytics or tracking.
-- Keys live in the macOS Keychain (on Windows, encrypted with DPAPI for your user).
+- Keys live in the macOS data protection Keychain, readable only by the app (on Windows, encrypted with DPAPI for your user).
 - Apps, settings, drafts, history and the metrics history live in a local file: on macOS, `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - See the [account setup guide](docs/account-setup.md) for storage paths and Keychain access.
 
