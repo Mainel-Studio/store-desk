@@ -321,7 +321,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get sameAppBothStores => 'Misma app en las dos tiendas';
+  String get sameAppBothStores => 'Misma app en varias tiendas';
 
   @override
   String get separate => 'Separadas';

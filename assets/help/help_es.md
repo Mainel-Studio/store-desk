@@ -109,7 +109,7 @@ La página **Apps** (con «Todas las apps» elegido) lista las apps que gestiona
 
 ## Traer las apps de las tiendas
 
-Pulsa **Recuperar apps**. Store Desk lee las apps de cada tienda conectada y te deja elegir cuáles añadir. Si una app está en las dos tiendas, Store Desk propone unirlas en una sola («Misma app en las dos tiendas»). Puedes dejarlas **Separadas**.
+Pulsa **Recuperar apps**. Store Desk lee las apps de cada tienda conectada y te deja elegir cuáles añadir. Si una app está en App Store y Google Play con el mismo identificador, Store Desk propone unirlas en una sola («Misma app en varias tiendas»). Una app de Microsoft Store se propone unida a la que se llama igual, porque Partner Center no tiene bundle id. Puedes dejarlas **Separadas**.
 
 ## Crear una app a mano
 

@@ -210,7 +210,7 @@
       }
     }
   },
-  "sameAppBothStores": "Misma app en las dos tiendas",
+  "sameAppBothStores": "Misma app en varias tiendas",
   "separate": "Separadas",
   "iconOfApp": "Icono de «{name}»",
   "@iconOfApp": {

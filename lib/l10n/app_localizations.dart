@@ -572,7 +572,7 @@ abstract class AppLocalizations {
   /// No description provided for @sameAppBothStores.
   ///
   /// In es, this message translates to:
-  /// **'Misma app en las dos tiendas'**
+  /// **'Misma app en varias tiendas'**
   String get sameAppBothStores;
 
   /// No description provided for @separate.

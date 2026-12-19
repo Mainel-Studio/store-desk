@@ -313,7 +313,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sameAppBothStores => 'Same app in both stores';
+  String get sameAppBothStores => 'Same app in more than one store';
 
   @override
   String get separate => 'Separate';

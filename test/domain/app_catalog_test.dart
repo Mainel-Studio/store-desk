@@ -327,4 +327,51 @@ void main() {
       expect(out.map((x) => x.id), ['a', 'n', 'b']);
     });
   });
+
+  group('Microsoft Store al recuperar', () {
+    const ms = MicrosoftApp(id: '9N1', name: 'orbit notes ');
+    const other = MicrosoftApp(id: '9N2', name: 'Solo Windows');
+
+    test('se propone unida a la app que se llama igual', () {
+      final cs = buildCandidates(
+          const [], const [_pulseA], const [_pulseG], const [ms, other]);
+      final orbit = cs.firstWhere((c) => c.apple != null);
+      expect(orbit.google, isNotNull);
+      expect(orbit.microsoft?.id, '9N1');
+      expect(orbit.suggested, isTrue);
+      final solo = cs.firstWhere((c) => c.microsoft?.id == '9N2');
+      expect(solo.apple, isNull);
+      expect(solo.name, 'Solo Windows');
+
+      final apps =
+          applyImport(const [], [for (final c in cs) _pick(c)], _ids());
+      expect(apps.map((a) => (a.name, a.microsoftStoreId)),
+          [('Orbit Notes', '9N1'), ('Solo Windows', '9N2')]);
+      expect(apps.first.googlePackage, 'com.example.orbit');
+    });
+
+    test('separadas: cada tienda en su app', () {
+      final cs =
+          buildCandidates(const [], const [_pulseA], const [], const [ms]);
+      final apps = applyImport(
+          const [], [for (final c in cs) _pick(c, merge: false)], _ids());
+      expect(apps.map((a) => (a.appleAppId, a.microsoftStoreId)),
+          [('111', null), (null, '9N1')]);
+    });
+
+    test('completa una app registrada con su nombre, y no la repite', () {
+      const reg = LinkedApp(id: 'r', name: 'Orbit Notes', appleAppId: '111');
+      final cs =
+          buildCandidates(const [reg], const [_pulseA], const [], const [ms]);
+      final c = cs.single;
+      expect(c.existing?.id, 'r');
+      expect(c.alreadyAdded, isFalse);
+      final apps = applyImport(const [reg], [_pick(c)], _ids());
+      expect(apps.single.microsoftStoreId, '9N1');
+
+      final again =
+          buildCandidates(apps, const [_pulseA], const [], const [ms]);
+      expect(again.single.alreadyAdded, isTrue);
+    });
+  });
 }

@@ -109,7 +109,7 @@ The **Apps** page (with «All apps» picked) lists the apps Store Desk manages.
 
 ## Bring in apps from the stores
 
-Click **Fetch apps**. Store Desk reads the apps in each connected store and lets you choose which ones to add. If an app is in both stores, Store Desk offers to join them into one («Same app in both stores»). You can keep them **Separate**.
+Click **Fetch apps**. Store Desk reads the apps in each connected store and lets you choose which ones to add. If an app is on the App Store and Google Play with the same identifier, Store Desk offers to join them into one («Same app in more than one store»). A Microsoft Store app is offered joined to the app with the same name, because Partner Center has no bundle id. You can keep them **Separate**.
 
 ## Create an app by hand
 

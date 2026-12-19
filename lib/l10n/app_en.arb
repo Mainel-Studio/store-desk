@@ -79,7 +79,7 @@
   "addCount": "Add ({count})",
   "alreadyInStoreDeskTitle": "Already in Store Desk",
   "completesApp": "Completes «{name}»",
-  "sameAppBothStores": "Same app in both stores",
+  "sameAppBothStores": "Same app in more than one store",
   "separate": "Separate",
   "iconOfApp": "Icon of «{name}»",
   "iconChoiceBody": "Each store has a different icon. Choose which one Store Desk uses.",
