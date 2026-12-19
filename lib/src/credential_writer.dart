@@ -7,8 +7,8 @@ import 'package:store_desk_core/store_desk_core.dart'
     show CoreCode, CoreText, KeychainException;
 
 /// Credential storage. macOS and iOS use the keychain through [channel]: on
-/// macOS only this app reads the items without a prompt, and the CLI and MCP
-/// get the macOS one (security review 2026-12-16). Windows uses a
+/// macOS the data protection keychain, which only this app can read, without
+/// prompts (security review 2026-12-16). Windows uses a
 /// DPAPI-encrypted store scoped to the Windows user.
 class CredentialWriter {
   static final _windows = FlutterSecureStorageWindows();
@@ -51,7 +51,7 @@ class CredentialWriter {
     }
     if (Platform.isIOS) return readNative(account);
     // macOS keeps the old contract: a locked or unreadable keychain reads as
-    // missing, as it did through `/usr/bin/security`.
+    // missing.
     try {
       return await readNative(account);
     } on KeychainException {

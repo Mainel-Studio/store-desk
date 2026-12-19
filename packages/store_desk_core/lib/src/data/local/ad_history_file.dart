@@ -27,8 +27,8 @@ class LocalAdHistory {
   final Future<String?> Function() publisher;
 
   /// La copia de la app de macOS, que comparten la CLI y el MCP. La cuenta se
-  /// lee con [readSecret]: la app pasa su lectura nativa del llavero, que no
-  /// muestra el aviso de macOS; la CLI y el MCP aparte usan [Keychain.read].
+  /// lee con [readSecret]: la app pasa su lectura nativa del llavero; la CLI
+  /// y el MCP aparte usan [Keychain.read], que solo ve claves antiguas.
   factory LocalAdHistory.macOS(
       {Future<String?> Function(String account) readSecret = Keychain.read}) {
     return LocalAdHistory(

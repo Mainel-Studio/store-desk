@@ -61,6 +61,23 @@ void main() {
       expect(swift, isNot(contains('/usr/bin/security"')));
     });
 
+    test('keys live in the data protection keychain, with no prompts', () {
+      // An access list names one build, so every `flutter run` prompted
+      // once per key. The data protection keychain goes by team instead.
+      expect(swift, contains('kSecUseDataProtectionKeychain as String: true'));
+      expect(
+          swift, contains('kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly'));
+      for (final name in ['DebugProfile', 'Release']) {
+        final xml = File('macos/Runner/$name.entitlements').readAsStringSync();
+        expect(
+            RegExp(r'<key>keychain-access-groups</key>\s*<array>\s*'
+                    r'<string>\$\(AppIdentifierPrefix\)com\.mainelstudio\.store-desk</string>')
+                .hasMatch(xml),
+            isTrue,
+            reason: name);
+      }
+    });
+
     test('existing items are migrated at launch and the channel reads', () {
       expect(swift, contains('Self.migrateCredentialAccess()'));
       expect(swift, contains('case "read":'));

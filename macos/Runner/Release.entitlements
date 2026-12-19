@@ -12,6 +12,12 @@
 	<true/>
 	 <key>com.apple.security.files.user-selected.read-write</key>
     <true/>
+	<!-- Llavero de datos protegidos: solo esta app lee las claves, sin avisos
+	     (análisis de seguridad 2026-12-16). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.mainelstudio.store-desk</string>
+	</array>
 	<!-- Resumen de cifras para el widget (spec widgets-metricas). -->
 	<key>com.apple.security.application-groups</key>
 	<array>

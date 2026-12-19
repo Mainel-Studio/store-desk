@@ -79,7 +79,7 @@ class MainFlutterWindow: NSWindow {
     result(nil)
   }
 
-  /// `write`, `read` and `delete` on the login keychain. Only the accounts in
+  /// `write`, `read` and `delete` on the keychain. Only the accounts in
   /// [credentialAccounts] are accepted. Errors carry the OSStatus, never a value.
   static func handleCredential(_ call: FlutterMethodCall, result: FlutterResult) {
     guard
@@ -110,7 +110,9 @@ class MainFlutterWindow: NSWindow {
       return
     case "delete":
       let deleted = SecItemDelete(identity(account) as CFDictionary)
-      status = deleted == errSecItemNotFound ? errSecSuccess : deleted
+      let legacy = SecItemDelete(legacyIdentity(account) as CFDictionary)
+      status = deleted == errSecItemNotFound || deleted == errSecMissingEntitlement
+        ? (legacy == errSecItemNotFound ? errSecSuccess : legacy) : deleted
     default:
       result(FlutterMethodNotImplemented)
       return
@@ -128,7 +130,24 @@ class MainFlutterWindow: NSWindow {
     }
   }
 
+  /// The data protection keychain (the iOS-style one): access goes by the
+  /// app's team and keychain-access-groups entitlement, not by an access list,
+  /// so the app never gets a prompt, not even after a rebuild, and no other
+  /// program can read the items (security review 2026-12-16). Items are not
+  /// synced and stay on this Mac.
   private static func identity(_ account: String) -> [String: Any] {
+    [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: keychainService,
+      kSecAttrAccount as String: account,
+      kSecUseDataProtectionKeychain as String: true,
+    ]
+  }
+
+  /// The same item in the login (file) keychain, where 1.0.3 and earlier
+  /// saved it with an access list. Only read to migrate, or as a fallback if
+  /// the data protection keychain is not available to this build.
+  private static func legacyIdentity(_ account: String) -> [String: Any] {
     [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: keychainService,
@@ -136,22 +155,43 @@ class MainFlutterWindow: NSWindow {
     ]
   }
 
-  /// Values are stored as base64 of their UTF-8 bytes, the encoding the CLI
-  /// and MCP (`/usr/bin/security -w`) already decode.
+  /// Values are stored as base64 of their UTF-8 bytes, the encoding used
+  /// since the first version.
   private static func payload(_ value: String) -> Data {
     Data(Data(value.utf8).base64EncodedString().utf8)
   }
 
-  /// Updates the value in place (its access list stays), or adds a new item
-  /// with the default access list: only this app reads it without asking.
-  /// Any other program, the CLI and MCP included, gets the macOS prompt.
   private static func writeCredential(account: String, value: String) -> OSStatus {
     let values = [kSecValueData as String: payload(value)]
     let update = SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary)
+    if update == errSecMissingEntitlement {
+      return writeLegacy(account: account, value: value)
+    }
     if update != errSecItemNotFound { return update }
     let added = add(account, value)
+    if added == errSecMissingEntitlement {
+      return writeLegacy(account: account, value: value)
+    }
     return added == errSecDuplicateItem
       ? SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary) : added
+  }
+
+  /// Fallback for a build without the entitlement: the login keychain with
+  /// the default access list (only this app reads it without a prompt).
+  private static func writeLegacy(account: String, value: String) -> OSStatus {
+    let values = [kSecValueData as String: payload(value)]
+    let update = SecItemUpdate(legacyIdentity(account) as CFDictionary, values as CFDictionary)
+    if update != errSecItemNotFound { return update }
+    var item = legacyIdentity(account)
+    item[kSecValueData as String] = payload(value)
+    return SecItemAdd(item as CFDictionary, nil)
+  }
+
+  private static func add(_ account: String, _ value: String) -> OSStatus {
+    var item = identity(account)
+    item[kSecValueData as String] = payload(value)
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+    return SecItemAdd(item as CFDictionary, nil)
   }
 
   private enum ReadResult {
@@ -161,8 +201,20 @@ class MainFlutterWindow: NSWindow {
     case failed(OSStatus)
   }
 
+  /// Data protection keychain first; the login keychain only while an item
+  /// has not been migrated yet (that one can still prompt).
   private static func readCredential(account: String) -> ReadResult {
-    var query = identity(account)
+    let modern = read(identity(account))
+    switch modern {
+    case .missing, .failed(errSecMissingEntitlement):
+      return read(legacyIdentity(account))
+    default:
+      return modern
+    }
+  }
+
+  private static func read(_ identity: [String: Any]) -> ReadResult {
+    var query = identity
     query[kSecReturnData as String] = true
     query[kSecMatchLimit as String] = kSecMatchLimitOne
     var item: CFTypeRef?
@@ -179,14 +231,13 @@ class MainFlutterWindow: NSWindow {
     return value.isEmpty ? .missing : .found(value)
   }
 
-  /// Until 1.0.2 every item also trusted `/usr/bin/security`, so any program
-  /// of this user could read the keys without a prompt (security review
-  /// 2026-12-16). Re-creates each existing item once with the default access
-  /// list. The value is first copied to a `.migrating` item, so a failure
-  /// between delete and add loses nothing: the next launch restores it and
-  /// tries again. The flag is set only when every item made it.
+  /// Moves each key from the login keychain to the data protection keychain,
+  /// once. The new copy is written before the old one is deleted, so a
+  /// failure loses nothing and is retried at the next launch. macOS may ask
+  /// once per key while it reads the old items. Also picks up `.migrating`
+  /// copies left by an earlier build of this branch.
   static func migrateCredentialAccess(defaults: UserDefaults = .standard) {
-    let flag = "keychainAppOnlyAccess"
+    let flag = "keychainDataProtection"
     if defaults.bool(forKey: flag) { return }
     var done = true
     for account in credentialAccounts where !migrate(account) {
@@ -196,31 +247,29 @@ class MainFlutterWindow: NSWindow {
   }
 
   private static func migrate(_ account: String) -> Bool {
-    let spare = "\(account).migrating"
-    if case .found(let saved) = readCredential(account: spare),
-      case .missing = readCredential(account: account)
-    {
-      guard add(account, saved) == errSecSuccess else { return false }
-    }
-    switch readCredential(account: account) {
-    case .missing, .unreadable:
-      return true
+    let spare = legacyIdentity("\(account).migrating")
+    var value: String?
+    switch read(identity(account)) {
+    case .found:
+      break
     case .failed:
       return false
-    case .found(let value):
-      SecItemDelete(identity(spare) as CFDictionary)
-      guard add(spare, value) == errSecSuccess,
-        SecItemDelete(identity(account) as CFDictionary) == errSecSuccess,
-        add(account, value) == errSecSuccess
-      else { return false }
-      SecItemDelete(identity(spare) as CFDictionary)
-      return true
+    case .missing, .unreadable:
+      switch read(legacyIdentity(account)) {
+      case .found(let old): value = old
+      case .failed: return false
+      case .missing, .unreadable:
+        if case .found(let old) = read(spare) { value = old }
+      }
+      if let value {
+        let added = add(account, value)
+        guard added == errSecSuccess || added == errSecDuplicateItem else { return false }
+      }
     }
-  }
-
-  private static func add(_ account: String, _ value: String) -> OSStatus {
-    var item = identity(account)
-    item[kSecValueData as String] = payload(value)
-    return SecItemAdd(item as CFDictionary, nil)
+    for old in [legacyIdentity(account), spare] {
+      let deleted = SecItemDelete(old as CFDictionary)
+      if deleted != errSecSuccess && deleted != errSecItemNotFound { return false }
+    }
+    return true
   }
 }
