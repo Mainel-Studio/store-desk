@@ -4,11 +4,12 @@ Store Desk's own code is licensed under GPL-3.0-only. Third-party dependencies a
 
 | Direct component | License |
 | --- | --- |
-| Flutter and Dart | BSD-3-Clause |
+| Flutter and Dart (including flutter_localizations) | BSD-3-Clause |
 | flutter_riverpod | MIT |
 | http | BSD-3-Clause |
 | dart_jsonwebtoken | MIT |
-| file_selector, path_provider, and material_ui | BSD-3-Clause |
+| file_selector, path_provider, url_launcher, material_ui, and cupertino_ui | BSD-3-Clause |
+| intl, crypto, and logging | BSD-3-Clause |
 | flutter_secure_storage_windows | BSD-3-Clause |
 | args, test, and flutter_lints | BSD-3-Clause |
 | Inter and JetBrains Mono fonts (bundled in `assets/fonts/`) | SIL Open Font License 1.1 (notices in `assets/fonts/*-OFL.txt`) |

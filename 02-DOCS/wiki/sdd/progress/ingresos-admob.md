@@ -25,4 +25,4 @@ Tier 2 (credenciales): no se fusiona sin aprobación humana. Rama `spec/ingresos
 - [resuelto] Q5 — Fusión tier 2 aprobada por Manel («Sí, fusiona», 2026-12-09): merge 2c554da en main.
 - [blocking] Q6 — Cómo se obtiene la credencial (cliente OAuth + refresh token en el llavero, cuenta `admob.credentials`): sin el flujo de enlace del ciclo 2, solo se puede crear a mano, ciclo-2
 
-Para fusionar, cuando Manel lo apruebe: `git -C /Users/manelfera/development/workshop/store_desk merge --no-ff refs/heads/spec/ingresos-admob`
+Para fusionar, cuando Manel lo apruebe: `git merge --no-ff refs/heads/spec/ingresos-admob`
