@@ -14,6 +14,7 @@ import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import 'admob_card.dart';
+import 'icloud_sync_card.dart';
 import 'mcp_card.dart';
 import 'mcp_server.dart' show mcpSupportedProvider;
 import '../overview/overview_provider.dart' show metricsSyncErrorProvider;
@@ -131,6 +132,10 @@ class AccountsPage extends ConsumerWidget {
                   for (final (i, ui) in kConnectionUis.indexed) ...[
                     if (i > 0) const SizedBox(height: DeskSpace.xl),
                     ui.card(c),
+                  ],
+                  if (ref.watch(icloudSyncSupportedProvider)) ...[
+                    const SizedBox(height: DeskSpace.xl),
+                    const IcloudSyncCard(),
                   ],
                   if (ref.watch(mcpSupportedProvider)) ...[
                     const SizedBox(height: DeskSpace.xl),

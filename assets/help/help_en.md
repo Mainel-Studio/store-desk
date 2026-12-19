@@ -67,6 +67,17 @@ Microsoft Store only appears in the sidebar when it is connected.
 - On iPhone and iPad, in the device Keychain.
 - On Windows, encrypted for your user account.
 
+### Sync keys with iCloud
+
+On the Mac, iPhone and iPad, **Settings › Accounts › Sync keys with iCloud** stores the keys in iCloud Keychain. It is off by default.
+
+- Your other devices with the same Apple ID use the same keys as soon as they turn the option on too. You don't need to link the accounts again.
+- Every device that syncs has the same permissions. If you want different permissions on the Mac and the iPhone (for example, read-only on the iPhone), create separate accounts in each store and leave the option off.
+- If synced keys from another device already exist when you turn it on, those are used and this device's keys are deleted.
+- Removing or changing an account affects every device that syncs.
+- When you turn it off, the keys stay only on this device and are deleted from iCloud: the other devices lose them.
+- iCloud Keychain must be on. The MCP server key is never synced.
+
 To change a key, click **Change .p8** or **Change JSON**. To remove it from this device, click **Remove**.
 
 # Reports for the Overview {#reports}
@@ -99,7 +110,7 @@ AdMob adds ad revenue to the Overview. It is read-only.
 2. When the data arrives, click **Link apps** to say which Store Desk app each AdMob app belongs to. Apps that match are linked automatically. You can **Ignore** the ones you don't want to see.
 3. **Update** requests the data again.
 
-To use AdMob on the iPhone without linking again, on the Mac click **Export** (row «Use on iPhone»), move the file to the iPhone with AirDrop or iCloud Drive, import it with **Import from Mac** and delete the file afterwards. The file is not encrypted and gives read access to your account.
+To use AdMob on the iPhone without linking again, on the Mac click **Export** (row «Use on iPhone»), move the file to the iPhone with AirDrop or iCloud Drive, import it with **Import from Mac** and delete the file afterwards. The file is not encrypted and gives read access to your account. If **Sync keys with iCloud** is on on both devices, you don't need this: the iPhone already uses the Mac's AdMob account.
 
 **Unlink** deletes the credential from this device. Revenue already saved is kept.
 
@@ -482,7 +493,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 # Your data {#data}
 
 - Store Desk connects directly to App Store Connect, Google Play, Microsoft Partner Center and AdMob. There is no server in between.
-- Keys go to the Keychain (or, on Windows, encrypted for your user).
+- Keys go to the device Keychain (or, on Windows, encrypted for your user). They only leave it if you turn on **Sync keys with iCloud**: then they go to your iCloud Keychain, managed by Apple, and never to Mainel Studio.
 - Apps, settings, drafts and history live in a local file. On the Mac: `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - Images you add to the library are copied into Store Desk's folder.
 - Store Desk includes no AI model. An agent connected over MCP only receives what it asks for.

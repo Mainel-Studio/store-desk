@@ -79,9 +79,33 @@ class MainFlutterWindow: NSWindow {
     result(nil)
   }
 
-  /// `write`, `read` and `delete` on the keychain. Only the accounts in
-  /// [credentialAccounts] are accepted. Errors carry the OSStatus, never a value.
+  /// `write`, `read` and `delete` on the keychain, plus `syncEnabled` and
+  /// `setSync` for iCloud Keychain. Only the accounts in [credentialAccounts]
+  /// are accepted. Errors carry the OSStatus, never a value.
   static func handleCredential(_ call: FlutterMethodCall, result: FlutterResult) {
+    switch call.method {
+    case "syncEnabled":
+      result(SyncedKeychain.enabled)
+      return
+    case "setSync":
+      let on = (call.arguments as? [String: String])?["enabled"] == "true"
+      let status = SyncedKeychain.set(
+        on, accounts: credentialAccounts,
+        readLocal: { account in
+          if case .found(let value) = readLocal(account: account) { return value }
+          return nil
+        },
+        writeLocal: { account, value in writeLocal(account: account, value: value) },
+        deleteLocal: { account in _ = deleteLocal(account) })
+      if status == errSecSuccess {
+        result(nil)
+      } else {
+        result(FlutterError(code: "keychain_sync_failed", message: nil, details: Int(status)))
+      }
+      return
+    default:
+      break
+    }
     guard
       let arguments = call.arguments as? [String: String],
       let account = arguments["account"],
@@ -90,6 +114,7 @@ class MainFlutterWindow: NSWindow {
       result(FlutterError(code: "invalid_credential", message: "Credencial inválida.", details: nil))
       return
     }
+    let synced = SyncedKeychain.applies(to: account)
     let status: OSStatus
     switch call.method {
     case "write":
@@ -97,9 +122,22 @@ class MainFlutterWindow: NSWindow {
         result(FlutterError(code: "invalid_credential", message: "Credencial inválida.", details: nil))
         return
       }
-      status = writeCredential(account: account, value: value)
+      if synced {
+        status = SyncedKeychain.write(account, value)
+        if status == errSecSuccess { _ = deleteLocal(account) }
+      } else {
+        status = writeLocal(account: account, value: value)
+      }
     case "read":
-      switch readCredential(account: account) {
+      if synced {
+        let copy = SyncedKeychain.read(account)
+        if let value = copy.value {
+          result(value)
+          return
+        }
+        if copy.status != errSecSuccess { log("read \(account): synced failed \(copy.status)") }
+      }
+      switch readLocal(account: account) {
       case .found(let value): result(value)
       case .missing: result(nil)
       case .unreadable:
@@ -109,10 +147,12 @@ class MainFlutterWindow: NSWindow {
       }
       return
     case "delete":
-      let deleted = SecItemDelete(identity(account) as CFDictionary)
-      let legacy = SecItemDelete(legacyIdentity(account) as CFDictionary)
-      status = deleted == errSecItemNotFound || deleted == errSecMissingEntitlement
-        ? (legacy == errSecItemNotFound ? errSecSuccess : legacy) : deleted
+      status = synced ? SyncedKeychain.delete(account) : errSecSuccess
+      let local = deleteLocal(account)
+      if status == errSecSuccess && local != errSecSuccess {
+        result(FlutterError(code: "keychain_delete_failed", message: nil, details: Int(local)))
+        return
+      }
     default:
       result(FlutterMethodNotImplemented)
       return
@@ -128,6 +168,14 @@ class MainFlutterWindow: NSWindow {
     } else {
       result(FlutterError(code: "keychain_\(call.method)_failed", message: nil, details: Int(status)))
     }
+  }
+
+  /// Deletes this Mac's own copy (data protection and login keychain).
+  private static func deleteLocal(_ account: String) -> OSStatus {
+    let deleted = SecItemDelete(identity(account) as CFDictionary)
+    let legacy = SecItemDelete(legacyIdentity(account) as CFDictionary)
+    return deleted == errSecItemNotFound || deleted == errSecMissingEntitlement
+      ? (legacy == errSecItemNotFound ? errSecSuccess : legacy) : deleted
   }
 
   /// The data protection keychain (the iOS-style one): access goes by the
@@ -161,7 +209,7 @@ class MainFlutterWindow: NSWindow {
     Data(Data(value.utf8).base64EncodedString().utf8)
   }
 
-  private static func writeCredential(account: String, value: String) -> OSStatus {
+  private static func writeLocal(account: String, value: String) -> OSStatus {
     let status = writeModern(account: account, value: value)
     if status != errSecSuccess { log("write \(account): \(status)") }
     return status
@@ -210,7 +258,7 @@ class MainFlutterWindow: NSWindow {
   /// Data protection keychain first; the login keychain when the item is not
   /// there or that keychain cannot be used by this build, so a key is never
   /// hidden by a failure of the new keychain.
-  private static func readCredential(account: String) -> ReadResult {
+  private static func readLocal(account: String) -> ReadResult {
     let modern = read(identity(account))
     if case .found = modern { return modern }
     let legacy = read(legacyIdentity(account))
@@ -300,3 +348,112 @@ class MainFlutterWindow: NSWindow {
     return true
   }
 }
+
+// BEGIN synced keychain. Keep identical in macos/Runner/MainFlutterWindow.swift
+// and ios/Runner/AppDelegate.swift (a test compares both copies).
+/// Keys synced through iCloud Keychain, opt-in per device (Manel,
+/// 2026-12-19). A service of their own and plain UTF-8 values, so the Mac and
+/// the iPhone read the same items. The MCP key never syncs.
+enum SyncedKeychain {
+  static let service = "com.mainelstudio.storedesk.sync"
+  static let flag = "keychainICloudSync"
+  static let localOnly: Set<String> = ["mcp.key"]
+
+  static var enabled: Bool { UserDefaults.standard.bool(forKey: flag) }
+
+  static func applies(to account: String) -> Bool {
+    enabled && !localOnly.contains(account)
+  }
+
+  static func identity(_ account: String) -> [String: Any] {
+    [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: service,
+      kSecAttrAccount as String: account,
+      kSecUseDataProtectionKeychain as String: true,
+      kSecAttrSynchronizable as String: true,
+    ]
+  }
+
+  /// The value (nil if there is none) and errSecSuccess, or the failure.
+  static func read(_ account: String) -> (value: String?, status: OSStatus) {
+    var query = identity(account)
+    query[kSecReturnData as String] = true
+    query[kSecMatchLimit as String] = kSecMatchLimitOne
+    var item: CFTypeRef?
+    let status = SecItemCopyMatching(query as CFDictionary, &item)
+    if status == errSecItemNotFound { return (nil, errSecSuccess) }
+    guard status == errSecSuccess else { return (nil, status) }
+    guard let data = item as? Data, let value = String(data: data, encoding: .utf8),
+      !value.isEmpty
+    else { return (nil, errSecDecode) }
+    return (value, errSecSuccess)
+  }
+
+  static func write(_ account: String, _ value: String) -> OSStatus {
+    let values = [kSecValueData as String: Data(value.utf8)]
+    let update = SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary)
+    if update != errSecItemNotFound { return update }
+    var item = identity(account)
+    item[kSecValueData as String] = Data(value.utf8)
+    item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+    let added = SecItemAdd(item as CFDictionary, nil)
+    return added == errSecDuplicateItem
+      ? SecItemUpdate(identity(account) as CFDictionary, values as CFDictionary) : added
+  }
+
+  /// Deleting a synced key removes it from every device that syncs.
+  static func delete(_ account: String) -> OSStatus {
+    let status = SecItemDelete(identity(account) as CFDictionary)
+    return status == errSecItemNotFound ? errSecSuccess : status
+  }
+
+  /// Turns sync on or off on this device. The closures are the platform's
+  /// own, not synced, keychain.
+  /// On: each key gets a synced copy unless one exists already (synced keys
+  /// win), checked by reading it back; only then the flag goes on and the
+  /// local copies go. Off: the synced keys are copied here and checked; only
+  /// then the flag goes off and the synced copies are deleted, which removes
+  /// them from every device. A failure leaves the keys as they were.
+  static func set(
+    _ on: Bool, accounts: [String],
+    readLocal: (String) -> String?,
+    writeLocal: (String, String) -> OSStatus,
+    deleteLocal: (String) -> Void
+  ) -> OSStatus {
+    let syncable = accounts.filter { !localOnly.contains($0) }
+    if on {
+      var created: [String] = []
+      for account in syncable {
+        let synced = read(account)
+        guard synced.status == errSecSuccess else { return undo(created, synced.status) }
+        if synced.value != nil { continue }
+        guard let value = readLocal(account) else { continue }
+        let status = write(account, value)
+        guard status == errSecSuccess else { return undo(created, status) }
+        created.append(account)
+        guard read(account).value == value else { return undo(created, errSecDecode) }
+      }
+      UserDefaults.standard.set(true, forKey: flag)
+      for account in syncable { deleteLocal(account) }
+    } else {
+      for account in syncable {
+        let synced = read(account)
+        guard synced.status == errSecSuccess else { return synced.status }
+        guard let value = synced.value else { continue }
+        let status = writeLocal(account, value)
+        guard status == errSecSuccess else { return status }
+        guard readLocal(account) == value else { return errSecDecode }
+      }
+      UserDefaults.standard.set(false, forKey: flag)
+      for account in syncable { _ = delete(account) }
+    }
+    return errSecSuccess
+  }
+
+  private static func undo(_ created: [String], _ status: OSStatus) -> OSStatus {
+    for account in created { _ = delete(account) }
+    return status
+  }
+}
+// END synced keychain

@@ -97,6 +97,18 @@ class CredentialWriter {
   static String _detail(PlatformException e) =>
       e.details == null ? e.code : '${e.code} ${e.details}';
 
+  /// Whether this device keeps its keys in iCloud Keychain (macOS and iOS).
+  static Future<bool> syncEnabled() async {
+    final on = await _native(() => channel.invokeMethod<bool>('syncEnabled'));
+    return on ?? false;
+  }
+
+  /// Turns iCloud Keychain sync on or off for this device. The native side
+  /// copies and checks every key before it deletes the old copies, so a
+  /// failure leaves the keys as they were.
+  static Future<void> setSync(bool enabled) => _native(() => channel
+      .invokeMethod<void>('setSync', {'enabled': enabled ? 'true' : 'false'}));
+
   /// Saves [value] under [account]. macOS channel failures become localized
   /// [KeychainException]s.
   static Future<void> write(String account, String value) async {

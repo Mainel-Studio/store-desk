@@ -152,7 +152,7 @@ Apple in-app purchase changes can replace a price schedule, so review the preser
 ## Local data and privacy
 
 - StoreDesk connects only to App Store Connect, Google Play, AdMob, plus public sources for exchange rates (open.er-api.com) and purchasing-power data (World Bank) when you sync the tables. There is no analytics or tracking.
-- Keys live in the macOS data protection Keychain, readable only by the app (on Windows, encrypted with DPAPI for your user).
+- Keys live in the macOS data protection Keychain, readable only by the app (on Windows, encrypted with DPAPI for your user). An opt-in switch (Settings → Accounts → Sync keys with iCloud) moves them to iCloud Keychain so your Mac, iPhone and iPad share them, with the same permissions on every device.
 - Apps, settings, drafts, history and the metrics history live in a local file: on macOS, `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - See the [account setup guide](docs/account-setup.md) for storage paths and Keychain access.
 

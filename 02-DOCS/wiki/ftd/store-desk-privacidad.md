@@ -18,7 +18,7 @@ Store Desk es una aplicación de escritorio de Mainel Studio para gestionar el c
 
 Store Desk guarda en tu dispositivo las apps que vinculas, sus identificadores, la configuración, los iconos en caché, una copia de los informes de ventas e instalaciones ya descargados de las tiendas y el historial de las operaciones realizadas desde la aplicación. La copia de informes evita descargarlos otra vez; puedes borrarla en **Ajustes → Cuentas**, se borra sola al cambiar de cuenta, y en iPhone y iPad no se incluye en la copia de seguridad de iCloud. La app utiliza estos datos para recuperar tu espacio de trabajo y mostrar los cambios que has realizado. Los archivos que exportes se guardan en la ubicación que elijas.
 
-Si conectas una tienda, introduces las credenciales de App Store Connect o importas una clave de cuenta de servicio de Google. En Windows, Store Desk protege las credenciales con el cifrado de Windows vinculado a tu cuenta de usuario. En macOS, las guarda en el llavero de inicio de sesión. Store Desk utiliza las claves privadas en tu dispositivo para firmar solicitudes o generar tokens de autenticación. Store Desk no envía tus claves privadas a Mainel Studio ni las incluye en las solicitudes a las tiendas.
+Si conectas una tienda, introduces las credenciales de App Store Connect o importas una clave de cuenta de servicio de Google. En Windows, Store Desk protege las credenciales con el cifrado de Windows vinculado a tu cuenta de usuario. En macOS, iPhone y iPad, las guarda en el llavero protegido del dispositivo, que solo Store Desk puede leer. Si activas **Sincronizar claves con iCloud** en **Ajustes → Cuentas** (desactivada por defecto), las credenciales se guardan en tu Llavero de iCloud, cifrado y gestionado por Apple, para que tus otros dispositivos con el mismo Apple ID las usen; Mainel Studio no tiene acceso a ellas. La clave del servidor MCP nunca se sincroniza. Store Desk utiliza las claves privadas en tu dispositivo para firmar solicitudes o generar tokens de autenticación. Store Desk no envía tus claves privadas a Mainel Studio ni las incluye en las solicitudes a las tiendas.
 
 #### Conexiones con otros servicios
 
@@ -32,7 +32,7 @@ Store Desk no incorpora publicidad ni herramientas de analítica de uso. Tus cre
 
 #### Conservación y control
 
-Las credenciales se conservan hasta que las quitas en **Ajustes → Cuentas** o las eliminas del almacenamiento seguro del sistema. Puedes revocar sus permisos o eliminar las claves desde la consola de Apple o Google. El resto de los datos locales se conserva hasta que lo eliminas del almacenamiento de la aplicación. Los archivos exportados se gestionan por separado en la ubicación que hayas elegido. Eliminar datos locales no revierte los cambios que ya confirmaste en una tienda.
+Las credenciales se conservan hasta que las quitas en **Ajustes → Cuentas** o las eliminas del almacenamiento seguro del sistema. Si están sincronizadas con iCloud, quitarlas o desactivar la sincronización las borra del Llavero de iCloud y de tus otros dispositivos. Puedes revocar sus permisos o eliminar las claves desde la consola de Apple o Google. El resto de los datos locales se conserva hasta que lo eliminas del almacenamiento de la aplicación. Los archivos exportados se gestionan por separado en la ubicación que hayas elegido. Eliminar datos locales no revierte los cambios que ya confirmaste en una tienda.
 
 #### Consultas y derechos
 

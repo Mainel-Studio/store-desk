@@ -11,7 +11,7 @@ The repository is organized around a shared Dart package:
 | Path | Responsibility |
 | --- | --- |
 | `lib/src/features/` | Flutter screens and interactions |
-| `macos/Runner/` | Native macOS app and Keychain write integration |
+| `macos/Runner/`, `ios/Runner/` | Native macOS and iOS apps, Keychain storage and optional iCloud Keychain sync (shared `SyncedKeychain` block, kept identical by a test) |
 | `packages/store_desk_core/` | Catalog, pricing, and store clients |
 | `packages/store_desk_tools/` | CLI, MCP server, and process tests |
 | `test/` | Flutter and core tests, plus synthetic store responses |

@@ -4722,4 +4722,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String msIssues(String list) {
     return 'Microsoft says: $list';
   }
+
+  @override
+  String get icloudSyncTitle => 'Sync keys with iCloud';
+
+  @override
+  String get icloudSyncOffHelp => 'Keys are only on this device.';
+
+  @override
+  String get icloudSyncOnHelp =>
+      'Keys are in iCloud Keychain and your other devices with this option on use them.';
+
+  @override
+  String get icloudSyncOnTitle => 'Sync keys with iCloud?';
+
+  @override
+  String get icloudSyncOnBody =>
+      'Your App Store Connect, Google Play, AdMob and Microsoft Store keys will be saved in iCloud Keychain. Your other Macs, iPhones and iPads with the same Apple ID will use them as soon as they turn this option on too, with the same permissions.\n\nIf keys are already synced from another device, those are used and the ones on this device are deleted.\n\nRemoving or changing an account affects every device that syncs.\n\nIf you want different permissions on the Mac and the iPhone, create separate accounts in each store and leave this option off.\n\niCloud Keychain must be on (Settings › your name › iCloud › Passwords & Keychain). The MCP server key is not synced.';
+
+  @override
+  String get icloudSyncOnConfirm => 'Sync';
+
+  @override
+  String get icloudSyncOffTitle => 'Stop syncing keys?';
+
+  @override
+  String get icloudSyncOffBody =>
+      'Keys will be saved only on this device and deleted from iCloud Keychain. Other devices that used them will lose them and you will need to link the accounts there again.';
+
+  @override
+  String get icloudSyncOffConfirm => 'Stop syncing';
+
+  @override
+  String get icloudSyncFailed =>
+      'Could not change syncing. Your keys are as they were.';
 }

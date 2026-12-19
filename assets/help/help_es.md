@@ -67,6 +67,17 @@ Microsoft Store solo aparece en la barra lateral cuando está conectada.
 - En el iPhone y el iPad, en el llavero del dispositivo.
 - En Windows, cifradas para tu cuenta de usuario.
 
+### Sincronizar claves con iCloud
+
+En el Mac, el iPhone y el iPad, **Ajustes › Cuentas › Sincronizar claves con iCloud** guarda las claves en el Llavero de iCloud. Viene desactivada.
+
+- Tus otros dispositivos con el mismo Apple ID usan las mismas claves en cuanto activan también la opción. No hace falta enlazar las cuentas de nuevo.
+- Todos los dispositivos que sincronizan tienen los mismos permisos. Si quieres permisos distintos en el Mac y en el iPhone (por ejemplo, solo lectura en el iPhone), crea cuentas distintas en cada tienda y deja la opción desactivada.
+- Si al activarla ya hay claves sincronizadas desde otro dispositivo, se usan esas y se borran las de este.
+- Quitar o cambiar una cuenta afecta a todos los dispositivos que sincronizan.
+- Al desactivarla, las claves se quedan solo en este dispositivo y se borran de iCloud: los demás dispositivos dejan de tenerlas.
+- Necesitas el Llavero de iCloud activado. La clave del servidor MCP no se sincroniza.
+
 Para cambiar una clave, pulsa **Cambiar .p8** o **Cambiar JSON**. Para quitarla de este equipo, pulsa **Quitar**.
 
 # Informes para el Resumen {#reports}
@@ -99,7 +110,7 @@ AdMob añade los ingresos por anuncios al Resumen. Es solo lectura.
 2. Cuando lleguen los datos, pulsa **Asociar apps** para decir a qué app de Store Desk corresponde cada app de AdMob. Las que coinciden se asocian solas. Puedes **Ignorar** las que no quieras ver.
 3. **Actualizar** vuelve a pedir los datos.
 
-Para usar AdMob en el iPhone sin volver a enlazar, en el Mac pulsa **Exportar** (fila «Usar en el iPhone»), pasa el archivo al iPhone por AirDrop o iCloud Drive, impórtalo con **Importar desde el Mac** y borra el archivo después. El archivo no va cifrado y da acceso de lectura a tu cuenta.
+Para usar AdMob en el iPhone sin volver a enlazar, en el Mac pulsa **Exportar** (fila «Usar en el iPhone»), pasa el archivo al iPhone por AirDrop o iCloud Drive, impórtalo con **Importar desde el Mac** y borra el archivo después. El archivo no va cifrado y da acceso de lectura a tu cuenta. Si tienes activada **Sincronizar claves con iCloud** en los dos dispositivos, no hace falta: el iPhone ya usa la cuenta de AdMob del Mac.
 
 **Desenlazar** borra la credencial de este equipo. Los ingresos ya guardados se conservan.
 
@@ -482,7 +493,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 # Tus datos {#data}
 
 - Store Desk se conecta directamente a App Store Connect, Google Play, Microsoft Partner Center y AdMob. No hay ningún servidor intermedio.
-- Las claves van al llavero (o, en Windows, cifradas para tu usuario).
+- Las claves van al llavero del dispositivo (o, en Windows, cifradas para tu usuario). Solo salen de él si activas **Sincronizar claves con iCloud**: entonces van a tu Llavero de iCloud, que gestiona Apple, y nunca a Mainel Studio.
 - Las apps, los ajustes, los borradores y el historial están en un archivo local. En el Mac: `~/Library/Application Support/com.mainelstudio.store-desk/store_desk.json`.
 - Las imágenes que añades a la biblioteca se copian a la carpeta de Store Desk.
 - Store Desk no incluye ningún modelo de IA. Un agente conectado por MCP solo recibe lo que pide.
