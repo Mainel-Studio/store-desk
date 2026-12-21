@@ -340,6 +340,11 @@ class _CardBand extends ConsumerWidget {
           Value(value: false) => true,
           _ => false,
         };
+    // Una app sin publicar sin nada en el periodo lleva el guion de la
+    // tienda, no un 0: un 0 diría que se publicó y nadie la descargó.
+    final noDownloads = downloads == null || downloads == 0;
+    final noRevenue =
+        revenue == null || (revenue.usd == 0 && revenue.unconverted.isEmpty);
     // Los anuncios de la plataforma de esta tienda, en sus 30 días (los de
     // la tienda, que acaban en su último día con datos).
     final adsApp = adsAppId;
@@ -385,12 +390,12 @@ class _CardBand extends ConsumerWidget {
         ),
       const SizedBox(height: DeskSpace.lg),
       OverviewMetricPair(
-        downloads: !range || (inactive && downloads == null)
+        downloads: !range || (inactive && noDownloads)
             ? store.downloads
             : downloads == null
                 ? const Unavailable<int>(UnavailableReason.noPeriodData)
                 : Value(downloads),
-        revenue: !range || (inactive && revenue == null)
+        revenue: !range || (inactive && noRevenue)
             ? store.revenue
             : revenue == null
                 ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)

@@ -427,6 +427,42 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets(
+      'con periodo, una app sin publicar sin cifras lleva guion; '
+      'una publicada, 0', (tester) async {
+    const zero = PortfolioMetrics(
+        downloads: 0, revenue: Revenue(usd: 0, unconverted: {}));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [credentialsProvider.overrideWith(_NoCredentials.new)],
+      child: MaterialApp(
+        locale: const Locale('es'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: deskLocalizationsDelegates,
+        theme: storeTheme(Brightness.light),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: OverviewCards(
+              overview: _shot(
+                  apple: _store(Store.apple),
+                  google: _store(Store.google,
+                      published: const Value(false),
+                      downloads:
+                          const Unavailable(UnavailableReason.notPublished),
+                      revenue:
+                          const Unavailable(UnavailableReason.notPublished))),
+              portfolioMetrics: const {Store.apple: zero, Store.google: zero},
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    // Apple publicada: descargas 0 (los ingresos van como importe).
+    expect(find.text('0'), findsOneWidget);
+    // Google sin publicar: descargas e ingresos con guion.
+    expect(find.text('—'), findsNWidgets(2));
+  });
+
   testWidgets('tarjeta de 200 px: la puntuación no se sale', (tester) async {
     await tester.pumpWidget(ProviderScope(
       // Sin cuenta: la tarjeta consulta AdMob, y no debe tocar el disco.

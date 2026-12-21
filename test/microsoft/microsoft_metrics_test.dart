@@ -190,6 +190,26 @@ void main() {
       expect(m.downloads, 1);
     });
 
+    test('sin adquisiciones, el periodo es cero, no un guion', () async {
+      final sync = await syncMicrosoftHistory(
+          source: _FakeMs(), storeIds: const ['9NA'], now: _now);
+      expect(sync.error, isNull);
+      final p = sync.history.products['9NA']!;
+      // Sin filas ni frescura, los datos llegan hasta ayer.
+      expect(p.downloads.spans.last.from, _d(12, 17));
+      expect(p.downloads.pending, {_d(12, 18)});
+      final portfolio = summarizePortfolio(
+          data: const LocalData(apps: [_app]),
+          apple: null,
+          google: null,
+          microsoft: sync.history,
+          period: PortfolioPeriod.month,
+          now: _now);
+      final m = portfolio.apps['sd']![Store.microsoft]!;
+      expect(m.downloads, 0);
+      expect(m.revenue?.usd, 0);
+    });
+
     test('un fallo deja el error y no borra lo guardado', () async {
       final before = MetricsHistory(store: Store.microsoft, products: {
         '9NA': ProductHistory(

@@ -453,6 +453,53 @@ void main() {
       expect(filterSeries(p.revenue, all, addAmounts).partial, true);
     });
 
+    test(
+        'un paquete sin informe de instalaciones cuenta cero los días ya '
+        'publicados de la cuenta', () async {
+      const other = 'com.y';
+      final result = await syncGoogleHistory(
+          library: ReportLibrary(clock: () => _now),
+          play: play(<String>[]),
+          bucket: _bucket,
+          packages: [_pkg, other],
+          now: _now);
+      final p = result.history.products[other]!;
+      final week =
+          (from: DateTime.utc(2026, 12, 1), through: DateTime.utc(2026, 12, 8));
+      final downloads = filterSeries(p.downloads, week, addCounts);
+      expect(downloads.value, 0);
+      expect(downloads.partial, false);
+      expect(filterSeries(p.revenue, week, addAmounts).value, isEmpty);
+      // El paquete con informe no cambia.
+      expect(
+          filterSeries(
+                  result.history.products[_pkg]!.downloads, week, addCounts)
+              .value,
+          11);
+    });
+
+    test('sin archivos de ventas, los ingresos de los días publicados son cero',
+        () async {
+      final saved = {
+        for (final k in objects.keys.where((k) => k.startsWith('sales/')))
+          k: objects[k]!,
+      };
+      objects.removeWhere((k, _) => k.startsWith('sales/'));
+      addTearDown(() => objects.addAll(saved));
+      final result = await syncGoogleHistory(
+          library: ReportLibrary(clock: () => _now),
+          play: play(<String>[]),
+          bucket: _bucket,
+          packages: [_pkg],
+          now: _now);
+      final revenue = filterSeries(
+          result.history.products[_pkg]!.revenue,
+          (from: DateTime.utc(2026, 12, 1), through: DateTime.utc(2026, 12, 8)),
+          addAmounts);
+      expect(revenue.value, isEmpty);
+      expect(revenue.partial, false);
+    });
+
     test('los meses cerrados se piden una vez; Actualizar repite los abiertos',
         () async {
       final asked = <String>[];
