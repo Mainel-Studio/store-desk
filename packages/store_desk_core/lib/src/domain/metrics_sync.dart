@@ -497,6 +497,15 @@ List<String> _rangeMonths(DayWindow range) {
   return out;
 }
 
+/// Las instalaciones leídas de un paquete de Google: por día del periodo, los
+/// meses con informe, los días fallidos y si se pudo listar el bucket.
+typedef _GoogleInstalls = ({
+  Map<DateTime, int> perDay,
+  Set<String> months,
+  Set<DateTime> failed,
+  bool listed,
+});
+
 /// Refresca el histórico de un bucket de Google para los paquetes
 /// [packages]. [range] por defecto es todo lo que haya en el bucket. Nunca
 /// lanza: un fallo deja sus días como fallidos y llega en `error`.
@@ -607,11 +616,11 @@ Future<MetricsSync> syncGoogleHistory({
   _log.fine('Google: ventas de ${sales.length} mes(es) en '
       '${watch.elapsedMilliseconds} ms, ${salesFailed.length} día(s) fallidos');
 
-  final products = <String, ProductHistory>{};
+  // Instalaciones de cada paquete. Primero las de todos: los días que Google
+  // ya publicó para la cuenta valen también para un paquete sin informe.
+  final installsOf = <String, _GoogleInstalls>{};
   for (final id in ids) {
     if (obsolete()) break;
-    // Instalaciones.
-    final installs = <Span<int>>[];
     final installsFailed = <DateTime>{};
     final months = await monthsFor('stats/installs/installs_${id}_',
         RegExp('^stats/installs/installs_${RegExp.escape(id)}_(\\d{6})_'));
@@ -647,11 +656,6 @@ Future<MetricsSync> syncGoogleHistory({
         perDay.update(day, (v) => v + count, ifAbsent: () => count);
       }
     }
-    for (final MapEntry(key: day, value: count) in perDay.entries) {
-      installs.add(Span(day, day, count));
-    }
-    installs.sort((a, b) => a.from.compareTo(b.from));
-    final installsLast = installs.isEmpty ? null : installs.last.through;
     // Google da una fila por día, también con 0: un día que falta entre el
     // primero y el último con datos es un hueco del informe.
     if (reported.isNotEmpty) {
@@ -665,10 +669,59 @@ Future<MetricsSync> syncGoogleHistory({
         }
       }
     }
+    installsOf[id] = (
+      perDay: perDay,
+      months: {for (final d in reported) _month(d)},
+      failed: installsFailed,
+      listed: months != null,
+    );
+  }
+  // Los días del periodo que Google ya publicó para la cuenta: los de los
+  // informes de instalaciones de algún paquete o, sin ninguno, los de ventas.
+  final accountDays = {
+    for (final i in installsOf.values) ...i.perDay.keys,
+  };
+  final published = accountDays.isNotEmpty ? accountDays : salesCovered;
+
+  final products = <String, ProductHistory>{};
+  for (final id in ids) {
+    if (obsolete()) break;
+    final got = installsOf[id];
+    if (got == null) break;
+    final installsFailed = got.failed;
+    final installs = [
+      for (final MapEntry(key: day, value: count) in got.perDay.entries)
+        Span(day, day, count),
+    ];
+    // Un día que Google ya publicó para la cuenta, en un mes sin informe de
+    // este paquete, es un día sin instalaciones: cero, como en Apple.
+    if (got.listed) {
+      for (final day in published) {
+        if (got.months.contains(_month(day)) ||
+            installsFailed.contains(day) ||
+            day.isBefore(window.from) ||
+            day.isAfter(window.through)) {
+          continue;
+        }
+        installs.add(Span(day, day, 0));
+      }
+    }
+    installs.sort((a, b) => a.from.compareTo(b.from));
+    final installsLast = installs.isEmpty ? null : installs.last.through;
 
     // Ingresos de este paquete: un día por cada día con archivo de ventas,
-    // con 0 si no hubo cargos.
-    final revenueDays = {...salesCovered, ...amounts[id]!.keys};
+    // con 0 si no hubo cargos. Sin archivo de ventas (una cuenta sin ventas
+    // no lo tiene), un día ya publicado de instalaciones también es 0, salvo
+    // que no se pudieran leer las ventas.
+    final revenueDays = {
+      ...salesCovered,
+      ...amounts[id]!.keys,
+      if (salesMonths != null)
+        for (final day in accountDays)
+          if (!salesFailed.contains(day) &&
+              (salesLast == null || !day.isAfter(salesLast)))
+            day,
+    };
     final revenue = [
       for (final day in revenueDays.toList()..sort())
         Span(day, day, amounts[id]![day] ?? const <String, double>{}),
@@ -696,7 +749,7 @@ Future<MetricsSync> syncGoogleHistory({
         fail('valoraciones $id $month', e);
       }
     }
-    _log.fine('Google $id: ${months?.length ?? 0} mes(es) de instalaciones, '
+    _log.fine('Google $id: ${got.months.length} mes(es) de instalaciones, '
         '${installs.length} día(s) con datos, ${installsFailed.length} '
         'fallido(s); ${ratings.length} valoración(es)');
 
@@ -754,13 +807,19 @@ Future<MetricsSync> syncMicrosoftHistory({
     ProductHistory fresh;
     try {
       final figures = await source.acquisitions(id, from, through);
-      final last = figures.lastDay;
-      final start =
-          range?.from ?? (figures.days.isEmpty ? null : figures.days.first.day);
+      // La API respondió: sin filas ni fecha de actualización, los datos
+      // llegan hasta ayer y son cero (como en el Resumen de una app).
+      final last = figures.lastDay ?? today.subtract(const Duration(days: 1));
+      // Sin periodo, desde el primer día con datos; sin ninguno, el último
+      // año, que cubre todos los periodos del Resumen salvo «Todo».
+      final start = range?.from ??
+          (figures.days.isEmpty
+              ? DateTime.utc(last.year - 1, last.month, last.day + 1)
+              : figures.days.first.day);
       final byDay = {for (final d in figures.days) d.day: d};
       final downloads = <Span<int>>[];
       final revenue = <Span<Map<String, double>>>[];
-      if (start != null && last != null && !last.isBefore(start)) {
+      if (!last.isBefore(start)) {
         // Un día sin filas es un día sin adquisiciones: cero, no un hueco.
         for (final day
             in _dates(start, last.isAfter(through) ? through : last)) {
@@ -769,7 +828,7 @@ Future<MetricsSync> syncMicrosoftHistory({
           revenue.add(Span(day, day, {'USD': d?.usd ?? 0}));
         }
       }
-      final pending = last == null || !last.isBefore(through)
+      final pending = !last.isBefore(through)
           ? const <DateTime>{}
           : _dates(DateTime.utc(last.year, last.month, last.day + 1), through)
               .toSet();

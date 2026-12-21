@@ -9,8 +9,9 @@ import 'overview.dart' show Rating;
 
 /// Formato del histórico guardado. Otro formato se reconstruye desde la copia
 /// local de informes. 2: los ingresos restan las devoluciones; 3: las
-/// instalaciones de Google cuentan los eventos de instalación.
-const kMetricsHistoryVersion = 3;
+/// instalaciones de Google cuentan los eventos de instalación; 4: un día ya
+/// publicado sin filas es 0 también en Google y Microsoft, no un hueco.
+const kMetricsHistoryVersion = 4;
 
 /// Un tramo de días con un valor. Casi siempre es un solo día; Apple solo da
 /// meses o años enteros para las fechas que ya no tienen informe diario.
