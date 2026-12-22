@@ -62,6 +62,7 @@ export 'src/domain/listing_queries.dart';
 export 'src/domain/listing_locale_status.dart';
 export 'src/domain/listing_service.dart';
 export 'src/domain/microsoft_submission.dart';
+export 'src/domain/metric_trend.dart';
 export 'src/domain/metrics_sync.dart';
 export 'src/domain/pending_drafts.dart';
 export 'src/domain/overview_service.dart';

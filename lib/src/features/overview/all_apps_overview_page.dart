@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -11,9 +10,9 @@ import '../apps/app_icon.dart';
 import '../accounts/admob_association.dart';
 import '../apps/apps_page.dart' show AppsEmptyState;
 import 'admob_overview.dart';
-import 'overview_page.dart'
-    show OverviewCards, OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
+import 'overview_page.dart' show OverviewCards;
 import 'overview_provider.dart';
+import 'overview_totals.dart';
 import 'pending_drafts_card.dart';
 
 // Do not show cached numbers from a different account during reload/errors.
@@ -124,7 +123,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
         ),
         const AdMobUnassignedBanner(),
         if (portfolio != null)
-          _PortfolioFilter(
+          PortfolioFilter(
             period: _period,
             window: _period == PortfolioPeriod.all
                 ? _visiblePortfolio(portfolio)?.availableWindow
@@ -146,17 +145,20 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                   itemBuilder: (_, i) {
                     if (i == 0) {
                       final shown = _visiblePortfolio(portfolio!);
-                      return _PortfolioHeader(
+                      return OverviewTotals(
                           key: const ValueKey('portfolio-totals'),
-                          result: portfolio,
-                          error: historyError,
-                          adsWindow: shown == null
+                          period: _period,
+                          total: shown?.total,
+                          loading: portfolio.isLoading,
+                          failed: portfolio.hasError,
+                          errors: historyError,
+                          ads: shown == null
                               ? null
-                              : (
+                              : ref.watch(adsPortfolioTotalProvider((
                                   current: shown.window,
                                   previous: previousPortfolioWindow(
                                       _period, shown.window)
-                                ));
+                                ))));
                     }
                     if (i < firstApp) return const PendingDraftsCard();
                     final app = apps[i - firstApp];
@@ -295,156 +297,6 @@ class _AppEntry extends ConsumerWidget {
           OverviewCards(
               overview: overview, portfolioMetrics: metrics, adsWindow: ads),
       ],
-    );
-  }
-}
-
-class _PortfolioFilter extends StatelessWidget {
-  const _PortfolioFilter({
-    required this.period,
-    required this.window,
-    required this.onChanged,
-  });
-
-  final PortfolioPeriod period;
-  final PortfolioWindow? window;
-  final ValueChanged<PortfolioPeriod> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final formats = DateFormat.yMMMd(l.localeName);
-    final range = window;
-    String label(PortfolioPeriod p) => switch (p) {
-          PortfolioPeriod.week => l.portfolioWeek,
-          PortfolioPeriod.month => l.portfolioMonth,
-          PortfolioPeriod.quarter => l.portfolioQuarter,
-          PortfolioPeriod.year => l.portfolioYear,
-          PortfolioPeriod.all => l.portfolioAll,
-        };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.md),
-      child: Wrap(
-        spacing: DeskSpace.sm,
-        runSpacing: DeskSpace.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(l.portfolioPeriod, style: DeskType.semibold(13)),
-          Semantics(
-            label: l.portfolioPeriod,
-            child: DeskSelect<PortfolioPeriod>(
-              key: const ValueKey('portfolio-period'),
-              value: period,
-              options: {for (final p in PortfolioPeriod.values) p: label(p)},
-              onChanged: onChanged,
-            ),
-          ),
-          if (range != null)
-            Text(
-              period == PortfolioPeriod.all
-                  ? '${l.portfolioHistory}: ${formats.format(range.from)} – ${formats.format(range.through)}'
-                  : '${formats.format(range.from)} – ${formats.format(range.through)}',
-              key: const ValueKey('portfolio-effective-range'),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PortfolioHeader extends ConsumerWidget {
-  const _PortfolioHeader(
-      {super.key, required this.result, this.error = const {}, this.adsWindow});
-  final AsyncValue<PortfolioOverview> result;
-
-  /// El periodo de los anuncios de todas las apps; null sin periodo.
-  final AdsWindow? adsWindow;
-
-  /// Los fallos al descargar el histórico, por tienda: las cifras son las
-  /// guardadas.
-  final Map<Store, Object> error;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final theme = Theme.of(context);
-    final portfolio = _visiblePortfolio(result);
-    final total = portfolio?.total;
-    final downloads = total?.downloads;
-    final revenue = total?.revenue;
-    final adsIn = adsWindow;
-    final ads =
-        adsIn == null ? null : ref.watch(adsPortfolioTotalProvider(adsIn));
-    return DecoratedBox(
-      decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(DeskRadius.lg)),
-      child: Padding(
-          padding: const EdgeInsets.all(DeskSpace.lg),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              const ExcludeSemantics(
-                child: Icon(Icons.bar_chart_outlined, size: DeskSize.icon),
-              ),
-              const SizedBox(width: DeskSpace.xs),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(l.portfolioTotals, style: DeskType.semibold(15)),
-                ),
-              ),
-            ]),
-            if (result.isLoading) ...[
-              const SizedBox(height: DeskSpace.sm),
-              const LinearProgressIndicator(),
-            ],
-            for (final MapEntry(key: store, value: e) in error.entries) ...[
-              const SizedBox(height: DeskSpace.sm),
-              Text(
-                  '${store.label}: '
-                  '${l.overviewRefreshFailed(errorText(l, e))}',
-                  key: ValueKey('metrics-error-${store.name}'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.error)),
-            ],
-            if (result.hasError) ...[
-              const SizedBox(height: DeskSpace.sm),
-              Text(l.overviewNoData,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            ],
-            if (portfolio != null) ...[
-              const SizedBox(height: DeskSpace.lg),
-              OverviewMetricPair(
-                customPeriod: true,
-                downloads: downloads == null
-                    ? const Unavailable<int>(UnavailableReason.noPeriodData)
-                    : Value(downloads),
-                revenue: revenue == null
-                    ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)
-                    : Value(revenue),
-                downloadsPartial: total!.downloadsPartial,
-                revenuePartial: total.revenuePartial,
-                downloadsThrough: total.downloadsThrough,
-                revenueThrough: total.revenueThrough,
-                downloadsChange: total.downloadsChange,
-                revenueChange: total.revenueChange,
-                extra: ads == null
-                    ? null
-                    : OverviewUsdKpi(
-                        label: l.admobAds,
-                        usd: ads.usd,
-                        change: usdChange(ads.usd, ads.previousUsd),
-                        note: adsNote(l, ads),
-                      ),
-              ),
-            ],
-          ])),
     );
   }
 }

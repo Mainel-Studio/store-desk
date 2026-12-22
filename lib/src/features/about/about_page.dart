@@ -29,7 +29,7 @@ class DeskVersion {
 /// pubspec.yaml `version:`, repeated here so every platform can show it
 /// (only macOS hands the bundle's version over, from its menu). A test
 /// keeps both equal.
-const deskAppVersion = DeskVersion(version: '1.0.4', build: '1');
+const deskAppVersion = DeskVersion(version: '1.0.5', build: '1');
 
 /// Links shown on the About screen.
 abstract final class DeskLinks {

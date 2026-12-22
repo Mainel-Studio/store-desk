@@ -38,6 +38,9 @@ void main() {
     // Resumen de todas las apps: cuatro apps, anuncios y borradores.
     expect(find.text('4 apps'), findsWidgets);
     expect(find.text('Ads'), findsWidgets);
+    // El gráfico sale abierto; plegado, lo de debajo cabe en la pantalla.
+    expect(find.byKey(const ValueKey('trend-chart')), findsOneWidget);
+    await tap(find.byKey(const ValueKey('trend-metric-downloads')));
     expect(find.text('Not applied yet'), findsOneWidget);
 
     await nav('Apps');
@@ -47,7 +50,7 @@ void main() {
     expect(find.text('Demo Budget'), findsOneWidget);
 
     await nav('History');
-    for (final kind in ['Texts · 1', 'Versions · 2', 'Screenshots · 1']) {
+    for (final kind in ['Texts · 2', 'Versions · 2', 'Screenshots · 1']) {
       expect(find.text(kind), findsOneWidget);
     }
 

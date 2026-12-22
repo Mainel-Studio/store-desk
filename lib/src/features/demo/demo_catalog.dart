@@ -875,6 +875,55 @@ List<HistoryEntry> demoHistory(DateTime now) {
         },
       ],
     ),
+    // Con sus 7 días posteriores ya publicados: el Resumen los compara.
+    for (final store in [Store.apple, Store.google])
+      HistoryEntry(
+        date: ago(12, 10),
+        appId: notes.id,
+        productKey: '${notes.id}-lifetime',
+        productName: '${notes.name} Plus Lifetime',
+        store: store,
+        changed: 2,
+        failed: 0,
+        rateTableName: 'PPP',
+        rateTableVersion: 0,
+        details: const [
+          {
+            'iso2': 'FR',
+            'from': 12.99,
+            'to': 14.99,
+            'currency': 'EUR',
+            'ok': true
+          },
+          {
+            'iso2': 'JP',
+            'from': 1500,
+            'to': 1800,
+            'currency': 'JPY',
+            'ok': true
+          },
+        ],
+      ),
+    HistoryEntry(
+      date: ago(20, 17),
+      appId: focus.id,
+      productKey: 'texts',
+      productName: focus.name,
+      store: Store.google,
+      changed: 1,
+      failed: 0,
+      kind: 'texts',
+      details: [
+        {
+          'locale': 'en-US',
+          'field': ListingField.googleShortDescription.name,
+          'before': '',
+          'after': 'Stay focused, one session at a time.',
+          'ok': true,
+          'message': '',
+        },
+      ],
+    ),
   ];
 }
 

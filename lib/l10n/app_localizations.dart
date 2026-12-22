@@ -7212,6 +7212,210 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez.'**
   String get removeAccountBody;
+
+  /// No description provided for @overviewAppTotals.
+  ///
+  /// In es, this message translates to:
+  /// **'Totales de la app'**
+  String get overviewAppTotals;
+
+  /// No description provided for @trendHideHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar el gráfico'**
+  String get trendHideHint;
+
+  /// No description provided for @trendShowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el gráfico'**
+  String get trendShowHint;
+
+  /// No description provided for @trendDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas'**
+  String get trendDownloads;
+
+  /// No description provided for @trendRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get trendRevenue;
+
+  /// No description provided for @trendGrouping.
+  ///
+  /// In es, this message translates to:
+  /// **'Separar el gráfico'**
+  String get trendGrouping;
+
+  /// No description provided for @trendTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get trendTotal;
+
+  /// No description provided for @trendByStore.
+  ///
+  /// In es, this message translates to:
+  /// **'Por tienda'**
+  String get trendByStore;
+
+  /// No description provided for @trendByApp.
+  ///
+  /// In es, this message translates to:
+  /// **'Por app'**
+  String get trendByApp;
+
+  /// No description provided for @trendOthers.
+  ///
+  /// In es, this message translates to:
+  /// **'Otras'**
+  String get trendOthers;
+
+  /// No description provided for @trendThisPeriod.
+  ///
+  /// In es, this message translates to:
+  /// **'Este periodo'**
+  String get trendThisPeriod;
+
+  /// No description provided for @trendPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Periodo anterior'**
+  String get trendPrevious;
+
+  /// No description provided for @trendPartialPoint.
+  ///
+  /// In es, this message translates to:
+  /// **'faltan días'**
+  String get trendPartialPoint;
+
+  /// No description provided for @trendPartialNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea discontinua: a ese tramo le faltan días.'**
+  String get trendPartialNote;
+
+  /// No description provided for @trendMoreChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'y {count} más'**
+  String trendMoreChanges(int count);
+
+  /// No description provided for @trendSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfico de {metric}, {range}. Usa las flechas para recorrerlo.'**
+  String trendSemantics(String metric, String range);
+
+  /// No description provided for @trendWeekOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{from} – {through}'**
+  String trendWeekOf(String from, String through);
+
+  /// No description provided for @changesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios en este periodo'**
+  String get changesTitle;
+
+  /// No description provided for @changesSubtitleDownloads.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargas al día, 7 días antes y después'**
+  String get changesSubtitleDownloads;
+
+  /// No description provided for @changesSubtitleRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos al día, 7 días antes y después'**
+  String get changesSubtitleRevenue;
+
+  /// No description provided for @changesSubtitleAds.
+  ///
+  /// In es, this message translates to:
+  /// **'Anuncios al día, 7 días antes y después'**
+  String get changesSubtitleAds;
+
+  /// No description provided for @changesNote.
+  ///
+  /// In es, this message translates to:
+  /// **'La fecha es la del envío desde Store Desk y se comparan solo la app y las tiendas cambiadas. Otras cosas pueden mover la cifra a la vez.'**
+  String get changesNote;
+
+  /// No description provided for @changesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No has aplicado ningún cambio desde Store Desk en este periodo.'**
+  String get changesEmpty;
+
+  /// No description provided for @changesDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get changesDate;
+
+  /// No description provided for @changesChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio'**
+  String get changesChange;
+
+  /// No description provided for @changesWhere.
+  ///
+  /// In es, this message translates to:
+  /// **'Dónde'**
+  String get changesWhere;
+
+  /// No description provided for @changesBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes'**
+  String get changesBefore;
+
+  /// No description provided for @changesAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Después'**
+  String get changesAfter;
+
+  /// No description provided for @changesDifference.
+  ///
+  /// In es, this message translates to:
+  /// **'Diferencia'**
+  String get changesDifference;
+
+  /// No description provided for @changesWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan días para comparar'**
+  String get changesWaiting;
+
+  /// No description provided for @changesNoData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos para comparar'**
+  String get changesNoData;
+
+  /// No description provided for @changesShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver los {count}'**
+  String changesShowAll(int count);
+
+  /// No description provided for @changesCountries.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 país} other{{count} países}}'**
+  String changesCountries(int count);
+
+  /// No description provided for @changesLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String changesLocales(int count);
 }
 
 class _AppLocalizationsDelegate

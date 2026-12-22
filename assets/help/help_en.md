@@ -150,6 +150,8 @@ In each app's actions menu:
 With «All apps» picked, **Overview** shows the totals for all your apps and a card per app with downloads, revenue and rating.
 
 - **Date range**: 7 days, 30 days, 90 days, 1 year or All. Each figure is compared with the previous period.
+- **Chart**: click Downloads, Revenue or Ads in the totals to see how it evolved; click the same figure again to hide it. The grey line is the previous period. You can split the total by store or by app.
+- **Changes in this period**: what you applied from Store Desk, numbered on the chart too, with the daily average of the 7 days before and the 7 days after in that app and those stores. The date is when it was sent: a version or new texts can go live later. The difference shows what happened, not why.
 - **Revenue** is always revenue minus refunds, on every screen.
 - **Google Play downloads** count every install, reinstalls included.
 - **Rating**: on the App Store, the average of the countries where you have downloads; on Google Play, the average Google reports; on Microsoft Store, the average of all star ratings.
@@ -165,7 +167,7 @@ Stores publish reports with a delay: «Data until…» shows the last day availa
 
 ## Overview of one app
 
-Picking an app opens its Overview: publishing state in each store, figures for the period and what is pending in that app.
+Picking an app opens its Overview: the totals for the period with their chart and changes, publishing state in each store and what is pending in that app. Without access to the reports, you only see each store's card.
 
 # Pricing {#pricing}
 

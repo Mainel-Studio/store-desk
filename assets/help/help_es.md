@@ -150,6 +150,8 @@ En el menú de acciones de cada app:
 Con «Todas las apps» elegido, **Resumen** muestra los totales de todas tus apps y una tarjeta por app con descargas, ingresos y puntuación.
 
 - **Periodo**: 7 días, 30 días, 90 días, 1 año o Todo. Cada cifra se compara con el periodo anterior.
+- **Gráfico**: pulsa Descargas, Ingresos o Anuncios en los totales para ver su evolución; pulsa otra vez la misma cifra para ocultarla. La línea gris es el periodo anterior. Puedes separar el total por tienda o por app.
+- **Cambios en este periodo**: lo que has aplicado desde Store Desk, numerado también en el gráfico, con la media diaria de los 7 días anteriores y los 7 posteriores en esa app y esas tiendas. La fecha es la del envío: una versión o unos textos pueden publicarse después. La diferencia dice qué pasó, no por qué.
 - **Ingresos** son siempre ingresos menos reembolsos, en todas las pantallas.
 - **Descargas de Google Play** cuentan todas las instalaciones, reinstalaciones incluidas.
 - **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google; en Microsoft Store, la media de todas las valoraciones por estrellas.
@@ -165,7 +167,7 @@ Las tiendas publican los informes con retraso: «Datos hasta el…» indica el �
 
 ## Resumen de una app
 
-Al elegir una app se abre su Resumen: estado de publicación en cada tienda, cifras del periodo y lo pendiente de aplicar en esa app.
+Al elegir una app se abre su Resumen: los totales del periodo con su gráfico y sus cambios, el estado de publicación en cada tienda y lo pendiente de aplicar en esa app. Sin acceso a los informes, solo se ven las tarjetas de cada tienda.
 
 # Precios {#pricing}
 

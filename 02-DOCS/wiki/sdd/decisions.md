@@ -482,3 +482,17 @@ topic: sdd
   tiendas, en su espacio (`microsoft-<hash del inquilino>`).
 - **Ingresos sin impuestos** (precio pagado − impuesto) y en US$ de Microsoft; sin reembolsos
   porque la API no los da.
+
+## 2026-12-22 — Gráfico de evolución (spec grafico-resumen)
+
+- **Dentro del Resumen**, no en una sección nueva: los totales hacen de selector y el gráfico se
+  pliega (Manel). «Estadísticas» queda para cuando haya más contenido, por ejemplo países.
+- **Una cifra a la vez**: descargas y dólares en dos ejes sugieren relaciones que no existen.
+- **Dibujado con `CustomPaint`**, sin librería de gráficas: hacen falta huecos, tramos
+  incompletos y marcas numeradas, y así no entra una dependencia.
+- **Un día sin publicar corta el total** aunque otras tiendas ya tengan datos: sumarlas a medias se
+  leería como una caída.
+- **«Todo» va por años** si alguna parte solo existe como bloque de Apple: no se reparte.
+- **Antes y después**: 7 días a cada lado, sin el día del cambio, solo de la app y tiendas
+  cambiadas. No se compara hasta tener los 7 días posteriores.
+- **Morado para Microsoft Store en el gráfico**: su azul no se distingue del de App Store.

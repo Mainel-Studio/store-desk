@@ -53,7 +53,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.byKey(const ValueKey('demo-mode-switch')));
     await tester.pumpAndSettle();
-    expect(find.text('Demo Notes'), findsWidgets);
+    expect(find.textContaining('Demo Notes'), findsWidgets);
   });
 
   for (final (size, brightness) in [
@@ -99,6 +99,7 @@ void main() {
       final readsBeforeDemo = realCredentialReads;
       await switchMode();
       expect(find.text('Demo mode'), findsOneWidget);
+      await tap(find.byKey(const ValueKey('trend-metric-downloads')));
       expect(find.text('12,480'), findsOneWidget);
       expect(find.text('Published'), findsAtLeastNWidgets(2));
       expect(find.text('Real Workspace App'), findsNothing);

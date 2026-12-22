@@ -11,7 +11,9 @@ import '../../l10n.dart';
 import '../../providers.dart';
 import 'admob_overview.dart';
 import 'overview_provider.dart';
+import 'overview_totals.dart';
 import 'pending_drafts_card.dart';
+import 'trend_provider.dart';
 
 /// Resumen de una app: una tarjeta por tienda con estado, descargas,
 /// ingresos y puntuación (CA-1..CA-7, CA-10, CA-13).
@@ -24,6 +26,8 @@ class OverviewPage extends ConsumerStatefulWidget {
 }
 
 class _OverviewPageState extends ConsumerState<OverviewPage> {
+  var _period = PortfolioPeriod.month;
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +45,9 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     final id = widget.app.id;
     ref.read(overviewProvider(id).future).then((_) {
       if (mounted) ref.read(overviewProvider(id).notifier).refresh();
+    }, onError: (_) {});
+    ref.read(metricsHistoryProvider.future).then((_) {
+      if (mounted) ref.read(metricsHistoryProvider.notifier).sync();
     }, onError: (_) {});
   }
 
@@ -64,6 +71,15 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
     final refreshing = ref.watch(overviewRefreshingProvider(id));
     final error = ref.watch(overviewRefreshErrorProvider(id));
     final overview = shot.value;
+    // Con histórico de la app, la página va por periodos; sin él, las
+    // tarjetas de siempre con los 30 días de cada tienda.
+    final portfolio = ref.watch(appPortfolioProvider((id, _period)));
+    final AdsWindow? ads = portfolio == null
+        ? null
+        : (
+            current: portfolio.window,
+            previous: previousPortfolioWindow(_period, portfolio.window)
+          );
     return ListView(
       padding: const EdgeInsets.only(bottom: DeskSpace.xl),
       children: [
@@ -104,6 +120,24 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
             child: Text(l.overviewRefreshFailed(errorText(l, error)),
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
+        if (portfolio != null) ...[
+          PortfolioFilter(
+            period: _period,
+            window: _period == PortfolioPeriod.all
+                ? portfolio.availableWindow
+                : portfolio.window,
+            onChanged: (p) => setState(() => _period = p),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                DeskSpace.xl, 0, DeskSpace.xl, DeskSpace.md),
+            child: OverviewTotals(
+                appId: id,
+                period: _period,
+                total: portfolio.total,
+                ads: ref.watch(adsAppTotalProvider((id, ads!)))),
+          ),
+        ],
         if (overview == null)
           Padding(
             padding: const EdgeInsets.all(DeskSpace.xxl),
@@ -119,7 +153,10 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OverviewCards(overview: overview),
+                OverviewCards(
+                    overview: overview,
+                    portfolioMetrics: portfolio?.apps[id],
+                    adsWindow: ads),
                 // Sin borradores no ocupa nada, ni el hueco.
                 if (_hasPending(ref, id)) ...[
                   const SizedBox(height: DeskSpace.xl),
@@ -393,12 +430,12 @@ class _CardBand extends ConsumerWidget {
         downloads: !range || (inactive && noDownloads)
             ? store.downloads
             : downloads == null
-                ? const Unavailable<int>(UnavailableReason.noPeriodData)
+                ? _missing(rangeMetric, store.downloads)
                 : Value(downloads),
         revenue: !range || (inactive && noRevenue)
             ? store.revenue
             : revenue == null
-                ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)
+                ? _missing(rangeMetric, store.revenue)
                 : Value(revenue),
         customPeriod: range,
         downloadsPartial: rangeMetric?.downloadsPartial ?? false,
@@ -420,6 +457,13 @@ class _CardBand extends ConsumerWidget {
       const SizedBox(height: DeskSpace.md),
     ];
   }
+
+  /// Por qué falta una cifra del periodo: sin histórico de esta tienda, el
+  /// motivo de la tienda (falta la cuenta, el bucket…), que se puede arreglar.
+  static Metric<T> _missing<T>(PortfolioMetrics? range, Metric<T> saved) =>
+      range == null && saved is Unavailable<T>
+          ? saved
+          : Unavailable<T>(UnavailableReason.noPeriodData);
 
   Widget _foot(BuildContext context) {
     final l = context.l10n;
@@ -477,7 +521,14 @@ class OverviewMetricPair extends StatelessWidget {
     this.downloadsChange,
     this.revenueChange,
     this.extra,
+    this.selected,
+    this.onSelect,
   });
+
+  /// Con [onSelect], cada cifra es un botón que enseña su gráfico ([selected]
+  /// es la que se ve). La tercera es la de anuncios.
+  final TrendMetric? selected;
+  final ValueChanged<TrendMetric>? onSelect;
 
   /// Change against the previous period; null hides the indicator.
   final PeriodChange? downloadsChange;
@@ -497,6 +548,17 @@ class OverviewMetricPair extends StatelessWidget {
   final bool downloadsPartial;
   final bool revenuePartial;
 
+  Widget _choice(TrendMetric metric, Widget child) {
+    final select = onSelect;
+    return select == null
+        ? child
+        : _MetricChoice(
+            key: ValueKey('trend-metric-${metric.name}'),
+            on: metric == selected,
+            onTap: () => select(metric),
+            child: child);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -505,53 +567,97 @@ class OverviewMetricPair extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: _Kpi(
-              label: customPeriod ? l.portfolioDownloads : l.overviewDownloads,
-              metric: downloads,
-              change: downloadsChange,
-              difference: (v) =>
-                  NumberFormat.decimalPattern(l.localeName).format(v),
-              note: (_) => [
-                if (downloadsPartial) l.portfolioPartial,
-                if (downloadsThrough case final day?)
-                  l.overviewDataUntil(_day(l, day)),
-              ].join(' · ').nullIfEmpty,
-              show: (v) => NumberFormat.decimalPattern(l.localeName).format(v),
-            ),
+            child: _choice(
+                TrendMetric.downloads,
+                _Kpi(
+                  label:
+                      customPeriod ? l.portfolioDownloads : l.overviewDownloads,
+                  metric: downloads,
+                  change: downloadsChange,
+                  difference: (v) =>
+                      NumberFormat.decimalPattern(l.localeName).format(v),
+                  note: (_) => [
+                    if (downloadsPartial) l.portfolioPartial,
+                    if (downloadsThrough case final day?)
+                      l.overviewDataUntil(_day(l, day)),
+                  ].join(' · ').nullIfEmpty,
+                  show: (v) =>
+                      NumberFormat.decimalPattern(l.localeName).format(v),
+                )),
           ),
           VerticalDivider(
               width: DeskSpace.xl,
               thickness: 1,
               color: Theme.of(context).dividerColor),
           Expanded(
-            child: _Kpi(
-              label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
-              metric: revenue,
-              change: revenueChange,
-              difference: (v) => money(l, v.toDouble(), 'USD', decimals: 2),
-              show: (r) => money(l, r.usd, 'USD', decimals: 2),
-              note: (r) {
-                final lines = [
-                  if (revenuePartial) l.portfolioPartial,
-                  if (revenueThrough case final day?)
-                    l.overviewDataUntil(_day(l, day)),
-                  if (r.unconverted.isNotEmpty)
-                    l.overviewUnconverted(r.unconverted.entries
-                        .map((e) => money(l, e.value, e.key, decimals: 2))
-                        .join(' · ')),
-                ];
-                return lines.isEmpty ? null : lines.join(' · ');
-              },
-            ),
+            child: _choice(
+                TrendMetric.revenue,
+                _Kpi(
+                  label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
+                  metric: revenue,
+                  change: revenueChange,
+                  difference: (v) => money(l, v.toDouble(), 'USD', decimals: 2),
+                  show: (r) => money(l, r.usd, 'USD', decimals: 2),
+                  note: (r) {
+                    final lines = [
+                      if (revenuePartial) l.portfolioPartial,
+                      if (revenueThrough case final day?)
+                        l.overviewDataUntil(_day(l, day)),
+                      if (r.unconverted.isNotEmpty)
+                        l.overviewUnconverted(r.unconverted.entries
+                            .map((e) => money(l, e.value, e.key, decimals: 2))
+                            .join(' · ')),
+                    ];
+                    return lines.isEmpty ? null : lines.join(' · ');
+                  },
+                )),
           ),
           if (extra case final e?) ...[
             VerticalDivider(
                 width: DeskSpace.xl,
                 thickness: 1,
                 color: Theme.of(context).dividerColor),
-            Expanded(child: e),
+            Expanded(child: _choice(TrendMetric.ads, e)),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Una cifra que se pulsa para ver u ocultar su gráfico.
+class _MetricChoice extends StatelessWidget {
+  const _MetricChoice(
+      {super.key, required this.on, required this.onTap, required this.child});
+  final bool on;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(DeskRadius.md),
+      side: BorderSide(
+          color: on ? scheme.primary : Colors.transparent, width: 1.5),
+    );
+    return Semantics(
+      button: true,
+      selected: on,
+      hint: on ? l.trendHideHint : l.trendShowHint,
+      child: Material(
+        color: on ? scheme.surfaceContainerLowest : Colors.transparent,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(DeskSpace.xs),
+            child:
+                Align(alignment: AlignmentDirectional.topStart, child: child),
+          ),
+        ),
       ),
     );
   }
@@ -633,8 +739,15 @@ class _Kpi<T> extends ConsumerWidget {
 /// verde hacia arriba con la mejora, roja hacia abajo con el empeoramiento,
 /// o «Estable».
 class ChangeIndicator extends StatelessWidget {
-  const ChangeIndicator({super.key, required this.change, this.difference});
+  const ChangeIndicator(
+      {super.key,
+      required this.change,
+      this.difference,
+      this.top = DeskSpace.xxs});
   final PeriodChange change;
+
+  /// Aire por encima; 0 en una fila, a la altura del resto del texto.
+  final double top;
   final String Function(num)? difference;
 
   @override
@@ -668,7 +781,7 @@ class ChangeIndicator extends StatelessWidget {
         ),
     };
     return Padding(
-      padding: const EdgeInsets.only(top: DeskSpace.xxs),
+      padding: EdgeInsets.only(top: top),
       child: Semantics(
         label: semantics,
         excludeSemantics: true,
