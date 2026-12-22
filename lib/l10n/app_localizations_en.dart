@@ -4780,4 +4780,135 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removeAccountBody =>
       'Its key will be deleted from this computer, and also from your other devices if you sync keys with iCloud. Your apps, drafts and history stay. To connect it again you will have to choose the key again.';
+
+  @override
+  String get overviewAppTotals => 'App totals';
+
+  @override
+  String get trendHideHint => 'Hide the chart';
+
+  @override
+  String get trendShowHint => 'Show the chart';
+
+  @override
+  String get trendDownloads => 'Downloads';
+
+  @override
+  String get trendRevenue => 'Revenue';
+
+  @override
+  String get trendGrouping => 'Split the chart';
+
+  @override
+  String get trendTotal => 'Total';
+
+  @override
+  String get trendByStore => 'By store';
+
+  @override
+  String get trendByApp => 'By app';
+
+  @override
+  String get trendOthers => 'Others';
+
+  @override
+  String get trendThisPeriod => 'This period';
+
+  @override
+  String get trendPrevious => 'Previous period';
+
+  @override
+  String get trendPartialPoint => 'days missing';
+
+  @override
+  String get trendPartialNote =>
+      'Dashed line: that stretch is missing some days.';
+
+  @override
+  String trendMoreChanges(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String trendSemantics(String metric, String range) {
+    return '$metric chart, $range. Use the arrow keys to move along it.';
+  }
+
+  @override
+  String trendWeekOf(String from, String through) {
+    return '$from – $through';
+  }
+
+  @override
+  String get changesTitle => 'Changes in this period';
+
+  @override
+  String get changesSubtitleDownloads =>
+      'Downloads per day, 7 days before and after';
+
+  @override
+  String get changesSubtitleRevenue =>
+      'Revenue per day, 7 days before and after';
+
+  @override
+  String get changesSubtitleAds => 'Ads per day, 7 days before and after';
+
+  @override
+  String get changesNote =>
+      'The date is when Store Desk sent the change, and only the app and stores it touched are compared. Other things can move the figure at the same time.';
+
+  @override
+  String get changesEmpty =>
+      'You have not applied any change from Store Desk in this period.';
+
+  @override
+  String get changesDate => 'Date';
+
+  @override
+  String get changesChange => 'Change';
+
+  @override
+  String get changesWhere => 'Where';
+
+  @override
+  String get changesBefore => 'Before';
+
+  @override
+  String get changesAfter => 'After';
+
+  @override
+  String get changesDifference => 'Difference';
+
+  @override
+  String get changesWaiting => 'Not enough days yet';
+
+  @override
+  String get changesNoData => 'No data to compare';
+
+  @override
+  String changesShowAll(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String changesCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries',
+      one: '1 country',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changesLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count languages',
+      one: '1 language',
+    );
+    return '$_temp0';
+  }
 }

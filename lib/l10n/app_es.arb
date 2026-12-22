@@ -3402,5 +3402,87 @@
       }
     }
   },
-  "removeAccountBody": "Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez."
+  "removeAccountBody": "Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez.",
+  "overviewAppTotals": "Totales de la app",
+  "trendHideHint": "Ocultar el gráfico",
+  "trendShowHint": "Ver el gráfico",
+  "trendDownloads": "Descargas",
+  "trendRevenue": "Ingresos",
+  "trendGrouping": "Separar el gráfico",
+  "trendTotal": "Total",
+  "trendByStore": "Por tienda",
+  "trendByApp": "Por app",
+  "trendOthers": "Otras",
+  "trendThisPeriod": "Este periodo",
+  "trendPrevious": "Periodo anterior",
+  "trendPartialPoint": "faltan días",
+  "trendPartialNote": "Línea discontinua: a ese tramo le faltan días.",
+  "trendMoreChanges": "y {count} más",
+  "@trendMoreChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trendSemantics": "Gráfico de {metric}, {range}. Usa las flechas para recorrerlo.",
+  "@trendSemantics": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "trendWeekOf": "{from} – {through}",
+  "@trendWeekOf": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "through": {
+        "type": "String"
+      }
+    }
+  },
+  "changesTitle": "Cambios en este periodo",
+  "changesSubtitleDownloads": "Descargas al día, 7 días antes y después",
+  "changesSubtitleRevenue": "Ingresos al día, 7 días antes y después",
+  "changesSubtitleAds": "Anuncios al día, 7 días antes y después",
+  "changesNote": "La fecha es la del envío desde Store Desk y se comparan solo la app y las tiendas cambiadas. Otras cosas pueden mover la cifra a la vez.",
+  "changesEmpty": "No has aplicado ningún cambio desde Store Desk en este periodo.",
+  "changesDate": "Fecha",
+  "changesChange": "Cambio",
+  "changesWhere": "Dónde",
+  "changesBefore": "Antes",
+  "changesAfter": "Después",
+  "changesDifference": "Diferencia",
+  "changesWaiting": "Faltan días para comparar",
+  "changesNoData": "Sin datos para comparar",
+  "changesShowAll": "Ver los {count}",
+  "@changesShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changesCountries": "{count, plural, =1{1 país} other{{count} países}}",
+  "@changesCountries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changesLocales": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@changesLocales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

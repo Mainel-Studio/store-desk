@@ -160,3 +160,14 @@ final adsPortfolioTotalProvider =
   if (data == null) return null;
   return adsPortfolioTotal(history, data.apps, window, adsRateTable(data));
 });
+
+/// Anuncios de una app (iOS y Android) en un periodo, con su tabla.
+final adsAppTotalProvider =
+    Provider.family<AdsFigure?, (String, AdsWindow)>((ref, key) {
+  final history = ref.watch(admobHistoryProvider).value;
+  final data = ref.watch(localDataProvider).value;
+  final app = data?.apps.where((a) => a.id == key.$1).firstOrNull;
+  if (history == null || data == null || app == null) return null;
+  return adsPortfolioTotal(
+      history, [app], key.$2, adsRateTable(data, app.settings.rateTableId));
+});

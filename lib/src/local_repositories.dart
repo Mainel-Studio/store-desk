@@ -161,6 +161,10 @@ class SettingsStore {
       _store().mutate((d) => d.copyWith(appearance: v));
   Future<void> setLanguage(AppLanguage v) =>
       _store().mutate((d) => d.copyWith(language: v));
+
+  /// La cifra del gráfico del Resumen; null lo oculta.
+  Future<void> setOverviewChart(TrendMetric? v) =>
+      _store().mutate((d) => d.copyWith(overviewChart: v?.name ?? ''));
   Future<void> setUseStoreFx(bool v) =>
       _store().mutate((d) => d.copyWith(useStoreFx: v));
   Future<void> setPreserveCurrentSubscribers(bool v) =>

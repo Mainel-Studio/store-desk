@@ -85,6 +85,10 @@ class LocalData {
   /// Bucket de informes de Play Console (`pubsite_prod_rev_…`).
   final String? googleReportsBucket;
 
+  /// La cifra del gráfico del Resumen: el nombre de su métrica, vacío si el
+  /// usuario lo ocultó, o null si nunca lo ha tocado.
+  final String? overviewChart;
+
   const LocalData({
     this.apps = const [],
     this.rateTables = const [],
@@ -107,6 +111,7 @@ class LocalData {
     this.overviews = const {},
     this.appleVendorNumber,
     this.googleReportsBucket,
+    this.overviewChart,
   });
 
   LocalData copyWith({
@@ -127,6 +132,7 @@ class LocalData {
     Map<String, ReleaseDraft>? releaseDrafts,
     Map<String, AppScreenshots>? screenshots,
     Map<String, AppOverview>? overviews,
+    String? overviewChart,
   }) =>
       LocalData(
         apps: apps ?? this.apps,
@@ -151,6 +157,7 @@ class LocalData {
         overviews: overviews ?? this.overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
+        overviewChart: overviewChart ?? this.overviewChart,
       );
 
   LocalData upsertApp(LinkedApp app) {
@@ -215,6 +222,7 @@ class LocalData {
         overviews: overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
+        overviewChart: overviewChart,
       );
 
   /// Cambia la selección recordada; admite null para olvidarla.
@@ -240,6 +248,7 @@ class LocalData {
         overviews: overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
+        overviewChart: overviewChart,
       );
 
   /// Quita una app y todo lo suyo: borrador, caché de Google y foto del
@@ -549,6 +558,7 @@ class LocalData {
       if (appleVendorNumber != null) 'appleVendorNumber': appleVendorNumber,
       if (googleReportsBucket != null)
         'googleReportsBucket': googleReportsBucket,
+      if (overviewChart != null) 'overviewChart': overviewChart,
     };
   }
 
@@ -678,6 +688,7 @@ class LocalData {
       overviews: overviews,
       appleVendorNumber: scalar<String?>('appleVendorNumber', null),
       googleReportsBucket: scalar<String?>('googleReportsBucket', null),
+      overviewChart: scalar<String?>('overviewChart', null),
     );
   }
 }

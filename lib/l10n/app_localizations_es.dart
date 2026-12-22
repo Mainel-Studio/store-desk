@@ -4793,4 +4793,135 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get removeAccountBody =>
       'Se borrará su clave de este equipo, y también de tus otros dispositivos si sincronizas las claves con iCloud. Tus apps, borradores e historial se quedan. Para volver a conectarla tendrás que elegir la clave otra vez.';
+
+  @override
+  String get overviewAppTotals => 'Totales de la app';
+
+  @override
+  String get trendHideHint => 'Ocultar el gráfico';
+
+  @override
+  String get trendShowHint => 'Ver el gráfico';
+
+  @override
+  String get trendDownloads => 'Descargas';
+
+  @override
+  String get trendRevenue => 'Ingresos';
+
+  @override
+  String get trendGrouping => 'Separar el gráfico';
+
+  @override
+  String get trendTotal => 'Total';
+
+  @override
+  String get trendByStore => 'Por tienda';
+
+  @override
+  String get trendByApp => 'Por app';
+
+  @override
+  String get trendOthers => 'Otras';
+
+  @override
+  String get trendThisPeriod => 'Este periodo';
+
+  @override
+  String get trendPrevious => 'Periodo anterior';
+
+  @override
+  String get trendPartialPoint => 'faltan días';
+
+  @override
+  String get trendPartialNote =>
+      'Línea discontinua: a ese tramo le faltan días.';
+
+  @override
+  String trendMoreChanges(int count) {
+    return 'y $count más';
+  }
+
+  @override
+  String trendSemantics(String metric, String range) {
+    return 'Gráfico de $metric, $range. Usa las flechas para recorrerlo.';
+  }
+
+  @override
+  String trendWeekOf(String from, String through) {
+    return '$from – $through';
+  }
+
+  @override
+  String get changesTitle => 'Cambios en este periodo';
+
+  @override
+  String get changesSubtitleDownloads =>
+      'Descargas al día, 7 días antes y después';
+
+  @override
+  String get changesSubtitleRevenue =>
+      'Ingresos al día, 7 días antes y después';
+
+  @override
+  String get changesSubtitleAds => 'Anuncios al día, 7 días antes y después';
+
+  @override
+  String get changesNote =>
+      'La fecha es la del envío desde Store Desk y se comparan solo la app y las tiendas cambiadas. Otras cosas pueden mover la cifra a la vez.';
+
+  @override
+  String get changesEmpty =>
+      'No has aplicado ningún cambio desde Store Desk en este periodo.';
+
+  @override
+  String get changesDate => 'Fecha';
+
+  @override
+  String get changesChange => 'Cambio';
+
+  @override
+  String get changesWhere => 'Dónde';
+
+  @override
+  String get changesBefore => 'Antes';
+
+  @override
+  String get changesAfter => 'Después';
+
+  @override
+  String get changesDifference => 'Diferencia';
+
+  @override
+  String get changesWaiting => 'Faltan días para comparar';
+
+  @override
+  String get changesNoData => 'Sin datos para comparar';
+
+  @override
+  String changesShowAll(int count) {
+    return 'Ver los $count';
+  }
+
+  @override
+  String changesCountries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count países',
+      one: '1 país',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changesLocales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
 }

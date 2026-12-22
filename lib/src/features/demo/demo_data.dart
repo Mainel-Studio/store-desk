@@ -56,48 +56,8 @@ List<Override> demoOverrides() {
             if (app.googlePackage != null)
               GoogleApp(app.googlePackage!, app.name),
         ]),
-    portfolioOverviewProvider.overrideWith((ref, period) async {
-      final now = ref.read(overviewClockProvider)();
-      final factor = switch (period) {
-        PortfolioPeriod.week => 7 / 30,
-        PortfolioPeriod.month => 1.0,
-        PortfolioPeriod.quarter => 3.0,
-        PortfolioPeriod.year => 365 / 30,
-        PortfolioPeriod.all => 18.0,
-      };
-      PortfolioMetrics scaled(int count, Revenue revenue,
-              {PortfolioMetrics? previous}) =>
-          PortfolioMetrics(
-            downloads: (count * factor).round(),
-            revenue: Revenue(
-              usd: revenue.usd * factor,
-              unconverted: revenue.unconverted.map(
-                  (currency, amount) => MapEntry(currency, amount * factor)),
-            ),
-            previous: previous,
-          );
-
-      PortfolioMetrics sample(StoreOverview store) => scaled(
-            (store.downloads as Value<int>).value,
-            (store.revenue as Value<Revenue>).value,
-            // "All" has no period before it.
-            previous: period == PortfolioPeriod.all
-                ? null
-                : scaled(store.previousDownloads!, store.previousRevenue!),
-          );
-
-      final window = portfolioWindow(period, now);
-      return PortfolioOverview(window, {
-        for (final app in demoLinkedApps)
-          app.id: {
-            for (final store in _overview(app, now).stores)
-              if (store.linked) store.store: sample(store)
-          },
-      }, availableWindow: (
-        from: window.through.subtract(const Duration(days: 539)),
-        through: window.through,
-      ));
-    }),
+    // Los totales y el gráfico salen de este histórico, como en la app.
+    metricsHistoryProvider.overrideWith(() => _DemoMetrics(now)),
     overviewRefresherProvider.overrideWith(
       (ref) => (
               {required app,
@@ -489,5 +449,90 @@ AppOverview _overview(LinkedApp app, DateTime now) {
     google: card(Store.google, google),
     microsoft: card(Store.microsoft, microsoft),
     refreshedAt: now,
+  );
+}
+
+/// El histórico por días de la demo: los últimos 30 días y los 30 anteriores
+/// suman las cifras de [_overview]; más atrás, menos cada vez.
+class _DemoMetrics extends MetricsHistoryNotifier {
+  _DemoMetrics(this._now);
+  final DateTime _now;
+
+  @override
+  Future<MetricsHistories> build() async {
+    MetricsHistory of(Store store, String? Function(LinkedApp) id) =>
+        MetricsHistory(store: store, syncedAt: _now, products: {
+          for (final (i, app) in demoLinkedApps.indexed)
+            if (id(app) case final key?)
+              key: _demoProduct(
+                  _overview(app, _now)
+                      .stores
+                      .firstWhere((s) => s.store == store),
+                  _now,
+                  i * 3 + store.index),
+        });
+    return MetricsHistories(
+      apple: of(Store.apple, (a) => a.appleAppId),
+      google: of(Store.google, (a) => a.googlePackage),
+      microsoft: of(Store.microsoft, (a) => a.microsoftStoreId),
+    );
+  }
+
+  /// La demo no pide nada a las tiendas.
+  @override
+  Future<void> sync({bool force = false}) async {}
+}
+
+ProductHistory _demoProduct(StoreOverview store, DateTime now, int seed) {
+  final today = DateTime.utc(now.year, now.month, now.day);
+  DateTime ago(int days) =>
+      DateTime.utc(today.year, today.month, today.day - days);
+  // Reparte [total] entre los días de [from] a [to] (días atrás), con más los
+  // fines de semana. Redondea lo acumulado: la suma es exacta.
+  List<(DateTime, double)> spread(
+      double total, int from, int to, double unit, int salt) {
+    final weights = [
+      for (var i = from; i >= to; i--)
+        (ago(i).weekday >= 6 ? 1.18 : 1.0) *
+            (0.82 + ((i * i * 7 + i * 5 + (seed + salt) * 11) % 23) / 60),
+    ];
+    final sum = weights.fold(0.0, (a, b) => a + b);
+    var run = 0.0, given = 0.0;
+    return [
+      for (final (n, w) in weights.indexed)
+        () {
+          run += w;
+          final upTo = (total * run / sum / unit).round() * unit;
+          final value = upTo - given;
+          given = upTo;
+          return (ago(from - n), value);
+        }(),
+    ];
+  }
+
+  List<(DateTime, double)> series(
+          double current, double previous, double unit, int salt) =>
+      [
+        for (var block = 17; block >= 2; block--)
+          ...spread(previous * (1 - block * .045), block * 30 + 30,
+              block * 30 + 1, unit, salt),
+        ...spread(previous, 60, 31, unit, salt),
+        ...spread(current, 30, 1, unit, salt),
+      ];
+  final downloads = series((store.downloads as Value<int>).value.toDouble(),
+      store.previousDownloads!.toDouble(), 1, 0);
+  final revenue = series((store.revenue as Value<Revenue>).value.usd,
+      store.previousRevenue!.usd, .01, 5);
+  return ProductHistory(
+    downloads: MetricSeries(spans: [
+      for (final (day, v) in downloads) Span(day, day, v.round()),
+    ], pending: {
+      today
+    }),
+    revenue: MetricSeries(spans: [
+      for (final (day, v) in revenue) Span(day, day, {'USD': v}),
+    ], pending: {
+      today
+    }),
   );
 }

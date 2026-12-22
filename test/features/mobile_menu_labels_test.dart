@@ -89,6 +89,9 @@ void main() {
       ...demoOverrides(),
       demoControlsProvider.overrideWithValue((active: true, change: (_) {})),
     ]);
+    // Con el gráfico plegado la app queda a la vista.
+    await tester.tap(find.byKey(const ValueKey('trend-metric-downloads')));
+    await tester.pumpAndSettle();
     // El último «Demo Notes» es la cabecera de la app; los de antes son sus
     // borradores pendientes.
     await tester.ensureVisible(find.text('Demo Notes').last);
@@ -138,6 +141,8 @@ void main() {
       ...demoOverrides(),
       demoControlsProvider.overrideWithValue((active: true, change: (_) {})),
     ], child: const StoreDeskApp()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('trend-metric-downloads')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Demo Notes').last);
     await tester.pumpAndSettle();
