@@ -4929,10 +4929,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navGames => 'Juegos';
 
   @override
-  String get gamesSubtitle =>
-      'Logros y leaderboards de Game Center y Play Games. Store Desk los deja preparados: no los publica.';
-
-  @override
   String get gamesAchievements => 'Logros';
 
   @override
@@ -5075,9 +5071,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gamesInBoth => 'En las dos tiendas';
 
   @override
-  String get gamesUnapplied => 'Sin aplicar';
-
-  @override
   String get gamesUntitled => 'Sin nombre';
 
   @override
@@ -5101,9 +5094,6 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get gamesTexts => 'Textos e icono';
 
   @override
   String get gamesData => 'Datos';
@@ -5141,8 +5131,8 @@ class AppLocalizationsEs extends AppLocalizations {
         'currency': 'Moneda (código ISO)',
         'name': 'Nombre',
         'description': 'Descripción',
-        'beforeEarned': 'Descripción antes de conseguirlo',
-        'earned': 'Descripción al conseguirlo',
+        'beforeEarned': 'Antes de conseguirlo',
+        'earned': 'Al conseguirlo',
         'suffixSingular': 'Unidad en singular',
         'suffix': 'Unidad en plural',
         'formatterOverride': 'Formato en este idioma',
@@ -5266,6 +5256,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String gamesIconNone(int size) {
     return 'PNG o JPEG de $size × $size';
   }
+
+  @override
+  String get gamesIconMissing => 'Apple lo pide para enviarlo a revisión';
 
   @override
   String get gamesIconPick => 'Elegir';
@@ -5414,5 +5407,93 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String gamesZipSaved(String path) {
     return 'ZIP guardado: $path. Cuando lo importes, elimina esos logros del borrador.';
+  }
+
+  @override
+  String get gamesSetsShort => 'Grupos';
+
+  @override
+  String get gamesFilterClear => 'Quitar el filtro';
+
+  @override
+  String gamesRejected(String store) {
+    return '$store: rechazado';
+  }
+
+  @override
+  String get gamesDataEdit => 'Cambiar';
+
+  @override
+  String get gamesDataDone => 'Listo';
+
+  @override
+  String get gamesPairMenu => 'Emparejar con Google Play…';
+
+  @override
+  String gamesLocaleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesLocalesFlagged(int count) {
+    return '$count con avisos';
+  }
+
+  @override
+  String get gamesSummaryShown => 'Visible desde el principio';
+
+  @override
+  String get gamesSummaryOnce => 'Una sola vez';
+
+  @override
+  String get gamesSummaryRepeats => 'Varias veces';
+
+  @override
+  String gamesSummarySteps(String steps) {
+    return '$steps pasos';
+  }
+
+  @override
+  String get gamesSetupTitle => 'Trae los logros que ya tienes';
+
+  @override
+  String get gamesSetupBody =>
+      'Store Desk los lee de cada tienda. Nada cambia allí hasta que pulses Aplicar.';
+
+  @override
+  String gamesSetupRead(int achievements, int leaderboards) {
+    String _temp0 = intl.Intl.pluralLogic(
+      achievements,
+      locale: localeName,
+      other: '$achievements logros',
+      one: '1 logro',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      leaderboards,
+      locale: localeName,
+      other: '$leaderboards leaderboards',
+      one: '1 leaderboard',
+    );
+    return '$_temp0 y $_temp1 leídos';
+  }
+
+  @override
+  String get gamesSetupAppleKey => 'Con la clave de API que ya usas.';
+
+  @override
+  String get gamesSetupSave => 'Traer logros';
+
+  @override
+  String get gamesChangePlayId => 'Cambiar ID';
+
+  @override
+  String gamesNoIconIn(String locale) {
+    return 'Falta el icono en $locale';
   }
 }

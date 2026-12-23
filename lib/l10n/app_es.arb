@@ -3486,7 +3486,6 @@
     }
   },
   "navGames": "Juegos",
-  "gamesSubtitle": "Logros y leaderboards de Game Center y Play Games. Store Desk los deja preparados: no los publica.",
   "gamesAchievements": "Logros",
   "gamesLeaderboards": "Leaderboards",
   "gamesSets": "Grupos de leaderboards",
@@ -3587,7 +3586,6 @@
     }
   },
   "gamesInBoth": "En las dos tiendas",
-  "gamesUnapplied": "Sin aplicar",
   "gamesUntitled": "Sin nombre",
   "gamesStateNew": "Nuevo",
   "gamesArchived": "Archivado",
@@ -3599,11 +3597,10 @@
       }
     }
   },
-  "gamesTexts": "Textos e icono",
   "gamesData": "Datos",
   "gamesYes": "Sí",
   "gamesNo": "No",
-  "gamesField": "{field, select, vendorId{ID} referenceName{Nombre interno} points{Puntos} hidden{Oculto hasta conseguirlo} repeatable{Se puede conseguir varias veces} archived{Archivado} incremental{Por pasos} steps{Número de pasos} formatter{Formato de la puntuación} submission{Puntuación que cuenta} sort{Orden de las puntuaciones} scoreMin{Puntuación mínima} scoreMax{Puntuación máxima} visible{Visible para los jugadores} recurrenceStart{Empieza (UTC)} recurrenceDuration{Dura} recurrenceRule{Se repite cada} numberFormat{Formato de la puntuación} decimals{Decimales} currency{Moneda (código ISO)} name{Nombre} description{Descripción} beforeEarned{Descripción antes de conseguirlo} earned{Descripción al conseguirlo} suffixSingular{Unidad en singular} suffix{Unidad en plural} formatterOverride{Formato en este idioma} other{?}}",
+  "gamesField": "{field, select, vendorId{ID} referenceName{Nombre interno} points{Puntos} hidden{Oculto hasta conseguirlo} repeatable{Se puede conseguir varias veces} archived{Archivado} incremental{Por pasos} steps{Número de pasos} formatter{Formato de la puntuación} submission{Puntuación que cuenta} sort{Orden de las puntuaciones} scoreMin{Puntuación mínima} scoreMax{Puntuación máxima} visible{Visible para los jugadores} recurrenceStart{Empieza (UTC)} recurrenceDuration{Dura} recurrenceRule{Se repite cada} numberFormat{Formato de la puntuación} decimals{Decimales} currency{Moneda (código ISO)} name{Nombre} description{Descripción} beforeEarned{Antes de conseguirlo} earned{Al conseguirlo} suffixSingular{Unidad en singular} suffix{Unidad en plural} formatterOverride{Formato en este idioma} other{?}}",
   "@gamesField": {
     "placeholders": {
       "field": {
@@ -3644,6 +3641,7 @@
       }
     }
   },
+  "gamesIconMissing": "Apple lo pide para enviarlo a revisión",
   "gamesIconPick": "Elegir",
   "gamesIconUndo": "Quitar",
   "gamesIconAll": "Usar en todos los idiomas",
@@ -3764,6 +3762,70 @@
   "@gamesZipSaved": {
     "placeholders": {
       "path": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesSetsShort": "Grupos",
+  "gamesFilterClear": "Quitar el filtro",
+  "gamesRejected": "{store}: rechazado",
+  "@gamesRejected": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesDataEdit": "Cambiar",
+  "gamesDataDone": "Listo",
+  "gamesPairMenu": "Emparejar con Google Play…",
+  "gamesLocaleCount": "{count, plural, =1{1 idioma} other{{count} idiomas}}",
+  "@gamesLocaleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesLocalesFlagged": "{count} con avisos",
+  "@gamesLocalesFlagged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesSummaryShown": "Visible desde el principio",
+  "gamesSummaryOnce": "Una sola vez",
+  "gamesSummaryRepeats": "Varias veces",
+  "gamesSummarySteps": "{steps} pasos",
+  "@gamesSummarySteps": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesSetupTitle": "Trae los logros que ya tienes",
+  "gamesSetupBody": "Store Desk los lee de cada tienda. Nada cambia allí hasta que pulses Aplicar.",
+  "gamesSetupRead": "{achievements, plural, =1{1 logro} other{{achievements} logros}} y {leaderboards, plural, =1{1 leaderboard} other{{leaderboards} leaderboards}} leídos",
+  "@gamesSetupRead": {
+    "placeholders": {
+      "achievements": {
+        "type": "int"
+      },
+      "leaderboards": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesSetupAppleKey": "Con la clave de API que ya usas.",
+  "gamesSetupSave": "Traer logros",
+  "gamesChangePlayId": "Cambiar ID",
+  "gamesNoIconIn": "Falta el icono en {locale}",
+  "@gamesNoIconIn": {
+    "placeholders": {
+      "locale": {
         "type": "String"
       }
     }

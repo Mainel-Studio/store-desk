@@ -95,3 +95,43 @@ String gameHistoryLine(AppLocalizations l, Map<String, dynamic> d) {
         '${d['isNew'] == true ? l.gamesCreate(title) : title}',
   };
 }
+
+/// Los datos en una línea: «50 puntos · Oculto hasta conseguirlo · Una sola
+/// vez». Solo lo que cambia cómo se juega.
+String gameDataSummary(AppLocalizations l, GameView v) {
+  String option(GameField f) =>
+      v.value(f).isEmpty ? '' : l.gamesOption(v.value(f));
+  final apple = v.store == Store.apple;
+  return [
+    ...switch (v.kind) {
+      GameItemKind.achievement => [
+          if (v.value(GameField.points).isNotEmpty)
+            l.gamesPoints(v.value(GameField.points)),
+          v.flag(GameField.hidden)
+              ? l.gamesField(GameField.hidden.name)
+              : l.gamesSummaryShown,
+          if (apple)
+            v.flag(GameField.repeatable)
+                ? l.gamesSummaryRepeats
+                : l.gamesSummaryOnce,
+          if (v.flag(GameField.incremental))
+            l.gamesSummarySteps(v.value(GameField.steps)),
+        ],
+      GameItemKind.leaderboard => [
+          option(GameField.formatter),
+          option(GameField.numberFormat),
+          option(GameField.sort),
+          if (v.value(GameField.recurrenceRule).isNotEmpty) l.gamesRecurring,
+        ],
+      GameItemKind.set => [
+          v.value(GameField.referenceName),
+          v.value(GameField.vendorId)
+        ],
+    },
+    if (v.flag(GameField.archived)) l.gamesArchived,
+  ].where((x) => x.isNotEmpty).join(' · ');
+}
+
+/// «Falta el icono en de-DE».
+String gameMissingIconText(AppLocalizations l, GameProblem p) =>
+    l.gamesNoIconIn(p.locale ?? '');

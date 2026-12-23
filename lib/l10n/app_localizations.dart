@@ -7423,12 +7423,6 @@ abstract class AppLocalizations {
   /// **'Juegos'**
   String get navGames;
 
-  /// No description provided for @gamesSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Logros y leaderboards de Game Center y Play Games. Store Desk los deja preparados: no los publica.'**
-  String get gamesSubtitle;
-
   /// No description provided for @gamesAchievements.
   ///
   /// In es, this message translates to:
@@ -7597,12 +7591,6 @@ abstract class AppLocalizations {
   /// **'En las dos tiendas'**
   String get gamesInBoth;
 
-  /// No description provided for @gamesUnapplied.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin aplicar'**
-  String get gamesUnapplied;
-
   /// No description provided for @gamesUntitled.
   ///
   /// In es, this message translates to:
@@ -7627,12 +7615,6 @@ abstract class AppLocalizations {
   /// **'{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} inReview{En revisión} rejected{Rechazado} other{?}}'**
   String gamesState(String state);
 
-  /// No description provided for @gamesTexts.
-  ///
-  /// In es, this message translates to:
-  /// **'Textos e icono'**
-  String get gamesTexts;
-
   /// No description provided for @gamesData.
   ///
   /// In es, this message translates to:
@@ -7654,7 +7636,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesField.
   ///
   /// In es, this message translates to:
-  /// **'{field, select, vendorId{ID} referenceName{Nombre interno} points{Puntos} hidden{Oculto hasta conseguirlo} repeatable{Se puede conseguir varias veces} archived{Archivado} incremental{Por pasos} steps{Número de pasos} formatter{Formato de la puntuación} submission{Puntuación que cuenta} sort{Orden de las puntuaciones} scoreMin{Puntuación mínima} scoreMax{Puntuación máxima} visible{Visible para los jugadores} recurrenceStart{Empieza (UTC)} recurrenceDuration{Dura} recurrenceRule{Se repite cada} numberFormat{Formato de la puntuación} decimals{Decimales} currency{Moneda (código ISO)} name{Nombre} description{Descripción} beforeEarned{Descripción antes de conseguirlo} earned{Descripción al conseguirlo} suffixSingular{Unidad en singular} suffix{Unidad en plural} formatterOverride{Formato en este idioma} other{?}}'**
+  /// **'{field, select, vendorId{ID} referenceName{Nombre interno} points{Puntos} hidden{Oculto hasta conseguirlo} repeatable{Se puede conseguir varias veces} archived{Archivado} incremental{Por pasos} steps{Número de pasos} formatter{Formato de la puntuación} submission{Puntuación que cuenta} sort{Orden de las puntuaciones} scoreMin{Puntuación mínima} scoreMax{Puntuación máxima} visible{Visible para los jugadores} recurrenceStart{Empieza (UTC)} recurrenceDuration{Dura} recurrenceRule{Se repite cada} numberFormat{Formato de la puntuación} decimals{Decimales} currency{Moneda (código ISO)} name{Nombre} description{Descripción} beforeEarned{Antes de conseguirlo} earned{Al conseguirlo} suffixSingular{Unidad en singular} suffix{Unidad en plural} formatterOverride{Formato en este idioma} other{?}}'**
   String gamesField(String field);
 
   /// No description provided for @gamesIssue.
@@ -7710,6 +7692,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'PNG o JPEG de {size} × {size}'**
   String gamesIconNone(int size);
+
+  /// No description provided for @gamesIconMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple lo pide para enviarlo a revisión'**
+  String get gamesIconMissing;
 
   /// No description provided for @gamesIconPick.
   ///
@@ -7908,6 +7896,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'ZIP guardado: {path}. Cuando lo importes, elimina esos logros del borrador.'**
   String gamesZipSaved(String path);
+
+  /// No description provided for @gamesSetsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos'**
+  String get gamesSetsShort;
+
+  /// No description provided for @gamesFilterClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el filtro'**
+  String get gamesFilterClear;
+
+  /// No description provided for @gamesRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: rechazado'**
+  String gamesRejected(String store);
+
+  /// No description provided for @gamesDataEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get gamesDataEdit;
+
+  /// No description provided for @gamesDataDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get gamesDataDone;
+
+  /// No description provided for @gamesPairMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Emparejar con Google Play…'**
+  String get gamesPairMenu;
+
+  /// No description provided for @gamesLocaleCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String gamesLocaleCount(int count);
+
+  /// No description provided for @gamesLocalesFlagged.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con avisos'**
+  String gamesLocalesFlagged(int count);
+
+  /// No description provided for @gamesSummaryShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Visible desde el principio'**
+  String get gamesSummaryShown;
+
+  /// No description provided for @gamesSummaryOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Una sola vez'**
+  String get gamesSummaryOnce;
+
+  /// No description provided for @gamesSummaryRepeats.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias veces'**
+  String get gamesSummaryRepeats;
+
+  /// No description provided for @gamesSummarySteps.
+  ///
+  /// In es, this message translates to:
+  /// **'{steps} pasos'**
+  String gamesSummarySteps(String steps);
+
+  /// No description provided for @gamesSetupTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trae los logros que ya tienes'**
+  String get gamesSetupTitle;
+
+  /// No description provided for @gamesSetupBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk los lee de cada tienda. Nada cambia allí hasta que pulses Aplicar.'**
+  String get gamesSetupBody;
+
+  /// No description provided for @gamesSetupRead.
+  ///
+  /// In es, this message translates to:
+  /// **'{achievements, plural, =1{1 logro} other{{achievements} logros}} y {leaderboards, plural, =1{1 leaderboard} other{{leaderboards} leaderboards}} leídos'**
+  String gamesSetupRead(int achievements, int leaderboards);
+
+  /// No description provided for @gamesSetupAppleKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la clave de API que ya usas.'**
+  String get gamesSetupAppleKey;
+
+  /// No description provided for @gamesSetupSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer logros'**
+  String get gamesSetupSave;
+
+  /// No description provided for @gamesChangePlayId.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar ID'**
+  String get gamesChangePlayId;
+
+  /// No description provided for @gamesNoIconIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el icono en {locale}'**
+  String gamesNoIconIn(String locale);
 }
 
 class _AppLocalizationsDelegate

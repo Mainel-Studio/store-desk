@@ -28,6 +28,7 @@ class DeskLocaleList extends StatefulWidget {
     required this.itemKey,
     this.header,
     this.controller,
+    this.showSearch = true,
   });
 
   final List<DeskLocaleItem> items;
@@ -45,6 +46,9 @@ class DeskLocaleList extends StatefulWidget {
   /// Texto del buscador, si debe sobrevivir a la lista (p. ej. dentro de un
   /// grupo plegable). Sin él, la lista guarda el suyo.
   final TextEditingController? controller;
+
+  /// Sin buscador cuando los idiomas caben de un vistazo.
+  final bool showSearch;
 
   @override
   State<DeskLocaleList> createState() => _DeskLocaleListState();
@@ -110,19 +114,20 @@ class _DeskLocaleListState extends State<DeskLocaleList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(DeskSpace.xs),
-          child: TextField(
-            key: widget.searchKey,
-            controller: _search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: widget.searchHint,
-              prefixIcon: const Icon(Icons.search, size: DeskSize.smallIcon),
+        if (widget.showSearch)
+          Padding(
+            padding: const EdgeInsets.all(DeskSpace.xs),
+            child: TextField(
+              key: widget.searchKey,
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: widget.searchHint,
+                prefixIcon: const Icon(Icons.search, size: DeskSize.smallIcon),
+              ),
             ),
           ),
-        ),
         if (widget.header != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(

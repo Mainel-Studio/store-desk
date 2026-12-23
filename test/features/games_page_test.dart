@@ -59,6 +59,7 @@ class _Harness {
   GameSnapshot apple = appleGames();
   GameSnapshot google = googleGames();
   Object? appleError;
+  Object? googleError;
   int appleReads = 0;
   List<XFile> files = const [];
   (String, Uint8List)? zip;
@@ -86,7 +87,8 @@ class _Harness {
             if (appleError != null) throw appleError!;
             return apple;
           },
-          readGoogle: (_) async => google,
+          readGoogle: (_) async =>
+              googleError == null ? google : throw googleError!,
           usesGameCenter: (_) async => false,
           ops: GameOps(
             apple: (w) => stores.ops.apple(w),
@@ -122,6 +124,12 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// Abre un menú y pulsa una de sus opciones.
+Future<void> _menu(WidgetTester tester, String menu, String item) async {
+  await _tap(tester, _key(menu));
+  await _tap(tester, _key(item));
+}
+
 Future<void> _type(WidgetTester tester, String key, String text) async {
   final f = find.descendant(of: _key(key), matching: find.byType(TextField));
   await tester.ensureVisible(f);
@@ -147,12 +155,12 @@ void main() {
     expect(win, findsOneWidget);
     expect(find.descendant(of: win, matching: find.text('10 / 15 puntos')),
         findsOneWidget);
-    expect(find.text('Distinto en cada tienda: puntos'), findsOneWidget);
+    expect(
+        find.textContaining('Distinto en cada tienda: puntos'), findsOneWidget);
     expect(find.text('App Store: falta es-ES'), findsOneWidget);
-    expect(find.text('Solo en App Store'), findsOneWidget);
     expect(find.textContaining('2 logros, 30 de 1000 puntos'), findsOneWidget);
 
-    await _tap(tester, _key('games-filter-changed'));
+    await _menu(tester, 'games-more', 'games-filter-changed');
     expect(find.text('Ninguno con este filtro.'), findsOneWidget);
     await _tap(tester, _key('games-kind-leaderboard'));
     expect(find.text('Aún no hay ninguno.'), findsOneWidget);
@@ -164,10 +172,12 @@ void main() {
         app: const LinkedApp(id: 'g1', name: 'X', googlePackage: 'com.x'));
     await h.pump(tester);
     expect(_key('games-no-play-id'), findsOneWidget);
-    await _tap(tester, find.text('Añadir ID'));
-    await _tap(tester, _key('app-is-game'));
-    await tester.enterText(_key('app-play-games-id'), '98a7');
-    await _tap(tester, find.text('Guardar'));
+    // Sin nada elegido, el dato que falta se pide al lado de la lista.
+    expect(tester.widget<ButtonStyleButton>(_key('games-setup-save')).onPressed,
+        isNull);
+    await tester.enterText(_key('games-setup-id'), '98a7');
+    await tester.pumpAndSettle();
+    await _tap(tester, _key('games-setup-save'));
     expect(h.store.data.apps.single.playGamesId, '987');
     expect(h.store.data.apps.single.isGame, isTrue);
     expect(_key('games-no-play-id'), findsNothing);
@@ -278,7 +288,7 @@ void main() {
     expect(_key('games-list'), findsOneWidget);
   });
 
-  testWidgets('los idiomas van de uno en uno, como en Textos', (tester) async {
+  testWidgets('los idiomas van de uno en uno', (tester) async {
     final h = _Harness()
       ..apple = appleGames(achievements: [
         appleAchievement('a1', 'Win', locales: ['en-US', 'es-ES'])
@@ -287,29 +297,81 @@ void main() {
     await _tap(tester, _key('game-row-$_winKey'));
     expect(_key('game-$_winKey-en-US-name'), findsOneWidget);
     expect(_key('game-$_winKey-es-ES-name'), findsNothing);
-    await _tap(tester, _key('game-next'));
+    await _menu(tester, 'game-locale-menu', 'game-locale-es-ES');
     expect(_key('game-$_winKey-es-ES-name'), findsOneWidget);
     await _type(tester, 'game-$_winKey-es-ES-name', 'Gana');
-    expect(find.text('Con cambios · 1'), findsOneWidget);
+    await _tap(tester, _key('game-locale-menu'));
+    expect(find.text('1 cambio'), findsOneWidget);
     await _tap(tester, _key('game-locale-en-US'));
     expect(_key('game-$_winKey-en-US-name'), findsOneWidget);
     // Un idioma nuevo puede partir de otro.
-    await _tap(tester, _key('game-add-locale'));
+    await _menu(tester, 'game-locale-menu', 'game-add-locale');
     await _tap(tester, _key('add-locale-copy'));
     await _tap(tester, find.text('es-ES').last);
     await _tap(tester, _key('add-locale-confirm'));
     final added = h.draft.items[_winKey]!.locales.difference({'es-ES'}).single;
     expect(
         h.draft.items[_winKey]!.texts[(added, GameField.name)]!.value, 'Gana');
-    await _tap(tester, _key('game-remove-$added'));
+    await _menu(tester, 'game-locale-menu', 'game-remove-$added');
     expect(h.draft.items[_winKey]!.locales, {'es-ES'});
+  });
+
+  testWidgets('en ancho la ficha va al lado; en estrecho, detrás de la lista',
+      (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [
+        appleAchievement('a1', 'Win'),
+        appleAchievement('a2', 'Lose'),
+      ]);
+    await h.pump(tester);
+    // El primero sale ya abierto; elegir otro no quita la lista.
+    expect(_key('game-$_winKey-en-US-name'), findsOneWidget);
+    const lose = GameItemKey(Store.apple, GameItemKind.achievement, 'a2');
+    await _tap(tester, _key('game-row-$lose'));
+    expect(_key('game-$lose-en-US-name'), findsOneWidget);
+    expect(_key('games-list'), findsOneWidget);
+    expect(_key('game-back'), findsNothing);
+
+    tester.view.physicalSize = const Size(390, 1600);
+    await tester.pumpAndSettle();
+    expect(_key('games-list'), findsNothing);
+    await _tap(tester, _key('game-back'));
+    expect(_key('games-list'), findsOneWidget);
+    expect(_key('game-editor'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('archivar y descartar están en el menú de la ficha',
+      (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')]);
+    await h.pump(tester);
+    await _menu(tester, 'game-more', 'game-archived');
+    expect(h.draft.items[_winKey]!.data[GameField.archived]!.value, 'true');
+    await _menu(tester, 'games-more', 'games-filter-archived');
+    await _menu(tester, 'game-more', 'game-discard');
+    expect(h.draft.hasChanges, isFalse);
+  });
+
+  testWidgets('un ID de Play Games equivocado se corrige ahí mismo',
+      (tester) async {
+    final h = _Harness()..googleError = ApiException(404, 'NOT_FOUND');
+    await h.pump(tester);
+    await _tap(tester, find.text('Cambiar ID'));
+    h.googleError = null;
+    await tester.enterText(_key('games-setup-id'), '456');
+    await tester.pumpAndSettle();
+    await _tap(tester, _key('games-setup-save'));
+    expect(h.store.data.apps.single.playGamesId, '456');
+    expect(_key('games-setup'), findsNothing);
+    expect(_key('games-error-google'), findsNothing);
   });
 
   testWidgets('Recargar vuelve a leer la tienda', (tester) async {
     final h = _Harness();
     await h.pump(tester);
     final before = h.appleReads;
-    await _tap(tester, _key('games-reload'));
+    await _menu(tester, 'games-more', 'games-reload');
     expect(h.appleReads, before + 1);
   });
 
@@ -351,9 +413,14 @@ void main() {
           achievements: [appleAchievement('a1', 'Win', state: 'LIVE')]);
     await h.pump(tester);
     await _tap(tester, _key('game-row-$_winKey'));
-    final points = tester.widget<TextField>(find.descendant(
-        of: _key('game-$_winKey-points'), matching: find.byType(TextField)));
-    expect(points.enabled, isFalse);
+    expect(find.textContaining('10 puntos · Visible'), findsOneWidget);
+    await _tap(tester, _key('game-data-toggle'));
+    // Se lee: no parece un campo que se pueda rellenar.
+    final points = _key('game-$_winKey-points');
+    expect(
+        find.descendant(of: points, matching: find.text('10')), findsOneWidget);
+    expect(find.descendant(of: points, matching: find.byType(TextField)),
+        findsNothing);
     expect(find.text('Ya no se puede cambiar'), findsWidgets);
   });
 
@@ -401,6 +468,7 @@ void main() {
     await h.pump(tester);
     await _tap(tester, _key('games-kind-leaderboard'));
     await _tap(tester, _key('game-row-$key'));
+    await _tap(tester, _key('game-data-toggle'));
     await _tap(tester, _key('game-recurring'));
     var data = h.draft.items[key]!.data;
     expect(data[GameField.recurrenceRule]!.value, 'FREQ=WEEKLY;INTERVAL=1');
@@ -443,6 +511,7 @@ void main() {
       ..apple = appleGames(achievements: [appleAchievement('a1', 'Other')]);
     await h.pump(tester);
     await _tap(tester, _key('game-row-$_winKey'));
+    await _tap(tester, _key('game-data-toggle'));
     await _type(tester, 'game-$_winKey-referenceName', 'B');
     expect(h.draft.items[_winKey]!.data[GameField.referenceName]!.base, 'Win');
     await _tap(tester, _key('games-apply'));
@@ -468,12 +537,12 @@ void main() {
           googleGames(achievements: [googleAchievement('g1', 'Victory')]);
     await h.pump(tester);
     expect(find.text('Old'), findsNothing);
-    await _tap(tester, _key('games-filter-archived'));
-    expect(find.text('Old'), findsOneWidget);
-    await _tap(tester, _key('games-filter-all'));
+    await _menu(tester, 'games-more', 'games-filter-archived');
+    expect(find.text('Old'), findsWidgets);
+    await _menu(tester, 'games-more', 'games-filter-all');
     await _tap(tester, _key('game-row-$_winKey'));
-    await _tap(tester, _key('game-pair'));
-    await _tap(tester, find.text('Victory').last);
+    await _menu(tester, 'game-more', 'game-pair');
+    await _tap(tester, _key('game-pair-g1'));
     expect(h.draft.pairs, {'achievement|a1': 'g1'});
     expect(_key('game-store-google'), findsOneWidget);
     expect(h.draft.hasChanges, isFalse);
