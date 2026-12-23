@@ -5165,7 +5165,7 @@ class AppLocalizationsEn extends AppLocalizations {
         'memberMissing':
             'a leaderboard in the set does not exist in the store yet',
         'appliesWithoutReview':
-            'Already published: points, visibility and other details may change for players without review.',
+            'Already published: this may change for players without review.',
         'scoreRangeDeletes': 'Apple deletes the scores left out of the range.',
         'noImage': 'the icon is missing: Apple requires it for review',
         'sharedItem': 'Several apps share it: the change affects all of them.',

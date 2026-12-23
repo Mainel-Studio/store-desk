@@ -133,6 +133,9 @@ class _GamesPageState extends ConsumerState<GamesPage> {
         return;
       case ApplyNothingToSend(:final plan):
         await showGamePlanDialog(context, plan.$1);
+        // Lo que ya estaba igual en la tienda deja de estar pendiente.
+        await controller.update(
+            (d) => gamesAfterApply(d, plan.$1, const GameApplyResult([])));
       case ApplyStoreChanged():
         await showDialog<void>(
           context: context,
@@ -227,8 +230,8 @@ class _GamesPageState extends ConsumerState<GamesPage> {
             v.key.id: v.title
         });
     if (ids == null) return;
-    await _controller
-        .update((d) => d.withMembers(set.key.id, change?.base ?? base, ids));
+    // La base es lo que hay ahora: elegir otra vez resuelve un conflicto.
+    await _controller.update((d) => d.withMembers(set.key.id, base, ids));
   }
 
   Future<void> _zip(GameSnapshot? google, GameDraft draft) async {

@@ -50,7 +50,12 @@ void main() {
     expect(find.text('Demo Budget'), findsOneWidget);
 
     await nav('History');
-    for (final kind in ['Texts · 2', 'Versions · 2', 'Screenshots · 1']) {
+    for (final kind in [
+      'Texts · 2',
+      'Versions · 2',
+      'Screenshots · 1',
+      'Games · 1'
+    ]) {
       expect(find.text(kind), findsOneWidget);
     }
 
@@ -94,7 +99,22 @@ void main() {
     expect(apply, findsOneWidget);
     expect(tester.widget<ButtonStyleButton>(apply).onPressed, isNull);
 
+    // Demo Focus es la app con juegos; Demo Notes no enseña la sección.
+    expect(
+        find.descendant(of: side, matching: find.text('Games')), findsNothing);
     final scope = ProviderScope.containerOf(tester.element(side));
+    scope.read(selectedAppIdProvider.notifier).value = 'demo-focus';
+    await tester.pumpAndSettle();
+    await nav('Games');
+    expect(find.text('Seven-day streak'), findsOneWidget);
+    expect(find.textContaining('Different in each store'), findsOneWidget);
+    expect(
+        tester
+            .widget<ButtonStyleButton>(
+                find.byKey(const ValueKey('games-apply')))
+            .onPressed,
+        isNull);
+
     expect(scope.read(ascClientProvider), isNull);
     expect(scope.read(playClientProvider), isNull);
     final data = scope.read(localDataProvider).value!;

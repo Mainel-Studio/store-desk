@@ -312,7 +312,204 @@ void main() {
       final left = gamesAfterApply(d, p, r).items[_a('a1')]!;
       expect(left.locales, {'es-ES'});
       expect(left.texts[('es-ES', GameField.name)]!.value, 'First');
-      expect(left.texts[('es-ES', GameField.name)]!.base, '');
+      expect(r.results.single.iconsLost, {'en-US', 'es-ES'});
+      // Lo siguiente que se lee es la versión a medias: se completa.
+      final half = GameItem(
+          store: Store.apple,
+          kind: _ach,
+          id: 'a1',
+          state: GameItemState.liveChanged,
+          published: true,
+          versionId: 'v2',
+          versionState: 'PREPARE_FOR_SUBMISSION',
+          data: item.data,
+          locales: {'en-US': item.locales['en-US']!});
+      final again = await _plan(gamesAfterApply(d, p, r),
+          apple: appleGames(achievements: [half]));
+      expect(again.steps.single.blocked, isEmpty);
+      expect(jsonEncode(again.steps.single.requests.single.body),
+          allOf(contains('es-ES'), contains('Did First')));
+    });
+
+    test('creada la versión, si no se puede leer vuelven todos los idiomas',
+        () async {
+      final item = appleAchievement('a1', 'First',
+          state: 'LIVE', locales: ['en-US', 'es-ES']);
+      final d = GameDraft().withItem(_a('a1'),
+          (i) => i.withText('en-US', GameField.name, 'First', 'Winner'));
+      final snap = appleGames(achievements: [item]);
+      final p = await _plan(d, apple: snap);
+      final ops = FakeGameStores().ops;
+      final r = await applyGames(p, d,
+          requests: kGameRequests,
+          ops: GameOps(
+              apple: ops.apple,
+              google: ops.google,
+              upload: ops.upload,
+              readLocales: (_, __) => throw ApiException(500, 'caída')),
+          bytesOf: (i) async => Uint8List(0));
+      final next = gamesAfterApply(d, p, r);
+      expect(next.items[_a('a1')]!.locales, {'en-US', 'es-ES'});
+      expect(r.results.single.iconsLost, {'en-US', 'es-ES'});
+      // Si Apple sí copió los textos, no hay conflicto ni cambios de más.
+      final same = await _plan(next, apple: snap);
+      expect(same.steps.single.blocked, isEmpty);
+      expect(same.steps.single.changes, hasLength(1));
+    });
+
+    test('sin respuesta (estado 0) es desconocido y la dirección va sin firma',
+        () async {
+      final d = GameDraft()
+          .withItem(_g('new-1'), (_) => newAchievement(Store.google, 'One'));
+      final p = await _plan(d, google: googleGames());
+      final ops = FakeGameStores().ops;
+      final r = await applyGames(p, d,
+          requests: kGameRequests,
+          ops: GameOps(
+              apple: ops.apple,
+              google: (_) => throw const HttpException(
+                  'cortado, uri=https://x.test/u?sig=SECRET'),
+              upload: ops.upload,
+              readLocales: ops.readLocales),
+          bytesOf: (i) async => Uint8List(0));
+      expect(r.results.single.unknown, isTrue);
+      expect(r.results.single.error!.message, contains('https://x.test/u'));
+      expect(r.results.single.error!.message, isNot(contains('SECRET')));
+    });
+
+    test('un icono nuevo quita antes el que había', () async {
+      final d = GameDraft(library: [gameImage('i')])
+          .withItem(_a('a1'), (i) => i.withIcon('en-US', 'i'));
+      final p = await _plan(d,
+          apple: appleGames(achievements: [appleAchievement('a1', 'First')]));
+      final s = FakeGameStores();
+      await _apply(p, d, s);
+      expect([for (final w in s.sent) w.method], ['DELETE', 'POST', 'PATCH']);
+      expect(s.sent.first.url, endsWith('/img-en-US'));
+    });
+
+    test('los valores que se mandan son los que se eligen', () async {
+      Future<Map<String, dynamic>> body(
+          GameItemKey key, Map<GameField, String> data) async {
+        var d = key.kind == _ach
+            ? newAchievement(key.store, 'One', data: data)
+            : GameItemDraft().withText('en-US', GameField.name, '', 'One');
+        if (key.kind != _ach) {
+          for (final e in {
+            ...gameDefaults(key.store, key.kind),
+            if (key.store == Store.apple) ...{
+              GameField.referenceName: 'One',
+              GameField.vendorId: 'one',
+            },
+            ...data,
+          }.entries) {
+            d = d.withData(e.key, '', e.value);
+          }
+        }
+        final p = await _plan(GameDraft(items: {key: d}),
+            apple: appleGames(), google: googleGames());
+        expect(p.steps.single.blocked, isEmpty);
+        return p.steps.single.requests.first.body;
+      }
+
+      for (final (sort, order) in [
+        ('asc', 'SMALLER_IS_BETTER'),
+        ('desc', 'LARGER_IS_BETTER')
+      ]) {
+        expect(
+            (await body(
+                _g('new-1', _board), {GameField.sort: sort}))['scoreOrder'],
+            order);
+        expect(
+            jsonEncode(await body(_a('new-1', _board), {GameField.sort: sort})),
+            contains('"scoreSortType":"${sort.toUpperCase()}"'));
+      }
+      for (final (hidden, state) in [
+        ('true', 'HIDDEN'),
+        ('false', 'REVEALED')
+      ]) {
+        expect(
+            (await body(
+                _g('new-1'), {GameField.hidden: hidden}))['initialState'],
+            state);
+        // Apple pregunta lo contrario: si se ve antes de conseguirlo.
+        expect(jsonEncode(await body(_a('new-1'), {GameField.hidden: hidden})),
+            contains('"showBeforeEarned":${hidden != 'true'}'));
+      }
+      for (final (visible, v) in [
+        ('true', 'SHOW_FOR_ALL'),
+        ('false', 'HIDE_FOR_ALL')
+      ]) {
+        expect(
+            jsonEncode(
+                await body(_a('new-1', _board), {GameField.visible: visible})),
+            contains(v));
+      }
+    });
+
+    test('archivar lo publicado avisa de que no pasa por revisión', () async {
+      final d = GameDraft().withItem(
+          _a('a1'), (i) => i.withData(GameField.archived, 'false', 'true'));
+      final p = await _plan(d,
+          apple: appleGames(
+              achievements: [appleAchievement('a1', 'First', state: 'LIVE')]));
+      expect([for (final w in p.steps.single.warnings) w.issue],
+          [GameIssue.appliesWithoutReview]);
+      expect(jsonEncode(p.steps.single.requests.single.body),
+          contains('"archived":true'));
+    });
+
+    test('orden: avisa si hay algo publicado y no pisa uno que cambió',
+        () async {
+      GameSnapshot snap(List<String> ids) => appleGames(achievements: [
+            for (final i in ids) appleAchievement(i, i, state: 'LIVE')
+          ]);
+      final d = GameDraft().withOrder(_ach, ['a1', 'a2'], ['a2', 'a1']);
+      final ok = await _plan(d, apple: snap(['a1', 'a2']));
+      expect([for (final w in ok.steps.single.warnings) w.issue],
+          [GameIssue.appliesWithoutReview]);
+      final moved = await _plan(d, apple: snap(['a1', 'a3', 'a2']));
+      expect(_issues(moved.steps.single), [GameIssue.storeChanged]);
+      // Si ya está así, no hay paso y deja de estar pendiente.
+      final same = await _plan(d, apple: snap(['a2', 'a1']));
+      expect(same.steps, isEmpty);
+      expect(gamesAfterApply(d, same, const GameApplyResult([])).hasChanges,
+          isFalse);
+    });
+
+    test('límites: puntos totales al editar y número de elementos', () async {
+      final full = appleGames(achievements: [
+        for (var i = 0; i < 10; i++) appleAchievement('b$i', 'B$i', points: 100)
+      ]);
+      final edit = await _plan(
+          GameDraft().withItem(
+              _a('x'), (i) => i.withData(GameField.points, '10', '20')),
+          apple: appleGames(achievements: [
+            ...full.of(_ach),
+            appleAchievement('x', 'X'),
+          ]));
+      expect(_issues(edit.steps.single), [GameIssue.totalPoints]);
+      final many = await _plan(
+          GameDraft()
+              .withItem(_a('new-1'), (_) => newAchievement(Store.apple, 'One')),
+          apple: appleGames(achievements: [
+            for (var i = 0; i < 100; i++)
+              appleAchievement('b$i', 'B$i', points: 1)
+          ]));
+      expect(_issues(many.steps.single), [GameIssue.tooMany]);
+    });
+
+    test('ZIP: un icono de más de 1 MB no entra', () {
+      final d = GameDraft(
+              library: [gameImage('big', size: 512, bytes: 2 * 1024 * 1024)])
+          .withItem(_g('new-1'),
+              (_) => newAchievement(Store.google, 'One').withIcon('', 'big'));
+      expect(
+          planGameZip(d, googleGames(), defaultLocale: 'en-US')
+              .skipped
+              .single
+              .$2,
+          GameZipIssue.iconTooBig);
     });
 
     test('un fallo a mitad: lo creado conserva su id y lo demás sigue',

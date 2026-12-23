@@ -207,10 +207,12 @@ void main() {
 
     await _tap(tester, _key('games-apply'));
     expect(find.textContaining('sin enviarlos'), findsOneWidget);
+    expect(find.text('en-US · Nombre: Win → Winner'), findsOneWidget);
     await _tap(tester, _key('games-confirm-apply'));
     expect(h.stores.log, hasLength(1));
     expect(h.stores.log.single, startsWith('PATCH '));
     expect(_key('games-result-dialog'), findsOneWidget);
+    expect(find.textContaining('En App Store Connect queda'), findsOneWidget);
     expect(h.draft.hasChanges, isFalse);
     expect(h.store.data.history.single.kind, 'games');
   });
@@ -394,6 +396,84 @@ void main() {
     expect(h.zip!.$2.take(2), 'PK'.codeUnits);
     expect(h.draft.items, contains(key));
     expect(h.stores.sent, isEmpty);
+  });
+
+  testWidgets('volver a editar un dato no tapa un cambio de la tienda',
+      (tester) async {
+    final h = _Harness(
+        draft: GameDraft(items: {
+      _winKey: GameItemDraft().withData(GameField.referenceName, 'Win', 'A')
+    }))
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Other')]);
+    await h.pump(tester);
+    await _tap(tester, _key('game-row-$_winKey'));
+    await _type(tester, 'game-$_winKey-referenceName', 'B');
+    expect(h.draft.items[_winKey]!.data[GameField.referenceName]!.base, 'Win');
+    await _tap(tester, _key('games-apply'));
+    expect(_key('games-plan-dialog'), findsOneWidget);
+    expect(find.textContaining('ha cambiado en la tienda'), findsOneWidget);
+    expect(h.stores.sent, isEmpty);
+  });
+
+  testWidgets('elegir la pareja a mano y ver lo archivado', (tester) async {
+    final old = appleAchievement('a2', 'Old');
+    final h = _Harness()
+      ..apple = appleGames(achievements: [
+        appleAchievement('a1', 'Win'),
+        GameItem(
+            store: Store.apple,
+            kind: GameItemKind.achievement,
+            id: 'a2',
+            state: GameItemState.live,
+            data: {...old.data, GameField.archived: 'true'},
+            locales: old.locales),
+      ])
+      ..google =
+          googleGames(achievements: [googleAchievement('g1', 'Victory')]);
+    await h.pump(tester);
+    expect(find.text('Old'), findsNothing);
+    await _tap(tester, _key('games-filter-archived'));
+    expect(find.text('Old'), findsOneWidget);
+    await _tap(tester, _key('games-filter-all'));
+    await _tap(tester, _key('game-row-$_winKey'));
+    await _tap(tester, _key('game-pair'));
+    await _tap(tester, find.text('Victory').last);
+    expect(h.draft.pairs, {'achievement|a1': 'g1'});
+    expect(_key('game-store-google'), findsOneWidget);
+    expect(h.draft.hasChanges, isFalse);
+  });
+
+  test('la sección sale con la marca, el ID o Game Center en la ficha',
+      () async {
+    Future<bool> uses(LinkedApp app, {bool? center, bool fails = false}) async {
+      final c = ProviderContainer(retry: noRetry, overrides: [
+        localStoreProvider
+            .overrideWithValue(_MemoryStore(LocalData(apps: [app]))),
+        gameServiceOpsProvider.overrideWithValue((
+          readApple: (_) async => appleGames(),
+          readGoogle: (_) async => googleGames(),
+          usesGameCenter: (_) async =>
+              fails ? throw ApiException(500, 'caída') : center,
+          ops: FakeGameStores().ops,
+        )),
+      ]);
+      addTearDown(c.dispose);
+      await c.read(localDataProvider.future);
+      c.listen(usesGamesProvider(app.id), (_, __) {});
+      if (app.appleAppId != null) {
+        await c.read(gameCenterLookupProvider(app.appleAppId!).future);
+      }
+      return c.read(usesGamesProvider(app.id));
+    }
+
+    const plain = LinkedApp(id: 'x', name: 'X', appleAppId: '1');
+    expect(await uses(plain), isFalse);
+    expect(await uses(plain, center: true), isTrue);
+    expect(await uses(plain, fails: true), isFalse);
+    expect(
+        await uses(const LinkedApp(id: 'x', name: 'X', isGame: true)), isTrue);
+    expect(await uses(const LinkedApp(id: 'x', name: 'X', playGamesId: '1')),
+        isTrue);
   });
 
   testWidgets('en la demo no se puede aplicar', (tester) async {

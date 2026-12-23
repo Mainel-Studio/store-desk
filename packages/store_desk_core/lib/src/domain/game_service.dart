@@ -254,7 +254,10 @@ GameStep? _planItem(GameItemKey key, GameItemDraft d, List<GameView> all,
         if (_moved(view.stored(e.key), e.value))
           GameProblem(GameIssue.storeChanged, field: e.key),
       for (final e in d.texts.entries)
-        if (_moved(view.storedText(e.key.$1, e.key.$2), e.value))
+        // Un idioma que ya no está no tiene nada que pisar: pasa cuando una
+        // versión nueva se quedó a medias, y hay que volver a escribirlo.
+        if (item!.locales.containsKey(e.key.$1) &&
+            _moved(view.storedText(e.key.$1, e.key.$2), e.value))
           GameProblem(GameIssue.storeChanged,
               field: e.key.$2, locale: e.key.$1),
     ],
@@ -322,6 +325,9 @@ GameStep? _planMembers(String setId, GameListDraft d, GameSnapshot snap,
         const GameProblem(GameIssue.memberMissing),
     ],
     warnings: [
+      if (view.item?.published ?? false)
+        const GameProblem(GameIssue.appliesWithoutReview),
+      if (view.item?.shared ?? false) const GameProblem(GameIssue.sharedItem),
       if (names.keys.any((id) => !inSets.contains(id)))
         const GameProblem(GameIssue.leaderboardWithoutSet),
     ],
@@ -347,6 +353,12 @@ GameStep? _planOrder(GameItemKind kind, GameListDraft d, GameSnapshot snap) {
     changes: [GameChange(null, list(stored), list(d.value))],
     blocked: [
       if (!sameIds(stored, d.base)) const GameProblem(GameIssue.storeChanged),
+    ],
+    warnings: [
+      if (snap.of(kind).any((i) => i.published))
+        const GameProblem(GameIssue.appliesWithoutReview),
+      if (snap.ownerType == 'gameCenterGroups')
+        const GameProblem(GameIssue.sharedItem),
     ],
   );
 }
@@ -431,8 +443,14 @@ class _GameRun {
     }
   }
 
-  static ApiException _api(Object e) =>
-      e is ApiException ? e : ApiException(0, '$e');
+  /// Un corte de red nombra la dirección entera, y la de subida lleva una
+  /// firma: al historial va sin sus parámetros.
+  static ApiException _api(Object e) => e is ApiException
+      ? e
+      : ApiException(
+          0,
+          '$e'.replaceAllMapped(
+              RegExp(r'(https?://[^\s?]+)\?[^\s,)]*'), (m) => m[1]!));
 
   /// Sin respuesta o con un fallo de la tienda no se sabe si lo hizo.
   static bool _unknown(ApiException e) => e.status == 0 || e.status >= 500;
@@ -494,29 +512,41 @@ class _GameRun {
 
     // 2. Una versión en la que se puedan tocar los textos.
     var fresh = false;
-    if (versionId == null || (item?.needsNewVersion ?? false)) {
-      versionId = _idOf(await _apple(to.createVersion(kind, itemId)));
-      fresh = item != null;
-      if (fresh) {
-        // Apple no dice si la versión nueva copia los textos: se mira.
-        stored = await ops.readLocales(kind, versionId);
-      }
-    }
-
-    // 3. Los textos. En una versión nueva, también los que no se copiaron.
     final before = item?.locales ?? const <String, GameLocale>{};
-    final wanted = fresh ? view.locales : (d.locales.toList()..sort());
-    final ids = <String, String>{};
-    if (fresh) {
-      for (final l in wanted) {
-        if (!stored.containsKey(l)) {
+    if (versionId == null || (item?.needsNewVersion ?? false)) {
+      // Desde que la versión existe (o puede existir), sus idiomas e iconos
+      // están en el aire: se apuntan todos y se tachan al confirmarlos.
+      void owe() {
+        for (final l in item == null ? const <String>[] : view.locales) {
           p.pending[l] = {
             for (final f in gameFields(Store.apple, kind))
               if (f.localized && view.text(l, f).isNotEmpty) f: view.text(l, f)
           };
+          if (before[l]?.imageId != null && !d.icons.containsKey(l)) {
+            p.iconsLost.add(l);
+          }
         }
       }
+
+      try {
+        versionId = _idOf(await _apple(to.createVersion(kind, itemId)));
+      } catch (e) {
+        if (_unknown(_api(e))) owe();
+        rethrow;
+      }
+      fresh = item != null;
+      if (fresh) {
+        owe();
+        // Apple no dice si la versión nueva copia los textos: se mira.
+        stored = await ops.readLocales(kind, versionId);
+        p.pending.removeWhere((l, _) => stored.containsKey(l));
+        p.iconsLost.removeWhere((l) => stored[l]?.imageId != null);
+      }
     }
+
+    // 3. Los textos. En una versión nueva, también los que no se copiaron.
+    final wanted = fresh ? view.locales : (d.locales.toList()..sort());
+    final ids = <String, String>{};
     for (final l in wanted) {
       final now = stored[l];
       final texts = {
@@ -538,12 +568,6 @@ class _GameRun {
       }
       p.pending.remove(l);
       if (d.locales.contains(l)) p.locales.add(l);
-      if (fresh &&
-          before[l]?.imageId != null &&
-          now?.imageId == null &&
-          !d.icons.containsKey(l)) {
-        p.iconsLost.add(l);
-      }
     }
 
     // 4. Los iconos.
@@ -677,10 +701,7 @@ class _Recorder {
           return {
             for (final e
                 in (item?.locales ?? const <String, GameLocale>{}).entries)
-              e.key: GameLocale(
-                  id: '<idioma ${e.key}>',
-                  texts: e.value.texts,
-                  imageId: e.value.imageId),
+              e.key: GameLocale(id: '<idioma ${e.key}>', texts: e.value.texts),
           };
         },
       );
@@ -704,6 +725,17 @@ GameDraft gamesAfterApply(GameDraft now, GamePlan plan, GameApplyResult r) {
         ? plan.snapshots.apple
         : plan.snapshots.google;
     if (snap?.find(e.key) != null) next = next.withoutItem(e.key);
+  }
+  final apple = plan.snapshots.apple;
+  if (apple != null) {
+    next = next.copyWith(order: {
+      for (final e in next.order.entries)
+        if (!sameIds(apple.orderOf(e.key), e.value.value)) e.key: e.value
+    }, members: {
+      for (final e in next.members.entries)
+        if (!sameIds(apple.members[e.key] ?? const [], e.value.value))
+          e.key: e.value
+    });
   }
   for (final x in r.results) {
     final s = x.step;
@@ -736,7 +768,12 @@ GameDraft gamesAfterApply(GameDraft now, GamePlan plan, GameApplyResult r) {
                 e.key: e.value,
             for (final l in x.pendingLocales.entries)
               for (final t in l.value.entries)
-                (l.key, t.key): DraftValue(base: '', value: t.value),
+                (l.key, t.key): DraftValue(
+                    // La base es lo que había: si la versión no llegó a
+                    // crearse, lo que no cambia deja de contar como cambio.
+                    base:
+                        apple?.find(s.key)?.locales[l.key]?.texts[t.key] ?? '',
+                    value: t.value),
           },
           icons: {
             for (final e in d.icons.entries)

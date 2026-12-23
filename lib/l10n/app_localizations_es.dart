@@ -5177,7 +5177,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'memberMissing':
             'un leaderboard del grupo todavía no existe en la tienda',
         'appliesWithoutReview':
-            'Ya está publicado: puntos, visibilidad y demás datos pueden cambiar para los jugadores sin pasar por revisión.',
+            'Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.',
         'scoreRangeDeletes':
             'Apple borra las puntuaciones que queden fuera del rango.',
         'noImage': 'falta el icono: Apple lo pide para enviarlo a revisión',
