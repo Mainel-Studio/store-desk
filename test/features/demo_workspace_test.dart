@@ -81,6 +81,8 @@ void main() {
       final side = find.byType(SideNav);
       Future<void> tap(Finder target) async {
         await tester.ensureVisible(target);
+        // El desplazamiento se ve en el fotograma siguiente.
+        await tester.pumpAndSettle();
         await tester.tap(target);
         await tester.pumpAndSettle();
       }
