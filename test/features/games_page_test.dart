@@ -77,6 +77,7 @@ class _Harness {
         demoModeProvider.overrideWithValue(demo),
         shotLibraryProvider.overrideWithValue(library),
         shotFilePickerProvider.overrideWithValue(() async => files),
+        gameFilePickerProvider.overrideWithValue(() async => files),
         gameZipSaverProvider.overrideWithValue((name, bytes) async {
           zip = (name, bytes);
           return '/tmp/$name';
@@ -367,6 +368,53 @@ void main() {
     expect(_key('games-error-google'), findsNothing);
   });
 
+  testWidgets('importar logros de un archivo: elegir, ver y añadir',
+      (tester) async {
+    XFile file(String name, List<int> bytes) =>
+        XFile.fromData(Uint8List.fromList(bytes), name: name, path: name);
+    final h = _Harness()
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')]);
+    await h.pump(tester);
+    await _menu(tester, 'games-more', 'games-file');
+    await _tap(tester, _key('games-file-template'));
+    expect(h.zip!.$1, endsWith('.csv'));
+    final template = h.zip!.$2;
+
+    // Sin el CSV no se puede; el diálogo lo dice y deja elegir otra vez.
+    h.files = [file('first_win.png', testPng(1024, 1024))];
+    await _tap(tester, _key('games-file-pick'));
+    expect(_key('games-file-error'), findsOneWidget);
+
+    h.files = [
+      file(
+          'logros.zip',
+          storedZip({
+            'carpeta/logros.csv': template,
+            'carpeta/first_win.png': testPng(1024, 1024),
+            '__MACOSX/carpeta/._logros.csv': const [1, 2],
+          }))
+    ];
+    await _tap(tester, _key('games-file-pick'));
+    expect(_key('games-file-error'), findsNothing);
+    expect(find.text('2 logros nuevos · 2 idiomas · 1 icono'), findsOneWidget);
+    expect(find.textContaining('night_owl.png'), findsOneWidget);
+    expect(h.draft.items, isEmpty);
+
+    await _tap(tester, _key('games-file-import'));
+    expect(h.draft.items, hasLength(2));
+    expect(h.draft.items.values.first.icons.keys, ['en-US', 'es-ES']);
+    expect(h.library.bytesById, hasLength(1));
+    expect(find.text('2 logros añadidos al borrador.'), findsOneWidget);
+    expect(h.stores.sent, isEmpty);
+
+    // Otra vez el mismo archivo: ya existen todos.
+    await _menu(tester, 'games-more', 'games-file');
+    await _tap(tester, _key('games-file-pick'));
+    expect(
+        tester.widget<ButtonStyleButton>(_key('games-file-import')).onPressed,
+        isNull);
+  });
+
   testWidgets('Recargar vuelve a leer la tienda', (tester) async {
     final h = _Harness();
     await h.pump(tester);
@@ -610,6 +658,15 @@ void main() {
       }
       for (final f in GameFilter.values) {
         expect(l.gamesFilter(f.name), isNot('?'), reason: '$code $f');
+      }
+      for (final i in GameFileIssue.values) {
+        expect(l.gamesFileIssue(i.name, 'x'), isNot('x'), reason: '$code $i');
+      }
+      for (final e in [
+        ...GameFileError.values.map((e) => e.name),
+        ...['noCsv', 'manyCsv', 'badZip', 'tooBig'],
+      ]) {
+        expect(l.gamesFileRefused(e, 'x'), isNot('x'), reason: '$code $e');
       }
       for (final z in GameZipIssue.values) {
         expect(l.gamesZipIssue(z.name), isNot('?'), reason: '$code $z');

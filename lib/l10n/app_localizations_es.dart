@@ -5496,4 +5496,129 @@ class AppLocalizationsEs extends AppLocalizations {
   String gamesNoIconIn(String locale) {
     return 'Falta el icono en $locale';
   }
+
+  @override
+  String get gamesFileMenu => 'Importar logros de un archivo…';
+
+  @override
+  String get gamesFileTitle => 'Importar logros en App Store';
+
+  @override
+  String get gamesFileIntro =>
+      'Crea logros nuevos a partir de un CSV con una fila por logro e idioma. Los que ya existen no se tocan.';
+
+  @override
+  String get gamesFileIcons =>
+      'Elige a la vez el CSV y los iconos (PNG o JPEG de 1024 × 1024), o un ZIP con todo.';
+
+  @override
+  String get gamesFileTemplate => 'Guardar una plantilla';
+
+  @override
+  String gamesFileTemplateSaved(String path) {
+    return 'Plantilla guardada: $path';
+  }
+
+  @override
+  String get gamesFilePick => 'Elegir archivos…';
+
+  @override
+  String get gamesFilePickOther => 'Elegir otros…';
+
+  @override
+  String gamesFileRefused(String reason, String detail) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'noCsv': 'Falta el CSV con los logros.',
+        'manyCsv': 'Hay más de un CSV: $detail. Elige solo uno.',
+        'badZip':
+            'No se puede leer $detail: no es un ZIP válido o ocupa demasiado.',
+        'tooBig': '$detail es demasiado grande.',
+        'notUtf8': 'El CSV no está en UTF-8. Al guardarlo, elige «CSV UTF-8».',
+        'empty': 'El CSV está vacío.',
+        'missingColumns':
+            'Faltan columnas en la primera fila: $detail. La plantilla las trae todas.',
+        'badQuotes': 'Hay unas comillas sin cerrar en la línea $detail.',
+        'other': '$detail',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesFileFound(int count, int locales, int icons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logros nuevos',
+      one: '1 logro nuevo',
+      zero: 'Ningún logro nuevo',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      locales,
+      locale: localeName,
+      other: '$locales idiomas',
+      one: '1 idioma',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      icons,
+      locale: localeName,
+      other: '$icons iconos',
+      one: '1 icono',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
+  String gamesFileLine(int line, String text) {
+    return 'Línea $line: $text';
+  }
+
+  @override
+  String gamesFileIssue(String issue, String detail) {
+    String _temp0 = intl.Intl.selectLogic(
+      issue,
+      {
+        'noAchievement': 'falta el ID o el nombre interno; no se importa',
+        'badLocale':
+            'App Store no tiene el idioma «$detail»; ese logro no se importa',
+        'duplicateLocale': '$detail está repetido; ese logro no se importa',
+        'badYesNo':
+            'se esperaba «yes» o «no» ($detail); ese logro no se importa',
+        'conflict':
+            'no coincide con la fila de arriba ($detail); ese logro no se importa',
+        'exists': '«$detail» ya existe; no se toca',
+        'iconNotFound': 'no está el icono «$detail»; se importa sin él',
+        'other': '$detail',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesFileNext =>
+      'Se añaden al borrador. Después puedes revisarlos, simular y aplicar.';
+
+  @override
+  String gamesFileImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importar $count logros',
+      one: 'Importar 1 logro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logros añadidos al borrador.',
+      one: '1 logro añadido al borrador.',
+    );
+    return '$_temp0';
+  }
 }

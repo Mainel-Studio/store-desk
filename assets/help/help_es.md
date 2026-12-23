@@ -425,26 +425,38 @@ La sección aparece si la app tiene Game Center en su ficha publicada. Si no, ab
 ## Conectar Google Play
 
 1. En Play Console, abre el juego y ve a **Crecer › Servicios de juegos de Play › Configuración y gestión › Configuración**. Copia el **ID de proyecto** (solo números).
-2. En Store Desk, abre **Editar** en el menú de acciones de la app, activa **Es un juego** y pega el ID.
+2. En Store Desk, abre **Juegos**, pega el ID y pulsa **Traer logros**. Si la sección no aparece, abre **Editar** en el menú de acciones de la app y activa **Es un juego**.
 3. La cuenta de servicio necesita permiso para editar los juegos en Play Console › Usuarios y permisos.
 
 App Store no necesita nada más: se usa la misma clave de API. Si el juego aún no tiene Game Center, actívalo antes en App Store Connect.
 
+No hay que importar lo que ya tienes en las tiendas: Store Desk lo lee al abrir Juegos.
+
 ## Revisar
 
-- Cambia entre **Logros**, **Leaderboards** y **Grupos de leaderboards** (solo App Store).
-- **Por revisar** enseña los que tienen idiomas que faltan, datos distintos en cada tienda o que solo están en una.
-- Encima de la lista ves los puntos que llevas: App Store admite 1000 en total y Google Play 2000.
-- Si dos filas son el mismo logro con nombres distintos, abre la de App Store y elige su **Pareja en Google Play**.
+- Cambia entre **Logros**, **Leaderboards** y **Grupos** (solo App Store). Elige uno en la lista y su ficha se abre al lado.
+- **⋯ › Por revisar** enseña los que tienen idiomas que faltan, iconos que faltan o datos distintos en cada tienda. Quita el filtro con la ✕.
+- Debajo de la lista ves los puntos que llevas: App Store admite 1000 en total y Google Play 2000.
+- Si dos filas son el mismo logro con nombres distintos, abre la de App Store y usa **⋯ › Emparejar con Google Play…**.
 
 ## Crear y editar
 
-Pulsa **Nuevo logro** (o **Nuevo leaderboard**, o **Nuevo grupo**) o abre una fila. Puedes cambiar los datos y los textos de cada idioma, y añadir idiomas. **Crear también en…** copia a la otra tienda un elemento que solo está en una.
+Pulsa **Nuevo logro** (o **Nuevo leaderboard**, o **Nuevo grupo**) o elige uno de la lista. Los textos van primero: cambia de idioma en el desplegable, que también sirve para añadir o quitar idiomas. Los puntos y el resto de datos están abajo, en **Datos › Cambiar**. **Crear también en…** copia a la otra tienda un elemento que solo está en una.
 
 - Los campos bloqueados ya no se pueden cambiar porque el elemento está publicado.
-- **Archivado** (App Store) lo quita del juego sin borrarlo. Store Desk no borra logros ni leaderboards.
+- **⋯ › Archivado** (App Store) lo quita del juego sin borrarlo. Store Desk no borra logros ni leaderboards.
 - **Se repite** (App Store) pone a cero un leaderboard cada cierto tiempo.
 - **⋯ › Reordenar en App Store** cambia el orden en que los ven los jugadores.
+
+## Importar logros nuevos de un archivo
+
+Para crear muchos logros de App Store a la vez, usa **⋯ › Importar logros de un archivo…**. Hace falta un CSV en UTF-8 con una fila por logro e idioma; **Guardar una plantilla** te da uno con ejemplos (no está en iPhone ni iPad).
+
+- **id**, **reference_name**, **points**, **hidden** y **repeatable** son del logro: basta con ponerlos en su primera fila. En las demás, repite el **id** o déjalo vacío.
+- **locale**, **name**, **before_earned** y **earned** son de cada idioma.
+- **icon** es el nombre del archivo del icono. Si solo lo pones en un idioma, vale para todos.
+
+Elige a la vez el CSV y los iconos, o un ZIP con todo. Antes de importar ves qué entra y qué no. Los logros que ya existen no se tocan, y nada se envía hasta que pulses **Aplicar**. En Google Play, importa los logros desde Play Console, que sí admite los iconos.
 
 ## Iconos
 

@@ -5,6 +5,7 @@ import '../../data/local/shot_library.dart';
 import '../../l10n.dart';
 import '../../local_repositories.dart';
 import '../../providers.dart';
+import 'games_file_import.dart';
 
 /// Lo que Juegos hace con el borrador y las tiendas, sin interfaz: la página
 /// pregunta y enseña diálogos.
@@ -122,6 +123,16 @@ class GamesController {
     await update((d) => d.withImage(img).withItem(
         v.key, (i) => locales.fold(i, (x, loc) => x.withIcon(loc, img.id))));
     return null;
+  }
+
+  /// Copia los iconos a la biblioteca y añade los logros al borrador.
+  Future<void> importFile(GameFileRead file) async {
+    final library = _ref.read(shotLibraryProvider);
+    final images = <String, LibraryImage>{};
+    for (final e in file.bytes.entries) {
+      images[e.key] = await library.add(app.id, e.key, e.value, DateTime.now());
+    }
+    await update((d) => importGameFile(d, file.plan, images));
   }
 
   /// Relee las tiendas con cambios y calcula el plan.

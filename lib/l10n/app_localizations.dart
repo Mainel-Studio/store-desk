@@ -8010,6 +8010,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Falta el icono en {locale}'**
   String gamesNoIconIn(String locale);
+
+  /// No description provided for @gamesFileMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar logros de un archivo…'**
+  String get gamesFileMenu;
+
+  /// No description provided for @gamesFileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar logros en App Store'**
+  String get gamesFileTitle;
+
+  /// No description provided for @gamesFileIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea logros nuevos a partir de un CSV con una fila por logro e idioma. Los que ya existen no se tocan.'**
+  String get gamesFileIntro;
+
+  /// No description provided for @gamesFileIcons.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige a la vez el CSV y los iconos (PNG o JPEG de 1024 × 1024), o un ZIP con todo.'**
+  String get gamesFileIcons;
+
+  /// No description provided for @gamesFileTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar una plantilla'**
+  String get gamesFileTemplate;
+
+  /// No description provided for @gamesFileTemplateSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla guardada: {path}'**
+  String gamesFileTemplateSaved(String path);
+
+  /// No description provided for @gamesFilePick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivos…'**
+  String get gamesFilePick;
+
+  /// No description provided for @gamesFilePickOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir otros…'**
+  String get gamesFilePickOther;
+
+  /// No description provided for @gamesFileRefused.
+  ///
+  /// In es, this message translates to:
+  /// **'{reason, select, noCsv{Falta el CSV con los logros.} manyCsv{Hay más de un CSV: {detail}. Elige solo uno.} badZip{No se puede leer {detail}: no es un ZIP válido o ocupa demasiado.} tooBig{{detail} es demasiado grande.} notUtf8{El CSV no está en UTF-8. Al guardarlo, elige «CSV UTF-8».} empty{El CSV está vacío.} missingColumns{Faltan columnas en la primera fila: {detail}. La plantilla las trae todas.} badQuotes{Hay unas comillas sin cerrar en la línea {detail}.} other{{detail}}}'**
+  String gamesFileRefused(String reason, String detail);
+
+  /// No description provided for @gamesFileFound.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún logro nuevo} =1{1 logro nuevo} other{{count} logros nuevos}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}'**
+  String gamesFileFound(int count, int locales, int icons);
+
+  /// No description provided for @gamesFileLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea {line}: {text}'**
+  String gamesFileLine(int line, String text);
+
+  /// No description provided for @gamesFileIssue.
+  ///
+  /// In es, this message translates to:
+  /// **'{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} exists{«{detail}» ya existe; no se toca} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}'**
+  String gamesFileIssue(String issue, String detail);
+
+  /// No description provided for @gamesFileNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añaden al borrador. Después puedes revisarlos, simular y aplicar.'**
+  String get gamesFileNext;
+
+  /// No description provided for @gamesFileImport.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Importar 1 logro} other{Importar {count} logros}}'**
+  String gamesFileImport(int count);
+
+  /// No description provided for @gamesFileAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 logro añadido al borrador.} other{{count} logros añadidos al borrador.}}'**
+  String gamesFileAdded(int count);
 }
 
 class _AppLocalizationsDelegate

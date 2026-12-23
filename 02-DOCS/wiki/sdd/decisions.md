@@ -509,3 +509,8 @@ topic: sdd
   enseñar algo distinto de lo que se manda.
 - **Iconos de Google por ZIP**: la API dejó de aceptarlos. El ZIP lleva solo los logros nuevos del
   borrador, porque Google no dice que la importación actualice los que ya existen.
+- **Lista y ficha juntas** (Manel, entre tres propuestas): la ficha tenía unos 30 controles. No sigue
+  a Textos, que tiene muchos campos por idioma; un logro tiene tres.
+- **Importar logros solo para App Store**: Play Console ya importa los de Google con sus iconos, que la
+  API no admite. Formato propio en CSV, con una fila por logro e idioma, porque Apple no tiene uno.
+- **Una fila mala deja fuera su logro entero**, no se importa a medias; un icono que falta solo avisa.

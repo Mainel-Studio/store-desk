@@ -5482,4 +5482,130 @@ class AppLocalizationsEn extends AppLocalizations {
   String gamesNoIconIn(String locale) {
     return 'Icon missing in $locale';
   }
+
+  @override
+  String get gamesFileMenu => 'Import achievements from a file…';
+
+  @override
+  String get gamesFileTitle => 'Import achievements into App Store';
+
+  @override
+  String get gamesFileIntro =>
+      'Creates new achievements from a CSV with one row per achievement and language. Existing ones are left as they are.';
+
+  @override
+  String get gamesFileIcons =>
+      'Choose the CSV and the icons together (1024 × 1024 PNG or JPEG), or a ZIP with everything.';
+
+  @override
+  String get gamesFileTemplate => 'Save a template';
+
+  @override
+  String gamesFileTemplateSaved(String path) {
+    return 'Template saved: $path';
+  }
+
+  @override
+  String get gamesFilePick => 'Choose files…';
+
+  @override
+  String get gamesFilePickOther => 'Choose others…';
+
+  @override
+  String gamesFileRefused(String reason, String detail) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'noCsv': 'The CSV with the achievements is missing.',
+        'manyCsv': 'There is more than one CSV: $detail. Choose just one.',
+        'badZip': 'Can’t read $detail: it isn’t a valid ZIP or it is too big.',
+        'tooBig': '$detail is too big.',
+        'notUtf8':
+            'The CSV isn’t in UTF-8. When you save it, choose “CSV UTF-8”.',
+        'empty': 'The CSV is empty.',
+        'missingColumns':
+            'Columns missing in the first row: $detail. The template has them all.',
+        'badQuotes': 'A quote isn’t closed on line $detail.',
+        'other': '$detail',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesFileFound(int count, int locales, int icons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new achievements',
+      one: '1 new achievement',
+      zero: 'No new achievements',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      locales,
+      locale: localeName,
+      other: '$locales languages',
+      one: '1 language',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      icons,
+      locale: localeName,
+      other: '$icons icons',
+      one: '1 icon',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
+  String gamesFileLine(int line, String text) {
+    return 'Line $line: $text';
+  }
+
+  @override
+  String gamesFileIssue(String issue, String detail) {
+    String _temp0 = intl.Intl.selectLogic(
+      issue,
+      {
+        'noAchievement': 'the ID or internal name is missing; not imported',
+        'badLocale':
+            'App Store has no language “$detail”; that achievement isn’t imported',
+        'duplicateLocale':
+            '$detail is repeated; that achievement isn’t imported',
+        'badYesNo':
+            'expected “yes” or “no” ($detail); that achievement isn’t imported',
+        'conflict':
+            'doesn’t match the row above ($detail); that achievement isn’t imported',
+        'exists': '“$detail” already exists; left as it is',
+        'iconNotFound': 'the icon “$detail” isn’t there; imported without it',
+        'other': '$detail',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesFileNext =>
+      'They are added to the draft. Then you can check them, simulate and apply.';
+
+  @override
+  String gamesFileImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count achievements',
+      one: 'Import 1 achievement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count achievements added to the draft.',
+      one: '1 achievement added to the draft.',
+    );
+    return '$_temp0';
+  }
 }

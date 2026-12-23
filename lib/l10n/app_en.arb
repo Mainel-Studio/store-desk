@@ -1797,5 +1797,84 @@
         "type": "String"
       }
     }
+  },
+  "gamesFileMenu": "Import achievements from a file…",
+  "gamesFileTitle": "Import achievements into App Store",
+  "gamesFileIntro": "Creates new achievements from a CSV with one row per achievement and language. Existing ones are left as they are.",
+  "gamesFileIcons": "Choose the CSV and the icons together (1024 × 1024 PNG or JPEG), or a ZIP with everything.",
+  "gamesFileTemplate": "Save a template",
+  "gamesFileTemplateSaved": "Template saved: {path}",
+  "@gamesFileTemplateSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFilePick": "Choose files…",
+  "gamesFilePickOther": "Choose others…",
+  "gamesFileRefused": "{reason, select, noCsv{The CSV with the achievements is missing.} manyCsv{There is more than one CSV: {detail}. Choose just one.} badZip{Can’t read {detail}: it isn’t a valid ZIP or it is too big.} tooBig{{detail} is too big.} notUtf8{The CSV isn’t in UTF-8. When you save it, choose “CSV UTF-8”.} empty{The CSV is empty.} missingColumns{Columns missing in the first row: {detail}. The template has them all.} badQuotes{A quote isn’t closed on line {detail}.} other{{detail}}}",
+  "@gamesFileRefused": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFileFound": "{count, plural, =0{No new achievements} =1{1 new achievement} other{{count} new achievements}} · {locales, plural, =1{1 language} other{{locales} languages}} · {icons, plural, =1{1 icon} other{{icons} icons}}",
+  "@gamesFileFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "locales": {
+        "type": "int"
+      },
+      "icons": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesFileLine": "Line {line}: {text}",
+  "@gamesFileLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFileIssue": "{issue, select, noAchievement{the ID or internal name is missing; not imported} badLocale{App Store has no language “{detail}”; that achievement isn’t imported} duplicateLocale{{detail} is repeated; that achievement isn’t imported} badYesNo{expected “yes” or “no” ({detail}); that achievement isn’t imported} conflict{doesn’t match the row above ({detail}); that achievement isn’t imported} exists{“{detail}” already exists; left as it is} iconNotFound{the icon “{detail}” isn’t there; imported without it} other{{detail}}}",
+  "@gamesFileIssue": {
+    "placeholders": {
+      "issue": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFileNext": "They are added to the draft. Then you can check them, simulate and apply.",
+  "gamesFileImport": "{count, plural, =1{Import 1 achievement} other{Import {count} achievements}}",
+  "@gamesFileImport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesFileAdded": "{count, plural, =1{1 achievement added to the draft.} other{{count} achievements added to the draft.}}",
+  "@gamesFileAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

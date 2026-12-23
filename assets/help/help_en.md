@@ -425,26 +425,38 @@ The section appears if the app's published page has Game Center. If not, open **
 ## Connect Google Play
 
 1. In Play Console, open the game and go to **Grow › Play Games Services › Setup and management › Configuration**. Copy the **project ID** (numbers only).
-2. In Store Desk, open **Edit** in the app's actions menu, turn on **This is a game** and paste the ID.
+2. In Store Desk, open **Games**, paste the ID and click **Bring in achievements**. If the section isn't there, open **Edit** in the app's actions menu and turn on **This is a game**.
 3. The service account needs permission to edit games in Play Console › Users and permissions.
 
 The App Store needs nothing else: the same API key is used. If the game does not have Game Center yet, turn it on in App Store Connect first.
 
+You don't need to import what is already in the stores: Store Desk reads it when you open Games.
+
 ## Review
 
-- Switch between **Achievements**, **Leaderboards** and **Leaderboard sets** (App Store only).
-- **To review** shows those with missing languages, different details in each store, or that are in only one store.
-- Above the list you see the points used: the App Store allows 1000 in total and Google Play 2000.
-- If two rows are the same achievement under different names, open the App Store one and choose its **Match in Google Play**.
+- Switch between **Achievements**, **Leaderboards** and **Sets** (App Store only). Choose one in the list and its details open next to it.
+- **⋯ › To review** shows those with missing languages, missing icons or different details in each store. Remove the filter with the ✕.
+- Below the list you see the points used: the App Store allows 1000 in total and Google Play 2000.
+- If two rows are the same achievement under different names, open the App Store one and use **⋯ › Match with Google Play…**.
 
 ## Create and edit
 
-Click **New achievement** (or **New leaderboard**, or **New set**) or open a row. You can change the details and the texts of each language, and add languages. **Also create in…** copies to the other store an item that is in only one.
+Click **New achievement** (or **New leaderboard**, or **New set**) or choose one in the list. Texts come first: switch language in the drop-down, which also adds or removes languages. Points and the other details are below, in **Details › Change**. **Also create in…** copies to the other store an item that is in only one.
 
 - Locked fields can no longer be changed because the item is published.
-- **Archived** (App Store) removes it from the game without deleting it. Store Desk does not delete achievements or leaderboards.
+- **⋯ › Archived** (App Store) removes it from the game without deleting it. Store Desk does not delete achievements or leaderboards.
 - **Recurring** (App Store) resets a leaderboard every so often.
 - **⋯ › Reorder in App Store** changes the order players see.
+
+## Import new achievements from a file
+
+To create many App Store achievements at once, use **⋯ › Import achievements from a file…**. You need a UTF-8 CSV with one row per achievement and language; **Save a template** gives you one with examples (not on iPhone or iPad).
+
+- **id**, **reference_name**, **points**, **hidden** and **repeatable** belong to the achievement: its first row is enough. In the others, repeat the **id** or leave it empty.
+- **locale**, **name**, **before_earned** and **earned** belong to each language.
+- **icon** is the file name of the icon. If you give it in one language only, it is used for all.
+
+Choose the CSV and the icons together, or a ZIP with everything. Before importing you see what goes in and what doesn't. Existing achievements are left as they are, and nothing is sent until you click **Apply**. For Google Play, import achievements in Play Console, which does accept icons.
 
 ## Icons
 

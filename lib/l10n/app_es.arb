@@ -3829,5 +3829,84 @@
         "type": "String"
       }
     }
+  },
+  "gamesFileMenu": "Importar logros de un archivo…",
+  "gamesFileTitle": "Importar logros en App Store",
+  "gamesFileIntro": "Crea logros nuevos a partir de un CSV con una fila por logro e idioma. Los que ya existen no se tocan.",
+  "gamesFileIcons": "Elige a la vez el CSV y los iconos (PNG o JPEG de 1024 × 1024), o un ZIP con todo.",
+  "gamesFileTemplate": "Guardar una plantilla",
+  "gamesFileTemplateSaved": "Plantilla guardada: {path}",
+  "@gamesFileTemplateSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFilePick": "Elegir archivos…",
+  "gamesFilePickOther": "Elegir otros…",
+  "gamesFileRefused": "{reason, select, noCsv{Falta el CSV con los logros.} manyCsv{Hay más de un CSV: {detail}. Elige solo uno.} badZip{No se puede leer {detail}: no es un ZIP válido o ocupa demasiado.} tooBig{{detail} es demasiado grande.} notUtf8{El CSV no está en UTF-8. Al guardarlo, elige «CSV UTF-8».} empty{El CSV está vacío.} missingColumns{Faltan columnas en la primera fila: {detail}. La plantilla las trae todas.} badQuotes{Hay unas comillas sin cerrar en la línea {detail}.} other{{detail}}}",
+  "@gamesFileRefused": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFileFound": "{count, plural, =0{Ningún logro nuevo} =1{1 logro nuevo} other{{count} logros nuevos}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}",
+  "@gamesFileFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "locales": {
+        "type": "int"
+      },
+      "icons": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesFileLine": "Línea {line}: {text}",
+  "@gamesFileLine": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFileIssue": "{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} exists{«{detail}» ya existe; no se toca} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}",
+  "@gamesFileIssue": {
+    "placeholders": {
+      "issue": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFileNext": "Se añaden al borrador. Después puedes revisarlos, simular y aplicar.",
+  "gamesFileImport": "{count, plural, =1{Importar 1 logro} other{Importar {count} logros}}",
+  "@gamesFileImport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesFileAdded": "{count, plural, =1{1 logro añadido al borrador.} other{{count} logros añadidos al borrador.}}",
+  "@gamesFileAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

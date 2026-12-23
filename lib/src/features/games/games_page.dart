@@ -15,6 +15,7 @@ import '../../providers.dart';
 import 'game_editor.dart';
 import 'games_controller.dart';
 import 'games_dialogs.dart';
+import 'games_file_import.dart';
 import 'games_labels.dart';
 import 'games_setup.dart';
 
@@ -226,6 +227,33 @@ class _GamesPageState extends ConsumerState<GamesPage> {
     setState(() => _setup = false);
   }
 
+  Future<void> _importFile(List<GameView> existing) async {
+    final l = context.l10n;
+    final before = _controller.draft().items.keys.toSet();
+    final file = await showGameFileImport(context, app, existing);
+    if (file == null || !mounted) return;
+    try {
+      await _controller.importFile(file);
+    } catch (e) {
+      _snack(errorText(l, e));
+      return;
+    }
+    // Si no se pudo guardar, el aviso ya ha salido.
+    final added = _controller
+        .draft()
+        .items
+        .keys
+        .where((k) => !before.contains(k))
+        .toList();
+    if (added.isEmpty || !mounted) return;
+    setState(() {
+      _filter = GameFilter.all;
+      _open = added.first;
+      _setup = false;
+    });
+    _snack(l.gamesFileAdded(added.length));
+  }
+
   Future<void> _reorder(GameSnapshot apple, GameDraft draft) async {
     final kind = _kind;
     final base = apple.orderOf(kind);
@@ -407,6 +435,15 @@ class _GamesPageState extends ConsumerState<GamesPage> {
                   icon: const Icon(Icons.more_horiz, size: DeskSize.icon),
                   onSelected: (run) => run(),
                   itemBuilder: (_) => [
+                    if (_hasApple && _kind == GameItemKind.achievement) ...[
+                      PopupMenuItem(
+                          key: const ValueKey('games-file'),
+                          value: () => _importFile(appleViews),
+                          // Sin leer la tienda no se sabe cuáles ya existen.
+                          enabled: stores.contains(Store.apple),
+                          child: Text(l.gamesFileMenu)),
+                      const PopupMenuDivider(),
+                    ],
                     for (final f in GameFilter.values)
                       CheckedPopupMenuItem(
                           key: ValueKey('games-filter-${f.name}'),

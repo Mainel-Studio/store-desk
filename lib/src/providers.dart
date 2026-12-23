@@ -762,14 +762,32 @@ final gameZipSaverProvider =
         (ref) => (name, bytes) async {
               final loc = await getSaveLocation(
                 suggestedName: name,
-                acceptedTypeGroups: const [
-                  XTypeGroup(label: 'ZIP', extensions: ['zip'])
+                acceptedTypeGroups: [
+                  if (name.split('.').last case final ext)
+                    XTypeGroup(label: ext.toUpperCase(), extensions: [ext])
                 ],
               );
               if (loc == null) return null;
               await File(loc.path).writeAsBytes(bytes, flush: true);
               return loc.path;
             });
+
+/// Elige el CSV de logros con sus iconos, o un ZIP con todo.
+final gameFilePickerProvider = Provider<Future<List<XFile>> Function()>(
+    (ref) => () => openFiles(acceptedTypeGroups: const [
+          XTypeGroup(label: 'CSV / ZIP / PNG / JPEG', extensions: [
+            'csv',
+            'zip',
+            'png',
+            'jpg',
+            'jpeg'
+          ], uniformTypeIdentifiers: [
+            'public.comma-separated-values-text',
+            'public.zip-archive',
+            'public.png',
+            'public.jpeg'
+          ]),
+        ]));
 
 // ------------------------------------------------- Capturas (fase 5)
 

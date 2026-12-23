@@ -29,6 +29,9 @@ cambiarlos desde Store Desk.
    iconos) para importarlo en Play Console, porque la API de Google no admite iconos.
 5. Solo en Apple: cambiar el orden, archivar y recuperar, crear leaderboards periódicos y crear
    grupos de leaderboards con sus miembros.
+6. Crear muchos logros de App Store a la vez desde un CSV (una fila por logro e idioma) con sus
+   iconos, o un ZIP con todo (Manel, 2026-12-23). Se ve antes qué entra y qué no, los que ya existen
+   no se tocan y todo queda en el borrador. Para Google se usa la importación de Play Console.
 
 ## Qué resultado obtiene
 
@@ -52,6 +55,12 @@ cambiarlos desde Store Desk.
 - Los datos que Apple no guarda en la versión (puntos, oculto, repetible, archivado) pueden
   aplicarse sin revisión: se avisa en la confirmación.
 - Ampliar o estrechar el rango de puntuaciones borra puntuaciones de fuera del rango: se avisa.
+
+## Pantalla (elegida por Manel el 2026-12-23)
+
+«Lista y ficha juntas»: https://claude.ai/artifact/HhxfhfzmeyqWuyWKijW2BU. La lista va a la izquierda
+y la ficha a la derecha; en estrecho, una detrás de otra. En la ficha, primero los textos con su
+icono, el idioma en un desplegable, los datos en un resumen y lo ocasional en «⋯».
 
 ## Fuera de alcance
 
