@@ -7468,7 +7468,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesNew.
   ///
   /// In es, this message translates to:
-  /// **'{kind}: nuevo'**
+  /// **'{kind, select, achievement{Nuevo logro} leaderboard{Nuevo leaderboard} set{Nuevo grupo} other{?}}'**
   String gamesNew(String kind);
 
   /// No description provided for @gamesReorder.
@@ -7476,12 +7476,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reordenar en App Store'**
   String get gamesReorder;
-
-  /// No description provided for @gamesReread.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver a leer las tiendas'**
-  String get gamesReread;
 
   /// No description provided for @gamesPendingItems.
   ///
@@ -7633,6 +7627,12 @@ abstract class AppLocalizations {
   /// **'{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} inReview{En revisión} rejected{Rechazado} other{?}}'**
   String gamesState(String state);
 
+  /// No description provided for @gamesTexts.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos e icono'**
+  String get gamesTexts;
+
   /// No description provided for @gamesData.
   ///
   /// In es, this message translates to:
@@ -7734,18 +7734,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Google no deja cambiarlo desde fuera: hazlo en Play Console.'**
   String get gamesGoogleIconNote;
-
-  /// No description provided for @gamesStored.
-  ///
-  /// In es, this message translates to:
-  /// **'En la tienda: {text}'**
-  String gamesStored(String text);
-
-  /// No description provided for @gamesAddLocale.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir idioma'**
-  String get gamesAddLocale;
 
   /// No description provided for @gamesRemoveLocale.
   ///

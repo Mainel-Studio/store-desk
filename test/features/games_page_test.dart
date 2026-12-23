@@ -192,7 +192,7 @@ void main() {
     await _type(tester, 'game-$_winKey-en-US-name', 'Winner');
     expect(h.draft.items[_winKey]!.texts[('en-US', GameField.name)]!.value,
         'Winner');
-    expect(find.textContaining('En la tienda: Win'), findsOneWidget);
+    expect(find.byTooltip('Descartar este cambio'), findsWidgets);
 
     await _tap(tester, _key('games-simulate'));
     expect(_key('games-plan-dialog'), findsOneWidget);
@@ -262,6 +262,7 @@ void main() {
     expect(_key('game-store-google'), findsOneWidget);
     expect(find.text('añade al menos un idioma'), findsOneWidget);
     await _tap(tester, _key('game-add-locale'));
+    await _tap(tester, _key('add-locale-confirm'));
     expect(find.textContaining('obligatorio'), findsWidgets);
     const a = GameItemKey(Store.apple, GameItemKind.achievement, 'new-1');
     await _type(tester, 'game-$a-referenceName', 'First');
@@ -275,6 +276,41 @@ void main() {
     await _tap(tester, _key('games-discard-confirm'));
     expect(h.draft.hasChanges, isFalse);
     expect(_key('games-list'), findsOneWidget);
+  });
+
+  testWidgets('los idiomas van de uno en uno, como en Textos', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [
+        appleAchievement('a1', 'Win', locales: ['en-US', 'es-ES'])
+      ]);
+    await h.pump(tester);
+    await _tap(tester, _key('game-row-$_winKey'));
+    expect(_key('game-$_winKey-en-US-name'), findsOneWidget);
+    expect(_key('game-$_winKey-es-ES-name'), findsNothing);
+    await _tap(tester, _key('game-next'));
+    expect(_key('game-$_winKey-es-ES-name'), findsOneWidget);
+    await _type(tester, 'game-$_winKey-es-ES-name', 'Gana');
+    expect(find.text('Con cambios · 1'), findsOneWidget);
+    await _tap(tester, _key('game-locale-en-US'));
+    expect(_key('game-$_winKey-en-US-name'), findsOneWidget);
+    // Un idioma nuevo puede partir de otro.
+    await _tap(tester, _key('game-add-locale'));
+    await _tap(tester, _key('add-locale-copy'));
+    await _tap(tester, find.text('es-ES').last);
+    await _tap(tester, _key('add-locale-confirm'));
+    final added = h.draft.items[_winKey]!.locales.difference({'es-ES'}).single;
+    expect(
+        h.draft.items[_winKey]!.texts[(added, GameField.name)]!.value, 'Gana');
+    await _tap(tester, _key('game-remove-$added'));
+    expect(h.draft.items[_winKey]!.locales, {'es-ES'});
+  });
+
+  testWidgets('Recargar vuelve a leer la tienda', (tester) async {
+    final h = _Harness();
+    await h.pump(tester);
+    final before = h.appleReads;
+    await _tap(tester, _key('games-reload'));
+    expect(h.appleReads, before + 1);
   });
 
   testWidgets('copiar a la otra tienda deja la pareja hecha', (tester) async {
@@ -515,6 +551,9 @@ void main() {
         for (final u in GameRecurrenceUnit.values) u.name,
       ]) {
         expect(l.gamesOption(o), isNot(o), reason: '$code $o');
+      }
+      for (final k in GameItemKind.values) {
+        expect(l.gamesNew(k.name), isNot('?'), reason: '$code $k');
       }
       expect(gameHistoryLine(l, const {'step': 'order'}), isNotEmpty);
     }

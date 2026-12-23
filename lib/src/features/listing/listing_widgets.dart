@@ -185,25 +185,27 @@ class _ListingFieldCellState extends State<ListingFieldCell> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Flexible(
-              child: Text(widget.label,
-                  style: theme.textTheme.labelLarge,
-                  overflow: TextOverflow.ellipsis),
-            ),
-            const SizedBox(width: DeskSpace.xs),
-            if (isDraft)
-              Text(l.listingDraftMark,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: DeskStatus.of(context).warning)),
-            if (!widget.editable)
-              Padding(
-                padding: const EdgeInsets.only(left: DeskSpace.xs),
-                child: Text(l.listingReadOnly,
-                    style:
-                        TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+            Expanded(
+                child: Row(children: [
+              Flexible(
+                child: Text(widget.label,
+                    style: theme.textTheme.labelLarge,
+                    overflow: TextOverflow.ellipsis),
               ),
-            const Spacer(),
+              const SizedBox(width: DeskSpace.xs),
+              if (isDraft)
+                Text(l.listingDraftMark,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: DeskStatus.of(context).warning)),
+              if (!widget.editable)
+                Padding(
+                  padding: const EdgeInsets.only(left: DeskSpace.xs),
+                  child: Text(l.listingReadOnly,
+                      style:
+                          TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                ),
+            ])),
             Text('$length/${widget.limit}',
                 style: DeskType.numeric.copyWith(
                     color: length > widget.limit

@@ -439,7 +439,7 @@ App Store no necesita nada más: se usa la misma clave de API. Si el juego aún 
 
 ## Crear y editar
 
-Pulsa **Logros: nuevo** (o Leaderboards, o Grupos) o abre una fila. Puedes cambiar los datos y los textos de cada idioma, y añadir idiomas. **Crear también en…** copia a la otra tienda un elemento que solo está en una.
+Pulsa **Nuevo logro** (o **Nuevo leaderboard**, o **Nuevo grupo**) o abre una fila. Puedes cambiar los datos y los textos de cada idioma, y añadir idiomas. **Crear también en…** copia a la otra tienda un elemento que solo está en una.
 
 - Los campos bloqueados ya no se pueden cambiar porque el elemento está publicado.
 - **Archivado** (App Store) lo quita del juego sin borrarlo. Store Desk no borra logros ni leaderboards.

@@ -188,8 +188,7 @@ class _GamesPageState extends ConsumerState<GamesPage> {
     final allowed = _kind == GameItemKind.set ? const [Store.apple] : stores;
     final pick = allowed.length == 1
         ? allowed
-        : await pickGameStores(
-            context, l.gamesNew(gameKindLabel(l, _kind)), allowed);
+        : await pickGameStores(context, l.gamesNew(_kind.name), allowed);
     if (pick == null || !mounted) return;
     final key = await _controller.create(_kind, pick);
     if (mounted) setState(() => _open = key);
@@ -287,6 +286,13 @@ class _GamesPageState extends ConsumerState<GamesPage> {
           subtitle: open == null ? l.gamesSubtitle : null,
           actions: [
             if (open == null)
+              TextButton.icon(
+                key: const ValueKey('games-reload'),
+                onPressed: () => _controller.reread(),
+                icon: const Icon(Icons.refresh, size: DeskSize.smallIcon),
+                label: Text(l.listingReload),
+              ),
+            if (open == null)
               FilledButton.icon(
                 key: const ValueKey('games-new'),
                 onPressed: stores.isEmpty ||
@@ -295,7 +301,7 @@ class _GamesPageState extends ConsumerState<GamesPage> {
                     ? null
                     : () => _create(stores),
                 icon: const Icon(Icons.add, size: DeskSize.smallIcon),
-                label: Text(l.gamesNew(gameKindLabel(l, _kind))),
+                label: Text(l.gamesNew(_kind.name)),
               ),
             if (open == null)
               PopupMenuButton<String>(
@@ -325,7 +331,6 @@ class _GamesPageState extends ConsumerState<GamesPage> {
                         key: const ValueKey('games-zip'),
                         value: 'zip',
                         child: Text(l.gamesZip)),
-                  PopupMenuItem(value: 'reread', child: Text(l.gamesReread)),
                 ],
               ),
           ],

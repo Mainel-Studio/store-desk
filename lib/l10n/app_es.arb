@@ -3493,7 +3493,7 @@
   "gamesIsGame": "Es un juego (logros y leaderboards)",
   "gamesPlayId": "ID de proyecto de Play Games",
   "gamesPlayIdHelp": "Está en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Configuración. Solo números. La cuenta de servicio necesita permiso para editar los juegos.",
-  "gamesNew": "{kind}: nuevo",
+  "gamesNew": "{kind, select, achievement{Nuevo logro} leaderboard{Nuevo leaderboard} set{Nuevo grupo} other{?}}",
   "@gamesNew": {
     "placeholders": {
       "kind": {
@@ -3502,7 +3502,6 @@
     }
   },
   "gamesReorder": "Reordenar en App Store",
-  "gamesReread": "Volver a leer las tiendas",
   "gamesPendingItems": "{count, plural, =1{1 elemento} other{{count} elementos}}",
   "@gamesPendingItems": {
     "placeholders": {
@@ -3600,6 +3599,7 @@
       }
     }
   },
+  "gamesTexts": "Textos e icono",
   "gamesData": "Datos",
   "gamesYes": "Sí",
   "gamesNo": "No",
@@ -3648,15 +3648,6 @@
   "gamesIconUndo": "Quitar",
   "gamesIconAll": "Usar en todos los idiomas",
   "gamesGoogleIconNote": "Google no deja cambiarlo desde fuera: hazlo en Play Console.",
-  "gamesStored": "En la tienda: {text}",
-  "@gamesStored": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
-  "gamesAddLocale": "Añadir idioma",
   "gamesRemoveLocale": "Quitar este idioma",
   "gamesCreateIn": "Crear también en {store}",
   "@gamesCreateIn": {

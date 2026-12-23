@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
+import '../../design_system/desk_locale_list.dart';
+import '../../design_system/desk_review_pieces.dart';
 import '../../design_system/desk_store.dart';
 import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
-import '../../l10n_locales.dart';
 import '../../providers.dart';
+import '../listing/listing_sections.dart' show ListingLocaleFilter;
+import '../listing/listing_widgets.dart' show ListingAddLocaleDialog;
 import 'games_controller.dart';
 import 'games_labels.dart';
 
@@ -49,6 +52,10 @@ class GameEditor extends StatefulWidget {
 
 class _GameEditorState extends State<GameEditor> {
   Store? _store;
+
+  /// El idioma que se ve y el filtro de la lista, como en Textos.
+  String? _locale;
+  ListingLocaleFilter _filter = ListingLocaleFilter.all;
 
   GamesController get _c => widget.controller;
 
@@ -110,6 +117,12 @@ class _GameEditorState extends State<GameEditor> {
                 },
                 child: Text(l.gamesCreateIn(other.label)),
               ),
+            TextButton.icon(
+              key: const ValueKey('game-add-locale'),
+              onPressed: () => _addLocale(view, row.of(other), all),
+              icon: const Icon(Icons.add, size: DeskSize.smallIcon),
+              label: Text(l.listingAddLocale),
+            ),
             if (view.changed)
               TextButton(
                 key: const ValueKey('game-discard'),
@@ -143,33 +156,56 @@ class _GameEditorState extends State<GameEditor> {
             ),
           ),
         ],
-        const SizedBox(height: DeskSpace.lg),
-        for (final loc in view.locales) ...[
-          _locale(l, view, loc, problems),
-          const SizedBox(height: DeskSpace.lg),
-        ],
-        _AddLocale(
-          key: ValueKey('game-add-locale-${view.key}'),
-          options: [
-            for (final x in gameStoreLocales(view.store))
-              if (!view.locales.contains(x)) x
-          ],
-          // Un idioma existe en el borrador desde que tiene un campo; se
-          // parte de los textos de la otra tienda si los hay.
-          onAdd: (x) => _addLocale(view, row.of(other), x),
-        ),
+        const SizedBox(height: DeskSpace.md),
+        if (view.locales.isNotEmpty) _localePanes(l, view, problems),
       ],
     );
   }
 
-  void _addLocale(GameView view, GameView? other, String locale) {
+  Future<void> _addLocale(
+      GameView view, GameView? other, List<GameView> all) async {
+    final options = [
+      for (final x in gameStoreLocales(view.store))
+        if (!view.locales.contains(x)) x
+    ];
+    if (options.isEmpty) return;
+    // Primero los que ya usa el juego y el inglés; después, los demás.
+    final likely = {
+      for (final o in other?.locales ?? const <String>[])
+        if (gameLocaleFor(view.store, o) case final x?) x,
+      for (final v in all) ...v.locales,
+      'en-US',
+    };
+    final pick = await showDialog<({String locale, String? copyFrom})>(
+      context: context,
+      builder: (_) => ListingAddLocaleDialog(
+        store: view.store,
+        options: [
+          for (final x in likely)
+            if (options.contains(x)) x,
+          for (final x in options)
+            if (!likely.contains(x)) x,
+        ],
+        sources: view.locales,
+      ),
+    );
+    if (pick == null || !mounted) return;
+    final locale = pick.locale;
+    final copy = pick.copyFrom;
+    // Sin copiar de otro idioma, se parte de los textos de la otra tienda.
     final from = other?.locales
         .where((o) => gameLocaleFor(view.store, o) == locale)
         .firstOrNull;
-    final texts = from == null
-        ? const <GameField, String>{}
-        : gameTextsFor(other!, from, view.store);
-    _c.update((d) => d.withItem(view.key, (i) {
+    final texts = copy != null
+        ? gameTextsFor(view, copy, view.store)
+        : from == null
+            ? const <GameField, String>{}
+            : gameTextsFor(other!, from, view.store);
+    setState(() {
+      _locale = locale;
+      _filter = ListingLocaleFilter.all;
+    });
+    await _c.update((d) => d.withItem(view.key, (i) {
           var next = i.copyWith(texts: {
             ...i.texts,
             // Vacío a propósito: es un idioma nuevo por rellenar.
@@ -223,8 +259,9 @@ class _GameEditorState extends State<GameEditor> {
           GameField.decimals => format != 'TIME_DURATION',
           _ => !_recurrence.contains(f),
         };
-    return DeskGroup(
-      header: l.gamesData,
+    return _Card(
+      title: l.gamesData,
+      divided: true,
       children: [
         for (final f in gameFields(v.store, v.kind))
           if (!f.localized && shown(f))
@@ -263,43 +300,174 @@ class _GameEditorState extends State<GameEditor> {
     );
   }
 
-  Widget _locale(AppLocalizations l, GameView v, String locale,
+  /// La lista de idiomas a la izquierda (arriba en un iPhone) y el elegido
+  /// en el centro, igual que en Textos.
+  Widget _localePanes(
+      AppLocalizations l, GameView v, List<GameProblem> problems) {
+    final locales = v.locales;
+    final selected = locales.contains(_locale) ? _locale! : locales.first;
+    final warnings = gameWarnings(v, widget.draft);
+    int changes(String x) => [
+          for (final e in v.draft?.texts.entries ??
+              const <MapEntry<(String, GameField), DraftValue>>[])
+            if (e.key.$1 == x && e.value.value != v.storedText(x, e.key.$2)) e,
+          if (v.draft?.icons.containsKey(x) ?? false) x,
+        ].length;
+    int errors(String x) => problems.where((p) => p.locale == x).length;
+    int notes(String x) =>
+        errors(x) + warnings.where((p) => p.locale == x).length;
+    bool isNew(String x) => v.item?.locales[x] == null;
+    bool keep(String x, ListingLocaleFilter f) => switch (f) {
+          ListingLocaleFilter.all => true,
+          ListingLocaleFilter.changed => changes(x) > 0 || isNew(x),
+          ListingLocaleFilter.issues => notes(x) > 0,
+        };
+    final list = DeskLocaleList(
+      items: [
+        for (final x in locales)
+          if (keep(x, _filter))
+            DeskLocaleItem(
+                x,
+                errors(x) > 0
+                    ? DeskCellState.problem
+                    : notes(x) > 0
+                        ? DeskCellState.missing
+                        : changes(x) > 0
+                            ? DeskCellState.changed
+                            : DeskCellState.same,
+                note: [
+                  if (isNew(x)) l.listingLocaleNoteNew,
+                  if (changes(x) > 0) l.listingLocaleChanges(changes(x)),
+                  if (notes(x) > 0) l.listingLocaleIssues(notes(x)),
+                ].join(' · ')),
+      ],
+      selected: selected,
+      onSelected: (x) => setState(() => _locale = x),
+      searchHint: l.shotsSearchLabel,
+      searchKey: const ValueKey('game-locales-search'),
+      itemKey: (x) => ValueKey('game-locale-$x'),
+      header: DeskFilterChips<ListingLocaleFilter>(
+        options: [
+          for (final (f, label) in [
+            (ListingLocaleFilter.all, l.listingFilterAll),
+            (ListingLocaleFilter.changed, l.listingFilterChanged),
+            (ListingLocaleFilter.issues, l.listingFilterIssues),
+          ])
+            DeskFilterOption(f, label, locales.where((x) => keep(x, f)).length,
+                key: ValueKey('game-locale-filter-${f.name}')),
+        ],
+        selected: _filter,
+        onSelected: (f) => setState(() => _filter = f),
+      ),
+    );
+    final centre = _localeBlock(l, v, selected, problems);
+    return LayoutBuilder(builder: (context, c) {
+      if (c.maxWidth < 760) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Outline(
+              child: DeskCollapsibleGroup(
+                title: l.shotsLocalesTitle,
+                subtitle: selected,
+                child: list,
+              ),
+            ),
+            const SizedBox(height: DeskSpace.md),
+            centre,
+          ],
+        );
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 240, child: _Outline(child: list)),
+        const SizedBox(width: DeskSpace.lg),
+        Expanded(child: centre),
+      ]);
+    });
+  }
+
+  Widget _localeBlock(AppLocalizations l, GameView v, String locale,
       List<GameProblem> problems) {
     final isNew = v.item?.locales[locale] == null;
-    return DeskGroup(
-      header: '${localeName(context, locale)} · $locale',
+    final touched = v.draft?.locales.contains(locale) ?? false;
+    final locales = v.locales;
+    final i = locales.indexOf(locale);
+    void go(int to) => setState(() => _locale = locales[to]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final f in gameFields(v.store, v.kind))
-          if (f.localized && f != GameField.formatterOverride)
-            _GameTextField(
-              key: ValueKey('game-${v.key}-$locale-${f.name}'),
-              label: gameFieldLabel(l, f, store: v.store, kind: v.kind),
-              value: v.text(locale, f),
-              stored: isNew ? null : v.storedText(locale, f),
-              limit: v.store != Store.google
-                  ? null
-                  : f == GameField.name
-                      ? kGoogleGameNameMax
-                      : f == GameField.description
-                          ? kGoogleGameDescriptionMax
-                          : null,
-              problems: [
-                for (final p in problems)
-                  if (p.field == f && p.locale == locale) p
+        Wrap(
+          spacing: DeskSpace.md,
+          runSpacing: DeskSpace.xs,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Semantics(
+              header: true,
+              child: DeskLocaleName(locale,
+                  nameStyle: Theme.of(context).textTheme.headlineSmall),
+            ),
+            Wrap(
+              spacing: DeskSpace.xs,
+              runSpacing: DeskSpace.xs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (isNew || touched)
+                  TextButton(
+                    key: ValueKey('game-remove-$locale'),
+                    onPressed: () => _c.update((d) =>
+                        d.withItem(v.key, (i) => i.withoutLocale(locale))),
+                    child: Text(
+                        isNew ? l.gamesRemoveLocale : l.listingDiscardLocale),
+                  ),
+                OutlinedButton.icon(
+                  key: const ValueKey('game-prev'),
+                  onPressed: i == 0 ? null : () => go(i - 1),
+                  icon:
+                      const Icon(Icons.chevron_left, size: DeskSize.smallIcon),
+                  label: Text(l.shotsPrevLocale),
+                ),
+                OutlinedButton.icon(
+                  key: const ValueKey('game-next'),
+                  onPressed: i == locales.length - 1 ? null : () => go(i + 1),
+                  icon:
+                      const Icon(Icons.chevron_right, size: DeskSize.smallIcon),
+                  label: Text(l.shotsNextLocale),
+                ),
               ],
-              onChanged: (x) => _c.setText(v, locale, f, x),
             ),
-        if (v.store == Store.apple) _icon(l, v, locale),
-        if (isNew)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              key: ValueKey('game-remove-$locale'),
-              onPressed: () => _c.update(
-                  (d) => d.withItem(v.key, (i) => i.withoutLocale(locale))),
-              child: Text(l.gamesRemoveLocale),
-            ),
-          ),
+          ],
+        ),
+        const SizedBox(height: DeskSpace.md),
+        _Card(
+          title: v.store == Store.apple ? l.gamesTexts : l.navTexts,
+          children: [
+            for (final f in gameFields(v.store, v.kind))
+              if (f.localized && f != GameField.formatterOverride)
+                _GameTextField(
+                  key: ValueKey('game-${v.key}-$locale-${f.name}'),
+                  label: gameFieldLabel(l, f, store: v.store, kind: v.kind),
+                  value: v.text(locale, f),
+                  stored: v.storedText(locale, f),
+                  limit: v.store != Store.google
+                      ? null
+                      : f == GameField.name
+                          ? kGoogleGameNameMax
+                          : f == GameField.description
+                              ? kGoogleGameDescriptionMax
+                              : null,
+                  problems: [
+                    for (final p in problems)
+                      if (p.field == f && p.locale == locale) p
+                  ],
+                  onChanged: (x) => _c.setText(v, locale, f, x),
+                ),
+            if (v.store == Store.apple) ...[
+              const SizedBox(height: DeskSpace.sm),
+              _icon(l, v, locale),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -512,7 +680,7 @@ class _ValueFieldState extends State<_ValueField> {
       );
 }
 
-/// Un texto de un idioma, con lo que hay en la tienda si ha cambiado.
+/// Un texto de un idioma, con la forma de los campos de Textos.
 class _GameTextField extends StatelessWidget {
   const _GameTextField({
     super.key,
@@ -525,9 +693,7 @@ class _GameTextField extends StatelessWidget {
   });
   final String label;
   final String value;
-
-  /// Null: el idioma no existe aún en la tienda.
-  final String? stored;
+  final String stored;
   final int? limit;
   final List<GameProblem> problems;
   final ValueChanged<String> onChanged;
@@ -535,24 +701,104 @@ class _GameTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final before = stored;
-    final helper = [
-      for (final p in problems) l.gamesIssue(p.issue.name, '${p.limit ?? ''}'),
-      if (limit != null) '${listingLength(value)}/$limit',
-      if (before != null && before != value)
-        l.gamesStored(before.isEmpty ? l.listingNoValue : before),
-    ].join(' · ');
+    final theme = Theme.of(context);
+    final length = listingLength(value);
+    final max = limit;
+    final isDraft = value != stored;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: DeskSpace.md, vertical: DeskSpace.xs),
-      child: DeskField(
-        label: label,
-        helper: helper.isEmpty ? null : helper,
-        child: _ValueField(
-            value: value, label: label, maxLines: 4, onChanged: onChanged),
+      padding: const EdgeInsets.only(top: DeskSpace.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Expanded(
+                child: Row(children: [
+              Flexible(
+                child: Text(label,
+                    style: theme.textTheme.labelLarge,
+                    overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: DeskSpace.xs),
+              if (isDraft)
+                Text(l.listingDraftMark,
+                    style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: DeskStatus.of(context).warning)),
+            ])),
+            if (max != null)
+              Text('$length/$max',
+                  style: DeskType.numeric.copyWith(
+                      color: length > max
+                          ? theme.colorScheme.error
+                          : theme.colorScheme.onSurfaceVariant)),
+            if (isDraft)
+              IconButton(
+                tooltip: l.listingDiscardField,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.undo, size: DeskSize.smallIcon),
+                onPressed: () => onChanged(stored),
+              ),
+          ]),
+          const SizedBox(height: DeskSpace.xxs),
+          _ValueField(
+              value: value, label: label, maxLines: 6, onChanged: onChanged),
+          for (final p in problems)
+            Padding(
+              padding: const EdgeInsets.only(top: DeskSpace.xxs),
+              child: Text(l.gamesIssue(p.issue.name, '${p.limit ?? ''}'),
+                  style: TextStyle(color: theme.colorScheme.error)),
+            ),
+        ],
       ),
     );
   }
+}
+
+/// El borde de las tarjetas de Textos.
+class _Outline extends StatelessWidget {
+  const _Outline({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          border:
+              Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(DeskRadius.md),
+        ),
+        child: child,
+      );
+}
+
+/// Un grupo plegable con borde, como los de Textos.
+class _Card extends StatelessWidget {
+  const _Card(
+      {required this.title, required this.children, this.divided = false});
+  final String title;
+  final List<Widget> children;
+
+  /// Con una línea entre filas.
+  final bool divided;
+
+  @override
+  Widget build(BuildContext context) => _Outline(
+        child: Padding(
+          padding: const EdgeInsets.all(DeskSpace.xs),
+          child: DeskCollapsibleGroup(
+            title: title,
+            initiallyExpanded: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, c) in children.indexed) ...[
+                  if (divided && i > 0) const Divider(height: 1),
+                  c,
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
 }
 
 /// Cuándo empieza un leaderboard periódico, cuánto dura y cada cuánto se
@@ -718,48 +964,3 @@ class _GameRecurrenceRow extends StatelessWidget {
 /// `2027-01-01T00:00:00Z`, sin milisegundos.
 String gameDateText(DateTime d) =>
     '${d.toUtc().toIso8601String().split('.').first}Z';
-
-class _AddLocale extends StatefulWidget {
-  const _AddLocale({super.key, required this.options, required this.onAdd});
-  final List<String> options;
-  final ValueChanged<String> onAdd;
-
-  @override
-  State<_AddLocale> createState() => _AddLocaleState();
-}
-
-class _AddLocaleState extends State<_AddLocale> {
-  String? _pick;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    if (widget.options.isEmpty) return const SizedBox.shrink();
-    final value = widget.options.contains(_pick)
-        ? _pick!
-        : widget.options.contains('en-US')
-            ? 'en-US'
-            : widget.options.first;
-    return Wrap(
-      spacing: DeskSpace.xs,
-      runSpacing: DeskSpace.xs,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        DeskSelect<String>(
-          width: 260,
-          value: value,
-          options: {
-            for (final o in widget.options) o: '${localeName(context, o)} · $o'
-          },
-          onChanged: (v) => setState(() => _pick = v),
-        ),
-        OutlinedButton.icon(
-          key: const ValueKey('game-add-locale'),
-          onPressed: () => widget.onAdd(value),
-          icon: const Icon(Icons.add, size: DeskSize.smallIcon),
-          label: Text(l.gamesAddLocale),
-        ),
-      ],
-    );
-  }
-}

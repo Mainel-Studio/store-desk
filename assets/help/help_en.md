@@ -439,7 +439,7 @@ The App Store needs nothing else: the same API key is used. If the game does not
 
 ## Create and edit
 
-Click **Achievements: new** (or Leaderboards, or Leaderboard sets) or open a row. You can change the details and the texts of each language, and add languages. **Also create in…** copies to the other store an item that is in only one.
+Click **New achievement** (or **New leaderboard**, or **New set**) or open a row. You can change the details and the texts of each language, and add languages. **Also create in…** copies to the other store an item that is in only one.
 
 - Locked fields can no longer be changed because the item is published.
 - **Archived** (App Store) removes it from the game without deleting it. Store Desk does not delete achievements or leaderboards.

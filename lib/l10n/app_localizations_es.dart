@@ -4953,14 +4953,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String gamesNew(String kind) {
-    return '$kind: nuevo';
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'achievement': 'Nuevo logro',
+        'leaderboard': 'Nuevo leaderboard',
+        'set': 'Nuevo grupo',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
   String get gamesReorder => 'Reordenar en App Store';
-
-  @override
-  String get gamesReread => 'Volver a leer las tiendas';
 
   @override
   String gamesPendingItems(int count) {
@@ -5095,6 +5101,9 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get gamesTexts => 'Textos e icono';
 
   @override
   String get gamesData => 'Datos';
@@ -5270,14 +5279,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get gamesGoogleIconNote =>
       'Google no deja cambiarlo desde fuera: hazlo en Play Console.';
-
-  @override
-  String gamesStored(String text) {
-    return 'En la tienda: $text';
-  }
-
-  @override
-  String get gamesAddLocale => 'Añadir idioma';
 
   @override
   String get gamesRemoveLocale => 'Quitar este idioma';
