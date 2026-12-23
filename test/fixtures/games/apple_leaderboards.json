@@ -1,0 +1,45 @@
+{
+  "data": [
+    {
+      "type": "gameCenterLeaderboards",
+      "id": "b1",
+      "attributes": {
+        "defaultFormatter": "INTEGER",
+        "referenceName": "Weekly",
+        "vendorIdentifier": "com.x.weekly",
+        "submissionType": "BEST_SCORE",
+        "scoreSortType": "DESC",
+        "scoreRangeStart": "0",
+        "scoreRangeEnd": "9000",
+        "recurrenceStartDate": "2026-12-01T00:00:00Z",
+        "recurrenceDuration": "P7D",
+        "recurrenceRule": "FREQ=WEEKLY;INTERVAL=1",
+        "archived": false,
+        "visibility": "SHOW_FOR_ALL"
+      },
+      "relationships": {
+        "versions": {
+          "data": [
+            {
+              "type": "gameCenterLeaderboardVersions",
+              "id": "bv1"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "gameCenterLeaderboardVersions",
+      "id": "bv1",
+      "attributes": {
+        "version": 1,
+        "state": "IN_REVIEW"
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

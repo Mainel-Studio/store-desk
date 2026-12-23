@@ -1,0 +1,75 @@
+{
+  "kind": "gamesConfiguration#achievementConfigurationListResponse",
+  "nextPageToken": "p2",
+  "items": [
+    {
+      "kind": "gamesConfiguration#achievementConfiguration",
+      "id": "G1",
+      "token": "t1",
+      "achievementType": "STANDARD",
+      "initialState": "REVEALED",
+      "draft": {
+        "kind": "gamesConfiguration#achievementConfigurationDetail",
+        "name": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "First win"
+            },
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "es-ES",
+              "value": "Primera victoria"
+            }
+          ]
+        },
+        "description": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "Win a game"
+            },
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "es-ES",
+              "value": "Gana una partida"
+            }
+          ]
+        },
+        "pointValue": 10,
+        "iconUrl": "https://lh3.googleusercontent.com/x",
+        "sortRank": 1
+      },
+      "published": {
+        "kind": "gamesConfiguration#achievementConfigurationDetail",
+        "name": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "First win"
+            }
+          ]
+        },
+        "description": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "Win a game"
+            }
+          ]
+        },
+        "pointValue": 10,
+        "iconUrl": "https://lh3.googleusercontent.com/x",
+        "sortRank": 1
+      }
+    }
+  ]
+}

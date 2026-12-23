@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -667,6 +669,107 @@ final microsoftSubmissionsProvider = FutureProvider.autoDispose
   if (id == null || id.isEmpty || ms == null) return null;
   return readMicrosoftSubmissions(ms, id);
 });
+
+// ------------------------------------------------- Juegos (spec juegos)
+
+/// Lecturas y escrituras de logros y leaderboards. Los tests lo sustituyen:
+/// nunca llega a una tienda.
+typedef GameServiceOps = ({
+  Future<GameSnapshot> Function(String appleAppId) readApple,
+  Future<GameSnapshot> Function(String projectId) readGoogle,
+
+  /// Si la ficha pública dice que usa Game Center; null, sin publicar.
+  Future<bool?> Function(String appleAppId) usesGameCenter,
+  GameOps ops,
+});
+
+final gameServiceOpsProvider = Provider<GameServiceOps>((ref) {
+  final asc = ref.watch(ascClientProvider);
+  final play = ref.watch(playClientProvider);
+  AscClient needAsc() =>
+      asc ?? (throw StateError('App Store sin cuenta conectada.'));
+  PlayClient needPlay() =>
+      play ?? (throw StateError('Google Play sin cuenta conectada.'));
+  return (
+    readApple: (id) => GameCenterClient(needAsc()).readGames(id),
+    readGoogle: (id) => PlayGamesClient(needPlay()).readGames(id),
+    usesGameCenter: gameCenterInLookup,
+    ops: GameOps(
+      apple: (w) => needAsc().send(w),
+      google: (w) => needPlay().gamesCall(w.method, w.url, w.body),
+      upload: (parts, bytes) => needAsc().uploadParts(parts, bytes),
+      readLocales: (kind, id) =>
+          GameCenterClient(needAsc()).readGameLocales(kind, id),
+    ),
+  );
+});
+
+/// Lo de Game Center de una app. Null: no está en App Store o no hay cuenta.
+final appleGamesProvider = FutureProvider.autoDispose
+    .family<GameSnapshot?, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  final id = app?.appleAppId;
+  if (id == null || id.isEmpty) return null;
+  final snap = await ref.watch(gameServiceOpsProvider).readApple(id);
+  _keepFor(ref, kStoreReadCache);
+  return snap;
+});
+
+/// Lo de Play Games de una app. Null: falta el ID de proyecto.
+final googleGamesProvider = FutureProvider.autoDispose
+    .family<GameSnapshot?, String>((ref, appId) async {
+  final app = await _listingApp(ref, appId);
+  final id = app?.playGamesId;
+  if (id == null || id.isEmpty) return null;
+  final snap = await ref.watch(gameServiceOpsProvider).readGoogle(id);
+  _keepFor(ref, kStoreReadCache);
+  return snap;
+});
+
+/// Si la ficha pública de App Store dice que usa Game Center. Se pregunta
+/// una vez por sesión; si no se puede saber, cuenta como que no.
+final gameCenterLookupProvider =
+    FutureProvider.family<bool, String>((ref, appleAppId) async {
+  try {
+    return await ref.watch(gameServiceOpsProvider).usesGameCenter(appleAppId) ??
+        false;
+  } catch (e) {
+    // Solo decide si se ve la sección; se puede marcar a mano en la app.
+    deskLogger('app').info('Game Center: $e');
+    return false;
+  }
+});
+
+/// Si la app enseña «Juegos»: marcada como juego, con ID de Play Games o con
+/// Game Center en su ficha pública.
+final usesGamesProvider = Provider.family<bool, String>((ref, appId) {
+  final app = ref.watch(localDataProvider
+      .select((d) => d.value?.apps.where((a) => a.id == appId).firstOrNull));
+  if (app == null) return false;
+  if (app.isGame || (app.playGamesId ?? '').isNotEmpty) return true;
+  final apple = app.appleAppId;
+  if (apple == null || apple.isEmpty) return false;
+  return ref.watch(gameCenterLookupProvider(apple)).value ?? false;
+});
+
+/// Lo pendiente del Resumen pide abrir Juegos.
+final openGamesRequestProvider =
+    NotifierProvider<ValueState<int>, int>(() => ValueState(0));
+
+/// Guarda el ZIP de logros. Devuelve la ruta, o null si se cancela.
+final gameZipSaverProvider =
+    Provider<Future<String?> Function(String name, Uint8List bytes)>(
+        (ref) => (name, bytes) async {
+              final loc = await getSaveLocation(
+                suggestedName: name,
+                acceptedTypeGroups: const [
+                  XTypeGroup(label: 'ZIP', extensions: ['zip'])
+                ],
+              );
+              if (loc == null) return null;
+              await File(loc.path).writeAsBytes(bytes, flush: true);
+              return loc.path;
+            });
 
 // ------------------------------------------------- Capturas (fase 5)
 

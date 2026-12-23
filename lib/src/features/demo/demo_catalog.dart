@@ -5,6 +5,7 @@
 
 import 'package:store_desk_core/store_desk_core.dart';
 
+import 'demo_games.dart';
 import 'demo_images.dart';
 
 /// Una app de la demo con su color, su figura de icono y sus idiomas.
@@ -37,6 +38,8 @@ const demoApps = [
       appleAppId: '222',
       bundleId: 'com.example.demofocus',
       googlePackage: 'com.example.demofocus',
+      isGame: true,
+      playGamesId: demoPlayGamesId,
     ),
     color: 0xE0602A,
     glyph: 1,
@@ -919,6 +922,28 @@ List<HistoryEntry> demoHistory(DateTime now) {
           'field': ListingField.googleShortDescription.name,
           'before': '',
           'after': 'Stay focused, one session at a time.',
+          'ok': true,
+          'message': '',
+        },
+      ],
+    ),
+    HistoryEntry(
+      date: ago(26, 11),
+      appId: focus.id,
+      productKey: 'games',
+      productName: focus.name,
+      store: Store.apple,
+      changed: 1,
+      failed: 0,
+      kind: 'games',
+      details: const [
+        {
+          'store': 'apple',
+          'step': 'item',
+          'itemKind': 'leaderboard',
+          'title': 'This week',
+          'isNew': true,
+          'changes': 9,
           'ok': true,
           'message': '',
         },

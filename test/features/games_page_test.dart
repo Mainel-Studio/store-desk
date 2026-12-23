@@ -1,0 +1,442 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/data/local/shot_library.dart';
+import 'package:store_desk/src/design_system/store_theme.dart';
+import 'package:store_desk/src/features/games/games_labels.dart';
+import 'package:store_desk/src/features/games/games_page.dart';
+import 'package:store_desk/src/l10n.dart';
+import 'package:store_desk/src/providers.dart';
+import 'package:store_desk_core/store_desk_core.dart';
+
+import '../support/games_support.dart';
+import '../support/test_images.dart';
+
+// «Juegos» (spec juegos). Nada llega a una tienda: las peticiones se apuntan.
+
+class _MemoryStore extends LocalStore {
+  _MemoryStore(this.data);
+  LocalData data;
+  @override
+  Future<LocalData> load() async => data;
+  @override
+  Future<void> save(LocalData d) async => data = d;
+}
+
+class _MemoryLibrary extends ShotLibrary {
+  final bytesById = <String, Uint8List>{};
+  @override
+  Future<LibraryImage> add(
+      String appId, String fileName, Uint8List bytes, DateTime now) async {
+    final img = ShotLibrary.describe(fileName, bytes, now);
+    bytesById[img.id] = bytes;
+    return img;
+  }
+
+  @override
+  Future<Uint8List> bytes(String appId, LibraryImage img) async =>
+      bytesById[img.id]!;
+
+  @override
+  Future<File> file(String appId, LibraryImage img) =>
+      Future.error(StateError('sin archivos en la prueba'));
+}
+
+class _Harness {
+  _Harness({this.app = gamesApp, GameDraft? draft, this.demo = false})
+      : store = _MemoryStore(LocalData(
+            apps: [app], gameDrafts: draft == null ? {} : {app.id: draft}));
+  final LinkedApp app;
+  final bool demo;
+  final _MemoryStore store;
+  final library = _MemoryLibrary();
+  FakeGameStores stores = FakeGameStores();
+  GameSnapshot apple = appleGames();
+  GameSnapshot google = googleGames();
+  Object? appleError;
+  int appleReads = 0;
+  List<XFile> files = const [];
+  (String, Uint8List)? zip;
+
+  GameDraft get draft => store.data.gameDrafts[app.id] ?? GameDraft();
+
+  Future<void> pump(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      retry: noRetry,
+      overrides: [
+        localStoreProvider.overrideWithValue(store),
+        demoModeProvider.overrideWithValue(demo),
+        shotLibraryProvider.overrideWithValue(library),
+        shotFilePickerProvider.overrideWithValue(() async => files),
+        gameZipSaverProvider.overrideWithValue((name, bytes) async {
+          zip = (name, bytes);
+          return '/tmp/$name';
+        }),
+        gameServiceOpsProvider.overrideWithValue((
+          readApple: (_) async {
+            appleReads++;
+            if (appleError != null) throw appleError!;
+            return apple;
+          },
+          readGoogle: (_) async => google,
+          usesGameCenter: (_) async => false,
+          ops: GameOps(
+            apple: (w) => stores.ops.apple(w),
+            google: (w) => stores.ops.google(w),
+            upload: (o, b) => stores.ops.upload(o, b),
+            readLocales: (k, id) => stores.ops.readLocales(k, id),
+          ),
+        )),
+      ],
+      child: MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: storeTheme(Brightness.light),
+        home: Scaffold(
+          body: Consumer(builder: (_, ref, __) {
+            final app = ref.watch(localDataProvider).value?.apps.first;
+            return app == null ? const SizedBox() : GamesPage(app: app);
+          }),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+  }
+}
+
+Finder _key(String k) => find.byKey(ValueKey(k));
+
+Future<void> _tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _type(WidgetTester tester, String key, String text) async {
+  final f = find.descendant(of: _key(key), matching: find.byType(TextField));
+  await tester.ensureVisible(f);
+  await tester.enterText(f, text);
+  await tester.pumpAndSettle();
+}
+
+const _winKey = GameItemKey(Store.apple, GameItemKind.achievement, 'a1');
+
+void main() {
+  testWidgets('empareja, avisa de lo que falta y filtra', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [
+        appleAchievement('a1', 'Win', locales: ['en-US', 'es-ES']),
+        appleAchievement('a2', 'Lose', points: 20),
+      ])
+      ..google = googleGames(achievements: [
+        googleAchievement('g1', 'Win', points: 15),
+      ]);
+    await h.pump(tester);
+
+    final win = _key('game-row-$_winKey');
+    expect(win, findsOneWidget);
+    expect(find.descendant(of: win, matching: find.text('10 / 15 puntos')),
+        findsOneWidget);
+    expect(find.text('Distinto en cada tienda: puntos'), findsOneWidget);
+    expect(find.text('App Store: falta es-ES'), findsOneWidget);
+    expect(find.text('Solo en App Store'), findsOneWidget);
+    expect(find.textContaining('2 logros, 30 de 1000 puntos'), findsOneWidget);
+
+    await _tap(tester, _key('games-filter-changed'));
+    expect(find.text('Ninguno con este filtro.'), findsOneWidget);
+    await _tap(tester, _key('games-kind-leaderboard'));
+    expect(find.text('Aún no hay ninguno.'), findsOneWidget);
+  });
+
+  testWidgets('sin ID de Play Games lo pide y lo guarda en la app',
+      (tester) async {
+    final h = _Harness(
+        app: const LinkedApp(id: 'g1', name: 'X', googlePackage: 'com.x'));
+    await h.pump(tester);
+    expect(_key('games-no-play-id'), findsOneWidget);
+    await _tap(tester, find.text('Añadir ID'));
+    await _tap(tester, _key('app-is-game'));
+    await tester.enterText(_key('app-play-games-id'), '98a7');
+    await _tap(tester, find.text('Guardar'));
+    expect(h.store.data.apps.single.playGamesId, '987');
+    expect(h.store.data.apps.single.isGame, isTrue);
+    expect(_key('games-no-play-id'), findsNothing);
+  });
+
+  testWidgets('un error de lectura se ve y se puede reintentar',
+      (tester) async {
+    final h = _Harness()..appleError = ApiException(403, 'FORBIDDEN');
+    await h.pump(tester);
+    expect(_key('games-error-apple'), findsOneWidget);
+    expect(find.textContaining('FORBIDDEN'), findsOneWidget);
+    h.appleError = null;
+    await _tap(tester, find.text('Reintentar'));
+    expect(_key('games-error-apple'), findsNothing);
+  });
+
+  testWidgets('editar, simular y aplicar en App Store', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')]);
+    await h.pump(tester);
+    await _tap(tester, _key('game-row-$_winKey'));
+    await _type(tester, 'game-$_winKey-en-US-name', 'Winner');
+    expect(h.draft.items[_winKey]!.texts[('en-US', GameField.name)]!.value,
+        'Winner');
+    expect(find.textContaining('En la tienda: Win'), findsOneWidget);
+
+    await _tap(tester, _key('games-simulate'));
+    expect(_key('games-plan-dialog'), findsOneWidget);
+    expect(find.textContaining('PATCH https://'), findsOneWidget);
+    expect(h.stores.sent, isEmpty);
+    await _tap(tester, find.text('Cerrar'));
+
+    // Cancelar no envía nada.
+    await _tap(tester, _key('games-apply'));
+    await _tap(tester, find.text('Cancelar'));
+    expect(h.stores.sent, isEmpty);
+
+    await _tap(tester, _key('games-apply'));
+    expect(find.textContaining('sin enviarlos'), findsOneWidget);
+    await _tap(tester, _key('games-confirm-apply'));
+    expect(h.stores.log, hasLength(1));
+    expect(h.stores.log.single, startsWith('PATCH '));
+    expect(_key('games-result-dialog'), findsOneWidget);
+    expect(h.draft.hasChanges, isFalse);
+    expect(h.store.data.history.single.kind, 'games');
+  });
+
+  testWidgets('si la tienda cambia mientras se confirma, no se envía',
+      (tester) async {
+    final h = _Harness(
+        draft: GameDraft(items: {
+      _winKey:
+          GameItemDraft().withText('en-US', GameField.name, 'Win', 'Winner')
+    }))
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')]);
+    await h.pump(tester);
+    await _tap(tester, _key('games-apply'));
+    h.apple = appleGames(achievements: [appleAchievement('a1', 'Other')]);
+    await _tap(tester, _key('games-confirm-apply'));
+    expect(find.textContaining('No se ha enviado nada'), findsOneWidget);
+    expect(h.stores.sent, isEmpty);
+    expect(h.draft.hasChanges, isTrue);
+  });
+
+  testWidgets('un fallo se cuenta con el mensaje y deja el borrador',
+      (tester) async {
+    final h = _Harness(
+        draft: GameDraft(items: {
+      _winKey:
+          GameItemDraft().withText('en-US', GameField.name, 'Win', 'Winner')
+    }))
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')])
+      ..stores = FakeGameStores(fail: (_) => ApiException(409, 'NAME_TAKEN'));
+    await h.pump(tester);
+    await _tap(tester, _key('games-apply'));
+    await _tap(tester, _key('games-confirm-apply'));
+    expect(find.textContaining('NAME_TAKEN'), findsOneWidget);
+    expect(find.textContaining('sigue en el borrador'), findsOneWidget);
+    expect(h.draft.hasChanges, isTrue);
+  });
+
+  testWidgets('crear en las dos tiendas: un problema por campo, y descartar',
+      (tester) async {
+    final h = _Harness();
+    await h.pump(tester);
+    await _tap(tester, _key('games-new'));
+    await _tap(tester, _key('games-in-apple-google'));
+    expect(h.draft.items.keys.map((k) => k.store), {Store.apple, Store.google});
+    expect(_key('game-editor'), findsOneWidget);
+    expect(_key('game-store-google'), findsOneWidget);
+    expect(find.text('añade al menos un idioma'), findsOneWidget);
+    await _tap(tester, _key('game-add-locale'));
+    expect(find.textContaining('obligatorio'), findsWidgets);
+    const a = GameItemKey(Store.apple, GameItemKind.achievement, 'new-1');
+    await _type(tester, 'game-$a-referenceName', 'First');
+    expect(find.text('First'), findsWidgets);
+    // Vaciar un texto no hace desaparecer el idioma.
+    await _type(tester, 'game-$a-en-US-name', 'x');
+    await _type(tester, 'game-$a-en-US-name', '');
+    expect(_key('game-$a-en-US-name'), findsOneWidget);
+
+    await _tap(tester, _key('games-discard'));
+    await _tap(tester, _key('games-discard-confirm'));
+    expect(h.draft.hasChanges, isFalse);
+    expect(_key('games-list'), findsOneWidget);
+  });
+
+  testWidgets('copiar a la otra tienda deja la pareja hecha', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')]);
+    await h.pump(tester);
+    await _tap(tester, _key('game-row-$_winKey'));
+    await _tap(tester, _key('game-copy'));
+    const g = GameItemKey(Store.google, GameItemKind.achievement, 'new-1');
+    expect(h.draft.items[g], isNotNull);
+    expect(h.draft.pairs, {'achievement|a1': 'new-1'});
+    expect(_key('game-$g-en-US-name'), findsOneWidget);
+  });
+
+  testWidgets('el icono se comprueba antes de guardarlo', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')])
+      ..files = [
+        XFile.fromData(testPng(10, 10), name: 'small.png', path: 'small.png')
+      ];
+    await h.pump(tester);
+    await _tap(tester, _key('game-row-$_winKey'));
+    await _tap(tester, _key('game-icon-pick-en-US'));
+    expect(find.textContaining('1024 × 1024 píxeles'), findsOneWidget);
+    expect(h.draft.hasChanges, isFalse);
+    h.files = [
+      XFile.fromData(testPng(1024, 1024), name: 'ok.png', path: 'ok.png')
+    ];
+    await _tap(tester, _key('game-icon-pick-en-US'));
+    expect(h.draft.items[_winKey]!.icons.keys, ['en-US']);
+    await _tap(tester, _key('game-icon-clear-en-US'));
+    expect(h.draft.hasChanges, isFalse);
+  });
+
+  testWidgets('lo publicado bloquea sus campos', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(
+          achievements: [appleAchievement('a1', 'Win', state: 'LIVE')]);
+    await h.pump(tester);
+    await _tap(tester, _key('game-row-$_winKey'));
+    final points = tester.widget<TextField>(find.descendant(
+        of: _key('game-$_winKey-points'), matching: find.byType(TextField)));
+    expect(points.enabled, isFalse);
+    expect(find.text('Ya no se puede cambiar'), findsWidgets);
+  });
+
+  testWidgets('reordenar y volver al orden de la tienda', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [
+        appleAchievement('a1', 'One'),
+        appleAchievement('a2', 'Two'),
+      ]);
+    await h.pump(tester);
+    await _tap(tester, _key('games-more'));
+    await _tap(tester, _key('games-order'));
+    await _tap(tester, _key('games-up-a2'));
+    await _tap(tester, _key('games-list-save'));
+    expect(h.draft.order[GameItemKind.achievement]!.value, ['a2', 'a1']);
+    await _tap(tester, _key('games-more'));
+    await _tap(tester, _key('games-order'));
+    await _tap(tester, _key('games-up-a1'));
+    await _tap(tester, _key('games-list-save'));
+    expect(h.draft.hasChanges, isFalse);
+  });
+
+  testWidgets('un grupo nuevo con sus leaderboards', (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(leaderboards: [
+        appleLeaderboard('l1', 'Total'),
+        appleLeaderboard('l2', 'Week'),
+      ]);
+    await h.pump(tester);
+    await _tap(tester, _key('games-kind-set'));
+    await _tap(tester, _key('games-new'));
+    await _tap(tester, _key('game-members'));
+    await _tap(
+        tester,
+        find.descendant(
+            of: _key('games-list-l2'), matching: find.byType(Checkbox)));
+    await _tap(tester, _key('games-list-save'));
+    expect(h.draft.members['new-1']!.value, ['l2']);
+  });
+
+  testWidgets('un leaderboard periódico', (tester) async {
+    const key = GameItemKey(Store.apple, GameItemKind.leaderboard, 'l1');
+    final h = _Harness()
+      ..apple = appleGames(leaderboards: [appleLeaderboard('l1', 'Total')]);
+    await h.pump(tester);
+    await _tap(tester, _key('games-kind-leaderboard'));
+    await _tap(tester, _key('game-row-$key'));
+    await _tap(tester, _key('game-recurring'));
+    var data = h.draft.items[key]!.data;
+    expect(data[GameField.recurrenceRule]!.value, 'FREQ=WEEKLY;INTERVAL=1');
+    expect(data[GameField.recurrenceStart]!.value,
+        matches(r'^\d{4}-\d\d-\d\dT00:00:00Z$'));
+    await tester.enterText(
+        find.descendant(
+            of: _key('game-duration'), matching: find.byType(TextField)),
+        '9');
+    await tester.pumpAndSettle();
+    data = h.draft.items[key]!.data;
+    expect(data[GameField.recurrenceDuration]!.value, 'P9D');
+    expect(find.textContaining('dura más que'), findsOneWidget);
+    await _tap(tester, _key('game-recurring'));
+    expect(h.draft.hasChanges, isFalse);
+  });
+
+  testWidgets('el ZIP lleva los logros nuevos y no toca el borrador',
+      (tester) async {
+    const key = GameItemKey(Store.google, GameItemKind.achievement, 'new-1');
+    final h = _Harness(
+        draft: GameDraft(items: {key: newAchievement(Store.google, 'Win')}));
+    await h.pump(tester);
+    await _tap(tester, _key('games-more'));
+    await _tap(tester, _key('games-zip'));
+    expect(find.text('1 logro listo'), findsOneWidget);
+    await _tap(tester, _key('games-zip-save'));
+    expect(h.zip!.$1, 'play-games-com.x.zip');
+    expect(h.zip!.$2.take(2), 'PK'.codeUnits);
+    expect(h.draft.items, contains(key));
+    expect(h.stores.sent, isEmpty);
+  });
+
+  testWidgets('en la demo no se puede aplicar', (tester) async {
+    final h = _Harness(
+        demo: true,
+        draft: GameDraft(items: {
+          _winKey:
+              GameItemDraft().withText('en-US', GameField.name, 'Win', 'W2')
+        }))
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')]);
+    await h.pump(tester);
+    expect(tester.widget<ButtonStyleButton>(_key('games-apply')).onPressed,
+        isNull);
+    expect(tester.widget<ButtonStyleButton>(_key('games-simulate')).onPressed,
+        isNotNull);
+  });
+
+  test('todos los valores tienen texto en los dos idiomas', () {
+    for (final code in ['es', 'en']) {
+      final l = lookupAppLocalizations(Locale(code));
+      for (final f in GameField.values) {
+        expect(l.gamesField(f.name), isNot('?'), reason: '$code ${f.name}');
+      }
+      for (final i in GameIssue.values) {
+        expect(l.gamesIssue(i.name, '5'), isNot('?'), reason: '$code $i');
+      }
+      for (final s in GameItemState.values) {
+        expect(l.gamesState(s.name), isNot('?'), reason: '$code $s');
+      }
+      for (final f in GameFilter.values) {
+        expect(l.gamesFilter(f.name), isNot('?'), reason: '$code $f');
+      }
+      for (final z in GameZipIssue.values) {
+        expect(l.gamesZipIssue(z.name), isNot('?'), reason: '$code $z');
+      }
+      for (final o in [
+        ...kAppleGameFormatters,
+        ...kGoogleGameFormats,
+        for (final u in GameRecurrenceUnit.values) u.name,
+      ]) {
+        expect(l.gamesOption(o), isNot(o), reason: '$code $o');
+      }
+      expect(gameHistoryLine(l, const {'step': 'order'}), isNotEmpty);
+    }
+  });
+}

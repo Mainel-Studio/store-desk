@@ -75,6 +75,7 @@ String changeLabel(AppLocalizations l, ChangeMarker m) {
     HistoryKind.texts => l.historyKindTexts,
     HistoryKind.versions => l.historyKindVersions,
     HistoryKind.screenshots => l.historyKindScreenshots,
+    HistoryKind.games => l.navGames,
   };
   final detail = m.version ??
       (m.countries > 0

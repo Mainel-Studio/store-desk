@@ -1,0 +1,17 @@
+{
+  "data": {
+    "type": "gameCenterDetails",
+    "id": "gc1",
+    "attributes": {
+      "arcadeEnabled": false
+    },
+    "relationships": {
+      "gameCenterGroup": {
+        "data": null
+      }
+    }
+  },
+  "links": {
+    "self": "x"
+  }
+}

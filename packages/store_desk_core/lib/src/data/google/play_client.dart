@@ -135,6 +135,21 @@ class PlayClient
     }
   }
 
+  /// API de configuración de Play Games: logros y leaderboards.
+  static const gamesBase =
+      'https://gamesconfiguration.googleapis.com/games/v1configuration';
+
+  /// Una llamada a la API de Play Games. El token es el mismo de siempre
+  /// (`androidpublisher`) y solo viaja a [gamesBase].
+  Future<Map<String, dynamic>> gamesCall(
+      String method, String url, Map<String, dynamic>? body) async {
+    final uri = Uri.tryParse(url);
+    if (uri == null || !url.startsWith('$gamesBase/')) {
+      throw ArgumentError.value(url, 'url', 'no es de Play Games');
+    }
+    return _call(method, uri, body);
+  }
+
   Future<Map<String, dynamic>> _call(
       String method, Uri uri, Map<String, dynamic>? body,
       {String scope = _scope, Future<void> Function()? beforeWrite}) async {

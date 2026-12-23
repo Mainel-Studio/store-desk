@@ -1,0 +1,39 @@
+{
+  "kind": "gamesConfiguration#achievementConfigurationListResponse",
+  "items": [
+    {
+      "kind": "gamesConfiguration#achievementConfiguration",
+      "id": "G2",
+      "token": "t2",
+      "achievementType": "INCREMENTAL",
+      "stepsToUnlock": 100,
+      "initialState": "HIDDEN",
+      "draft": {
+        "kind": "gamesConfiguration#achievementConfigurationDetail",
+        "name": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "Collector"
+            }
+          ]
+        },
+        "description": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "Collect 100 coins"
+            }
+          ]
+        },
+        "pointValue": 25,
+        "iconUrl": "https://lh3.googleusercontent.com/x",
+        "sortRank": 1
+      }
+    }
+  ]
+}

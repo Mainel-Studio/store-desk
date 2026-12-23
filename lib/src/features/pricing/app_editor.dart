@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
@@ -26,6 +27,9 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
   late final _name = TextEditingController(text: widget.existing?.name ?? '');
   late final _pkg =
       TextEditingController(text: widget.existing?.googlePackage ?? '');
+  late final _playGames =
+      TextEditingController(text: widget.existing?.playGamesId ?? '');
+  late bool _isGame = widget.existing?.isGame ?? false;
   late String? _appleId = widget.existing?.appleAppId;
   late String? _bundle = widget.existing?.bundleId;
   late String? _storeId = widget.existing?.microsoftStoreId;
@@ -36,6 +40,7 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
   void dispose() {
     _name.dispose();
     _pkg.dispose();
+    _playGames.dispose();
     super.dispose();
   }
 
@@ -65,16 +70,20 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
         LinkedApp(
             id: 'a${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}',
             name: name);
-    final app = base.copyWith(
-      name: name,
-      appleAppId: _appleId,
-      bundleId: _bundle,
-      googlePackage: pkg.isEmpty ? null : pkg,
-      microsoftStoreId: _storeId,
-      clearApple: _appleId == null,
-      clearGoogle: pkg.isEmpty,
-      clearMicrosoft: _storeId == null,
-    );
+    final playGames = _playGames.text.trim();
+    // Vaciar el ID también es un cambio: se quita antes de poner el nuevo.
+    final app = base.withoutPlayGames().copyWith(
+          playGamesId: playGames.isEmpty ? null : playGames,
+          isGame: _isGame,
+          name: name,
+          appleAppId: _appleId,
+          bundleId: _bundle,
+          googlePackage: pkg.isEmpty ? null : pkg,
+          microsoftStoreId: _storeId,
+          clearApple: _appleId == null,
+          clearGoogle: pkg.isEmpty,
+          clearMicrosoft: _storeId == null,
+        );
     await ref.read(appCatalogProvider).save(app);
     selectAppAndProduct(ref, app.id, null);
     ref.invalidate(productsProvider);
@@ -96,6 +105,7 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
     final appleApps = ref.watch(appleAppsProvider);
     final hasApple = ref.watch(ascClientProvider) != null;
     return AlertDialog(
+      scrollable: true,
       title: Text(
           widget.existing == null ? context.l10n.newApp : context.l10n.editApp),
       content: SizedBox(
@@ -169,6 +179,33 @@ class _AppEditorState extends ConsumerState<_AppEditor> {
                       style: Theme.of(context).textTheme.bodySmall)),
             const SizedBox(height: DeskSpace.md),
             _microsoftField(context),
+            const SizedBox(height: DeskSpace.md),
+            Row(children: [
+              Expanded(child: Text(context.l10n.gamesIsGame)),
+              Semantics(
+                label: context.l10n.gamesIsGame,
+                child: DeskSwitch(
+                  key: const ValueKey('app-is-game'),
+                  value: _isGame,
+                  onChanged: (v) => setState(() => _isGame = v),
+                ),
+              ),
+            ]),
+            if (_isGame || _playGames.text.isNotEmpty) ...[
+              const SizedBox(height: DeskSpace.sm),
+              DeskField(
+                label: context.l10n.gamesPlayId,
+                helper: context.l10n.gamesPlayIdHelp,
+                child: TextField(
+                  key: const ValueKey('app-play-games-id'),
+                  controller: _playGames,
+                  style: DeskType.technical,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(hintText: '123456789012'),
+                ),
+              ),
+            ],
           ],
         ),
       ),

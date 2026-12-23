@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "type": "gameCenterLeaderboardSets",
+      "id": "s1",
+      "attributes": {
+        "referenceName": "Main",
+        "vendorIdentifier": "com.x.main"
+      },
+      "relationships": {
+        "versions": {
+          "data": [
+            {
+              "type": "gameCenterLeaderboardSetVersions",
+              "id": "sv1"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "gameCenterLeaderboardSetVersions",
+      "id": "sv1",
+      "attributes": {
+        "version": 1,
+        "state": "PREPARE_FOR_SUBMISSION"
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

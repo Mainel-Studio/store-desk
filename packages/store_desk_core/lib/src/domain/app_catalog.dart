@@ -283,8 +283,9 @@ LinkedApp mergeApps(LinkedApp origin, LinkedApp other) {
   if (!canMerge(origin, other)) {
     throw ArgumentError('Solo se unen apps de tiendas distintas.');
   }
-  var merged =
-      origin.copyWith(basePrices: {...other.basePrices, ...origin.basePrices});
+  var merged = origin.copyWith(
+      isGame: origin.isGame || other.isGame,
+      basePrices: {...other.basePrices, ...origin.basePrices});
   for (final s in other.linkedStores) {
     merged = merged.withStoreFrom(s, other);
   }
@@ -317,6 +318,7 @@ Store defaultSplitStore(LinkedApp app) => app.linkedStores.last;
   final separated = LinkedApp(
     id: newId,
     name: app.name,
+    isGame: app.isGame,
     settings: app.settings,
     basePrices: {
       for (final e in app.basePrices.entries)

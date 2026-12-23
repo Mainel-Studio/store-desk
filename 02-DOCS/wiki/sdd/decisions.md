@@ -496,3 +496,16 @@ topic: sdd
 - **Antes y después**: 7 días a cada lado, sin el día del cambio, solo de la app y tiendas
   cambiadas. No se compara hasta tener los 7 días posteriores.
 - **Morado para Microsoft Store en el gráfico**: su azul no se distingue del de App Store.
+
+## 2026-12-23 — Logros y leaderboards (spec juegos)
+
+- **Todo queda preparado, nada se publica**: en Apple, versión en `PREPARE_FOR_SUBMISSION`; en
+  Google, borrador. Se publica desde App Store Connect y Play Console.
+- **Recursos `v2` de Game Center**: los `v1` están obsoletos.
+- **«Juegos» solo se ve en juegos**: Game Center activo en la ficha pública, ID de Play Games o la
+  marca del editor de la app. No gasta cuota de las tiendas.
+- **El ID de proyecto de Play Games se escribe a mano**: ninguna API lo da a partir del paquete.
+- **Simular ejecuta el mismo envío con un emisor que solo apunta las peticiones**, así no puede
+  enseñar algo distinto de lo que se manda.
+- **Iconos de Google por ZIP**: la API dejó de aceptarlos. El ZIP lleva solo los logros nuevos del
+  borrador, porque Google no dice que la importación actualice los que ya existen.

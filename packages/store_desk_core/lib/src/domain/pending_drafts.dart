@@ -17,6 +17,9 @@ enum PendingDraftKind {
 
   /// Versión en preparación (`ReleaseDraft`).
   release,
+
+  /// Logros y leaderboards (`GameDraft`).
+  games,
 }
 
 /// Un borrador sin aplicar de una app, con sus cifras cortas.
@@ -30,6 +33,7 @@ class PendingDraft {
     this.newLocales = 0,
     this.slots = 0,
     this.images = 0,
+    this.items = 0,
     this.version,
   });
 
@@ -54,6 +58,9 @@ class PendingDraft {
   /// Imágenes distintas en el borrador de capturas.
   final int images;
 
+  /// Logros, leaderboards y grupos cambiados (o su orden).
+  final int items;
+
   /// Versión: la que se prepara, o la que se crearía desde Textos.
   final String? version;
 
@@ -69,16 +76,17 @@ class PendingDraft {
       other.newLocales == newLocales &&
       other.slots == slots &&
       other.images == images &&
+      other.items == items &&
       other.version == version;
 
   @override
   int get hashCode => Object.hash(appId, kind, Object.hashAllUnordered(stores),
-      locales, fields, newLocales, slots, images, version);
+      locales, fields, newLocales, slots, images, items, version);
 
   @override
   String toString() => 'PendingDraft($appId, ${kind.name}, $stores, '
       'locales: $locales, fields: $fields, new: $newLocales, '
-      'slots: $slots, images: $images, version: $version)';
+      'slots: $slots, images: $images, items: $items, version: $version)';
 }
 
 /// Lo pendiente de cada app de [data], en el orden de las apps y, en cada
@@ -134,6 +142,15 @@ Iterable<PendingDraft> _ofApp(LocalData data, String id) sync* {
         if (release.google) Store.google,
       },
       version: release.versionString,
+    );
+  }
+  final games = data.gameDrafts[id];
+  if (games != null && games.hasChanges) {
+    yield PendingDraft(
+      appId: id,
+      kind: PendingDraftKind.games,
+      stores: games.stores,
+      items: games.items.length + games.order.length + games.members.length,
     );
   }
 }

@@ -6,7 +6,7 @@ Store Desk gestiona tus apps de App Store, Google Play y Microsoft Store desde u
 
 1. Conecta tus cuentas en **Ajustes › Cuentas** (App Store Connect, Google Play, Microsoft Store o las que uses).
 2. En **Apps**, pulsa **Recuperar apps** para traer las apps de las tiendas.
-3. Elige una app en el selector de arriba de la barra lateral. Verás sus secciones: **Resumen**, **Precios**, **Ficha** (Textos y Capturas e imágenes) y **Versiones**.
+3. Elige una app en el selector de arriba de la barra lateral. Verás sus secciones: **Resumen**, **Precios**, **Ficha** (Textos y Capturas e imágenes) y **Versiones**. Los juegos tienen además **Juegos**.
 4. Haz los cambios. Se guardan como **borrador** en este equipo.
 5. Pulsa **Simular** para ver exactamente qué peticiones se enviarían. No se envía nada.
 6. Pulsa **Aplicar** y confirma. Store Desk vuelve a leer la tienda justo antes de enviar.
@@ -135,7 +135,7 @@ Pulsa **Nueva app**, ponle nombre, elige la app de App Store Connect y escribe e
 
 En el menú de acciones de cada app:
 
-- **Editar**: cambia el nombre o los enlaces con cada tienda. Aquí se enlaza la app de **Microsoft Store** (eliges su app de Partner Center).
+- **Editar**: cambia el nombre o los enlaces con cada tienda. Aquí se enlaza la app de **Microsoft Store** (eliges su app de Partner Center). Si es un juego, activa **Es un juego** y escribe su ID de Play Games.
 - **Elegir icono…** y **Actualizar icono**: si cada tienda tiene un icono distinto, eliges cuál usa Store Desk.
 - **Unir con una app de otra tienda…**: junta dos apps que son la misma, sean de la tienda que sean y aunque se llamen distinto. Aparecen las apps registradas y las de tus cuentas de las tiendas en las que esta app aún no está.
 - **Separar App Store…**, **Separar Google Play…**, **Separar Microsoft Store…**: saca esa tienda a una app nueva; el resto se queda en esta.
@@ -416,9 +416,53 @@ Si la app está en Microsoft Store, arriba aparece su tarjeta: el envío en curs
 - **Subir paquete MSIX**: elige el .msix (o .msixbundle) y confirma. Se añade al envío sin enviar (o a uno nuevo) y se sube a Partner Center. No se envía a certificación.
 - **Enviar a certificación**: manda el envío en curso, con todo lo que lleva (textos, paquetes…), a certificación de Microsoft con **publicación manual**. Cuando Microsoft lo apruebe, lo publicas tú en Partner Center.
 
+# Juegos {#games}
+
+**Juegos** reúne los logros y leaderboards de Game Center (App Store) y de los Servicios de juegos de Play (Google Play). Los que se llaman igual en las dos tiendas salen juntos en una fila.
+
+La sección aparece si la app tiene Game Center en su ficha publicada. Si no, abre **Editar** en el menú de acciones de la app y activa **Es un juego**.
+
+## Conectar Google Play
+
+1. En Play Console, abre el juego y ve a **Crecer › Servicios de juegos de Play › Configuración y gestión › Configuración**. Copia el **ID de proyecto** (solo números).
+2. En Store Desk, abre **Editar** en el menú de acciones de la app, activa **Es un juego** y pega el ID.
+3. La cuenta de servicio necesita permiso para editar los juegos en Play Console › Usuarios y permisos.
+
+App Store no necesita nada más: se usa la misma clave de API. Si el juego aún no tiene Game Center, actívalo antes en App Store Connect.
+
+## Revisar
+
+- Cambia entre **Logros**, **Leaderboards** y **Grupos de leaderboards** (solo App Store).
+- **Por revisar** enseña los que tienen idiomas que faltan, datos distintos en cada tienda o que solo están en una.
+- Encima de la lista ves los puntos que llevas: App Store admite 1000 en total y Google Play 2000.
+- Si dos filas son el mismo logro con nombres distintos, abre la de App Store y elige su **Pareja en Google Play**.
+
+## Crear y editar
+
+Pulsa **Logros: nuevo** (o Leaderboards, o Grupos) o abre una fila. Puedes cambiar los datos y los textos de cada idioma, y añadir idiomas. **Crear también en…** copia a la otra tienda un elemento que solo está en una.
+
+- Los campos bloqueados ya no se pueden cambiar porque el elemento está publicado.
+- **Archivado** (App Store) lo quita del juego sin borrarlo. Store Desk no borra logros ni leaderboards.
+- **Se repite** (App Store) pone a cero un leaderboard cada cierto tiempo.
+- **⋯ › Reordenar en App Store** cambia el orden en que los ven los jugadores.
+
+## Iconos
+
+- **App Store**: un PNG o JPEG de 1024 × 1024 por idioma. Se sube al aplicar.
+- **Google Play**: Google no deja enviar iconos desde fuera de Play Console. Para los logros nuevos, elige un icono de 512 × 512 y usa **⋯ › ZIP de logros para Play Console**. Impórtalo en Play Console y elimina esos logros del borrador: si además los aplicas, se crean dos veces.
+
+## Aplicar
+
+**Simular** enseña qué se enviaría; **Aplicar** lo envía cuando confirmas. Nada se envía a revisión ni se publica:
+
+- **App Store**: los textos y los iconos quedan preparados. Añádelos tú a un envío en App Store Connect. Los primeros logros o leaderboards de una app van junto a una versión de la app.
+- **Google Play**: quedan como borrador. Publícalos tú en Play Console › Servicios de juegos de Play.
+
+> En App Store, los puntos, la visibilidad, el orden y el resto de datos de un elemento ya publicado pueden cambiar para los jugadores al aplicar, sin pasar por revisión. Store Desk te avisa antes.
+
 # Borradores y «Pendiente de aplicar» {#drafts}
 
-Todo lo que cambias en Textos, Capturas e imágenes y Versiones se guarda como borrador en este equipo hasta que lo aplicas. Puedes cerrar Store Desk y seguir otro día.
+Todo lo que cambias en Textos, Capturas e imágenes, Versiones y Juegos se guarda como borrador en este equipo hasta que lo aplicas. Puedes cerrar Store Desk y seguir otro día.
 
 - En la barra lateral, un punto marca las secciones con borrador.
 - **Pendiente de aplicar**, en el Resumen, lista los borradores de todas las apps; **Abrir** te lleva a cada uno.
@@ -427,7 +471,7 @@ Todo lo que cambias en Textos, Capturas e imágenes y Versiones se guarda como b
 
 # Historial {#history}
 
-**Historial** guarda todo lo que se ha enviado a las tiendas, agrupado por día: precios, descuentos, textos, versiones y capturas.
+**Historial** guarda todo lo que se ha enviado a las tiendas, agrupado por día: precios, descuentos, textos, versiones, capturas y juegos.
 
 - Filtra por tipo, busca por app o detalle, o marca **Solo con fallos**.
 - Cada entrada indica si se aplicó, quedó parcial o falló. Ábrela para ver el detalle de cada petición.

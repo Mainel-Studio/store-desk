@@ -3484,5 +3484,297 @@
         "type": "int"
       }
     }
+  },
+  "navGames": "Juegos",
+  "gamesSubtitle": "Logros y leaderboards de Game Center y Play Games. Store Desk los deja preparados: no los publica.",
+  "gamesAchievements": "Logros",
+  "gamesLeaderboards": "Leaderboards",
+  "gamesSets": "Grupos de leaderboards",
+  "gamesIsGame": "Es un juego (logros y leaderboards)",
+  "gamesPlayId": "ID de proyecto de Play Games",
+  "gamesPlayIdHelp": "Está en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Configuración. Solo números. La cuenta de servicio necesita permiso para editar los juegos.",
+  "gamesNew": "{kind}: nuevo",
+  "@gamesNew": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesReorder": "Reordenar en App Store",
+  "gamesReread": "Volver a leer las tiendas",
+  "gamesPendingItems": "{count, plural, =1{1 elemento} other{{count} elementos}}",
+  "@gamesPendingItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesPendingNone": "No hay cambios sin aplicar.",
+  "gamesDiscardTitle": "¿Descartar los cambios de Juegos?",
+  "gamesDiscardBody": "Se pierde todo lo que no se ha aplicado, también los elementos nuevos.",
+  "gamesDiscardChanges": "Descartar cambios",
+  "gamesDiscardNew": "Eliminar del borrador",
+  "gamesAppleOff": "Esta app no tiene Game Center configurado. Actívalo en App Store Connect y vuelve a leer.",
+  "gamesNoPlayId": "Falta el ID de proyecto de Play Games.",
+  "gamesAddPlayId": "Añadir ID",
+  "gamesOpenAccounts": "Abrir Cuentas",
+  "gamesEmpty": "Aún no hay ninguno.",
+  "gamesNoneHere": "Ninguno con este filtro.",
+  "gamesTotalPoints": "{count, plural, =1{1 logro} other{{count} logros}}, {points} de {max} puntos",
+  "@gamesTotalPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesPoints": "{points} puntos",
+  "@gamesPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesFilter": "{filter, select, all{Todos} review{Por revisar} changed{Con cambios} archived{Archivados} other{?}}",
+  "@gamesFilter": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesProblems": "{count, plural, =1{1 problema} other{{count} problemas}}",
+  "@gamesProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesMissingLocales": "{store}: falta {locales}",
+  "@gamesMissingLocales": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesDifferent": "Distinto en cada tienda: {fields}",
+  "@gamesDifferent": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesOnlyIn": "Solo en {store}",
+  "@gamesOnlyIn": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesInBoth": "En las dos tiendas",
+  "gamesUnapplied": "Sin aplicar",
+  "gamesUntitled": "Sin nombre",
+  "gamesStateNew": "Nuevo",
+  "gamesArchived": "Archivado",
+  "gamesState": "{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} inReview{En revisión} rejected{Rechazado} other{?}}",
+  "@gamesState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesData": "Datos",
+  "gamesYes": "Sí",
+  "gamesNo": "No",
+  "gamesField": "{field, select, vendorId{ID} referenceName{Nombre interno} points{Puntos} hidden{Oculto hasta conseguirlo} repeatable{Se puede conseguir varias veces} archived{Archivado} incremental{Por pasos} steps{Número de pasos} formatter{Formato de la puntuación} submission{Puntuación que cuenta} sort{Orden de las puntuaciones} scoreMin{Puntuación mínima} scoreMax{Puntuación máxima} visible{Visible para los jugadores} recurrenceStart{Empieza (UTC)} recurrenceDuration{Dura} recurrenceRule{Se repite cada} numberFormat{Formato de la puntuación} decimals{Decimales} currency{Moneda (código ISO)} name{Nombre} description{Descripción} beforeEarned{Descripción antes de conseguirlo} earned{Descripción al conseguirlo} suffixSingular{Unidad en singular} suffix{Unidad en plural} formatterOverride{Formato en este idioma} other{?}}",
+  "@gamesField": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesIssue": "{issue, select, required{obligatorio} badNumber{tiene que ser un número entero} pointsRange{entre 1 y {limit}} pointsStep{tiene que ser múltiplo de 5} tooLong{como mucho {limit} caracteres} badId{solo letras sin acento, números, puntos, guiones y guiones bajos} duplicateId{otro elemento ya usa este ID} duplicateName{otro elemento ya se llama así} noLocales{añade al menos un idioma} stepsRange{tienen que ser 2 o más} scoreRangeOne{pon la mínima y la máxima, o ninguna} scoreRangeOrder{tiene que ser mayor que la mínima} recurrencePartial{falta este dato} recurrenceInvalid{no es válido; dura entre 5 minutos y 30 días} recurrenceOverlap{dura más que el tiempo entre dos comienzos} lockedField{ya no se puede cambiar} imageMissing{el icono ya no está en la biblioteca} imageFormat{el icono tiene que ser PNG o JPEG} imageSize{el icono tiene que medir {limit} × {limit} píxeles} inReview{está en revisión: sus textos no se pueden cambiar ahora} storeChanged{ha cambiado en la tienda desde que lo editaste} gone{ya no está en la tienda} notEnabled{la app no tiene juegos configurados en esta tienda} tooMany{como mucho {limit}} totalPoints{entre todos, como mucho {limit} puntos} memberMissing{un leaderboard del grupo todavía no existe en la tienda} appliesWithoutReview{Ya está publicado: puntos, visibilidad y demás datos pueden cambiar para los jugadores sin pasar por revisión.} scoreRangeDeletes{Apple borra las puntuaciones que queden fuera del rango.} noImage{falta el icono: Apple lo pide para enviarlo a revisión} sharedItem{Lo comparten varias apps: el cambio les afecta a todas.} newVersion{Se creará una versión nueva con todos sus idiomas.} leaderboardWithoutSet{Si usas grupos, todos los leaderboards tienen que estar en uno.} other{?}}",
+  "@gamesIssue": {
+    "placeholders": {
+      "issue": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesOption": "{option, select, INTEGER{Número entero} DECIMAL_POINT_1_PLACE{1 decimal} DECIMAL_POINT_2_PLACE{2 decimales} DECIMAL_POINT_3_PLACE{3 decimales} ELAPSED_TIME_MINUTE{Tiempo, hasta el minuto} ELAPSED_TIME_SECOND{Tiempo, hasta el segundo} ELAPSED_TIME_CENTISECOND{Tiempo, hasta la centésima} MONEY_EURO{Euros} MONEY_EURO_DECIMAL{Euros con céntimos} MONEY_DOLLAR{Dólares} MONEY_DOLLAR_DECIMAL{Dólares con céntimos} MONEY_POUND{Libras} MONEY_POUND_DECIMAL{Libras con céntimos} MONEY_FRANC{Francos} MONEY_FRANC_DECIMAL{Francos con céntimos} MONEY_KRONER{Coronas} MONEY_KRONER_DECIMAL{Coronas con céntimos} MONEY_YEN{Yenes} NUMERIC{Número} TIME_DURATION{Tiempo} CURRENCY{Moneda} BEST_SCORE{La mejor} MOST_RECENT_SCORE{La última} desc{De mayor a menor} asc{De menor a mayor} minutes{minutos} hours{horas} days{días} hourly{horas} daily{días} weekly{semanas} monthly{meses} other{{option}}}",
+  "@gamesOption": {
+    "placeholders": {
+      "option": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesLocked": "Ya no se puede cambiar",
+  "gamesRecurring": "Se repite",
+  "gamesRecurringHelp": "Las puntuaciones empiezan de cero cada vez.",
+  "gamesIcon": "Icono",
+  "gamesZipIcon": "Icono para el ZIP de Play Console",
+  "gamesIconInStore": "El de la tienda",
+  "gamesIconNone": "PNG o JPEG de {size} × {size}",
+  "@gamesIconNone": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesIconPick": "Elegir",
+  "gamesIconUndo": "Quitar",
+  "gamesIconAll": "Usar en todos los idiomas",
+  "gamesGoogleIconNote": "Google no deja cambiarlo desde fuera: hazlo en Play Console.",
+  "gamesStored": "En la tienda: {text}",
+  "@gamesStored": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesAddLocale": "Añadir idioma",
+  "gamesRemoveLocale": "Quitar este idioma",
+  "gamesCreateIn": "Crear también en {store}",
+  "@gamesCreateIn": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesPair": "Pareja en Google Play",
+  "gamesPairHelp": "Solo sirve para verlos juntos en Store Desk.",
+  "gamesNoPair": "Ninguna",
+  "gamesEditMembers": "Elegir y ordenar leaderboards",
+  "gamesOrderOf": "Orden: {kind}",
+  "@gamesOrderOf": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesMembersOf": "Leaderboards de «{name}»",
+  "@gamesMembersOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesCreate": "Crear «{name}»",
+  "@gamesCreate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesMoveUp": "Subir {name}",
+  "@gamesMoveUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesMoveDown": "Bajar {name}",
+  "@gamesMoveDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesConfirmTitle": "¿Aplicar los cambios de Juegos de {app}?",
+  "@gamesConfirmTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesConfirmApple": "App Store: los textos e iconos quedan preparados para revisión, sin enviarlos.",
+  "gamesConfirmGoogle": "Google Play: los cambios quedan como borrador, sin publicar.",
+  "gamesSending": "Enviando los cambios de Juegos",
+  "gamesUnknown": "No se sabe si llegó: {error}. Revisa la tienda antes de repetir.",
+  "@gamesUnknown": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesIconsLost": "No se pudo copiar el icono de {locales} a la versión nueva: vuelve a elegirlo.",
+  "@gamesIconsLost": {
+    "placeholders": {
+      "locales": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesNextApple": "En App Store Connect queda añadirlo a un envío a revisión. Los primeros logros o leaderboards de una app van junto a una versión de la app.",
+  "gamesNextGoogle": "En Play Console queda publicar los cambios de Servicios de juegos de Play.",
+  "gamesDraftKept": "Lo que no se aplicó sigue en el borrador.",
+  "gamesHistoryName": "Juegos: {app}",
+  "@gamesHistoryName": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesZip": "ZIP de logros para Play Console",
+  "gamesZipIntro": "Lleva los logros nuevos con sus iconos, que Google no deja enviar desde Store Desk. Impórtalo en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Logros. No los apliques además desde aquí: se crearían dos veces.",
+  "gamesZipLocale": "Idioma por defecto del juego",
+  "gamesZipReady": "{count, plural, =0{Ningún logro listo} =1{1 logro listo} other{{count} logros listos}}",
+  "@gamesZipReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesZipNoIcon": "sin icono",
+  "gamesZipIssue": "{issue, select, noDefaultLocale{falta el idioma por defecto} comma{Google no admite comas ni saltos de línea en el archivo} notReady{tiene datos por corregir} iconSize{el icono tiene que medir 512 × 512} iconTooBig{el icono pesa demasiado} other{?}}",
+  "@gamesZipIssue": {
+    "placeholders": {
+      "issue": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesZipSave": "Guardar ZIP",
+  "gamesZipSaved": "ZIP guardado: {path}. Cuando lo importes, elimina esos logros del borrador.",
+  "@gamesZipSaved": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
   }
 }

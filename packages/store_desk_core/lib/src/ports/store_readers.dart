@@ -1,3 +1,4 @@
+import '../core/game_services.dart';
 import '../core/listing_text.dart';
 import '../core/microsoft_reports.dart';
 import '../core/releases.dart';
@@ -66,4 +67,18 @@ abstract interface class MicrosoftReportsSource {
 /// publicado).
 abstract interface class MicrosoftListingReader {
   Future<MicrosoftListingSnapshot> listing(String storeId);
+}
+
+/// Lee los logros y leaderboards de una app de App Store.
+abstract interface class AppleGamesReader {
+  Future<GameSnapshot> readGames(String appId);
+
+  /// Los idiomas de una versión, con su icono.
+  Future<Map<String, GameLocale>> readGameLocales(
+      GameItemKind kind, String versionId);
+}
+
+/// Lee los logros y leaderboards de un proyecto de Play Games.
+abstract interface class GoogleGamesReader {
+  Future<GameSnapshot> readGames(String projectId);
 }

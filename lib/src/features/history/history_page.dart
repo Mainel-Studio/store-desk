@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
+import '../games/games_labels.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../providers.dart';
@@ -42,6 +43,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         HistoryKind.texts => l.historyKindTexts,
         HistoryKind.versions => l.historyKindVersions,
         HistoryKind.screenshots => l.historyKindScreenshots,
+        HistoryKind.games => l.navGames,
       };
 
   String _dayLabel(AppLocalizations l, DateTime day) {
@@ -286,7 +288,8 @@ class _HistoryTile extends StatelessWidget {
           if (h.failed > 0) l.historyFailed(h.failed),
           if ((h.kind == 'texts' ||
                   h.kind == 'versions' ||
-                  h.kind == 'screenshots') &&
+                  h.kind == 'screenshots' ||
+                  h.kind == 'games') &&
               h.details.any((d) => d['outcome'] == 'unknown'))
             l.historyUnknownOutcome,
           if (h.rateTableName != null && h.rateTableVersion != null)
@@ -302,6 +305,8 @@ class _HistoryTile extends StatelessWidget {
           for (final d in h.details) _VersionsDetail(detail: d)
         else if (h.kind == 'screenshots')
           for (final d in h.details) _ScreenshotsDetail(detail: d)
+        else if (h.kind == 'games')
+          for (final d in h.details) _GamesDetail(detail: d)
         else
           for (final d in h.details)
             ListTile(
@@ -365,6 +370,44 @@ class _VersionsDetail extends StatelessWidget {
           '${detail['version'] ?? ''} · ${releaseHistoryLine(context.l10n, detail)}'),
       subtitle: unknown
           ? Text(context.l10n.listingHistoryUnknown)
+          : message.isEmpty
+              ? null
+              : Text(message),
+    );
+  }
+}
+
+/// Un logro, leaderboard, orden o grupo enviado.
+class _GamesDetail extends StatelessWidget {
+  const _GamesDetail({required this.detail});
+  final Map<String, dynamic> detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final status = DeskStatus.of(context);
+    final unknown = detail['ok'] == null && detail['outcome'] == 'unknown';
+    final ok = detail['ok'] == true;
+    final message = '${detail['message'] ?? ''}';
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsetsDirectional.only(
+          start: DeskSpace.xl + DeskSpace.sm, end: DeskSpace.md),
+      leading: Icon(
+          unknown
+              ? Icons.help_outline
+              : ok
+                  ? Icons.check_circle
+                  : Icons.error,
+          color: unknown
+              ? status.warning
+              : ok
+                  ? status.success
+                  : Theme.of(context).colorScheme.error,
+          size: DeskSize.smallIcon),
+      title: Text(gameHistoryLine(l, detail)),
+      subtitle: unknown
+          ? Text(l.listingHistoryUnknown)
           : message.isEmpty
               ? null
               : Text(message),
