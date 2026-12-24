@@ -132,14 +132,18 @@ struct MetricsWidgetView: View {
       header
       Spacer(minLength: 0)
       if family == .systemSmall {
-        figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
+        figure(
+          "Downloads", downloads(f), change: entry.downloadsChange, money: false,
+          estimated: f.estimated)
         figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
         if entry.adsShown {
           figure("Ads", ads(f), change: entry.adsChange, money: true)
         }
       } else {
         HStack(alignment: .top) {
-          figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
+          figure(
+            "Downloads", downloads(f), change: entry.downloadsChange, money: false,
+            estimated: f.estimated)
             .frame(maxWidth: .infinity, alignment: .leading)
           figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,24 +166,47 @@ struct MetricsWidgetView: View {
     }
   }
 
+  /// Una cifra. En el pequeño, una fila como en el Resumen del teléfono: el
+  /// nombre y el aviso a la izquierda, el valor y el cambio a la derecha.
+  @ViewBuilder
   private func figure(
-    _ label: LocalizedStringResource, _ value: Text, change: PeriodChange?, money: Bool
+    _ label: LocalizedStringResource, _ value: Text, change: PeriodChange?, money: Bool,
+    estimated: Int? = nil
   ) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Text(label).font(.caption2).foregroundStyle(.secondary)
-      HStack(alignment: .firstTextBaseline, spacing: 4) {
-        value
-          .font(valueFont)
-          .minimumScaleFactor(0.5)
-          .lineLimit(1)
-        if family == .systemSmall, let change {
-          ChangeBadge(change: change, money: money)
+    let name = Text(label).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+    let amount = value.font(valueFont).lineLimit(1).minimumScaleFactor(0.5)
+    if family == .systemSmall {
+      VStack(spacing: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+          name.layoutPriority(1)
+          Spacer(minLength: 0)
+          amount
+        }
+        if estimated != nil || change != nil {
+          HStack(spacing: 4) {
+            if let estimated { estimatedNote(estimated) }
+            Spacer(minLength: 0)
+            if let change { ChangeBadge(change: change, money: money).layoutPriority(1) }
+          }
         }
       }
-      if family != .systemSmall, let change {
-        ChangeBadge(change: change, money: money)
+    } else {
+      VStack(alignment: .leading, spacing: 0) {
+        name
+        amount
+        if let change { ChangeBadge(change: change, money: money) }
+        if let estimated { estimatedNote(estimated) }
       }
     }
+  }
+
+  /// Cuántas de las descargas son estimadas, en pequeño.
+  private func estimatedNote(_ n: Int) -> some View {
+    Text("~\(n) estimated")
+      .font(.caption2)
+      .foregroundStyle(.secondary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
   }
 
   /// Con tres cifras, un poco más pequeñas para que quepan.
@@ -228,22 +255,12 @@ struct MetricsWidgetView: View {
       } else if f.revenueMissing.contains("apple") {
         Text("No revenue from the App Store").lineLimit(1)
       }
-      if let through = f.dataThrough,
+      // Con estimadas, los días que faltan ya están en la cifra: basta con su
+      // aviso corto.
+      if f.estimated == nil, let through = f.dataThrough,
         let day = DayKey.date(through, .current)
       {
-        let until = day.formatted(.dateTime.day().month())
-        // En el pequeño no caben las dos cosas en una línea.
-        if let n = f.estimated {
-          if family == .systemSmall {
-            Text("Includes ~\(n) estimated").lineLimit(1)
-          } else {
-            Text("Data until \(until) · ~\(n) estimated").lineLimit(1).minimumScaleFactor(0.8)
-          }
-        } else {
-          Text("Data until \(until)").lineLimit(1)
-        }
-      } else if let n = f.estimated {
-        Text("Includes ~\(n) estimated").lineLimit(1)
+        Text("Data until \(day.formatted(.dateTime.day().month()))").lineLimit(1)
       } else if f.partial {
         Text("Some days are missing").lineLimit(1)
       }
