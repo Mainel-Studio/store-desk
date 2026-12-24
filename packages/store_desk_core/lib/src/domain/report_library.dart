@@ -48,6 +48,10 @@ String googleReportSpace(String bucket) => 'google-${_fnv64(bucket.trim())}';
 /// La cuenta de Partner Center: su inquilino de Entra ID.
 String microsoftReportSpace(String tenantId) =>
     'microsoft-${_fnv64(tenantId.trim())}';
+
+/// Lo leído de Google Analytics con una cuenta de servicio.
+String firebaseReportSpace(String clientEmail) =>
+    'firebase-${_fnv64(clientEmail.trim())}';
 String admobReportSpace(String publisher) =>
     'admob-${_fnv64(publisher.trim())}';
 

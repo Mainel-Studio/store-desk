@@ -29,7 +29,7 @@ Fuera: permisos distintos por clave, bloquear con contraseña, y la CLI y el MCP
 ## Evidencia (2026-12-24)
 - `test/data/view_only_test.dart`: ninguna escritura llega a la red en las tres tiendas y los clientes siguen el ajuste sin crearse de nuevo.
 - `test/features/view_only_test.dart`: escritorio, iPhone y panel de preparar versión.
-- Suite sin goldens: 2205 en verde. `store_desk_tools`: 50 en verde. `flutter analyze`: sin avisos.
+- Suite sin goldens: 2233 en verde. `store_desk_tools`: 50 en verde. `flutter analyze`: sin avisos.
 
 ## Siguiente
 Revisión y prueba de Manel. Para volver atrás basta con revertir el commit: el campo nuevo se ignora al leer.

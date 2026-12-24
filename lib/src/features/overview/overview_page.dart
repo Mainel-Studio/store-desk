@@ -10,6 +10,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'admob_overview.dart';
+import 'estimate_provider.dart';
 import 'overview_provider.dart';
 import 'overview_totals.dart';
 import 'pending_drafts_card.dart';
@@ -135,6 +136,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                 appId: id,
                 period: _period,
                 total: portfolio.total,
+                window: portfolio.window,
                 ads: ref.watch(adsAppTotalProvider((id, ads!)))),
           ),
         ],
@@ -363,13 +365,21 @@ class _CardBand extends ConsumerWidget {
     );
   }
 
+  /// Los días que la tienda no ha publicado, estimados con Firebase.
+  EstimatedDownloads? _estimate(WidgetRef ref) {
+    final appId = adsAppId, window = adsWindow?.current;
+    if (appId == null || window == null) return null;
+    return ref.watch(estimatedDownloadsProvider((appId, store.store, window)));
+  }
+
   List<Widget> _figures(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final linked = store.linked;
     final rangeMetric = portfolio?[store.store];
-    final downloads = rangeMetric?.downloads;
+    final estimate = _estimate(ref);
+    final downloads = withEstimate(rangeMetric?.downloads, [estimate].nonNulls);
     final revenue = rangeMetric?.revenue;
     final range = portfolio != null;
     final inactive = !store.linked ||
@@ -442,6 +452,7 @@ class _CardBand extends ConsumerWidget {
         revenuePartial: rangeMetric?.revenuePartial ?? false,
         downloadsThrough: rangeMetric?.downloadsThrough,
         revenueThrough: rangeMetric?.revenueThrough,
+        downloadsEstimate: estimate == null ? null : estimateNote(l, estimate),
         downloadsChange:
             range ? rangeMetric?.downloadsChange : store.downloadsChange,
         revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
@@ -518,6 +529,7 @@ class OverviewMetricPair extends StatelessWidget {
     this.revenuePartial = false,
     this.downloadsThrough,
     this.revenueThrough,
+    this.downloadsEstimate,
     this.downloadsChange,
     this.revenueChange,
     this.extra,
@@ -541,6 +553,9 @@ class OverviewMetricPair extends StatelessWidget {
   /// as "Data up to" instead of a partial warning.
   final DateTime? downloadsThrough;
   final DateTime? revenueThrough;
+
+  /// Cuántas de [downloads] son estimadas, ya en texto.
+  final String? downloadsEstimate;
 
   final Metric<int> downloads;
   final Metric<Revenue> revenue;
@@ -577,10 +592,13 @@ class OverviewMetricPair extends StatelessWidget {
                   difference: (v) =>
                       NumberFormat.decimalPattern(l.localeName).format(v),
                   note: (_) => [
-                    if (downloadsPartial) l.portfolioPartial,
-                    if (downloadsThrough case final day?)
-                      l.overviewDataUntil(_day(l, day)),
-                  ].join(' · ').nullIfEmpty,
+                    [
+                      if (downloadsPartial) l.portfolioPartial,
+                      if (downloadsThrough case final day?)
+                        l.overviewDataUntil(_day(l, day)),
+                    ].join(' · ').nullIfEmpty,
+                    downloadsEstimate,
+                  ].nonNulls.join('\n').nullIfEmpty,
                   show: (v) =>
                       NumberFormat.decimalPattern(l.localeName).format(v),
                 )),

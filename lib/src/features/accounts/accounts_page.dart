@@ -14,9 +14,11 @@ import '../../design_system/store_theme.dart';
 import '../../providers.dart';
 import '../../l10n.dart';
 import 'admob_card.dart';
+import 'firebase_estimate_row.dart';
 import 'icloud_sync_card.dart';
 import 'mcp_card.dart';
 import 'mcp_server.dart' show mcpSupportedProvider;
+import '../overview/estimate_provider.dart' show firstOpensProvider;
 import '../overview/overview_provider.dart' show metricsSyncErrorProvider;
 import 'report_access_row.dart';
 
@@ -507,13 +509,19 @@ class _GoogleCardState extends ConsumerState<_GoogleCard> {
                 accessKey: Store.google.name,
               ),
             ],
+            if (!form) FirebaseEstimateRow(email: current.clientEmail),
           ],
         ),
         const SizedBox(height: DeskSpace.sm),
         AccountCardActions(
           onRemove: current != null
-              ? () => _removeCredentials(context, 'Google Play Console',
-                  () => ref.read(credentialsProvider.notifier).clearGoogle())
+              ? () =>
+                  _removeCredentials(context, 'Google Play Console', () async {
+                    // Lo leído de Google Analytics es de esta cuenta.
+                    final estimates = ref.read(firstOpensProvider.notifier);
+                    await ref.read(credentialsProvider.notifier).clearGoogle();
+                    await estimates.forget(current.clientEmail);
+                  })
               : null,
           secondary: form && current != null
               ? TextButton(

@@ -6,6 +6,7 @@ import '../../data/local/shot_library.dart';
 import '../../providers.dart';
 import '../accounts/admob_card.dart';
 import '../apps/app_icon.dart';
+import '../overview/estimate_provider.dart';
 import '../overview/overview_provider.dart';
 import 'demo_catalog.dart';
 import 'demo_games.dart';
@@ -59,6 +60,9 @@ List<Override> demoOverrides() {
         ]),
     // Los totales y el gráfico salen de este histórico, como en la app.
     metricsHistoryProvider.overrideWith(() => _DemoMetrics(now)),
+    // Los informes de la demo llegan hasta ayer: no hay nada que estimar.
+    firstOpensSourceProvider.overrideWithValue(null),
+    reportCacheStoreProvider.overrideWithValue(MemoryReportCacheStore()),
     overviewRefresherProvider.overrideWith(
       (ref) => (
               {required app,

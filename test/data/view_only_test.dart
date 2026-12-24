@@ -116,6 +116,13 @@ void main() {
     expect(sent.where((s) => s.startsWith('POST') && s.endsWith('/edits')),
         hasLength(1));
     expect(sent.any((s) => s.contains(':commit')), isFalse);
+    // Los informes de Analytics se piden con POST, pero solo leen.
+    await play.analyticsCall(
+        'POST',
+        Uri.parse(
+            'https://analyticsdata.googleapis.com/v1beta/properties/1:runReport'),
+        const {});
+    expect(sent.last, 'POST /v1beta/properties/1:runReport');
   });
 
   test('Microsoft Store: ni crear, ni cambiar, ni enviar, ni subir', () async {

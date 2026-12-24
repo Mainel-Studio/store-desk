@@ -103,6 +103,34 @@ Si dice que no hay informes de los últimos 7 días, revisa el número. Si dice 
 
 Para leer los **ingresos** de Google, la cuenta de servicio necesita además el permiso de cuenta **Ver datos financieros** en Play Console. Sin él, las descargas y las puntuaciones funcionan, pero los ingresos no.
 
+## Estimación de descargas con Firebase
+
+Google Play tarda varios días en publicar las descargas y App Store, alrededor de uno. Si tu app lleva Firebase, Store Desk puede estimar los días que faltan, en Android y en iOS. Es opcional y se configura una sola vez. Usa la cuenta de servicio de Google Play, también para las apps de iOS.
+
+**1. Activa las API en Google Cloud**
+
+1. En Google Cloud, elige arriba el proyecto de la cuenta de servicio que usas en Store Desk.
+2. En **APIs y servicios › Biblioteca**, busca **Google Analytics Data API** y pulsa **Habilitar**.
+3. Haz lo mismo con **Google Analytics Admin API**.
+
+**2. Copia el email de la cuenta de servicio**
+
+En **Ajustes › Cuentas › Google Play Console**, junto a **Estimación con Firebase**, pulsa **Copiar email**. Termina en `.iam.gserviceaccount.com`.
+
+**3. Dale acceso en Google Analytics**
+
+1. En Google Analytics, elige la propiedad de tu app. Hay una por cada proyecto de Firebase.
+2. Ve a **Administrador** y, dentro de **Propiedad**, abre **Gestión de accesos**. Necesitas ser administrador de la propiedad.
+3. Pulsa **+ › Añadir usuarios** y pega el email.
+4. Desmarca el aviso por correo, elige el rol **Lector** y pulsa **Añadir**.
+5. Repítelo con cada propiedad. Si varias están en la misma cuenta de Analytics, puedes hacerlo una sola vez en la **Gestión de accesos** de la **Cuenta**, que da acceso a todas.
+
+**4. Actívala en Store Desk**
+
+En **Ajustes › Cuentas › Google Play Console**, junto a **Estimación con Firebase**, pulsa **Activar**. Store Desk reconoce cada app por su package en Android y por su bundle ID en iOS, y dice en qué tiendas la ha encontrado. Si das acceso a otra propiedad más adelante, pulsa **Volver a comprobar**.
+
+> Si Analytics rechaza el email, revisa que esté bien copiado y prueba otra vez al cabo de unos minutos. Si una app no aparece en Analytics, comprueba en la consola de Firebase, en **Configuración del proyecto › Integraciones**, que Google Analytics está activado. Si lo activas ahora, solo hay datos desde ese momento.
+
 ## Copia local de informes
 
 Los informes ya descargados se guardan en este equipo y solo se piden los que faltan. **Borrar copia local** obliga a descargarlos otra vez. Cuidado: Apple solo conserva los informes diarios y mensuales durante un tiempo limitado; los que la tienda ya no tiene no se pueden recuperar.
@@ -154,6 +182,7 @@ Con «Todas las apps» elegido, **Resumen** muestra los totales de todas tus app
 - **Cambios en este periodo**: lo que has aplicado desde Store Desk, numerado también en el gráfico, con la media diaria de los 7 días anteriores y los 7 posteriores en esa app y esas tiendas. La fecha es la del envío: una versión o unos textos pueden publicarse después. La diferencia dice qué pasó, no por qué.
 - **Ingresos** son siempre ingresos menos reembolsos, en todas las pantallas.
 - **Descargas de Google Play** cuentan todas las instalaciones, reinstalaciones incluidas.
+- **Descargas estimadas**: si activas la estimación con Firebase, las descargas incluyen las que se calculan para los días que Google Play o App Store aún no han publicado, y debajo ves cuántas son. En el gráfico de 7 y 30 días van con línea discontinua. Firebase cuenta la primera vez que se abre la app tras instalarla, no la descarga, y Store Desk lo ajusta con lo que se han diferenciado las dos cifras en las últimas semanas de cada app. No cuentan en la comparación con el periodo anterior, en «Cambios en este periodo» ni en los widgets. Cuando llega el dato de la tienda, las sustituye.
 - **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google; en Microsoft Store, la media de todas las valoraciones por estrellas.
 - **Microsoft Store**: descargas de la app e ingresos de la app y sus complementos, sin impuestos y en dólares. Microsoft no da los reembolsos en su API, así que no se restan.
 - Solo se ven las tarjetas de las tiendas en las que está la app. Si una tienda está enlazada pero su cuenta no está conectada, la tarjeta lo dice.
@@ -553,6 +582,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 - **Límite diario de Google**: Google limita las consultas y los cambios guardados por día. Se renuevan a medianoche de California (hacia las 9:00 en España).
 - **No se listan mis apps**: activa la Google Play Developer Reporting API o escribe el package a mano.
 - **Sin ingresos de Google**: falta el permiso «Ver datos financieros» de la cuenta de servicio.
+- **La estimación con Firebase da un error**: si dice que una API no se ha usado o está desactivada, actívala en el proyecto de Google Cloud que indica y espera unos minutos. Si no coincide ninguna app, da acceso de lector a la cuenta de servicio en la propiedad de Google Analytics de cada proyecto de Firebase.
 
 ## Microsoft Store
 

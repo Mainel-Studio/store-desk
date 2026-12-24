@@ -14,7 +14,12 @@ import 'trend_labels.dart';
 import 'trend_provider.dart';
 
 /// Una línea ya con su nombre y su color.
-typedef _Series = ({String name, Color color, List<TrendPoint> points});
+typedef _Series = ({
+  String name,
+  Color color,
+  List<TrendPoint> points,
+  Map<int, double> estimates,
+});
 
 /// El gráfico de una cifra con su leyenda, cómo se separa y hasta cuándo hay
 /// datos (spec grafico-resumen).
@@ -88,6 +93,7 @@ class _TrendSectionState extends ConsumerState<TrendSection> {
                               : i)) %
                   colors.length],
           points: line.points,
+          estimates: line.estimates,
         ),
     ];
     final before = trend.previousWindow;
@@ -109,6 +115,7 @@ class _TrendSectionState extends ConsumerState<TrendSection> {
     final dashed = trend.bucket != TrendBucket.day &&
         trend.lines.any((s) => s.points.indexed.any((p) =>
             p.$2.value != null && (!p.$2.complete || trend.isCut(p.$1))));
+    final estimated = trend.lines.any((s) => s.estimates.isNotEmpty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -163,6 +170,7 @@ class _TrendSectionState extends ConsumerState<TrendSection> {
                   : const {}),
         if (notes.isNotEmpty) Text(notes.join(' · '), style: muted),
         if (dashed) Text(l.trendPartialNote, style: muted),
+        if (estimated) Text(l.trendEstimateNote, style: muted),
       ],
     );
   }
@@ -316,6 +324,7 @@ class _TrendChartState extends State<_TrendChart> {
       for (final s in widget.series)
         for (final p in s.points)
           if (p.value case final v?) v,
+      for (final s in widget.series) ...s.estimates.values,
       for (final p in trend.previous ?? const <TrendPoint>[])
         if (p.value case final v?) v,
     ];
@@ -464,16 +473,22 @@ class _TrendChartState extends State<_TrendChart> {
     ];
   }
 
-  String _show(AppLocalizations l, TrendPoint p) {
+  String _show(AppLocalizations l, TrendPoint p, [double? estimate]) {
     final v = p.value;
-    if (v == null) return '—';
+    if (v == null) {
+      return estimate == null
+          ? '—'
+          : l.trendEstimatePoint(
+              trendValue(l, widget.metric, estimate.roundToDouble()));
+    }
     final text = trendValue(l, widget.metric, v);
     return p.complete ? text : '$text (${l.trendPartialPoint})';
   }
 
   String _spoken(AppLocalizations l, int i) => [
         bucketLabel(l, widget.trend, i),
-        for (final s in widget.series) '${s.name}: ${_show(l, s.points[i])}',
+        for (final s in widget.series)
+          '${s.name}: ${_show(l, s.points[i], s.estimates[i])}',
         for (final c in _at(i)) changeLabel(l, c.marker),
       ].join('. ');
 
@@ -495,7 +510,8 @@ class _TrendChartState extends State<_TrendChart> {
     final leftSide = at + 12 + box > width;
     final before = widget.trend.previous?[i];
     final changes = _at(i);
-    Widget row(Color color, String name, TrendPoint p) => Padding(
+    Widget row(Color color, String name, TrendPoint p, [double? estimate]) =>
+        Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Row(children: [
             _Swatch(color),
@@ -506,7 +522,7 @@ class _TrendChartState extends State<_TrendChart> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis)),
             const SizedBox(width: DeskSpace.xs),
-            Text(_show(l, p),
+            Text(_show(l, p, estimate),
                 style: DeskType.numeric
                     .copyWith(fontSize: 12, fontWeight: FontWeight.w600)),
           ]),
@@ -539,7 +555,7 @@ class _TrendChartState extends State<_TrendChart> {
                 Text(bucketLabel(l, widget.trend, i),
                     style: DeskType.semibold(12)),
                 for (final s in widget.series)
-                  row(s.color, s.name, s.points[i]),
+                  row(s.color, s.name, s.points[i], s.estimates[i]),
                 if (before != null)
                   row(trendGrey(context), l.trendPrevious, before),
                 for (final c in changes.take(3)) ...[
@@ -663,6 +679,32 @@ class _TrendPainter extends CustomPainter {
     if (last >= 0) _dot(canvas, at(last)!, color, 4);
   }
 
+  /// Los días estimados: discontinua desde el último dato real, con un
+  /// círculo hueco al final.
+  void _estimated(Canvas canvas, _Series s) {
+    final paint = Paint()
+      ..color = s.color
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    Offset? last;
+    for (final i in s.estimates.keys.toList()..sort()) {
+      final p = Offset(_x(i), _y(s.estimates[i]!));
+      final before =
+          i == 0 ? null : s.points[i - 1].value ?? s.estimates[i - 1];
+      if (before != null) {
+        _dashes(canvas, Offset(_x(i - 1), _y(before)), p, paint);
+      }
+      last = p;
+    }
+    if (last case final p?) _hollow(canvas, p, s.color);
+  }
+
+  void _hollow(Canvas canvas, Offset p, Color color) {
+    _dot(canvas, p, color, 4);
+    canvas.drawCircle(p, 2.2, Paint()..color = surface);
+  }
+
   void _dot(Canvas canvas, Offset p, Color color, double r) {
     canvas.drawCircle(p, r + 2, Paint()..color = surface);
     canvas.drawCircle(p, r, Paint()..color = color);
@@ -700,12 +742,15 @@ class _TrendPainter extends CustomPainter {
     }
     if (previous case final p?) _line(canvas, p, grey, 1.5);
     for (final s in series) {
+      _estimated(canvas, s);
       _line(canvas, s.points, s.color, 2, end: true);
     }
     if (cursor case final i?) {
       for (final s in series) {
         if (s.points[i].value case final v?) {
           _dot(canvas, Offset(_x(i), _y(v)), s.color, 4);
+        } else if (s.estimates[i] case final v?) {
+          _hollow(canvas, Offset(_x(i), _y(v)), s.color);
         }
       }
     }
