@@ -262,6 +262,34 @@ void main() {
       expect(jsonEncode(s.sent[3].body), contains('"uploaded":true'));
     });
 
+    test('al crear, la versión se lee si Apple solo da el enlace', () async {
+      final d = GameDraft()
+          .withItem(_a('new-1'), (_) => newAchievement(Store.apple, 'One'));
+      final p = await _plan(d, apple: appleGames());
+      final s = FakeGameStores();
+      final r = await _apply(p, d, s);
+      expect(r.ok, isTrue);
+      expect(s.versionReads, ['r1']);
+      expect(jsonEncode(s.sent[1].body), contains('"id":"ver-r1"'));
+      expect(gamesAfterApply(d, p, r).items, isEmpty);
+
+      final inline = FakeGameStores(inlineVersion: true);
+      expect((await _apply(p, d, inline)).ok, isTrue);
+      expect(inline.versionReads, isEmpty);
+    });
+
+    test('sin versión, los textos y el icono siguen en el borrador', () async {
+      final d = GameDraft(library: [gameImage('i')]).withItem(_a('new-1'),
+          (_) => newAchievement(Store.apple, 'One').withIcon('en-US', 'i'));
+      final p = await _plan(d, apple: appleGames());
+      final r = await _apply(p, d, FakeGameStores(noVersion: true));
+      expect(r.ok, isFalse);
+      final left = gamesAfterApply(d, p, r).items[_a('r1')]!;
+      expect(left.data, isEmpty);
+      expect(left.locales, {'en-US'});
+      expect(left.icons, {'en-US': 'i'});
+    });
+
     test('publicado: versión nueva; lo que Apple no copió se vuelve a crear',
         () async {
       final item = appleAchievement('a1', 'First',
@@ -346,6 +374,7 @@ void main() {
               apple: ops.apple,
               google: ops.google,
               upload: ops.upload,
+              readVersion: ops.readVersion,
               readLocales: (_, __) => throw ApiException(500, 'caída')),
           bytesOf: (i) async => Uint8List(0));
       final next = gamesAfterApply(d, p, r);
@@ -370,6 +399,7 @@ void main() {
               google: (_) => throw const HttpException(
                   'cortado, uri=https://x.test/u?sig=SECRET'),
               upload: ops.upload,
+              readVersion: ops.readVersion,
               readLocales: ops.readLocales),
           bytesOf: (i) async => Uint8List(0));
       expect(r.results.single.unknown, isTrue);

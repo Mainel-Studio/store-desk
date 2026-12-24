@@ -5505,7 +5505,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gamesFileIntro =>
-      'Crea logros nuevos a partir de un CSV con una fila por logro e idioma. Los que ya existen no se tocan.';
+      'Crea y completa logros con un CSV que lleva una fila por logro e idioma. En los que ya existen solo entra lo que cambia, y una celda vacía no borra nada.';
 
   @override
   String get gamesFileIcons =>
@@ -5551,9 +5551,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count logros nuevos',
-      one: '1 logro nuevo',
-      zero: 'Ningún logro nuevo',
+      other: '$count logros',
+      one: '1 logro',
+      zero: 'Nada que importar',
     );
     String _temp1 = intl.Intl.pluralLogic(
       locales,
@@ -5588,7 +5588,12 @@ class AppLocalizationsEs extends AppLocalizations {
             'se esperaba «yes» o «no» ($detail); ese logro no se importa',
         'conflict':
             'no coincide con la fila de arriba ($detail); ese logro no se importa',
-        'exists': '«$detail» ya existe; no se toca',
+        'repeated':
+            '«$detail» es el mismo logro que otro del archivo; solo cuenta el primero',
+        'unchanged': '«$detail» ya está igual en App Store',
+        'pending':
+            '«$detail» ya tiene estos cambios en el borrador; falta aplicarlos',
+        'locked': '«$detail» ya está publicado; sus puntos no cambian',
         'iconNotFound': 'no está el icono «$detail»; se importa sin él',
         'other': '$detail',
       },
@@ -5616,9 +5621,15 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count logros añadidos al borrador.',
-      one: '1 logro añadido al borrador.',
+      other: '$count logros importados al borrador.',
+      one: '1 logro importado al borrador.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get gamesFileNew => 'nuevo';
+
+  @override
+  String get gamesFileUpdates => 'ya existe, se actualiza';
 }

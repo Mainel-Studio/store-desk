@@ -1800,7 +1800,7 @@
   },
   "gamesFileMenu": "Import achievements from a file…",
   "gamesFileTitle": "Import achievements into App Store",
-  "gamesFileIntro": "Creates new achievements from a CSV with one row per achievement and language. Existing ones are left as they are.",
+  "gamesFileIntro": "Creates and completes achievements from a CSV with one row per achievement and language. In existing ones only what changes goes in, and an empty cell deletes nothing.",
   "gamesFileIcons": "Choose the CSV and the icons together (1024 × 1024 PNG or JPEG), or a ZIP with everything.",
   "gamesFileTemplate": "Save a template",
   "gamesFileTemplateSaved": "Template saved: {path}",
@@ -1824,7 +1824,7 @@
       }
     }
   },
-  "gamesFileFound": "{count, plural, =0{No new achievements} =1{1 new achievement} other{{count} new achievements}} · {locales, plural, =1{1 language} other{{locales} languages}} · {icons, plural, =1{1 icon} other{{icons} icons}}",
+  "gamesFileFound": "{count, plural, =0{Nothing to import} =1{1 achievement} other{{count} achievements}} · {locales, plural, =1{1 language} other{{locales} languages}} · {icons, plural, =1{1 icon} other{{icons} icons}}",
   "@gamesFileFound": {
     "placeholders": {
       "count": {
@@ -1849,7 +1849,7 @@
       }
     }
   },
-  "gamesFileIssue": "{issue, select, noAchievement{the ID or internal name is missing; not imported} badLocale{App Store has no language “{detail}”; that achievement isn’t imported} duplicateLocale{{detail} is repeated; that achievement isn’t imported} badYesNo{expected “yes” or “no” ({detail}); that achievement isn’t imported} conflict{doesn’t match the row above ({detail}); that achievement isn’t imported} exists{“{detail}” already exists; left as it is} iconNotFound{the icon “{detail}” isn’t there; imported without it} other{{detail}}}",
+  "gamesFileIssue": "{issue, select, noAchievement{the ID or internal name is missing; not imported} badLocale{App Store has no language “{detail}”; that achievement isn’t imported} duplicateLocale{{detail} is repeated; that achievement isn’t imported} badYesNo{expected “yes” or “no” ({detail}); that achievement isn’t imported} conflict{doesn’t match the row above ({detail}); that achievement isn’t imported} repeated{“{detail}” is the same achievement as another one in the file; only the first counts} unchanged{“{detail}” is already the same in the App Store} pending{“{detail}” already has these changes in the draft; they still have to be applied} locked{“{detail}” is already published; its points don’t change} iconNotFound{the icon “{detail}” isn’t there; imported without it} other{{detail}}}",
   "@gamesFileIssue": {
     "placeholders": {
       "issue": {
@@ -1869,12 +1869,14 @@
       }
     }
   },
-  "gamesFileAdded": "{count, plural, =1{1 achievement added to the draft.} other{{count} achievements added to the draft.}}",
+  "gamesFileAdded": "{count, plural, =1{1 achievement imported to the draft.} other{{count} achievements imported to the draft.}}",
   "@gamesFileAdded": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "gamesFileNew": "new",
+  "gamesFileUpdates": "already exists, will be updated"
 }

@@ -3832,7 +3832,7 @@
   },
   "gamesFileMenu": "Importar logros de un archivo…",
   "gamesFileTitle": "Importar logros en App Store",
-  "gamesFileIntro": "Crea logros nuevos a partir de un CSV con una fila por logro e idioma. Los que ya existen no se tocan.",
+  "gamesFileIntro": "Crea y completa logros con un CSV que lleva una fila por logro e idioma. En los que ya existen solo entra lo que cambia, y una celda vacía no borra nada.",
   "gamesFileIcons": "Elige a la vez el CSV y los iconos (PNG o JPEG de 1024 × 1024), o un ZIP con todo.",
   "gamesFileTemplate": "Guardar una plantilla",
   "gamesFileTemplateSaved": "Plantilla guardada: {path}",
@@ -3856,7 +3856,7 @@
       }
     }
   },
-  "gamesFileFound": "{count, plural, =0{Ningún logro nuevo} =1{1 logro nuevo} other{{count} logros nuevos}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}",
+  "gamesFileFound": "{count, plural, =0{Nada que importar} =1{1 logro} other{{count} logros}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}",
   "@gamesFileFound": {
     "placeholders": {
       "count": {
@@ -3881,7 +3881,7 @@
       }
     }
   },
-  "gamesFileIssue": "{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} exists{«{detail}» ya existe; no se toca} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}",
+  "gamesFileIssue": "{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} repeated{«{detail}» es el mismo logro que otro del archivo; solo cuenta el primero} unchanged{«{detail}» ya está igual en App Store} pending{«{detail}» ya tiene estos cambios en el borrador; falta aplicarlos} locked{«{detail}» ya está publicado; sus puntos no cambian} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}",
   "@gamesFileIssue": {
     "placeholders": {
       "issue": {
@@ -3901,12 +3901,14 @@
       }
     }
   },
-  "gamesFileAdded": "{count, plural, =1{1 logro añadido al borrador.} other{{count} logros añadidos al borrador.}}",
+  "gamesFileAdded": "{count, plural, =1{1 logro importado al borrador.} other{{count} logros importados al borrador.}}",
   "@gamesFileAdded": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  }
+  },
+  "gamesFileNew": "nuevo",
+  "gamesFileUpdates": "ya existe, se actualiza"
 }

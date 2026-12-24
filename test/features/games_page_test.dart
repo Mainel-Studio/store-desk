@@ -96,6 +96,7 @@ class _Harness {
             google: (w) => stores.ops.google(w),
             upload: (o, b) => stores.ops.upload(o, b),
             readLocales: (k, id) => stores.ops.readLocales(k, id),
+            readVersion: (k, id) => stores.ops.readVersion(k, id),
           ),
         )),
       ],
@@ -396,7 +397,7 @@ void main() {
     ];
     await _tap(tester, _key('games-file-pick'));
     expect(_key('games-file-error'), findsNothing);
-    expect(find.text('2 logros nuevos · 2 idiomas · 1 icono'), findsOneWidget);
+    expect(find.text('2 logros · 2 idiomas · 1 icono'), findsOneWidget);
     expect(find.textContaining('night_owl.png'), findsOneWidget);
     expect(h.draft.items, isEmpty);
 
@@ -404,15 +405,38 @@ void main() {
     expect(h.draft.items, hasLength(2));
     expect(h.draft.items.values.first.icons.keys, ['en-US', 'es-ES']);
     expect(h.library.bytesById, hasLength(1));
-    expect(find.text('2 logros añadidos al borrador.'), findsOneWidget);
+    expect(find.text('2 logros importados al borrador.'), findsOneWidget);
     expect(h.stores.sent, isEmpty);
 
-    // Otra vez el mismo archivo: ya existen todos.
+    // Otra vez el mismo archivo: ya está todo en el borrador.
     await _menu(tester, 'games-more', 'games-file');
     await _tap(tester, _key('games-file-pick'));
     expect(
         tester.widget<ButtonStyleButton>(_key('games-file-import')).onPressed,
         isNull);
+    expect(find.textContaining('falta aplicarlos'), findsNWidgets(2));
+  });
+
+  testWidgets('importar completa un logro que ya existe sin textos',
+      (tester) async {
+    final h = _Harness()
+      ..apple =
+          appleGames(achievements: [appleAchievement('a1', 'Win', locales: [])])
+      ..files = [
+        XFile.fromData(
+            Uint8List.fromList('id,locale,name,before_earned,earned\n'
+                    'com.x.a1,en-US,Win,Do,Did'
+                .codeUnits),
+            name: 'logros.csv',
+            path: 'logros.csv')
+      ];
+    await h.pump(tester);
+    await _menu(tester, 'games-more', 'games-file');
+    await _tap(tester, _key('games-file-pick'));
+    expect(find.textContaining('ya existe, se actualiza'), findsOneWidget);
+    await _tap(tester, _key('games-file-import'));
+    expect(h.draft.items.keys.single.id, 'a1');
+    expect(find.text('1 logro importado al borrador.'), findsOneWidget);
   });
 
   testWidgets('Recargar vuelve a leer la tienda', (tester) async {

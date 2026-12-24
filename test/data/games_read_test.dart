@@ -87,6 +87,66 @@ void main() {
       });
     });
 
+    test('la última versión de un elemento recién creado', () async {
+      String body(List<Object> data) => jsonEncode({'data': data});
+      Object version(String id, int n) => {
+            'type': 'gameCenterAchievementVersions',
+            'id': id,
+            'attributes': {'version': n},
+          };
+      Future<String?> read(List<Object> data) => apple(FakeStore([
+            Route('GET', '/v2/gameCenterAchievements/a9/versions', body(data),
+                query: const {'limit': '50'})
+          ])).readGameVersion(GameItemKind.achievement, 'a9');
+      expect(await read([version('v1', 1), version('v2', 2)]), 'v2');
+      expect(await read([]), isNull);
+    });
+
+    test('del icono se sabe el archivo, salvo si no llegó entero', () async {
+      Future<GameLocale> read(String state) async {
+        final r = await apple(FakeStore([
+          Route(
+              'GET',
+              '/v2/gameCenterAchievementVersions/v1/localizations',
+              jsonEncode({
+                'data': [
+                  {
+                    'type': 'gameCenterAchievementLocalizations',
+                    'id': 'l1',
+                    'attributes': {'locale': 'en-US', 'name': 'Win'},
+                    'relationships': {
+                      'image': {
+                        'data': {
+                          'type': 'gameCenterAchievementImages',
+                          'id': 'i1'
+                        }
+                      }
+                    },
+                  }
+                ],
+                'included': [
+                  {
+                    'type': 'gameCenterAchievementImages',
+                    'id': 'i1',
+                    'attributes': {
+                      'fileName': 'w.png',
+                      'fileSize': 4,
+                      'assetDeliveryState': {'state': state},
+                    },
+                  }
+                ],
+              }),
+              query: const {'include': 'image', 'limit': '200'})
+        ])).readGameLocales(GameItemKind.achievement, 'v1');
+        return r['en-US']!;
+      }
+
+      expect((await read('COMPLETE')).imageFile, (name: 'w.png', size: 4));
+      final cut = await read('AWAITING_UPLOAD');
+      expect(cut.imageFile, isNull);
+      expect(cut.imageId, 'i1');
+    });
+
     test('sin Game Center (404) no hay nada configurado', () async {
       final s = FakeStore([
         Route('GET', '/v1/apps/111/gameCenterDetail',

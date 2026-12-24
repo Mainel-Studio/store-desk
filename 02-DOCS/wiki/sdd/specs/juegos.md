@@ -29,9 +29,10 @@ cambiarlos desde Store Desk.
    iconos) para importarlo en Play Console, porque la API de Google no admite iconos.
 5. Solo en Apple: cambiar el orden, archivar y recuperar, crear leaderboards periódicos y crear
    grupos de leaderboards con sus miembros.
-6. Crear muchos logros de App Store a la vez desde un CSV (una fila por logro e idioma) con sus
-   iconos, o un ZIP con todo (Manel, 2026-12-23). Se ve antes qué entra y qué no, los que ya existen
-   no se tocan y todo queda en el borrador. Para Google se usa la importación de Play Console.
+6. Crear o completar muchos logros de App Store a la vez desde un CSV (una fila por logro e idioma)
+   con sus iconos, o un ZIP con todo (Manel, 2026-12-23). Se ve antes qué entra y qué no, y todo queda
+   en el borrador. En los que ya existen solo entra lo que cambia, para poder importar otra vez el
+   mismo archivo (Manel, 2026-12-24). Para Google se usa la importación de Play Console.
 
 ## Qué resultado obtiene
 

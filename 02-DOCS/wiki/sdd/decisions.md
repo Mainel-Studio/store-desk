@@ -514,3 +514,6 @@ topic: sdd
 - **Importar logros solo para App Store**: Play Console ya importa los de Google con sus iconos, que la
   API no admite. Formato propio en CSV, con una fila por logro e idioma, porque Apple no tiene uno.
 - **Una fila mala deja fuera su logro entero**, no se importa a medias; un icono que falta solo avisa.
+- **Importar completa los logros que ya existen** (2026-12-24, pedido por Manel): se reconocen por su id, solo
+  entra lo que cambia y una celda vacía no borra. Un icono ya subido se da por igual si coinciden nombre y
+  tamaño del archivo, porque los de la tienda no se bajan para compararlos.

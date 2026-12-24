@@ -700,6 +700,8 @@ final gameServiceOpsProvider = Provider<GameServiceOps>((ref) {
       upload: (parts, bytes) => needAsc().uploadParts(parts, bytes),
       readLocales: (kind, id) =>
           GameCenterClient(needAsc()).readGameLocales(kind, id),
+      readVersion: (kind, id) =>
+          GameCenterClient(needAsc()).readGameVersion(kind, id),
     ),
   );
 });

@@ -448,15 +448,19 @@ Click **New achievement** (or **New leaderboard**, or **New set**) or choose one
 - **Recurring** (App Store) resets a leaderboard every so often.
 - **⋯ › Reorder in App Store** changes the order players see.
 
-## Import new achievements from a file
+## Import achievements from a file
 
-To create many App Store achievements at once, use **⋯ › Import achievements from a file…**. You need a UTF-8 CSV with one row per achievement and language; **Save a template** gives you one with examples (not on iPhone or iPad).
+To create or complete many App Store achievements at once, use **⋯ › Import achievements from a file…**. You need a UTF-8 CSV with one row per achievement and language; **Save a template** gives you one with examples (not on iPhone or iPad).
 
 - **id**, **reference_name**, **points**, **hidden** and **repeatable** belong to the achievement: its first row is enough. In the others, repeat the **id** or leave it empty.
 - **locale**, **name**, **before_earned** and **earned** belong to each language.
 - **icon** is the file name of the icon. If you give it in one language only, it is used for all.
 
-Choose the CSV and the icons together, or a ZIP with everything. Before importing you see what goes in and what doesn't. Existing achievements are left as they are, and nothing is sent until you click **Apply**. For Google Play, import achievements in Play Console, which does accept icons.
+Choose the CSV and the icons together, or a ZIP with everything. Before importing you see what goes in and what doesn't. Nothing is sent until you click **Apply**.
+
+You can import the same file again. An achievement that already exists is matched by its **id** (or by **reference_name** if there is no id) and only what changes goes in: texts, new languages and icons. An empty cell deletes nothing, and the points of a published achievement don't change. If the file says an achievement has its changes in the draft, you only have to apply them.
+
+For Google Play, import achievements in Play Console, which does accept icons.
 
 ## Icons
 

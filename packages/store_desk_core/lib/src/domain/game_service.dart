@@ -99,6 +99,7 @@ class GameOps {
     required this.google,
     required this.upload,
     required this.readLocales,
+    required this.readVersion,
   });
 
   final Future<Map<String, dynamic>> Function(WriteRequest) apple;
@@ -109,6 +110,9 @@ class GameOps {
   /// Los idiomas de una versión de Apple, leídos ahora.
   final Future<Map<String, GameLocale>> Function(
       GameItemKind kind, String versionId) readLocales;
+
+  /// La última versión de un elemento de Apple, leída ahora.
+  final Future<String?> Function(GameItemKind kind, String itemId) readVersion;
 }
 
 /// Cómo acabó un paso.
@@ -509,6 +513,14 @@ class _GameRun {
     }
     p.dataDone = true;
     if (d.locales.isEmpty) return;
+    if (item == null && versionId == null) {
+      // Al crear, Apple suele contestar solo con el enlace a la versión.
+      versionId = await ops.readVersion(kind, itemId);
+      if (versionId == null) {
+        throw ApiException(
+            0, 'Apple no devolvió la versión de lo creado: vuelve a aplicar.');
+      }
+    }
 
     // 2. Una versión en la que se puedan tocar los textos.
     var fresh = false;
@@ -591,7 +603,7 @@ class _GameRun {
     }
   }
 
-  /// La versión que Apple crea con el elemento.
+  /// La versión que Apple crea con el elemento, si la respuesta la trae.
   static String? _versionOf(Map<String, dynamic> r) {
     final rel = ((r['data'] as Map?)?['relationships'] as Map?)?['versions'];
     final data = rel is Map ? rel['data'] : null;
@@ -603,8 +615,7 @@ class _GameRun {
         return i['id'] as String?;
       }
     }
-    throw ApiException(
-        0, 'Apple no devolvió la versión de lo creado: vuelve a aplicar.');
+    return null;
   }
 
   String _real(String id) {
@@ -690,6 +701,8 @@ class _Recorder {
           return {'id': '<id ${++_n}>'};
         },
         upload: (_, __) async {},
+        // Aquí la respuesta de crear siempre trae la versión.
+        readVersion: (_, __) async => null,
         // Se supone que la versión nueva copia los textos y no los iconos.
         // Al aplicar se lee de verdad y se completa lo que falte.
         readLocales: (kind, versionId) async {

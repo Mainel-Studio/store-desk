@@ -5491,7 +5491,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamesFileIntro =>
-      'Creates new achievements from a CSV with one row per achievement and language. Existing ones are left as they are.';
+      'Creates and completes achievements from a CSV with one row per achievement and language. In existing ones only what changes goes in, and an empty cell deletes nothing.';
 
   @override
   String get gamesFileIcons =>
@@ -5537,9 +5537,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count new achievements',
-      one: '1 new achievement',
-      zero: 'No new achievements',
+      other: '$count achievements',
+      one: '1 achievement',
+      zero: 'Nothing to import',
     );
     String _temp1 = intl.Intl.pluralLogic(
       locales,
@@ -5575,7 +5575,12 @@ class AppLocalizationsEn extends AppLocalizations {
             'expected “yes” or “no” ($detail); that achievement isn’t imported',
         'conflict':
             'doesn’t match the row above ($detail); that achievement isn’t imported',
-        'exists': '“$detail” already exists; left as it is',
+        'repeated':
+            '“$detail” is the same achievement as another one in the file; only the first counts',
+        'unchanged': '“$detail” is already the same in the App Store',
+        'pending':
+            '“$detail” already has these changes in the draft; they still have to be applied',
+        'locked': '“$detail” is already published; its points don’t change',
         'iconNotFound': 'the icon “$detail” isn’t there; imported without it',
         'other': '$detail',
       },
@@ -5603,9 +5608,15 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count achievements added to the draft.',
-      one: '1 achievement added to the draft.',
+      other: '$count achievements imported to the draft.',
+      one: '1 achievement imported to the draft.',
     );
     return '$_temp0';
   }
+
+  @override
+  String get gamesFileNew => 'new';
+
+  @override
+  String get gamesFileUpdates => 'already exists, will be updated';
 }

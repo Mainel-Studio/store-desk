@@ -5,10 +5,11 @@ import '../core/listing_text.dart' show DraftValue;
 import '../core/models.dart';
 import '../core/screenshots.dart';
 import 'game_copy.dart';
+import 'game_rules.dart';
 
-// Importar logros nuevos de App Store desde un archivo (spec juegos): un CSV
-// con una fila por logro e idioma, y sus iconos. Solo prepara el borrador: no
-// lee ni escribe en las tiendas.
+// Importar logros de App Store desde un archivo (spec juegos): un CSV con una
+// fila por logro e idioma, y sus iconos. Crea los que faltan y completa los que
+// ya existen. Solo prepara el borrador: no lee ni escribe en las tiendas.
 
 /// Las columnas, en el orden de la plantilla.
 const kGameFileColumns = [
@@ -44,7 +45,12 @@ enum GameFileIssue {
   duplicateLocale,
   badYesNo,
   conflict,
-  exists,
+  repeated,
+  // Ya existe y el archivo no cambia nada
+  unchanged,
+  pending,
+  // Entra, pero sin ese dato
+  locked,
   // Entra, pero sin su icono
   iconNotFound,
 }
@@ -62,13 +68,18 @@ class GameFileNote {
 class GameFileItem {
   GameFileItem(this.line);
   final int line;
+
+  /// El logro que ya existe y se completa. Null: es nuevo. En uno que existe,
+  /// [data], [texts] e [icons] llevan solo lo que cambia.
+  GameView? existing;
   final Map<GameField, String> data = {};
   final Map<String, Map<GameField, String>> texts = {};
 
   /// Idioma → nombre del archivo del icono.
   final Map<String, String> icons = {};
 
-  String get title => data[GameField.referenceName] ?? '';
+  String get title => data[GameField.referenceName] ?? existing?.title ?? '';
+  bool get _isEmpty => data.isEmpty && texts.isEmpty && icons.isEmpty;
 }
 
 /// Lo que se va a importar y lo que no.
@@ -104,11 +115,13 @@ const _textColumns = {
 const _yes = {'true', 'yes', 'y', 'sí', 'si', 's', '1', 'x', 'verdadero'};
 const _no = {'false', 'no', 'n', '0', 'falso'};
 
-/// Lee [bytes] y reparte los logros entre los que entran y los que no. Los de
-/// [existing] (los de la tienda y los del borrador) no se tocan. [files]: los
-/// archivos que vienen con el CSV.
+/// Lee [bytes] y reparte los logros entre los que entran y los que no. De los
+/// de [existing] (los de la tienda y los del borrador) entra lo que cambia: una
+/// celda vacía no borra nada. [images]: las imágenes que vienen con el CSV, por
+/// nombre de archivo.
 GameFilePlan planGameFile(LinkedApp app, List<int> bytes,
-    {required List<GameView> existing, required Iterable<String> files}) {
+    {required List<GameView> existing,
+    required Map<String, LibraryImage> images}) {
   final String text;
   try {
     text = utf8.decode(bytes);
@@ -129,7 +142,7 @@ GameFilePlan planGameFile(LinkedApp app, List<int> bytes,
   final notes = <GameFileNote>[];
   final items = <String, GameFileItem>{};
   final bad = <GameFileItem>{};
-  final have = {for (final f in files) _fileKey(f)};
+  final have = {for (final e in images.entries) _fileKey(e.key): e.value};
   GameFileItem? current;
   for (final (line, cells) in rows.skip(1)) {
     String cell(String column) {
@@ -185,7 +198,7 @@ GameFilePlan planGameFile(LinkedApp app, List<int> bytes,
     };
     final icon = cell('icon');
     if (icon.isEmpty) continue;
-    if (have.contains(_fileKey(icon))) {
+    if (have.containsKey(_fileKey(icon))) {
       item.icons[locale] = icon;
     } else {
       notes.add(GameFileNote(line, GameFileIssue.iconNotFound, icon));
@@ -194,42 +207,90 @@ GameFilePlan planGameFile(LinkedApp app, List<int> bytes,
 
   final ids = {for (final v in existing) v.value(GameField.vendorId)};
   final ready = <GameFileItem>[];
+  final seen = <GameItemKey>{};
   for (final item in items.values) {
     if (bad.contains(item)) continue;
-    item.data[GameField.referenceName] ??= item.texts.values
+    final reference = item.data[GameField.referenceName] ??
+        item.texts.values
             .map((t) => t[GameField.name]!)
             .where((n) => n.isNotEmpty)
             .firstOrNull ??
         '';
     final id = item.data[GameField.vendorId];
-    // Sin id en el archivo, el nombre interno dice si ya está.
-    final same = id != null
-        ? ids.contains(id)
-        : existing
-            .any((v) => v.value(GameField.referenceName).trim() == item.title);
-    if (same) {
-      notes
-          .add(GameFileNote(item.line, GameFileIssue.exists, id ?? item.title));
+    // Sin id en el archivo, el nombre interno dice si ya está. Manda el de la
+    // tienda sobre uno nuevo del borrador.
+    final same = existing
+        .where((v) => id != null
+            ? v.value(GameField.vendorId) == id
+            : v.value(GameField.referenceName).trim() == reference)
+        .toList()
+      ..sort((a, b) => (a.isNew ? 1 : 0) - (b.isNew ? 1 : 0));
+    // Un solo icono en el archivo vale para todos sus idiomas. En un logro que
+    // existe, solo para los que no tienen.
+    final view = same.firstOrNull;
+    final icon = item.icons.values.firstOrNull;
+    if (icon != null) {
+      for (final l in item.texts.keys) {
+        if (view == null || !_hasIcon(view, l)) item.icons[l] ??= icon;
+      }
+    }
+    if (view != null) {
+      if (!seen.add(view.key)) {
+        notes.add(
+            GameFileNote(item.line, GameFileIssue.repeated, id ?? reference));
+        continue;
+      }
+      _keepChanges(item, view, have, notes);
+      if (item._isEmpty) {
+        notes.add(GameFileNote(
+            item.line,
+            view.changed ? GameFileIssue.pending : GameFileIssue.unchanged,
+            view.title));
+      } else {
+        ready.add(item);
+      }
       continue;
     }
+    item.data[GameField.referenceName] = reference;
     item.data[GameField.vendorId] = id ??
-        suggestGameId(app, item.title, [
+        suggestGameId(app, reference, [
           ...ids,
           // También los que trae el archivo más abajo.
           for (final i in items.values) i.data[GameField.vendorId] ?? '',
         ]);
     ids.add(item.data[GameField.vendorId]!);
-    // Un solo icono en el archivo vale para todos sus idiomas.
-    final first = item.icons.values.firstOrNull;
-    if (first != null) {
-      for (final l in item.texts.keys) {
-        item.icons[l] ??= first;
-      }
-    }
     ready.add(item);
   }
   notes.sort((a, b) => a.line.compareTo(b.line));
   return GameFilePlan(ready, notes);
+}
+
+bool _hasIcon(GameView v, String locale) =>
+    v.draft?.icons[locale] != null ||
+    v.item?.locales[locale]?.imageFile != null;
+
+/// Deja en [item] solo lo que cambia en [view], que ya existe.
+void _keepChanges(GameFileItem item, GameView view,
+    Map<String, LibraryImage> images, List<GameFileNote> notes) {
+  item.existing = view;
+  item.data.removeWhere((f, v) => v == view.value(f));
+  for (final f in lockedGameFields(view)) {
+    if (item.data.remove(f) != null) {
+      notes.add(GameFileNote(item.line, GameFileIssue.locked, view.title));
+    }
+  }
+  for (final e in item.texts.entries) {
+    e.value.removeWhere((f, v) => v.isEmpty || v == view.text(e.key, f));
+  }
+  item.texts.removeWhere((_, texts) => texts.isEmpty);
+  item.icons.removeWhere((locale, name) {
+    final img = images[_fileKey(name)]!;
+    final draft = view.draft?.icons[locale];
+    if (draft != null) return draft == img.id;
+    // De la tienda no se bajan los iconos: se compara nombre y tamaño.
+    return view.item?.locales[locale]?.imageFile ==
+        (name: img.fileName, size: img.fileSize);
+  });
 }
 
 /// `en_us`, `EN-US` o `de` → el código de App Store. Null si no está claro.
@@ -242,8 +303,9 @@ String? _appleLocale(String written) {
   return gameLocaleFor(Store.apple, clean);
 }
 
-/// Los logros de [plan] como elementos nuevos del borrador. [images]: los
-/// iconos leídos, por nombre de archivo.
+/// Los logros de [plan] en el borrador: los nuevos como elementos nuevos y, en
+/// los que ya existen, solo lo que cambia. [images]: los iconos leídos, por
+/// nombre de archivo.
 GameDraft importGameFile(
     GameDraft draft, GameFilePlan plan, Map<String, LibraryImage> images) {
   final byName = {
@@ -251,30 +313,43 @@ GameDraft importGameFile(
   };
   var out = draft;
   for (final i in plan.items) {
-    var item = GameItemDraft();
+    final view = i.existing;
+    final key = view?.key ??
+        GameItemKey(Store.apple, GameItemKind.achievement, out.nextNewId());
+    var item = out.items[key] ?? GameItemDraft();
     final data = {
-      ...gameDefaults(Store.apple, GameItemKind.achievement),
-      // Los puntos no se inventan: si faltan, la ficha lo avisa.
-      GameField.points: '',
+      if (view == null) ...{
+        ...gameDefaults(Store.apple, GameItemKind.achievement),
+        // Los puntos no se inventan: si faltan, la ficha lo avisa.
+        GameField.points: '',
+      },
       ...i.data,
     };
     for (final e in data.entries) {
-      item = item.withData(e.key, '', e.value);
+      item = item.withData(e.key, view?.stored(e.key) ?? '', e.value);
     }
-    item = item.copyWith(texts: {
-      for (final MapEntry(key: locale, value: texts) in i.texts.entries)
-        for (final t in texts.entries)
-          (locale, t.key): DraftValue(base: '', value: t.value),
-    });
+    for (final MapEntry(key: locale, value: texts) in i.texts.entries) {
+      if (view?.item?.locales[locale] == null) {
+        // Un idioma nuevo existe por sus campos, también los vacíos.
+        item = item.copyWith(texts: {
+          ...item.texts,
+          for (final t in texts.entries)
+            (locale, t.key): DraftValue(base: '', value: t.value),
+        });
+        continue;
+      }
+      for (final t in texts.entries) {
+        item = item.withText(
+            locale, t.key, view!.storedText(locale, t.key), t.value);
+      }
+    }
     for (final e in i.icons.entries) {
       final img = byName[_fileKey(e.value)];
       if (img == null) continue;
       out = out.withImage(img);
       item = item.withIcon(e.key, img.id);
     }
-    out = out.withItem(
-        GameItemKey(Store.apple, GameItemKind.achievement, out.nextNewId()),
-        (_) => item);
+    out = out.withItem(key, (_) => item);
   }
   return out;
 }

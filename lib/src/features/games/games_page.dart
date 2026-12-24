@@ -229,7 +229,7 @@ class _GamesPageState extends ConsumerState<GamesPage> {
 
   Future<void> _importFile(List<GameView> existing) async {
     final l = context.l10n;
-    final before = _controller.draft().items.keys.toSet();
+    final before = _controller.draft().items;
     final file = await showGameFileImport(context, app, existing);
     if (file == null || !mounted) return;
     try {
@@ -239,19 +239,17 @@ class _GamesPageState extends ConsumerState<GamesPage> {
       return;
     }
     // Si no se pudo guardar, el aviso ya ha salido.
-    final added = _controller
-        .draft()
-        .items
-        .keys
-        .where((k) => !before.contains(k))
-        .toList();
-    if (added.isEmpty || !mounted) return;
+    final changed = [
+      for (final e in _controller.draft().items.entries)
+        if (!identical(before[e.key], e.value)) e.key
+    ];
+    if (changed.isEmpty || !mounted) return;
     setState(() {
       _filter = GameFilter.all;
-      _open = added.first;
+      _open = changed.first;
       _setup = false;
     });
-    _snack(l.gamesFileAdded(added.length));
+    _snack(l.gamesFileAdded(changed.length));
   }
 
   Future<void> _reorder(GameSnapshot apple, GameDraft draft) async {

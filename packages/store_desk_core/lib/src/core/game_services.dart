@@ -204,6 +204,7 @@ class GameLocale {
     Map<GameField, String> texts = const {},
     this.imageId,
     this.imageUrl,
+    this.imageFile,
   }) : texts = Map.unmodifiable(texts);
 
   /// Id del recurso de idioma (Apple).
@@ -211,6 +212,9 @@ class GameLocale {
   final Map<GameField, String> texts;
   final String? imageId;
   final String? imageUrl;
+
+  /// El archivo que se subió como icono. Null: no se sabe, o no llegó entero.
+  final ({String name, int size})? imageFile;
 }
 
 /// Un logro, leaderboard o grupo tal como está en la tienda.

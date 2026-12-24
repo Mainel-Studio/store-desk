@@ -180,6 +180,7 @@ List<Override> demoOverrides() {
         google: (w) async => readOnly(),
         upload: (ops, bytes) async => readOnly(),
         readLocales: (kind, id) async => readOnly(),
+        readVersion: (kind, id) async => readOnly(),
       ),
     )),
 

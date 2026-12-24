@@ -76,6 +76,9 @@ abstract interface class AppleGamesReader {
   /// Los idiomas de una versión, con su icono.
   Future<Map<String, GameLocale>> readGameLocales(
       GameItemKind kind, String versionId);
+
+  /// La última versión de un elemento. Null: no tiene ninguna.
+  Future<String?> readGameVersion(GameItemKind kind, String itemId);
 }
 
 /// Lee los logros y leaderboards de un proyecto de Play Games.

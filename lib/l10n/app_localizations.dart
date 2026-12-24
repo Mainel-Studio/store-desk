@@ -8026,7 +8026,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesFileIntro.
   ///
   /// In es, this message translates to:
-  /// **'Crea logros nuevos a partir de un CSV con una fila por logro e idioma. Los que ya existen no se tocan.'**
+  /// **'Crea y completa logros con un CSV que lleva una fila por logro e idioma. En los que ya existen solo entra lo que cambia, y una celda vacía no borra nada.'**
   String get gamesFileIntro;
 
   /// No description provided for @gamesFileIcons.
@@ -8068,7 +8068,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesFileFound.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =0{Ningún logro nuevo} =1{1 logro nuevo} other{{count} logros nuevos}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}'**
+  /// **'{count, plural, =0{Nada que importar} =1{1 logro} other{{count} logros}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}'**
   String gamesFileFound(int count, int locales, int icons);
 
   /// No description provided for @gamesFileLine.
@@ -8080,7 +8080,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesFileIssue.
   ///
   /// In es, this message translates to:
-  /// **'{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} exists{«{detail}» ya existe; no se toca} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}'**
+  /// **'{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} repeated{«{detail}» es el mismo logro que otro del archivo; solo cuenta el primero} unchanged{«{detail}» ya está igual en App Store} pending{«{detail}» ya tiene estos cambios en el borrador; falta aplicarlos} locked{«{detail}» ya está publicado; sus puntos no cambian} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}'**
   String gamesFileIssue(String issue, String detail);
 
   /// No description provided for @gamesFileNext.
@@ -8098,8 +8098,20 @@ abstract class AppLocalizations {
   /// No description provided for @gamesFileAdded.
   ///
   /// In es, this message translates to:
-  /// **'{count, plural, =1{1 logro añadido al borrador.} other{{count} logros añadidos al borrador.}}'**
+  /// **'{count, plural, =1{1 logro importado al borrador.} other{{count} logros importados al borrador.}}'**
   String gamesFileAdded(int count);
+
+  /// No description provided for @gamesFileNew.
+  ///
+  /// In es, this message translates to:
+  /// **'nuevo'**
+  String get gamesFileNew;
+
+  /// No description provided for @gamesFileUpdates.
+  ///
+  /// In es, this message translates to:
+  /// **'ya existe, se actualiza'**
+  String get gamesFileUpdates;
 }
 
 class _AppLocalizationsDelegate

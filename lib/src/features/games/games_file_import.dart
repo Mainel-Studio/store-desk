@@ -92,7 +92,7 @@ Future<GameFileRead> _read(
     }
   }
   final plan =
-      planGameFile(app, all[source]!, existing: existing, files: images.keys);
+      planGameFile(app, all[source]!, existing: existing, images: images);
   final used = plan.iconNames;
   images.removeWhere((n, _) => !used.contains(n.toLowerCase()));
   return GameFileRead(
@@ -215,8 +215,9 @@ class _GameFileDialogState extends ConsumerState<_GameFileDialog> {
                 for (final i in plan.items)
                   Text([
                     i.title.isEmpty ? l.gamesUntitled : i.title,
-                    i.texts.keys.join(', '),
-                    if (i.icons.isEmpty) l.gamesZipNoIcon,
+                    i.existing == null ? l.gamesFileNew : l.gamesFileUpdates,
+                    if (i.texts.isNotEmpty) i.texts.keys.join(', '),
+                    if (i.existing == null && i.icons.isEmpty) l.gamesZipNoIcon,
                   ].join(' · ')),
                 if (plan.notes.isNotEmpty) ...[
                   const SizedBox(height: DeskSpace.sm),

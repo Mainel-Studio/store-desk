@@ -161,13 +161,24 @@ GameItemDraft newAchievement(Store store, String name,
 /// Tiendas de mentira: apuntan lo que se manda y contestan como las de
 /// verdad. [fail] decide qué petición falla.
 class FakeGameStores {
-  FakeGameStores({this.fail, this.copied = const {}});
+  FakeGameStores(
+      {this.fail,
+      this.copied = const {},
+      this.inlineVersion = false,
+      this.noVersion = false});
   final ApiException? Function(WriteRequest w)? fail;
 
   /// Lo que trae una versión nueva de Apple.
   final Map<String, GameLocale> copied;
   final List<WriteRequest> sent = [];
   final List<int> uploads = [];
+
+  /// La respuesta de crear trae el id de la versión.
+  final bool inlineVersion;
+
+  /// Apple no enseña ninguna versión de lo creado.
+  final bool noVersion;
+  final List<String> versionReads = [];
   var _n = 0;
 
   List<String> get log =>
@@ -195,10 +206,13 @@ class FakeGameStores {
                   ],
               },
               'relationships': {
+                // Como Apple: el enlace, sin el id de la versión.
                 'versions': {
-                  'data': [
-                    {'id': 'ver-$id'}
-                  ]
+                  'links': {'related': 'https://x.test/$id/versions'},
+                  if (inlineVersion)
+                    'data': [
+                      {'id': 'ver-$id'}
+                    ]
                 }
               },
             }
@@ -211,6 +225,10 @@ class FakeGameStores {
           return {'id': 'G${++_n}'};
         },
         upload: (ops, bytes) async => uploads.add(bytes.length),
+        readVersion: (kind, itemId) async {
+          versionReads.add(itemId);
+          return noVersion ? null : 'ver-$itemId';
+        },
         readLocales: (kind, versionId) async => copied,
       );
 }

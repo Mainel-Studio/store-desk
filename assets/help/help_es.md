@@ -448,15 +448,19 @@ Pulsa **Nuevo logro** (o **Nuevo leaderboard**, o **Nuevo grupo**) o elige uno d
 - **Se repite** (App Store) pone a cero un leaderboard cada cierto tiempo.
 - **⋯ › Reordenar en App Store** cambia el orden en que los ven los jugadores.
 
-## Importar logros nuevos de un archivo
+## Importar logros de un archivo
 
-Para crear muchos logros de App Store a la vez, usa **⋯ › Importar logros de un archivo…**. Hace falta un CSV en UTF-8 con una fila por logro e idioma; **Guardar una plantilla** te da uno con ejemplos (no está en iPhone ni iPad).
+Para crear o completar muchos logros de App Store a la vez, usa **⋯ › Importar logros de un archivo…**. Hace falta un CSV en UTF-8 con una fila por logro e idioma; **Guardar una plantilla** te da uno con ejemplos (no está en iPhone ni iPad).
 
 - **id**, **reference_name**, **points**, **hidden** y **repeatable** son del logro: basta con ponerlos en su primera fila. En las demás, repite el **id** o déjalo vacío.
 - **locale**, **name**, **before_earned** y **earned** son de cada idioma.
 - **icon** es el nombre del archivo del icono. Si solo lo pones en un idioma, vale para todos.
 
-Elige a la vez el CSV y los iconos, o un ZIP con todo. Antes de importar ves qué entra y qué no. Los logros que ya existen no se tocan, y nada se envía hasta que pulses **Aplicar**. En Google Play, importa los logros desde Play Console, que sí admite los iconos.
+Elige a la vez el CSV y los iconos, o un ZIP con todo. Antes de importar ves qué entra y qué no. Nada se envía hasta que pulses **Aplicar**.
+
+Puedes importar el mismo archivo otra vez. Un logro que ya existe se reconoce por su **id** (o por **reference_name** si no pones id) y solo entra lo que cambia: textos, idiomas nuevos e iconos. Una celda vacía no borra nada, y los puntos de un logro publicado no cambian. Si el archivo dice que un logro tiene los cambios en el borrador, solo falta aplicarlos.
+
+En Google Play, importa los logros desde Play Console, que sí admite los iconos.
 
 ## Iconos
 

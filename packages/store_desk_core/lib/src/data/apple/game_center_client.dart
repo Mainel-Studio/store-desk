@@ -188,6 +188,25 @@ class GameCenterClient implements AppleGamesReader {
           : _textAttrs[f]!;
 
   @override
+  Future<String?> readGameVersion(GameItemKind kind, String itemId) async {
+    final r = await _asc
+        .readAll('/v2/${_items(kind)}/${_seg(itemId)}/versions?limit=50');
+    num number(Map<String, dynamic> v) => (_attrs(v)['version'] as num?) ?? 0;
+    final all = [...r.data]..sort((a, b) => number(b).compareTo(number(a)));
+    return all.firstOrNull?['id'] as String?;
+  }
+
+  /// El archivo de un icono, si Apple lo recibió entero.
+  static ({String name, int size})? _imageFile(Map<String, dynamic>? image) {
+    final state = (image?['assetDeliveryState'] as Map?)?['state'];
+    if (state == 'AWAITING_UPLOAD' || state == 'FAILED') return null;
+    return switch ((image?['fileName'], image?['fileSize'])) {
+      (final String name, final int size) => (name: name, size: size),
+      _ => null,
+    };
+  }
+
+  @override
   Future<Map<String, GameLocale>> readGameLocales(
       GameItemKind kind, String versionId) async {
     final r = await _asc.readAll('/v2/${_one(kind)}Versions/${_seg(versionId)}'
@@ -208,6 +227,7 @@ class GameCenterClient implements AppleGamesReader {
             final Map asset => AscClient.imageAssetUrl(asset, 256),
             _ => null,
           },
+          imageFile: _imageFile(images[(_rel(l, 'image') as Map?)?['id']]),
         ),
     };
   }

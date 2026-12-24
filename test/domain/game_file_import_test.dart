@@ -14,23 +14,27 @@ const _head = 'id,reference_name,points,hidden,repeatable,locale,name,'
 
 GameFilePlan _plan(String csv,
         {List<GameView> existing = const [],
-        Iterable<String> files = const []}) =>
-    planGameFile(gamesApp, utf8.encode(csv), existing: existing, files: files);
+        Map<String, LibraryImage> images = const {}}) =>
+    planGameFile(gamesApp, utf8.encode(csv),
+        existing: existing, images: images);
+
+List<GameView> _views(GameSnapshot? snap, GameDraft draft) =>
+    gameViews(Store.apple, GameItemKind.achievement, snap, draft);
 
 List<(int, GameFileIssue)> _notes(GameFilePlan p) =>
     [for (final n in p.notes) (n.line, n.issue)];
 
 void main() {
   test('la plantilla se importa entera y sin problemas', () {
-    final plan = _plan(gameFileTemplate(gamesApp),
-        files: ['first_win.png', 'night_owl.png']);
+    final images = {
+      'first_win.png': gameImage('a'),
+      'night_owl.png': gameImage('b'),
+    };
+    final plan = _plan(gameFileTemplate(gamesApp), images: images);
     expect(plan.notes, isEmpty);
     expect(plan.items.map((i) => i.title), ['First win', 'Night owl']);
 
-    final draft = importGameFile(GameDraft(), plan, {
-      'first_win.png': gameImage('a'),
-      'night_owl.png': gameImage('b'),
-    });
+    final draft = importGameFile(GameDraft(), plan, images);
     final views =
         gameViews(Store.apple, GameItemKind.achievement, appleGames(), draft);
     expect(views, hasLength(2));
@@ -67,7 +71,7 @@ void main() {
   test('un archivo que no se puede leer lo dice', () {
     GameFileError error(List<int> bytes) {
       try {
-        planGameFile(gamesApp, bytes, existing: const [], files: const []);
+        planGameFile(gamesApp, bytes, existing: const [], images: const {});
       } on GameFileException catch (e) {
         return e.error;
       }
@@ -106,20 +110,20 @@ void main() {
     ]);
   });
 
-  test('lo que ya existe no se toca, y el id que falta se propone', () {
+  test('por id o por nombre interno, y el id que falta se propone', () {
     final existing = gameViews(Store.apple, GameItemKind.achievement,
         appleGames(achievements: [appleAchievement('a1', 'Win')]), GameDraft());
     final plan = _plan(
         [
           _head,
-          'com.x.a1,Otro,10,no,no,en-US,Otro,,,',
+          'com.x.a1,Win,10,no,no,en-US,Win,,,',
           ',Win,10,no,no,en-US,Win,,,',
           ',First win,10,no,no,en-US,First win,,,',
           'first_win,Second,10,no,no,en-US,Second,,,',
         ].join('\n'),
         existing: existing);
-    expect(
-        _notes(plan), [(2, GameFileIssue.exists), (3, GameFileIssue.exists)]);
+    expect(_notes(plan),
+        [(2, GameFileIssue.unchanged), (3, GameFileIssue.repeated)]);
     expect(plan.items.map((i) => i.data[GameField.vendorId]),
         ['first_win_2', 'first_win']);
   });
@@ -137,6 +141,96 @@ void main() {
     final x = views.singleWhere((v) => v.title == 'X');
     expect(gameProblems(x, views, after).map((p) => p.field),
         contains(GameField.points));
+  });
+
+  test('un logro que Apple creó sin textos se completa con el mismo archivo',
+      () async {
+    final images = {'first_win.png': gameImage('a')};
+    final csv = [
+      _head,
+      'com.x.a1,Win,10,no,no,en-US,Win,Do,Did,first_win.png',
+      'com.x.a1,,,,,es-ES,Gana,Haz,Hecho,',
+    ].join('\n');
+    final bare =
+        appleGames(achievements: [appleAchievement('a1', 'Win', locales: [])]);
+    final plan =
+        _plan(csv, existing: _views(bare, GameDraft()), images: images);
+    expect(plan.notes, isEmpty);
+    final draft = importGameFile(GameDraft(), plan, images);
+    final key = draft.items.keys.single;
+    expect(key.id, 'a1');
+    final d = draft.items[key]!;
+    expect(d.data, isEmpty);
+    expect(d.locales, {'en-US', 'es-ES'});
+    expect(d.icons, {'en-US': 'a', 'es-ES': 'a'});
+
+    // Se envía como idiomas e iconos de ese logro, sin crear otro.
+    final p = await planGames(gamesApp, draft, (apple: bare, google: null),
+        requests: kGameRequests);
+    expect(p.steps.single.blocked, isEmpty);
+    expect([
+      for (final r in p.steps.single.requests)
+        '${r.method} ${Uri.parse(r.url).pathSegments[1]}'
+    ], [
+      for (var i = 0; i < 2; i++) 'POST gameCenterAchievementLocalizations',
+      for (var i = 0; i < 2; i++) ...[
+        'POST gameCenterAchievementImages',
+        'PATCH gameCenterAchievementImages',
+      ],
+    ]);
+
+    // Con el borrador sin aplicar, el archivo dice que está pendiente.
+    final again = _plan(csv, existing: _views(bare, draft), images: images);
+    expect(again.items, isEmpty);
+    expect(_notes(again), [(2, GameFileIssue.pending)]);
+  });
+
+  test('en un logro que existe solo entra lo que cambia', () {
+    GameItem stored({({String name, int size})? file}) {
+      final i = appleAchievement('a1', 'Win', state: 'LIVE');
+      return GameItem(
+          store: i.store,
+          kind: i.kind,
+          id: i.id,
+          state: i.state,
+          published: true,
+          versionId: i.versionId,
+          versionState: i.versionState,
+          data: i.data,
+          locales: {
+            'en-US': GameLocale(
+                id: 'l1',
+                texts: i.locales['en-US']!.texts,
+                imageId: 'img',
+                imageFile: file),
+          });
+    }
+
+    final images = {'w.png': gameImage('w')};
+    GameFilePlan plan(GameItem item, String row) => _plan('$_head\n$row',
+        existing: _views(appleGames(achievements: [item]), GameDraft()),
+        images: images);
+
+    final same = stored(file: (name: 'w.png', size: 4));
+    // Celdas vacías e icono ya subido: nada que hacer.
+    expect(_notes(plan(same, 'com.x.a1,,,,,en-US,Win,,,w.png')),
+        [(2, GameFileIssue.unchanged)]);
+
+    // Los puntos de lo publicado no cambian; el texto sí.
+    final p = plan(same, 'com.x.a1,,50,,,en-US,Winner,,,w.png');
+    expect(_notes(p), [(2, GameFileIssue.locked)]);
+    final d = importGameFile(GameDraft(), p, images).items.values.single;
+    expect(d.data, isEmpty);
+    expect(d.icons, isEmpty);
+    expect(d.texts.keys, [('en-US', GameField.name)]);
+    expect(d.texts.values.single.base, 'Win');
+    expect(d.texts.values.single.value, 'Winner');
+
+    // Un icono distinto, o que no llegó entero, se vuelve a poner.
+    for (final file in [null, (name: 'w.png', size: 5)]) {
+      final p = plan(stored(file: file), 'com.x.a1,,,,,en-US,Win,,,w.png');
+      expect(p.items.single.icons, {'en-US': 'w.png'});
+    }
   });
 
   test('lee un ZIP comprimido y uno sin comprimir', () async {
