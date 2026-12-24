@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Text, VerticalDivider;
+import 'package:material_ui/material_ui.dart'
+    show Divider, Text, VerticalDivider;
 import 'package:store_desk/src/app.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/design_system/store_theme.dart';
@@ -167,7 +168,9 @@ void main() {
       expect(tester.widget<Text>(warning).style?.color,
           DeskStatus.of(tester.element(warning)).warning);
       expect(
-          find.descendant(of: summary, matching: find.byType(VerticalDivider)),
+          find.descendant(
+              of: summary,
+              matching: find.byType(mobile ? Divider : VerticalDivider)),
           findsOneWidget);
       expect(find.text('Actualizar todas'), findsOneWidget);
       expect(find.text('Actualizando…'), findsNothing);
