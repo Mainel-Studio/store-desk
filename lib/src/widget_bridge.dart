@@ -9,6 +9,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import 'background_refresh.dart';
 import 'features/accounts/admob_association.dart';
+import 'features/overview/estimate_provider.dart';
 import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 
@@ -35,7 +36,8 @@ class WidgetBridge {
 }
 
 /// Guarda el resumen con el histórico de las tiendas, los datos y, si hay
-/// cuenta de AdMob, sus anuncios.
+/// cuenta de AdMob, sus anuncios. Con la estimación de Firebase activada,
+/// también las descargas estimadas.
 Future<void> _saveSnapshot(
     Reader read, MetricsHistories histories, LocalData data) {
   return WidgetBridge.save(buildWidgetSnapshot(
@@ -44,7 +46,13 @@ Future<void> _saveSnapshot(
       google: histories.google,
       microsoft: histories.microsoft,
       now: read(overviewClockProvider)(),
-      adHistory: read(admobHistoryProvider).value));
+      adHistory: read(admobHistoryProvider).value,
+      // Calculadas aquí y no con [downloadEstimatesProvider]: esto se llama al
+      // cambiar los históricos, cuando ese proveedor aún puede tener lo viejo.
+      estimates: estimatesByProduct(
+          [histories.apple, histories.google].nonNulls,
+          read(firstOpensProvider).value,
+          data.apps)));
 }
 
 /// Si esta plataforma tiene widgets.
@@ -80,6 +88,15 @@ final widgetSyncProvider = Provider<void>((ref) {
     if (next.isLoading || identical(next.value, prev?.value)) {
       return;
     }
+    final histories = ref.read(metricsHistoryProvider).value;
+    final data = ref.read(localDataProvider).value;
+    if (histories == null || data == null) return;
+    await _saveSnapshot(ref.read, histories, data);
+  });
+  // Lo mismo con las primeras aperturas de Firebase: al leerlas, al activar la
+  // estimación y al desactivarla.
+  ref.listen<AsyncValue<FirstOpens?>>(firstOpensProvider, (prev, next) async {
+    if (next.isLoading || identical(next.value, prev?.value)) return;
     final histories = ref.read(metricsHistoryProvider).value;
     final data = ref.read(localDataProvider).value;
     if (histories == null || data == null) return;

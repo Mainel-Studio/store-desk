@@ -39,6 +39,9 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 - El mediano dice también cuántos borradores locales hay por aplicar en todas las apps («3 borradores
   por aplicar»), si hay alguno (rediseño de pantallas, fase 9). El resumen lo lleva en la clave
   opcional `pendingDrafts`, solo cuando es mayor que 0.
+- Con la estimación de Firebase activada, las descargas incluyen las estimadas y el pie dice cuántas son
+  (spec [estimacion-firebase](estimacion-firebase.md)). Van en la clave opcional `estimates`, un mapa por
+  ficha para redondear igual que la app.
 
 ## Qué debe respetar
 

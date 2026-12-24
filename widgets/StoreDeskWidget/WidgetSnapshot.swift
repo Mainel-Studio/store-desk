@@ -50,6 +50,9 @@ struct WidgetSnapshot: Decodable {
   /// Borradores locales por aplicar en todas las apps. Solo viene si hay
   /// alguno; un resumen anterior no lo trae: nil.
   let pendingDrafts: Int?
+  /// Descargas estimadas con Firebase por día, un mapa por ficha de tienda. Un
+  /// resumen anterior no lo trae: nil.
+  let estimates: [[String: Double]]?
 
   static func load(from url: URL? = StoreDeskGroup.fileURL) -> WidgetSnapshot? {
     guard let url, let data = try? Data(contentsOf: url) else { return nil }
@@ -113,6 +116,9 @@ enum DayKey {
 struct PeriodFigures: Equatable {
   /// Nil: ningún día del periodo tiene dato. Nunca se enseña como 0.
   var downloads: Int?
+  /// Descargas estimadas de los días sin publicar; nil si no hay. No entran en
+  /// la comparación con el periodo anterior.
+  var estimated: Int?
   var revenue: Double?
   /// Anuncios de AdMob en US$; nil si ningún día del periodo tiene dato.
   var ads: Double?
@@ -122,6 +128,12 @@ struct PeriodFigures: Equatable {
   var dataThrough: String?
   /// Tiendas que no dan ingresos (p. ej. Google sin permiso financiero).
   var revenueMissing: [String] = []
+
+  /// Lo que se enseña: las publicadas más las estimadas, como en la app.
+  var totalDownloads: Int? {
+    guard let estimated else { return downloads }
+    return (downloads ?? 0) + estimated
+  }
 }
 
 /// Hacia dónde fue una cifra frente al periodo anterior. Espejo de
@@ -242,6 +254,13 @@ extension WidgetSnapshot {
     }
     if failed.contains(where: { $0 >= from && $0 <= through }) {
       out.partial = true
+    }
+    for days in estimates ?? [] {
+      let inside = days.filter { $0.key >= from && $0.key <= through }
+      if inside.isEmpty { continue }
+      // Redondeada por ficha, igual que en la app.
+      let own = inside.values.reduce(0, +).rounded()
+      out.estimated = (out.estimated ?? 0) + Int(own)
     }
     if let last, last < through { out.dataThrough = last }
     return out

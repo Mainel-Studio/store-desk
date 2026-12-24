@@ -182,7 +182,7 @@ With «All apps» picked, **Overview** shows the totals for all your apps and a 
 - **Changes in this period**: what you applied from Store Desk, numbered on the chart too, with the daily average of the 7 days before and the 7 days after in that app and those stores. The date is when it was sent: a version or new texts can go live later. The difference shows what happened, not why.
 - **Revenue** is always revenue minus refunds, on every screen.
 - **Google Play downloads** count every install, reinstalls included.
-- **Estimated downloads**: if you turn on the estimate with Firebase, downloads include the ones calculated for the days Google Play or the App Store have not published yet, and below you see how many they are. In the 7-day and 30-day charts they use a dashed line. Firebase counts the first time the app is opened after installing it, not the download, and Store Desk adjusts it with how much the two figures have differed in each app's recent weeks. They are not used in the comparison with the previous period, in «Changes in this period» or in the widgets. When the store's figure arrives, it replaces them.
+- **Estimated downloads**: if you turn on the estimate with Firebase, downloads include the ones calculated for the days Google Play or the App Store have not published yet, and below you see how many they are. In the 7-day and 30-day charts they use a dashed line. Firebase counts the first time the app is opened after installing it, not the download, and Store Desk adjusts it with how much the two figures have differed in each app's recent weeks. They also appear in the widgets. They are not used in the comparison with the previous period or in «Changes in this period». When the store's figure arrives, it replaces them.
 - **Rating**: on the App Store, the average of the countries where you have downloads; on Google Play, the average Google reports; on Microsoft Store, the average of all star ratings.
 - **Microsoft Store**: app downloads and revenue from the app and its add-ons, without taxes and in US dollars. Microsoft doesn't give refunds in its API, so they are not subtracted.
 - Only the cards of the stores the app is in are shown. If a store is linked but its account is not connected, the card says so.
@@ -570,7 +570,7 @@ The **MCP server** lets AI agents on this computer (Claude, Cursor…) look up y
 
 # Widgets {#widgets}
 
-Store Desk has widgets for the Mac desktop and the iPhone and iPad Home Screen, in small and medium sizes. They show downloads and revenue for the period you choose (today, 7 days, 30 days, 90 days or this month), the change on the previous period and how many drafts you have not applied yet.
+Store Desk has widgets for the Mac desktop and the iPhone and iPad Home Screen, in small and medium sizes. They show downloads and revenue for the period you choose (today, 7 days, 30 days, 90 days or this month), the change on the previous period and how many drafts you have not applied yet. If you turned on the estimate with Firebase on that device, downloads include the estimated ones and the widget says how many they are.
 
 Widgets use the data saved on the device: open Store Desk now and then so they stay up to date.
 

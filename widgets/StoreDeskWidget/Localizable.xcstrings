@@ -162,6 +162,26 @@
         }
       }
     },
+    "Data until %@ · ~%lld estimated": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datos hasta el %1$@ · ~%2$lld estimadas"
+          }
+        }
+      }
+    },
+    "Includes ~%lld estimated": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluye ~%lld estimadas"
+          }
+        }
+      }
+    },
     "Some days are missing": {
       "localizations": {
         "es": {

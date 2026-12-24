@@ -530,7 +530,7 @@ topic: sdd
 - **Fuente: `first_open` de Google Analytics**, aprobada por Manel. No hay otra API oficial con descargas
   más recientes, y leer Play Console con la sesión de una persona se descartó: no es una API.
 - **Sumada a la cifra, con nota**: Manel prefirió ver el total con las estimadas y, debajo, cuántas son.
-  Se guarda aparte del histórico real y no entra en comparaciones, efecto de los cambios ni widgets.
+  Se guarda aparte del histórico real y no entra en comparaciones ni en el efecto de los cambios. Los widgets también la suman.
 - **Se ajusta por app** con la proporción de los últimos 28 días publicados; sin al menos 7 días y 20
   aperturas no se ajusta.
 - **iOS también**, a petición de Manel: la misma cuenta de servicio lee las apps de iOS de Analytics.

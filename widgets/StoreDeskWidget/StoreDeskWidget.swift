@@ -191,7 +191,7 @@ struct MetricsWidgetView: View {
   }
 
   private func downloads(_ f: PeriodFigures) -> Text {
-    guard let d = f.downloads else { return Text(verbatim: "—") }
+    guard let d = f.totalDownloads else { return Text(verbatim: "—") }
     return Text(d, format: .number)
   }
 
@@ -231,7 +231,19 @@ struct MetricsWidgetView: View {
       if let through = f.dataThrough,
         let day = DayKey.date(through, .current)
       {
-        Text("Data until \(day.formatted(.dateTime.day().month()))").lineLimit(1)
+        let until = day.formatted(.dateTime.day().month())
+        // En el pequeño no caben las dos cosas en una línea.
+        if let n = f.estimated {
+          if family == .systemSmall {
+            Text("Includes ~\(n) estimated").lineLimit(1)
+          } else {
+            Text("Data until \(until) · ~\(n) estimated").lineLimit(1).minimumScaleFactor(0.8)
+          }
+        } else {
+          Text("Data until \(until)").lineLimit(1)
+        }
+      } else if let n = f.estimated {
+        Text("Includes ~\(n) estimated").lineLimit(1)
       } else if f.partial {
         Text("Some days are missing").lineLimit(1)
       }

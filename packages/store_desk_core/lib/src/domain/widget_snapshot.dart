@@ -7,6 +7,7 @@
 // Lógica pura: sin disco ni red.
 
 import '../core/ad_history.dart';
+import '../core/install_estimate.dart' show StoreApp;
 import '../core/local_data.dart';
 import '../core/metrics_history.dart';
 import '../core/models.dart';
@@ -17,7 +18,7 @@ import 'pending_drafts.dart';
 
 /// Formato del fichero que lee el widget. Si cambia, el widget de Swift
 /// (`WidgetSnapshot.swift`) cambia con él. Una clave nueva y opcional (como
-/// `ads` o `pendingDrafts`) no lo cambia: el widget la lee como opcional y
+/// `ads`, `pendingDrafts` o `estimates`) no lo cambia: el widget la lee como opcional y
 /// uno anterior la ignora.
 const kWidgetSnapshotVersion = 1;
 
@@ -70,6 +71,7 @@ class WidgetSnapshot {
     this.adsConnected = false,
     this.adsUnconverted = false,
     this.pendingDraftCount = 0,
+    this.estimates = const [],
   });
 
   final DateTime generatedAt;
@@ -102,6 +104,12 @@ class WidgetSnapshot {
   /// widget mediano lo enseña; 0 no se escribe.
   final int pendingDraftCount;
 
+  /// Descargas estimadas con Firebase de los días sin publicar, un mapa por
+  /// ficha de tienda. Van aparte de [spans]: el widget las suma al total y dice
+  /// cuántas son, pero no las compara. Por ficha, para que redondee igual que
+  /// la app.
+  final List<Map<DateTime, double>> estimates;
+
   bool get isEmpty => spans.isEmpty;
 
   Map<String, Object?> toJson() => {
@@ -114,6 +122,14 @@ class WidgetSnapshot {
         if (adsConnected) 'ads': true,
         if (adsUnconverted) 'adsUnconverted': true,
         if (pendingDraftCount > 0) 'pendingDrafts': pendingDraftCount,
+        if (estimates.isNotEmpty)
+          'estimates': [
+            for (final days in estimates)
+              {
+                for (final MapEntry(key: day, value: n) in days.entries)
+                  _day(day): n,
+              },
+          ],
         'failed': [for (final d in failed) _day(d)]..sort(),
         'spans': [for (final s in spans) s.toJson()],
       };
@@ -126,7 +142,8 @@ class WidgetSnapshot {
 /// ficha de tienda cuentan una sola vez, igual que en el portafolio.
 ///
 /// [adHistory] es el histórico de AdMob, o null si no hay cuenta enlazada: así
-/// el resumen no lleva anuncios.
+/// el resumen no lleva anuncios. [estimates] son las descargas estimadas por
+/// ficha y día ([estimatesByProduct]).
 WidgetSnapshot buildWidgetSnapshot({
   required LocalData data,
   required MetricsHistory? apple,
@@ -134,6 +151,7 @@ WidgetSnapshot buildWidgetSnapshot({
   MetricsHistory? microsoft,
   required DateTime now,
   AdHistory? adHistory,
+  Map<StoreApp, Map<DateTime, double>> estimates = const {},
 }) {
   final through = DateTime.utc(now.year, now.month, now.day);
   final from = through.subtract(const Duration(days: kWidgetSnapshotDays - 1));
@@ -234,6 +252,15 @@ WidgetSnapshot buildWidgetSnapshot({
     adsConnected: adHistory != null,
     adsUnconverted: adsUnconvertedAny,
     pendingDraftCount: pendingDrafts(data).length,
+    estimates: [
+      for (final days in estimates.values)
+        if ({
+          for (final MapEntry(key: day, value: n) in days.entries)
+            if (inWindow(day)) day: n,
+        }
+            case final own when own.isNotEmpty)
+          own,
+    ],
   );
 }
 

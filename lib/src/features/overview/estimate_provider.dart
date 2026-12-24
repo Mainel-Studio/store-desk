@@ -12,7 +12,7 @@ import 'trend_labels.dart' show shortDay;
 
 // Estimación de descargas recientes con Firebase (spec estimacion-firebase).
 // Se guarda aparte del histórico real. Solo se suma al enseñar las descargas
-// del Resumen: ni las comparaciones ni los widgets la usan.
+// del Resumen y de los widgets: las comparaciones no la usan.
 
 final _log = deskLogger('sync');
 
@@ -78,10 +78,11 @@ class FirstOpensNotifier extends AsyncNotifier<FirstOpens?> {
     return saved;
   }
 
-  /// Lee lo nuevo si está activada. No lanza: el fallo queda en
+  /// Lee lo nuevo si está activada, o espera a la lectura en marcha. No lanza: el fallo queda en
   /// [firstOpensErrorProvider] y se conserva lo que había.
   Future<void> sync() async {
-    if (_running != null || state.value == null) return;
+    if (_running case final run?) return run.catchError((_) {});
+    if (state.value == null) return;
     try {
       await _read(force: false);
     } catch (e) {

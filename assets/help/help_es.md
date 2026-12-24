@@ -182,7 +182,7 @@ Con «Todas las apps» elegido, **Resumen** muestra los totales de todas tus app
 - **Cambios en este periodo**: lo que has aplicado desde Store Desk, numerado también en el gráfico, con la media diaria de los 7 días anteriores y los 7 posteriores en esa app y esas tiendas. La fecha es la del envío: una versión o unos textos pueden publicarse después. La diferencia dice qué pasó, no por qué.
 - **Ingresos** son siempre ingresos menos reembolsos, en todas las pantallas.
 - **Descargas de Google Play** cuentan todas las instalaciones, reinstalaciones incluidas.
-- **Descargas estimadas**: si activas la estimación con Firebase, las descargas incluyen las que se calculan para los días que Google Play o App Store aún no han publicado, y debajo ves cuántas son. En el gráfico de 7 y 30 días van con línea discontinua. Firebase cuenta la primera vez que se abre la app tras instalarla, no la descarga, y Store Desk lo ajusta con lo que se han diferenciado las dos cifras en las últimas semanas de cada app. No cuentan en la comparación con el periodo anterior, en «Cambios en este periodo» ni en los widgets. Cuando llega el dato de la tienda, las sustituye.
+- **Descargas estimadas**: si activas la estimación con Firebase, las descargas incluyen las que se calculan para los días que Google Play o App Store aún no han publicado, y debajo ves cuántas son. En el gráfico de 7 y 30 días van con línea discontinua. Firebase cuenta la primera vez que se abre la app tras instalarla, no la descarga, y Store Desk lo ajusta con lo que se han diferenciado las dos cifras en las últimas semanas de cada app. También salen en los widgets. No cuentan en la comparación con el periodo anterior ni en «Cambios en este periodo». Cuando llega el dato de la tienda, las sustituye.
 - **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google; en Microsoft Store, la media de todas las valoraciones por estrellas.
 - **Microsoft Store**: descargas de la app e ingresos de la app y sus complementos, sin impuestos y en dólares. Microsoft no da los reembolsos en su API, así que no se restan.
 - Solo se ven las tarjetas de las tiendas en las que está la app. Si una tienda está enlazada pero su cuenta no está conectada, la tarjeta lo dice.
@@ -570,7 +570,7 @@ El **servidor MCP** deja que los agentes de IA de este ordenador (Claude, Cursor
 
 # Widgets {#widgets}
 
-Store Desk tiene widgets para el escritorio del Mac y la pantalla de inicio del iPhone y el iPad, en tamaño pequeño y mediano. Muestran descargas e ingresos del periodo que elijas (hoy, 7 días, 30 días, 90 días o este mes), la comparación con el periodo anterior y cuántos borradores tienes sin aplicar.
+Store Desk tiene widgets para el escritorio del Mac y la pantalla de inicio del iPhone y el iPad, en tamaño pequeño y mediano. Muestran descargas e ingresos del periodo que elijas (hoy, 7 días, 30 días, 90 días o este mes), la comparación con el periodo anterior y cuántos borradores tienes sin aplicar. Si has activado la estimación con Firebase en ese dispositivo, las descargas incluyen las estimadas y el widget dice cuántas son.
 
 Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cuando para que se actualicen.
 
