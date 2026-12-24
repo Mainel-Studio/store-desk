@@ -295,6 +295,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
     final platform =
         platforms.contains(_platform) ? _platform : platforms.firstOrNull;
 
+    final viewOnly = ref.watch(viewOnlyProvider);
     final detail = _detail && store != null;
     final pending = shotPendingSummary(shots);
     final empty = shots.draft.isEmpty;
@@ -339,7 +340,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
               if (!detail) ...[
                 if (widget.onClose != null)
                   const SizedBox(height: DeskSpace.xs),
-                Text(l.shotsIntro),
+                if (!viewOnly) Text(l.shotsIntro),
               ],
               const SizedBox(height: DeskSpace.lg),
               if (store == null)
@@ -351,25 +352,27 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
             ],
           ),
         ),
-        if (!detail && _selected.isNotEmpty) _selectionBar(),
-        DeskPendingBar(
-          summary: empty ? null : _pendingText(pending),
-          byStore: {
-            for (final s in Store.values)
-              if (shotPendingSummary(shots, store: s) case final p
-                  when !p.isEmpty)
-                s: _pendingText(p),
-          },
-          emptyText: l.shotsPendingNone,
-          onDiscard:
-              empty ? null : () => _update((s) => s.copyWith(draft: const {})),
-          onSimulate: empty ? null : _simulate,
-          // En la demo no se envía nada a las tiendas.
-          onApply: empty || ref.watch(demoModeProvider) ? null : _apply,
-          discardKey: const ValueKey('shots-discard'),
-          simulateKey: const ValueKey('shots-simulate'),
-          applyKey: const ValueKey('shots-apply'),
-        ),
+        if (!viewOnly && !detail && _selected.isNotEmpty) _selectionBar(),
+        if (!viewOnly)
+          DeskPendingBar(
+            summary: empty ? null : _pendingText(pending),
+            byStore: {
+              for (final s in Store.values)
+                if (shotPendingSummary(shots, store: s) case final p
+                    when !p.isEmpty)
+                  s: _pendingText(p),
+            },
+            emptyText: l.shotsPendingNone,
+            onDiscard: empty
+                ? null
+                : () => _update((s) => s.copyWith(draft: const {})),
+            onSimulate: empty ? null : _simulate,
+            // En la demo no se envía nada a las tiendas.
+            onApply: empty || ref.watch(demoModeProvider) ? null : _apply,
+            discardKey: const ValueKey('shots-discard'),
+            simulateKey: const ValueKey('shots-simulate'),
+            applyKey: const ValueKey('shots-apply'),
+          ),
       ],
     );
   }
@@ -431,6 +434,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
       onAddImages: _addImages,
       onRemoveImage: _removeImage,
       onCopy: _copyFromGroup,
+      viewOnly: ref.watch(viewOnlyProvider),
     );
   }
 
@@ -730,7 +734,7 @@ class _ScreenshotsPanelState extends ConsumerState<ScreenshotsPanel> {
         onOpen: _open,
         mainOnly: hidden || _allDevices ? !_allDevices : null,
         onMainOnly: (v) => setState(() => _allDevices = !v),
-        selected: _selected,
+        selected: ref.watch(viewOnlyProvider) ? null : _selected,
         onSelected: (v) => setState(() => _selected = v),
       ),
     ]);

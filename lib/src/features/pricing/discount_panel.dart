@@ -178,6 +178,7 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final local = ref.watch(localDataProvider).value;
+    final viewOnly = ref.watch(viewOnlyProvider);
     final ds = local == null || _loading || _error != null
         ? const <Discount>[]
         : _discounts(local);
@@ -217,13 +218,14 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2)),
                 ),
-              FilledButton.tonalIcon(
-                onPressed: reason == null ? () => _new(ds) : null,
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.newDiscount),
-              ),
+              if (!viewOnly)
+                FilledButton.tonalIcon(
+                  onPressed: reason == null ? () => _new(ds) : null,
+                  icon: const Icon(Icons.add),
+                  label: Text(context.l10n.newDiscount),
+                ),
             ]),
-        if (reason != null && !_loading)
+        if (reason != null && !_loading && !viewOnly)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 8, 8),
             child: Text(reason, style: theme.textTheme.bodySmall),
@@ -255,8 +257,8 @@ class _DiscountPanelState extends ConsumerState<DiscountPanel> {
           for (final d in ds)
             _DiscountLine(
               discount: d,
-              onRemove: () => _remove(d),
-              onForget: () => _forget(d),
+              onRemove: viewOnly ? null : () => _remove(d),
+              onForget: viewOnly ? null : () => _forget(d),
             ),
         ],
       ]),
@@ -268,8 +270,10 @@ class _DiscountLine extends StatelessWidget {
   const _DiscountLine(
       {required this.discount, required this.onRemove, required this.onForget});
   final Discount discount;
-  final VoidCallback onRemove;
-  final VoidCallback onForget;
+
+  /// null en modo consulta: la fila solo se lee.
+  final VoidCallback? onRemove;
+  final VoidCallback? onForget;
 
   static String _status(AppLocalizations l, DiscountStatus s) => switch (s) {
         DiscountStatus.scheduled => l.statusScheduled,
@@ -311,7 +315,9 @@ class _DiscountLine extends StatelessWidget {
                   ? 'Store Desk'
                   : context.l10n.createdInConsole,
               style: theme.textTheme.bodySmall),
-          if (d.removable)
+          if (onRemove == null)
+            const SizedBox.shrink()
+          else if (d.removable)
             OutlinedButton(
                 onPressed: onRemove, child: Text(context.l10n.withdraw))
           else if (d.notRemovable != null)
@@ -323,7 +329,7 @@ class _DiscountLine extends StatelessWidget {
                     style: theme.textTheme.bodySmall),
               ),
             ),
-          if (d.stale && d.appleRecord != null)
+          if (d.stale && d.appleRecord != null && onForget != null)
             TextButton(onPressed: onForget, child: Text(context.l10n.forget)),
         ],
       ),

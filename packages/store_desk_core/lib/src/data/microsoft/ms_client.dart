@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../core/api_exception.dart';
+import '../../core/view_only.dart';
 import '../../core/listing_text.dart';
 import '../../core/models.dart';
 import '../../core/microsoft_reports.dart';
@@ -28,12 +29,16 @@ class MsClient
   MsClient(this.creds,
       {http.Client? httpClient,
       Future<void> Function(Duration)? retryDelay,
-      DateTime Function()? clock})
+      DateTime Function()? clock,
+      this.viewOnly})
       : _http = httpClient ?? http.Client(),
         _retryDelay = retryDelay ?? Future<void>.delayed,
         _clock = clock ?? DateTime.now;
 
   final MicrosoftCredentials creds;
+
+  /// Modo consulta: mientras sea cierto, no se envía ningún cambio.
+  final ViewOnlyCheck? viewOnly;
   final http.Client _http;
   final Future<void> Function(Duration) _retryDelay;
   final DateTime Function() _clock;
@@ -76,6 +81,7 @@ class MsClient
   /// [ApiException] con el mensaje de Microsoft.
   Future<Map<String, dynamic>> call(String method, Uri uri,
       {Map<String, dynamic>? body}) async {
+    ensureCanWrite(viewOnly, method);
     if (!uri.toString().startsWith('$base/')) {
       throw ArgumentError.value('$uri', 'uri', 'no es de Partner Center');
     }
@@ -182,6 +188,7 @@ class MsClient
   @override
   Future<void> uploadZip(String fileUploadUrl, List<int> zip,
       {void Function(int sent, int total)? onProgress}) async {
+    ensureCanWrite(viewOnly, 'PUT');
     final uri = Uri.parse(fileUploadUrl);
     if (uri.scheme != 'https' || !uri.host.endsWith('.blob.core.windows.net')) {
       throw ArgumentError.value(

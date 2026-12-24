@@ -70,8 +70,8 @@ class ListingWhatsNewCell extends StatelessWidget {
   final String storeValue;
   final String? draftValue;
 
-  /// Lleva a Versiones.
-  final VoidCallback onEdit;
+  /// Lleva a Versiones; null en modo consulta.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -95,15 +95,18 @@ class ListingWhatsNewCell extends StatelessWidget {
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: DeskStatus.of(context).warning)),
-              Text(l.listingWhatsNewInVersions,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              TextButton.icon(
-                key: const ValueKey('listing-whatsnew-versions'),
-                onPressed: onEdit,
-                icon: const Icon(Icons.arrow_forward, size: DeskSize.smallIcon),
-                label: Text(l.listingWhatsNewEdit),
-              ),
+              if (onEdit != null) ...[
+                Text(l.listingWhatsNewInVersions,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                TextButton.icon(
+                  key: const ValueKey('listing-whatsnew-versions'),
+                  onPressed: onEdit,
+                  icon:
+                      const Icon(Icons.arrow_forward, size: DeskSize.smallIcon),
+                  label: Text(l.listingWhatsNewEdit),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: DeskSpace.xxs),
@@ -142,7 +145,10 @@ class ListingFieldCell extends StatefulWidget {
   final bool editable;
   final List<ListingIssue> issues;
   final ValueChanged<String> onChanged;
-  final VoidCallback onDiscard;
+
+  /// null: no se puede descartar (modo consulta), y tampoco hace falta decir
+  /// en cada campo que es de solo lectura.
+  final VoidCallback? onDiscard;
 
   @override
   State<ListingFieldCell> createState() => _ListingFieldCellState();
@@ -198,7 +204,7 @@ class _ListingFieldCellState extends State<ListingFieldCell> {
                     style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: DeskStatus.of(context).warning)),
-              if (!widget.editable)
+              if (!widget.editable && widget.onDiscard != null)
                 Padding(
                   padding: const EdgeInsets.only(left: DeskSpace.xs),
                   child: Text(l.listingReadOnly,
@@ -211,7 +217,7 @@ class _ListingFieldCellState extends State<ListingFieldCell> {
                     color: length > widget.limit
                         ? theme.colorScheme.error
                         : theme.colorScheme.onSurfaceVariant)),
-            if (isDraft)
+            if (isDraft && widget.onDiscard != null)
               IconButton(
                 tooltip: l.listingDiscardField,
                 visualDensity: VisualDensity.compact,

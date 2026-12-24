@@ -540,7 +540,17 @@ Everything you change in Texts, Screenshots & images, Versions and Games is save
 - **Keep the price for current Apple subscribers**: when off, price drops apply to everyone and increases ask for their consent.
 - **Google Play regions version**: fallback only; change it if Google asks for a newer one.
 - **Copy backup**: copies your local data (apps, settings, tables, history) to the clipboard. It does not include keys.
+- **View-only mode**: see below.
 - **Demo mode**: see below.
+
+## View-only mode
+
+With **View-only mode** on, you see downloads, revenue, prices, texts, screenshots, versions and games, but you cannot edit them or send anything to the stores. It uses the same keys: you don't need others with fewer permissions.
+
+- It is off by default and is set on each device. You can have it on your phone and not on your computer.
+- To edit, click **Turn on editing** in the bar shown inside each app. To go back to only viewing, turn it on again in Settings › General.
+- Drafts are not lost: they are still there when you turn editing on again.
+- What only changes Store Desk is still available: importing, creating or removing apps, accounts and PPP tables.
 
 ## Demo mode
 
@@ -593,6 +603,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 - **«The store changed»**: someone changed something in the store while you were editing. Nothing was sent: simulate again.
 - **macOS asks for Keychain permission**: this only happens once, while keys from an earlier version are moved. Click «Always Allow».
 - **The local data file could not be read**: Store Desk keeps a copy of the file as it was and tells you where.
+- **The buttons to edit or apply are missing**: view-only mode may be on. Click **Turn on editing** in the app's bar.
 - **Something fails and it is not on this list**: open **About › Report a bug** to tell us on GitHub. For questions and ideas, use **About › Community**.
 
 # Your data {#data}

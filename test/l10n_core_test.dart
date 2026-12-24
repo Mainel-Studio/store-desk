@@ -75,6 +75,7 @@ CoreText _sample(CoreCode code) => CoreText(
       CoreCode.googleRepeatedAppsPage ||
       CoreCode.googleOffersRepeatedToken ||
       CoreCode.notMicrosoftCredentials ||
+      CoreCode.viewOnly ||
       CoreCode.notServiceAccount ||
       CoreCode.adMobRelink ||
       CoreCode.planNotSent ||
@@ -234,6 +235,8 @@ const _cliSpanish = <CoreCode, String>{
       'El descuento se aplicó en App Store pero no se pudo guardar el registro local: El calendario de Apple cambió. Recarga el producto y revisa los precios.. Store Desk no podrá retirarlo; retíralo desde App Store Connect.',
   CoreCode.discountRecordDeleteFailed:
       'Se retiró en App Store pero no se pudo borrar el registro local: El calendario de Apple cambió. Recarga el producto y revisa los precios..',
+  CoreCode.viewOnly:
+      'El modo consulta está activado: no se envía nada a las tiendas.',
   CoreCode.notMicrosoftCredentials:
       "Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).",
   CoreCode.googleBundleMissing:

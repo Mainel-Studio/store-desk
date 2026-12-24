@@ -520,6 +520,10 @@ topic: sdd
 - **Añadir a un borrador de envío no es enviarlo** (2026-12-24, pedido por Manel): sigue sin haber ninguna
   petición que envíe a revisión. Se reutiliza el borrador que haya, porque uno sin enviar parece que no se
   puede borrar con la API.
+- **El modo consulta es un ajuste del dispositivo, no de las claves** (2026-12-24, pedido por Manel): igual en
+  todas las plataformas y desactivado de fábrica. Además de ocultar la edición, los clientes de las tiendas
+  rechazan cualquier escritura. Lo que solo cambia datos locales (apps, cuentas, tablas PPP) sigue permitido.
+  La CLI y el MCP no lo leen.
 
 ## 2026-12-24 — Estimación de descargas con Firebase (spec estimacion-firebase)
 

@@ -5751,6 +5751,23 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get viewOnly => 'Modo consulta';
+
+  @override
+  String get viewOnlyHelp =>
+      'Solo en este dispositivo: ves descargas, ingresos, precios y fichas, sin poder editarlos ni enviar nada a las tiendas. Usa las mismas claves.';
+
+  @override
+  String get viewOnlyEnableEditing => 'Activar edición';
+
+  @override
+  String get coreViewOnly =>
+      'El modo consulta está activado: no se envía nada a las tiendas.';
+
+  @override
+  String get gamesDataView => 'Ver';
+
+  @override
   String estimateNote(String value, String from, String through) {
     return 'Incluye ~$value estimadas con Firebase del $from al $through';
   }

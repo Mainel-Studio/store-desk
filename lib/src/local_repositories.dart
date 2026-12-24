@@ -176,6 +176,11 @@ class SettingsStore {
   Future<void> setGoogleRegionsVersion(String v) =>
       _store().mutate((d) => d.copyWith(googleRegionsVersion: v));
 
+  /// Modo consulta. Si no se puede guardar, vuelve a como estaba: lo que se
+  /// ve es lo que habrá al abrir otra vez.
+  Future<void> setViewOnly(bool on) =>
+      _store().mutateOrRevert((d) => d.copyWith(viewOnly: on));
+
   /// Si no se puede guardar, el interruptor vuelve a como estaba.
   Future<void> setMcpServerEnabled(bool on) =>
       _store().mutateOrRevert((d) => d.copyWith(mcpServerEnabled: on));

@@ -91,6 +91,9 @@ enum CoreCode {
   discountRecordSaveFailed,
   discountRecordDeleteFailed,
   notMicrosoftCredentials,
+
+  // Modo consulta.
+  viewOnly,
 }
 
 /// A user-visible message: a [code] and its [args]. [es] is the Spanish text
@@ -290,6 +293,8 @@ String _spanish(CoreText t) {
           'borrar el registro local: ${s(0)}.',
     CoreCode.notMicrosoftCredentials =>
       'Faltan datos de la credencial de Microsoft (ID de inquilino, ID de cliente o clave secreta).',
+    CoreCode.viewOnly =>
+      'El modo consulta está activado: no se envía nada a las tiendas.',
     CoreCode.googleBundleMissing =>
       'No se puede leer el .aab: ${s(0)}. Vuelve a elegirlo.',
     CoreCode.googleBundleChanged =>

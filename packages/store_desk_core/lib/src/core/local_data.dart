@@ -48,6 +48,10 @@ class LocalData {
 
   /// El servidor MCP de la app está encendido (spec mcp-en-ajustes).
   final bool mcpServerEnabled;
+
+  /// Modo consulta (spec modo-consulta): en este dispositivo solo se leen las
+  /// tiendas. No sale ningún cambio hacia ellas, aunque la clave lo permita.
+  final bool viewOnly;
   final Appearance appearance;
   final AppLanguage language;
   final List<HistoryEntry> history;
@@ -102,6 +106,7 @@ class LocalData {
     this.preserveCurrentSubscribers = true,
     this.useStoreFx = true,
     this.mcpServerEnabled = false,
+    this.viewOnly = false,
     this.appearance = Appearance.system,
     this.language = AppLanguage.system,
     this.history = const [],
@@ -128,6 +133,7 @@ class LocalData {
     bool? preserveCurrentSubscribers,
     bool? useStoreFx,
     bool? mcpServerEnabled,
+    bool? viewOnly,
     Appearance? appearance,
     AppLanguage? language,
     List<HistoryEntry>? history,
@@ -150,6 +156,7 @@ class LocalData {
             preserveCurrentSubscribers ?? this.preserveCurrentSubscribers,
         useStoreFx: useStoreFx ?? this.useStoreFx,
         mcpServerEnabled: mcpServerEnabled ?? this.mcpServerEnabled,
+        viewOnly: viewOnly ?? this.viewOnly,
         appearance: appearance ?? this.appearance,
         language: language ?? this.language,
         history: history ?? this.history,
@@ -216,6 +223,7 @@ class LocalData {
         preserveCurrentSubscribers: preserveCurrentSubscribers,
         useStoreFx: useStoreFx,
         mcpServerEnabled: mcpServerEnabled,
+        viewOnly: viewOnly,
         appearance: appearance,
         language: language,
         history: history,
@@ -243,6 +251,7 @@ class LocalData {
         preserveCurrentSubscribers: preserveCurrentSubscribers,
         useStoreFx: useStoreFx,
         mcpServerEnabled: mcpServerEnabled,
+        viewOnly: viewOnly,
         appearance: appearance,
         language: language,
         history: history,
@@ -553,6 +562,7 @@ class LocalData {
       'preserveCurrentSubscribers': preserveCurrentSubscribers,
       'useStoreFx': useStoreFx,
       'mcpServerEnabled': mcpServerEnabled,
+      'viewOnly': viewOnly,
       'appearance': appearance.name,
       'language': language.name,
       'history': history.map((h) => h.toJson()).toList(),
@@ -705,6 +715,7 @@ class LocalData {
       preserveCurrentSubscribers: scalar('preserveCurrentSubscribers', true),
       useStoreFx: scalar('useStoreFx', true),
       mcpServerEnabled: scalar('mcpServerEnabled', false),
+      viewOnly: scalar('viewOnly', false),
       appearance: Appearance.fromJson(j['appearance']),
       language: AppLanguage.fromJson(j['language']),
       history: list('history', HistoryEntry.fromJson),

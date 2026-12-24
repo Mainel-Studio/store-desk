@@ -1960,6 +1960,11 @@
       }
     }
   },
+  "viewOnly": "View-only mode",
+  "viewOnlyHelp": "On this device only: see downloads, revenue, prices and listings without editing them or sending anything to the stores. Uses the same keys.",
+  "viewOnlyEnableEditing": "Turn on editing",
+  "coreViewOnly": "View-only mode is on: nothing is sent to the stores.",
+  "gamesDataView": "View",
   "estimateNote": "Includes ~{value} estimated with Firebase, {from} to {through}",
   "@estimateNote": {
     "placeholders": {

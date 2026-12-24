@@ -5738,6 +5738,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get viewOnly => 'View-only mode';
+
+  @override
+  String get viewOnlyHelp =>
+      'On this device only: see downloads, revenue, prices and listings without editing them or sending anything to the stores. Uses the same keys.';
+
+  @override
+  String get viewOnlyEnableEditing => 'Turn on editing';
+
+  @override
+  String get coreViewOnly =>
+      'View-only mode is on: nothing is sent to the stores.';
+
+  @override
+  String get gamesDataView => 'View';
+
+  @override
   String estimateNote(String value, String from, String through) {
     return 'Includes ~$value estimated with Firebase, $from to $through';
   }

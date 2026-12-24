@@ -25,6 +25,7 @@
 | Los datos locales sobreviven a un archivo dañado (FTD) | `02-DOCS/wiki/ftd/local-data-survives-damage.md` |
 | «Textos»: menú de tienda e idiomas en acordeón (FTD) | `02-DOCS/wiki/ftd/textos-menu-y-acordeones.md` |
 | Retirada de reexportaciones del core | [Inventario y pruebas](ftd/retirar-reexportaciones-core.md), [revisión ASDD](sdd/reviews/retirar-reexportaciones-core.md) |
+| Modo consulta: ver sin poder editar (FTD) | [modo-consulta](ftd/modo-consulta.md) |
 | Correcciones de la revisión de iOS (FTD) | [ios-revision-correcciones](ftd/ios-revision-correcciones.md) |
 | Especificación de la retirada del core | [Especificación aprobada](sdd/specs/retirar-reexportaciones-core.md) |
 | Progreso — Descuentos temporales en IAP | `02-DOCS/wiki/sdd/progress/descuentos-temporales.md` |

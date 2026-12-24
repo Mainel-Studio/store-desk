@@ -97,6 +97,7 @@ String coreText(AppLocalizations l, CoreText t) {
     CoreCode.discountRecordDeleteFailed =>
       l.coreDiscountRecordDeleteFailed(Store.apple.label, err(0)),
     CoreCode.notMicrosoftCredentials => l.coreNotMicrosoftCredentials,
+    CoreCode.viewOnly => l.coreViewOnly,
     CoreCode.googleBundleMissing => l.coreGoogleBundleMissing(s(0)),
     CoreCode.googleBundleChanged => l.coreGoogleBundleChanged(s(0)),
     CoreCode.googleBundleUnreadable => l.coreGoogleBundleUnreadable(s(0)),

@@ -245,6 +245,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final demo = ref.watch(demoModeProvider);
+    final viewOnly = ref.watch(viewOnlyProvider);
     final platform = Theme.of(context).platform;
     final mobile = (platform == TargetPlatform.iOS ||
             platform == TargetPlatform.android) &&
@@ -299,6 +300,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
           onImport:
               demo ? null : () => runDraftImport(context, ref, app, _platform),
           onCopyUrls: _copyUrls,
+          viewOnly: viewOnly,
         ),
         Expanded(
           child: ListView(
@@ -320,17 +322,18 @@ class _ListingPageState extends ConsumerState<ListingPage> {
             ],
           ),
         ),
-        DeskPendingBar(
-          summary: draft.isEmpty ? null : l.listingStoreHasDraft,
-          byStore: _pendingByStore(draft, pending),
-          emptyText: l.listingNoChangesHint,
-          onDiscard: draft.isEmpty ? null : _discardApp,
-          onSimulate: draft.isEmpty ? null : _simulate,
-          onApply: demo || draft.isEmpty ? null : _apply,
-          discardKey: const ValueKey('listing-discard'),
-          simulateKey: const ValueKey('listing-simulate'),
-          applyKey: const ValueKey('listing-apply'),
-        ),
+        if (!viewOnly)
+          DeskPendingBar(
+            summary: draft.isEmpty ? null : l.listingStoreHasDraft,
+            byStore: _pendingByStore(draft, pending),
+            emptyText: l.listingNoChangesHint,
+            onDiscard: draft.isEmpty ? null : _discardApp,
+            onSimulate: draft.isEmpty ? null : _simulate,
+            onApply: demo || draft.isEmpty ? null : _apply,
+            discardKey: const ValueKey('listing-discard'),
+            simulateKey: const ValueKey('listing-simulate'),
+            applyKey: const ValueKey('listing-apply'),
+          ),
       ],
     );
   }
@@ -376,6 +379,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
   Widget _appleSection(
       ListingSnapshots s, GoogleListingSnapshot? google, ListingDraft draft) {
     final l = context.l10n;
+    final viewOnly = ref.watch(viewOnlyProvider);
     final apple = s.apple;
     final validation =
         validateListing(apple: apple, google: google, draft: draft);
@@ -427,16 +431,18 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               spacing: DeskSpace.sm,
               children: [
                 Text(l.listingVersionPending(pendingVersion.versionString)),
-                TextButton(
-                  key: const ValueKey('edit-pending-version'),
-                  onPressed: () => _prepareVersion(apple),
-                  child: Text(l.listingEditPendingVersion),
-                ),
-                TextButton(
-                  key: const ValueKey('remove-pending-version'),
-                  onPressed: () => _update((d) => d.withPendingVersion(null)),
-                  child: Text(l.listingRemovePendingVersion),
-                ),
+                if (!viewOnly) ...[
+                  TextButton(
+                    key: const ValueKey('edit-pending-version'),
+                    onPressed: () => _prepareVersion(apple),
+                    child: Text(l.listingEditPendingVersion),
+                  ),
+                  TextButton(
+                    key: const ValueKey('remove-pending-version'),
+                    onPressed: () => _update((d) => d.withPendingVersion(null)),
+                    child: Text(l.listingRemovePendingVersion),
+                  ),
+                ],
               ]),
         ));
       } else if (shown != null) {
@@ -446,13 +452,15 @@ class _ListingPageState extends ConsumerState<ListingPage> {
               shown.versionString,
               versionStatusLabel(
                   l, appleReleaseStatus(shown.state, null), shown.state),
-              apple.versionEditable ? l.listingEditable : l.listingReadOnly)),
+              apple.versionEditable && !viewOnly
+                  ? l.listingEditable
+                  : l.listingReadOnly)),
         ));
       }
-      if (!pending && !apple.infoEditable) {
+      if (!viewOnly && !pending && !apple.infoEditable) {
         children.add(ListingNotice(l.listingReadOnlyInfo));
       }
-      if (!pending && !apple.versionEditable) {
+      if (!viewOnly && !pending && !apple.versionEditable) {
         children.add(ListingNotice(l.listingReadOnlyVersion));
         children.add(Align(
           alignment: AlignmentDirectional.centerStart,
@@ -631,6 +639,7 @@ class _ListingPageState extends ConsumerState<ListingPage> {
         onSelected: (loc) => setState(() => _selected[store] = loc),
         onFilter: (f) => setState(() => _filter = f),
         onUpdate: _update,
+        viewOnly: ref.watch(viewOnlyProvider),
         onDiscardLocale: (loc) => _discardLocale(store, platform, loc),
         onEditNotes: () =>
             ref.read(openVersionsRequestProvider.notifier).value++,
