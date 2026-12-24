@@ -680,6 +680,9 @@ typedef GameServiceOps = ({
 
   /// Si la ficha pública dice que usa Game Center; null, sin publicar.
   Future<bool?> Function(String appleAppId) usesGameCenter,
+
+  /// Dónde se puede añadir algo para revisión en App Store.
+  Future<GameReviewTargets> Function(String appleAppId) readReviewTargets,
   GameOps ops,
 });
 
@@ -694,6 +697,8 @@ final gameServiceOpsProvider = Provider<GameServiceOps>((ref) {
     readApple: (id) => GameCenterClient(needAsc()).readGames(id),
     readGoogle: (id) => PlayGamesClient(needPlay()).readGames(id),
     usesGameCenter: gameCenterInLookup,
+    readReviewTargets: (id) =>
+        GameCenterClient(needAsc()).readReviewTargets(id),
     ops: GameOps(
       apple: (w) => needAsc().send(w),
       google: (w) => needPlay().gamesCall(w.method, w.url, w.body),

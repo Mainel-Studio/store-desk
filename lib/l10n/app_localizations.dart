@@ -7612,7 +7612,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesState.
   ///
   /// In es, this message translates to:
-  /// **'{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} inReview{En revisión} rejected{Rechazado} other{?}}'**
+  /// **'{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} readyForReview{En un borrador de revisión, sin enviar} inReview{En revisión} rejected{Rechazado} other{?}}'**
   String gamesState(String state);
 
   /// No description provided for @gamesData.
@@ -7642,7 +7642,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesIssue.
   ///
   /// In es, this message translates to:
-  /// **'{issue, select, required{obligatorio} badNumber{tiene que ser un número entero} pointsRange{entre 1 y {limit}} pointsStep{tiene que ser múltiplo de 5} tooLong{como mucho {limit} caracteres} badId{solo letras sin acento, números, puntos, guiones y guiones bajos} duplicateId{otro elemento ya usa este ID} duplicateName{otro elemento ya se llama así} noLocales{añade al menos un idioma} stepsRange{tienen que ser 2 o más} scoreRangeOne{pon la mínima y la máxima, o ninguna} scoreRangeOrder{tiene que ser mayor que la mínima} recurrencePartial{falta este dato} recurrenceInvalid{no es válido; dura entre 5 minutos y 30 días} recurrenceOverlap{dura más que el tiempo entre dos comienzos} lockedField{ya no se puede cambiar} imageMissing{el icono ya no está en la biblioteca} imageFormat{el icono tiene que ser PNG o JPEG} imageSize{el icono tiene que medir {limit} × {limit} píxeles} inReview{está en revisión: sus textos no se pueden cambiar ahora} storeChanged{ha cambiado en la tienda desde que lo editaste} gone{ya no está en la tienda} notEnabled{la app no tiene juegos configurados en esta tienda} tooMany{como mucho {limit}} totalPoints{entre todos, como mucho {limit} puntos} memberMissing{un leaderboard del grupo todavía no existe en la tienda} appliesWithoutReview{Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.} scoreRangeDeletes{Apple borra las puntuaciones que queden fuera del rango.} noImage{falta el icono: Apple lo pide para enviarlo a revisión} sharedItem{Lo comparten varias apps: el cambio les afecta a todas.} newVersion{Se creará una versión nueva con todos sus idiomas.} leaderboardWithoutSet{Si usas grupos, todos los leaderboards tienen que estar en uno.} other{?}}'**
+  /// **'{issue, select, required{obligatorio} badNumber{tiene que ser un número entero} pointsRange{entre 1 y {limit}} pointsStep{tiene que ser múltiplo de 5} tooLong{como mucho {limit} caracteres} badId{solo letras sin acento, números, puntos, guiones y guiones bajos} duplicateId{otro elemento ya usa este ID} duplicateName{otro elemento ya se llama así} noLocales{añade al menos un idioma} stepsRange{tienen que ser 2 o más} scoreRangeOne{pon la mínima y la máxima, o ninguna} scoreRangeOrder{tiene que ser mayor que la mínima} recurrencePartial{falta este dato} recurrenceInvalid{no es válido; dura entre 5 minutos y 30 días} recurrenceOverlap{dura más que el tiempo entre dos comienzos} lockedField{ya no se puede cambiar} imageMissing{el icono ya no está en la biblioteca} imageFormat{el icono tiene que ser PNG o JPEG} imageSize{el icono tiene que medir {limit} × {limit} píxeles} inReview{está en un envío a revisión: sus textos no se pueden cambiar ahora} storeChanged{ha cambiado en la tienda desde que lo editaste} gone{ya no está en la tienda} notEnabled{la app no tiene juegos configurados en esta tienda} tooMany{como mucho {limit}} totalPoints{entre todos, como mucho {limit} puntos} memberMissing{un leaderboard del grupo todavía no existe en la tienda} appliesWithoutReview{Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.} scoreRangeDeletes{Apple borra las puntuaciones que queden fuera del rango.} noImage{falta el icono: Apple lo pide para enviarlo a revisión} sharedItem{Lo comparten varias apps: el cambio les afecta a todas.} newVersion{Se creará una versión nueva con todos sus idiomas.} leaderboardWithoutSet{Si usas grupos, todos los leaderboards tienen que estar en uno.} other{?}}'**
   String gamesIssue(String issue, String limit);
 
   /// No description provided for @gamesOption.
@@ -7828,7 +7828,7 @@ abstract class AppLocalizations {
   /// No description provided for @gamesNextApple.
   ///
   /// In es, this message translates to:
-  /// **'En App Store Connect queda añadirlo a un envío a revisión. Los primeros logros o leaderboards de una app van junto a una versión de la app.'**
+  /// **'En App Store queda añadirlo a revisión y enviarlo. Los primeros logros o leaderboards de una app van junto a una versión de la app.'**
   String get gamesNextApple;
 
   /// No description provided for @gamesNextGoogle.
@@ -8112,6 +8112,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'ya existe, se actualiza'**
   String get gamesFileUpdates;
+
+  /// No description provided for @gamesReviewMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a revisión en App Store…'**
+  String get gamesReviewMenu;
+
+  /// No description provided for @gamesReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a un borrador de revisión'**
+  String get gamesReviewTitle;
+
+  /// No description provided for @gamesReviewIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras un elemento esté en el borrador, sus textos e iconos no se pueden cambiar.'**
+  String get gamesReviewIntro;
+
+  /// No description provided for @gamesReviewTarget.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get gamesReviewTarget;
+
+  /// No description provided for @gamesReviewExisting.
+  ///
+  /// In es, this message translates to:
+  /// **'{platform}: el que ya hay{version, select, none{} other{, con la versión {version}}} · {count, plural, =0{vacío} =1{1 elemento} other{{count} elementos}}'**
+  String gamesReviewExisting(String platform, String version, int count);
+
+  /// No description provided for @gamesReviewCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'{platform}: uno nuevo'**
+  String gamesReviewCreate(String platform);
+
+  /// No description provided for @gamesReviewAnyPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin plataforma'**
+  String get gamesReviewAnyPlatform;
+
+  /// No description provided for @gamesReviewFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Los primeros logros, leaderboards o grupos de una app tienen que ir con una versión de la app que use Game Center. Añade esa versión al mismo borrador en App Store Connect.'**
+  String get gamesReviewFirst;
+
+  /// No description provided for @gamesReviewAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los que están listos ({count})'**
+  String gamesReviewAll(int count);
+
+  /// No description provided for @gamesReviewBlock.
+  ///
+  /// In es, this message translates to:
+  /// **'{block, select, pending{Tiene cambios sin aplicar} noLocales{No tiene ningún idioma} noText{Le falta algún texto} noIcon{Le falta algún icono} other{?}}'**
+  String gamesReviewBlock(String block);
+
+  /// No description provided for @gamesReviewTooMany.
+  ///
+  /// In es, this message translates to:
+  /// **'En este borrador caben {count} más.'**
+  String gamesReviewTooMany(int count);
+
+  /// No description provided for @gamesReviewRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'Peticiones que se harán'**
+  String get gamesReviewRequests;
+
+  /// No description provided for @gamesReviewAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Añadir} =1{Añadir 1} other{Añadir {count}}}'**
+  String gamesReviewAdd(int count);
+
+  /// No description provided for @gamesReviewSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadiendo al borrador de revisión'**
+  String get gamesReviewSending;
+
+  /// No description provided for @gamesReviewNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada que añadir: todo está publicado o ya está en un envío.'**
+  String get gamesReviewNothing;
+
+  /// No description provided for @gamesReviewDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{No se ha añadido nada.} =1{1 elemento añadido al borrador.} other{{count} elementos añadidos al borrador.}}'**
+  String gamesReviewDone(int count);
+
+  /// No description provided for @gamesReviewNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».'**
+  String get gamesReviewNext;
+
+  /// No description provided for @gamesReviewNewDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear el borrador de revisión'**
+  String get gamesReviewNewDraft;
+
+  /// No description provided for @gamesReviewAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadido a revisión: {name}'**
+  String gamesReviewAdded(String name);
 }
 
 class _AppLocalizationsDelegate

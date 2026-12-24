@@ -91,6 +91,9 @@ String gameHistoryLine(AppLocalizations l, Map<String, dynamic> d) {
   return switch (d['step']) {
     'order' => l.gamesOrderOf(gameKindLabel(l, kind)),
     'members' => l.gamesMembersOf(title),
+    'review' => title.isEmpty
+        ? l.gamesReviewNewDraft
+        : l.gamesReviewAdded('${gameKindLabel(l, kind)} · $title'),
     _ => '${gameKindLabel(l, kind)} · '
         '${d['isNew'] == true ? l.gamesCreate(title) : title}',
   };

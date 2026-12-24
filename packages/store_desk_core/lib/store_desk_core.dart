@@ -60,6 +60,7 @@ export 'src/domain/history_view.dart';
 export 'src/domain/game_copy.dart';
 export 'src/domain/game_file_import.dart';
 export 'src/domain/game_import_zip.dart';
+export 'src/domain/game_review.dart';
 export 'src/domain/game_rules.dart';
 export 'src/domain/game_service.dart';
 export 'src/domain/discount_preparation.dart';

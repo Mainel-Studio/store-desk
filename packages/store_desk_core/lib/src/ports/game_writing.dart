@@ -4,8 +4,9 @@ import '../core/screenshots.dart';
 
 // Puertos de la escritura de logros y leaderboards. El dominio decide qué
 // cambia y en qué orden; cada tienda sabe cómo se pide. Aquí solo se
-// construyen peticiones: enviarlas es cosa de quien aplica. No hay ninguna
-// para enviar a revisión ni para publicar.
+// construyen peticiones: enviarlas es cosa de quien aplica. Se puede añadir a
+// un borrador de envío, pero no hay ninguna para enviarlo a revisión ni para
+// publicar.
 
 /// Las peticiones de Game Center.
 abstract interface class AppleGameRequests {
@@ -34,6 +35,13 @@ abstract interface class AppleGameRequests {
 
   /// Deja en el grupo exactamente estos leaderboards, en este orden.
   WriteRequest setMembers(String setId, List<String> leaderboardIds);
+
+  /// Crea un borrador de envío vacío para una plataforma. No lo envía.
+  WriteRequest createReviewDraft(String appId, String platform);
+
+  /// Añade una versión a un borrador de envío.
+  WriteRequest addToReviewDraft(
+      GameItemKind kind, String draftId, String versionId);
 }
 
 /// Las peticiones de Play Games. Todas escriben el borrador.

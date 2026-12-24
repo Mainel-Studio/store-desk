@@ -3589,7 +3589,7 @@
   "gamesUntitled": "Sin nombre",
   "gamesStateNew": "Nuevo",
   "gamesArchived": "Archivado",
-  "gamesState": "{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} inReview{En revisión} rejected{Rechazado} other{?}}",
+  "gamesState": "{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} readyForReview{En un borrador de revisión, sin enviar} inReview{En revisión} rejected{Rechazado} other{?}}",
   "@gamesState": {
     "placeholders": {
       "state": {
@@ -3608,7 +3608,7 @@
       }
     }
   },
-  "gamesIssue": "{issue, select, required{obligatorio} badNumber{tiene que ser un número entero} pointsRange{entre 1 y {limit}} pointsStep{tiene que ser múltiplo de 5} tooLong{como mucho {limit} caracteres} badId{solo letras sin acento, números, puntos, guiones y guiones bajos} duplicateId{otro elemento ya usa este ID} duplicateName{otro elemento ya se llama así} noLocales{añade al menos un idioma} stepsRange{tienen que ser 2 o más} scoreRangeOne{pon la mínima y la máxima, o ninguna} scoreRangeOrder{tiene que ser mayor que la mínima} recurrencePartial{falta este dato} recurrenceInvalid{no es válido; dura entre 5 minutos y 30 días} recurrenceOverlap{dura más que el tiempo entre dos comienzos} lockedField{ya no se puede cambiar} imageMissing{el icono ya no está en la biblioteca} imageFormat{el icono tiene que ser PNG o JPEG} imageSize{el icono tiene que medir {limit} × {limit} píxeles} inReview{está en revisión: sus textos no se pueden cambiar ahora} storeChanged{ha cambiado en la tienda desde que lo editaste} gone{ya no está en la tienda} notEnabled{la app no tiene juegos configurados en esta tienda} tooMany{como mucho {limit}} totalPoints{entre todos, como mucho {limit} puntos} memberMissing{un leaderboard del grupo todavía no existe en la tienda} appliesWithoutReview{Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.} scoreRangeDeletes{Apple borra las puntuaciones que queden fuera del rango.} noImage{falta el icono: Apple lo pide para enviarlo a revisión} sharedItem{Lo comparten varias apps: el cambio les afecta a todas.} newVersion{Se creará una versión nueva con todos sus idiomas.} leaderboardWithoutSet{Si usas grupos, todos los leaderboards tienen que estar en uno.} other{?}}",
+  "gamesIssue": "{issue, select, required{obligatorio} badNumber{tiene que ser un número entero} pointsRange{entre 1 y {limit}} pointsStep{tiene que ser múltiplo de 5} tooLong{como mucho {limit} caracteres} badId{solo letras sin acento, números, puntos, guiones y guiones bajos} duplicateId{otro elemento ya usa este ID} duplicateName{otro elemento ya se llama así} noLocales{añade al menos un idioma} stepsRange{tienen que ser 2 o más} scoreRangeOne{pon la mínima y la máxima, o ninguna} scoreRangeOrder{tiene que ser mayor que la mínima} recurrencePartial{falta este dato} recurrenceInvalid{no es válido; dura entre 5 minutos y 30 días} recurrenceOverlap{dura más que el tiempo entre dos comienzos} lockedField{ya no se puede cambiar} imageMissing{el icono ya no está en la biblioteca} imageFormat{el icono tiene que ser PNG o JPEG} imageSize{el icono tiene que medir {limit} × {limit} píxeles} inReview{está en un envío a revisión: sus textos no se pueden cambiar ahora} storeChanged{ha cambiado en la tienda desde que lo editaste} gone{ya no está en la tienda} notEnabled{la app no tiene juegos configurados en esta tienda} tooMany{como mucho {limit}} totalPoints{entre todos, como mucho {limit} puntos} memberMissing{un leaderboard del grupo todavía no existe en la tienda} appliesWithoutReview{Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.} scoreRangeDeletes{Apple borra las puntuaciones que queden fuera del rango.} noImage{falta el icono: Apple lo pide para enviarlo a revisión} sharedItem{Lo comparten varias apps: el cambio les afecta a todas.} newVersion{Se creará una versión nueva con todos sus idiomas.} leaderboardWithoutSet{Si usas grupos, todos los leaderboards tienen que estar en uno.} other{?}}",
   "@gamesIssue": {
     "placeholders": {
       "issue": {
@@ -3726,7 +3726,7 @@
       }
     }
   },
-  "gamesNextApple": "En App Store Connect queda añadirlo a un envío a revisión. Los primeros logros o leaderboards de una app van junto a una versión de la app.",
+  "gamesNextApple": "En App Store queda añadirlo a revisión y enviarlo. Los primeros logros o leaderboards de una app van junto a una versión de la app.",
   "gamesNextGoogle": "En Play Console queda publicar los cambios de Servicios de juegos de Play.",
   "gamesDraftKept": "Lo que no se aplicó sigue en el borrador.",
   "gamesHistoryName": "Juegos: {app}",
@@ -3910,5 +3910,86 @@
     }
   },
   "gamesFileNew": "nuevo",
-  "gamesFileUpdates": "ya existe, se actualiza"
+  "gamesFileUpdates": "ya existe, se actualiza",
+  "gamesReviewMenu": "Añadir a revisión en App Store…",
+  "gamesReviewTitle": "Añadir a un borrador de revisión",
+  "gamesReviewIntro": "Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras un elemento esté en el borrador, sus textos e iconos no se pueden cambiar.",
+  "gamesReviewTarget": "Borrador",
+  "gamesReviewExisting": "{platform}: el que ya hay{version, select, none{} other{, con la versión {version}}} · {count, plural, =0{vacío} =1{1 elemento} other{{count} elementos}}",
+  "@gamesReviewExisting": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewCreate": "{platform}: uno nuevo",
+  "@gamesReviewCreate": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesReviewAnyPlatform": "Sin plataforma",
+  "gamesReviewFirst": "Los primeros logros, leaderboards o grupos de una app tienen que ir con una versión de la app que use Game Center. Añade esa versión al mismo borrador en App Store Connect.",
+  "gamesReviewAll": "Todos los que están listos ({count})",
+  "@gamesReviewAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewBlock": "{block, select, pending{Tiene cambios sin aplicar} noLocales{No tiene ningún idioma} noText{Le falta algún texto} noIcon{Le falta algún icono} other{?}}",
+  "@gamesReviewBlock": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesReviewTooMany": "En este borrador caben {count} más.",
+  "@gamesReviewTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewRequests": "Peticiones que se harán",
+  "gamesReviewAdd": "{count, plural, =0{Añadir} =1{Añadir 1} other{Añadir {count}}}",
+  "@gamesReviewAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewSending": "Añadiendo al borrador de revisión",
+  "gamesReviewNothing": "No hay nada que añadir: todo está publicado o ya está en un envío.",
+  "gamesReviewDone": "{count, plural, =0{No se ha añadido nada.} =1{1 elemento añadido al borrador.} other{{count} elementos añadidos al borrador.}}",
+  "@gamesReviewDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewNext": "Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».",
+  "gamesReviewNewDraft": "Crear el borrador de revisión",
+  "gamesReviewAdded": "Añadido a revisión: {name}",
+  "@gamesReviewAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

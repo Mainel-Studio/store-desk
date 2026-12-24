@@ -179,7 +179,11 @@ enum GameItemState {
   /// Publicado, con cambios preparados y sin publicar.
   liveChanged,
 
-  /// Añadido a un envío, en revisión o aprobado sin salir: los textos no se
+  /// Añadido a un borrador de envío, sin enviar: los textos no se pueden
+  /// tocar mientras esté en él.
+  readyForReview,
+
+  /// Enviado, en revisión o aprobado sin salir: los textos no se
   /// pueden tocar.
   inReview,
 
@@ -196,6 +200,30 @@ const kEditableGameVersionStates = {
 
 /// Estados en los que hay que crear otra versión para cambiar los textos.
 const kPublishedGameVersionStates = {'LIVE', 'REPLACED_WITH_NEW_VERSION'};
+
+/// Un borrador de envío que ya existe, sin enviar.
+class GameReviewDraft {
+  const GameReviewDraft({
+    required this.id,
+    this.platform = '',
+    this.appVersion,
+    this.itemCount = 0,
+  });
+  final String id;
+
+  /// Vacío: Apple no dice de qué plataforma es.
+  final String platform;
+
+  /// La versión de la app que lleva, o null.
+  final String? appVersion;
+  final int itemCount;
+}
+
+/// Dónde se puede añadir: los borradores que hay y las plataformas de la app.
+typedef GameReviewTargets = ({
+  List<GameReviewDraft> drafts,
+  List<String> platforms,
+});
 
 /// Un idioma de un elemento, tal como está en la tienda.
 class GameLocale {

@@ -467,11 +467,19 @@ For Google Play, import achievements in Play Console, which does accept icons.
 - **App Store**: one 1024 × 1024 PNG or JPEG per language. It is uploaded when you apply.
 - **Google Play**: Google does not allow sending icons from outside Play Console. For new achievements, choose a 512 × 512 icon and use **⋯ › Achievements ZIP for Play Console**. Import it in Play Console and remove those achievements from the draft: if you also apply them, they are created twice.
 
+## Add for review in the App Store
+
+**⋯ › Add for review in the App Store…** adds the prepared achievements, leaderboards and sets to a draft submission in one go, without opening each one. It uses the draft that already exists or creates a new one. Anything incomplete or with changes not applied yet is listed with the reason.
+
+Store Desk does not submit the draft: when everything is ready, click **Submit for Review** in App Store Connect. While an item is in the draft, its texts and icons can't be changed; to change them, first remove it from the draft in App Store Connect.
+
+The first achievements, leaderboards or sets of an app must go with an app version that uses Game Center. Add that version to the same draft in App Store Connect.
+
 ## Apply
 
 **Simulate** shows what would be sent; **Apply** sends it once you confirm. Nothing is submitted for review or published:
 
-- **App Store**: texts and icons are left ready. Add them to a submission yourself in App Store Connect. The first achievements or leaderboards of an app go with an app version.
+- **App Store**: texts and icons are left ready. Then add them for review, as explained above.
 - **Google Play**: they stay as a draft. Publish them yourself in Play Console › Play Games Services.
 
 > On the App Store, the points, visibility, order and other details of an item already published may change for players as soon as you apply, without review. Store Desk warns you first.

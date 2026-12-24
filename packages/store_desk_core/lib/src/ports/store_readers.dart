@@ -79,6 +79,9 @@ abstract interface class AppleGamesReader {
 
   /// La última versión de un elemento. Null: no tiene ninguna.
   Future<String?> readGameVersion(GameItemKind kind, String itemId);
+
+  /// Los borradores de envío sin enviar y las plataformas de la app.
+  Future<GameReviewTargets> readReviewTargets(String appId);
 }
 
 /// Lee los logros y leaderboards de un proyecto de Play Games.

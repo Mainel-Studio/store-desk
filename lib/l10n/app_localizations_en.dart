@@ -5074,6 +5074,7 @@ class AppLocalizationsEn extends AppLocalizations {
         'draft': 'Not published',
         'live': 'Published',
         'liveChanged': 'Published, with unpublished changes',
+        'readyForReview': 'In a draft submission, not submitted',
         'inReview': 'In review',
         'rejected': 'Rejected',
         'other': '?',
@@ -5155,7 +5156,8 @@ class AppLocalizationsEn extends AppLocalizations {
         'imageMissing': 'the icon is no longer in the library',
         'imageFormat': 'the icon must be PNG or JPEG',
         'imageSize': 'the icon must be $limit × $limit pixels',
-        'inReview': 'it is in review: its texts cannot be changed now',
+        'inReview':
+            'it is in a review submission: its texts cannot be changed now',
         'storeChanged': 'it changed in the store since you edited it',
         'gone': 'it is no longer in the store',
         'notEnabled': 'the app has no games set up in this store',
@@ -5332,7 +5334,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamesNextApple =>
-      'In App Store Connect, add it to a review submission. The first achievements or leaderboards of an app go with an app version.';
+      'In the App Store, it still has to be added for review and submitted. The first achievements or leaderboards of an app go with an app version.';
 
   @override
   String get gamesNextGoogle =>
@@ -5619,4 +5621,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gamesFileUpdates => 'already exists, will be updated';
+
+  @override
+  String get gamesReviewMenu => 'Add for review in the App Store…';
+
+  @override
+  String get gamesReviewTitle => 'Add to a draft submission';
+
+  @override
+  String get gamesReviewIntro =>
+      'Store Desk doesn’t submit it: when everything is ready, click “Submit for Review” in App Store Connect. While an item is in the draft, its texts and icons can’t be changed.';
+
+  @override
+  String get gamesReviewTarget => 'Draft';
+
+  @override
+  String gamesReviewExisting(String platform, String version, int count) {
+    String _temp0 = intl.Intl.selectLogic(
+      version,
+      {
+        'none': '',
+        'other': ', with version $version',
+      },
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'empty',
+    );
+    return '$platform: the existing one$_temp0 · $_temp1';
+  }
+
+  @override
+  String gamesReviewCreate(String platform) {
+    return '$platform: a new one';
+  }
+
+  @override
+  String get gamesReviewAnyPlatform => 'No platform';
+
+  @override
+  String get gamesReviewFirst =>
+      'The first achievements, leaderboards or sets of an app must go with an app version that uses Game Center. Add that version to the same draft in App Store Connect.';
+
+  @override
+  String gamesReviewAll(int count) {
+    return 'All that are ready ($count)';
+  }
+
+  @override
+  String gamesReviewBlock(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'pending': 'Has changes not applied yet',
+        'noLocales': 'Has no language',
+        'noText': 'A text is missing',
+        'noIcon': 'An icon is missing',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesReviewTooMany(int count) {
+    return 'This draft has room for $count more.';
+  }
+
+  @override
+  String get gamesReviewRequests => 'Requests that will be made';
+
+  @override
+  String gamesReviewAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count',
+      one: 'Add 1',
+      zero: 'Add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReviewSending => 'Adding to the draft submission';
+
+  @override
+  String get gamesReviewNothing =>
+      'Nothing to add: everything is published or already in a submission.';
+
+  @override
+  String gamesReviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items added to the draft.',
+      one: '1 item added to the draft.',
+      zero: 'Nothing was added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReviewNext =>
+      'It still has to be submitted: in App Store Connect, open the draft and click “Submit for Review”.';
+
+  @override
+  String get gamesReviewNewDraft => 'Create the draft submission';
+
+  @override
+  String gamesReviewAdded(String name) {
+    return 'Added for review: $name';
+  }
 }

@@ -61,6 +61,8 @@ class _Harness {
   Object? appleError;
   Object? googleError;
   int appleReads = 0;
+  GameReviewTargets reviewTargets =
+      (drafts: const <GameReviewDraft>[], platforms: const ['IOS']);
   List<XFile> files = const [];
   (String, Uint8List)? zip;
 
@@ -91,6 +93,7 @@ class _Harness {
           readGoogle: (_) async =>
               googleError == null ? google : throw googleError!,
           usesGameCenter: (_) async => false,
+          readReviewTargets: (_) async => reviewTargets,
           ops: GameOps(
             apple: (w) => stores.ops.apple(w),
             google: (w) => stores.ops.google(w),
@@ -224,7 +227,7 @@ void main() {
     expect(h.stores.log, hasLength(1));
     expect(h.stores.log.single, startsWith('PATCH '));
     expect(_key('games-result-dialog'), findsOneWidget);
-    expect(find.textContaining('En App Store Connect queda'), findsOneWidget);
+    expect(find.textContaining('añadirlo a revisión y enviarlo'), findsOneWidget);
     expect(h.draft.hasChanges, isFalse);
     expect(h.store.data.history.single.kind, 'games');
   });
@@ -439,6 +442,56 @@ void main() {
     expect(find.text('1 logro importado al borrador.'), findsOneWidget);
   });
 
+  testWidgets('añadir a un borrador de revisión: elegir, añadir y resultado',
+      (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [
+        appleAchievement('a1', 'Win'),
+        appleAchievement('a2', 'Lose'),
+        appleAchievement('a3', 'Sin icono', imageId: null),
+        appleAchievement('a4', 'Publicado', state: 'LIVE'),
+      ]);
+    await h.pump(tester);
+    await _menu(tester, 'games-more', 'games-review');
+    expect(find.text('iOS: uno nuevo'), findsOneWidget);
+    expect(find.text('Le falta algún icono'), findsOneWidget);
+    expect(_key('games-review-apple|achievement|a4'), findsNothing);
+    // Ya hay un logro publicado: no hace falta una versión de la app.
+    expect(_key('games-review-first'), findsNothing);
+    expect(find.text('Añadir 2'), findsOneWidget);
+
+    await _tap(tester, _key('games-review-apple|achievement|a2'));
+    await _tap(tester, _key('games-review-requests'));
+    expect(find.textContaining('/v1/reviewSubmissionItems'), findsOneWidget);
+    expect(h.stores.sent, isEmpty);
+    await _tap(tester, _key('games-review-add'));
+    expect(h.stores.log,
+        ['POST /v1/reviewSubmissions', 'POST /v1/reviewSubmissionItems']);
+    expect(find.text('1 elemento añadido al borrador.'), findsOneWidget);
+    expect(find.textContaining('Falta enviarlo'), findsOneWidget);
+    expect(h.store.data.history.single.changed, 1);
+  });
+
+  testWidgets('los primeros logros avisan de que van con una versión de la app',
+      (tester) async {
+    final h = _Harness()
+      ..apple = appleGames(achievements: [appleAchievement('a1', 'Win')])
+      ..reviewTargets = (
+        drafts: const [
+          GameReviewDraft(id: 'd1', platform: 'IOS', itemCount: 3)
+        ],
+        platforms: const ['IOS'],
+      );
+    await h.pump(tester);
+    await _menu(tester, 'games-more', 'games-review');
+    expect(find.text('iOS: el que ya hay · 3 elementos'), findsOneWidget);
+    expect(_key('games-review-first'), findsOneWidget);
+    // Lo que se eligió ya no está igual: no se envía nada.
+    h.apple = appleGames();
+    await _tap(tester, _key('games-review-add'));
+    expect(h.stores.sent, isEmpty);
+  });
+
   testWidgets('Recargar vuelve a leer la tienda', (tester) async {
     final h = _Harness();
     await h.pump(tester);
@@ -629,6 +682,8 @@ void main() {
         gameServiceOpsProvider.overrideWithValue((
           readApple: (_) async => appleGames(),
           readGoogle: (_) async => googleGames(),
+          readReviewTargets: (_) async =>
+              (drafts: const <GameReviewDraft>[], platforms: const <String>[]),
           usesGameCenter: (_) async =>
               fails ? throw ApiException(500, 'caída') : center,
           ops: FakeGameStores().ops,

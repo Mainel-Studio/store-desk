@@ -102,6 +102,84 @@ void main() {
       expect(await read([]), isNull);
     });
 
+    test('borradores de envío: sin enviar, con su versión y sus elementos',
+        () async {
+      final s = FakeStore([
+        Route(
+            'GET',
+            '/v1/reviewSubmissions',
+            jsonEncode({
+              'data': [
+                {
+                  'type': 'reviewSubmissions',
+                  'id': 'd1',
+                  'attributes': {'platform': 'IOS'},
+                  'relationships': {
+                    'appStoreVersionForReview': {
+                      'data': {'type': 'appStoreVersions', 'id': 'v1'}
+                    }
+                  },
+                },
+                {'type': 'reviewSubmissions', 'id': 'd2'},
+              ],
+              'included': [
+                {
+                  'type': 'appStoreVersions',
+                  'id': 'v1',
+                  'attributes': {'versionString': '1.2'},
+                }
+              ],
+            }),
+            query: const {
+              'filter[app]': '111',
+              'filter[state]': 'READY_FOR_REVIEW',
+              'include': 'appStoreVersionForReview',
+              'limit': '200',
+            }),
+        Route(
+            'GET',
+            '/v1/apps/111/appStoreVersions',
+            jsonEncode({
+              'data': [
+                for (final p in ['IOS', 'MAC_OS', 'IOS'])
+                  {
+                    'type': 'appStoreVersions',
+                    'id': 'x',
+                    'attributes': {'platform': p},
+                  }
+              ]
+            }),
+            query: const {
+              'fields[appStoreVersions]': 'platform',
+              'limit': '200'
+            }),
+        Route(
+            'GET',
+            '/v1/reviewSubmissions/d1/items',
+            jsonEncode({
+              'data': [
+                for (final state in ['READY_FOR_REVIEW', 'REMOVED'])
+                  {
+                    'type': 'reviewSubmissionItems',
+                    'id': state,
+                    'attributes': {'state': state},
+                  }
+              ]
+            }),
+            query: const {'limit': '200'}),
+        Route('GET', '/v1/reviewSubmissions/d2/items', '{"data": []}',
+            query: const {'limit': '200'}),
+      ]);
+      final t = await apple(s).readReviewTargets('111');
+      expect([
+        for (final d in t.drafts) (d.id, d.platform, d.appVersion, d.itemCount)
+      ], [
+        ('d1', 'IOS', '1.2', 1),
+        ('d2', '', null, 0),
+      ]);
+      expect(t.platforms, ['IOS', 'MAC_OS']);
+    });
+
     test('del icono se sabe el archivo, salvo si no llegó entero', () async {
       Future<GameLocale> read(String state) async {
         final r = await apple(FakeStore([

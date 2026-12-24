@@ -128,8 +128,9 @@ Future<bool> confirmGamePlan(
 }
 
 /// El resultado, paso a paso, y lo que queda por hacer en cada tienda.
-Future<void> showGameResultDialog(BuildContext context, GameApplyResult result,
-    {List<String> warnings = const []}) {
+/// Devuelve true si se quiere seguir con la revisión de App Store.
+Future<bool> showGameResultDialog(BuildContext context, GameApplyResult result,
+    {List<String> warnings = const []}) async {
   final l = context.l10n;
   final theme = Theme.of(context);
   final status = DeskStatus.of(context);
@@ -137,45 +138,52 @@ Future<void> showGameResultDialog(BuildContext context, GameApplyResult result,
     for (final r in result.results)
       if (r.ok || r.createdId != null) r.step.store
   };
-  return showDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      key: const ValueKey('games-result-dialog'),
-      title: Text(l.releaseResultTitle),
-      content: SizedBox(
-        width: 720,
-        height: 420,
-        child: SelectionArea(
-          child: ListView(children: [
-            for (final r in result.results) ...[
-              Text(
-                  '${gameStepTitle(l, r.step)}: '
-                  '${r.ok ? l.listingStatusApplied : r.unknown ? l.gamesUnknown(errorText(l, r.error!)) : l.listingStatusFailed(errorText(l, r.error!))}',
-                  style: TextStyle(
-                      color: r.ok
-                          ? status.success
-                          : r.unknown
-                              ? status.warning
-                              : theme.colorScheme.error)),
-              if (r.iconsLost.isNotEmpty)
-                Text(l.gamesIconsLost(r.iconsLost.join(', ')),
-                    style: TextStyle(color: status.warning)),
-              const SizedBox(height: DeskSpace.xxs),
-            ],
-            for (final w in warnings)
-              Text(w, style: TextStyle(color: theme.colorScheme.error)),
-            const SizedBox(height: DeskSpace.sm),
-            if (done.contains(Store.apple)) Text(l.gamesNextApple),
-            if (done.contains(Store.google)) Text(l.gamesNextGoogle),
-            if (!result.ok) Text(l.gamesDraftKept),
-          ]),
+  return await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          key: const ValueKey('games-result-dialog'),
+          title: Text(l.releaseResultTitle),
+          content: SizedBox(
+            width: 720,
+            height: 420,
+            child: SelectionArea(
+              child: ListView(children: [
+                for (final r in result.results) ...[
+                  Text(
+                      '${gameStepTitle(l, r.step)}: '
+                      '${r.ok ? l.listingStatusApplied : r.unknown ? l.gamesUnknown(errorText(l, r.error!)) : l.listingStatusFailed(errorText(l, r.error!))}',
+                      style: TextStyle(
+                          color: r.ok
+                              ? status.success
+                              : r.unknown
+                                  ? status.warning
+                                  : theme.colorScheme.error)),
+                  if (r.iconsLost.isNotEmpty)
+                    Text(l.gamesIconsLost(r.iconsLost.join(', ')),
+                        style: TextStyle(color: status.warning)),
+                  const SizedBox(height: DeskSpace.xxs),
+                ],
+                for (final w in warnings)
+                  Text(w, style: TextStyle(color: theme.colorScheme.error)),
+                const SizedBox(height: DeskSpace.sm),
+                if (done.contains(Store.apple)) Text(l.gamesNextApple),
+                if (done.contains(Store.google)) Text(l.gamesNextGoogle),
+                if (!result.ok) Text(l.gamesDraftKept),
+              ]),
+            ),
+          ),
+          actions: [
+            if (result.ok && done.contains(Store.apple))
+              TextButton(
+                  key: const ValueKey('games-result-review'),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(l.gamesReviewMenu)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+          ],
         ),
-      ),
-      actions: [
-        FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
-      ],
-    ),
-  );
+      ) ??
+      false;
 }
 
 /// Ordena [items] (id → nombre). Con [selected], además se marcan: es la

@@ -17,6 +17,7 @@ import 'games_controller.dart';
 import 'games_dialogs.dart';
 import 'games_file_import.dart';
 import 'games_labels.dart';
+import 'games_review.dart';
 import 'games_setup.dart';
 
 /// Filtros de la lista.
@@ -24,7 +25,8 @@ enum GameFilter { all, review, changed, archived }
 
 /// «Juegos» de una app (spec juegos): los logros, leaderboards y grupos de
 /// Game Center y Play Games, emparejados, con su borrador y Simular /
-/// Aplicar. Nunca envía a revisión ni publica.
+/// Aplicar. Puede añadir a un borrador de envío, pero nunca lo envía a revisión ni
+/// publica.
 class GamesPage extends ConsumerStatefulWidget {
   const GamesPage({super.key, required this.app});
   final LinkedApp app;
@@ -162,12 +164,60 @@ class _GamesPageState extends ConsumerState<GamesPage> {
       case ApplySent(:final result):
         // Primero se relee: al cerrar el resultado la lista ya es la nueva.
         controller.reread();
-        await showGameResultDialog(context, result, warnings: [
+        final review = await showGameResultDialog(context, result, warnings: [
           if (outcome.historyError != null)
             l.historySaveError('${outcome.historyError}'),
           if (outcome.draftError != null)
             l.listingSaveError(errorText(l, outcome.draftError!)),
         ]);
+        if (review && mounted) await _review();
+    }
+  }
+
+  /// Añade lo que está listo a un borrador de envío de App Store.
+  Future<void> _review() async {
+    final l = context.l10n;
+    final controller = _controller;
+    final demo = ref.read(demoModeProvider);
+    GameReviewChoice? choice;
+    final ApplyOutcome<GameReviewPlan, List<GameReviewStep>> outcome;
+    try {
+      outcome = await controller.reviewFlow(l, () => choice).run(
+            reading: (work) => _progress(l.releaseReading, work),
+            confirm: (p) async {
+              if (!mounted) return false;
+              choice = await showGameReviewDialog(context, app.appleAppId!, p,
+                  canSend: !demo);
+              return choice != null && mounted;
+            },
+            sending: (_, work) => runWithWriteProgress(
+              context,
+              title: l.gamesReviewSending,
+              units: l.writeProgressRequests,
+              work: work,
+            ),
+          );
+    } catch (e) {
+      _snack(errorText(l, e));
+      return;
+    }
+    if (!mounted) return;
+    switch (outcome) {
+      case ApplyDeclined():
+        return;
+      case ApplyNothingToSend():
+        _snack(l.gamesReviewNothing);
+      case ApplyStoreChanged():
+        controller.reread();
+        _snack(l.releaseStoreChanged);
+      case ApplySent(:final plan, :final result):
+        controller.reread();
+        await showGameReviewResult(context, result,
+            needsAppVersion: plan.needsAppVersion(choice!),
+            warnings: [
+              if (outcome.historyError != null)
+                l.historySaveError('${outcome.historyError}'),
+            ]);
     }
   }
 
@@ -457,6 +507,12 @@ class _GamesPageState extends ConsumerState<GamesPage> {
                         key: const ValueKey('games-reload'),
                         value: _controller.reread,
                         child: Text(l.listingReload)),
+                    if (_hasApple)
+                      PopupMenuItem(
+                          key: const ValueKey('games-review'),
+                          value: _review,
+                          enabled: stores.contains(Store.apple),
+                          child: Text(l.gamesReviewMenu)),
                     if (_hasApple)
                       PopupMenuItem(
                           key: const ValueKey('games-order'),

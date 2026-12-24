@@ -24,12 +24,27 @@ class ApiException implements Exception, CodedError {
       if (errs.isNotEmpty) {
         final e = errs.first as Map;
         final detail = e['detail'] ?? e['title'] ?? body;
-        return ApiException(status, '$detail');
+        final why = _associated(e['meta']);
+        return ApiException(status, ['$detail', ...why].join(' '));
       }
     } catch (_) {}
     return body.isEmpty
         ? ApiException.coded(status, CoreText(CoreCode.httpError, [status]))
         : ApiException(status, body);
+  }
+
+  /// Los errores que Apple cuelga de otro: ahí está el motivo cuando el
+  /// principal solo dice «please check associated errors to see why».
+  static Set<String> _associated(Object? meta) {
+    final all = meta is Map ? meta['associatedErrors'] : null;
+    return {
+      if (all is Map)
+        for (final list in all.values)
+          if (list is List)
+            for (final e in list)
+              if (e is Map && (e['detail'] ?? e['title']) != null)
+                '${e['detail'] ?? e['title']}',
+    };
   }
 
   factory ApiException.fromGoogle(int status, String body) {

@@ -467,11 +467,19 @@ En Google Play, importa los logros desde Play Console, que sí admite los iconos
 - **App Store**: un PNG o JPEG de 1024 × 1024 por idioma. Se sube al aplicar.
 - **Google Play**: Google no deja enviar iconos desde fuera de Play Console. Para los logros nuevos, elige un icono de 512 × 512 y usa **⋯ › ZIP de logros para Play Console**. Impórtalo en Play Console y elimina esos logros del borrador: si además los aplicas, se crean dos veces.
 
+## Añadir a revisión en App Store
+
+**⋯ › Añadir a revisión en App Store…** añade de una vez los logros, leaderboards y grupos preparados a un borrador de envío, sin entrar en cada uno. Usa el borrador que ya hay o crea uno nuevo. Lo que está incompleto o tiene cambios sin aplicar sale en la lista con el motivo.
+
+Store Desk no envía el borrador: cuando esté todo, pulsa **Enviar a revisión** en App Store Connect. Mientras un elemento esté en el borrador, sus textos e iconos no se pueden cambiar; para cambiarlos, quítalo antes del borrador en App Store Connect.
+
+Los primeros logros, leaderboards o grupos de una app tienen que ir con una versión de la app que use Game Center. Añade esa versión al mismo borrador en App Store Connect.
+
 ## Aplicar
 
 **Simular** enseña qué se enviaría; **Aplicar** lo envía cuando confirmas. Nada se envía a revisión ni se publica:
 
-- **App Store**: los textos y los iconos quedan preparados. Añádelos tú a un envío en App Store Connect. Los primeros logros o leaderboards de una app van junto a una versión de la app.
+- **App Store**: los textos y los iconos quedan preparados. Después añádelos a revisión, como se explica arriba.
 - **Google Play**: quedan como borrador. Publícalos tú en Play Console › Servicios de juegos de Play.
 
 > En App Store, los puntos, la visibilidad, el orden y el resto de datos de un elemento ya publicado pueden cambiar para los jugadores al aplicar, sin pasar por revisión. Store Desk te avisa antes.

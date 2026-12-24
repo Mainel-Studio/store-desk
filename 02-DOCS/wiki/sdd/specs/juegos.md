@@ -34,6 +34,10 @@ cambiarlos desde Store Desk.
    en el borrador. En los que ya existen solo entra lo que cambia, para poder importar otra vez el
    mismo archivo (Manel, 2026-12-24). Para Google se usa la importación de Play Console.
 
+7. Solo en Apple: añadir de una vez los elementos preparados a un borrador de envío de App Store
+   Connect, sin enviarlo (Manel, 2026-12-24). Se elige qué va y a qué borrador, se ven las peticiones
+   y lo incompleto dice por qué no entra. El envío lo hace la persona en App Store Connect.
+
 ## Qué resultado obtiene
 
 - Simular enseña las peticiones exactas. Aplicar enseña la lista de cambios, pide confirmar,
@@ -45,7 +49,8 @@ cambiarlos desde Store Desk.
 
 ## Lo que debe respetar
 
-- Store Desk no envía a revisión ni publica: no hay ninguna petición de `reviewSubmissions` ni de
+- Store Desk no envía a revisión ni publica. Solo crea borradores de envío (`POST reviewSubmissions`)
+  y les añade elementos (`POST reviewSubmissionItems`): no hay ninguna petición con `submitted` ni de
   publicación de Play Games.
 - Capas de la constitución: modelos en `core/`, reglas en `domain/`, contratos en `ports/`,
   peticiones en `adapters/` y `data/`. Simular y Aplicar pasan por el mismo código.
@@ -84,6 +89,10 @@ icono, el idioma en un desplegable, los datos en un resumen y lo ocasional en «
   https://developer.apple.com/documentation/appstoreconnectapi/game-center
 - Límites de Apple: 100 logros, 100 puntos por logro y 1000 en total; imagen de 1024×1024 PNG o
   JPEG RGB; https://developer.apple.com/help/app-store-connect/reference/leaderboards/
+- Borrador de envío, OpenAPI 4.6.1 (2026-12-24): `GET` y `POST /v1/reviewSubmissions`,
+  `POST /v1/reviewSubmissionItems` con `gameCenterAchievementVersion`, `gameCenterLeaderboardVersion` o
+  `gameCenterLeaderboardSetVersion`. Hasta 200 elementos; los primeros de una app van con una versión.
+  https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-game-center-components
 - Google, descubrimiento de `gamesconfiguration` v1configuration (rev. 20261216): `list`, `get`,
   `insert`, `update` y `delete` de logros y leaderboards.
   https://developers.google.com/games/services/publishing/api

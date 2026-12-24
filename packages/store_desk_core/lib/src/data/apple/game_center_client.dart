@@ -140,6 +140,7 @@ class GameCenterClient implements AppleGamesReader {
         '' =>
           live ? GameItemState.liveChanged : GameItemState.draft,
         'REJECTED' => GameItemState.rejected,
+        'READY_FOR_REVIEW' => GameItemState.readyForReview,
         _ => GameItemState.inReview,
       };
 
@@ -230,6 +231,43 @@ class GameCenterClient implements AppleGamesReader {
           imageFile: _imageFile(images[(_rel(l, 'image') as Map?)?['id']]),
         ),
     };
+  }
+
+  @override
+  Future<GameReviewTargets> readReviewTargets(String appId) async {
+    final id = _seg(appId);
+    final drafts = await _asc.readAll('/v1/reviewSubmissions'
+        '?filter%5Bapp%5D=$id&filter%5Bstate%5D=READY_FOR_REVIEW'
+        '&include=appStoreVersionForReview&limit=200');
+    final versions = await _asc.readAll('/v1/apps/$id/appStoreVersions'
+        '?fields%5BappStoreVersions%5D=platform&limit=200');
+    final names = {
+      for (final v in drafts.included)
+        if (v['type'] == 'appStoreVersions') v['id']: _attrs(v)['versionString']
+    };
+    final out = List<GameReviewDraft?>.filled(drafts.data.length, null);
+    await _each([for (var i = 0; i < out.length; i++) i], (i) async {
+      final d = drafts.data[i];
+      final draftId = d['id'] as String;
+      final items = await _asc
+          .readAll('/v1/reviewSubmissions/${_seg(draftId)}/items?limit=200');
+      final version = (_rel(d, 'appStoreVersionForReview') as Map?)?['id'];
+      out[i] = GameReviewDraft(
+        id: draftId,
+        platform: _attrs(d)['platform'] as String? ?? '',
+        appVersion: version == null ? null : '${names[version] ?? ''}',
+        itemCount:
+            items.data.where((x) => _attrs(x)['state'] != 'REMOVED').length,
+      );
+    });
+    final platforms = <String>{
+      for (final v in versions.data)
+        if (_attrs(v)['platform'] case final String p) p
+    };
+    return (
+      drafts: [for (final d in out) d!],
+      platforms: [...platforms],
+    );
   }
 
   static Future<void> _each<T>(
@@ -404,6 +442,37 @@ class GameCenterClient implements AppleGamesReader {
   static WriteRequest deleteImageRequest(GameItemKind kind, String imageId) =>
       WriteRequest(
           'DELETE', '$_host/v2/${_one(kind)}Images/${_seg(imageId)}', const {});
+
+  /// Crea un borrador de envío. No lo envía: para eso haría falta cambiarle
+  /// `submitted`, y Store Desk no lo hace.
+  static WriteRequest createReviewDraftRequest(String appId, String platform) =>
+      WriteRequest('POST', '$_host/v1/reviewSubmissions', {
+        'data': {
+          'type': 'reviewSubmissions',
+          'attributes': {'platform': platform},
+          'relationships': {
+            'app': {
+              'data': {'type': 'apps', 'id': appId}
+            },
+          },
+        }
+      });
+
+  static WriteRequest addToReviewDraftRequest(
+          GameItemKind kind, String draftId, String versionId) =>
+      WriteRequest('POST', '$_host/v1/reviewSubmissionItems', {
+        'data': {
+          'type': 'reviewSubmissionItems',
+          'relationships': {
+            'reviewSubmission': {
+              'data': {'type': 'reviewSubmissions', 'id': draftId}
+            },
+            '${_one(kind)}Version': {
+              'data': {'type': '${_one(kind)}Versions', 'id': versionId}
+            },
+          },
+        }
+      });
 
   static WriteRequest setOrderRequest(GameItemKind kind, String ownerType,
           String ownerId, List<String> ids) =>

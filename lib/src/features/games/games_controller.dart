@@ -179,6 +179,36 @@ class GamesController {
     );
   }
 
+  /// Añadir a un borrador de envío de App Store. [choice] es lo que se eligió
+  /// al confirmar: solo se envía si sigue igual en la segunda lectura.
+  ApplyFlow<GameReviewPlan, List<GameReviewStep>> reviewFlow(
+      AppLocalizations l, GameReviewChoice? Function() choice) {
+    final ops = _ref.read(gameServiceOpsProvider);
+    final history = _ref.read(historyLogProvider);
+    final appRef = app;
+    final id = app.appleAppId!;
+    final pending = draft();
+    return ApplyFlow(
+      read: () async {
+        final games = await ops.readApple(id);
+        return GameReviewPlan(games, await ops.readReviewTargets(id), pending);
+      },
+      canApply: (p) => p.candidates.isNotEmpty && p.options.isNotEmpty,
+      covers: (_, fresh) => fresh.find(choice()!) != null,
+      send: (_, report) => applyGameReview(id, choice()!,
+          requests: kGameRequests.apple,
+          send: ops.ops.apple,
+          onProgress: report),
+      history: (_, r) => [
+        gameReviewHistory(appRef, r, DateTime.now(),
+            productName: l.gamesHistoryName(appRef.name))
+      ],
+      saveHistory: history.add,
+      // No cambia nada del borrador de Store Desk.
+      saveDraft: (_, __) async {},
+    );
+  }
+
   /// Vuelve a leer las dos tiendas.
   void reread() {
     _ref.invalidate(appleGamesProvider(app.id));

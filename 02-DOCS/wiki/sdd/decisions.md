@@ -517,3 +517,6 @@ topic: sdd
 - **Importar completa los logros que ya existen** (2026-12-24, pedido por Manel): se reconocen por su id, solo
   entra lo que cambia y una celda vacía no borra. Un icono ya subido se da por igual si coinciden nombre y
   tamaño del archivo, porque los de la tienda no se bajan para compararlos.
+- **Añadir a un borrador de envío no es enviarlo** (2026-12-24, pedido por Manel): sigue sin haber ninguna
+  petición que envíe a revisión. Se reutiliza el borrador que haya, porque uno sin enviar parece que no se
+  puede borrar con la API.

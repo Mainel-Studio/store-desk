@@ -1686,12 +1686,12 @@
   "gamesUntitled": "Untitled",
   "gamesStateNew": "New",
   "gamesArchived": "Archived",
-  "gamesState": "{state, select, draft{Not published} live{Published} liveChanged{Published, with unpublished changes} inReview{In review} rejected{Rejected} other{?}}",
+  "gamesState": "{state, select, draft{Not published} live{Published} liveChanged{Published, with unpublished changes} readyForReview{In a draft submission, not submitted} inReview{In review} rejected{Rejected} other{?}}",
   "gamesData": "Details",
   "gamesYes": "Yes",
   "gamesNo": "No",
   "gamesField": "{field, select, vendorId{ID} referenceName{Reference name} points{Points} hidden{Hidden until earned} repeatable{Can be earned more than once} archived{Archived} incremental{In steps} steps{Number of steps} formatter{Score format} submission{Score that counts} sort{Score order} scoreMin{Lowest score} scoreMax{Highest score} visible{Visible to players} recurrenceStart{Starts (UTC)} recurrenceDuration{Lasts} recurrenceRule{Repeats every} numberFormat{Score format} decimals{Decimals} currency{Currency (ISO code)} name{Name} description{Description} beforeEarned{Before earning it} earned{Once earned} suffixSingular{Singular unit} suffix{Plural unit} formatterOverride{Format in this language} other{?}}",
-  "gamesIssue": "{issue, select, required{required} badNumber{must be a whole number} pointsRange{between 1 and {limit}} pointsStep{must be a multiple of 5} tooLong{{limit} characters at most} badId{only unaccented letters, numbers, periods, hyphens and underscores} duplicateId{another item already uses this ID} duplicateName{another item already has this name} noLocales{add at least one language} stepsRange{must be 2 or more} scoreRangeOne{set both the lowest and the highest, or neither} scoreRangeOrder{must be higher than the lowest score} recurrencePartial{this is missing} recurrenceInvalid{not valid; it lasts between 5 minutes and 30 days} recurrenceOverlap{lasts longer than the time between two starts} lockedField{can no longer be changed} imageMissing{the icon is no longer in the library} imageFormat{the icon must be PNG or JPEG} imageSize{the icon must be {limit} × {limit} pixels} inReview{it is in review: its texts cannot be changed now} storeChanged{it changed in the store since you edited it} gone{it is no longer in the store} notEnabled{the app has no games set up in this store} tooMany{{limit} at most} totalPoints{{limit} points at most in total} memberMissing{a leaderboard in the set does not exist in the store yet} appliesWithoutReview{Already published: this may change for players without review.} scoreRangeDeletes{Apple deletes the scores left out of the range.} noImage{the icon is missing: Apple requires it for review} sharedItem{Several apps share it: the change affects all of them.} newVersion{A new version will be created with all its languages.} leaderboardWithoutSet{If you use sets, every leaderboard must be in one.} other{?}}",
+  "gamesIssue": "{issue, select, required{required} badNumber{must be a whole number} pointsRange{between 1 and {limit}} pointsStep{must be a multiple of 5} tooLong{{limit} characters at most} badId{only unaccented letters, numbers, periods, hyphens and underscores} duplicateId{another item already uses this ID} duplicateName{another item already has this name} noLocales{add at least one language} stepsRange{must be 2 or more} scoreRangeOne{set both the lowest and the highest, or neither} scoreRangeOrder{must be higher than the lowest score} recurrencePartial{this is missing} recurrenceInvalid{not valid; it lasts between 5 minutes and 30 days} recurrenceOverlap{lasts longer than the time between two starts} lockedField{can no longer be changed} imageMissing{the icon is no longer in the library} imageFormat{the icon must be PNG or JPEG} imageSize{the icon must be {limit} × {limit} pixels} inReview{it is in a review submission: its texts cannot be changed now} storeChanged{it changed in the store since you edited it} gone{it is no longer in the store} notEnabled{the app has no games set up in this store} tooMany{{limit} at most} totalPoints{{limit} points at most in total} memberMissing{a leaderboard in the set does not exist in the store yet} appliesWithoutReview{Already published: this may change for players without review.} scoreRangeDeletes{Apple deletes the scores left out of the range.} noImage{the icon is missing: Apple requires it for review} sharedItem{Several apps share it: the change affects all of them.} newVersion{A new version will be created with all its languages.} leaderboardWithoutSet{If you use sets, every leaderboard must be in one.} other{?}}",
   "gamesOption": "{option, select, INTEGER{Whole number} DECIMAL_POINT_1_PLACE{1 decimal place} DECIMAL_POINT_2_PLACE{2 decimal places} DECIMAL_POINT_3_PLACE{3 decimal places} ELAPSED_TIME_MINUTE{Time to the minute} ELAPSED_TIME_SECOND{Time to the second} ELAPSED_TIME_CENTISECOND{Time to the hundredth} MONEY_EURO{Euros} MONEY_EURO_DECIMAL{Euros with cents} MONEY_DOLLAR{Dollars} MONEY_DOLLAR_DECIMAL{Dollars with cents} MONEY_POUND{Pounds} MONEY_POUND_DECIMAL{Pounds with cents} MONEY_FRANC{Francs} MONEY_FRANC_DECIMAL{Francs with cents} MONEY_KRONER{Kroner} MONEY_KRONER_DECIMAL{Kroner with cents} MONEY_YEN{Yen} NUMERIC{Number} TIME_DURATION{Time} CURRENCY{Currency} BEST_SCORE{The best} MOST_RECENT_SCORE{The latest} desc{Highest first} asc{Lowest first} minutes{minutes} hours{hours} days{days} hourly{hours} daily{days} weekly{weeks} monthly{months} other{{option}}}",
   "gamesLocked": "Can no longer be changed",
   "gamesRecurring": "Recurring",
@@ -1722,7 +1722,7 @@
   "gamesSending": "Sending the Games changes",
   "gamesUnknown": "Not known if it arrived: {error}. Check the store before trying again.",
   "gamesIconsLost": "The icon for {locales} could not be copied to the new version: choose it again.",
-  "gamesNextApple": "In App Store Connect, add it to a review submission. The first achievements or leaderboards of an app go with an app version.",
+  "gamesNextApple": "In the App Store, it still has to be added for review and submitted. The first achievements or leaderboards of an app go with an app version.",
   "gamesNextGoogle": "In Play Console, publish the changes in Play Games Services.",
   "gamesDraftKept": "What was not applied stays in the draft.",
   "gamesHistoryName": "Games: {app}",
@@ -1878,5 +1878,86 @@
     }
   },
   "gamesFileNew": "new",
-  "gamesFileUpdates": "already exists, will be updated"
+  "gamesFileUpdates": "already exists, will be updated",
+  "gamesReviewMenu": "Add for review in the App Store…",
+  "gamesReviewTitle": "Add to a draft submission",
+  "gamesReviewIntro": "Store Desk doesn’t submit it: when everything is ready, click “Submit for Review” in App Store Connect. While an item is in the draft, its texts and icons can’t be changed.",
+  "gamesReviewTarget": "Draft",
+  "gamesReviewExisting": "{platform}: the existing one{version, select, none{} other{, with version {version}}} · {count, plural, =0{empty} =1{1 item} other{{count} items}}",
+  "@gamesReviewExisting": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewCreate": "{platform}: a new one",
+  "@gamesReviewCreate": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesReviewAnyPlatform": "No platform",
+  "gamesReviewFirst": "The first achievements, leaderboards or sets of an app must go with an app version that uses Game Center. Add that version to the same draft in App Store Connect.",
+  "gamesReviewAll": "All that are ready ({count})",
+  "@gamesReviewAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewBlock": "{block, select, pending{Has changes not applied yet} noLocales{Has no language} noText{A text is missing} noIcon{An icon is missing} other{?}}",
+  "@gamesReviewBlock": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesReviewTooMany": "This draft has room for {count} more.",
+  "@gamesReviewTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewRequests": "Requests that will be made",
+  "gamesReviewAdd": "{count, plural, =0{Add} =1{Add 1} other{Add {count}}}",
+  "@gamesReviewAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewSending": "Adding to the draft submission",
+  "gamesReviewNothing": "Nothing to add: everything is published or already in a submission.",
+  "gamesReviewDone": "{count, plural, =0{Nothing was added.} =1{1 item added to the draft.} other{{count} items added to the draft.}}",
+  "@gamesReviewDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesReviewNext": "It still has to be submitted: in App Store Connect, open the draft and click “Submit for Review”.",
+  "gamesReviewNewDraft": "Create the draft submission",
+  "gamesReviewAdded": "Added for review: {name}",
+  "@gamesReviewAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

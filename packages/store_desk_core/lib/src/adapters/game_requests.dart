@@ -57,6 +57,15 @@ class AscGameRequests implements AppleGameRequests {
       GameCenterClient.setOrderRequest(kind, ownerType, ownerId, ids);
 
   @override
+  WriteRequest createReviewDraft(String appId, String platform) =>
+      GameCenterClient.createReviewDraftRequest(appId, platform);
+
+  @override
+  WriteRequest addToReviewDraft(
+          GameItemKind kind, String draftId, String versionId) =>
+      GameCenterClient.addToReviewDraftRequest(kind, draftId, versionId);
+
+  @override
   WriteRequest setMembers(String setId, List<String> leaderboardIds) =>
       GameCenterClient.setMembersRequest(setId, leaderboardIds);
 }

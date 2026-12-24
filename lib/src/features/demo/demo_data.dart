@@ -175,6 +175,8 @@ List<Override> demoOverrides() {
           : GameSnapshot(store: Store.apple),
       readGoogle: (_) async => demoGoogleGames(),
       usesGameCenter: (_) async => false,
+      readReviewTargets: (_) async =>
+          (drafts: const <GameReviewDraft>[], platforms: const ['IOS']),
       ops: GameOps(
         apple: (w) async => readOnly(),
         google: (w) async => readOnly(),

@@ -5087,6 +5087,7 @@ class AppLocalizationsEs extends AppLocalizations {
         'draft': 'Sin publicar',
         'live': 'Publicado',
         'liveChanged': 'Publicado, con cambios sin publicar',
+        'readyForReview': 'En un borrador de revisión, sin enviar',
         'inReview': 'En revisión',
         'rejected': 'Rechazado',
         'other': '?',
@@ -5167,7 +5168,8 @@ class AppLocalizationsEs extends AppLocalizations {
         'imageMissing': 'el icono ya no está en la biblioteca',
         'imageFormat': 'el icono tiene que ser PNG o JPEG',
         'imageSize': 'el icono tiene que medir $limit × $limit píxeles',
-        'inReview': 'está en revisión: sus textos no se pueden cambiar ahora',
+        'inReview':
+            'está en un envío a revisión: sus textos no se pueden cambiar ahora',
         'storeChanged': 'ha cambiado en la tienda desde que lo editaste',
         'gone': 'ya no está en la tienda',
         'notEnabled': 'la app no tiene juegos configurados en esta tienda',
@@ -5346,7 +5348,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gamesNextApple =>
-      'En App Store Connect queda añadirlo a un envío a revisión. Los primeros logros o leaderboards de una app van junto a una versión de la app.';
+      'En App Store queda añadirlo a revisión y enviarlo. Los primeros logros o leaderboards de una app van junto a una versión de la app.';
 
   @override
   String get gamesNextGoogle =>
@@ -5632,4 +5634,119 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gamesFileUpdates => 'ya existe, se actualiza';
+
+  @override
+  String get gamesReviewMenu => 'Añadir a revisión en App Store…';
+
+  @override
+  String get gamesReviewTitle => 'Añadir a un borrador de revisión';
+
+  @override
+  String get gamesReviewIntro =>
+      'Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras un elemento esté en el borrador, sus textos e iconos no se pueden cambiar.';
+
+  @override
+  String get gamesReviewTarget => 'Borrador';
+
+  @override
+  String gamesReviewExisting(String platform, String version, int count) {
+    String _temp0 = intl.Intl.selectLogic(
+      version,
+      {
+        'none': '',
+        'other': ', con la versión $version',
+      },
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+      zero: 'vacío',
+    );
+    return '$platform: el que ya hay$_temp0 · $_temp1';
+  }
+
+  @override
+  String gamesReviewCreate(String platform) {
+    return '$platform: uno nuevo';
+  }
+
+  @override
+  String get gamesReviewAnyPlatform => 'Sin plataforma';
+
+  @override
+  String get gamesReviewFirst =>
+      'Los primeros logros, leaderboards o grupos de una app tienen que ir con una versión de la app que use Game Center. Añade esa versión al mismo borrador en App Store Connect.';
+
+  @override
+  String gamesReviewAll(int count) {
+    return 'Todos los que están listos ($count)';
+  }
+
+  @override
+  String gamesReviewBlock(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'pending': 'Tiene cambios sin aplicar',
+        'noLocales': 'No tiene ningún idioma',
+        'noText': 'Le falta algún texto',
+        'noIcon': 'Le falta algún icono',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesReviewTooMany(int count) {
+    return 'En este borrador caben $count más.';
+  }
+
+  @override
+  String get gamesReviewRequests => 'Peticiones que se harán';
+
+  @override
+  String gamesReviewAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count',
+      one: 'Añadir 1',
+      zero: 'Añadir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReviewSending => 'Añadiendo al borrador de revisión';
+
+  @override
+  String get gamesReviewNothing =>
+      'No hay nada que añadir: todo está publicado o ya está en un envío.';
+
+  @override
+  String gamesReviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos añadidos al borrador.',
+      one: '1 elemento añadido al borrador.',
+      zero: 'No se ha añadido nada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReviewNext =>
+      'Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».';
+
+  @override
+  String get gamesReviewNewDraft => 'Crear el borrador de revisión';
+
+  @override
+  String gamesReviewAdded(String name) {
+    return 'Añadido a revisión: $name';
+  }
 }
