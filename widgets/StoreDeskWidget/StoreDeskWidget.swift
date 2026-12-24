@@ -122,7 +122,7 @@ struct PeriodIntent: WidgetConfigurationIntent {
 // MARK: - Línea de tiempo
 
 struct MetricsEntry: TimelineEntry {
-  let date: Date
+  var date: Date
   let period: PeriodOption
   let figures: PeriodFigures?
   var downloadsChange: PeriodChange? = nil
@@ -155,12 +155,19 @@ struct MetricsProvider: AppIntentTimelineProvider {
     MetricsEntry
   > {
     // La app pide recargar cada vez que guarda cifras nuevas; esto solo
-    // cambia de día a medianoche y refresca el «hace X horas».
+    // cambia de día a medianoche y refresca el «hace 12 min».
     let now = Date.now
     let next = min(
       Calendar.current.date(byAdding: .hour, value: 1, to: now)!,
       Calendar.current.startOfDay(for: now).addingTimeInterval(86_400 + 60))
-    return Timeline(entries: [entry(configuration, now: now)], policy: .after(next))
+    // Una entrada cada 5 minutos, solo para que el «hace 12 min» avance.
+    let first = entry(configuration, now: now)
+    let entries = stride(from: 0, to: next.timeIntervalSince(now), by: 300).map { seconds in
+      var later = first
+      later.date = now.addingTimeInterval(seconds)
+      return later
+    }
+    return Timeline(entries: entries, policy: .after(next))
   }
 
   private func entry(_ configuration: PeriodIntent, now: Date) -> MetricsEntry {
@@ -233,22 +240,9 @@ struct MetricsCard: View {
       header
       Spacer(minLength: 0)
       if family == .systemSmall || entry.series.isEmpty {
-        rows(f, arrowOnly: family == .systemSmall)
+        rows(f)
       } else {
-        HStack(spacing: 16) {
-          // En una pantalla estrecha, los cambios se quedan en su flecha, todos
-          // a la vez, antes que encoger las cifras.
-          ViewThatFits(in: .horizontal) {
-            rows(f)
-            rows(f, arrowOnly: true)
-          }
-          .frame(maxWidth: .infinity)
-          VStack(alignment: .leading, spacing: 4) {
-            legend
-            DailyChart(series: entry.series, style: entry.chartStyle)
-          }
-          .frame(maxWidth: .infinity)
-        }
+        figuresAndChart(f)
       }
       Spacer(minLength: 0)
       footer(f)
@@ -273,27 +267,78 @@ struct MetricsCard: View {
     .lineLimit(1)
   }
 
+  /// Las cifras ocupan lo que necesitan y el gráfico, el resto. Antes que
+  /// encoger las cifras se quitan los porcentajes, en todas las filas a la vez.
   @ViewBuilder
-  private func rows(_ f: PeriodFigures, arrowOnly: Bool = false) -> some View {
-    if entry.metrics.count == 1, let only = entry.metrics.first {
-      single(only, f)
+  private func figuresAndChart(_ f: PeriodFigures) -> some View {
+    if entry.metrics.count == 1 {
+      HStack(spacing: 12) {
+        rows(f)
+        chart
+      }
     } else {
-      VStack(spacing: 6) {
-        ForEach(entry.metrics, id: \.self) { row($0, f, arrowOnly: arrowOnly) }
+      ViewThatFits(in: .horizontal) {
+        ForEach(rowStyles, id: \.self) { style in
+          HStack(spacing: 12) {
+            table(f, style).fixedSize(horizontal: true, vertical: false)
+            chart
+          }
+        }
       }
     }
   }
 
-  /// Una cifra en una sola línea: el nombre a la izquierda y el valor a la
-  /// derecha.
-  private func row(_ metric: Metric, _ f: PeriodFigures, arrowOnly: Bool) -> some View {
-    HStack(alignment: .firstTextBaseline, spacing: 4) {
-      Text(metric.name).font(.caption2).foregroundStyle(.secondary).lineLimit(1).layoutPriority(1)
-      Spacer(minLength: 0)
-      if let delta = change(metric) {
-        ChangeBadge(change: delta, money: metric != .downloads, arrowOnly: arrowOnly)
+  private var chart: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      legend
+      DailyChart(series: entry.series, style: entry.chartStyle)
+    }
+    .frame(minWidth: 80, idealWidth: 80, maxWidth: .infinity)
+  }
+
+  @ViewBuilder
+  private func rows(_ f: PeriodFigures) -> some View {
+    if entry.metrics.count == 1, let only = entry.metrics.first {
+      single(only, f)
+    } else {
+      ViewThatFits(in: .horizontal) {
+        ForEach(rowStyles, id: \.self) { table(f, $0) }
       }
-      value(metric, f).font(valueFont).lineLimit(1).minimumScaleFactor(0.5)
+    }
+  }
+
+  private struct RowStyle: Hashable {
+    let font: Font
+    let arrowOnly: Bool
+  }
+
+  /// De más a menos ancho: se usa el primero que cabe, así que todas las cifras
+  /// tienen el mismo tamaño. El pequeño solo lleva flechas.
+  private var rowStyles: [RowStyle] {
+    let fonts: [Font] = entry.metrics.count > 2 ? [.title3, .body] : [.title2, .title3, .body]
+    let full = family == .systemSmall ? [] : fonts.map { RowStyle(font: $0, arrowOnly: false) }
+    return full + (fonts + [.subheadline]).map { RowStyle(font: $0, arrowOnly: true) }
+  }
+
+  /// Una cifra por línea: el nombre a la izquierda y el valor a la derecha.
+  private func table(_ f: PeriodFigures, _ style: RowStyle) -> some View {
+    Grid(alignment: .trailing, horizontalSpacing: 4, verticalSpacing: 6) {
+      ForEach(entry.metrics, id: \.self) { metric in
+        GridRow(alignment: .firstTextBaseline) {
+          Text(metric.name)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          if let delta = change(metric) {
+            ChangeBadge(change: delta, money: metric != .downloads, arrowOnly: style.arrowOnly)
+              .fixedSize()
+          } else {
+            Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+          }
+          value(metric, f).font(style.font.bold()).lineLimit(1).minimumScaleFactor(0.5)
+        }
+      }
     }
   }
 
@@ -309,11 +354,6 @@ struct MetricsCard: View {
       value(metric, f).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  /// Con tres cifras, un poco más pequeñas para que quepan.
-  private var valueFont: Font {
-    entry.metrics.count > 2 && family == .systemSmall ? .body.bold() : .title3.bold()
   }
 
   private func change(_ metric: Metric) -> PeriodChange? {
@@ -345,7 +385,12 @@ struct MetricsCard: View {
 
   private func money(_ value: Double?) -> Text {
     guard let v = value else { return Text(verbatim: "—") }
-    return Text(v, format: .currency(code: "USD").precision(.fractionLength(abs(v) >= 100 ? 0 : 2)))
+    // En el pequeño, «$» en vez de «US$»: deja sitio a la cifra.
+    return Text(
+      v,
+      format: .currency(code: "USD")
+        .presentation(family == .systemSmall ? .narrow : .standard)
+        .precision(.fractionLength(abs(v) >= 100 ? 0 : 2)))
   }
 
   /// Falta algo: una tienda sin ingresos o días sin datos. El punto del pie
@@ -371,7 +416,7 @@ struct MetricsCard: View {
     Group {
       if family == .systemSmall {
         VStack(alignment: .leading, spacing: 0) {
-          ForEach(lines.indices, id: \.self) { i in lines[i].lineLimit(1) }
+          ForEach(lines.indices, id: \.self) { i in lines[i].lineLimit(1).minimumScaleFactor(0.7) }
         }
       } else if let first = lines.first {
         lines.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
@@ -403,9 +448,17 @@ struct MetricsCard: View {
       out.append(Text("Some days are missing"))
     }
     if let synced = entry.syncedAt {
-      out.append(Text("Updated \(synced, style: .relative) ago"))
+      out.append(updated(synced))
     }
     return out
+  }
+
+  /// «Actualizado hace 12 min», sin segundos.
+  private func updated(_ synced: Date) -> Text {
+    guard entry.date.timeIntervalSince(synced) >= 60 else { return Text("Updated just now") }
+    let formatter = RelativeDateTimeFormatter()
+    formatter.unitsStyle = .short
+    return Text("Updated \(formatter.localizedString(for: synced, relativeTo: entry.date))")
   }
 }
 

@@ -262,12 +262,22 @@
         }
       }
     },
-    "Updated %@ ago": {
+    "Updated %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizado hace %@"
+            "value": "Actualizado %@"
+          }
+        }
+      }
+    },
+    "Updated just now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado ahora"
           }
         }
       }

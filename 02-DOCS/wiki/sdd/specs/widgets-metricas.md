@@ -47,7 +47,8 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
   añade un gráfico por días.
 - En «Editar widget» se elige qué cifras salen, en los dos tamaños: descargas, ingresos y anuncios (Manel, 24 dic
   2026). Sin ninguna, salen todas. Con una sola, va en grande. El pie solo avisa de lo que se ve.
-- Si en el mediano no caben los porcentajes, todos los cambios pasan a ser solo la flecha.
+- En el mediano, las cifras ocupan lo que necesitan y el gráfico, el resto. Si no caben los porcentajes, todos los
+  cambios pasan a ser solo la flecha. Todas las cifras van siempre al mismo tamaño.
 - En «Editar widget», el mediano deja además elegir qué dibuja (descargas, ingresos, anuncios, o ingresos y anuncios
   juntos) y si va en barras o en línea. Descargas e ingresos no se combinan: no comparten escala.
 
