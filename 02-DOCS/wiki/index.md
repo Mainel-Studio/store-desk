@@ -60,6 +60,7 @@
 | Anuncios en los widgets de iOS y macOS (Descargas · Ventas · Anuncios; iOS descarga AdMob) | [Spec](sdd/specs/widgets-anuncios.md) · [Plan](sdd/plans/widgets-anuncios.md) · [Progreso](sdd/progress/widgets-anuncios.md) |
 | Servidor MCP que se enciende desde Ajustes (agentes de IA; estado en la barra lateral) | [Spec](sdd/specs/mcp-en-ajustes.md) · [Plan](sdd/plans/mcp-en-ajustes.md) · [Progreso](sdd/progress/mcp-en-ajustes.md) |
 | Gráfico de evolución en el Resumen y efecto de cada cambio enviado | [Spec](sdd/specs/grafico-resumen.md) |
+| Estimación de las descargas recientes con Firebase | [Spec](sdd/specs/estimacion-firebase.md) · [Verificación](sdd/verifications/estimacion-firebase-2026-12-24-r3.md) |
 | Logros y leaderboards de Game Center y Play Games | [Spec](sdd/specs/juegos.md) · [Verificación](sdd/verifications/juegos-2026-12-23.md) |
 | Spec — Arquitectura de puertos y adaptadores, y la tienda como primer eje (approved-autopilot) | `02-DOCS/wiki/sdd/specs/arquitectura-puertos-y-adaptadores.md` |
 | Apps de Apple con varias plataformas (iOS, macOS…) y compilaciones: cómo funciona y huecos | [Conocimiento](conocimiento/apple-plataformas-y-compilaciones.md) |

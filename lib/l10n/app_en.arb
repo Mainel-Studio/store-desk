@@ -1959,5 +1959,66 @@
         "type": "String"
       }
     }
-  }
+  },
+  "estimateNote": "Includes ~{value} estimated with Firebase, {from} to {through}",
+  "@estimateNote": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "through": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateNoteDay": "Includes ~{value} estimated with Firebase for {day}",
+  "@estimateNoteDay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateApps": "{apps} of {total} apps",
+  "@estimateApps": {
+    "placeholders": {
+      "apps": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trendEstimatePoint": "~{value} (estimated)",
+  "@trendEstimatePoint": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trendEstimateNote": "Dashed line at the end: downloads estimated with Firebase.",
+  "firebaseEstimate": "Estimate with Firebase",
+  "firebaseEstimateHelp": "Estimates downloads for the days Google Play and the App Store have not published yet. First add this account as a viewer in Google Analytics.",
+  "firebaseEstimateOn": "On for: {apps}",
+  "@firebaseEstimateOn": {
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "firebaseEstimateNoApps": "No app matches the Google Analytics properties this account can see. Add it as a viewer to the property of each Firebase project.",
+  "firebaseEstimateTurnOn": "Turn on",
+  "firebaseEstimateTurnOff": "Turn off",
+  "firebaseEstimateCheck": "Check again",
+  "firebaseEstimateCopyEmail": "Copy email",
+  "firebaseEstimateEmailCopied": "Email copied"
 }

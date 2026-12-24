@@ -3991,5 +3991,66 @@
         "type": "String"
       }
     }
-  }
+  },
+  "estimateNote": "Incluye ~{value} estimadas con Firebase del {from} al {through}",
+  "@estimateNote": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "through": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateNoteDay": "Incluye ~{value} estimadas con Firebase del {day}",
+  "@estimateNoteDay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "estimateApps": "{apps} de {total} apps",
+  "@estimateApps": {
+    "placeholders": {
+      "apps": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "trendEstimatePoint": "~{value} (estimado)",
+  "@trendEstimatePoint": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "trendEstimateNote": "Línea discontinua al final: descargas estimadas con Firebase.",
+  "firebaseEstimate": "Estimación con Firebase",
+  "firebaseEstimateHelp": "Estima las descargas de los días que Google Play y App Store aún no han publicado. Añade antes esta cuenta como lector en Google Analytics.",
+  "firebaseEstimateOn": "Activada en: {apps}",
+  "@firebaseEstimateOn": {
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "firebaseEstimateNoApps": "Ninguna app coincide con las propiedades de Google Analytics que ve esta cuenta. Añádela como lector en la propiedad de cada proyecto de Firebase.",
+  "firebaseEstimateTurnOn": "Activar",
+  "firebaseEstimateTurnOff": "Desactivar",
+  "firebaseEstimateCheck": "Volver a comprobar",
+  "firebaseEstimateCopyEmail": "Copiar email",
+  "firebaseEstimateEmailCopied": "Email copiado"
 }

@@ -50,6 +50,15 @@ class PlayClient
   static const _reportingScope =
       'https://www.googleapis.com/auth/playdeveloperreporting';
 
+  /// Google Analytics, con la misma cuenta de servicio y solo de lectura:
+  /// de ahí sale la estimación de descargas (spec estimacion-firebase).
+  static const _analyticsHosts = {
+    'analyticsadmin.googleapis.com',
+    'analyticsdata.googleapis.com',
+  };
+  static const _analyticsScope =
+      'https://www.googleapis.com/auth/analytics.readonly';
+
   /// Un token por permiso: si el servicio de informes no está activado,
   /// el token de publicación sigue funcionando igual.
   final Map<String, ({String token, DateTime exp})> _tokens = {};
@@ -180,6 +189,16 @@ class PlayClient
       throw ApiException.fromGoogle(r.statusCode, r.body);
     }
     return r;
+  }
+
+  /// Petición a Google Analytics. Su token solo puede leer y solo viaja a
+  /// los dos servicios de Analytics.
+  Future<Map<String, dynamic>> analyticsCall(
+      String method, Uri uri, Map<String, dynamic>? body) {
+    if (uri.scheme != 'https' || !_analyticsHosts.contains(uri.host)) {
+      throw ArgumentError.value('$uri', 'uri', 'no es de Google Analytics');
+    }
+    return _call(method, uri, body, scope: _analyticsScope);
   }
 
   // ------------------------------------------------------------- Utilidades

@@ -8,6 +8,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../local_repositories.dart';
 import 'admob_overview.dart';
+import 'estimate_provider.dart';
 import 'overview_page.dart'
     show OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
 import 'trend_changes.dart';
@@ -84,6 +85,7 @@ class OverviewTotals extends ConsumerWidget {
     this.appId,
     required this.period,
     required this.total,
+    this.window,
     this.ads,
     this.loading = false,
     this.failed = false,
@@ -96,6 +98,9 @@ class OverviewTotals extends ConsumerWidget {
 
   /// Null mientras no hay cifras del periodo.
   final PortfolioMetrics? total;
+
+  /// Los días de [total].
+  final PortfolioWindow? window;
   final AdsFigure? ads;
   final bool loading;
   final bool failed;
@@ -121,7 +126,15 @@ class OverviewTotals extends ConsumerWidget {
         : chosen == TrendMetric.ads && ads == null
             ? TrendMetric.downloads
             : chosen;
-    final downloads = figures?.downloads;
+    final window = this.window;
+    final estimates = {
+      if (window != null)
+        for (final store in kEstimatedStores)
+          if (ref.watch(estimatedDownloadsProvider((appId, store, window)))
+              case final e?)
+            store: e,
+    };
+    final downloads = withEstimate(figures?.downloads, estimates.values);
     final revenue = figures?.revenue;
     final card = DecoratedBox(
       decoration: BoxDecoration(
@@ -182,6 +195,14 @@ class OverviewTotals extends ConsumerWidget {
               revenuePartial: figures.revenuePartial,
               downloadsThrough: figures.downloadsThrough,
               revenueThrough: figures.revenueThrough,
+              // Cada tienda publica hasta un día distinto: una línea por tienda.
+              downloadsEstimate: estimates.isEmpty
+                  ? null
+                  : [
+                      for (final MapEntry(key: store, value: e)
+                          in estimates.entries)
+                        '${estimateNote(l, e)} · ${store.label}',
+                    ].join('\n'),
               downloadsChange: figures.downloadsChange,
               revenueChange: figures.revenueChange,
               extra: ads == null

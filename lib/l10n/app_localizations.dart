@@ -8226,6 +8226,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadido a revisión: {name}'**
   String gamesReviewAdded(String name);
+
+  /// No description provided for @estimateNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye ~{value} estimadas con Firebase del {from} al {through}'**
+  String estimateNote(String value, String from, String through);
+
+  /// No description provided for @estimateNoteDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye ~{value} estimadas con Firebase del {day}'**
+  String estimateNoteDay(String value, String day);
+
+  /// No description provided for @estimateApps.
+  ///
+  /// In es, this message translates to:
+  /// **'{apps} de {total} apps'**
+  String estimateApps(int apps, int total);
+
+  /// No description provided for @trendEstimatePoint.
+  ///
+  /// In es, this message translates to:
+  /// **'~{value} (estimado)'**
+  String trendEstimatePoint(String value);
+
+  /// No description provided for @trendEstimateNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea discontinua al final: descargas estimadas con Firebase.'**
+  String get trendEstimateNote;
+
+  /// No description provided for @firebaseEstimate.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimación con Firebase'**
+  String get firebaseEstimate;
+
+  /// No description provided for @firebaseEstimateHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Estima las descargas de los días que Google Play y App Store aún no han publicado. Añade antes esta cuenta como lector en Google Analytics.'**
+  String get firebaseEstimateHelp;
+
+  /// No description provided for @firebaseEstimateOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activada en: {apps}'**
+  String firebaseEstimateOn(String apps);
+
+  /// No description provided for @firebaseEstimateNoApps.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna app coincide con las propiedades de Google Analytics que ve esta cuenta. Añádela como lector en la propiedad de cada proyecto de Firebase.'**
+  String get firebaseEstimateNoApps;
+
+  /// No description provided for @firebaseEstimateTurnOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get firebaseEstimateTurnOn;
+
+  /// No description provided for @firebaseEstimateTurnOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Desactivar'**
+  String get firebaseEstimateTurnOff;
+
+  /// No description provided for @firebaseEstimateCheck.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a comprobar'**
+  String get firebaseEstimateCheck;
+
+  /// No description provided for @firebaseEstimateCopyEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar email'**
+  String get firebaseEstimateCopyEmail;
+
+  /// No description provided for @firebaseEstimateEmailCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Email copiado'**
+  String get firebaseEstimateEmailCopied;
 }
 
 class _AppLocalizationsDelegate

@@ -149,6 +149,7 @@ class _AllAppsOverviewPageState extends ConsumerState<AllAppsOverviewPage> {
                           key: const ValueKey('portfolio-totals'),
                           period: _period,
                           total: shown?.total,
+                          window: shown?.window,
                           loading: portfolio.isLoading,
                           failed: portfolio.hasError,
                           errors: historyError,
