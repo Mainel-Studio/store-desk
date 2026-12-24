@@ -227,7 +227,8 @@ void main() {
     expect(h.stores.log, hasLength(1));
     expect(h.stores.log.single, startsWith('PATCH '));
     expect(_key('games-result-dialog'), findsOneWidget);
-    expect(find.textContaining('añadirlo a revisión y enviarlo'), findsOneWidget);
+    expect(
+        find.textContaining('añadirlo a revisión y enviarlo'), findsOneWidget);
     expect(h.draft.hasChanges, isFalse);
     expect(h.store.data.history.single.kind, 'games');
   });
