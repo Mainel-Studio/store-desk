@@ -14,7 +14,7 @@ source_state: 3ef69c2 (dirty, justo antes del commit de los widgets)
 ## Stack gate
 - `dart format` y `flutter analyze` → PASS, sin avisos.
 - Suite sin goldens, en cuatro partes → PASS (2237 pruebas, 2 omitidas).
-  Después solo cambiaron el Swift del widget, sus textos y documentación, que ninguna prueba de Dart lee.
+  Después solo cambiaron el Swift del widget, sus textos, documentación y la Ayuda, cuyas pruebas se repitieron (PASS, 15).
 - `store_desk_tools` → PASS (50 pruebas, 1 omitida).
 
 ## Acceptance criteria (spec)
@@ -26,7 +26,7 @@ source_state: 3ef69c2 (dirty, justo antes del commit de los widgets)
 
 ## Capas no ejecutadas
 - **HERRAMIENTA-AUSENTE** — el widget en Swift: aquí no hay compilador de Swift ni pruebas del widget. Ni la
-  suma ni el formato en filas se han visto en pantalla.
+  suma ni el nuevo diseño (filas y gráfico por días) se han visto en pantalla.
 - **HERRAMIENTA-AUSENTE** — goldens y cuentas reales: solo en los dispositivos de Manel.
 
 ## Verdict: FAIL — falta compilar el widget y verlo en un iPhone

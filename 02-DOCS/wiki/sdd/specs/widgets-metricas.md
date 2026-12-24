@@ -39,11 +39,12 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 - El mediano dice también cuántos borradores locales hay por aplicar en todas las apps («3 borradores
   por aplicar»), si hay alguno (rediseño de pantallas, fase 9). El resumen lo lleva en la clave
   opcional `pendingDrafts`, solo cuando es mayor que 0.
-- Con la estimación de Firebase activada, las descargas incluyen las estimadas, con un aviso corto junto a la
-  cifra («~41 estimadas») en lugar de «Datos hasta el X» (spec [estimacion-firebase](estimacion-firebase.md)). Van en la clave opcional `estimates`, un mapa por
+- Con la estimación de Firebase activada, las descargas incluyen las estimadas, y el pie dice cuántas son
+  («~41 estimadas») en lugar de «Datos hasta el X» (spec [estimacion-firebase](estimacion-firebase.md)). Van en la clave opcional `estimates`, un mapa por
   ficha para redondear igual que la app.
-- El pequeño usa el formato del Resumen en el teléfono: una fila por cifra, con el nombre a la izquierda y
-  el valor a la derecha.
+- El pequeño enseña lo mínimo (Manel, 24 dic 2026): el periodo, una línea por cifra con el valor a la
+  derecha y el cambio reducido a una flecha de color. El porcentaje se ve en el mediano, que
+  añade las descargas por día en barras (las estimadas, más claras).
 
 ## Qué debe respetar
 

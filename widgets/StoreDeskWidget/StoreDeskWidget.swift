@@ -54,6 +54,9 @@ struct MetricsEntry: TimelineEntry {
   let syncedAt: Date?
   /// Borradores por aplicar en todas las apps; el mediano los enseña.
   var pendingDrafts = 0
+  /// Descargas de cada día del periodo, para el gráfico del mediano. Vacío si
+  /// no hay nada que dibujar.
+  var days: [DayDownloads] = []
 }
 
 struct MetricsProvider: AppIntentTimelineProvider {
@@ -91,7 +94,8 @@ struct MetricsProvider: AppIntentTimelineProvider {
       adsChange: compared?.adsChange,
       adsShown: snapshot?.ads == true,
       syncedAt: snapshot?.syncedAt ?? snapshot?.generatedAt,
-      pendingDrafts: snapshot?.pendingDrafts ?? 0)
+      pendingDrafts: snapshot?.pendingDrafts ?? 0,
+      days: snapshot?.dailyDownloads(for: period.period, now: now) ?? [])
   }
 }
 
@@ -120,101 +124,65 @@ struct MetricsWidgetView: View {
 
   private var header: some View {
     HStack {
-      Text("Store Desk").font(.caption.bold())
-      Spacer()
+      // En el pequeño sobra: así las cifras respiran.
+      if family != .systemSmall {
+        Text("Store Desk").font(.caption.bold())
+        if entry.pendingDrafts > 0 { DraftsPill(count: entry.pendingDrafts) }
+        Spacer()
+      }
       Text(entry.period.shortTitle).font(.caption).foregroundStyle(.secondary)
     }
   }
 
-  @ViewBuilder
   private func content(_ f: PeriodFigures) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       header
       Spacer(minLength: 0)
-      if family == .systemSmall {
-        figure(
-          "Downloads", downloads(f), change: entry.downloadsChange, money: false,
-          estimated: f.estimated)
-        figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
-        if entry.adsShown {
-          figure("Ads", ads(f), change: entry.adsChange, money: true)
-        }
+      if family == .systemSmall || entry.days.isEmpty {
+        rows(f)
       } else {
-        HStack(alignment: .top) {
-          figure(
-            "Downloads", downloads(f), change: entry.downloadsChange, money: false,
-            estimated: f.estimated)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          if entry.adsShown {
-            figure("Ads", ads(f), change: entry.adsChange, money: true)
-              .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 16) {
+          rows(f).frame(maxWidth: .infinity)
+          VStack(alignment: .leading, spacing: 4) {
+            Text("Downloads per day").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            DownloadsChart(days: entry.days)
           }
+          .frame(maxWidth: .infinity)
         }
       }
       Spacer(minLength: 0)
-      if family != .systemSmall, entry.pendingDrafts > 0 {
-        HStack(alignment: .bottom, spacing: 6) {
-          DraftsPill(count: entry.pendingDrafts)
-          Spacer(minLength: 0)
-          footer(f)
-        }
-      } else {
-        footer(f)
+      footer(f)
+    }
+  }
+
+  private func rows(_ f: PeriodFigures) -> some View {
+    VStack(spacing: 6) {
+      figure("Downloads", downloads(f), change: entry.downloadsChange, money: false)
+      figure("Revenue", revenue(f), change: entry.revenueChange, money: true)
+      if entry.adsShown {
+        figure("Ads", ads(f), change: entry.adsChange, money: true)
       }
     }
   }
 
-  /// Una cifra. En el pequeño, una fila como en el Resumen del teléfono: el
-  /// nombre y el aviso a la izquierda, el valor y el cambio a la derecha.
-  @ViewBuilder
+  /// Una cifra en una sola línea: el nombre a la izquierda y el valor a la
+  /// derecha. En el pequeño, el cambio se queda en su flecha.
   private func figure(
-    _ label: LocalizedStringResource, _ value: Text, change: PeriodChange?, money: Bool,
-    estimated: Int? = nil
+    _ label: LocalizedStringResource, _ value: Text, change: PeriodChange?, money: Bool
   ) -> some View {
-    let name = Text(label).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-    let amount = value.font(valueFont).lineLimit(1).minimumScaleFactor(0.5)
-    if family == .systemSmall {
-      VStack(spacing: 0) {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-          name.layoutPriority(1)
-          Spacer(minLength: 0)
-          amount
-        }
-        if estimated != nil || change != nil {
-          HStack(spacing: 4) {
-            if let estimated { estimatedNote(estimated) }
-            Spacer(minLength: 0)
-            if let change { ChangeBadge(change: change, money: money).layoutPriority(1) }
-          }
-        }
+    HStack(alignment: .firstTextBaseline, spacing: 4) {
+      Text(label).font(.caption2).foregroundStyle(.secondary).lineLimit(1).layoutPriority(1)
+      Spacer(minLength: 0)
+      if let change {
+        ChangeBadge(change: change, money: money, arrowOnly: family == .systemSmall)
       }
-    } else {
-      VStack(alignment: .leading, spacing: 0) {
-        name
-        amount
-        if let change { ChangeBadge(change: change, money: money) }
-        if let estimated { estimatedNote(estimated) }
-      }
+      value.font(valueFont).lineLimit(1).minimumScaleFactor(0.5)
     }
-  }
-
-  /// Cuántas de las descargas son estimadas, en pequeño.
-  private func estimatedNote(_ n: Int) -> some View {
-    Text("~\(n) estimated")
-      .font(.caption2)
-      .foregroundStyle(.secondary)
-      .lineLimit(1)
-      .minimumScaleFactor(0.7)
   }
 
   /// Con tres cifras, un poco más pequeñas para que quepan.
   private var valueFont: Font {
-    if entry.adsShown {
-      return family == .systemSmall ? .body.bold() : .title3.bold()
-    }
-    return family == .systemSmall ? .title3.bold() : .title.bold()
+    entry.adsShown && family == .systemSmall ? .body.bold() : .title3.bold()
   }
 
   private func downloads(_ f: PeriodFigures) -> Text {
@@ -228,7 +196,7 @@ struct MetricsWidgetView: View {
 
   private func money(_ value: Double?) -> Text {
     guard let v = value else { return Text(verbatim: "—") }
-    return Text(v, format: .currency(code: "USD").precision(.fractionLength(v >= 1000 ? 0 : 2)))
+    return Text(v, format: .currency(code: "USD").precision(.fractionLength(abs(v) >= 100 ? 0 : 2)))
   }
 
   /// Falta algo: una tienda sin ingresos o días sin datos. El punto del pie
@@ -247,29 +215,69 @@ struct MetricsWidgetView: View {
     }
   }
 
+  /// En el mediano caben en una línea; en el pequeño, una debajo de otra.
   @ViewBuilder
   private func footerLines(_ f: PeriodFigures) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      if f.revenueMissing.contains("google") {
-        Text("No revenue from Google Play").lineLimit(1)
-      } else if f.revenueMissing.contains("apple") {
-        Text("No revenue from the App Store").lineLimit(1)
-      }
-      // Con estimadas, los días que faltan ya están en la cifra: basta con su
-      // aviso corto.
-      if f.estimated == nil, let through = f.dataThrough,
-        let day = DayKey.date(through, .current)
-      {
-        Text("Data until \(day.formatted(.dateTime.day().month()))").lineLimit(1)
-      } else if f.partial {
-        Text("Some days are missing").lineLimit(1)
-      }
-      if let synced = entry.syncedAt {
-        Text("Updated \(synced, style: .relative) ago").lineLimit(1)
+    let lines = notes(f)
+    Group {
+      if family == .systemSmall {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(lines.indices, id: \.self) { i in lines[i].lineLimit(1) }
+        }
+      } else if let first = lines.first {
+        lines.dropFirst().reduce(first) { $0 + Text(verbatim: " · ") + $1 }
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
       }
     }
     .font(.caption2)
     .foregroundStyle(.secondary)
+  }
+
+  private func notes(_ f: PeriodFigures) -> [Text] {
+    var out: [Text] = []
+    if f.revenueMissing.contains("google") {
+      out.append(Text("No revenue from Google Play"))
+    } else if f.revenueMissing.contains("apple") {
+      out.append(Text("No revenue from the App Store"))
+    }
+    // Con estimadas, los días que faltan ya están en la cifra: basta con decir
+    // cuántas son.
+    if let estimated = f.estimated {
+      out.append(Text("~\(estimated) estimated"))
+    } else if let through = f.dataThrough, let day = DayKey.date(through, .current) {
+      out.append(Text("Data until \(day.formatted(.dateTime.day().month()))"))
+    } else if f.partial {
+      out.append(Text("Some days are missing"))
+    }
+    if let synced = entry.syncedAt {
+      out.append(Text("Updated \(synced, style: .relative) ago"))
+    }
+    return out
+  }
+}
+
+/// Las descargas de cada día en barras; las estimadas, más claras.
+struct DownloadsChart: View {
+  let days: [DayDownloads]
+
+  var body: some View {
+    let top = max(days.map(\.total).max() ?? 0, 1)
+    GeometryReader { area in
+      HStack(alignment: .bottom, spacing: days.count > 40 ? 0.5 : 2) {
+        ForEach(days, id: \.day) { day in
+          VStack(spacing: 0) {
+            Rectangle().fill(Color.blue.opacity(0.35))
+              .frame(height: area.size.height * day.estimated / top)
+            Rectangle().fill(Color.blue)
+              .frame(height: area.size.height * day.published / top)
+          }
+          .frame(maxWidth: .infinity)
+        }
+      }
+      .frame(maxHeight: .infinity, alignment: .bottom)
+    }
+    .accessibilityHidden(true)
   }
 }
 
@@ -279,6 +287,9 @@ struct MetricsWidgetView: View {
 struct ChangeBadge: View {
   let change: PeriodChange
   let money: Bool
+  /// Solo la flecha de color, para el widget pequeño. VoiceOver sigue leyendo
+  /// cuánto cambia.
+  var arrowOnly = false
 
   private var amount: String {
     if let p = change.percent {
@@ -292,6 +303,16 @@ struct ChangeBadge: View {
   var body: some View {
     let amount = self.amount
     switch change.trend {
+    case .up where arrowOnly:
+      Image(systemName: "arrow.up")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.green)
+        .accessibilityLabel(Text("Up \(amount) on the previous period"))
+    case .down where arrowOnly:
+      Image(systemName: "arrow.down")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.red)
+        .accessibilityLabel(Text("Down \(amount) on the previous period"))
     case .up:
       Label("+\(amount)", systemImage: "arrow.up")
         .labelStyle(BadgeLabelStyle())

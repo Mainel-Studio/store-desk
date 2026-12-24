@@ -570,7 +570,7 @@ El **servidor MCP** deja que los agentes de IA de este ordenador (Claude, Cursor
 
 # Widgets {#widgets}
 
-Store Desk tiene widgets para el escritorio del Mac y la pantalla de inicio del iPhone y el iPad, en tamaño pequeño y mediano. Muestran descargas e ingresos del periodo que elijas (hoy, 7 días, 30 días, 90 días o este mes), la comparación con el periodo anterior y cuántos borradores tienes sin aplicar. Si has activado la estimación con Firebase en ese dispositivo, las descargas incluyen las estimadas y el widget dice cuántas son.
+Store Desk tiene widgets para el escritorio del Mac y la pantalla de inicio del iPhone y el iPad, en tamaño pequeño y mediano. Muestran descargas e ingresos del periodo que elijas (hoy, 7 días, 30 días, 90 días o este mes), la comparación con el periodo anterior y cuántos borradores tienes sin aplicar. El mediano añade un gráfico de descargas por día. Si has activado la estimación con Firebase en ese dispositivo, las descargas incluyen las estimadas y el widget dice cuántas son.
 
 Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cuando para que se actualicen.
 

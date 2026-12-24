@@ -162,6 +162,16 @@
         }
       }
     },
+    "Downloads per day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargas por día"
+          }
+        }
+      }
+    },
     "~%lld estimated": {
       "localizations": {
         "es": {

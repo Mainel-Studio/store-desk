@@ -136,6 +136,15 @@ struct PeriodFigures: Equatable {
   }
 }
 
+/// Las descargas de un día.
+struct DayDownloads: Equatable {
+  /// «aaaa-mm-dd».
+  let day: String
+  let published: Double
+  let estimated: Double
+  var total: Double { published + estimated }
+}
+
 /// Hacia dónde fue una cifra frente al periodo anterior. Espejo de
 /// packages/store_desk_core/lib/src/core/period_change.dart.
 struct PeriodChange: Equatable {
@@ -227,6 +236,33 @@ extension WidgetSnapshot {
       day = calendar.date(byAdding: .day, value: 1, to: day)!
     }
     return true
+  }
+
+  /// Las descargas de cada día de [period]. Vacío con un solo día o sin
+  /// descargas: no habría nada que dibujar.
+  func dailyDownloads(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
+    -> [DayDownloads]
+  {
+    let (from, through) = period.days(now: now, calendar: calendar)
+    guard from < through, var day = DayKey.date(from, calendar) else { return [] }
+    var published: [String: Double] = [:]
+    // Un mes entero de Apple no se puede repartir por días.
+    for span in spans where span.from == span.through {
+      published[span.from, default: 0] += Double(span.downloads ?? 0)
+    }
+    var estimated: [String: Double] = [:]
+    for days in estimates ?? [] { estimated.merge(days, uniquingKeysWith: +) }
+    var out: [DayDownloads] = []
+    while true {
+      let key = DayKey.of(day, calendar)
+      if key > through { break }
+      out.append(
+        DayDownloads(
+          day: key, published: max(published[key] ?? 0, 0), estimated: estimated[key] ?? 0))
+      guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+      day = next
+    }
+    return out.contains { $0.total > 0 } ? out : []
   }
 
   func figures(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
