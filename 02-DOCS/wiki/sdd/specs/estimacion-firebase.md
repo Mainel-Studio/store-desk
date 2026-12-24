@@ -34,6 +34,8 @@ faltar como mucho un día.
   «Incluye ~120 estimadas con Firebase del 20 al 23 dic». Con varias apps, cuántas la tienen. En los
   totales, una línea por tienda: cada una publica hasta un día distinto.
 - Los widgets suman las mismas estimadas y dicen cuántas son (Manel, 24 dic 2026).
+- En una pantalla estrecha, solo «~120 estimadas»; al pulsarlo se abre el aviso entero. «Datos
+  parciales» se ve siempre, porque ahí falta un informe.
 - La comparación con el periodo anterior, también en los widgets, sigue usando solo días publicados.
 - En el gráfico por días, línea discontinua. Un total en el que falte alguna fuente no se estima.
 - El dato real sustituye a la estimación en cuanto llega.

@@ -10,7 +10,12 @@ import '../../local_repositories.dart';
 import 'admob_overview.dart';
 import 'estimate_provider.dart';
 import 'overview_page.dart'
-    show OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
+    show
+        OverviewMetricPair,
+        OverviewUsdKpi,
+        adsNote,
+        kOverviewCompactBelow,
+        usdChange;
 import 'trend_changes.dart';
 import 'trend_chart.dart';
 import 'trend_provider.dart';
@@ -136,98 +141,113 @@ class OverviewTotals extends ConsumerWidget {
     };
     final downloads = withEstimate(figures?.downloads, estimates.values);
     final revenue = figures?.revenue;
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(DeskRadius.lg)),
-      child: Padding(
-        padding: const EdgeInsets.all(DeskSpace.lg),
-        child:
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            const ExcludeSemantics(
-              child: Icon(Icons.bar_chart_outlined, size: DeskSize.icon),
-            ),
-            const SizedBox(width: DeskSpace.xs),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                    appId == null ? l.portfolioTotals : l.overviewAppTotals,
-                    style: DeskType.semibold(15)),
-              ),
-            ),
-          ]),
-          if (loading) ...[
-            const SizedBox(height: DeskSpace.sm),
-            const LinearProgressIndicator(),
-          ],
-          for (final MapEntry(key: store, value: e) in errors.entries) ...[
-            const SizedBox(height: DeskSpace.sm),
-            Text(
-                '${store.label}: '
-                '${l.overviewRefreshFailed(errorText(l, e))}',
-                key: ValueKey('metrics-error-${store.name}'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.error)),
-          ],
-          if (failed) ...[
-            const SizedBox(height: DeskSpace.sm),
-            Text(l.overviewNoData, style: muted),
-          ],
-          if (figures != null) ...[
-            const SizedBox(height: DeskSpace.lg),
-            OverviewMetricPair(
-              customPeriod: true,
-              selected: metric,
-              onSelect: !canChart
-                  ? null
-                  : (m) => ref
-                      .read(settingsStoreProvider)
-                      .setOverviewChart(m == metric ? null : m),
-              downloads: downloads == null
-                  ? const Unavailable<int>(UnavailableReason.noPeriodData)
-                  : Value(downloads),
-              revenue: revenue == null
-                  ? const Unavailable<Revenue>(UnavailableReason.noPeriodData)
-                  : Value(revenue),
-              downloadsPartial: figures.downloadsPartial,
-              revenuePartial: figures.revenuePartial,
-              downloadsThrough: figures.downloadsThrough,
-              revenueThrough: figures.revenueThrough,
-              // Cada tienda publica hasta un día distinto: una línea por tienda.
-              downloadsEstimate: estimates.isEmpty
-                  ? null
-                  : [
-                      for (final MapEntry(key: store, value: e)
-                          in estimates.entries)
-                        '${estimateNote(l, e)} · ${store.label}',
-                    ].join('\n'),
-              downloadsChange: figures.downloadsChange,
-              revenueChange: figures.revenueChange,
-              extra: ads == null
-                  ? null
-                  : OverviewUsdKpi(
-                      label: l.admobAds,
-                      usd: ads.usd,
-                      change: usdChange(ads.usd, ads.previousUsd),
-                      note: adsNote(l, ads),
+    Widget card(bool compact) => DecoratedBox(
+          decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(DeskRadius.lg)),
+          child: Padding(
+            padding: const EdgeInsets.all(DeskSpace.lg),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    const ExcludeSemantics(
+                      child:
+                          Icon(Icons.bar_chart_outlined, size: DeskSize.icon),
                     ),
-            ),
-          ],
-          if (metric != null) ...[
-            const SizedBox(height: DeskSpace.md),
-            TrendSection(appId: appId, period: period, metric: metric),
-          ],
-        ]),
-      ),
-    );
-    if (metric == null) return card;
+                    const SizedBox(width: DeskSpace.xs),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                            appId == null
+                                ? l.portfolioTotals
+                                : l.overviewAppTotals,
+                            style: DeskType.semibold(15)),
+                      ),
+                    ),
+                  ]),
+                  if (loading) ...[
+                    const SizedBox(height: DeskSpace.sm),
+                    const LinearProgressIndicator(),
+                  ],
+                  for (final MapEntry(key: store, value: e)
+                      in errors.entries) ...[
+                    const SizedBox(height: DeskSpace.sm),
+                    Text(
+                        '${store.label}: '
+                        '${l.overviewRefreshFailed(errorText(l, e))}',
+                        key: ValueKey('metrics-error-${store.name}'),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: theme.colorScheme.error)),
+                  ],
+                  if (failed) ...[
+                    const SizedBox(height: DeskSpace.sm),
+                    Text(l.overviewNoData, style: muted),
+                  ],
+                  if (figures != null) ...[
+                    const SizedBox(height: DeskSpace.lg),
+                    OverviewMetricPair(
+                      compact: compact,
+                      customPeriod: true,
+                      selected: metric,
+                      onSelect: !canChart
+                          ? null
+                          : (m) => ref
+                              .read(settingsStoreProvider)
+                              .setOverviewChart(m == metric ? null : m),
+                      downloads: downloads == null
+                          ? const Unavailable<int>(
+                              UnavailableReason.noPeriodData)
+                          : Value(downloads),
+                      revenue: revenue == null
+                          ? const Unavailable<Revenue>(
+                              UnavailableReason.noPeriodData)
+                          : Value(revenue),
+                      downloadsPartial: figures.downloadsPartial,
+                      revenuePartial: figures.revenuePartial,
+                      downloadsThrough: figures.downloadsThrough,
+                      revenueThrough: figures.revenueThrough,
+                      // Cada tienda publica hasta un día distinto: una línea por tienda.
+                      downloadsEstimate: estimates.isEmpty
+                          ? null
+                          : [
+                              for (final MapEntry(key: store, value: e)
+                                  in estimates.entries)
+                                '${estimateNote(l, e)} · ${store.label}',
+                            ].join('\n'),
+                      downloadsEstimated: estimates.isEmpty
+                          ? null
+                          : estimates.values
+                              .fold<int>(0, (n, e) => n + e.value),
+                      downloadsChange: figures.downloadsChange,
+                      revenueChange: figures.revenueChange,
+                      extra: ads == null
+                          ? null
+                          : OverviewUsdKpi(
+                              compact: compact,
+                              label: l.admobAds,
+                              usd: ads.usd,
+                              change: usdChange(ads.usd, ads.previousUsd),
+                              note: adsNote(l, ads),
+                            ),
+                    ),
+                  ],
+                  if (metric != null) ...[
+                    const SizedBox(height: DeskSpace.md),
+                    TrendSection(appId: appId, period: period, metric: metric),
+                  ],
+                ]),
+          ),
+        );
+    final adaptive = LayoutBuilder(
+        builder: (_, c) => card(c.maxWidth < kOverviewCompactBelow));
+    if (metric == null) return adaptive;
     return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          card,
+          adaptive,
           const SizedBox(height: DeskSpace.md),
           TrendChanges(appId: appId, period: period, metric: metric),
         ]);

@@ -4022,6 +4022,14 @@
       }
     }
   },
+  "estimateShort": "~{value} estimadas",
+  "@estimateShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "estimateApps": "{apps} de {total} apps",
   "@estimateApps": {
     "placeholders": {

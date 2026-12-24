@@ -1990,6 +1990,14 @@
       }
     }
   },
+  "estimateShort": "~{value} estimated",
+  "@estimateShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "estimateApps": "{apps} of {total} apps",
   "@estimateApps": {
     "placeholders": {
