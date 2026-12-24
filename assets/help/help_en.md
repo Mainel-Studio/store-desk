@@ -570,7 +570,7 @@ The **MCP server** lets AI agents on this computer (Claude, Cursor…) look up y
 
 # Widgets {#widgets}
 
-Store Desk has widgets for the Mac desktop and the iPhone and iPad Home Screen, in small and medium sizes. They show downloads and revenue for the period you choose (today, 7 days, 30 days, 90 days or this month), the change on the previous period and how many drafts you have not applied yet. The medium one adds a chart of downloads per day. If you turned on the estimate with Firebase on that device, downloads include the estimated ones and the widget says how many they are.
+Store Desk has widgets for the Mac desktop and the iPhone and iPad Home Screen, in small and medium sizes. They show downloads and revenue for the period you choose (today, 7 days, 30 days, 90 days or this month), the change on the previous period and how many drafts you have not applied yet. In «Edit Widget» you also choose which figures appear: downloads, revenue and ads (these, if you connected AdMob). The medium one adds a daily chart, and there you choose whether it shows downloads, revenue, ads, or revenue and ads together, and whether it uses bars or a line. If you turned on the estimate with Firebase on that device, downloads include the estimated ones and the widget says how many they are.
 
 Widgets use the data saved on the device: open Store Desk now and then so they stay up to date.
 

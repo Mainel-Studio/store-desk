@@ -44,7 +44,12 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
   ficha para redondear igual que la app.
 - El pequeño enseña lo mínimo (Manel, 24 dic 2026): el periodo, una línea por cifra con el valor a la
   derecha y el cambio reducido a una flecha de color. El porcentaje se ve en el mediano, que
-  añade las descargas por día en barras (las estimadas, más claras).
+  añade un gráfico por días.
+- En «Editar widget» se elige qué cifras salen, en los dos tamaños: descargas, ingresos y anuncios (Manel, 24 dic
+  2026). Sin ninguna, salen todas. Con una sola, va en grande. El pie solo avisa de lo que se ve.
+- Si en el mediano no caben los porcentajes, todos los cambios pasan a ser solo la flecha.
+- En «Editar widget», el mediano deja además elegir qué dibuja (descargas, ingresos, anuncios, o ingresos y anuncios
+  juntos) y si va en barras o en línea. Descargas e ingresos no se combinan: no comparten escala.
 
 ## Qué debe respetar
 

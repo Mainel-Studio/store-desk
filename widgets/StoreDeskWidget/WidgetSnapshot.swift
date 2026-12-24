@@ -136,13 +136,20 @@ struct PeriodFigures: Equatable {
   }
 }
 
-/// Las descargas de un día.
-struct DayDownloads: Equatable {
-  /// «aaaa-mm-dd».
-  let day: String
-  let published: Double
-  let estimated: Double
-  var total: Double { published + estimated }
+/// Las cifras del widget, en el orden en que se enseñan.
+enum Metric: CaseIterable { case downloads, revenue, ads }
+
+/// Una cifra en cada día de un periodo.
+struct DaySeries: Equatable {
+  struct Day: Equatable {
+    /// Nil: ese día no tiene dato. Nunca es negativo.
+    var published: Double?
+    var estimated = 0.0
+    var total: Double { (published ?? 0) + estimated }
+    var hasData: Bool { published != nil || estimated > 0 }
+  }
+  let metric: Metric
+  let days: [Day]
 }
 
 /// Hacia dónde fue una cifra frente al periodo anterior. Espejo de
@@ -238,31 +245,42 @@ extension WidgetSnapshot {
     return true
   }
 
-  /// Las descargas de cada día de [period]. Vacío con un solo día o sin
-  /// descargas: no habría nada que dibujar.
-  func dailyDownloads(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
-    -> [DayDownloads]
-  {
+  /// Las cifras de cada día de [period]. Vacío con un solo día o si ninguna
+  /// tiene nada que dibujar.
+  func daily(
+    _ metrics: [Metric], for period: MetricsPeriod, now: Date, calendar: Calendar = .current
+  ) -> [DaySeries] {
     let (from, through) = period.days(now: now, calendar: calendar)
-    guard from < through, var day = DayKey.date(from, calendar) else { return [] }
-    var published: [String: Double] = [:]
-    // Un mes entero de Apple no se puede repartir por días.
-    for span in spans where span.from == span.through {
-      published[span.from, default: 0] += Double(span.downloads ?? 0)
+    guard from < through, var date = DayKey.date(from, calendar) else { return [] }
+    var keys: [String] = []
+    while DayKey.of(date, calendar) <= through {
+      keys.append(DayKey.of(date, calendar))
+      guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
+      date = next
     }
-    var estimated: [String: Double] = [:]
-    for days in estimates ?? [] { estimated.merge(days, uniquingKeysWith: +) }
-    var out: [DayDownloads] = []
-    while true {
-      let key = DayKey.of(day, calendar)
-      if key > through { break }
-      out.append(
-        DayDownloads(
-          day: key, published: max(published[key] ?? 0, 0), estimated: estimated[key] ?? 0))
-      guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-      day = next
+    let out = metrics.map { metric in
+      var published: [String: Double] = [:]
+      // Un mes entero de Apple no se puede repartir por días.
+      for span in spans where span.from == span.through {
+        let value: Double?
+        switch metric {
+        case .downloads: value = span.downloads.map(Double.init)
+        case .revenue: value = span.revenue
+        case .ads: value = span.ads
+        }
+        if let value { published[span.from, default: 0] += value }
+      }
+      var guessed: [String: Double] = [:]
+      if metric == .downloads {
+        for days in estimates ?? [] { guessed.merge(days, uniquingKeysWith: +) }
+      }
+      return DaySeries(
+        metric: metric,
+        days: keys.map { key in
+          DaySeries.Day(published: published[key].map { max($0, 0) }, estimated: guessed[key] ?? 0)
+        })
     }
-    return out.contains { $0.total > 0 } ? out : []
+    return out.contains { $0.days.contains { $0.total > 0 } } ? out : []
   }
 
   func figures(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
