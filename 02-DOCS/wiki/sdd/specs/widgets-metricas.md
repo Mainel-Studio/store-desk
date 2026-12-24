@@ -39,6 +39,18 @@ escritorio del Mac y en la pantalla de inicio del iPhone/iPad.
 - El mediano dice también cuántos borradores locales hay por aplicar en todas las apps («3 borradores
   por aplicar»), si hay alguno (rediseño de pantallas, fase 9). El resumen lo lleva en la clave
   opcional `pendingDrafts`, solo cuando es mayor que 0.
+- Con la estimación de Firebase activada, las descargas incluyen las estimadas, y el pie dice cuántas son
+  («~41 estimadas») en lugar de «Datos hasta el X» (spec [estimacion-firebase](estimacion-firebase.md)). Van en la clave opcional `estimates`, un mapa por
+  ficha para redondear igual que la app.
+- El pequeño enseña lo mínimo (Manel, 24 dic 2026): el periodo, una línea por cifra con el valor a la
+  derecha y el cambio reducido a una flecha de color. El porcentaje se ve en el mediano, que
+  añade un gráfico por días.
+- En «Editar widget» se elige qué cifras salen, en los dos tamaños: descargas, ingresos y anuncios (Manel, 24 dic
+  2026). Sin ninguna, salen todas. Con una sola, va en grande. El pie solo avisa de lo que se ve.
+- En el mediano, las cifras ocupan lo que necesitan y el gráfico, el resto. Si no caben los porcentajes, todos los
+  cambios pasan a ser solo la flecha. Todas las cifras van siempre al mismo tamaño.
+- En «Editar widget», el mediano deja además elegir qué dibuja (descargas, ingresos, anuncios, o ingresos y anuncios
+  juntos) y si va en barras o en línea. Descargas e ingresos no se combinan: no comparten escala.
 
 ## Qué debe respetar
 

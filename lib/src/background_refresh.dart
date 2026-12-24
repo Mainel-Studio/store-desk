@@ -6,6 +6,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import 'features/accounts/admob_association.dart';
 import 'features/accounts/accounts_page.dart' show kConnectionUis;
+import 'features/overview/estimate_provider.dart';
 import 'features/overview/overview_provider.dart';
 import 'providers.dart';
 import 'widget_bridge.dart';
@@ -33,6 +34,12 @@ Future<bool> refreshForWidgets(Reader read,
           await Future<void>.delayed(const Duration(milliseconds: 200));
         }
       }(),
+      () async {
+        // Sin las cuentas leídas, la estimación parecería desactivada.
+        await read(credentialsProvider.future);
+        await read(firstOpensProvider.future);
+        await read(firstOpensProvider.notifier).sync();
+      }(),
       // Cada conexión con sincronización propia (AdMob) va a la vez.
       for (final ui in kConnectionUis)
         if (ui.backgroundSync case final sync?) sync(read),
@@ -48,13 +55,15 @@ Future<bool> refreshForWidgets(Reader read,
     final histories = read(metricsHistoryProvider).value;
     if (histories == null) return false;
     final data = await read(localDataProvider.future);
+    await read(firstOpensProvider.future);
     await WidgetBridge.save(buildWidgetSnapshot(
         data: data,
         apple: histories.apple,
         google: histories.google,
         microsoft: histories.microsoft,
         now: read(overviewClockProvider)(),
-        adHistory: await read(admobHistoryProvider.future)));
+        adHistory: await read(admobHistoryProvider.future),
+        estimates: read(downloadEstimatesProvider)));
     return read(metricsSyncErrorProvider).isEmpty;
   } catch (e) {
     _log.warning('refresco en segundo plano', e);

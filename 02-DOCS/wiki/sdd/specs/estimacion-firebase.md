@@ -33,15 +33,16 @@ faltar como mucho un día.
 - Las descargas del Resumen son las publicadas más las estimadas (Manel, 24 dic 2026). Debajo:
   «Incluye ~120 estimadas con Firebase del 20 al 23 dic». Con varias apps, cuántas la tienen. En los
   totales, una línea por tienda: cada una publica hasta un día distinto.
+- Los widgets suman las mismas estimadas y dicen cuántas son (Manel, 24 dic 2026).
 - En una pantalla estrecha, solo «~120 estimadas»; al pulsarlo se abre el aviso entero. «Datos
   parciales» se ve siempre, porque ahí falta un informe.
-- La comparación con el periodo anterior sigue usando solo días publicados.
+- La comparación con el periodo anterior, también en los widgets, sigue usando solo días publicados.
 - En el gráfico por días, línea discontinua. Un total en el que falte alguna fuente no se estima.
 - El dato real sustituye a la estimación en cuanto llega.
 - Se lee a la vez que los informes. Un fallo se ve en Cuentas y conserva lo anterior.
 
 ## Out of scope
-Microsoft Store, ingresos, tramos semanales o mensuales del gráfico, widgets, CLI y MCP.
+Microsoft Store, ingresos, tramos semanales o mensuales del gráfico, CLI y MCP.
 
 ## Límites
 - Una apertura no es una descarga: quien no abre la app no cuenta.
@@ -56,6 +57,8 @@ Microsoft Store, ingresos, tramos semanales o mensuales del gráfico, widgets, C
 - **CA5:** una propiedad que falla no borra lo que ya se sabía. *(`install_estimate_test`)*
 - **CA7:** las apps de iOS se estiman con las descargas de Apple y no se mezclan con las de Android.
   *(`install_estimate_test`, `firebase_estimate_test`)*
+- **CA8:** el resumen de los widgets lleva las estimadas aparte de los días publicados y se vuelve a guardar
+  al leerlas. *(`widget_snapshot_test`, `widget_bridge_test`)*
 - **CA6:** activar, desactivar y el fallo se ven en Cuentas. *(`firebase_estimate_test`)*
 
 ## Fuentes

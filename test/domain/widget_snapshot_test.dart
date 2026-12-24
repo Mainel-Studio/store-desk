@@ -47,6 +47,27 @@ void main() {
     LinkedApp(id: 'b', name: 'B', appleAppId: '1'),
   ]);
 
+  test('las estimadas van aparte, por ficha y solo dentro del resumen', () {
+    final plain =
+        buildWidgetSnapshot(data: data, apple: apple, google: google, now: now);
+    expect(plain.toJson().containsKey('estimates'), isFalse);
+    final s = buildWidgetSnapshot(
+        data: data,
+        apple: apple,
+        google: google,
+        now: now,
+        estimates: {
+          (Store.google, 'com.a'): {_d(12, 8): 4.4, _d(1, 1, 2025): 9.0},
+          (Store.apple, '1'): {_d(12, 8): 2.4},
+          (Store.apple, '2'): const {},
+        });
+    expect(s.toJson()['estimates'], [
+      {'2026-12-08': 4.4},
+      {'2026-12-08': 2.4},
+    ]);
+    expect(s.toJson()['spans'], plain.toJson()['spans']);
+  });
+
   test('suma las dos tiendas por día y deja fuera lo antiguo', () {
     final s =
         buildWidgetSnapshot(data: data, apple: apple, google: google, now: now);

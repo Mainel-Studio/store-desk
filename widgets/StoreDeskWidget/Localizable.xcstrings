@@ -162,6 +162,96 @@
         }
       }
     },
+    "Downloads per day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargas por día"
+          }
+        }
+      }
+    },
+    "Chart": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gráfico"
+          }
+        }
+      }
+    },
+    "Chart type": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de gráfico"
+          }
+        }
+      }
+    },
+    "Bars": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barras"
+          }
+        }
+      }
+    },
+    "Line": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea"
+          }
+        }
+      }
+    },
+    "Revenue and ads": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresos y anuncios"
+          }
+        }
+      }
+    },
+    "Revenue per day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresos por día"
+          }
+        }
+      }
+    },
+    "Ads per day": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anuncios por día"
+          }
+        }
+      }
+    },
+    "~%lld estimated": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~%lld estimadas"
+          }
+        }
+      }
+    },
     "Some days are missing": {
       "localizations": {
         "es": {
@@ -172,12 +262,22 @@
         }
       }
     },
-    "Updated %@ ago": {
+    "Updated %@": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualizado hace %@"
+            "value": "Actualizado %@"
+          }
+        }
+      }
+    },
+    "Updated just now": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizado ahora"
           }
         }
       }

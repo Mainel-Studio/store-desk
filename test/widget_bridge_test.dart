@@ -9,6 +9,7 @@ import 'package:store_desk/src/background_refresh.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/accounts/admob_association.dart';
 import 'package:store_desk/src/features/accounts/admob_card.dart';
+import 'package:store_desk/src/features/overview/estimate_provider.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk/src/widget_bridge.dart';
@@ -295,6 +296,83 @@ void main() {
     });
   });
 
+  group('CA8: descargas estimadas con Firebase', () {
+    late MemoryReportCacheStore disk;
+    late _FirstOpens source;
+    late List<Map<String, Object?>> saved;
+    setUp(() async {
+      disk = MemoryReportCacheStore();
+      source = _FirstOpens();
+      saved = [];
+      messenger.setMockMethodCallHandler(WidgetBridge.channel, (call) async {
+        saved.add(jsonDecode((call.arguments as Map)['json'] as String)
+            as Map<String, Object?>);
+        return null;
+      });
+    });
+
+    ProviderContainer scope() {
+      final c = ProviderContainer(overrides: [
+        _noRealAdMob(),
+        widgetsSupportedProvider.overrideWithValue(true),
+        demoControlsProvider.overrideWithValue((active: false, change: (_) {})),
+        credentialsProvider.overrideWith(_GoogleAccount.new),
+        reportCacheStoreProvider.overrideWithValue(disk),
+        firstOpensSourceProvider.overrideWithValue(source),
+        metricsHistoryProvider.overrideWith(_PublishedHistory.new),
+        localDataProvider.overrideWith(_AndroidData.new),
+        admobHistoryProvider.overrideWith((ref) async => null),
+        overviewClockProvider.overrideWithValue(() => DateTime(2026, 12, 8)),
+      ]);
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    Future<void> activated() => disk.write(
+        firebaseReportSpace(_googleEmail),
+        'first-opens',
+        jsonEncode(
+            FirstOpens(apps: source.streams, syncedAt: DateTime(2026, 12, 8))
+                .toJson()));
+
+    test('al activarla y al desactivarla el resumen se vuelve a guardar',
+        () async {
+      final c = scope();
+      await c.read(credentialsProvider.future);
+      await c.read(localDataProvider.future);
+      await c.read(metricsHistoryProvider.future);
+      c.read(widgetSyncProvider);
+      await c.read(firstOpensProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      expect(saved.last.containsKey('estimates'), isFalse);
+      await c.read(firstOpensProvider.notifier).connect();
+      await Future<void>.delayed(Duration.zero);
+      expect(saved.last['estimates'], [
+        {'2026-12-07': 6.0}
+      ]);
+      await c.read(firstOpensProvider.notifier).disconnect();
+      await Future<void>.delayed(Duration.zero);
+      expect(saved.last.containsKey('estimates'), isFalse);
+    });
+
+    test('el refresco en segundo plano lee Firebase y la guarda', () async {
+      await activated();
+      expect(await refreshForWidgets(scope().read), true);
+      expect(source.reads, 1);
+      expect(saved.single['estimates'], [
+        {'2026-12-07': 6.0}
+      ]);
+    });
+
+    test('si Firebase falla, las cifras de las tiendas se guardan igual',
+        () async {
+      await activated();
+      source.error = StateError('sin red');
+      expect(await refreshForWidgets(scope().read), true);
+      expect(saved.single['spans'], isNotEmpty);
+    });
+  });
+
   group('borradores por aplicar en el resumen (rediseño, fase 9)', () {
     test('al cambiar los borradores se vuelve a guardar con su número',
         () async {
@@ -404,6 +482,59 @@ class _LinkedAdMob extends CredentialsNotifier {
   final AdMobCredentials admob;
   @override
   Future<Credentials> build() async => Credentials(admob: admob);
+}
+
+const _googleEmail = 'svc@example.invalid';
+
+class _GoogleAccount extends CredentialsNotifier {
+  @override
+  Future<Credentials> build() async => Credentials(
+      google: GoogleCredentials(_googleEmail, 'pem', 'https://t.test'));
+}
+
+class _AndroidData extends LocalDataNotifier {
+  @override
+  Future<LocalData> build() async => const LocalData(
+      apps: [LinkedApp(id: 'a', name: 'A', googlePackage: 'com.a')]);
+}
+
+class _PublishedHistory extends MetricsHistoryNotifier {
+  @override
+  Future<MetricsHistories> build() async => MetricsHistories(
+        google: MetricsHistory(store: Store.google, products: {
+          'com.a': ProductHistory(
+              downloads: MetricSeries(spans: [
+            Span(DateTime.utc(2026, 12, 6), DateTime.utc(2026, 12, 6), 4)
+          ])),
+        }),
+      );
+
+  @override
+  Future<void> sync({bool force = false}) async {}
+}
+
+/// Google Analytics con 6 primeras aperturas el 7 de diciembre.
+class _FirstOpens implements FirstOpensSource {
+  Object? error;
+  int reads = 0;
+  final streams = const [
+    AnalyticsApp(
+        property: 'properties/1', streamId: '7', app: (Store.google, 'com.a')),
+  ];
+
+  @override
+  Future<List<String>> properties() async => ['properties/1'];
+  @override
+  Future<List<AnalyticsApp>> apps(String property) async => streams;
+  @override
+  Future<Map<String, Map<DateTime, int>>> firstOpens(
+      String property, Set<String> streamIds, int days) async {
+    reads++;
+    if (error case final e?) throw e;
+    return {
+      '7': {DateTime.utc(2026, 12, 7): 6},
+    };
+  }
 }
 
 class _FixedData extends LocalDataNotifier {

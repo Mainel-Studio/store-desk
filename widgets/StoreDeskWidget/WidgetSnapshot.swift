@@ -50,6 +50,9 @@ struct WidgetSnapshot: Decodable {
   /// Borradores locales por aplicar en todas las apps. Solo viene si hay
   /// alguno; un resumen anterior no lo trae: nil.
   let pendingDrafts: Int?
+  /// Descargas estimadas con Firebase por día, un mapa por ficha de tienda. Un
+  /// resumen anterior no lo trae: nil.
+  let estimates: [[String: Double]]?
 
   static func load(from url: URL? = StoreDeskGroup.fileURL) -> WidgetSnapshot? {
     guard let url, let data = try? Data(contentsOf: url) else { return nil }
@@ -113,6 +116,9 @@ enum DayKey {
 struct PeriodFigures: Equatable {
   /// Nil: ningún día del periodo tiene dato. Nunca se enseña como 0.
   var downloads: Int?
+  /// Descargas estimadas de los días sin publicar; nil si no hay. No entran en
+  /// la comparación con el periodo anterior.
+  var estimated: Int?
   var revenue: Double?
   /// Anuncios de AdMob en US$; nil si ningún día del periodo tiene dato.
   var ads: Double?
@@ -122,6 +128,28 @@ struct PeriodFigures: Equatable {
   var dataThrough: String?
   /// Tiendas que no dan ingresos (p. ej. Google sin permiso financiero).
   var revenueMissing: [String] = []
+
+  /// Lo que se enseña: las publicadas más las estimadas, como en la app.
+  var totalDownloads: Int? {
+    guard let estimated else { return downloads }
+    return (downloads ?? 0) + estimated
+  }
+}
+
+/// Las cifras del widget, en el orden en que se enseñan.
+enum Metric: CaseIterable { case downloads, revenue, ads }
+
+/// Una cifra en cada día de un periodo.
+struct DaySeries: Equatable {
+  struct Day: Equatable {
+    /// Nil: ese día no tiene dato. Nunca es negativo.
+    var published: Double?
+    var estimated = 0.0
+    var total: Double { (published ?? 0) + estimated }
+    var hasData: Bool { published != nil || estimated > 0 }
+  }
+  let metric: Metric
+  let days: [Day]
 }
 
 /// Hacia dónde fue una cifra frente al periodo anterior. Espejo de
@@ -217,6 +245,44 @@ extension WidgetSnapshot {
     return true
   }
 
+  /// Las cifras de cada día de [period]. Vacío con un solo día o si ninguna
+  /// tiene nada que dibujar.
+  func daily(
+    _ metrics: [Metric], for period: MetricsPeriod, now: Date, calendar: Calendar = .current
+  ) -> [DaySeries] {
+    let (from, through) = period.days(now: now, calendar: calendar)
+    guard from < through, var date = DayKey.date(from, calendar) else { return [] }
+    var keys: [String] = []
+    while DayKey.of(date, calendar) <= through {
+      keys.append(DayKey.of(date, calendar))
+      guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
+      date = next
+    }
+    let out = metrics.map { metric in
+      var published: [String: Double] = [:]
+      // Un mes entero de Apple no se puede repartir por días.
+      for span in spans where span.from == span.through {
+        let value: Double?
+        switch metric {
+        case .downloads: value = span.downloads.map(Double.init)
+        case .revenue: value = span.revenue
+        case .ads: value = span.ads
+        }
+        if let value { published[span.from, default: 0] += value }
+      }
+      var guessed: [String: Double] = [:]
+      if metric == .downloads {
+        for days in estimates ?? [] { guessed.merge(days, uniquingKeysWith: +) }
+      }
+      return DaySeries(
+        metric: metric,
+        days: keys.map { key in
+          DaySeries.Day(published: published[key].map { max($0, 0) }, estimated: guessed[key] ?? 0)
+        })
+    }
+    return out.contains { $0.days.contains { $0.total > 0 } } ? out : []
+  }
+
   func figures(for period: MetricsPeriod, now: Date, calendar: Calendar = .current)
     -> PeriodFigures
   {
@@ -242,6 +308,13 @@ extension WidgetSnapshot {
     }
     if failed.contains(where: { $0 >= from && $0 <= through }) {
       out.partial = true
+    }
+    for days in estimates ?? [] {
+      let inside = days.filter { $0.key >= from && $0.key <= through }
+      if inside.isEmpty { continue }
+      // Redondeada por ficha, igual que en la app.
+      let own = inside.values.reduce(0, +).rounded()
+      out.estimated = (out.estimated ?? 0) + Int(own)
     }
     if let last, last < through { out.dataThrough = last }
     return out
