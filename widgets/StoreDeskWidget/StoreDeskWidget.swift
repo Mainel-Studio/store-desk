@@ -250,21 +250,24 @@ struct MetricsCard: View {
   }
 
   /// Qué enseña el gráfico; con dos cifras, cada una con su color.
-  @ViewBuilder
+  /// Es un solo texto para que, si no cabe, encoja todo por igual.
   private var legend: some View {
-    HStack(spacing: 4) {
-      if entry.series.count == 1, let only = entry.series.first {
-        Text(only.metric.perDay)
-      } else {
-        ForEach(entry.series, id: \.metric) { series in
-          Circle().fill(series.metric.color).frame(width: 6, height: 6)
-          Text(series.metric.name)
-        }
-      }
+    legendText
+      .font(.caption2)
+      .foregroundStyle(.secondary)
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
+  }
+
+  private var legendText: Text {
+    if entry.series.count == 1, let only = entry.series.first {
+      return Text(only.metric.perDay)
     }
-    .font(.caption2)
-    .foregroundStyle(.secondary)
-    .lineLimit(1)
+    return entry.series.enumerated().reduce(Text(verbatim: "")) { text, item in
+      text + Text(verbatim: item.offset == 0 ? "" : " ")
+        + Text(verbatim: "• ").bold().foregroundStyle(item.element.metric.color)
+        + Text(item.element.metric.name)
+    }
   }
 
   /// Las cifras ocupan lo que necesitan y el gráfico, el resto. Antes que
@@ -317,18 +320,20 @@ struct MetricsCard: View {
   private var rowStyles: [RowStyle] {
     let fonts: [Font] = entry.metrics.count > 2 ? [.title3, .body] : [.title2, .title3, .body]
     let full = family == .systemSmall ? [] : fonts.map { RowStyle(font: $0, arrowOnly: false) }
-    return full + (fonts + [.subheadline]).map { RowStyle(font: $0, arrowOnly: true) }
+    return full + (fonts + [.subheadline, .footnote]).map { RowStyle(font: $0, arrowOnly: true) }
   }
 
   /// Una cifra por línea: el nombre a la izquierda y el valor a la derecha.
   private func table(_ f: PeriodFigures, _ style: RowStyle) -> some View {
-    Grid(alignment: .trailing, horizontalSpacing: 4, verticalSpacing: 6) {
+    Grid(
+      alignment: .trailing, horizontalSpacing: family == .systemSmall ? 2 : 4, verticalSpacing: 6
+    ) {
       ForEach(entry.metrics, id: \.self) { metric in
         GridRow(alignment: .firstTextBaseline) {
           Text(metric.name)
             .font(.caption2)
             .foregroundStyle(.secondary)
-            .lineLimit(1)
+            .fixedSize()
             .frame(maxWidth: .infinity, alignment: .leading)
           if let delta = change(metric) {
             ChangeBadge(change: delta, money: metric != .downloads, arrowOnly: style.arrowOnly)
