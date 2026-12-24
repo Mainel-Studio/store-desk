@@ -270,6 +270,14 @@ class LinkedApp {
 
   /// Microsoft Store: el Store ID de la app en Partner Center (9N…).
   final String? microsoftStoreId;
+
+  /// Google Play: el ID de proyecto de Play Games Services (solo números).
+  /// Va con el enlace a Google.
+  final String? playGamesId;
+
+  /// Marcada a mano como juego: enseña «Juegos» aunque la ficha pública no
+  /// diga que usa Game Center.
+  final bool isGame;
   final PricingSettings settings;
 
   /// Precio base en USD por clave de producto.
@@ -286,6 +294,8 @@ class LinkedApp {
     this.bundleId,
     this.googlePackage,
     this.microsoftStoreId,
+    this.playGamesId,
+    this.isGame = false,
     this.settings = const PricingSettings(),
     this.basePrices = const {},
     this.iconStore,
@@ -316,7 +326,9 @@ class LinkedApp {
             ? copyWith(appleAppId: from.appleAppId, bundleId: from.bundleId)
             : withoutStore(store),
         Store.google => from.linkedTo(store)
-            ? copyWith(googlePackage: from.googlePackage)
+            ? withoutStore(store).copyWith(
+                googlePackage: from.googlePackage,
+                playGamesId: from.playGamesId)
             : withoutStore(store),
         Store.microsoft => from.linkedTo(store)
             ? copyWith(microsoftStoreId: from.microsoftStoreId)
@@ -336,6 +348,8 @@ class LinkedApp {
     String? bundleId,
     String? googlePackage,
     String? microsoftStoreId,
+    String? playGamesId,
+    bool? isGame,
     PricingSettings? settings,
     Map<String, double>? basePrices,
     Store? iconStore,
@@ -353,9 +367,25 @@ class LinkedApp {
             clearGoogle ? null : (googlePackage ?? this.googlePackage),
         microsoftStoreId:
             clearMicrosoft ? null : (microsoftStoreId ?? this.microsoftStoreId),
+        playGamesId: clearGoogle ? null : (playGamesId ?? this.playGamesId),
+        isGame: isGame ?? this.isGame,
         settings: settings ?? this.settings,
         basePrices: basePrices ?? this.basePrices,
         iconStore: clearIconStore ? null : (iconStore ?? this.iconStore),
+      );
+
+  /// Copia sin el ID de Play Games.
+  LinkedApp withoutPlayGames() => LinkedApp(
+        id: id,
+        name: name,
+        appleAppId: appleAppId,
+        bundleId: bundleId,
+        googlePackage: googlePackage,
+        microsoftStoreId: microsoftStoreId,
+        isGame: isGame,
+        settings: settings,
+        basePrices: basePrices,
+        iconStore: iconStore,
       );
 
   Map<String, dynamic> toJson() => {
@@ -365,6 +395,8 @@ class LinkedApp {
         'bundleId': bundleId,
         'googlePackage': googlePackage,
         if (microsoftStoreId != null) 'microsoftStoreId': microsoftStoreId,
+        if (playGamesId != null) 'playGamesId': playGamesId,
+        if (isGame) 'isGame': true,
         'settings': settings.toJson(),
         'basePrices': basePrices,
         if (iconStore != null) 'iconStore': iconStore!.name,
@@ -377,6 +409,8 @@ class LinkedApp {
         bundleId: j['bundleId'] as String?,
         googlePackage: j['googlePackage'] as String?,
         microsoftStoreId: j['microsoftStoreId'] as String?,
+        playGamesId: j['playGamesId'] as String?,
+        isGame: j['isGame'] == true,
         settings: PricingSettings.fromJson(
             (j['settings'] as Map?)?.cast<String, dynamic>() ?? const {}),
         basePrices: ((j['basePrices'] as Map?) ?? const {})

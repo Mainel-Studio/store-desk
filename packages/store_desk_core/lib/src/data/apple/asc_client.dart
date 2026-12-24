@@ -22,6 +22,21 @@ import '../retry_policy.dart';
 
 final _log = deskLogger('http');
 
+/// Si la ficha pública de App Store dice que la app usa Game Center; null si
+/// no está publicada. Es una consulta pública: sin token.
+Future<bool?> gameCenterInLookup(String appId, {http.Client? client}) async {
+  final uri = Uri.https('itunes.apple.com', '/lookup', {'id': appId});
+  final r = await (client?.get(uri) ?? http.get(uri));
+  if (r.statusCode != 200) {
+    throw ApiException(r.statusCode, 'iTunes lookup: HTTP ${r.statusCode}');
+  }
+  final body = jsonDecode(r.body);
+  final results = body is Map ? body['results'] : null;
+  if (results is! List || results.isEmpty) return null;
+  final first = results.first;
+  return first is Map ? first['isGameCenterEnabled'] == true : null;
+}
+
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
@@ -145,6 +160,16 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
     }
     return (data: data, included: included);
   }
+
+  /// Lectura para los clientes por tema (Game Center): todas las páginas.
+  Future<
+      ({
+        List<Map<String, dynamic>> data,
+        List<Map<String, dynamic>> included
+      })> readAll(String path) => _getAll(path);
+
+  /// Una respuesta tal cual, con el mismo control de host que [_get].
+  Future<Map<String, dynamic>> readOne(String path) => _get(path);
 
   /// Igual que [_getAll], pero devuelve null si el recurso no existe (404).
   Future<

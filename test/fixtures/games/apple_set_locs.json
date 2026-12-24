@@ -1,0 +1,15 @@
+{
+  "data": [
+    {
+      "type": "gameCenterLeaderboardSetLocalizations",
+      "id": "sl1",
+      "attributes": {
+        "locale": "en-US",
+        "name": "Main"
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

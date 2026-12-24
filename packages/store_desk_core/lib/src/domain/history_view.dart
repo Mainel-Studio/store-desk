@@ -5,7 +5,7 @@ import '../core/models.dart';
 // guardadas; no cambian cómo se escriben.
 
 /// Qué se envió en una entrada del historial.
-enum HistoryKind { prices, discounts, texts, versions, screenshots }
+enum HistoryKind { prices, discounts, texts, versions, screenshots, games }
 
 /// El tipo de [e]: el de `kind` si lo trae; si no, precios o descuentos
 /// según el detalle (las entradas de siempre no llevan `kind`).
@@ -13,6 +13,7 @@ HistoryKind historyKind(HistoryEntry e) => switch (e.kind) {
       'texts' => HistoryKind.texts,
       'versions' => HistoryKind.versions,
       'screenshots' => HistoryKind.screenshots,
+      'games' => HistoryKind.games,
       _ when e.details.any((d) => d['type'] == 'discount') =>
         HistoryKind.discounts,
       _ => HistoryKind.prices,

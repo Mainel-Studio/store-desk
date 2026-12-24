@@ -1,0 +1,60 @@
+{
+  "kind": "gamesConfiguration#leaderboardConfigurationListResponse",
+  "items": [
+    {
+      "kind": "gamesConfiguration#leaderboardConfiguration",
+      "id": "L1",
+      "token": "lt",
+      "scoreOrder": "SMALLER_IS_BETTER",
+      "scoreMin": "0",
+      "draft": {
+        "name": {
+          "kind": "gamesConfiguration#localizedStringBundle",
+          "translations": [
+            {
+              "kind": "gamesConfiguration#localizedString",
+              "locale": "en-US",
+              "value": "Best time"
+            }
+          ]
+        },
+        "scoreFormat": {
+          "numberFormatType": "NUMERIC",
+          "numDecimalPlaces": 0,
+          "suffix": {
+            "one": {
+              "kind": "gamesConfiguration#localizedStringBundle",
+              "translations": [
+                {
+                  "kind": "gamesConfiguration#localizedString",
+                  "locale": "en-US",
+                  "value": "second"
+                }
+              ]
+            },
+            "few": {
+              "kind": "gamesConfiguration#localizedStringBundle",
+              "translations": [
+                {
+                  "kind": "gamesConfiguration#localizedString",
+                  "locale": "ru-RU",
+                  "value": "x"
+                }
+              ]
+            },
+            "other": {
+              "kind": "gamesConfiguration#localizedStringBundle",
+              "translations": [
+                {
+                  "kind": "gamesConfiguration#localizedString",
+                  "locale": "en-US",
+                  "value": "seconds"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

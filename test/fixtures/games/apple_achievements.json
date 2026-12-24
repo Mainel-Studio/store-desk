@@ -1,0 +1,81 @@
+{
+  "data": [
+    {
+      "type": "gameCenterAchievements",
+      "id": "a1",
+      "attributes": {
+        "referenceName": "First win",
+        "vendorIdentifier": "com.x.first",
+        "points": 10,
+        "showBeforeEarned": true,
+        "repeatable": false,
+        "archived": false
+      },
+      "relationships": {
+        "versions": {
+          "data": [
+            {
+              "type": "gameCenterAchievementVersions",
+              "id": "av1"
+            },
+            {
+              "type": "gameCenterAchievementVersions",
+              "id": "av2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "gameCenterAchievements",
+      "id": "a2",
+      "attributes": {
+        "referenceName": "Marathon",
+        "vendorIdentifier": "com.x.marathon",
+        "points": 50,
+        "showBeforeEarned": true,
+        "repeatable": false,
+        "archived": false
+      },
+      "relationships": {
+        "versions": {
+          "data": [
+            {
+              "type": "gameCenterAchievementVersions",
+              "id": "av3"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "gameCenterAchievementVersions",
+      "id": "av1",
+      "attributes": {
+        "version": 1,
+        "state": "LIVE"
+      }
+    },
+    {
+      "type": "gameCenterAchievementVersions",
+      "id": "av2",
+      "attributes": {
+        "version": 2,
+        "state": "PREPARE_FOR_SUBMISSION"
+      }
+    },
+    {
+      "type": "gameCenterAchievementVersions",
+      "id": "av3",
+      "attributes": {
+        "version": 1,
+        "state": "LIVE"
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

@@ -7416,6 +7416,816 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
   String changesLocales(int count);
+
+  /// No description provided for @navGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos'**
+  String get navGames;
+
+  /// No description provided for @gamesAchievements.
+  ///
+  /// In es, this message translates to:
+  /// **'Logros'**
+  String get gamesAchievements;
+
+  /// No description provided for @gamesLeaderboards.
+  ///
+  /// In es, this message translates to:
+  /// **'Leaderboards'**
+  String get gamesLeaderboards;
+
+  /// No description provided for @gamesSets.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos de leaderboards'**
+  String get gamesSets;
+
+  /// No description provided for @gamesIsGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Es un juego (logros y leaderboards)'**
+  String get gamesIsGame;
+
+  /// No description provided for @gamesPlayId.
+  ///
+  /// In es, this message translates to:
+  /// **'ID de proyecto de Play Games'**
+  String get gamesPlayId;
+
+  /// No description provided for @gamesPlayIdHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Está en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Configuración. Solo números. La cuenta de servicio necesita permiso para editar los juegos.'**
+  String get gamesPlayIdHelp;
+
+  /// No description provided for @gamesNew.
+  ///
+  /// In es, this message translates to:
+  /// **'{kind, select, achievement{Nuevo logro} leaderboard{Nuevo leaderboard} set{Nuevo grupo} other{?}}'**
+  String gamesNew(String kind);
+
+  /// No description provided for @gamesReorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Reordenar en App Store'**
+  String get gamesReorder;
+
+  /// No description provided for @gamesPendingItems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 elemento} other{{count} elementos}}'**
+  String gamesPendingItems(int count);
+
+  /// No description provided for @gamesPendingNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay cambios sin aplicar.'**
+  String get gamesPendingNone;
+
+  /// No description provided for @gamesDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios de Juegos?'**
+  String get gamesDiscardTitle;
+
+  /// No description provided for @gamesDiscardBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pierde todo lo que no se ha aplicado, también los elementos nuevos.'**
+  String get gamesDiscardBody;
+
+  /// No description provided for @gamesDiscardChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar cambios'**
+  String get gamesDiscardChanges;
+
+  /// No description provided for @gamesDiscardNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar del borrador'**
+  String get gamesDiscardNew;
+
+  /// No description provided for @gamesAppleOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app no tiene Game Center configurado. Actívalo en App Store Connect y vuelve a leer.'**
+  String get gamesAppleOff;
+
+  /// No description provided for @gamesNoPlayId.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el ID de proyecto de Play Games.'**
+  String get gamesNoPlayId;
+
+  /// No description provided for @gamesAddPlayId.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir ID'**
+  String get gamesAddPlayId;
+
+  /// No description provided for @gamesOpenAccounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir Cuentas'**
+  String get gamesOpenAccounts;
+
+  /// No description provided for @gamesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay ninguno.'**
+  String get gamesEmpty;
+
+  /// No description provided for @gamesNoneHere.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno con este filtro.'**
+  String get gamesNoneHere;
+
+  /// No description provided for @gamesTotalPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 logro} other{{count} logros}}, {points} de {max} puntos'**
+  String gamesTotalPoints(int count, int points, int max);
+
+  /// No description provided for @gamesPoints.
+  ///
+  /// In es, this message translates to:
+  /// **'{points} puntos'**
+  String gamesPoints(String points);
+
+  /// No description provided for @gamesFilter.
+  ///
+  /// In es, this message translates to:
+  /// **'{filter, select, all{Todos} review{Por revisar} changed{Con cambios} archived{Archivados} other{?}}'**
+  String gamesFilter(String filter);
+
+  /// No description provided for @gamesProblems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 problema} other{{count} problemas}}'**
+  String gamesProblems(int count);
+
+  /// No description provided for @gamesMissingLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: falta {locales}'**
+  String gamesMissingLocales(String store, String locales);
+
+  /// No description provided for @gamesDifferent.
+  ///
+  /// In es, this message translates to:
+  /// **'Distinto en cada tienda: {fields}'**
+  String gamesDifferent(String fields);
+
+  /// No description provided for @gamesOnlyIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo en {store}'**
+  String gamesOnlyIn(String store);
+
+  /// No description provided for @gamesInBoth.
+  ///
+  /// In es, this message translates to:
+  /// **'En las dos tiendas'**
+  String get gamesInBoth;
+
+  /// No description provided for @gamesUntitled.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get gamesUntitled;
+
+  /// No description provided for @gamesStateNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get gamesStateNew;
+
+  /// No description provided for @gamesArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivado'**
+  String get gamesArchived;
+
+  /// No description provided for @gamesState.
+  ///
+  /// In es, this message translates to:
+  /// **'{state, select, draft{Sin publicar} live{Publicado} liveChanged{Publicado, con cambios sin publicar} readyForReview{En un borrador de revisión, sin enviar} inReview{En revisión} rejected{Rechazado} other{?}}'**
+  String gamesState(String state);
+
+  /// No description provided for @gamesData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get gamesData;
+
+  /// No description provided for @gamesYes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí'**
+  String get gamesYes;
+
+  /// No description provided for @gamesNo.
+  ///
+  /// In es, this message translates to:
+  /// **'No'**
+  String get gamesNo;
+
+  /// No description provided for @gamesField.
+  ///
+  /// In es, this message translates to:
+  /// **'{field, select, vendorId{ID} referenceName{Nombre interno} points{Puntos} hidden{Oculto hasta conseguirlo} repeatable{Se puede conseguir varias veces} archived{Archivado} incremental{Por pasos} steps{Número de pasos} formatter{Formato de la puntuación} submission{Puntuación que cuenta} sort{Orden de las puntuaciones} scoreMin{Puntuación mínima} scoreMax{Puntuación máxima} visible{Visible para los jugadores} recurrenceStart{Empieza (UTC)} recurrenceDuration{Dura} recurrenceRule{Se repite cada} numberFormat{Formato de la puntuación} decimals{Decimales} currency{Moneda (código ISO)} name{Nombre} description{Descripción} beforeEarned{Antes de conseguirlo} earned{Al conseguirlo} suffixSingular{Unidad en singular} suffix{Unidad en plural} formatterOverride{Formato en este idioma} other{?}}'**
+  String gamesField(String field);
+
+  /// No description provided for @gamesIssue.
+  ///
+  /// In es, this message translates to:
+  /// **'{issue, select, required{obligatorio} badNumber{tiene que ser un número entero} pointsRange{entre 1 y {limit}} pointsStep{tiene que ser múltiplo de 5} tooLong{como mucho {limit} caracteres} badId{solo letras sin acento, números, puntos, guiones y guiones bajos} duplicateId{otro elemento ya usa este ID} duplicateName{otro elemento ya se llama así} noLocales{añade al menos un idioma} stepsRange{tienen que ser 2 o más} scoreRangeOne{pon la mínima y la máxima, o ninguna} scoreRangeOrder{tiene que ser mayor que la mínima} recurrencePartial{falta este dato} recurrenceInvalid{no es válido; dura entre 5 minutos y 30 días} recurrenceOverlap{dura más que el tiempo entre dos comienzos} lockedField{ya no se puede cambiar} imageMissing{el icono ya no está en la biblioteca} imageFormat{el icono tiene que ser PNG o JPEG} imageSize{el icono tiene que medir {limit} × {limit} píxeles} inReview{está en un envío a revisión: sus textos no se pueden cambiar ahora} storeChanged{ha cambiado en la tienda desde que lo editaste} gone{ya no está en la tienda} notEnabled{la app no tiene juegos configurados en esta tienda} tooMany{como mucho {limit}} totalPoints{entre todos, como mucho {limit} puntos} memberMissing{un leaderboard del grupo todavía no existe en la tienda} appliesWithoutReview{Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.} scoreRangeDeletes{Apple borra las puntuaciones que queden fuera del rango.} noImage{falta el icono: Apple lo pide para enviarlo a revisión} sharedItem{Lo comparten varias apps: el cambio les afecta a todas.} newVersion{Se creará una versión nueva con todos sus idiomas.} leaderboardWithoutSet{Si usas grupos, todos los leaderboards tienen que estar en uno.} other{?}}'**
+  String gamesIssue(String issue, String limit);
+
+  /// No description provided for @gamesOption.
+  ///
+  /// In es, this message translates to:
+  /// **'{option, select, INTEGER{Número entero} DECIMAL_POINT_1_PLACE{1 decimal} DECIMAL_POINT_2_PLACE{2 decimales} DECIMAL_POINT_3_PLACE{3 decimales} ELAPSED_TIME_MINUTE{Tiempo, hasta el minuto} ELAPSED_TIME_SECOND{Tiempo, hasta el segundo} ELAPSED_TIME_CENTISECOND{Tiempo, hasta la centésima} MONEY_EURO{Euros} MONEY_EURO_DECIMAL{Euros con céntimos} MONEY_DOLLAR{Dólares} MONEY_DOLLAR_DECIMAL{Dólares con céntimos} MONEY_POUND{Libras} MONEY_POUND_DECIMAL{Libras con céntimos} MONEY_FRANC{Francos} MONEY_FRANC_DECIMAL{Francos con céntimos} MONEY_KRONER{Coronas} MONEY_KRONER_DECIMAL{Coronas con céntimos} MONEY_YEN{Yenes} NUMERIC{Número} TIME_DURATION{Tiempo} CURRENCY{Moneda} BEST_SCORE{La mejor} MOST_RECENT_SCORE{La última} desc{De mayor a menor} asc{De menor a mayor} minutes{minutos} hours{horas} days{días} hourly{horas} daily{días} weekly{semanas} monthly{meses} other{{option}}}'**
+  String gamesOption(String option);
+
+  /// No description provided for @gamesLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no se puede cambiar'**
+  String get gamesLocked;
+
+  /// No description provided for @gamesRecurring.
+  ///
+  /// In es, this message translates to:
+  /// **'Se repite'**
+  String get gamesRecurring;
+
+  /// No description provided for @gamesRecurringHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Las puntuaciones empiezan de cero cada vez.'**
+  String get gamesRecurringHelp;
+
+  /// No description provided for @gamesIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Icono'**
+  String get gamesIcon;
+
+  /// No description provided for @gamesZipIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'Icono para el ZIP de Play Console'**
+  String get gamesZipIcon;
+
+  /// No description provided for @gamesIconInStore.
+  ///
+  /// In es, this message translates to:
+  /// **'El de la tienda'**
+  String get gamesIconInStore;
+
+  /// No description provided for @gamesIconNone.
+  ///
+  /// In es, this message translates to:
+  /// **'PNG o JPEG de {size} × {size}'**
+  String gamesIconNone(int size);
+
+  /// No description provided for @gamesIconMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple lo pide para enviarlo a revisión'**
+  String get gamesIconMissing;
+
+  /// No description provided for @gamesIconPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get gamesIconPick;
+
+  /// No description provided for @gamesIconUndo.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get gamesIconUndo;
+
+  /// No description provided for @gamesIconAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar en todos los idiomas'**
+  String get gamesIconAll;
+
+  /// No description provided for @gamesGoogleIconNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Google no deja cambiarlo desde fuera: hazlo en Play Console.'**
+  String get gamesGoogleIconNote;
+
+  /// No description provided for @gamesRemoveLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar este idioma'**
+  String get gamesRemoveLocale;
+
+  /// No description provided for @gamesCreateIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear también en {store}'**
+  String gamesCreateIn(String store);
+
+  /// No description provided for @gamesPair.
+  ///
+  /// In es, this message translates to:
+  /// **'Pareja en Google Play'**
+  String get gamesPair;
+
+  /// No description provided for @gamesPairHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo sirve para verlos juntos en Store Desk.'**
+  String get gamesPairHelp;
+
+  /// No description provided for @gamesNoPair.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna'**
+  String get gamesNoPair;
+
+  /// No description provided for @gamesEditMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir y ordenar leaderboards'**
+  String get gamesEditMembers;
+
+  /// No description provided for @gamesOrderOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden: {kind}'**
+  String gamesOrderOf(String kind);
+
+  /// No description provided for @gamesMembersOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Leaderboards de «{name}»'**
+  String gamesMembersOf(String name);
+
+  /// No description provided for @gamesCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear «{name}»'**
+  String gamesCreate(String name);
+
+  /// No description provided for @gamesMoveUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir {name}'**
+  String gamesMoveUp(String name);
+
+  /// No description provided for @gamesMoveDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Bajar {name}'**
+  String gamesMoveDown(String name);
+
+  /// No description provided for @gamesConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aplicar los cambios de Juegos de {app}?'**
+  String gamesConfirmTitle(String app);
+
+  /// No description provided for @gamesConfirmApple.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store: los textos e iconos quedan preparados para revisión, sin enviarlos.'**
+  String get gamesConfirmApple;
+
+  /// No description provided for @gamesConfirmGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Google Play: los cambios quedan como borrador, sin publicar.'**
+  String get gamesConfirmGoogle;
+
+  /// No description provided for @gamesSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando los cambios de Juegos'**
+  String get gamesSending;
+
+  /// No description provided for @gamesUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'No se sabe si llegó: {error}. Revisa la tienda antes de repetir.'**
+  String gamesUnknown(String error);
+
+  /// No description provided for @gamesIconsLost.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo copiar el icono de {locales} a la versión nueva: vuelve a elegirlo.'**
+  String gamesIconsLost(String locales);
+
+  /// No description provided for @gamesNextApple.
+  ///
+  /// In es, this message translates to:
+  /// **'En App Store queda añadirlo a revisión y enviarlo. Los primeros logros o leaderboards de una app van junto a una versión de la app.'**
+  String get gamesNextApple;
+
+  /// No description provided for @gamesNextGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'En Play Console queda publicar los cambios de Servicios de juegos de Play.'**
+  String get gamesNextGoogle;
+
+  /// No description provided for @gamesDraftKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que no se aplicó sigue en el borrador.'**
+  String get gamesDraftKept;
+
+  /// No description provided for @gamesHistoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos: {app}'**
+  String gamesHistoryName(String app);
+
+  /// No description provided for @gamesZip.
+  ///
+  /// In es, this message translates to:
+  /// **'ZIP de logros para Play Console'**
+  String get gamesZip;
+
+  /// No description provided for @gamesZipIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Lleva los logros nuevos con sus iconos, que Google no deja enviar desde Store Desk. Impórtalo en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Logros. No los apliques además desde aquí: se crearían dos veces.'**
+  String get gamesZipIntro;
+
+  /// No description provided for @gamesZipLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma por defecto del juego'**
+  String get gamesZipLocale;
+
+  /// No description provided for @gamesZipReady.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún logro listo} =1{1 logro listo} other{{count} logros listos}}'**
+  String gamesZipReady(int count);
+
+  /// No description provided for @gamesZipNoIcon.
+  ///
+  /// In es, this message translates to:
+  /// **'sin icono'**
+  String get gamesZipNoIcon;
+
+  /// No description provided for @gamesZipIssue.
+  ///
+  /// In es, this message translates to:
+  /// **'{issue, select, noDefaultLocale{falta el idioma por defecto} comma{Google no admite comas ni saltos de línea en el archivo} notReady{tiene datos por corregir} iconSize{el icono tiene que medir 512 × 512} iconTooBig{el icono pesa demasiado} other{?}}'**
+  String gamesZipIssue(String issue);
+
+  /// No description provided for @gamesZipSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar ZIP'**
+  String get gamesZipSave;
+
+  /// No description provided for @gamesZipSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'ZIP guardado: {path}. Cuando lo importes, elimina esos logros del borrador.'**
+  String gamesZipSaved(String path);
+
+  /// No description provided for @gamesSetsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos'**
+  String get gamesSetsShort;
+
+  /// No description provided for @gamesFilterClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar el filtro'**
+  String get gamesFilterClear;
+
+  /// No description provided for @gamesRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'{store}: rechazado'**
+  String gamesRejected(String store);
+
+  /// No description provided for @gamesDataEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get gamesDataEdit;
+
+  /// No description provided for @gamesDataDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get gamesDataDone;
+
+  /// No description provided for @gamesPairMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Emparejar con Google Play…'**
+  String get gamesPairMenu;
+
+  /// No description provided for @gamesLocaleCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 idioma} other{{count} idiomas}}'**
+  String gamesLocaleCount(int count);
+
+  /// No description provided for @gamesLocalesFlagged.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} con avisos'**
+  String gamesLocalesFlagged(int count);
+
+  /// No description provided for @gamesSummaryShown.
+  ///
+  /// In es, this message translates to:
+  /// **'Visible desde el principio'**
+  String get gamesSummaryShown;
+
+  /// No description provided for @gamesSummaryOnce.
+  ///
+  /// In es, this message translates to:
+  /// **'Una sola vez'**
+  String get gamesSummaryOnce;
+
+  /// No description provided for @gamesSummaryRepeats.
+  ///
+  /// In es, this message translates to:
+  /// **'Varias veces'**
+  String get gamesSummaryRepeats;
+
+  /// No description provided for @gamesSummarySteps.
+  ///
+  /// In es, this message translates to:
+  /// **'{steps} pasos'**
+  String gamesSummarySteps(String steps);
+
+  /// No description provided for @gamesSetupTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trae los logros que ya tienes'**
+  String get gamesSetupTitle;
+
+  /// No description provided for @gamesSetupBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk los lee de cada tienda. Nada cambia allí hasta que pulses Aplicar.'**
+  String get gamesSetupBody;
+
+  /// No description provided for @gamesSetupRead.
+  ///
+  /// In es, this message translates to:
+  /// **'{achievements, plural, =1{1 logro} other{{achievements} logros}} y {leaderboards, plural, =1{1 leaderboard} other{{leaderboards} leaderboards}} leídos'**
+  String gamesSetupRead(int achievements, int leaderboards);
+
+  /// No description provided for @gamesSetupAppleKey.
+  ///
+  /// In es, this message translates to:
+  /// **'Con la clave de API que ya usas.'**
+  String get gamesSetupAppleKey;
+
+  /// No description provided for @gamesSetupSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Traer logros'**
+  String get gamesSetupSave;
+
+  /// No description provided for @gamesChangePlayId.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar ID'**
+  String get gamesChangePlayId;
+
+  /// No description provided for @gamesNoIconIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el icono en {locale}'**
+  String gamesNoIconIn(String locale);
+
+  /// No description provided for @gamesFileMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar logros de un archivo…'**
+  String get gamesFileMenu;
+
+  /// No description provided for @gamesFileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Importar logros en App Store'**
+  String get gamesFileTitle;
+
+  /// No description provided for @gamesFileIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea y completa logros con un CSV que lleva una fila por logro e idioma. En los que ya existen solo entra lo que cambia, y una celda vacía no borra nada.'**
+  String get gamesFileIntro;
+
+  /// No description provided for @gamesFileIcons.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige a la vez el CSV y los iconos (PNG o JPEG de 1024 × 1024), o un ZIP con todo.'**
+  String get gamesFileIcons;
+
+  /// No description provided for @gamesFileTemplate.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar una plantilla'**
+  String get gamesFileTemplate;
+
+  /// No description provided for @gamesFileTemplateSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Plantilla guardada: {path}'**
+  String gamesFileTemplateSaved(String path);
+
+  /// No description provided for @gamesFilePick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir archivos…'**
+  String get gamesFilePick;
+
+  /// No description provided for @gamesFilePickOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir otros…'**
+  String get gamesFilePickOther;
+
+  /// No description provided for @gamesFileRefused.
+  ///
+  /// In es, this message translates to:
+  /// **'{reason, select, noCsv{Falta el CSV con los logros.} manyCsv{Hay más de un CSV: {detail}. Elige solo uno.} badZip{No se puede leer {detail}: no es un ZIP válido o ocupa demasiado.} tooBig{{detail} es demasiado grande.} notUtf8{El CSV no está en UTF-8. Al guardarlo, elige «CSV UTF-8».} empty{El CSV está vacío.} missingColumns{Faltan columnas en la primera fila: {detail}. La plantilla las trae todas.} badQuotes{Hay unas comillas sin cerrar en la línea {detail}.} other{{detail}}}'**
+  String gamesFileRefused(String reason, String detail);
+
+  /// No description provided for @gamesFileFound.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nada que importar} =1{1 logro} other{{count} logros}} · {locales, plural, =1{1 idioma} other{{locales} idiomas}} · {icons, plural, =1{1 icono} other{{icons} iconos}}'**
+  String gamesFileFound(int count, int locales, int icons);
+
+  /// No description provided for @gamesFileLine.
+  ///
+  /// In es, this message translates to:
+  /// **'Línea {line}: {text}'**
+  String gamesFileLine(int line, String text);
+
+  /// No description provided for @gamesFileIssue.
+  ///
+  /// In es, this message translates to:
+  /// **'{issue, select, noAchievement{falta el ID o el nombre interno; no se importa} badLocale{App Store no tiene el idioma «{detail}»; ese logro no se importa} duplicateLocale{{detail} está repetido; ese logro no se importa} badYesNo{se esperaba «yes» o «no» ({detail}); ese logro no se importa} conflict{no coincide con la fila de arriba ({detail}); ese logro no se importa} repeated{«{detail}» es el mismo logro que otro del archivo; solo cuenta el primero} unchanged{«{detail}» ya está igual en App Store} pending{«{detail}» ya tiene estos cambios en el borrador; falta aplicarlos} locked{«{detail}» ya está publicado; sus puntos no cambian} iconNotFound{no está el icono «{detail}»; se importa sin él} other{{detail}}}'**
+  String gamesFileIssue(String issue, String detail);
+
+  /// No description provided for @gamesFileNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Se añaden al borrador. Después puedes revisarlos, simular y aplicar.'**
+  String get gamesFileNext;
+
+  /// No description provided for @gamesFileImport.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Importar 1 logro} other{Importar {count} logros}}'**
+  String gamesFileImport(int count);
+
+  /// No description provided for @gamesFileAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 logro importado al borrador.} other{{count} logros importados al borrador.}}'**
+  String gamesFileAdded(int count);
+
+  /// No description provided for @gamesFileNew.
+  ///
+  /// In es, this message translates to:
+  /// **'nuevo'**
+  String get gamesFileNew;
+
+  /// No description provided for @gamesFileUpdates.
+  ///
+  /// In es, this message translates to:
+  /// **'ya existe, se actualiza'**
+  String get gamesFileUpdates;
+
+  /// No description provided for @gamesReviewMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a revisión en App Store…'**
+  String get gamesReviewMenu;
+
+  /// No description provided for @gamesReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a un borrador de revisión'**
+  String get gamesReviewTitle;
+
+  /// No description provided for @gamesReviewIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras un elemento esté en el borrador, sus textos e iconos no se pueden cambiar.'**
+  String get gamesReviewIntro;
+
+  /// No description provided for @gamesReviewTarget.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrador'**
+  String get gamesReviewTarget;
+
+  /// No description provided for @gamesReviewExisting.
+  ///
+  /// In es, this message translates to:
+  /// **'{platform}: el que ya hay{version, select, none{} other{, con la versión {version}}} · {count, plural, =0{vacío} =1{1 elemento} other{{count} elementos}}'**
+  String gamesReviewExisting(String platform, String version, int count);
+
+  /// No description provided for @gamesReviewCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'{platform}: uno nuevo'**
+  String gamesReviewCreate(String platform);
+
+  /// No description provided for @gamesReviewAnyPlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin plataforma'**
+  String get gamesReviewAnyPlatform;
+
+  /// No description provided for @gamesReviewFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Los primeros logros, leaderboards o grupos de una app tienen que ir con una versión de la app que use Game Center. Añade esa versión al mismo borrador en App Store Connect.'**
+  String get gamesReviewFirst;
+
+  /// No description provided for @gamesReviewAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos los que están listos ({count})'**
+  String gamesReviewAll(int count);
+
+  /// No description provided for @gamesReviewBlock.
+  ///
+  /// In es, this message translates to:
+  /// **'{block, select, pending{Tiene cambios sin aplicar} noLocales{No tiene ningún idioma} noText{Le falta algún texto} noIcon{Le falta algún icono} other{?}}'**
+  String gamesReviewBlock(String block);
+
+  /// No description provided for @gamesReviewTooMany.
+  ///
+  /// In es, this message translates to:
+  /// **'En este borrador caben {count} más.'**
+  String gamesReviewTooMany(int count);
+
+  /// No description provided for @gamesReviewRequests.
+  ///
+  /// In es, this message translates to:
+  /// **'Peticiones que se harán'**
+  String get gamesReviewRequests;
+
+  /// No description provided for @gamesReviewAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Añadir} =1{Añadir 1} other{Añadir {count}}}'**
+  String gamesReviewAdd(int count);
+
+  /// No description provided for @gamesReviewSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadiendo al borrador de revisión'**
+  String get gamesReviewSending;
+
+  /// No description provided for @gamesReviewNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada que añadir: todo está publicado o ya está en un envío.'**
+  String get gamesReviewNothing;
+
+  /// No description provided for @gamesReviewDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{No se ha añadido nada.} =1{1 elemento añadido al borrador.} other{{count} elementos añadidos al borrador.}}'**
+  String gamesReviewDone(int count);
+
+  /// No description provided for @gamesReviewNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».'**
+  String get gamesReviewNext;
+
+  /// No description provided for @gamesReviewNewDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear el borrador de revisión'**
+  String get gamesReviewNewDraft;
+
+  /// No description provided for @gamesReviewAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadido a revisión: {name}'**
+  String gamesReviewAdded(String name);
 }
 
 class _AppLocalizationsDelegate

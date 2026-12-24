@@ -63,6 +63,10 @@ final releaseDraftsProvider = Provider<AppRecords<ReleaseDraft>>((ref) =>
 final screenshotRecordsProvider = Provider<AppRecords<AppScreenshots>>((ref) =>
     _records(ref, get: (d, id) => d.screenshots[id], put: withScreenshots));
 
+/// Juegos: logros y leaderboards sin aplicar, parejas e iconos.
+final gameRecordsProvider = Provider<AppRecords<GameDraft>>((ref) =>
+    _records(ref, get: (d, id) => d.gameDrafts[id], put: withGameDraft));
+
 /// El historial de envíos: solo se añade.
 class HistoryLog {
   HistoryLog(this._store);

@@ -6,7 +6,7 @@ Store Desk manages your App Store, Google Play and Microsoft Store apps in one p
 
 1. Connect your accounts in **Settings › Accounts** (App Store Connect, Google Play, Microsoft Store or the ones you use).
 2. In **Apps**, click **Fetch apps** to bring in your apps from the stores.
-3. Pick an app in the switcher at the top of the sidebar. You will see its sections: **Overview**, **Pricing**, **Listing** (Texts and Screenshots & images) and **Versions**.
+3. Pick an app in the switcher at the top of the sidebar. You will see its sections: **Overview**, **Pricing**, **Listing** (Texts and Screenshots & images) and **Versions**. Games also have **Games**.
 4. Make your changes. They are saved as a **draft** on this device.
 5. Click **Simulate** to see exactly which requests would be sent. Nothing is sent.
 6. Click **Apply** and confirm. Store Desk reads the store again right before sending.
@@ -135,7 +135,7 @@ Click **New app**, give it a name, pick the App Store Connect app and type the *
 
 In each app's actions menu:
 
-- **Edit**: change the name or the link with each store. This is where you link the **Microsoft Store** app (you pick its Partner Center app).
+- **Edit**: change the name or the link with each store. This is where you link the **Microsoft Store** app (you pick its Partner Center app). If it is a game, turn on **This is a game** and enter its Play Games ID.
 - **Choose icon…** and **Refresh icon**: if each store has a different icon, choose which one Store Desk uses.
 - **Merge with an app from another store…**: join two apps that are the same, whatever their stores and even if their names differ. It lists registered apps and apps from your store accounts where this app isn't yet.
 - **Split off App Store…**, **Split off Google Play…**, **Split off Microsoft Store…**: move that store to a new app; the rest stays here.
@@ -416,9 +416,77 @@ If the app is on Microsoft Store, its card appears at the top: the submission in
 - **Upload MSIX package**: pick the .msix (or .msixbundle) and confirm. It is added to the submission not sent yet (or a new one) and uploaded to Partner Center. It is not sent to certification.
 - **Send to certification**: sends the submission in progress, with everything in it (texts, packages…), to Microsoft certification with **manual publishing**. When Microsoft approves it, you publish it in Partner Center.
 
+# Games {#games}
+
+**Games** brings together the achievements and leaderboards of Game Center (App Store) and Play Games Services (Google Play). Those with the same name in both stores share a row.
+
+The section appears if the app's published page has Game Center. If not, open **Edit** in the app's actions menu and turn on **This is a game**.
+
+## Connect Google Play
+
+1. In Play Console, open the game and go to **Grow › Play Games Services › Setup and management › Configuration**. Copy the **project ID** (numbers only).
+2. In Store Desk, open **Games**, paste the ID and click **Bring in achievements**. If the section isn't there, open **Edit** in the app's actions menu and turn on **This is a game**.
+3. The service account needs permission to edit games in Play Console › Users and permissions.
+
+The App Store needs nothing else: the same API key is used. If the game does not have Game Center yet, turn it on in App Store Connect first.
+
+You don't need to import what is already in the stores: Store Desk reads it when you open Games.
+
+## Review
+
+- Switch between **Achievements**, **Leaderboards** and **Sets** (App Store only). Choose one in the list and its details open next to it.
+- **⋯ › To review** shows those with missing languages, missing icons or different details in each store. Remove the filter with the ✕.
+- Below the list you see the points used: the App Store allows 1000 in total and Google Play 2000.
+- If two rows are the same achievement under different names, open the App Store one and use **⋯ › Match with Google Play…**.
+
+## Create and edit
+
+Click **New achievement** (or **New leaderboard**, or **New set**) or choose one in the list. Texts come first: switch language in the drop-down, which also adds or removes languages. Points and the other details are below, in **Details › Change**. **Also create in…** copies to the other store an item that is in only one.
+
+- Locked fields can no longer be changed because the item is published.
+- **⋯ › Archived** (App Store) removes it from the game without deleting it. Store Desk does not delete achievements or leaderboards.
+- **Recurring** (App Store) resets a leaderboard every so often.
+- **⋯ › Reorder in App Store** changes the order players see.
+
+## Import achievements from a file
+
+To create or complete many App Store achievements at once, use **⋯ › Import achievements from a file…**. You need a UTF-8 CSV with one row per achievement and language; **Save a template** gives you one with examples (not on iPhone or iPad).
+
+- **id**, **reference_name**, **points**, **hidden** and **repeatable** belong to the achievement: its first row is enough. In the others, repeat the **id** or leave it empty.
+- **locale**, **name**, **before_earned** and **earned** belong to each language.
+- **icon** is the file name of the icon. If you give it in one language only, it is used for all.
+
+Choose the CSV and the icons together, or a ZIP with everything. Before importing you see what goes in and what doesn't. Nothing is sent until you click **Apply**.
+
+You can import the same file again. An achievement that already exists is matched by its **id** (or by **reference_name** if there is no id) and only what changes goes in: texts, new languages and icons. An empty cell deletes nothing, and the points of a published achievement don't change. If the file says an achievement has its changes in the draft, you only have to apply them.
+
+For Google Play, import achievements in Play Console, which does accept icons.
+
+## Icons
+
+- **App Store**: one 1024 × 1024 PNG or JPEG per language. It is uploaded when you apply.
+- **Google Play**: Google does not allow sending icons from outside Play Console. For new achievements, choose a 512 × 512 icon and use **⋯ › Achievements ZIP for Play Console**. Import it in Play Console and remove those achievements from the draft: if you also apply them, they are created twice.
+
+## Add for review in the App Store
+
+**⋯ › Add for review in the App Store…** adds the prepared achievements, leaderboards and sets to a draft submission in one go, without opening each one. It uses the draft that already exists or creates a new one. Anything incomplete or with changes not applied yet is listed with the reason.
+
+Store Desk does not submit the draft: when everything is ready, click **Submit for Review** in App Store Connect. While an item is in the draft, its texts and icons can't be changed; to change them, first remove it from the draft in App Store Connect.
+
+The first achievements, leaderboards or sets of an app must go with an app version that uses Game Center. Add that version to the same draft in App Store Connect.
+
+## Apply
+
+**Simulate** shows what would be sent; **Apply** sends it once you confirm. Nothing is submitted for review or published:
+
+- **App Store**: texts and icons are left ready. Then add them for review, as explained above.
+- **Google Play**: they stay as a draft. Publish them yourself in Play Console › Play Games Services.
+
+> On the App Store, the points, visibility, order and other details of an item already published may change for players as soon as you apply, without review. Store Desk warns you first.
+
 # Drafts and «Not applied yet» {#drafts}
 
-Everything you change in Texts, Screenshots & images and Versions is saved as a draft on this device until you apply it. You can quit Store Desk and carry on another day.
+Everything you change in Texts, Screenshots & images, Versions and Games is saved as a draft on this device until you apply it. You can quit Store Desk and carry on another day.
 
 - In the sidebar, a dot marks sections with a draft.
 - **Not applied yet**, in the Overview, lists the drafts of every app; **Open** takes you to each one.
@@ -427,7 +495,7 @@ Everything you change in Texts, Screenshots & images and Versions is saved as a 
 
 # History {#history}
 
-**History** keeps everything sent to the stores, grouped by day: prices, discounts, texts, versions and screenshots.
+**History** keeps everything sent to the stores, grouped by day: prices, discounts, texts, versions, screenshots and games.
 
 - Filter by kind, search by app or detail, or tick **Only with failures**.
 - Each entry shows whether it was applied, partial or failed. Open it to see the detail of each request.

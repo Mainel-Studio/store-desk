@@ -4924,4 +4924,829 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navGames => 'Juegos';
+
+  @override
+  String get gamesAchievements => 'Logros';
+
+  @override
+  String get gamesLeaderboards => 'Leaderboards';
+
+  @override
+  String get gamesSets => 'Grupos de leaderboards';
+
+  @override
+  String get gamesIsGame => 'Es un juego (logros y leaderboards)';
+
+  @override
+  String get gamesPlayId => 'ID de proyecto de Play Games';
+
+  @override
+  String get gamesPlayIdHelp =>
+      'Está en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Configuración. Solo números. La cuenta de servicio necesita permiso para editar los juegos.';
+
+  @override
+  String gamesNew(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'achievement': 'Nuevo logro',
+        'leaderboard': 'Nuevo leaderboard',
+        'set': 'Nuevo grupo',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReorder => 'Reordenar en App Store';
+
+  @override
+  String gamesPendingItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesPendingNone => 'No hay cambios sin aplicar.';
+
+  @override
+  String get gamesDiscardTitle => '¿Descartar los cambios de Juegos?';
+
+  @override
+  String get gamesDiscardBody =>
+      'Se pierde todo lo que no se ha aplicado, también los elementos nuevos.';
+
+  @override
+  String get gamesDiscardChanges => 'Descartar cambios';
+
+  @override
+  String get gamesDiscardNew => 'Eliminar del borrador';
+
+  @override
+  String get gamesAppleOff =>
+      'Esta app no tiene Game Center configurado. Actívalo en App Store Connect y vuelve a leer.';
+
+  @override
+  String get gamesNoPlayId => 'Falta el ID de proyecto de Play Games.';
+
+  @override
+  String get gamesAddPlayId => 'Añadir ID';
+
+  @override
+  String get gamesOpenAccounts => 'Abrir Cuentas';
+
+  @override
+  String get gamesEmpty => 'Aún no hay ninguno.';
+
+  @override
+  String get gamesNoneHere => 'Ninguno con este filtro.';
+
+  @override
+  String gamesTotalPoints(int count, int points, int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logros',
+      one: '1 logro',
+    );
+    return '$_temp0, $points de $max puntos';
+  }
+
+  @override
+  String gamesPoints(String points) {
+    return '$points puntos';
+  }
+
+  @override
+  String gamesFilter(String filter) {
+    String _temp0 = intl.Intl.selectLogic(
+      filter,
+      {
+        'all': 'Todos',
+        'review': 'Por revisar',
+        'changed': 'Con cambios',
+        'archived': 'Archivados',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problemas',
+      one: '1 problema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesMissingLocales(String store, String locales) {
+    return '$store: falta $locales';
+  }
+
+  @override
+  String gamesDifferent(String fields) {
+    return 'Distinto en cada tienda: $fields';
+  }
+
+  @override
+  String gamesOnlyIn(String store) {
+    return 'Solo en $store';
+  }
+
+  @override
+  String get gamesInBoth => 'En las dos tiendas';
+
+  @override
+  String get gamesUntitled => 'Sin nombre';
+
+  @override
+  String get gamesStateNew => 'Nuevo';
+
+  @override
+  String get gamesArchived => 'Archivado';
+
+  @override
+  String gamesState(String state) {
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'draft': 'Sin publicar',
+        'live': 'Publicado',
+        'liveChanged': 'Publicado, con cambios sin publicar',
+        'readyForReview': 'En un borrador de revisión, sin enviar',
+        'inReview': 'En revisión',
+        'rejected': 'Rechazado',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesData => 'Datos';
+
+  @override
+  String get gamesYes => 'Sí';
+
+  @override
+  String get gamesNo => 'No';
+
+  @override
+  String gamesField(String field) {
+    String _temp0 = intl.Intl.selectLogic(
+      field,
+      {
+        'vendorId': 'ID',
+        'referenceName': 'Nombre interno',
+        'points': 'Puntos',
+        'hidden': 'Oculto hasta conseguirlo',
+        'repeatable': 'Se puede conseguir varias veces',
+        'archived': 'Archivado',
+        'incremental': 'Por pasos',
+        'steps': 'Número de pasos',
+        'formatter': 'Formato de la puntuación',
+        'submission': 'Puntuación que cuenta',
+        'sort': 'Orden de las puntuaciones',
+        'scoreMin': 'Puntuación mínima',
+        'scoreMax': 'Puntuación máxima',
+        'visible': 'Visible para los jugadores',
+        'recurrenceStart': 'Empieza (UTC)',
+        'recurrenceDuration': 'Dura',
+        'recurrenceRule': 'Se repite cada',
+        'numberFormat': 'Formato de la puntuación',
+        'decimals': 'Decimales',
+        'currency': 'Moneda (código ISO)',
+        'name': 'Nombre',
+        'description': 'Descripción',
+        'beforeEarned': 'Antes de conseguirlo',
+        'earned': 'Al conseguirlo',
+        'suffixSingular': 'Unidad en singular',
+        'suffix': 'Unidad en plural',
+        'formatterOverride': 'Formato en este idioma',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesIssue(String issue, String limit) {
+    String _temp0 = intl.Intl.selectLogic(
+      issue,
+      {
+        'required': 'obligatorio',
+        'badNumber': 'tiene que ser un número entero',
+        'pointsRange': 'entre 1 y $limit',
+        'pointsStep': 'tiene que ser múltiplo de 5',
+        'tooLong': 'como mucho $limit caracteres',
+        'badId':
+            'solo letras sin acento, números, puntos, guiones y guiones bajos',
+        'duplicateId': 'otro elemento ya usa este ID',
+        'duplicateName': 'otro elemento ya se llama así',
+        'noLocales': 'añade al menos un idioma',
+        'stepsRange': 'tienen que ser 2 o más',
+        'scoreRangeOne': 'pon la mínima y la máxima, o ninguna',
+        'scoreRangeOrder': 'tiene que ser mayor que la mínima',
+        'recurrencePartial': 'falta este dato',
+        'recurrenceInvalid': 'no es válido; dura entre 5 minutos y 30 días',
+        'recurrenceOverlap': 'dura más que el tiempo entre dos comienzos',
+        'lockedField': 'ya no se puede cambiar',
+        'imageMissing': 'el icono ya no está en la biblioteca',
+        'imageFormat': 'el icono tiene que ser PNG o JPEG',
+        'imageSize': 'el icono tiene que medir $limit × $limit píxeles',
+        'inReview':
+            'está en un envío a revisión: sus textos no se pueden cambiar ahora',
+        'storeChanged': 'ha cambiado en la tienda desde que lo editaste',
+        'gone': 'ya no está en la tienda',
+        'notEnabled': 'la app no tiene juegos configurados en esta tienda',
+        'tooMany': 'como mucho $limit',
+        'totalPoints': 'entre todos, como mucho $limit puntos',
+        'memberMissing':
+            'un leaderboard del grupo todavía no existe en la tienda',
+        'appliesWithoutReview':
+            'Ya está publicado: esto puede cambiar para los jugadores sin pasar por revisión.',
+        'scoreRangeDeletes':
+            'Apple borra las puntuaciones que queden fuera del rango.',
+        'noImage': 'falta el icono: Apple lo pide para enviarlo a revisión',
+        'sharedItem': 'Lo comparten varias apps: el cambio les afecta a todas.',
+        'newVersion': 'Se creará una versión nueva con todos sus idiomas.',
+        'leaderboardWithoutSet':
+            'Si usas grupos, todos los leaderboards tienen que estar en uno.',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesOption(String option) {
+    String _temp0 = intl.Intl.selectLogic(
+      option,
+      {
+        'INTEGER': 'Número entero',
+        'DECIMAL_POINT_1_PLACE': '1 decimal',
+        'DECIMAL_POINT_2_PLACE': '2 decimales',
+        'DECIMAL_POINT_3_PLACE': '3 decimales',
+        'ELAPSED_TIME_MINUTE': 'Tiempo, hasta el minuto',
+        'ELAPSED_TIME_SECOND': 'Tiempo, hasta el segundo',
+        'ELAPSED_TIME_CENTISECOND': 'Tiempo, hasta la centésima',
+        'MONEY_EURO': 'Euros',
+        'MONEY_EURO_DECIMAL': 'Euros con céntimos',
+        'MONEY_DOLLAR': 'Dólares',
+        'MONEY_DOLLAR_DECIMAL': 'Dólares con céntimos',
+        'MONEY_POUND': 'Libras',
+        'MONEY_POUND_DECIMAL': 'Libras con céntimos',
+        'MONEY_FRANC': 'Francos',
+        'MONEY_FRANC_DECIMAL': 'Francos con céntimos',
+        'MONEY_KRONER': 'Coronas',
+        'MONEY_KRONER_DECIMAL': 'Coronas con céntimos',
+        'MONEY_YEN': 'Yenes',
+        'NUMERIC': 'Número',
+        'TIME_DURATION': 'Tiempo',
+        'CURRENCY': 'Moneda',
+        'BEST_SCORE': 'La mejor',
+        'MOST_RECENT_SCORE': 'La última',
+        'desc': 'De mayor a menor',
+        'asc': 'De menor a mayor',
+        'minutes': 'minutos',
+        'hours': 'horas',
+        'days': 'días',
+        'hourly': 'horas',
+        'daily': 'días',
+        'weekly': 'semanas',
+        'monthly': 'meses',
+        'other': '$option',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesLocked => 'Ya no se puede cambiar';
+
+  @override
+  String get gamesRecurring => 'Se repite';
+
+  @override
+  String get gamesRecurringHelp =>
+      'Las puntuaciones empiezan de cero cada vez.';
+
+  @override
+  String get gamesIcon => 'Icono';
+
+  @override
+  String get gamesZipIcon => 'Icono para el ZIP de Play Console';
+
+  @override
+  String get gamesIconInStore => 'El de la tienda';
+
+  @override
+  String gamesIconNone(int size) {
+    return 'PNG o JPEG de $size × $size';
+  }
+
+  @override
+  String get gamesIconMissing => 'Apple lo pide para enviarlo a revisión';
+
+  @override
+  String get gamesIconPick => 'Elegir';
+
+  @override
+  String get gamesIconUndo => 'Quitar';
+
+  @override
+  String get gamesIconAll => 'Usar en todos los idiomas';
+
+  @override
+  String get gamesGoogleIconNote =>
+      'Google no deja cambiarlo desde fuera: hazlo en Play Console.';
+
+  @override
+  String get gamesRemoveLocale => 'Quitar este idioma';
+
+  @override
+  String gamesCreateIn(String store) {
+    return 'Crear también en $store';
+  }
+
+  @override
+  String get gamesPair => 'Pareja en Google Play';
+
+  @override
+  String get gamesPairHelp => 'Solo sirve para verlos juntos en Store Desk.';
+
+  @override
+  String get gamesNoPair => 'Ninguna';
+
+  @override
+  String get gamesEditMembers => 'Elegir y ordenar leaderboards';
+
+  @override
+  String gamesOrderOf(String kind) {
+    return 'Orden: $kind';
+  }
+
+  @override
+  String gamesMembersOf(String name) {
+    return 'Leaderboards de «$name»';
+  }
+
+  @override
+  String gamesCreate(String name) {
+    return 'Crear «$name»';
+  }
+
+  @override
+  String gamesMoveUp(String name) {
+    return 'Subir $name';
+  }
+
+  @override
+  String gamesMoveDown(String name) {
+    return 'Bajar $name';
+  }
+
+  @override
+  String gamesConfirmTitle(String app) {
+    return '¿Aplicar los cambios de Juegos de $app?';
+  }
+
+  @override
+  String get gamesConfirmApple =>
+      'App Store: los textos e iconos quedan preparados para revisión, sin enviarlos.';
+
+  @override
+  String get gamesConfirmGoogle =>
+      'Google Play: los cambios quedan como borrador, sin publicar.';
+
+  @override
+  String get gamesSending => 'Enviando los cambios de Juegos';
+
+  @override
+  String gamesUnknown(String error) {
+    return 'No se sabe si llegó: $error. Revisa la tienda antes de repetir.';
+  }
+
+  @override
+  String gamesIconsLost(String locales) {
+    return 'No se pudo copiar el icono de $locales a la versión nueva: vuelve a elegirlo.';
+  }
+
+  @override
+  String get gamesNextApple =>
+      'En App Store queda añadirlo a revisión y enviarlo. Los primeros logros o leaderboards de una app van junto a una versión de la app.';
+
+  @override
+  String get gamesNextGoogle =>
+      'En Play Console queda publicar los cambios de Servicios de juegos de Play.';
+
+  @override
+  String get gamesDraftKept => 'Lo que no se aplicó sigue en el borrador.';
+
+  @override
+  String gamesHistoryName(String app) {
+    return 'Juegos: $app';
+  }
+
+  @override
+  String get gamesZip => 'ZIP de logros para Play Console';
+
+  @override
+  String get gamesZipIntro =>
+      'Lleva los logros nuevos con sus iconos, que Google no deja enviar desde Store Desk. Impórtalo en Play Console › Crecer › Servicios de juegos de Play › Configuración y gestión › Logros. No los apliques además desde aquí: se crearían dos veces.';
+
+  @override
+  String get gamesZipLocale => 'Idioma por defecto del juego';
+
+  @override
+  String gamesZipReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logros listos',
+      one: '1 logro listo',
+      zero: 'Ningún logro listo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesZipNoIcon => 'sin icono';
+
+  @override
+  String gamesZipIssue(String issue) {
+    String _temp0 = intl.Intl.selectLogic(
+      issue,
+      {
+        'noDefaultLocale': 'falta el idioma por defecto',
+        'comma': 'Google no admite comas ni saltos de línea en el archivo',
+        'notReady': 'tiene datos por corregir',
+        'iconSize': 'el icono tiene que medir 512 × 512',
+        'iconTooBig': 'el icono pesa demasiado',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesZipSave => 'Guardar ZIP';
+
+  @override
+  String gamesZipSaved(String path) {
+    return 'ZIP guardado: $path. Cuando lo importes, elimina esos logros del borrador.';
+  }
+
+  @override
+  String get gamesSetsShort => 'Grupos';
+
+  @override
+  String get gamesFilterClear => 'Quitar el filtro';
+
+  @override
+  String gamesRejected(String store) {
+    return '$store: rechazado';
+  }
+
+  @override
+  String get gamesDataEdit => 'Cambiar';
+
+  @override
+  String get gamesDataDone => 'Listo';
+
+  @override
+  String get gamesPairMenu => 'Emparejar con Google Play…';
+
+  @override
+  String gamesLocaleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count idiomas',
+      one: '1 idioma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesLocalesFlagged(int count) {
+    return '$count con avisos';
+  }
+
+  @override
+  String get gamesSummaryShown => 'Visible desde el principio';
+
+  @override
+  String get gamesSummaryOnce => 'Una sola vez';
+
+  @override
+  String get gamesSummaryRepeats => 'Varias veces';
+
+  @override
+  String gamesSummarySteps(String steps) {
+    return '$steps pasos';
+  }
+
+  @override
+  String get gamesSetupTitle => 'Trae los logros que ya tienes';
+
+  @override
+  String get gamesSetupBody =>
+      'Store Desk los lee de cada tienda. Nada cambia allí hasta que pulses Aplicar.';
+
+  @override
+  String gamesSetupRead(int achievements, int leaderboards) {
+    String _temp0 = intl.Intl.pluralLogic(
+      achievements,
+      locale: localeName,
+      other: '$achievements logros',
+      one: '1 logro',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      leaderboards,
+      locale: localeName,
+      other: '$leaderboards leaderboards',
+      one: '1 leaderboard',
+    );
+    return '$_temp0 y $_temp1 leídos';
+  }
+
+  @override
+  String get gamesSetupAppleKey => 'Con la clave de API que ya usas.';
+
+  @override
+  String get gamesSetupSave => 'Traer logros';
+
+  @override
+  String get gamesChangePlayId => 'Cambiar ID';
+
+  @override
+  String gamesNoIconIn(String locale) {
+    return 'Falta el icono en $locale';
+  }
+
+  @override
+  String get gamesFileMenu => 'Importar logros de un archivo…';
+
+  @override
+  String get gamesFileTitle => 'Importar logros en App Store';
+
+  @override
+  String get gamesFileIntro =>
+      'Crea y completa logros con un CSV que lleva una fila por logro e idioma. En los que ya existen solo entra lo que cambia, y una celda vacía no borra nada.';
+
+  @override
+  String get gamesFileIcons =>
+      'Elige a la vez el CSV y los iconos (PNG o JPEG de 1024 × 1024), o un ZIP con todo.';
+
+  @override
+  String get gamesFileTemplate => 'Guardar una plantilla';
+
+  @override
+  String gamesFileTemplateSaved(String path) {
+    return 'Plantilla guardada: $path';
+  }
+
+  @override
+  String get gamesFilePick => 'Elegir archivos…';
+
+  @override
+  String get gamesFilePickOther => 'Elegir otros…';
+
+  @override
+  String gamesFileRefused(String reason, String detail) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'noCsv': 'Falta el CSV con los logros.',
+        'manyCsv': 'Hay más de un CSV: $detail. Elige solo uno.',
+        'badZip':
+            'No se puede leer $detail: no es un ZIP válido o ocupa demasiado.',
+        'tooBig': '$detail es demasiado grande.',
+        'notUtf8': 'El CSV no está en UTF-8. Al guardarlo, elige «CSV UTF-8».',
+        'empty': 'El CSV está vacío.',
+        'missingColumns':
+            'Faltan columnas en la primera fila: $detail. La plantilla las trae todas.',
+        'badQuotes': 'Hay unas comillas sin cerrar en la línea $detail.',
+        'other': '$detail',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesFileFound(int count, int locales, int icons) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logros',
+      one: '1 logro',
+      zero: 'Nada que importar',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      locales,
+      locale: localeName,
+      other: '$locales idiomas',
+      one: '1 idioma',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      icons,
+      locale: localeName,
+      other: '$icons iconos',
+      one: '1 icono',
+    );
+    return '$_temp0 · $_temp1 · $_temp2';
+  }
+
+  @override
+  String gamesFileLine(int line, String text) {
+    return 'Línea $line: $text';
+  }
+
+  @override
+  String gamesFileIssue(String issue, String detail) {
+    String _temp0 = intl.Intl.selectLogic(
+      issue,
+      {
+        'noAchievement': 'falta el ID o el nombre interno; no se importa',
+        'badLocale':
+            'App Store no tiene el idioma «$detail»; ese logro no se importa',
+        'duplicateLocale': '$detail está repetido; ese logro no se importa',
+        'badYesNo':
+            'se esperaba «yes» o «no» ($detail); ese logro no se importa',
+        'conflict':
+            'no coincide con la fila de arriba ($detail); ese logro no se importa',
+        'repeated':
+            '«$detail» es el mismo logro que otro del archivo; solo cuenta el primero',
+        'unchanged': '«$detail» ya está igual en App Store',
+        'pending':
+            '«$detail» ya tiene estos cambios en el borrador; falta aplicarlos',
+        'locked': '«$detail» ya está publicado; sus puntos no cambian',
+        'iconNotFound': 'no está el icono «$detail»; se importa sin él',
+        'other': '$detail',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesFileNext =>
+      'Se añaden al borrador. Después puedes revisarlos, simular y aplicar.';
+
+  @override
+  String gamesFileImport(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importar $count logros',
+      one: 'Importar 1 logro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesFileAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count logros importados al borrador.',
+      one: '1 logro importado al borrador.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesFileNew => 'nuevo';
+
+  @override
+  String get gamesFileUpdates => 'ya existe, se actualiza';
+
+  @override
+  String get gamesReviewMenu => 'Añadir a revisión en App Store…';
+
+  @override
+  String get gamesReviewTitle => 'Añadir a un borrador de revisión';
+
+  @override
+  String get gamesReviewIntro =>
+      'Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras un elemento esté en el borrador, sus textos e iconos no se pueden cambiar.';
+
+  @override
+  String get gamesReviewTarget => 'Borrador';
+
+  @override
+  String gamesReviewExisting(String platform, String version, int count) {
+    String _temp0 = intl.Intl.selectLogic(
+      version,
+      {
+        'none': '',
+        'other': ', con la versión $version',
+      },
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+      zero: 'vacío',
+    );
+    return '$platform: el que ya hay$_temp0 · $_temp1';
+  }
+
+  @override
+  String gamesReviewCreate(String platform) {
+    return '$platform: uno nuevo';
+  }
+
+  @override
+  String get gamesReviewAnyPlatform => 'Sin plataforma';
+
+  @override
+  String get gamesReviewFirst =>
+      'Los primeros logros, leaderboards o grupos de una app tienen que ir con una versión de la app que use Game Center. Añade esa versión al mismo borrador en App Store Connect.';
+
+  @override
+  String gamesReviewAll(int count) {
+    return 'Todos los que están listos ($count)';
+  }
+
+  @override
+  String gamesReviewBlock(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'pending': 'Tiene cambios sin aplicar',
+        'noLocales': 'No tiene ningún idioma',
+        'noText': 'Le falta algún texto',
+        'noIcon': 'Le falta algún icono',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String gamesReviewTooMany(int count) {
+    return 'En este borrador caben $count más.';
+  }
+
+  @override
+  String get gamesReviewRequests => 'Peticiones que se harán';
+
+  @override
+  String gamesReviewAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count',
+      one: 'Añadir 1',
+      zero: 'Añadir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReviewSending => 'Añadiendo al borrador de revisión';
+
+  @override
+  String get gamesReviewNothing =>
+      'No hay nada que añadir: todo está publicado o ya está en un envío.';
+
+  @override
+  String gamesReviewDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos añadidos al borrador.',
+      one: '1 elemento añadido al borrador.',
+      zero: 'No se ha añadido nada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get gamesReviewNext =>
+      'Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».';
+
+  @override
+  String get gamesReviewNewDraft => 'Crear el borrador de revisión';
+
+  @override
+  String gamesReviewAdded(String name) {
+    return 'Añadido a revisión: $name';
+  }
 }

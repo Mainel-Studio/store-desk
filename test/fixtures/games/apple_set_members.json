@@ -1,0 +1,11 @@
+{
+  "data": [
+    {
+      "type": "gameCenterLeaderboards",
+      "id": "b1"
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

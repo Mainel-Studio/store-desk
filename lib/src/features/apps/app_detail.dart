@@ -5,6 +5,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../design_system/store_theme.dart';
 import '../../local_repositories.dart';
 import '../../providers.dart';
+import '../games/games_page.dart';
 import '../listing/listing_page.dart';
 import '../versions/screenshots_page.dart';
 import '../versions/versions_page.dart';
@@ -18,7 +19,7 @@ import '../../design_system/desk_layout.dart';
 
 /// Opciones disponibles para una app. La barra lateral las lista bajo el
 /// selector de app.
-enum AppOption { overview, pricing, texts, screenshots, versions }
+enum AppOption { overview, pricing, texts, screenshots, versions, games }
 
 extension AppOptionView on AppOption {
   /// Parte de la ficha de la tienda (textos e imágenes): en el menú van
@@ -32,6 +33,7 @@ extension AppOptionView on AppOption {
         AppOption.texts => l.navTexts,
         AppOption.screenshots => l.navScreenshots,
         AppOption.versions => l.navVersions,
+        AppOption.games => l.navGames,
       };
   IconData get icon => switch (this) {
         AppOption.overview => Icons.dashboard_outlined,
@@ -39,6 +41,7 @@ extension AppOptionView on AppOption {
         AppOption.texts => Icons.article_outlined,
         AppOption.screenshots => Icons.photo_library_outlined,
         AppOption.versions => Icons.new_releases_outlined,
+        AppOption.games => Icons.emoji_events_outlined,
       };
   IconData get selectedIcon => switch (this) {
         AppOption.overview => Icons.dashboard,
@@ -46,6 +49,7 @@ extension AppOptionView on AppOption {
         AppOption.texts => Icons.article,
         AppOption.screenshots => Icons.photo_library,
         AppOption.versions => Icons.new_releases,
+        AppOption.games => Icons.emoji_events,
       };
 }
 
@@ -207,6 +211,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
               AppOption.texts => ListingPage(app: app),
               AppOption.screenshots => ScreenshotsPage(app: app),
               AppOption.versions => VersionsPage(app: app),
+              AppOption.games => GamesPage(app: app),
             },
           ),
         ),

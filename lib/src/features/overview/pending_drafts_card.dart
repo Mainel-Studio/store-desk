@@ -19,6 +19,7 @@ String pendingDraftKindLabel(AppLocalizations l, PendingDraftKind kind) =>
       PendingDraftKind.texts => l.pendingKindTexts,
       PendingDraftKind.screenshots => l.pendingKindScreenshots,
       PendingDraftKind.release => l.pendingKindRelease,
+      PendingDraftKind.games => l.navGames,
     };
 
 /// Una línea con lo que falta por aplicar de [d]: «App Store: 2 idiomas,
@@ -49,6 +50,8 @@ String pendingDraftSummary(AppLocalizations l, PendingDraft d) {
     case PendingDraftKind.release:
       final text = l.pendingReleaseSummary(d.version ?? '');
       return stores.isEmpty ? text : '$text: $stores';
+    case PendingDraftKind.games:
+      return withStores(l.gamesPendingItems(d.items));
   }
 }
 
@@ -65,6 +68,8 @@ void openPendingDraft(WidgetRef ref, PendingDraft d) {
       openScreenshots(ref);
     case PendingDraftKind.release:
       ref.read(openVersionsRequestProvider.notifier).value++;
+    case PendingDraftKind.games:
+      ref.read(openGamesRequestProvider.notifier).value++;
   }
 }
 

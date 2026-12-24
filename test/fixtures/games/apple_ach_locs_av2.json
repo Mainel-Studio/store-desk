@@ -1,0 +1,53 @@
+{
+  "data": [
+    {
+      "type": "gameCenterAchievementLocalizations",
+      "id": "l1",
+      "attributes": {
+        "locale": "en-US",
+        "name": "First win",
+        "beforeEarnedDescription": "Win a game",
+        "afterEarnedDescription": "You won a game"
+      },
+      "relationships": {
+        "image": {
+          "data": {
+            "type": "gameCenterAchievementImages",
+            "id": "i1"
+          }
+        }
+      }
+    },
+    {
+      "type": "gameCenterAchievementLocalizations",
+      "id": "l2",
+      "attributes": {
+        "locale": "es-ES",
+        "name": "Primera victoria",
+        "beforeEarnedDescription": "Gana una partida",
+        "afterEarnedDescription": "Ganaste una partida"
+      },
+      "relationships": {
+        "image": {
+          "data": null
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "gameCenterAchievementImages",
+      "id": "i1",
+      "attributes": {
+        "imageAsset": {
+          "templateUrl": "https://is1-ssl.mzstatic.com/a/{w}x{h}bb.{f}",
+          "width": 1024,
+          "height": 1024
+        }
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

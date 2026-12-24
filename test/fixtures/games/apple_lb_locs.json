@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "type": "gameCenterLeaderboardLocalizations",
+      "id": "bl1",
+      "attributes": {
+        "locale": "en-US",
+        "name": "Weekly best",
+        "formatterSuffix": "points",
+        "formatterSuffixSingular": "point"
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

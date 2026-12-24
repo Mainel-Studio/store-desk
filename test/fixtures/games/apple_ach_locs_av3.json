@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "type": "gameCenterAchievementLocalizations",
+      "id": "l3",
+      "attributes": {
+        "locale": "en-US",
+        "name": "Marathon",
+        "beforeEarnedDescription": "Play 100 games",
+        "afterEarnedDescription": "You played 100 games"
+      },
+      "relationships": {
+        "image": {
+          "data": null
+        }
+      }
+    }
+  ],
+  "links": {
+    "self": "x"
+  }
+}

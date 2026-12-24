@@ -8,6 +8,7 @@ import '../accounts/admob_card.dart';
 import '../apps/app_icon.dart';
 import '../overview/overview_provider.dart';
 import 'demo_catalog.dart';
+import 'demo_games.dart';
 import 'demo_images.dart';
 
 // Modo demo (spec modo-demo): todo lo que la app leería de las tiendas, del
@@ -167,6 +168,24 @@ List<Override> demoOverrides() {
           ),
     )),
 
+    // Juegos: logros y leaderboards de ejemplo; tampoco escribe.
+    gameServiceOpsProvider.overrideWithValue((
+      readApple: (id) async => byApple(id)?.id == demoGamesAppId
+          ? demoAppleGames()
+          : GameSnapshot(store: Store.apple),
+      readGoogle: (_) async => demoGoogleGames(),
+      usesGameCenter: (_) async => false,
+      readReviewTargets: (_) async =>
+          (drafts: const <GameReviewDraft>[], platforms: const ['IOS']),
+      ops: GameOps(
+        apple: (w) async => readOnly(),
+        google: (w) async => readOnly(),
+        upload: (ops, bytes) async => readOnly(),
+        readLocales: (kind, id) async => readOnly(),
+        readVersion: (kind, id) async => readOnly(),
+      ),
+    )),
+
     // AdMob: una cuenta enlazada con su histórico en memoria.
     admobCanSyncProvider.overrideWithValue(true),
     admobLocalHistoryProvider.overrideWithValue(_DemoAdHistory(now)),
@@ -252,6 +271,7 @@ class _DemoStore extends LocalStore {
           releaseDrafts: {
             demoApps[0].id: demoReleaseDraft(demoApps[0].app),
           },
+          gameDrafts: {demoGamesAppId: demoGameDraft()},
           // Solo las dos primeras: pintar las imágenes lleva un momento y el
           // resto se pinta al abrir sus capturas.
           screenshots: {
