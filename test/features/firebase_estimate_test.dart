@@ -16,7 +16,7 @@ import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
 // Estimación con Firebase (spec estimacion-firebase): activarla en Cuentas y
-// verla en el Resumen sin sumarla.
+// verla en el Resumen.
 
 class _MemoryStore extends LocalStore {
   @override
@@ -201,15 +201,15 @@ void main() {
     ('escritorio', const Size(1280, 1800)),
     ('teléfono', const Size(390, 2600)),
   ]) {
-    testWidgets('el Resumen la enseña aparte del total ($name)',
-        (tester) async {
+    testWidgets('el total la incluye y dice cuánto es ($name)', (tester) async {
       await saved();
       await open(tester, const AllAppsOverviewPage(), size: size);
-      // 27 días publicados: Orbit a 30 y Tiles a 7, sin nada estimado.
-      expect(find.text('999'), findsOneWidget);
+      // 27 días publicados, Orbit a 30 y Tiles a 7, más 3 estimados a 30.
+      expect(find.text('1.089'), findsOneWidget);
       expect(
-          find.textContaining('Google Play: ~90 más estimadas del 21 dic al '
-              '23 dic · 1 de 2 apps'),
+          find.textContaining(
+              'Incluye ~90 estimadas con Firebase del 21 dic al '
+              '23 dic · 1 de 2 apps · Google Play'),
           findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -220,10 +220,10 @@ void main() {
     await saved();
     await open(tester, const AllAppsOverviewPage());
     // En el total falta Tiles: no se estima.
-    expect(find.textContaining('estimadas con Firebase'), findsNothing);
+    expect(find.textContaining('Línea discontinua al final'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('trend-group-app')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('estimadas con Firebase'), findsOneWidget);
+    expect(find.textContaining('Línea discontinua al final'), findsOneWidget);
     Focus.of(tester.element(find.byKey(const ValueKey('trend-chart'))))
         .requestFocus();
     await tester.pump();

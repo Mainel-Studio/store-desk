@@ -1960,7 +1960,7 @@
       }
     }
   },
-  "estimateNote": "~{value} more estimated, {from} to {through}",
+  "estimateNote": "Includes ~{value} estimated with Firebase, {from} to {through}",
   "@estimateNote": {
     "placeholders": {
       "value": {
@@ -1974,7 +1974,7 @@
       }
     }
   },
-  "estimateNoteDay": "~{value} more estimated for {day}",
+  "estimateNoteDay": "Includes ~{value} estimated with Firebase for {day}",
   "@estimateNoteDay": {
     "placeholders": {
       "value": {

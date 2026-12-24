@@ -8230,13 +8230,13 @@ abstract class AppLocalizations {
   /// No description provided for @estimateNote.
   ///
   /// In es, this message translates to:
-  /// **'~{value} más estimadas del {from} al {through}'**
+  /// **'Incluye ~{value} estimadas con Firebase del {from} al {through}'**
   String estimateNote(String value, String from, String through);
 
   /// No description provided for @estimateNoteDay.
   ///
   /// In es, this message translates to:
-  /// **'~{value} más estimadas del {day}'**
+  /// **'Incluye ~{value} estimadas con Firebase del {day}'**
   String estimateNoteDay(String value, String day);
 
   /// No description provided for @estimateApps.

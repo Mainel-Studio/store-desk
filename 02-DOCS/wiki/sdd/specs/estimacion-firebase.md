@@ -27,7 +27,9 @@ da al día siguiente.
   Analytics tenga procesado. Nunca el día en curso.
 - Cada estimación se multiplica por la proporción entre descargas y primeras aperturas de esa app en
   los últimos 28 días publicados.
-- Debajo de las descargas: «~120 más estimadas del 20 al 23 dic». Con varias apps, cuántas la tienen.
+- Las descargas del Resumen son las publicadas más las estimadas (Manel, 24 dic 2026). Debajo:
+  «Incluye ~120 estimadas con Firebase del 20 al 23 dic». Con varias apps, cuántas la tienen.
+- La comparación con el periodo anterior sigue usando solo días publicados.
 - En el gráfico por días, línea discontinua. Un total en el que falte alguna fuente no se estima.
 - El dato real sustituye a la estimación en cuanto llega.
 - Se lee a la vez que los informes. Un fallo se ve en Cuentas y conserva lo anterior.
@@ -43,7 +45,7 @@ iOS, ingresos, tramos semanales o mensuales del gráfico, widgets, CLI y MCP.
 ## Acceptance criteria
 - **CA1:** solo se estiman días posteriores al último publicado. *(`install_estimate_test`)*
 - **CA2:** el ajuste usa solo días publicados con Firebase, y sin bastantes no ajusta. *(idem)*
-- **CA3:** el total, el cambio y el efecto de los cambios no varían con la estimación. *(idem)*
+- **CA3:** el histórico, la comparación y el efecto de los cambios no varían con la estimación. *(idem)*
 - **CA4:** el token de Analytics es de solo lectura y solo viaja a Analytics. *(`analytics_client_test`)*
 - **CA5:** una propiedad que falla no borra lo que ya se sabía. *(`install_estimate_test`)*
 - **CA6:** activar, desactivar y el fallo se ven en Cuentas. *(`firebase_estimate_test`)*

@@ -5752,12 +5752,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String estimateNote(String value, String from, String through) {
-    return '~$value más estimadas del $from al $through';
+    return 'Incluye ~$value estimadas con Firebase del $from al $through';
   }
 
   @override
   String estimateNoteDay(String value, String day) {
-    return '~$value más estimadas del $day';
+    return 'Incluye ~$value estimadas con Firebase del $day';
   }
 
   @override

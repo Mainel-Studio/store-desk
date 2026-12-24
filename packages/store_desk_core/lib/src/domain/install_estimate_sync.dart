@@ -72,8 +72,8 @@ Future<({FirstOpens data, Object? error})> syncFirstOpens({
   );
 }
 
-/// Las descargas estimadas de un periodo, para enseñarlas junto a las reales
-/// sin sumarlas.
+/// Las descargas estimadas de un periodo, para sumarlas a las publicadas y
+/// decir cuántas son.
 class EstimatedDownloads {
   const EstimatedDownloads({
     required this.value,
@@ -108,23 +108,26 @@ EstimatedDownloads? sumEstimates(Iterable<LinkedApp> apps,
     for (final a in apps)
       if (a.googlePackage case final pkg? when pkg.isNotEmpty) pkg,
   };
-  var total = 0.0, counted = 0;
+  var total = 0, counted = 0;
   DateTime? from, through;
   for (final pkg in packages) {
     var any = false;
+    var own = 0.0;
     for (final MapEntry(key: day, value: n)
         in (estimates[pkg] ?? const <DateTime, double>{}).entries) {
       if (day.isBefore(window.from) || day.isAfter(window.through)) continue;
       any = true;
-      total += n;
+      own += n;
       if (from == null || day.isBefore(from)) from = day;
       if (through == null || day.isAfter(through)) through = day;
     }
     if (any) counted++;
+    // Redondeada por app: el total es la suma de lo que se ve en cada una.
+    total += own.round();
   }
   if (from == null || through == null) return null;
   return EstimatedDownloads(
-      value: total.round(),
+      value: total,
       from: from,
       through: through,
       apps: counted,

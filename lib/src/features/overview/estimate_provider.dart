@@ -11,8 +11,8 @@ import 'overview_provider.dart';
 import 'trend_labels.dart' show shortDay;
 
 // Estimación de descargas recientes con Firebase (spec estimacion-firebase).
-// Va aparte del histórico real: ni los totales, ni las comparaciones, ni los
-// widgets la usan.
+// Se guarda aparte del histórico real. Solo se suma al enseñar las descargas
+// del Resumen: ni las comparaciones ni los widgets la usan.
 
 final _log = deskLogger('sync');
 
@@ -174,8 +174,13 @@ final estimatedDownloadsProvider = Provider.autoDispose
       ref.watch(downloadEstimatesProvider), window);
 });
 
-/// «~120 más estimadas del 20 al 23 dic». En varias apps de las que solo
-/// algunas tienen Firebase, dice cuántas.
+/// Las descargas que se enseñan: las publicadas más las estimadas. La nota de
+/// [estimateNote] dice cuántas son estimadas.
+int? withEstimate(int? published, EstimatedDownloads? e) =>
+    e == null ? published : (published ?? 0) + e.value;
+
+/// «Incluye ~120 estimadas con Firebase del 20 al 23 dic». En varias apps de
+/// las que solo algunas tienen Firebase, dice cuántas.
 String estimateNote(AppLocalizations l, EstimatedDownloads e) {
   final value = NumberFormat.decimalPattern(l.localeName).format(e.value);
   final through = shortDay(l, e.through);

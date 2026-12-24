@@ -126,11 +126,11 @@ class OverviewTotals extends ConsumerWidget {
         : chosen == TrendMetric.ads && ads == null
             ? TrendMetric.downloads
             : chosen;
-    final downloads = figures?.downloads;
     final window = this.window;
     final estimate = window == null
         ? null
         : ref.watch(estimatedDownloadsProvider((appId, window)));
+    final downloads = withEstimate(figures?.downloads, estimate);
     final revenue = figures?.revenue;
     final card = DecoratedBox(
       decoration: BoxDecoration(
@@ -194,7 +194,7 @@ class OverviewTotals extends ConsumerWidget {
               // En los totales hay varias tiendas: se dice de cuál es.
               downloadsEstimate: estimate == null
                   ? null
-                  : '${Store.google.label}: ${estimateNote(l, estimate)}',
+                  : '${estimateNote(l, estimate)} · ${Store.google.label}',
               downloadsChange: figures.downloadsChange,
               revenueChange: figures.revenueChange,
               extra: ads == null

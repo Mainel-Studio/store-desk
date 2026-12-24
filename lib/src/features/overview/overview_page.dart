@@ -366,13 +366,12 @@ class _CardBand extends ConsumerWidget {
   }
 
   /// Los días de Google Play que faltan, estimados con Firebase.
-  String? _estimate(WidgetRef ref, AppLocalizations l) {
+  EstimatedDownloads? _estimate(WidgetRef ref) {
     final appId = adsAppId, window = adsWindow?.current;
     if (store.store != Store.google || appId == null || window == null) {
       return null;
     }
-    final e = ref.watch(estimatedDownloadsProvider((appId, window)));
-    return e == null ? null : estimateNote(l, e);
+    return ref.watch(estimatedDownloadsProvider((appId, window)));
   }
 
   List<Widget> _figures(BuildContext context, WidgetRef ref) {
@@ -381,7 +380,8 @@ class _CardBand extends ConsumerWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final linked = store.linked;
     final rangeMetric = portfolio?[store.store];
-    final downloads = rangeMetric?.downloads;
+    final estimate = _estimate(ref);
+    final downloads = withEstimate(rangeMetric?.downloads, estimate);
     final revenue = rangeMetric?.revenue;
     final range = portfolio != null;
     final inactive = !store.linked ||
@@ -454,7 +454,7 @@ class _CardBand extends ConsumerWidget {
         revenuePartial: rangeMetric?.revenuePartial ?? false,
         downloadsThrough: rangeMetric?.downloadsThrough,
         revenueThrough: rangeMetric?.revenueThrough,
-        downloadsEstimate: _estimate(ref, l),
+        downloadsEstimate: estimate == null ? null : estimateNote(l, estimate),
         downloadsChange:
             range ? rangeMetric?.downloadsChange : store.downloadsChange,
         revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
@@ -556,7 +556,7 @@ class OverviewMetricPair extends StatelessWidget {
   final DateTime? downloadsThrough;
   final DateTime? revenueThrough;
 
-  /// Lo que se estima de más, ya en texto; no está sumado en [downloads].
+  /// Cuántas de [downloads] son estimadas, ya en texto.
   final String? downloadsEstimate;
 
   final Metric<int> downloads;
@@ -599,7 +599,6 @@ class OverviewMetricPair extends StatelessWidget {
                       if (downloadsThrough case final day?)
                         l.overviewDataUntil(_day(l, day)),
                     ].join(' · ').nullIfEmpty,
-                    // En su línea: no es parte de la cifra.
                     downloadsEstimate,
                   ].nonNulls.join('\n').nullIfEmpty,
                   show: (v) =>
