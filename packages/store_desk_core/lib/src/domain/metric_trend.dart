@@ -32,6 +32,7 @@ class TrendSource {
     required this.appId,
     required this.store,
     required List<Span<double>> spans,
+    this.estimates = const {},
   })  : _days = {
           for (final s in spans)
             if (s.singleDay) s.from: s.value,
@@ -45,6 +46,10 @@ class TrendSource {
   final String appId;
   final Store store;
   final Map<DateTime, double> _days;
+
+  /// Días posteriores al último publicado, estimados con Firebase. No entran
+  /// en ninguna suma ni comparación: solo se dibujan aparte.
+  final Map<DateTime, double> estimates;
 
   /// Meses o años de Apple que no se pueden repartir por días.
   final List<Span<double>> _blocks;
@@ -113,11 +118,14 @@ List<TrendSource> trendSources({
   required AdHistory? ads,
   required TrendMetric metric,
   required RateTableVersion table,
+  Map<String, Map<DateTime, double>> googleEstimates = const {},
 }) {
   final out = <TrendSource>[];
-  void add(String appId, Store store, List<Span<double>> spans) {
+  void add(String appId, Store store, List<Span<double>> spans,
+      [Map<DateTime, double> estimates = const {}]) {
     if (spans.isEmpty) return;
-    out.add(TrendSource(appId: appId, store: store, spans: spans));
+    out.add(TrendSource(
+        appId: appId, store: store, spans: spans, estimates: estimates));
   }
 
   List<Span<double>> usd(MetricSeries<Map<String, double>> s) => [
@@ -160,7 +168,10 @@ List<TrendSource> trendSources({
               : [
                   for (final s in product.downloads.spans)
                     Span(s.from, s.through, s.value.toDouble()),
-                ]);
+                ],
+          metric == TrendMetric.downloads && history.store == Store.google
+              ? googleEstimates[id] ?? const {}
+              : const {});
     }
   }
   return out;
@@ -189,8 +200,13 @@ class TrendPoint {
 /// Una línea: el total, una tienda ([store]), una app ([appId]) o el resto de
 /// las apps ([others]).
 class TrendLine {
-  const TrendLine(this.points, {this.store, this.appId, this.others = false});
+  const TrendLine(this.points,
+      {this.store, this.appId, this.others = false, this.estimates = const {}});
   final List<TrendPoint> points;
+
+  /// Valor estimado de los puntos sin dato que se pueden estimar, por su
+  /// posición. Solo por días.
+  final Map<int, double> estimates;
   final Store? store;
   final String? appId;
   final bool others;
@@ -295,6 +311,32 @@ TrendPoint _point(
   return TrendPoint(total, complete: complete);
 }
 
+/// El valor estimado de cada día de [buckets] sin dato. Un día en el que a
+/// alguna fuente le falta el dato y también la estimación no se estima: el
+/// total parecería una caída.
+Map<int, double> _estimates(
+    Iterable<TrendSource> sources, List<DayWindow> buckets) {
+  final out = <int, double>{};
+  for (final (i, b) in buckets.indexed) {
+    var total = 0.0;
+    var estimated = false, whole = true;
+    for (final s in sources) {
+      if (s.first.isAfter(b.from)) continue;
+      if (s._days[b.from] case final v?) {
+        total += v;
+      } else if (s.estimates[b.from] case final v?) {
+        total += v;
+        estimated = true;
+      } else {
+        whole = false;
+        break;
+      }
+    }
+    if (whole && estimated) out[i] = total;
+  }
+  return out;
+}
+
 /// Un año antes; el 29 de febrero pasa a ser 28.
 DateTime _yearBefore(DateTime d) {
   final end = DateTime.utc(d.year - 1, d.month + 1, 0).day;
@@ -331,16 +373,24 @@ MetricTrend buildTrend({
   final buckets = _split(window, bucket);
   List<TrendPoint> points(Iterable<TrendSource> part) =>
       [for (final b in buckets) _point(part, b, bucket)];
+  TrendLine line(Iterable<TrendSource> part,
+          {Store? store, String? appId, bool others = false}) =>
+      TrendLine(points(part),
+          store: store,
+          appId: appId,
+          others: others,
+          estimates:
+              bucket == TrendBucket.day ? _estimates(part, buckets) : const {});
 
   final lines = <TrendLine>[];
   switch (grouping) {
     case TrendGrouping.total:
-      if (live.isNotEmpty) lines.add(TrendLine(points(live)));
+      if (live.isNotEmpty) lines.add(line(live));
     case TrendGrouping.store:
       for (final store in Store.values) {
         final part = live.where((s) => s.store == store);
         if (part.isNotEmpty) {
-          lines.add(TrendLine(points(part), store: store));
+          lines.add(line(part, store: store));
         }
       }
     case TrendGrouping.app:
@@ -359,11 +409,10 @@ MetricTrend buildTrend({
         // color al cambiar de periodo.
         ..sort((a, b) => appOrder.indexOf(a).compareTo(appOrder.indexOf(b)));
       for (final id in top) {
-        lines.add(
-            TrendLine(points(live.where((s) => s.appId == id)), appId: id));
+        lines.add(line(live.where((s) => s.appId == id), appId: id));
       }
       final rest = live.where((s) => !top.contains(s.appId));
-      if (rest.isNotEmpty) lines.add(TrendLine(points(rest), others: true));
+      if (rest.isNotEmpty) lines.add(line(rest, others: true));
   }
 
   List<TrendPoint>? previous;

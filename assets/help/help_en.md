@@ -103,6 +103,34 @@ If it says there are no reports from the last 7 days, check the number. If it sa
 
 To read Google **revenue**, the service account also needs the account permission **View financial data** in Play Console. Without it, downloads and ratings work, but revenue does not.
 
+## Google Play: estimate with Firebase
+
+Google takes several days to publish downloads. If your Android app uses Firebase, Store Desk can estimate the missing days. It is optional and you only set it up once.
+
+**1. Enable the APIs in Google Cloud**
+
+1. In Google Cloud, pick at the top the project of the service account you use in Store Desk.
+2. In **APIs & Services › Library**, search for **Google Analytics Data API** and click **Enable**.
+3. Do the same with **Google Analytics Admin API**.
+
+**2. Copy the service account's email**
+
+In **Settings › Accounts › Google Play Console**, next to **Estimate with Firebase**, click **Copy email**. It ends in `.iam.gserviceaccount.com`.
+
+**3. Give it access in Google Analytics**
+
+1. In Google Analytics, pick your app's property. There is one per Firebase project.
+2. Go to **Admin** and, under **Property**, open **Access Management**. You need to be an administrator of the property.
+3. Click **+ › Add users** and paste the email.
+4. Clear the email notification, pick the **Viewer** role and click **Add**.
+5. Repeat for each property. If several are in the same Analytics account, you can do it once in the **Access Management** of the **Account**, which gives access to all of them.
+
+**4. Turn it on in Store Desk**
+
+In **Settings › Accounts › Google Play Console**, next to **Estimate with Firebase**, click **Turn on**. Store Desk recognizes each app by its package. If you give access to another property later, click **Check again**.
+
+> If Analytics rejects the email, check that you copied it correctly and try again after a few minutes. If an app is not in Analytics, check in the Firebase console, under **Project settings › Integrations**, that Google Analytics is enabled. If you enable it now, there is only data from that moment on.
+
 ## Local copy of reports
 
 Reports already downloaded are kept on this device and only missing ones are requested. **Delete local copy** makes Store Desk download them again. Careful: Apple keeps daily and monthly reports only for a limited time; reports the store no longer has cannot be recovered.
@@ -154,6 +182,7 @@ With «All apps» picked, **Overview** shows the totals for all your apps and a 
 - **Changes in this period**: what you applied from Store Desk, numbered on the chart too, with the daily average of the 7 days before and the 7 days after in that app and those stores. The date is when it was sent: a version or new texts can go live later. The difference shows what happened, not why.
 - **Revenue** is always revenue minus refunds, on every screen.
 - **Google Play downloads** count every install, reinstalls included.
+- **Estimated downloads**: if you turn on the estimate with Firebase, below the downloads you see how many more are calculated for the days Google Play has not published yet. In the 7-day and 30-day charts they use a dashed line. Firebase counts the first time the app is opened after installing it, not the download, and Store Desk adjusts it with how much the two figures have differed in each app's recent weeks. They are not added to the total or used in comparisons or widgets, and they go away when Google's figure arrives.
 - **Rating**: on the App Store, the average of the countries where you have downloads; on Google Play, the average Google reports; on Microsoft Store, the average of all star ratings.
 - **Microsoft Store**: app downloads and revenue from the app and its add-ons, without taxes and in US dollars. Microsoft doesn't give refunds in its API, so they are not subtracted.
 - Only the cards of the stores the app is in are shown. If a store is linked but its account is not connected, the card says so.
@@ -543,6 +572,7 @@ Widgets use the data saved on the device: open Store Desk now and then so they s
 - **Google daily limit**: Google limits queries and saved changes per day. They reset at midnight in California (around 9:00 in Spain).
 - **My apps are not listed**: enable the Google Play Developer Reporting API or type the package by hand.
 - **No Google revenue**: the service account lacks the «View financial data» permission.
+- **The estimate with Firebase shows an error**: if it says an API has not been used or is disabled, enable it in the Google Cloud project it names and wait a few minutes. If no app matches, give the service account viewer access to the Google Analytics property of each Firebase project.
 
 ## Microsoft Store
 

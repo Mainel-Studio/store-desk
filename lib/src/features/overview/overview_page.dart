@@ -10,6 +10,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../providers.dart';
 import 'admob_overview.dart';
+import 'estimate_provider.dart';
 import 'overview_provider.dart';
 import 'overview_totals.dart';
 import 'pending_drafts_card.dart';
@@ -135,6 +136,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                 appId: id,
                 period: _period,
                 total: portfolio.total,
+                window: portfolio.window,
                 ads: ref.watch(adsAppTotalProvider((id, ads!)))),
           ),
         ],
@@ -363,6 +365,16 @@ class _CardBand extends ConsumerWidget {
     );
   }
 
+  /// Los días de Google Play que faltan, estimados con Firebase.
+  String? _estimate(WidgetRef ref, AppLocalizations l) {
+    final appId = adsAppId, window = adsWindow?.current;
+    if (store.store != Store.google || appId == null || window == null) {
+      return null;
+    }
+    final e = ref.watch(estimatedDownloadsProvider((appId, window)));
+    return e == null ? null : estimateNote(l, e);
+  }
+
   List<Widget> _figures(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
@@ -442,6 +454,7 @@ class _CardBand extends ConsumerWidget {
         revenuePartial: rangeMetric?.revenuePartial ?? false,
         downloadsThrough: rangeMetric?.downloadsThrough,
         revenueThrough: rangeMetric?.revenueThrough,
+        downloadsEstimate: _estimate(ref, l),
         downloadsChange:
             range ? rangeMetric?.downloadsChange : store.downloadsChange,
         revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
@@ -518,6 +531,7 @@ class OverviewMetricPair extends StatelessWidget {
     this.revenuePartial = false,
     this.downloadsThrough,
     this.revenueThrough,
+    this.downloadsEstimate,
     this.downloadsChange,
     this.revenueChange,
     this.extra,
@@ -541,6 +555,9 @@ class OverviewMetricPair extends StatelessWidget {
   /// as "Data up to" instead of a partial warning.
   final DateTime? downloadsThrough;
   final DateTime? revenueThrough;
+
+  /// Lo que se estima de más, ya en texto; no está sumado en [downloads].
+  final String? downloadsEstimate;
 
   final Metric<int> downloads;
   final Metric<Revenue> revenue;
@@ -577,10 +594,14 @@ class OverviewMetricPair extends StatelessWidget {
                   difference: (v) =>
                       NumberFormat.decimalPattern(l.localeName).format(v),
                   note: (_) => [
-                    if (downloadsPartial) l.portfolioPartial,
-                    if (downloadsThrough case final day?)
-                      l.overviewDataUntil(_day(l, day)),
-                  ].join(' · ').nullIfEmpty,
+                    [
+                      if (downloadsPartial) l.portfolioPartial,
+                      if (downloadsThrough case final day?)
+                        l.overviewDataUntil(_day(l, day)),
+                    ].join(' · ').nullIfEmpty,
+                    // En su línea: no es parte de la cifra.
+                    downloadsEstimate,
+                  ].nonNulls.join('\n').nullIfEmpty,
                   show: (v) =>
                       NumberFormat.decimalPattern(l.localeName).format(v),
                 )),

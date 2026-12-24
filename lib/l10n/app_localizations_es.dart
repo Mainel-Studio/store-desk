@@ -5749,4 +5749,59 @@ class AppLocalizationsEs extends AppLocalizations {
   String gamesReviewAdded(String name) {
     return 'Añadido a revisión: $name';
   }
+
+  @override
+  String estimateNote(String value, String from, String through) {
+    return '~$value más estimadas del $from al $through';
+  }
+
+  @override
+  String estimateNoteDay(String value, String day) {
+    return '~$value más estimadas del $day';
+  }
+
+  @override
+  String estimateApps(int apps, int total) {
+    return '$apps de $total apps';
+  }
+
+  @override
+  String trendEstimatePoint(String value) {
+    return '~$value (estimado)';
+  }
+
+  @override
+  String get trendEstimateNote =>
+      'Línea discontinua al final: descargas de Google Play estimadas con Firebase.';
+
+  @override
+  String get firebaseEstimate => 'Estimación con Firebase';
+
+  @override
+  String get firebaseEstimateHelp =>
+      'Estima las descargas de los días que Google aún no ha publicado. Añade antes esta cuenta como lector en Google Analytics.';
+
+  @override
+  String firebaseEstimateOn(String apps) {
+    return 'Activada en: $apps';
+  }
+
+  @override
+  String get firebaseEstimateNoApps =>
+      'Ninguna app coincide con las propiedades de Google Analytics que ve esta cuenta. Añádela como lector en la propiedad de cada proyecto de Firebase.';
+
+  @override
+  String get firebaseEstimateTurnOn => 'Activar';
+
+  @override
+  String get firebaseEstimateTurnOff => 'Desactivar';
+
+  @override
+  String get firebaseEstimateCheck => 'Volver a comprobar';
+
+  @override
+  String get firebaseEstimateCopyEmail => 'Copiar email';
+
+  @override
+  String get firebaseEstimateEmailCopied => 'Email copiado';
 }

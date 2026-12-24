@@ -8,6 +8,7 @@ import '../../design_system/store_theme.dart';
 import '../../l10n.dart';
 import '../../local_repositories.dart';
 import 'admob_overview.dart';
+import 'estimate_provider.dart';
 import 'overview_page.dart'
     show OverviewMetricPair, OverviewUsdKpi, adsNote, usdChange;
 import 'trend_changes.dart';
@@ -84,6 +85,7 @@ class OverviewTotals extends ConsumerWidget {
     this.appId,
     required this.period,
     required this.total,
+    this.window,
     this.ads,
     this.loading = false,
     this.failed = false,
@@ -96,6 +98,9 @@ class OverviewTotals extends ConsumerWidget {
 
   /// Null mientras no hay cifras del periodo.
   final PortfolioMetrics? total;
+
+  /// Los días de [total].
+  final PortfolioWindow? window;
   final AdsFigure? ads;
   final bool loading;
   final bool failed;
@@ -122,6 +127,10 @@ class OverviewTotals extends ConsumerWidget {
             ? TrendMetric.downloads
             : chosen;
     final downloads = figures?.downloads;
+    final window = this.window;
+    final estimate = window == null
+        ? null
+        : ref.watch(estimatedDownloadsProvider((appId, window)));
     final revenue = figures?.revenue;
     final card = DecoratedBox(
       decoration: BoxDecoration(
@@ -182,6 +191,10 @@ class OverviewTotals extends ConsumerWidget {
               revenuePartial: figures.revenuePartial,
               downloadsThrough: figures.downloadsThrough,
               revenueThrough: figures.revenueThrough,
+              // En los totales hay varias tiendas: se dice de cuál es.
+              downloadsEstimate: estimate == null
+                  ? null
+                  : '${Store.google.label}: ${estimateNote(l, estimate)}',
               downloadsChange: figures.downloadsChange,
               revenueChange: figures.revenueChange,
               extra: ads == null

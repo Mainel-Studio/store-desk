@@ -4,6 +4,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 import '../../providers.dart';
 import '../accounts/admob_association.dart';
 import 'admob_overview.dart' show adsRateTable;
+import 'estimate_provider.dart';
 import 'overview_provider.dart';
 
 // Datos del gráfico del Resumen (spec grafico-resumen). Todo sale del
@@ -47,6 +48,9 @@ final trendSourcesProvider = Provider.autoDispose
     metric: metric,
     // La misma tabla que las cifras de encima.
     table: adsRateTable(data, app?.settings.rateTableId),
+    googleEstimates: metric == TrendMetric.downloads
+        ? ref.watch(downloadEstimatesProvider)
+        : const {},
   );
 });
 

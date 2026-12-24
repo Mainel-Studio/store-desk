@@ -520,3 +520,14 @@ topic: sdd
 - **Añadir a un borrador de envío no es enviarlo** (2026-12-24, pedido por Manel): sigue sin haber ninguna
   petición que envíe a revisión. Se reutiliza el borrador que haya, porque uno sin enviar parece que no se
   puede borrar con la API.
+
+## 2026-12-24 — Estimación de descargas con Firebase (spec estimacion-firebase)
+
+- **Fuente: `first_open` de Google Analytics**, aprobada por Manel. No hay otra API oficial con descargas
+  más recientes, y leer Play Console con la sesión de una persona se descartó: no es una API.
+- **Aparte del histórico real**: no entra en totales, comparaciones, efecto de los cambios ni widgets.
+- **Se ajusta por app** con la proporción de los últimos 28 días publicados; sin al menos 7 días y 20
+  aperturas no se ajusta.
+- **Se activa a mano** en la tarjeta de Google Play: sin permiso en Analytics solo daría errores. No es
+  otra conexión del registro porque usa la misma cuenta de servicio y no tiene credencial propia.
+- **En la demo no sale**: sus informes llegan hasta ayer.
