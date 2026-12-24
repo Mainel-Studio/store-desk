@@ -8226,6 +8226,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadido a revisión: {name}'**
   String gamesReviewAdded(String name);
+
+  /// No description provided for @viewOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Modo consulta'**
+  String get viewOnly;
+
+  /// No description provided for @viewOnlyHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo en este dispositivo: ves descargas, ingresos, precios y fichas, sin poder editarlos ni enviar nada a las tiendas. Usa las mismas claves.'**
+  String get viewOnlyHelp;
+
+  /// No description provided for @viewOnlyEnableEditing.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar edición'**
+  String get viewOnlyEnableEditing;
+
+  /// No description provided for @coreViewOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El modo consulta está activado: no se envía nada a las tiendas.'**
+  String get coreViewOnly;
+
+  /// No description provided for @gamesDataView.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get gamesDataView;
 }
 
 class _AppLocalizationsDelegate

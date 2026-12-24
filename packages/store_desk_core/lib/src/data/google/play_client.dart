@@ -16,6 +16,7 @@ import '../../ports/price_writing.dart';
 import '../../ports/catalog_reading.dart';
 import '../../ports/store_readers.dart';
 import '../../core/api_exception.dart';
+import '../../core/view_only.dart';
 import '../retry_policy.dart';
 
 /// Cliente mínimo de la Google Play Android Publisher API v3.
@@ -31,7 +32,9 @@ class PlayClient
         GoogleCatalogSource,
         PriceSender {
   PlayClient(this.creds,
-      {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
+      {http.Client? httpClient,
+      Future<void> Function(Duration)? retryDelay,
+      this.viewOnly})
       : _http = httpClient ?? http.Client(),
         _retryDelay = retryDelay ?? Future<void>.delayed;
 
@@ -39,6 +42,10 @@ class PlayClient
   final Future<void> Function(Duration) _retryDelay;
 
   final GoogleCredentials creds;
+
+  /// Modo consulta: mientras sea cierto, no se envía ningún cambio. Leer sí
+  /// abre y borra ediciones, que no cambian nada en la tienda.
+  final ViewOnlyCheck? viewOnly;
   final http.Client _http;
   static const _base =
       'https://androidpublisher.googleapis.com/androidpublisher/v3/applications';
@@ -113,6 +120,7 @@ class PlayClient
   /// exactamente la que muestra Simular.
   Future<Map<String, dynamic>> send(WriteRequest w,
       {Future<void> Function()? beforeWrite}) async {
+    ensureCanWrite(viewOnly, w.method);
     // El token solo viaja a la API de Google Play.
     if (!w.url.startsWith('$_base/')) {
       throw ArgumentError.value(w.url, 'url', 'no es de Google Play');
@@ -143,6 +151,7 @@ class PlayClient
   /// (`androidpublisher`) y solo viaja a [gamesBase].
   Future<Map<String, dynamic>> gamesCall(
       String method, String url, Map<String, dynamic>? body) async {
+    ensureCanWrite(viewOnly, method);
     final uri = Uri.tryParse(url);
     if (uri == null || !url.startsWith('$gamesBase/')) {
       throw ArgumentError.value(url, 'url', 'no es de Play Games');
@@ -549,6 +558,7 @@ class PlayClient
   /// Sube una captura al final de su tipo (el orden es el de subida).
   Future<GoogleShot> uploadShot(String packageName, String editId, String lang,
       String type, List<int> bytes, String mimeType) async {
+    ensureCanWrite(viewOnly, 'POST');
     if (!kGoogleImageTypes.contains(type)) {
       throw ArgumentError.value(type, 'type');
     }
@@ -598,6 +608,7 @@ class PlayClient
   Future<String> uploadBundle(
       String packageName, String editId, GoogleBundleFile file,
       {void Function(int sent, int total)? onBytes}) async {
+    ensureCanWrite(viewOnly, 'POST');
     final f = File(file.path);
     final int size;
     final String? digest;

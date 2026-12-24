@@ -18,6 +18,7 @@ import '../../ports/catalog_reading.dart';
 import '../../ports/store_readers.dart';
 import '../../core/desk_log.dart';
 import '../../core/api_exception.dart';
+import '../../core/view_only.dart';
 import '../retry_policy.dart';
 
 final _log = deskLogger('http');
@@ -42,11 +43,16 @@ Future<bool?> gameCenterInLookup(String appId, {http.Client? client}) async {
 /// usando el mismo [_get] / [send].
 class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   AscClient(this.creds,
-      {http.Client? httpClient, Future<void> Function(Duration)? retryDelay})
+      {http.Client? httpClient,
+      Future<void> Function(Duration)? retryDelay,
+      this.viewOnly})
       : _http = httpClient ?? http.Client(),
         _retryDelay = retryDelay ?? Future<void>.delayed;
 
   final AppleCredentials creds;
+
+  /// Modo consulta: mientras sea cierto, no se envía ningún cambio.
+  final ViewOnlyCheck? viewOnly;
   final http.Client _http;
 
   /// Espera entre reintentos (429, 503...); sustituible en tests.
@@ -125,6 +131,7 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   /// [subscriptionPriceRequest]: exactamente la que muestra Simular.
   Future<Map<String, dynamic>> send(WriteRequest w,
       {Future<void> Function()? beforeWrite}) async {
+    ensureCanWrite(viewOnly, w.method);
     // El token solo viaja a App Store Connect.
     final uri = _ascUri(w.url);
     // Reintentos ante 429/503 (y 5xx o red si no es POST): ver retry_policy.
@@ -1556,6 +1563,7 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   /// Sube los bytes a las URL de la reserva. No lleva el token: son URL
   /// firmadas de Apple, y solo se aceptan https de `*.apple.com`.
   Future<void> uploadParts(List<UploadOperation> ops, List<int> bytes) async {
+    ensureCanWrite(viewOnly, 'PUT');
     for (final o in ops) {
       final uri = Uri.tryParse(o.url);
       if (uri == null ||

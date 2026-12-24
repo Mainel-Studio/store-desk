@@ -176,6 +176,22 @@ void main() {
       expect(store.data.appleVendorNumber, '123');
     });
 
+    test('el modo consulta se guarda, y si no se puede vuelve a como estaba',
+        () async {
+      final settings = c.read(settingsStoreProvider);
+      await settings.setViewOnly(true);
+      expect(store.data.viewOnly, isTrue);
+      expect(LocalData.fromJson(store.data.toJson()).viewOnly, isTrue);
+      expect(LocalData.fromJson(const {}).viewOnly, isFalse);
+      // Recordar la app abierta o un acceso a informes no lo desactiva.
+      expect(store.data.withSelection('a', null).viewOnly, isTrue);
+      expect(store.data.withReportAccess().viewOnly, isTrue);
+      expect(c.read(viewOnlyProvider), isTrue);
+      store.fail = true;
+      await expectLater(settings.setViewOnly(false), throwsStateError);
+      expect(c.read(viewOnlyProvider), isTrue);
+    });
+
     test('si no se guarda, el servidor MCP vuelve a como estaba', () async {
       final settings = c.read(settingsStoreProvider);
       store.fail = true;

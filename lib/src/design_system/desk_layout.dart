@@ -575,3 +575,19 @@ class DeskStatusLabel extends StatelessWidget {
     ]);
   }
 }
+
+/// Controls shown for reading only: no pointer, no focus, no semantic
+/// actions. The page around them still scrolls. With [inert] off, [child] is
+/// left as is.
+class DeskInert extends StatelessWidget {
+  const DeskInert({super.key, required this.inert, required this.child});
+
+  final bool inert;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExcludeFocus(
+        excluding: inert,
+        child: IgnorePointer(ignoring: inert, child: child),
+      );
+}

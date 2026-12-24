@@ -370,6 +370,7 @@ class _GamesPageState extends ConsumerState<GamesPage> {
     final googleAsync =
         _hasPlayGames ? ref.watch(googleGamesProvider(app.id)) : null;
     final apple = appleAsync?.value, google = googleAsync?.value;
+    final viewOnly = ref.watch(viewOnlyProvider);
     // Donde se puede crear: la tienda se ha leído y tiene juegos.
     final stores = [
       if (apple?.enabled ?? false) Store.apple,
@@ -407,6 +408,7 @@ class _GamesPageState extends ConsumerState<GamesPage> {
           onBack: onBack,
           onMessage: _snack,
           onMembers: (v) => _members(v, apple, draft),
+          viewOnly: viewOnly,
         );
     GamesSetup setup({VoidCallback? onBack}) => GamesSetup(
           key: ValueKey('games-setup-${app.id}'),
@@ -467,23 +469,26 @@ class _GamesPageState extends ConsumerState<GamesPage> {
             DeskPageHeader(
               title: l.navGames,
               actions: [
-                FilledButton.icon(
-                  key: const ValueKey('games-new'),
-                  onPressed: stores.isEmpty ||
-                          (_kind == GameItemKind.set &&
-                              !stores.contains(Store.apple))
-                      ? null
-                      : () => _create(stores),
-                  icon: const Icon(Icons.add, size: DeskSize.smallIcon),
-                  label: Text(l.gamesNew(_kind.name)),
-                ),
+                if (!viewOnly)
+                  FilledButton.icon(
+                    key: const ValueKey('games-new'),
+                    onPressed: stores.isEmpty ||
+                            (_kind == GameItemKind.set &&
+                                !stores.contains(Store.apple))
+                        ? null
+                        : () => _create(stores),
+                    icon: const Icon(Icons.add, size: DeskSize.smallIcon),
+                    label: Text(l.gamesNew(_kind.name)),
+                  ),
                 PopupMenuButton<VoidCallback>(
                   key: const ValueKey('games-more'),
                   tooltip: l.shotsMore,
                   icon: const Icon(Icons.more_horiz, size: DeskSize.icon),
                   onSelected: (run) => run(),
                   itemBuilder: (_) => [
-                    if (_hasApple && _kind == GameItemKind.achievement) ...[
+                    if (!viewOnly &&
+                        _hasApple &&
+                        _kind == GameItemKind.achievement) ...[
                       PopupMenuItem(
                           key: const ValueKey('games-file'),
                           value: () => _importFile(appleViews),
@@ -507,20 +512,20 @@ class _GamesPageState extends ConsumerState<GamesPage> {
                         key: const ValueKey('games-reload'),
                         value: _controller.reread,
                         child: Text(l.listingReload)),
-                    if (_hasApple)
+                    if (_hasApple && !viewOnly)
                       PopupMenuItem(
                           key: const ValueKey('games-review'),
                           value: _review,
                           enabled: stores.contains(Store.apple),
                           child: Text(l.gamesReviewMenu)),
-                    if (_hasApple)
+                    if (_hasApple && !viewOnly)
                       PopupMenuItem(
                           key: const ValueKey('games-order'),
                           value: () => _reorder(apple!, draft),
                           enabled:
                               apple != null && apple.orderOf(_kind).length > 1,
                           child: Text(l.gamesReorder)),
-                    if (_hasGoogle)
+                    if (_hasGoogle && !viewOnly)
                       PopupMenuItem(
                           key: const ValueKey('games-zip'),
                           value: () => _zip(google, draft),
@@ -530,25 +535,26 @@ class _GamesPageState extends ConsumerState<GamesPage> {
               ],
             ),
           Expanded(child: content),
-          DeskPendingBar(
-            summary: empty ? null : l.gamesPendingItems(count),
-            byStore: {
-              for (final s in draft.stores)
-                s: l.gamesPendingItems(s == Store.apple
-                    ? draft.items.keys.where((k) => k.store == s).length +
-                        draft.order.length +
-                        draft.members.length
-                    : draft.items.keys.where((k) => k.store == s).length),
-            },
-            emptyText: l.gamesPendingNone,
-            onDiscard: empty ? null : _discard,
-            onSimulate: empty ? null : _simulate,
-            // En la demo no se envía nada a las tiendas.
-            onApply: empty || ref.watch(demoModeProvider) ? null : _apply,
-            discardKey: const ValueKey('games-discard'),
-            simulateKey: const ValueKey('games-simulate'),
-            applyKey: const ValueKey('games-apply'),
-          ),
+          if (!viewOnly)
+            DeskPendingBar(
+              summary: empty ? null : l.gamesPendingItems(count),
+              byStore: {
+                for (final s in draft.stores)
+                  s: l.gamesPendingItems(s == Store.apple
+                      ? draft.items.keys.where((k) => k.store == s).length +
+                          draft.order.length +
+                          draft.members.length
+                      : draft.items.keys.where((k) => k.store == s).length),
+              },
+              emptyText: l.gamesPendingNone,
+              onDiscard: empty ? null : _discard,
+              onSimulate: empty ? null : _simulate,
+              // En la demo no se envía nada a las tiendas.
+              onApply: empty || ref.watch(demoModeProvider) ? null : _apply,
+              discardKey: const ValueKey('games-discard'),
+              simulateKey: const ValueKey('games-simulate'),
+              applyKey: const ValueKey('games-apply'),
+            ),
         ],
       );
     });

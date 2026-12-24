@@ -12,6 +12,7 @@ import '../versions/versions_page.dart';
 import '../overview/overview_page.dart';
 import '../pricing/app_editor.dart';
 import '../pricing/pricing_page.dart';
+import '../settings/view_only_banner.dart';
 import 'app_icon.dart';
 import 'apps_page.dart';
 import '../../l10n.dart';
@@ -201,6 +202,8 @@ class _AppDetailState extends ConsumerState<AppDetail> {
           ]),
         ),
         const Divider(height: 1),
+        // El Resumen solo se lee: la franja sobra.
+        if (widget.option != AppOption.overview) const ViewOnlyBanner(),
         Expanded(
           // The menu button is already in this header, not in the option's.
           child: DeskNavigationMenu(

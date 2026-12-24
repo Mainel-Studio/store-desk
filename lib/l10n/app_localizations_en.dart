@@ -5736,4 +5736,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String gamesReviewAdded(String name) {
     return 'Added for review: $name';
   }
+
+  @override
+  String get viewOnly => 'View-only mode';
+
+  @override
+  String get viewOnlyHelp =>
+      'On this device only: see downloads, revenue, prices and listings without editing them or sending anything to the stores. Uses the same keys.';
+
+  @override
+  String get viewOnlyEnableEditing => 'Turn on editing';
+
+  @override
+  String get coreViewOnly =>
+      'View-only mode is on: nothing is sent to the stores.';
+
+  @override
+  String get gamesDataView => 'View';
 }

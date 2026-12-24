@@ -123,6 +123,11 @@ class LocalDataNotifier extends AsyncNotifier<LocalData> {
 final localDataProvider =
     AsyncNotifierProvider<LocalDataNotifier, LocalData>(LocalDataNotifier.new);
 
+/// Modo consulta (spec modo-consulta): las pantallas no dejan editar y los
+/// clientes de las tiendas no envían cambios.
+final viewOnlyProvider = Provider<bool>((ref) =>
+    ref.watch(localDataProvider.select((d) => d.value?.viewOnly ?? false)));
+
 // ------------------------------------------------------------- Credenciales
 
 class Credentials {
@@ -275,7 +280,7 @@ final credentialsProvider =
 final ascClientProvider = Provider<AscClient?>((ref) {
   final c = ref.watch(credentialsProvider).value?.apple;
   if (c == null) return null;
-  final client = AscClient(c);
+  final client = AscClient(c, viewOnly: () => ref.read(viewOnlyProvider));
   ref.onDispose(client.close);
   return client;
 });
@@ -283,7 +288,7 @@ final ascClientProvider = Provider<AscClient?>((ref) {
 final playClientProvider = Provider<PlayClient?>((ref) {
   final c = ref.watch(credentialsProvider).value?.google;
   if (c == null) return null;
-  final client = PlayClient(c);
+  final client = PlayClient(c, viewOnly: () => ref.read(viewOnlyProvider));
   ref.onDispose(client.close);
   return client;
 });
@@ -291,7 +296,7 @@ final playClientProvider = Provider<PlayClient?>((ref) {
 final msClientProvider = Provider<MsClient?>((ref) {
   final c = ref.watch(credentialsProvider).value?.microsoft;
   if (c == null) return null;
-  final client = MsClient(c);
+  final client = MsClient(c, viewOnly: () => ref.read(viewOnlyProvider));
   ref.onDispose(client.close);
   return client;
 });

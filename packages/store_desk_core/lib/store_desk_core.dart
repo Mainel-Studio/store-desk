@@ -36,6 +36,7 @@ export 'src/core/pricing_engine.dart';
 export 'src/core/rate_tables.dart';
 export 'src/core/releases.dart';
 export 'src/core/screenshots.dart';
+export 'src/core/view_only.dart';
 export 'src/core/write_progress.dart';
 export 'src/data/apple/asc_client.dart';
 export 'src/data/apple/game_center_client.dart';

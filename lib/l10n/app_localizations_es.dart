@@ -5749,4 +5749,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String gamesReviewAdded(String name) {
     return 'Añadido a revisión: $name';
   }
+
+  @override
+  String get viewOnly => 'Modo consulta';
+
+  @override
+  String get viewOnlyHelp =>
+      'Solo en este dispositivo: ves descargas, ingresos, precios y fichas, sin poder editarlos ni enviar nada a las tiendas. Usa las mismas claves.';
+
+  @override
+  String get viewOnlyEnableEditing => 'Activar edición';
+
+  @override
+  String get coreViewOnly =>
+      'El modo consulta está activado: no se envía nada a las tiendas.';
+
+  @override
+  String get gamesDataView => 'Ver';
 }

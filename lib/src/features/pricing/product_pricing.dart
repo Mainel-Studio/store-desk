@@ -173,6 +173,7 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
     if (local == null || _data == null) return const SizedBox.shrink();
 
     final demo = ref.watch(demoModeProvider);
+    final viewOnly = ref.watch(viewOnlyProvider);
     final rows = computeRows(
         product: p,
         data: _data!,
@@ -228,129 +229,131 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         ]),
       ),
       // Todos los ajustes en una franja: los mismos controles de siempre.
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
-        child: Container(
-          key: const ValueKey('pricing-settings'),
-          padding: const EdgeInsets.symmetric(
-              horizontal: DeskSpace.md, vertical: DeskSpace.sm),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(DeskRadius.lg),
-          ),
-          child: Wrap(
-              spacing: DeskSpace.xl,
-              runSpacing: DeskSpace.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                PricingInlineField(
-                  label: l.basePrice,
-                  width: 112,
-                  child: TextField(
-                    controller: _base,
-                    style: DeskType.numeric,
-                    decoration: InputDecoration(
-                      hintText: l.basePriceUsd,
-                      suffixText: 'US\$',
-                    ),
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
-                    ],
-                    onChanged: (_) {
-                      setState(_excluded.clear);
-                      _scheduleSave();
-                    },
-                  ),
-                ),
-                MergeSemantics(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Flexible(
-                      child: Text(l.pppAdjustment,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13)),
-                    ),
-                    Flexible(
-                      flex: 2,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 160),
-                        child: Slider(
-                          value: _settings.intensity.toDouble(),
-                          min: 0,
-                          max: 100,
-                          divisions: 20,
-                          label: '${_settings.intensity} %',
-                          onChanged: (v) => _changed(
-                              _settings.copyWith(intensity: v.round())),
-                        ),
+      if (!viewOnly) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: DeskSpace.xl),
+          child: Container(
+            key: const ValueKey('pricing-settings'),
+            padding: const EdgeInsets.symmetric(
+                horizontal: DeskSpace.md, vertical: DeskSpace.sm),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(DeskRadius.lg),
+            ),
+            child: Wrap(
+                spacing: DeskSpace.xl,
+                runSpacing: DeskSpace.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  PricingInlineField(
+                    label: l.basePrice,
+                    width: 112,
+                    child: TextField(
+                      controller: _base,
+                      style: DeskType.numeric,
+                      decoration: InputDecoration(
+                        hintText: l.basePriceUsd,
+                        suffixText: 'US\$',
                       ),
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
+                      ],
+                      onChanged: (_) {
+                        setState(_excluded.clear);
+                        _scheduleSave();
+                      },
                     ),
-                    Text('${_settings.intensity} %',
-                        style: DeskType.numeric.copyWith(fontSize: 13)),
-                  ]),
-                ),
-                _tableSelector(l, local),
-                PricingInlineField(
-                  label: l.minFactor,
-                  child: TextField(
-                    controller: _minF,
-                    style: DeskType.numeric,
-                    decoration: InputDecoration(hintText: l.minFactor),
-                    onChanged: (v) {
-                      final x = double.tryParse(v.replaceAll(',', '.'));
-                      if (x != null && x > 0) {
-                        _changed(_settings.copyWith(minFactor: x));
-                      }
-                    },
-                  ),
-                ),
-                PricingInlineField(
-                  label: l.maxFactor,
-                  child: TextField(
-                    controller: _maxF,
-                    style: DeskType.numeric,
-                    decoration: InputDecoration(hintText: l.maxFactor),
-                    onChanged: (v) {
-                      final x = double.tryParse(v.replaceAll(',', '.'));
-                      if (x != null && x > 0) {
-                        _changed(_settings.copyWith(maxFactor: x));
-                      }
-                    },
-                  ),
-                ),
-                if (p.store == Store.google) ...[
-                  DeskSelect<String>(
-                    width: 220,
-                    value: _settings.ending,
-                    options: {
-                      'auto': l.endingAuto,
-                      'd99': l.endingAlways99,
-                      'r': l.endingRound,
-                    },
-                    onChanged: (v) => _changed(_settings.copyWith(ending: v)),
                   ),
                   MergeSemantics(
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      DeskSwitch(
-                        value: _settings.googleExtendedLimit,
-                        onChanged: (v) => _changed(
-                            _settings.copyWith(googleExtendedLimit: v)),
-                      ),
-                      const SizedBox(width: DeskSpace.xxs),
                       Flexible(
-                          child: Text(l.googleExtendedLimit,
-                              style: const TextStyle(fontSize: 13))),
+                        child: Text(l.pppAdjustment,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13)),
+                      ),
+                      Flexible(
+                        flex: 2,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 160),
+                          child: Slider(
+                            value: _settings.intensity.toDouble(),
+                            min: 0,
+                            max: 100,
+                            divisions: 20,
+                            label: '${_settings.intensity} %',
+                            onChanged: (v) => _changed(
+                                _settings.copyWith(intensity: v.round())),
+                          ),
+                        ),
+                      ),
+                      Text('${_settings.intensity} %',
+                          style: DeskType.numeric.copyWith(fontSize: 13)),
                     ]),
                   ),
-                ],
-              ]),
+                  _tableSelector(l, local),
+                  PricingInlineField(
+                    label: l.minFactor,
+                    child: TextField(
+                      controller: _minF,
+                      style: DeskType.numeric,
+                      decoration: InputDecoration(hintText: l.minFactor),
+                      onChanged: (v) {
+                        final x = double.tryParse(v.replaceAll(',', '.'));
+                        if (x != null && x > 0) {
+                          _changed(_settings.copyWith(minFactor: x));
+                        }
+                      },
+                    ),
+                  ),
+                  PricingInlineField(
+                    label: l.maxFactor,
+                    child: TextField(
+                      controller: _maxF,
+                      style: DeskType.numeric,
+                      decoration: InputDecoration(hintText: l.maxFactor),
+                      onChanged: (v) {
+                        final x = double.tryParse(v.replaceAll(',', '.'));
+                        if (x != null && x > 0) {
+                          _changed(_settings.copyWith(maxFactor: x));
+                        }
+                      },
+                    ),
+                  ),
+                  if (p.store == Store.google) ...[
+                    DeskSelect<String>(
+                      width: 220,
+                      value: _settings.ending,
+                      options: {
+                        'auto': l.endingAuto,
+                        'd99': l.endingAlways99,
+                        'r': l.endingRound,
+                      },
+                      onChanged: (v) => _changed(_settings.copyWith(ending: v)),
+                    ),
+                    MergeSemantics(
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        DeskSwitch(
+                          value: _settings.googleExtendedLimit,
+                          onChanged: (v) => _changed(
+                              _settings.copyWith(googleExtendedLimit: v)),
+                        ),
+                        const SizedBox(width: DeskSpace.xxs),
+                        Flexible(
+                            child: Text(l.googleExtendedLimit,
+                                style: const TextStyle(fontSize: 13))),
+                      ]),
+                    ),
+                  ],
+                ]),
+          ),
         ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(28, 6, 24, 0),
-        child: Text(_noteFor(l, local), style: theme.textTheme.bodySmall),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(28, 6, 24, 0),
+          child: Text(_noteFor(l, local), style: theme.textTheme.bodySmall),
+        ),
+      ],
       if (!demo)
         DiscountPanel(
             app: widget.app, product: p, data: _data!, onChanged: _load),
@@ -402,14 +405,16 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                 selected: _filter,
                 onSelected: (f) => setState(() => _filter = f),
               ),
-              TextButton(
-                  onPressed: () => setState(_excluded.clear),
-                  child: Text(l.selectAll)),
-              TextButton(
-                onPressed: () =>
-                    setState(() => _excluded.addAll(rows.map((r) => r.iso2))),
-                child: Text(l.selectNone),
-              ),
+              if (!viewOnly) ...[
+                TextButton(
+                    onPressed: () => setState(_excluded.clear),
+                    child: Text(l.selectAll)),
+                TextButton(
+                  onPressed: () =>
+                      setState(() => _excluded.addAll(rows.map((r) => r.iso2))),
+                  child: Text(l.selectNone),
+                ),
+              ],
               IconButton(
                 tooltip: l.exportCsv,
                 icon: const Icon(Icons.ios_share),
@@ -447,9 +452,11 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
                         rows: visible,
                         base: _baseUsd,
                         excluded: _excluded,
-                        onChecked: (row, value) => setState(() => value
-                            ? _excluded.remove(row.iso2)
-                            : _excluded.add(row.iso2)),
+                        onChecked: viewOnly
+                            ? null
+                            : (row, value) => setState(() => value
+                                ? _excluded.remove(row.iso2)
+                                : _excluded.add(row.iso2)),
                       ),
                     ),
                   ),
@@ -460,31 +467,32 @@ class _ProductPricingState extends ConsumerState<ProductPricing> {
         ),
         // Simular y Aplicar de siempre, con los territorios marcados. Precios
         // no guarda borrador: no hay Descartar.
-        DeskPendingBar(
-          summary: selected.isEmpty
-              ? null
-              : l.pricingPendingSummary(
-                  selected.length, productName, p.store.label),
-          byStore: {
-            if (selected.isNotEmpty)
-              p.store: l.pricingPendingStore(selected.length, productName),
-          },
-          emptyText: counts[_RegionFilter.changes]! > 0
-              ? l.pricingPendingNoneSelected
-              : l.pricingPendingNone,
-          showDiscard: false,
-          onDiscard: null,
-          onSimulate:
-              selected.isEmpty ? null : () => _simulate(selected, local),
-          onApply:
-              demo || selected.isEmpty ? null : () => _apply(selected, local),
-          simulateKey: const ValueKey('pricing-simulate'),
-          applyKey: const ValueKey('pricing-apply'),
-          // Los textos de siempre, con cuántos territorios se envían.
-          simulateLabel: l.simulateChanges(selected.length),
-          applyLabel: l.applyChanges(selected.length),
-          stackWidth: 760,
-        ),
+        if (!viewOnly)
+          DeskPendingBar(
+            summary: selected.isEmpty
+                ? null
+                : l.pricingPendingSummary(
+                    selected.length, productName, p.store.label),
+            byStore: {
+              if (selected.isNotEmpty)
+                p.store: l.pricingPendingStore(selected.length, productName),
+            },
+            emptyText: counts[_RegionFilter.changes]! > 0
+                ? l.pricingPendingNoneSelected
+                : l.pricingPendingNone,
+            showDiscard: false,
+            onDiscard: null,
+            onSimulate:
+                selected.isEmpty ? null : () => _simulate(selected, local),
+            onApply:
+                demo || selected.isEmpty ? null : () => _apply(selected, local),
+            simulateKey: const ValueKey('pricing-simulate'),
+            applyKey: const ValueKey('pricing-apply'),
+            // Los textos de siempre, con cuántos territorios se envían.
+            simulateLabel: l.simulateChanges(selected.length),
+            applyLabel: l.applyChanges(selected.length),
+            stackWidth: 760,
+          ),
       ],
     );
   }

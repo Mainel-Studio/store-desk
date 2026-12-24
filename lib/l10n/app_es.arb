@@ -3991,5 +3991,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "viewOnly": "Modo consulta",
+  "viewOnlyHelp": "Solo en este dispositivo: ves descargas, ingresos, precios y fichas, sin poder editarlos ni enviar nada a las tiendas. Usa las mismas claves.",
+  "viewOnlyEnableEditing": "Activar edición",
+  "coreViewOnly": "El modo consulta está activado: no se envía nada a las tiendas.",
+  "gamesDataView": "Ver"
 }

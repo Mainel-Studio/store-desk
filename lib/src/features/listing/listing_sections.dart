@@ -37,7 +37,11 @@ class ListingToolbar extends StatelessWidget {
     required this.onAddLocale,
     required this.onImport,
     required this.onCopyUrls,
+    this.viewOnly = false,
   });
+
+  /// Modo consulta: sin acciones, solo el selector de tienda.
+  final bool viewOnly;
 
   final AsyncValue<ListingSnapshots> appleRead;
   final AsyncValue<ListingSnapshots> googleRead;
@@ -139,42 +143,43 @@ class ListingToolbar extends StatelessWidget {
                 if (pending.containsKey(s)) storeOption(s)
             ],
           ),
-          Wrap(
-            spacing: DeskSpace.xs,
-            runSpacing: DeskSpace.xs,
-            children: [
-              if (read)
+          if (!viewOnly)
+            Wrap(
+              spacing: DeskSpace.xs,
+              runSpacing: DeskSpace.xs,
+              children: [
+                if (read)
+                  TextButton.icon(
+                    key: ValueKey('add-locale-${store.name}'),
+                    onPressed: () => onAddLocale(store),
+                    icon: const Icon(Icons.add, size: DeskSize.smallIcon),
+                    label: Text(l.listingAddLocale),
+                  ),
                 TextButton.icon(
-                  key: ValueKey('add-locale-${store.name}'),
-                  onPressed: () => onAddLocale(store),
-                  icon: const Icon(Icons.add, size: DeskSize.smallIcon),
-                  label: Text(l.listingAddLocale),
+                  key: const ValueKey('listing-import'),
+                  onPressed: onImport,
+                  icon: const Icon(Icons.file_download_outlined,
+                      size: DeskSize.smallIcon),
+                  label: Text(l.draftImport),
                 ),
-              TextButton.icon(
-                key: const ValueKey('listing-import'),
-                onPressed: onImport,
-                icon: const Icon(Icons.file_download_outlined,
-                    size: DeskSize.smallIcon),
-                label: Text(l.draftImport),
-              ),
-              if (store == Store.apple && apple != null && appleLocales > 1)
-                TextButton.icon(
-                  key: const ValueKey('copy-urls'),
-                  onPressed: () => onCopyUrls(
-                      apple,
-                      draft,
-                      [
-                        ...{
-                          ...apple.locales.keys,
-                          for (final k in draft.newLocales.keys)
-                            if (k.$1 == Store.apple) k.$2,
-                        }
-                      ]..sort()),
-                  icon: const Icon(Icons.link, size: DeskSize.smallIcon),
-                  label: Text(l.listingCopyUrls),
-                ),
-            ],
-          ),
+                if (store == Store.apple && apple != null && appleLocales > 1)
+                  TextButton.icon(
+                    key: const ValueKey('copy-urls'),
+                    onPressed: () => onCopyUrls(
+                        apple,
+                        draft,
+                        [
+                          ...{
+                            ...apple.locales.keys,
+                            for (final k in draft.newLocales.keys)
+                              if (k.$1 == Store.apple) k.$2,
+                          }
+                        ]..sort()),
+                    icon: const Icon(Icons.link, size: DeskSize.smallIcon),
+                    label: Text(l.listingCopyUrls),
+                  ),
+              ],
+            ),
         ],
       ),
     );
@@ -202,7 +207,11 @@ class ListingLocalePanes extends StatelessWidget {
     required this.onUpdate,
     required this.onDiscardLocale,
     required this.onEditNotes,
+    this.viewOnly = false,
   });
+
+  /// Modo consulta: los campos se leen y no hay nada que descartar.
+  final bool viewOnly;
 
   final Store store;
   final String? platform;
@@ -312,6 +321,7 @@ class ListingLocalePanes extends StatelessWidget {
       onDiscardLocale: () => onDiscardLocale(selected),
       onSelected: onSelected,
       onEditNotes: onEditNotes,
+      viewOnly: viewOnly,
     );
     final scheme = Theme.of(context).colorScheme;
     Widget card(Widget child) => DecoratedBox(
@@ -366,7 +376,11 @@ class ListingLocaleBlock extends StatelessWidget {
     required this.onDiscardLocale,
     required this.onSelected,
     required this.onEditNotes,
+    this.viewOnly = false,
   });
+
+  /// Modo consulta: los campos se leen y no hay nada que descartar.
+  final bool viewOnly;
 
   final Store store;
   final String? platform;
@@ -397,7 +411,7 @@ class ListingLocaleBlock extends StatelessWidget {
           label: listingFieldLabel(l, f),
           storeValue: values[f] ?? '',
           draftValue: draft.edits[keyOf(f)]?.value,
-          onEdit: onEditNotes,
+          onEdit: viewOnly ? null : onEditNotes,
         );
     Widget cell(ListingField f) => f == ListingField.appleWhatsNew
         ? whatsNew(f)
@@ -407,14 +421,16 @@ class ListingLocaleBlock extends StatelessWidget {
             limit: f.limit,
             storeValue: values[f] ?? '',
             draftValue: draft.edits[keyOf(f)]?.value,
-            editable: editable(f),
+            editable: !viewOnly && editable(f),
             issues: validation[keyOf(f)] ?? const [],
             // Se quita solo al igualar lo que la tienda tiene ahora; la base
             // es la de la primera edición (T012 ve el cambio de la consola).
             onChanged: (v) => onUpdate((d) => d.withEdit(
                 keyOf(f), d.edits[keyOf(f)]?.base ?? (values[f] ?? ''), v,
                 current: values[f] ?? '')),
-            onDiscard: () => onUpdate((d) => d.discardField(keyOf(f))),
+            onDiscard: viewOnly
+                ? null
+                : () => onUpdate((d) => d.discardField(keyOf(f))),
           );
 
     Widget group(String id, String title, VersionScope scope,
@@ -486,7 +502,7 @@ class ListingLocaleBlock extends StatelessWidget {
                   Text(l.listingNewLocaleMark,
                       style: TextStyle(
                           fontWeight: FontWeight.w600, color: warning)),
-                if (status.hasChanges)
+                if (status.hasChanges && !viewOnly)
                   TextButton(
                       onPressed: onDiscardLocale,
                       child: Text(l.listingDiscardLocale)),

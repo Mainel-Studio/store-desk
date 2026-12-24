@@ -10,6 +10,7 @@ import '../../design_system/store_theme.dart';
 import '../../local_repositories.dart';
 import '../../providers.dart';
 import '../accounts/accounts_page.dart';
+import 'view_only_banner.dart';
 import 'rate_tables_page.dart';
 import '../../l10n.dart';
 
@@ -289,6 +290,18 @@ class _GeneralSettingsState extends ConsumerState<_GeneralSettings> {
                         },
                         saveError: strings.languageSaveError,
                         onChanged: settings.setLanguage,
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: DeskSpace.xl),
+                  DeskGroup(children: [
+                    DeskRow(
+                      title: strings.viewOnly,
+                      subtitle: strings.viewOnlyHelp,
+                      trailing: DeskSwitch(
+                        key: const ValueKey('view-only-switch'),
+                        value: local.viewOnly,
+                        onChanged: (on) => setViewOnly(context, ref, on),
                       ),
                     ),
                   ]),

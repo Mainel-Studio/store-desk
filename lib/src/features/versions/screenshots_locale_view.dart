@@ -76,7 +76,11 @@ class ShotsLocaleView extends StatefulWidget {
     required this.onRemoveImage,
     required this.onCopy,
     this.initialSlot,
+    this.viewOnly = false,
   });
+
+  /// Modo consulta: sin biblioteca ni acciones del borrador.
+  final bool viewOnly;
 
   final LinkedApp app;
   final AppScreenshots shots;
@@ -355,9 +359,11 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
             )),
             const SizedBox(height: DeskSpace.md),
             centre,
-            const SizedBox(height: DeskSpace.lg),
-            _card(Padding(
-                padding: const EdgeInsets.all(DeskSpace.sm), child: library)),
+            if (!widget.viewOnly) ...[
+              const SizedBox(height: DeskSpace.lg),
+              _card(Padding(
+                  padding: const EdgeInsets.all(DeskSpace.sm), child: library)),
+            ],
           ],
         );
       }
@@ -371,12 +377,14 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
             SizedBox(width: 220, child: _card(_localeList())),
             const SizedBox(width: DeskSpace.md),
             Expanded(child: centre),
-            const SizedBox(width: DeskSpace.md),
-            SizedBox(
-              width: 300,
-              child: _card(Padding(
-                  padding: const EdgeInsets.all(DeskSpace.sm), child: library)),
-            ),
+            if (!widget.viewOnly) const SizedBox(width: DeskSpace.md),
+            if (!widget.viewOnly)
+              SizedBox(
+                width: 300,
+                child: _card(Padding(
+                    padding: const EdgeInsets.all(DeskSpace.sm),
+                    child: library)),
+              ),
           ]),
         ],
       );
@@ -534,7 +542,7 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
               if (v) _activate(g.slot.store, g.slot.slot);
             },
             trailing: [
-              if (active)
+              if (active && !widget.viewOnly)
                 Flexible(
                   child: Text(l.shotsActiveGroup,
                       maxLines: 1,
@@ -616,67 +624,68 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
                 _draftTile(g, i, id, ids.length),
             ]),
         ],
-        const SizedBox(height: DeskSpace.sm),
-        Wrap(
-          spacing: DeskSpace.xs,
-          runSpacing: DeskSpace.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (ids == null) ...[
-              if (emptyRequired && others.isNotEmpty)
-                FilledButton(
-                  key: ValueKey('shots-use-${others.first}'),
-                  onPressed: () => _setSlot(slot, [
-                    ...?shots
-                        .draft[ShotSlot(slot.store, others.first, slot.slot)]
-                  ]),
-                  child: Text(l.shotsUseFrom(others.first)),
+        if (!widget.viewOnly) const SizedBox(height: DeskSpace.sm),
+        if (!widget.viewOnly)
+          Wrap(
+            spacing: DeskSpace.xs,
+            runSpacing: DeskSpace.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (ids == null) ...[
+                if (emptyRequired && others.isNotEmpty)
+                  FilledButton(
+                    key: ValueKey('shots-use-${others.first}'),
+                    onPressed: () => _setSlot(slot, [
+                      ...?shots
+                          .draft[ShotSlot(slot.store, others.first, slot.slot)]
+                    ]),
+                    child: Text(l.shotsUseFrom(others.first)),
+                  ),
+                OutlinedButton(
+                  key: const ValueKey('shots-start'),
+                  onPressed: () => _setSlot(slot, const []),
+                  child: Text(l.shotsStart),
                 ),
-              OutlinedButton(
-                key: const ValueKey('shots-start'),
-                onPressed: () => _setSlot(slot, const []),
-                child: Text(l.shotsStart),
-              ),
-            ] else
-              OutlinedButton(
-                key: const ValueKey('shots-copy'),
-                onPressed: () => widget.onCopy(slot),
-                child: Text(l.shotsCopyToOthers),
-              ),
-            if (bring.isNotEmpty)
-              PopupMenuButton<String>(
-                key: const ValueKey('shots-bring'),
-                tooltip: l.shotsBringFrom,
-                onSelected: (v) {
-                  final i = v.indexOf('|');
-                  final rest = v.substring(i + 1);
-                  final from = v.startsWith('locale|')
-                      ? ShotSlot(slot.store, rest, slot.slot)
-                      : ShotSlot.parse(rest);
-                  unawaited(_setSlot(slot, [...?shots.draft[from]]));
-                },
-                itemBuilder: (_) => bring,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(l.shotsBringFrom,
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: theme.colorScheme.primary)),
-                    Icon(Icons.arrow_drop_down,
-                        size: DeskSize.smallIcon,
-                        color: theme.colorScheme.primary),
-                  ]),
+              ] else
+                OutlinedButton(
+                  key: const ValueKey('shots-copy'),
+                  onPressed: () => widget.onCopy(slot),
+                  child: Text(l.shotsCopyToOthers),
                 ),
-              ),
-            if (ids != null)
-              TextButton(
-                key: const ValueKey('shots-leave'),
-                onPressed: () => _setSlot(slot, null),
-                child: Text(l.shotsLeaveAsStore),
-              ),
-          ],
-        ),
+              if (bring.isNotEmpty)
+                PopupMenuButton<String>(
+                  key: const ValueKey('shots-bring'),
+                  tooltip: l.shotsBringFrom,
+                  onSelected: (v) {
+                    final i = v.indexOf('|');
+                    final rest = v.substring(i + 1);
+                    final from = v.startsWith('locale|')
+                        ? ShotSlot(slot.store, rest, slot.slot)
+                        : ShotSlot.parse(rest);
+                    unawaited(_setSlot(slot, [...?shots.draft[from]]));
+                  },
+                  itemBuilder: (_) => bring,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: DeskSpace.sm, vertical: DeskSpace.xs),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(l.shotsBringFrom,
+                          style: theme.textTheme.labelLarge
+                              ?.copyWith(color: theme.colorScheme.primary)),
+                      Icon(Icons.arrow_drop_down,
+                          size: DeskSize.smallIcon,
+                          color: theme.colorScheme.primary),
+                    ]),
+                  ),
+                ),
+              if (ids != null)
+                TextButton(
+                  key: const ValueKey('shots-leave'),
+                  onPressed: () => _setSlot(slot, null),
+                  child: Text(l.shotsLeaveAsStore),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -691,27 +700,29 @@ class _ShotsLocaleViewState extends State<ShotsLocaleView> {
       app: widget.app,
       image: img,
       problems: [for (final p in problems) shotIssueText(l, p, shots)],
-      actions: [
-        IconButton(
-          tooltip: l.shotsMoveLeft,
-          onPressed: i == 0 ? null : () => _move(slot, i, i - 1),
-          icon: const Icon(Icons.chevron_left, size: DeskSize.smallIcon),
-        ),
-        IconButton(
-          tooltip: l.shotsMoveRight,
-          onPressed: i == count - 1 ? null : () => _move(slot, i, i + 1),
-          icon: const Icon(Icons.chevron_right, size: DeskSize.smallIcon),
-        ),
-        IconButton(
-          key: ValueKey('shots-draft-remove-$i'),
-          tooltip: l.shotsTakeOut,
-          onPressed: () => widget.onUpdate((s) {
-            final ids = [...?s.draft[slot]]..removeAt(i);
-            return s.withSlot(slot, ids);
-          }),
-          icon: const Icon(Icons.close, size: DeskSize.smallIcon),
-        ),
-      ],
+      actions: widget.viewOnly
+          ? const []
+          : [
+              IconButton(
+                tooltip: l.shotsMoveLeft,
+                onPressed: i == 0 ? null : () => _move(slot, i, i - 1),
+                icon: const Icon(Icons.chevron_left, size: DeskSize.smallIcon),
+              ),
+              IconButton(
+                tooltip: l.shotsMoveRight,
+                onPressed: i == count - 1 ? null : () => _move(slot, i, i + 1),
+                icon: const Icon(Icons.chevron_right, size: DeskSize.smallIcon),
+              ),
+              IconButton(
+                key: ValueKey('shots-draft-remove-$i'),
+                tooltip: l.shotsTakeOut,
+                onPressed: () => widget.onUpdate((s) {
+                  final ids = [...?s.draft[slot]]..removeAt(i);
+                  return s.withSlot(slot, ids);
+                }),
+                icon: const Icon(Icons.close, size: DeskSize.smallIcon),
+              ),
+            ],
     );
   }
 }

@@ -511,7 +511,17 @@ Todo lo que cambias en Textos, Capturas e imágenes, Versiones y Juegos se guard
 - **Mantener el precio a los suscriptores actuales de Apple**: si se desactiva, las bajadas se aplican a todos y las subidas piden su consentimiento.
 - **Versión de regiones de Google Play**: solo de respaldo; cámbiala si Google pide una más reciente.
 - **Copiar copia de seguridad**: copia al portapapeles tus datos locales (apps, ajustes, tablas, historial). No incluye las claves.
+- **Modo consulta**: ver más abajo.
 - **Modo demo**: ver más abajo.
+
+## Modo consulta
+
+Con el **Modo consulta** activado ves las descargas, los ingresos, los precios, los textos, las capturas, las versiones y los juegos, pero no puedes editarlos ni enviar nada a las tiendas. Usa las mismas claves: no necesitas otras con menos permisos.
+
+- Viene desactivado y es un ajuste de cada dispositivo. Puedes tenerlo en el móvil y no en el ordenador.
+- Para editar, pulsa **Activar edición** en la barra que aparece dentro de cada app. Para volver a solo consultar, actívalo de nuevo en Ajustes › General.
+- Los borradores no se pierden: siguen ahí cuando vuelves a activar la edición.
+- Lo que solo cambia Store Desk sigue disponible: importar, crear o quitar apps, las cuentas y las tablas PPP.
 
 ## Modo demo
 
@@ -563,6 +573,7 @@ Los widgets usan los datos guardados en el equipo: abre Store Desk de vez en cua
 - **«La tienda cambió»**: alguien cambió algo en la tienda mientras editabas. No se envió nada: vuelve a simular.
 - **macOS pide permiso para el llavero**: solo pasa una vez, al mover las claves de una versión anterior. Pulsa «Permitir siempre».
 - **No se pudo leer el archivo de datos locales**: Store Desk guarda una copia del archivo tal como estaba y te dice dónde.
+- **No aparecen los botones para editar o aplicar**: puede que el modo consulta esté activado. Pulsa **Activar edición** en la barra de la app.
 - **Algo falla y no está en esta lista**: abre **Acerca de › Informar de un error** para contarlo en GitHub. Para dudas e ideas está **Acerca de › Comunidad**.
 
 # Tus datos {#data}

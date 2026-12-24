@@ -32,7 +32,11 @@ class GameEditor extends StatefulWidget {
     required this.onBack,
     required this.onMessage,
     required this.onMembers,
+    this.viewOnly = false,
   });
+
+  /// Modo consulta: los textos y los datos se ven, pero no se tocan.
+  final bool viewOnly;
 
   final GamesController controller;
   final GameRow row;
@@ -77,7 +81,9 @@ class _GameEditorState extends State<GameEditor> {
     final problems = gameProblems(view, all, widget.draft);
     final warnings = gameWarnings(view, widget.draft);
     final other = view.store == Store.apple ? Store.google : Store.apple;
-    final canCopy = view.kind != GameItemKind.set &&
+    final viewOnly = widget.viewOnly;
+    final canCopy = !viewOnly &&
+        view.kind != GameItemKind.set &&
         row.of(other) == null &&
         widget.stores.contains(other);
     final locale =
@@ -103,7 +109,7 @@ class _GameEditorState extends State<GameEditor> {
                   style: Theme.of(context).textTheme.headlineSmall),
             ),
           ),
-          _menu(l, view),
+          if (!viewOnly) _menu(l, view),
         ]),
         const SizedBox(height: DeskSpace.xs),
         Wrap(
@@ -153,7 +159,7 @@ class _GameEditorState extends State<GameEditor> {
           if (w.locale == null && w.issue != GameIssue.newVersion)
             _Line(gameProblemText(l, w, store: view.store, kind: view.kind),
                 warningColor),
-        if (view.kind == GameItemKind.set)
+        if (view.kind == GameItemKind.set && !viewOnly)
           Padding(
             padding: const EdgeInsets.only(bottom: DeskSpace.md),
             child: Align(
@@ -167,21 +173,24 @@ class _GameEditorState extends State<GameEditor> {
               ),
             ),
           ),
-        if (locale == null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: OutlinedButton.icon(
-              key: const ValueKey('game-add-locale'),
-              onPressed: () => _addLocale(view, row.of(other), all),
-              icon: const Icon(Icons.add, size: DeskSize.smallIcon),
-              label: Text(l.listingAddLocale),
-            ),
-          )
-        else ...[
+        if (locale == null) ...[
+          if (!viewOnly)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const ValueKey('game-add-locale'),
+                onPressed: () => _addLocale(view, row.of(other), all),
+                icon: const Icon(Icons.add, size: DeskSize.smallIcon),
+                label: Text(l.listingAddLocale),
+              ),
+            )
+        ] else ...[
           _localePicker(l, view, locale, problems, warnings,
               onAdd: () => _addLocale(view, row.of(other), all)),
           const SizedBox(height: DeskSpace.sm),
-          _texts(l, view, locale, problems, warnings),
+          DeskInert(
+              inert: viewOnly,
+              child: _texts(l, view, locale, problems, warnings)),
         ],
         const SizedBox(height: DeskSpace.lg),
         const Divider(height: 1),
@@ -390,13 +399,17 @@ class _GameEditorState extends State<GameEditor> {
           TextButton(
             key: const ValueKey('game-data-toggle'),
             onPressed: () => setState(() => _dataOpen = !open),
-            child: Text(open ? l.gamesDataDone : l.gamesDataEdit),
+            child: Text(open
+                ? l.gamesDataDone
+                : widget.viewOnly
+                    ? l.gamesDataView
+                    : l.gamesDataEdit),
           ),
         ]),
         if (open)
           for (final (i, r) in rows.indexed) ...[
             if (i > 0) const Divider(height: 1),
-            r,
+            DeskInert(inert: widget.viewOnly, child: r),
           ],
       ],
     );
@@ -460,21 +473,23 @@ class _GameEditorState extends State<GameEditor> {
                 itemKey: (x) => ValueKey('game-locale-$x'),
               ),
             ),
-            const Divider(height: 1),
-            MenuItemButton(
-              key: const ValueKey('game-add-locale'),
-              onPressed: onAdd,
-              child: Text(l.listingAddLocale),
-            ),
-            if (isNew(selected) || touched)
+            if (!widget.viewOnly) ...[
+              const Divider(height: 1),
               MenuItemButton(
-                key: ValueKey('game-remove-$selected'),
-                onPressed: () => _c.update(
-                    (d) => d.withItem(v.key, (i) => i.withoutLocale(selected))),
-                child: Text(isNew(selected)
-                    ? l.gamesRemoveLocale
-                    : l.listingDiscardLocale),
+                key: const ValueKey('game-add-locale'),
+                onPressed: onAdd,
+                child: Text(l.listingAddLocale),
               ),
+              if (isNew(selected) || touched)
+                MenuItemButton(
+                  key: ValueKey('game-remove-$selected'),
+                  onPressed: () => _c.update((d) =>
+                      d.withItem(v.key, (i) => i.withoutLocale(selected))),
+                  child: Text(isNew(selected)
+                      ? l.gamesRemoveLocale
+                      : l.listingDiscardLocale),
+                ),
+            ],
           ],
           builder: (context, menu, _) => OutlinedButton(
             key: const ValueKey('game-locale-menu'),
@@ -562,7 +577,7 @@ class _GameEditorState extends State<GameEditor> {
     final img = id == null ? null : widget.draft.image(id);
     final url = img == null ? v.item?.locales[locale]?.imageUrl : null;
     // Google solo deja elegirlo para el ZIP de los logros nuevos.
-    final editable = v.store == Store.apple || v.isNew;
+    final editable = !widget.viewOnly && (v.store == Store.apple || v.isNew);
     final size =
         v.store == Store.apple ? kAppleGameImageSize : kGoogleGameIconSize;
     final theme = Theme.of(context);
@@ -629,14 +644,14 @@ class _GameEditorState extends State<GameEditor> {
           ),
           const SizedBox(height: DeskSpace.xxs),
           Text(
-              !editable
+              !editable && !widget.viewOnly
                   ? l.gamesGoogleIconNote
                   : missing
                       ? l.gamesIconMissing
                       : img?.fileName ??
                           (has ? l.gamesIconInStore : l.gamesIconNone(size)),
               style: missing ? muted?.copyWith(color: warning) : muted),
-          if (img != null) ...[
+          if (img != null && !widget.viewOnly) ...[
             TextButton(
                 key: ValueKey('game-icon-clear-$locale'),
                 onPressed: () => _c.update(

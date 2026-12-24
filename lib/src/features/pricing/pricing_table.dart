@@ -85,7 +85,9 @@ class RegionalPriceTable extends StatefulWidget {
   final List<PriceRow> rows;
   final double base;
   final Set<String> excluded;
-  final void Function(PriceRow, bool) onChecked;
+
+  /// null: no se elige nada (modo consulta) y no hay casillas.
+  final void Function(PriceRow, bool)? onChecked;
 
   @override
   State<RegionalPriceTable> createState() => _RegionalPriceTableState();
@@ -157,7 +159,7 @@ class _RegionalPriceTableState extends State<RegionalPriceTable> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _HeaderRow(),
+                _HeaderRow(selectable: widget.onChecked != null),
                 if (widget.rows.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(DeskSpace.xl),
@@ -167,10 +169,13 @@ class _RegionalPriceTableState extends State<RegionalPriceTable> {
                   _PriceRowView(
                     row: widget.rows[i],
                     values: values[i],
-                    checked: widget.rows[i].changes &&
+                    selectable: widget.onChecked != null,
+                    checked: widget.onChecked != null &&
+                        widget.rows[i].changes &&
                         !widget.excluded.contains(widget.rows[i].iso2),
                     onChecked: widget.rows[i].changes
-                        ? (value) => widget.onChecked(widget.rows[i], value)
+                        ? (value) =>
+                            widget.onChecked?.call(widget.rows[i], value)
                         : null,
                   ),
               ],
@@ -183,7 +188,10 @@ class _RegionalPriceTableState extends State<RegionalPriceTable> {
 }
 
 class _HeaderRow extends StatelessWidget {
-  const _HeaderRow();
+  const _HeaderRow({required this.selectable});
+
+  /// Deja el hueco de las casillas.
+  final bool selectable;
 
   @override
   Widget build(BuildContext context) {
@@ -200,7 +208,7 @@ class _HeaderRow extends StatelessWidget {
         vertical: DeskSpace.xs,
       ),
       child: Row(children: [
-        const SizedBox(width: DeskSize.row),
+        if (selectable) const SizedBox(width: DeskSize.row),
         Expanded(
             flex: _countryFlex,
             child: Text(context.l10n.country, style: style)),
@@ -220,10 +228,14 @@ class _PriceRowView extends StatelessWidget {
       {required this.row,
       required this.values,
       required this.checked,
+      required this.selectable,
       this.onChecked});
   final PriceRow row;
   final List<String> values;
   final bool checked;
+
+  /// Lleva casilla.
+  final bool selectable;
   final ValueChanged<bool>? onChecked;
 
   @override
@@ -244,17 +256,18 @@ class _PriceRowView extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: DeskSpace.md),
       child: Row(children: [
-        SizedBox(
-          width: DeskSize.row,
-          child: Semantics(
-            label: country,
-            child: Checkbox(
-              value: checked,
-              onChanged:
-                  onChecked == null ? null : (v) => onChecked!(v ?? false),
+        if (selectable)
+          SizedBox(
+            width: DeskSize.row,
+            child: Semantics(
+              label: country,
+              child: Checkbox(
+                value: checked,
+                onChanged:
+                    onChecked == null ? null : (v) => onChecked!(v ?? false),
+              ),
             ),
           ),
-        ),
         Expanded(
           flex: _countryFlex,
           child: LayoutBuilder(builder: (context, constraints) {

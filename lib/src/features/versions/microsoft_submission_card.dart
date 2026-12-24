@@ -267,21 +267,23 @@ class _MicrosoftSubmissionCardState
                 child: SelectableText(errorText(l, _error!),
                     style: TextStyle(color: theme.colorScheme.error)),
               ),
-            const SizedBox(height: DeskSpace.sm),
-            Wrap(spacing: DeskSpace.sm, runSpacing: DeskSpace.xs, children: [
-              OutlinedButton.icon(
-                key: const ValueKey('ms-upload'),
-                onPressed: canUpload ? _upload : null,
-                icon: const Icon(Icons.upload_file, size: DeskSize.smallIcon),
-                label: Text(l.msUploadPackage),
-              ),
-              FilledButton.icon(
-                key: const ValueKey('ms-commit'),
-                onPressed: canCommit ? _commit : null,
-                icon: const Icon(Icons.send, size: DeskSize.smallIcon),
-                label: Text(l.msCommit),
-              ),
-            ]),
+            if (!ref.watch(viewOnlyProvider)) ...[
+              const SizedBox(height: DeskSpace.sm),
+              Wrap(spacing: DeskSpace.sm, runSpacing: DeskSpace.xs, children: [
+                OutlinedButton.icon(
+                  key: const ValueKey('ms-upload'),
+                  onPressed: canUpload ? _upload : null,
+                  icon: const Icon(Icons.upload_file, size: DeskSize.smallIcon),
+                  label: Text(l.msUploadPackage),
+                ),
+                FilledButton.icon(
+                  key: const ValueKey('ms-commit'),
+                  onPressed: canCommit ? _commit : null,
+                  icon: const Icon(Icons.send, size: DeskSize.smallIcon),
+                  label: Text(l.msCommit),
+                ),
+              ]),
+            ],
           ],
         ),
       ),

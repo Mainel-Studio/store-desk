@@ -93,6 +93,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
       if (g?.googleReadAt != null) _readAt(g!.googleReadAt!),
     ];
 
+    final viewOnly = ref.watch(viewOnlyProvider);
+    // Con el modo consulta se cierra; al volver a editar no reaparece solo.
+    if (viewOnly) _preparing = false;
     if (_preparing) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,12 +133,13 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
               icon: const Icon(Icons.refresh, size: DeskSize.smallIcon),
               label: Text(l.versionsReload),
             ),
-            FilledButton.icon(
-              key: const ValueKey('versions-prepare'),
-              onPressed: _prepare,
-              icon: const Icon(Icons.edit_note, size: DeskSize.smallIcon),
-              label: Text(l.versionsPrepareNew),
-            ),
+            if (!viewOnly)
+              FilledButton.icon(
+                key: const ValueKey('versions-prepare'),
+                onPressed: _prepare,
+                icon: const Icon(Icons.edit_note, size: DeskSize.smallIcon),
+                label: Text(l.versionsPrepareNew),
+              ),
           ],
         ),
         Expanded(
@@ -207,8 +211,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
             row: selected,
             showApple: _hasApple,
             showGoogle: _hasGoogle,
-            canPrepare:
-                selected.version != null && selected.version == suggested,
+            canPrepare: !ref.watch(viewOnlyProvider) &&
+                selected.version != null &&
+                selected.version == suggested,
             onPrepare: _prepare,
           ),
           const SizedBox(height: DeskSpace.lg),
@@ -343,7 +348,9 @@ class _VersionsPageState extends ConsumerState<VersionsPage> {
         apple: appleCell(VersionDatum.whatsNew, appleWhatsNew),
         google: googleCell(VersionDatum.whatsNew,
             googleWhatsNew.isEmpty ? null : googleWhatsNew),
-        action: (l.versionsEditWhatsNew, 'versions-edit-whatsnew', _prepare),
+        action: ref.watch(viewOnlyProvider)
+            ? null
+            : (l.versionsEditWhatsNew, 'versions-edit-whatsnew', _prepare),
       ),
       VersionContentRow(
         id: 'shots',
