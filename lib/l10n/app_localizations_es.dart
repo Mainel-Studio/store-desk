@@ -5778,6 +5778,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String estimateShort(String value) {
+    return '~$value estimadas';
+  }
+
+  @override
   String estimateApps(int apps, int total) {
     return '$apps de $total apps';
   }

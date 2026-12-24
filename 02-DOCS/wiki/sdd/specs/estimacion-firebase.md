@@ -33,6 +33,8 @@ faltar como mucho un día.
 - Las descargas del Resumen son las publicadas más las estimadas (Manel, 24 dic 2026). Debajo:
   «Incluye ~120 estimadas con Firebase del 20 al 23 dic». Con varias apps, cuántas la tienen. En los
   totales, una línea por tienda: cada una publica hasta un día distinto.
+- En una pantalla estrecha, solo «~120 estimadas»; al pulsarlo se abre el aviso entero. «Datos
+  parciales» se ve siempre, porque ahí falta un informe.
 - La comparación con el periodo anterior sigue usando solo días publicados.
 - En el gráfico por días, línea discontinua. Un total en el que falte alguna fuente no se estima.
 - El dato real sustituye a la estimación en cuanto llega.

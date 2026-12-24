@@ -8269,6 +8269,12 @@ abstract class AppLocalizations {
   /// **'Incluye ~{value} estimadas con Firebase del {day}'**
   String estimateNoteDay(String value, String day);
 
+  /// No description provided for @estimateShort.
+  ///
+  /// In es, this message translates to:
+  /// **'~{value} estimadas'**
+  String estimateShort(String value);
+
   /// No description provided for @estimateApps.
   ///
   /// In es, this message translates to:

@@ -225,11 +225,25 @@ void main() {
       await open(tester, const AllAppsOverviewPage(), size: size);
       // 27 días publicados, Orbit a 30 y Tiles a 7, más 3 estimados a 30.
       expect(find.text('1.089'), findsOneWidget);
-      expect(
-          find.textContaining(
-              'Incluye ~90 estimadas con Firebase del 21 dic al '
-              '23 dic · 1 de 2 apps · Google Play'),
-          findsOneWidget);
+      final full = find
+          .textContaining('Incluye ~90 estimadas con Firebase del 21 dic al '
+              '23 dic · 1 de 2 apps · Google Play');
+      if (size.width < 640) {
+        // En el teléfono, cuántas son y que falta un informe; el resto, al
+        // pulsarlo.
+        expect(full, findsNothing);
+        final short = find.byKey(const ValueKey('estimate-details'));
+        expect(
+            find.descendant(
+                of: short.first,
+                matching: find.text('Datos parciales · ~90 estimadas')),
+            findsOneWidget);
+        await tester.tap(short.first);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Datos parciales · Datos hasta el 20 dic'),
+            findsOneWidget);
+      }
+      expect(full, findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

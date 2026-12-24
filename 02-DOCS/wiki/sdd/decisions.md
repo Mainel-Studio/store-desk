@@ -537,3 +537,9 @@ topic: sdd
 - **Se activa a mano** en la tarjeta de Google Play: sin permiso en Analytics solo daría errores. No es
   otra conexión del registro porque usa la misma cuenta de servicio y no tiene credencial propia.
 - **En la demo no sale**: sus informes llegan hasta ayer.
+
+## 2026-12-24 — El Resumen en pantallas estrechas
+
+- **Una fila por cifra y avisos cortos** por debajo de 640 px, a petición de Manel: con tres columnas los
+  avisos ocupaban más que las cifras. El detalle de las estimadas se abre al pulsar el aviso. En
+  escritorio no cambia.

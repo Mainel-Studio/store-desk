@@ -178,6 +178,10 @@ bool _hasPending(WidgetRef ref, String appId) =>
       return data != null && pendingDrafts(data, appId: appId).isNotEmpty;
     }));
 
+/// Por debajo de este ancho, las cifras del Resumen van en filas y con avisos
+/// cortos.
+const kOverviewCompactBelow = 640.0;
+
 /// Las tarjetas App Store y Google Play de una foto del Resumen; también las
 /// usa el Resumen de todas las apps.
 ///
@@ -218,7 +222,7 @@ class OverviewCards extends StatelessWidget {
         final adsAppId = portfolioMetrics == null || adsWindow != null
             ? overview.appId
             : null;
-        if (c.maxWidth < 640) {
+        if (c.maxWidth < kOverviewCompactBelow) {
           return Column(children: [
             for (final (i, card) in cards.indexed) ...[
               if (i > 0) const SizedBox(height: _gap),
@@ -294,6 +298,7 @@ class _StoreCard extends StatelessWidget {
           children: [
             for (final band in _Band.values)
               _CardBand(
+                  compact: true,
                   adsWindow: adsWindow,
                   band: band,
                   store: store,
@@ -314,8 +319,12 @@ class _CardBand extends ConsumerWidget {
       required this.title,
       this.portfolio,
       this.adsAppId,
-      this.adsWindow});
+      this.adsWindow,
+      this.compact = false});
   final Map<Store, PortfolioMetrics>? portfolio;
+
+  /// En una ventana estrecha, las cifras van una debajo de otra.
+  final bool compact;
   final _Band band;
   final StoreOverview store;
   final String title;
@@ -437,6 +446,7 @@ class _CardBand extends ConsumerWidget {
         ),
       const SizedBox(height: DeskSpace.lg),
       OverviewMetricPair(
+        compact: compact,
         downloads: !range || (inactive && noDownloads)
             ? store.downloads
             : downloads == null
@@ -453,12 +463,14 @@ class _CardBand extends ConsumerWidget {
         downloadsThrough: rangeMetric?.downloadsThrough,
         revenueThrough: rangeMetric?.revenueThrough,
         downloadsEstimate: estimate == null ? null : estimateNote(l, estimate),
+        downloadsEstimated: estimate?.value,
         downloadsChange:
             range ? rangeMetric?.downloadsChange : store.downloadsChange,
         revenueChange: range ? rangeMetric?.revenueChange : store.revenueChange,
         extra: ads == null
             ? null
             : OverviewUsdKpi(
+                compact: compact,
                 label: l.admobAds,
                 usd: ads.usd,
                 change: usdChange(ads.usd, ads.previousUsd),
@@ -530,12 +542,18 @@ class OverviewMetricPair extends StatelessWidget {
     this.downloadsThrough,
     this.revenueThrough,
     this.downloadsEstimate,
+    this.downloadsEstimated,
     this.downloadsChange,
     this.revenueChange,
     this.extra,
     this.selected,
     this.onSelect,
+    this.compact = false,
   });
+
+  /// Una fila por cifra en vez de una columna, para el teléfono. El aviso de
+  /// las estimadas se queda en cuántas son y se abre entero al pulsarlo.
+  final bool compact;
 
   /// Con [onSelect], cada cifra es un botón que enseña su gráfico ([selected]
   /// es la que se ve). La tercera es la de anuncios.
@@ -557,6 +575,9 @@ class OverviewMetricPair extends StatelessWidget {
   /// Cuántas de [downloads] son estimadas, ya en texto.
   final String? downloadsEstimate;
 
+  /// El número de [downloadsEstimate], para el aviso corto.
+  final int? downloadsEstimated;
+
   final Metric<int> downloads;
   final Metric<Revenue> revenue;
   final bool customPeriod;
@@ -577,65 +598,74 @@ class OverviewMetricPair extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    String count(num v) => NumberFormat.decimalPattern(l.localeName).format(v);
+    final until = [
+      if (downloadsPartial) l.portfolioPartial,
+      if (downloadsThrough case final day?) l.overviewDataUntil(_day(l, day)),
+    ].join(' · ').nullIfEmpty;
+    final full = [until, downloadsEstimate].nonNulls.join('\n').nullIfEmpty;
+    final estimated = compact ? downloadsEstimated : null;
+    final figures = [
+      _choice(
+          TrendMetric.downloads,
+          _Kpi(
+            compact: compact,
+            label: customPeriod ? l.portfolioDownloads : l.overviewDownloads,
+            metric: downloads,
+            change: downloadsChange,
+            difference: count,
+            note: (_) => estimated == null
+                ? full
+                : [
+                    // Que falte un informe se ve siempre: la cifra es menor.
+                    if (downloadsPartial) l.portfolioPartial,
+                    l.estimateShort(count(estimated)),
+                  ].join(' · '),
+            details: estimated == null ? null : full,
+            show: count,
+          )),
+      _choice(
+          TrendMetric.revenue,
+          _Kpi(
+            compact: compact,
+            label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
+            metric: revenue,
+            change: revenueChange,
+            difference: (v) => money(l, v.toDouble(), 'USD', decimals: 2),
+            show: (r) => money(l, r.usd, 'USD', decimals: 2),
+            note: (r) => [
+              if (revenuePartial) l.portfolioPartial,
+              if (revenueThrough case final day?)
+                l.overviewDataUntil(_day(l, day)),
+              if (r.unconverted.isNotEmpty)
+                l.overviewUnconverted(r.unconverted.entries
+                    .map((e) => money(l, e.value, e.key, decimals: 2))
+                    .join(' · ')),
+            ].join(' · ').nullIfEmpty,
+          )),
+      if (extra case final e?) _choice(TrendMetric.ads, e),
+    ];
+    final line = Theme.of(context).dividerColor;
+    if (compact) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, figure) in figures.indexed) ...[
+            if (i > 0) Divider(height: DeskSpace.md, thickness: 1, color: line),
+            figure,
+          ],
+        ],
+      );
+    }
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: _choice(
-                TrendMetric.downloads,
-                _Kpi(
-                  label:
-                      customPeriod ? l.portfolioDownloads : l.overviewDownloads,
-                  metric: downloads,
-                  change: downloadsChange,
-                  difference: (v) =>
-                      NumberFormat.decimalPattern(l.localeName).format(v),
-                  note: (_) => [
-                    [
-                      if (downloadsPartial) l.portfolioPartial,
-                      if (downloadsThrough case final day?)
-                        l.overviewDataUntil(_day(l, day)),
-                    ].join(' · ').nullIfEmpty,
-                    downloadsEstimate,
-                  ].nonNulls.join('\n').nullIfEmpty,
-                  show: (v) =>
-                      NumberFormat.decimalPattern(l.localeName).format(v),
-                )),
-          ),
-          VerticalDivider(
-              width: DeskSpace.xl,
-              thickness: 1,
-              color: Theme.of(context).dividerColor),
-          Expanded(
-            child: _choice(
-                TrendMetric.revenue,
-                _Kpi(
-                  label: customPeriod ? l.portfolioRevenue : l.overviewRevenue,
-                  metric: revenue,
-                  change: revenueChange,
-                  difference: (v) => money(l, v.toDouble(), 'USD', decimals: 2),
-                  show: (r) => money(l, r.usd, 'USD', decimals: 2),
-                  note: (r) {
-                    final lines = [
-                      if (revenuePartial) l.portfolioPartial,
-                      if (revenueThrough case final day?)
-                        l.overviewDataUntil(_day(l, day)),
-                      if (r.unconverted.isNotEmpty)
-                        l.overviewUnconverted(r.unconverted.entries
-                            .map((e) => money(l, e.value, e.key, decimals: 2))
-                            .join(' · ')),
-                    ];
-                    return lines.isEmpty ? null : lines.join(' · ');
-                  },
-                )),
-          ),
-          if (extra case final e?) ...[
-            VerticalDivider(
-                width: DeskSpace.xl,
-                thickness: 1,
-                color: Theme.of(context).dividerColor),
-            Expanded(child: _choice(TrendMetric.ads, e)),
+          for (final (i, figure) in figures.indexed) ...[
+            if (i > 0)
+              VerticalDivider(width: DeskSpace.xl, thickness: 1, color: line),
+            Expanded(child: figure),
           ],
         ],
       ),
@@ -694,13 +724,21 @@ class _Kpi<T> extends ConsumerWidget {
     required this.metric,
     required this.show,
     this.note,
+    this.details,
     this.change,
     this.difference,
+    this.compact = false,
   });
+
+  /// En una fila: el nombre y los avisos a la izquierda, la cifra a la derecha.
+  final bool compact;
   final String label;
   final Metric<T> metric;
   final String Function(T) show;
   final String? Function(T)? note;
+
+  /// El aviso entero cuando [note] es uno corto: se abre al pulsarlo.
+  final String? details;
   final PeriodChange? change;
 
   /// Formats a difference when there is no percentage (previous was 0).
@@ -727,27 +765,58 @@ class _Kpi<T> extends ConsumerWidget {
         ),
       _ => _Dash(),
     };
+    final side = compact
+        ? AlignmentDirectional.bottomEnd
+        : AlignmentDirectional.bottomStart;
+    final name = Text(label, style: TextStyle(fontSize: 12, color: muted));
+    final figure = SizedBox(
+      height: _kpiValueHeight,
+      child: Align(
+        alignment: side,
+        // En una tarjeta estrecha la cifra se encoge, nunca se corta.
+        child: FittedBox(fit: BoxFit.scaleDown, alignment: side, child: value),
+      ),
+    );
+    final trend = switch (change) {
+      final c? when metric is Value<T> =>
+        ChangeIndicator(change: c, difference: difference),
+      _ => null,
+    };
+    final notes = _notes(context, ref, metric, note,
+        details: details == null ? null : (title: label, text: details!));
+    if (compact) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [name, ...notes],
+            ),
+          ),
+          const SizedBox(width: DeskSpace.sm),
+          Expanded(
+            flex: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [figure, if (trend != null) trend],
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: TextStyle(fontSize: 12, color: muted)),
+        name,
         const SizedBox(height: DeskSpace.xxs),
-        SizedBox(
-          height: _kpiValueHeight,
-          child: Align(
-            alignment: AlignmentDirectional.bottomStart,
-            // En una tarjeta estrecha la cifra se encoge, nunca se corta.
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.bottomStart,
-              child: value,
-            ),
-          ),
-        ),
-        if (change case final c? when metric is Value<T>)
-          ChangeIndicator(change: c, difference: difference),
-        ..._notes(context, ref, metric, note),
+        figure,
+        if (trend != null) trend,
+        ...notes,
       ],
     );
   }
@@ -954,7 +1023,8 @@ class _Stars extends StatelessWidget {
 /// Lo que acompaña a una cifra: monedas sin convertir, el motivo de que
 /// falte con el acceso a Ajustes › Cuentas, o el mensaje de la tienda.
 List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
-    String? Function(T)? note) {
+    String? Function(T)? note,
+    {({String title, String text})? details}) {
   final l = context.l10n;
   final theme = Theme.of(context);
   final muted = theme.colorScheme.onSurfaceVariant;
@@ -968,9 +1038,11 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
   if (shown != null) {
     final n = note?.call(shown);
     if (n != null) {
-      extra.add(Text(n,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: DeskStatus.of(context).warning)));
+      extra.add(details == null
+          ? Text(n,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: DeskStatus.of(context).warning))
+          : _ShortNote(text: n, title: details.title, details: details.text));
     }
   }
   switch (metric) {
@@ -1014,6 +1086,66 @@ List<Widget> _notes<T>(BuildContext context, WidgetRef ref, Metric<T> metric,
   return extra;
 }
 
+/// Un aviso corto que se abre entero al pulsarlo.
+class _ShortNote extends StatelessWidget {
+  const _ShortNote(
+      {required this.text, required this.title, required this.details});
+  final String text;
+  final String title;
+  final String details;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = DeskStatus.of(context).warning;
+    return Semantics(
+      container: true,
+      button: true,
+      child: InkWell(
+        key: const ValueKey('estimate-details'),
+        borderRadius: BorderRadius.circular(DeskRadius.sm),
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, line) in details.split('\n').indexed) ...[
+                    if (i > 0) const SizedBox(height: DeskSpace.sm),
+                    Text(line),
+                  ],
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(context.l10n.close),
+              ),
+            ],
+          ),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: DeskSize.compactRow),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: Text(text,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: color)),
+            ),
+            const SizedBox(width: DeskSpace.xxs),
+            Icon(Icons.info_outline, size: 14, color: color),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 String _day(AppLocalizations l, DateTime d) =>
     DateFormat.MMMd(l.localeName).format(d);
 
@@ -1033,8 +1165,11 @@ class OverviewUsdKpi extends ConsumerWidget {
     required this.usd,
     this.change,
     this.note,
+    this.compact = false,
   });
 
+  /// Igual que en [OverviewMetricPair], que la lleva dentro.
+  final bool compact;
   final String label;
 
   /// Null si no hay datos en el periodo: se ve un guion.
@@ -1047,6 +1182,7 @@ class OverviewUsdKpi extends ConsumerWidget {
     final l = context.l10n;
     String usdText(num v) => money(l, v.toDouble(), 'USD', decimals: 2);
     return _Kpi<double>(
+      compact: compact,
       label: label,
       metric: usd == null
           ? const Unavailable<double>(UnavailableReason.noPeriodData)
