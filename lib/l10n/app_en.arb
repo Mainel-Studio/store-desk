@@ -2004,9 +2004,9 @@
       }
     }
   },
-  "trendEstimateNote": "Dashed line at the end: Google Play downloads estimated with Firebase.",
+  "trendEstimateNote": "Dashed line at the end: downloads estimated with Firebase.",
   "firebaseEstimate": "Estimate with Firebase",
-  "firebaseEstimateHelp": "Estimates downloads for the days Google has not published yet. First add this account as a viewer in Google Analytics.",
+  "firebaseEstimateHelp": "Estimates downloads for the days Google Play and the App Store have not published yet. First add this account as a viewer in Google Analytics.",
   "firebaseEstimateOn": "On for: {apps}",
   "@firebaseEstimateOn": {
     "placeholders": {

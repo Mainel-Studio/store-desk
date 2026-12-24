@@ -21,8 +21,8 @@ Map<DateTime, int> _opens(DateTime from, DateTime through, int value) => {
     };
 
 class _Source implements FirstOpensSource {
-  _Source(this.apps, this.counts, {this.failing = const {}});
-  final Map<String, List<AnalyticsApp>> apps;
+  _Source(this.streams, this.counts, {this.failing = const {}});
+  final Map<String, List<AnalyticsApp>> streams;
   final Map<String, Map<DateTime, int>> counts;
   final Set<String> failing;
   int listed = 0;
@@ -30,14 +30,14 @@ class _Source implements FirstOpensSource {
   @override
   Future<List<String>> properties() async {
     listed++;
-    return apps.keys.toList();
+    return streams.keys.toList();
   }
 
   @override
-  Future<List<AnalyticsApp>> androidApps(String property) async =>
+  Future<List<AnalyticsApp>> apps(String property) async =>
       failing.contains(property)
           ? throw ApiException(403, 'denied')
-          : apps[property]!;
+          : streams[property]!;
 
   @override
   Future<Map<String, Map<DateTime, int>>> firstOpens(
@@ -50,8 +50,13 @@ class _Source implements FirstOpensSource {
             };
 }
 
-AnalyticsApp _app(String property, String stream, String pkg) =>
-    AnalyticsApp(property: property, streamId: stream, packageName: pkg);
+AnalyticsApp _app(String property, String stream, String id,
+        [Store store = Store.google]) =>
+    AnalyticsApp(property: property, streamId: stream, app: (store, id));
+
+StoreApp _play(String id) => (Store.google, id);
+const _a = LinkedApp(id: 'a', name: 'A', googlePackage: 'com.a');
+const _b = LinkedApp(id: 'b', name: 'B', googlePackage: 'com.b');
 
 void main() {
   group('estimateInstalls', () {
@@ -98,7 +103,8 @@ void main() {
     final data = FirstOpens(apps: [
       _app('properties/1', '7', 'com.a')
     ], opens: {
-      'com.a': {_d(12, 1): 4}
+      _play('com.a'): {_d(12, 1): 4},
+      (Store.apple, 'com.a'): {_d(12, 1): 6},
     }, appsReadAt: _d(12, 2), syncedAt: _d(12, 3));
     final back = FirstOpens.fromJson(data.toJson());
     expect(back.toJson(), data.toJson());
@@ -123,20 +129,20 @@ void main() {
         '8': {_d(12, 23): 9},
       });
       final first =
-          await syncFirstOpens(source: source, packages: {'com.a'}, now: now);
+          await syncFirstOpens(source: source, apps: const [_a], now: now);
       expect(first.error, isNull);
       expect(first.data.opens, {
-        'com.a': {_d(12, 23): 4}
+        _play('com.a'): {_d(12, 23): 4}
       });
       await syncFirstOpens(
           source: source,
-          packages: {'com.a'},
+          apps: const [_a],
           previous: first.data,
           now: now.add(const Duration(hours: 2)));
       expect(source.listed, 1);
       await syncFirstOpens(
           source: source,
-          packages: {'com.a'},
+          apps: const [_a],
           previous: first.data,
           now: now.add(const Duration(hours: 25)));
       expect(source.listed, 2);
@@ -154,18 +160,18 @@ void main() {
           }, failing: {
             'properties/2'
           }),
-          packages: {'com.a', 'com.b'},
+          apps: const [_a, _b],
           previous: FirstOpens(apps: [
             b
           ], opens: {
-            'com.b': {_d(12, 22): 2}
+            _play('com.b'): {_d(12, 22): 2}
           }),
           now: now,
           force: true);
       expect(result.error, isA<ApiException>());
       expect(result.data.opens, {
-        'com.a': {_d(12, 23): 4},
-        'com.b': {_d(12, 22): 2},
+        _play('com.a'): {_d(12, 23): 4},
+        _play('com.b'): {_d(12, 22): 2},
       });
     });
 
@@ -178,23 +184,59 @@ void main() {
             '7': {_d(12, 23): 4},
             '9': {_d(12, 23): 1},
           }),
-          packages: {'com.a'},
+          apps: const [_a],
           now: now);
-      expect(result.data.opens['com.a'], {_d(12, 23): 4});
+      expect(result.data.opens[_play('com.a')], {_d(12, 23): 4});
     });
   });
 
+  test('CA7: iOS y Android con el mismo id no se mezclan', () async {
+    const app = LinkedApp(
+        id: 'a',
+        name: 'A',
+        googlePackage: 'com.a',
+        appleAppId: '1',
+        bundleId: 'com.a');
+    final result = await syncFirstOpens(
+        source: _Source({
+          'properties/1': [
+            _app('properties/1', '7', 'com.a'),
+            _app('properties/1', '8', 'com.a', Store.apple),
+          ],
+        }, {
+          '7': _opens(_d(11, 12), _d(12, 23), 20),
+          '8': _opens(_d(11, 12), _d(12, 23), 10),
+        }),
+        apps: const [app],
+        now: _d(12, 24));
+    MetricsHistory history(Store store, String id, int day, int value) =>
+        MetricsHistory(store: store, syncedAt: _d(12, 24), products: {
+          id: ProductHistory(
+              downloads: _published(_d(11, 1), _d(12, day), value)),
+        });
+    final estimates = estimatesByProduct(
+        [
+          history(Store.apple, '1', 22, 15),
+          history(Store.google, 'com.a', 20, 30),
+        ],
+        result.data,
+        const [app]);
+    final window = (from: _d(12, 1), through: _d(12, 24));
+    final apple = sumEstimates(const [app], Store.apple, estimates, window)!;
+    final google = sumEstimates(const [app], Store.google, estimates, window)!;
+    expect((apple.value, apple.from, apple.of), (15, _d(12, 23), 1));
+    expect((google.value, google.from, google.of), (90, _d(12, 21), 1));
+  });
+
   group('sumEstimates', () {
-    const a = LinkedApp(id: 'a', name: 'A', googlePackage: 'com.a');
     const again = LinkedApp(id: 'a2', name: 'A2', googlePackage: 'com.a');
-    const b = LinkedApp(id: 'b', name: 'B', googlePackage: 'com.b');
     const ios = LinkedApp(id: 'c', name: 'C', appleAppId: '1');
     final estimates = {
-      'com.a': {_d(12, 21): 10.4, _d(12, 22): 10.4}
+      _play('com.a'): {_d(12, 21): 10.4, _d(12, 22): 10.4}
     };
 
     test('dice cuántas apps de Google la tienen, sin repetir fichas', () {
-      final e = sumEstimates([a, again, b, ios], estimates,
+      final e = sumEstimates([_a, again, _b, ios], Store.google, estimates,
           (from: _d(12, 1), through: _d(12, 24)))!;
       expect((e.value, e.apps, e.of), (21, 1, 2));
       expect((e.from, e.through), (_d(12, 21), _d(12, 22)));
@@ -202,7 +244,8 @@ void main() {
 
     test('fuera del periodo no hay nada', () {
       expect(
-          sumEstimates([a], estimates, (from: _d(12, 1), through: _d(12, 20))),
+          sumEstimates([_a], Store.google, estimates,
+              (from: _d(12, 1), through: _d(12, 20))),
           isNull);
     });
   });

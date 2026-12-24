@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/desk_layout.dart';
 import '../../design_system/store_theme.dart';
@@ -55,7 +56,12 @@ class _FirebaseEstimateRowState extends ConsumerState<FirebaseEstimateRow> {
     final apps = ref.watch(localDataProvider).value?.apps ?? const [];
     final names = [
       for (final a in apps)
-        if (opens?.opens.containsKey(a.googlePackage) ?? false) a.name,
+        if ([
+          for (final store in kEstimatedStores)
+            if (hasFirstOpens(opens, a, store)) store.label,
+        ]
+            case final stores when stores.isNotEmpty)
+          '${a.name} (${stores.join(', ')})',
     ];
     final on = opens != null;
     return Column(

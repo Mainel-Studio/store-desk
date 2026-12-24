@@ -8,6 +8,7 @@
 
 import '../../core/api_exception.dart';
 import '../../core/install_estimate.dart';
+import '../../core/models.dart';
 import '../../data/google/play_client.dart';
 import '../../ports/first_opens_source.dart';
 
@@ -58,13 +59,25 @@ class AnalyticsClient implements FirstOpensSource {
       ];
 
   @override
-  Future<List<AnalyticsApp>> androidApps(String property) async => [
+  Future<List<AnalyticsApp>> apps(String property) async => [
         for (final s in await _pages('$property/dataStreams', 'dataStreams'))
-          if (s['androidAppStreamData'] case {'packageName': final String pkg})
+          if (switch (s) {
+            {'androidAppStreamData': {'packageName': final String id}} => (
+                Store.google,
+                id
+              ),
+            {'iosAppStreamData': {'bundleId': final String id}} => (
+                Store.apple,
+                id
+              ),
+            // Una web.
+            _ => null,
+          }
+              case final app?)
             AnalyticsApp(
                 property: property,
                 streamId: '${s['name']}'.split('/').last,
-                packageName: pkg),
+                app: app),
       ];
 
   @override

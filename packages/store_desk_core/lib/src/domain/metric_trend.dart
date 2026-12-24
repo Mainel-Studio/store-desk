@@ -2,6 +2,7 @@
 // Solo lee el histórico local y el Historial: sin disco ni red.
 
 import '../core/ad_history.dart';
+import '../core/install_estimate.dart' show StoreApp;
 import '../core/metrics_history.dart';
 import '../core/models.dart';
 import '../core/overview.dart';
@@ -118,7 +119,7 @@ List<TrendSource> trendSources({
   required AdHistory? ads,
   required TrendMetric metric,
   required RateTableVersion table,
-  Map<String, Map<DateTime, double>> googleEstimates = const {},
+  Map<StoreApp, Map<DateTime, double>> estimates = const {},
 }) {
   final out = <TrendSource>[];
   void add(String appId, Store store, List<Span<double>> spans,
@@ -169,8 +170,8 @@ List<TrendSource> trendSources({
                   for (final s in product.downloads.spans)
                     Span(s.from, s.through, s.value.toDouble()),
                 ],
-          metric == TrendMetric.downloads && history.store == Store.google
-              ? googleEstimates[id] ?? const {}
+          metric == TrendMetric.downloads
+              ? estimates[(history.store, id)] ?? const {}
               : const {});
     }
   }

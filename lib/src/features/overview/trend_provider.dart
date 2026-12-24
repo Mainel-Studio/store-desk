@@ -48,7 +48,7 @@ final trendSourcesProvider = Provider.autoDispose
     metric: metric,
     // La misma tabla que las cifras de encima.
     table: adsRateTable(data, app?.settings.rateTableId),
-    googleEstimates: metric == TrendMetric.downloads
+    estimates: metric == TrendMetric.downloads
         ? ref.watch(downloadEstimatesProvider)
         : const {},
   );

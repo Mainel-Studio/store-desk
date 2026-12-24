@@ -5772,14 +5772,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trendEstimateNote =>
-      'Línea discontinua al final: descargas de Google Play estimadas con Firebase.';
+      'Línea discontinua al final: descargas estimadas con Firebase.';
 
   @override
   String get firebaseEstimate => 'Estimación con Firebase';
 
   @override
   String get firebaseEstimateHelp =>
-      'Estima las descargas de los días que Google aún no ha publicado. Añade antes esta cuenta como lector en Google Analytics.';
+      'Estima las descargas de los días que Google Play y App Store aún no han publicado. Añade antes esta cuenta como lector en Google Analytics.';
 
   @override
   String firebaseEstimateOn(String apps) {

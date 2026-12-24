@@ -5759,14 +5759,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendEstimateNote =>
-      'Dashed line at the end: Google Play downloads estimated with Firebase.';
+      'Dashed line at the end: downloads estimated with Firebase.';
 
   @override
   String get firebaseEstimate => 'Estimate with Firebase';
 
   @override
   String get firebaseEstimateHelp =>
-      'Estimates downloads for the days Google has not published yet. First add this account as a viewer in Google Analytics.';
+      'Estimates downloads for the days Google Play and the App Store have not published yet. First add this account as a viewer in Google Analytics.';
 
   @override
   String firebaseEstimateOn(String apps) {

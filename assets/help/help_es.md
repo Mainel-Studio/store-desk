@@ -103,9 +103,9 @@ Si dice que no hay informes de los últimos 7 días, revisa el número. Si dice 
 
 Para leer los **ingresos** de Google, la cuenta de servicio necesita además el permiso de cuenta **Ver datos financieros** en Play Console. Sin él, las descargas y las puntuaciones funcionan, pero los ingresos no.
 
-## Google Play: estimación con Firebase
+## Estimación de descargas con Firebase
 
-Google tarda varios días en publicar las descargas. Si tu app de Android lleva Firebase, Store Desk puede estimar los días que faltan. Es opcional y se configura una sola vez.
+Google Play tarda varios días en publicar las descargas y App Store, alrededor de uno. Si tu app lleva Firebase, Store Desk puede estimar los días que faltan, en Android y en iOS. Es opcional y se configura una sola vez. Usa la cuenta de servicio de Google Play, también para las apps de iOS.
 
 **1. Activa las API en Google Cloud**
 
@@ -127,7 +127,7 @@ En **Ajustes › Cuentas › Google Play Console**, junto a **Estimación con Fi
 
 **4. Actívala en Store Desk**
 
-En **Ajustes › Cuentas › Google Play Console**, junto a **Estimación con Firebase**, pulsa **Activar**. Store Desk reconoce cada app por su package. Si das acceso a otra propiedad más adelante, pulsa **Volver a comprobar**.
+En **Ajustes › Cuentas › Google Play Console**, junto a **Estimación con Firebase**, pulsa **Activar**. Store Desk reconoce cada app por su package en Android y por su bundle ID en iOS, y dice en qué tiendas la ha encontrado. Si das acceso a otra propiedad más adelante, pulsa **Volver a comprobar**.
 
 > Si Analytics rechaza el email, revisa que esté bien copiado y prueba otra vez al cabo de unos minutos. Si una app no aparece en Analytics, comprueba en la consola de Firebase, en **Configuración del proyecto › Integraciones**, que Google Analytics está activado. Si lo activas ahora, solo hay datos desde ese momento.
 
@@ -182,7 +182,7 @@ Con «Todas las apps» elegido, **Resumen** muestra los totales de todas tus app
 - **Cambios en este periodo**: lo que has aplicado desde Store Desk, numerado también en el gráfico, con la media diaria de los 7 días anteriores y los 7 posteriores en esa app y esas tiendas. La fecha es la del envío: una versión o unos textos pueden publicarse después. La diferencia dice qué pasó, no por qué.
 - **Ingresos** son siempre ingresos menos reembolsos, en todas las pantallas.
 - **Descargas de Google Play** cuentan todas las instalaciones, reinstalaciones incluidas.
-- **Descargas estimadas**: si activas la estimación con Firebase, las descargas incluyen las que se calculan para los días que Google Play aún no ha publicado, y debajo ves cuántas son. En el gráfico de 7 y 30 días van con línea discontinua. Firebase cuenta la primera vez que se abre la app tras instalarla, no la descarga, y Store Desk lo ajusta con lo que se han diferenciado las dos cifras en las últimas semanas de cada app. No cuentan en la comparación con el periodo anterior, en «Cambios en este periodo» ni en los widgets. Cuando llega el dato de Google, las sustituye.
+- **Descargas estimadas**: si activas la estimación con Firebase, las descargas incluyen las que se calculan para los días que Google Play o App Store aún no han publicado, y debajo ves cuántas son. En el gráfico de 7 y 30 días van con línea discontinua. Firebase cuenta la primera vez que se abre la app tras instalarla, no la descarga, y Store Desk lo ajusta con lo que se han diferenciado las dos cifras en las últimas semanas de cada app. No cuentan en la comparación con el periodo anterior, en «Cambios en este periodo» ni en los widgets. Cuando llega el dato de la tienda, las sustituye.
 - **Puntuación**: en App Store, la media de los países donde tienes descargas; en Google Play, la media que da Google; en Microsoft Store, la media de todas las valoraciones por estrellas.
 - **Microsoft Store**: descargas de la app e ingresos de la app y sus complementos, sin impuestos y en dólares. Microsoft no da los reembolsos en su API, así que no se restan.
 - Solo se ven las tarjetas de las tiendas en las que está la app. Si una tienda está enlazada pero su cuenta no está conectada, la tarjeta lo dice.

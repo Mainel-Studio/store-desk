@@ -1,15 +1,16 @@
-// Estimación de las descargas de Google Play que Google aún no ha publicado
+// Estimación de las descargas que App Store y Google Play aún no han publicado
 // (spec estimacion-firebase), con las primeras aperturas que cuenta Firebase.
 // Nunca se mezcla con el histórico real.
 //
 // Lógica pura: sin disco ni red.
 
 import 'metrics_history.dart';
+import 'models.dart';
 
 /// Formato de lo guardado. Otro formato se descarta y se pide de nuevo.
-const kInstallEstimateVersion = 1;
+const kInstallEstimateVersion = 2;
 
-/// Días de Firebase que se piden: los que Google puede tardar y las semanas
+/// Días de Firebase que se piden: los que la tienda puede tardar y las semanas
 /// con las que se comparan las dos cifras.
 const kFirstOpenDays = 42;
 
@@ -20,27 +21,32 @@ const kEstimateFitDays = 28;
 const kEstimateMinFitDays = 7;
 const kEstimateMinFitOpens = 20;
 
-/// Una app de Android en una propiedad de Google Analytics.
+/// Una app en una tienda: su package en Google Play o su bundle ID en Apple.
+typedef StoreApp = (Store, String);
+
+/// Una app de iOS o de Android en una propiedad de Google Analytics.
 class AnalyticsApp {
   const AnalyticsApp(
-      {required this.property,
-      required this.streamId,
-      required this.packageName});
+      {required this.property, required this.streamId, required this.app});
 
   /// `properties/1234`.
   final String property;
   final String streamId;
-  final String packageName;
+  final StoreApp app;
 
-  Map<String, Object?> toJson() =>
-      {'property': property, 'stream': streamId, 'package': packageName};
+  Map<String, Object?> toJson() => {
+        'property': property,
+        'stream': streamId,
+        'store': app.$1.name,
+        'id': app.$2,
+      };
 
   static AnalyticsApp fromJson(Object? json) {
     final m = json! as Map;
     return AnalyticsApp(
         property: m['property']! as String,
         streamId: m['stream']! as String,
-        packageName: m['package']! as String);
+        app: (Store.values.byName(m['store']! as String), m['id']! as String));
   }
 }
 
@@ -53,12 +59,12 @@ class FirstOpens {
     this.syncedAt,
   });
 
-  /// Las apps de Android de las propiedades que ve la cuenta.
+  /// Las apps de las propiedades que ve la cuenta.
   final List<AnalyticsApp> apps;
 
-  /// Primeras aperturas por paquete y día. Un día sin ellas dentro de lo
+  /// Primeras aperturas por app y día. Un día sin ellas dentro de lo
   /// leído es 0; uno que falta aún no está procesado.
-  final Map<String, Map<DateTime, int>> opens;
+  final Map<StoreApp, Map<DateTime, int>> opens;
 
   final DateTime? appsReadAt;
   final DateTime? syncedAt;
@@ -70,10 +76,14 @@ class FirstOpens {
         if (syncedAt case final at?) 'syncedAt': at.toUtc().toIso8601String(),
         'apps': [for (final a in apps) a.toJson()],
         'opens': {
-          for (final MapEntry(key: pkg, value: days) in opens.entries)
-            pkg: {
-              for (final MapEntry(key: day, value: n) in days.entries)
-                day.toIso8601String().substring(0, 10): n,
+          for (final store in {for (final (s, _) in opens.keys) s})
+            store.name: {
+              for (final MapEntry(key: (s, id), value: days) in opens.entries)
+                if (s == store)
+                  id: {
+                    for (final MapEntry(key: day, value: n) in days.entries)
+                      day.toIso8601String().substring(0, 10): n,
+                  },
             },
         },
       };
@@ -92,12 +102,14 @@ class FirstOpens {
         syncedAt: at('syncedAt'),
         apps: [for (final a in m['apps']! as List) AnalyticsApp.fromJson(a)],
         opens: {
-          for (final MapEntry(key: pkg, value: days)
+          for (final MapEntry(key: store, value: apps)
               in (m['opens']! as Map).entries)
-            pkg as String: {
-              for (final MapEntry(key: day, value: n) in (days as Map).entries)
-                DateTime.parse('${day}T00:00:00Z'): (n as num).toInt(),
-            },
+            for (final MapEntry(key: id, value: days) in (apps as Map).entries)
+              (Store.values.byName(store as String), id as String): {
+                for (final MapEntry(key: day, value: n)
+                    in (days as Map).entries)
+                  DateTime.parse('${day}T00:00:00Z'): (n as num).toInt(),
+              },
         },
       );
     } on FormatException {
@@ -109,11 +121,11 @@ class FirstOpens {
 }
 
 /// Las descargas estimadas de los días posteriores al último que ha publicado
-/// Google en [published], a partir de las primeras aperturas [opens].
+/// la tienda en [published], a partir de las primeras aperturas [opens].
 ///
 /// Una apertura no es una descarga: se multiplica por la proporción entre las
 /// dos cifras en los últimos [kEstimateFitDays] días publicados. Sin bastantes
-/// días o aperturas para calcularla, queda en 1. Vacío si Google no ha
+/// días o aperturas para calcularla, queda en 1. Vacío si la tienda no ha
 /// publicado nada todavía: no habría a qué añadirla.
 Map<DateTime, double> estimateInstalls(
     MetricSeries<int> published, Map<DateTime, int> opens) {

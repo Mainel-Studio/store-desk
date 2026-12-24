@@ -74,7 +74,8 @@ void main() {
     expect(scopes, ['https://www.googleapis.com/auth/analytics.readonly']);
   });
 
-  test('solo las apps de Android de una propiedad', () async {
+  test('CA7: las apps de Android y de iOS de una propiedad, sin las webs',
+      () async {
     final client = AnalyticsClient(play((r) {
       expect(r.url.path, '/v1beta/properties/1/dataStreams');
       return _json({
@@ -89,11 +90,21 @@ void main() {
             'type': 'IOS_APP_DATA_STREAM',
             'iosAppStreamData': {'bundleId': 'com.a'}
           },
+          {
+            'name': 'properties/1/dataStreams/79',
+            'type': 'WEB_DATA_STREAM',
+            'webStreamData': {'measurementId': 'G-1'}
+          },
         ]
       });
     }));
-    final app = (await client.androidApps('properties/1')).single;
-    expect((app.streamId, app.packageName), ('77', 'com.a'));
+    final apps = await client.apps('properties/1');
+    expect([
+      for (final a in apps) (a.streamId, a.app)
+    ], [
+      ('77', (Store.google, 'com.a')),
+      ('78', (Store.apple, 'com.a')),
+    ]);
   });
 
   test('primeras aperturas: 0 en un día procesado, nada en uno sin procesar',

@@ -21,7 +21,12 @@ import 'package:store_desk_core/store_desk_core.dart';
 class _MemoryStore extends LocalStore {
   @override
   Future<LocalData> load() async => const LocalData(apps: [
-        LinkedApp(id: 'a', name: 'Orbit', googlePackage: 'com.orbit'),
+        LinkedApp(
+            id: 'a',
+            name: 'Orbit',
+            googlePackage: 'com.orbit',
+            appleAppId: '1',
+            bundleId: 'com.orbit'),
         LinkedApp(id: 'b', name: 'Tiles', googlePackage: 'com.tiles'),
       ]);
   @override
@@ -38,22 +43,30 @@ class _Creds extends CredentialsNotifier {
 
 final _now = DateTime(2026, 12, 24, 10);
 
-ProductHistory _product(int value) => ProductHistory(
+ProductHistory _product(int value, [int last = 20]) => ProductHistory(
       downloads: MetricSeries(spans: [
         for (var d = DateTime.utc(2026, 9, 1);
-            !d.isAfter(DateTime.utc(2026, 12, 20));
+            !d.isAfter(DateTime.utc(2026, 12, last));
             d = DateTime.utc(d.year, d.month, d.day + 1))
           Span(d, d, value),
       ], pending: {
-        for (var i = 21; i <= 24; i++) DateTime.utc(2026, 12, i),
+        for (var i = last + 1; i <= 24; i++) DateTime.utc(2026, 12, i),
       }),
     );
 
 class _Metrics extends MetricsHistoryNotifier {
+  _Metrics(this.ios);
+  final bool ios;
+
   @override
   Future<MetricsHistories> build() async => MetricsHistories(
-          google:
-              MetricsHistory(store: Store.google, syncedAt: _now, products: {
+      apple: ios
+          ? MetricsHistory(
+              store: Store.apple,
+              syncedAt: _now,
+              products: {'1': _product(5, 22)})
+          : null,
+      google: MetricsHistory(store: Store.google, syncedAt: _now, products: {
         'com.orbit': _product(30),
         'com.tiles': _product(7),
       }));
@@ -63,16 +76,18 @@ class _Metrics extends MetricsHistoryNotifier {
 
 class _Source implements FirstOpensSource {
   Object? error;
-  List<AnalyticsApp> apps = const [
+  List<AnalyticsApp> streams = const [
     AnalyticsApp(
-        property: 'properties/1', streamId: '7', packageName: 'com.orbit'),
+        property: 'properties/1',
+        streamId: '7',
+        app: (Store.google, 'com.orbit')),
   ];
 
   @override
   Future<List<String>> properties() async =>
       error == null ? ['properties/1'] : throw error!;
   @override
-  Future<List<AnalyticsApp>> androidApps(String property) async => apps;
+  Future<List<AnalyticsApp>> apps(String property) async => streams;
   @override
   Future<Map<String, Map<DateTime, int>>> firstOpens(
           String property, Set<String> streamIds, int days) async =>
@@ -95,7 +110,7 @@ void main() {
   });
 
   Future<void> open(WidgetTester tester, Widget page,
-      {Size size = const Size(1280, 1800)}) async {
+      {Size size = const Size(1280, 1800), bool ios = false}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -105,7 +120,7 @@ void main() {
         credentialsProvider.overrideWith(_Creds.new),
         firstOpensSourceProvider.overrideWithValue(source),
         reportCacheStoreProvider.overrideWithValue(disk),
-        metricsHistoryProvider.overrideWith(_Metrics.new),
+        metricsHistoryProvider.overrideWith(() => _Metrics(ios)),
         overviewClockProvider.overrideWithValue(() => _now),
         overviewRefresherProvider.overrideWithValue((
                 {required app,
@@ -139,7 +154,7 @@ void main() {
     expect(find.text('Activar'), findsOneWidget);
     await tester.tap(connect);
     await tester.pumpAndSettle();
-    expect(find.text('Activada en: Orbit'), findsOneWidget);
+    expect(find.text('Activada en: Orbit (Google Play)'), findsOneWidget);
     expect(disk.entries[firebaseReportSpace(_email)], isNotEmpty);
     await tester.tap(off);
     await tester.pumpAndSettle();
@@ -160,7 +175,7 @@ void main() {
 
   testWidgets('sin apps que coincidan lo dice y no queda activada',
       (tester) async {
-    source.apps = const [];
+    source.streams = const [];
     await open(tester, row);
     await tester.tap(connect);
     await tester.pumpAndSettle();
@@ -185,13 +200,17 @@ void main() {
     expect(copied, _email);
   });
 
-  Future<void> saved() async => disk.write(
+  Future<void> saved({bool ios = false}) async => disk.write(
       firebaseReportSpace(_email),
       'first-opens',
       jsonEncode(FirstOpens(
-              apps: source.apps,
+              apps: source.streams,
               opens: {
-                'com.orbit': (await source.firstOpens('', {}, 0))['7']!,
+                (Store.google, 'com.orbit'):
+                    (await source.firstOpens('', {}, 0))['7']!,
+                if (ios)
+                  (Store.apple, 'com.orbit'):
+                      (await source.firstOpens('', {}, 0))['7']!,
               },
               appsReadAt: _now,
               syncedAt: _now)
@@ -214,6 +233,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('CA7: iOS suma en el total, con su propia línea', (tester) async {
+    await saved(ios: true);
+    await open(tester, const AllAppsOverviewPage(), ios: true);
+    // Lo de Google (1.089), 29 días de Apple a 5 y uno estimado a 5.
+    expect(find.text('1.239'), findsOneWidget);
+    expect(
+        find.textContaining(
+            'Incluye ~5 estimadas con Firebase del 23 dic · App Store\n'
+            'Incluye ~90 estimadas'),
+        findsOneWidget);
+  });
 
   testWidgets('en el gráfico por app sale la nota y el valor estimado',
       (tester) async {

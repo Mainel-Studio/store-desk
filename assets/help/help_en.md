@@ -103,9 +103,9 @@ If it says there are no reports from the last 7 days, check the number. If it sa
 
 To read Google **revenue**, the service account also needs the account permission **View financial data** in Play Console. Without it, downloads and ratings work, but revenue does not.
 
-## Google Play: estimate with Firebase
+## Estimate downloads with Firebase
 
-Google takes several days to publish downloads. If your Android app uses Firebase, Store Desk can estimate the missing days. It is optional and you only set it up once.
+Google Play takes several days to publish downloads and the App Store takes about one. If your app uses Firebase, Store Desk can estimate the missing days, on Android and on iOS. It is optional and you only set it up once. It uses the Google Play service account, also for iOS apps.
 
 **1. Enable the APIs in Google Cloud**
 
@@ -127,7 +127,7 @@ In **Settings › Accounts › Google Play Console**, next to **Estimate with Fi
 
 **4. Turn it on in Store Desk**
 
-In **Settings › Accounts › Google Play Console**, next to **Estimate with Firebase**, click **Turn on**. Store Desk recognizes each app by its package. If you give access to another property later, click **Check again**.
+In **Settings › Accounts › Google Play Console**, next to **Estimate with Firebase**, click **Turn on**. Store Desk recognizes each app by its package on Android and its bundle ID on iOS, and says in which stores it found it. If you give access to another property later, click **Check again**.
 
 > If Analytics rejects the email, check that you copied it correctly and try again after a few minutes. If an app is not in Analytics, check in the Firebase console, under **Project settings › Integrations**, that Google Analytics is enabled. If you enable it now, there is only data from that moment on.
 
@@ -182,7 +182,7 @@ With «All apps» picked, **Overview** shows the totals for all your apps and a 
 - **Changes in this period**: what you applied from Store Desk, numbered on the chart too, with the daily average of the 7 days before and the 7 days after in that app and those stores. The date is when it was sent: a version or new texts can go live later. The difference shows what happened, not why.
 - **Revenue** is always revenue minus refunds, on every screen.
 - **Google Play downloads** count every install, reinstalls included.
-- **Estimated downloads**: if you turn on the estimate with Firebase, downloads include the ones calculated for the days Google Play has not published yet, and below you see how many they are. In the 7-day and 30-day charts they use a dashed line. Firebase counts the first time the app is opened after installing it, not the download, and Store Desk adjusts it with how much the two figures have differed in each app's recent weeks. They are not used in the comparison with the previous period, in «Changes in this period» or in the widgets. When Google's figure arrives, it replaces them.
+- **Estimated downloads**: if you turn on the estimate with Firebase, downloads include the ones calculated for the days Google Play or the App Store have not published yet, and below you see how many they are. In the 7-day and 30-day charts they use a dashed line. Firebase counts the first time the app is opened after installing it, not the download, and Store Desk adjusts it with how much the two figures have differed in each app's recent weeks. They are not used in the comparison with the previous period, in «Changes in this period» or in the widgets. When the store's figure arrives, it replaces them.
 - **Rating**: on the App Store, the average of the countries where you have downloads; on Google Play, the average Google reports; on Microsoft Store, the average of all star ratings.
 - **Microsoft Store**: app downloads and revenue from the app and its add-ons, without taxes and in US dollars. Microsoft doesn't give refunds in its API, so they are not subtracted.
 - Only the cards of the stores the app is in are shown. If a store is linked but its account is not connected, the card says so.

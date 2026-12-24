@@ -365,13 +365,11 @@ class _CardBand extends ConsumerWidget {
     );
   }
 
-  /// Los días de Google Play que faltan, estimados con Firebase.
+  /// Los días que la tienda no ha publicado, estimados con Firebase.
   EstimatedDownloads? _estimate(WidgetRef ref) {
     final appId = adsAppId, window = adsWindow?.current;
-    if (store.store != Store.google || appId == null || window == null) {
-      return null;
-    }
-    return ref.watch(estimatedDownloadsProvider((appId, window)));
+    if (appId == null || window == null) return null;
+    return ref.watch(estimatedDownloadsProvider((appId, store.store, window)));
   }
 
   List<Widget> _figures(BuildContext context, WidgetRef ref) {
@@ -381,7 +379,7 @@ class _CardBand extends ConsumerWidget {
     final linked = store.linked;
     final rangeMetric = portfolio?[store.store];
     final estimate = _estimate(ref);
-    final downloads = withEstimate(rangeMetric?.downloads, estimate);
+    final downloads = withEstimate(rangeMetric?.downloads, [estimate].nonNulls);
     final revenue = rangeMetric?.revenue;
     final range = portfolio != null;
     final inactive = !store.linked ||

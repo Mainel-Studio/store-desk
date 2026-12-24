@@ -4036,9 +4036,9 @@
       }
     }
   },
-  "trendEstimateNote": "Línea discontinua al final: descargas de Google Play estimadas con Firebase.",
+  "trendEstimateNote": "Línea discontinua al final: descargas estimadas con Firebase.",
   "firebaseEstimate": "Estimación con Firebase",
-  "firebaseEstimateHelp": "Estima las descargas de los días que Google aún no ha publicado. Añade antes esta cuenta como lector en Google Analytics.",
+  "firebaseEstimateHelp": "Estima las descargas de los días que Google Play y App Store aún no han publicado. Añade antes esta cuenta como lector en Google Analytics.",
   "firebaseEstimateOn": "Activada en: {apps}",
   "@firebaseEstimateOn": {
     "placeholders": {

@@ -116,7 +116,7 @@ class FirstOpensNotifier extends AsyncNotifier<FirstOpens?> {
     try {
       final result = await syncFirstOpens(
         source: source,
-        packages: data.apps.map((a) => a.googlePackage).nonNulls.toSet(),
+        apps: data.apps,
         now: ref.read(overviewClockProvider)(),
         previous: state.value,
         force: force,
@@ -159,25 +159,32 @@ final firstOpensProvider =
     AsyncNotifierProvider<FirstOpensNotifier, FirstOpens?>(
         FirstOpensNotifier.new);
 
-/// Las descargas estimadas de Google Play por paquete y día: solo los días
-/// que Google aún no ha publicado.
-final downloadEstimatesProvider = Provider<Map<String, Map<DateTime, double>>>(
-    (ref) => estimatesByPackage(ref.watch(metricsHistoryProvider).value?.google,
-        ref.watch(firstOpensProvider).value));
+/// Las descargas estimadas por ficha y día: solo los días que su tienda aún no
+/// ha publicado.
+final downloadEstimatesProvider =
+    Provider<Map<StoreApp, Map<DateTime, double>>>((ref) {
+  final histories = ref.watch(metricsHistoryProvider).value;
+  return estimatesByProduct(
+      [histories?.apple, histories?.google].nonNulls,
+      ref.watch(firstOpensProvider).value,
+      ref.watch(localDataProvider).value?.apps ?? const []);
+});
 
-/// Lo estimado de una app (null, todas) en un periodo.
+/// Lo estimado de una app (null, todas) en una tienda y un periodo.
 final estimatedDownloadsProvider = Provider.autoDispose
-    .family<EstimatedDownloads?, (String?, PortfolioWindow)>((ref, key) {
-  final (appId, window) = key;
+    .family<EstimatedDownloads?, (String?, Store, PortfolioWindow)>((ref, key) {
+  final (appId, store, window) = key;
   final apps = ref.watch(localDataProvider).value?.apps ?? const <LinkedApp>[];
-  return sumEstimates(apps.where((a) => appId == null || a.id == appId),
+  return sumEstimates(apps.where((a) => appId == null || a.id == appId), store,
       ref.watch(downloadEstimatesProvider), window);
 });
 
 /// Las descargas que se enseñan: las publicadas más las estimadas. La nota de
 /// [estimateNote] dice cuántas son estimadas.
-int? withEstimate(int? published, EstimatedDownloads? e) =>
-    e == null ? published : (published ?? 0) + e.value;
+int? withEstimate(int? published, Iterable<EstimatedDownloads> estimates) =>
+    estimates.isEmpty
+        ? published
+        : estimates.fold(published ?? 0, (n, e) => n! + e.value);
 
 /// «Incluye ~120 estimadas con Firebase del 20 al 23 dic». En varias apps de
 /// las que solo algunas tienen Firebase, dice cuántas.

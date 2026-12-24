@@ -8254,7 +8254,7 @@ abstract class AppLocalizations {
   /// No description provided for @trendEstimateNote.
   ///
   /// In es, this message translates to:
-  /// **'Línea discontinua al final: descargas de Google Play estimadas con Firebase.'**
+  /// **'Línea discontinua al final: descargas estimadas con Firebase.'**
   String get trendEstimateNote;
 
   /// No description provided for @firebaseEstimate.
@@ -8266,7 +8266,7 @@ abstract class AppLocalizations {
   /// No description provided for @firebaseEstimateHelp.
   ///
   /// In es, this message translates to:
-  /// **'Estima las descargas de los días que Google aún no ha publicado. Añade antes esta cuenta como lector en Google Analytics.'**
+  /// **'Estima las descargas de los días que Google Play y App Store aún no han publicado. Añade antes esta cuenta como lector en Google Analytics.'**
   String get firebaseEstimateHelp;
 
   /// No description provided for @firebaseEstimateOn.

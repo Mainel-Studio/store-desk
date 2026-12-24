@@ -529,6 +529,7 @@ topic: sdd
   Se guarda aparte del histórico real y no entra en comparaciones, efecto de los cambios ni widgets.
 - **Se ajusta por app** con la proporción de los últimos 28 días publicados; sin al menos 7 días y 20
   aperturas no se ajusta.
+- **iOS también**, a petición de Manel: la misma cuenta de servicio lee las apps de iOS de Analytics.
 - **Se activa a mano** en la tarjeta de Google Play: sin permiso en Analytics solo daría errores. No es
   otra conexión del registro porque usa la misma cuenta de servicio y no tiene credencial propia.
 - **En la demo no sale**: sus informes llegan hasta ayer.
