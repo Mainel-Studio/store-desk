@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
 import 'package:store_desk/src/features/overview/overview_provider.dart';
+import 'package:store_desk/src/local_repositories.dart';
 import 'package:store_desk/src/providers.dart';
 
 // Provider del Resumen: foto al instante, refresco por antigüedad o a mano,
@@ -260,6 +261,63 @@ void main() {
     await settle();
     expect(c.read(overviewProvider('a')).value, isNull);
     expect(store.data.overviews['a'], isNull);
+  });
+
+  group('unir con otra tienda', () {
+    const google = LinkedApp(id: 'g', name: 'G', googlePackage: 'com.g');
+    final appleOnly = AppOverview(
+        appId: 'a',
+        apple: _store(Store.apple, 5),
+        google: const StoreOverview.notLinked(Store.google),
+        refreshedAt: _now);
+
+    test('refresca solo, aunque la foto sea reciente', () async {
+      c = container(
+          LocalData(apps: [apps[0], google], overviews: {'a': appleOnly}));
+      await c.read(overviewProvider('a').future);
+      await settle();
+      expect(refresher.calls, isEmpty);
+      await c.read(appCatalogProvider).merge(apps[0], google);
+      await settle();
+      await settle();
+      expect(refresher.calls, ['a']);
+      refresher.complete('a', 9);
+      await settle();
+      await settle();
+      expect(c.read(overviewProvider('a')).value!.google.linked, isTrue);
+      expect(refresher.calls, ['a']);
+    });
+
+    test('durante un refresco: se tira y se pide otro', () async {
+      c = container(LocalData(apps: [apps[0], google]));
+      await c.read(overviewProvider('a').future);
+      await settle();
+      expect(refresher.calls, ['a']);
+      await c.read(appCatalogProvider).merge(apps[0], google);
+      await settle();
+      refresher.complete('a', 1);
+      await settle();
+      await settle();
+      expect(refresher.calls, ['a', 'a']);
+      refresher.complete('a', 2);
+      await settle();
+      await settle();
+      expect(_downloads(c.read(overviewProvider('a')).value), 2);
+      expect(refresher.calls, ['a', 'a']);
+      expect(c.read(overviewRefreshingProvider('a')), isFalse);
+    });
+
+    test('separar no pide nada', () async {
+      final both = apps[0].copyWith(googlePackage: 'com.g');
+      c = container(
+          LocalData(apps: [both], overviews: {'a': _shot('a', 5, _now)}));
+      await c.read(overviewProvider('a').future);
+      await settle();
+      await c.read(appCatalogProvider).split('a', 'n', Store.google);
+      await settle();
+      await settle();
+      expect(refresher.calls, isEmpty);
+    });
   });
 
   test('si la foto guardada desaparece, se sigue viendo la última', () async {

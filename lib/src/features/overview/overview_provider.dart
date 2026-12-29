@@ -99,11 +99,16 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
   /// número de vendedor): se repite al acabar, con los datos nuevos.
   bool _forceAgain = false;
 
+  /// La foto en curso se tiró porque cambiaron las tiendas de la app: al
+  /// acabar se mira si hace falta otra.
+  bool _dropped = false;
+
   @override
   Future<AppOverview?> build() async {
     final appId = arg;
     final life = _life = _Life();
     _forceAgain = false;
+    _dropped = false;
     Timer? timer;
     ref.onDispose(() {
       life.closed = true;
@@ -120,6 +125,13 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
         state = AsyncData(next);
       }
     });
+    // Al unir la app con otra gana una tienda que la foto no tiene: se pide
+    // sin esperar a que nadie pulse Actualizar.
+    ref.listen(localDataProvider.select((d) => _storeIdsOf(d.value, appId)),
+        (_, __) {
+      timer?.cancel();
+      if (!life.closed) timer = Timer(Duration.zero, refresh);
+    });
     // Tras devolver la foto: la página la pinta y el refresco llega después.
     if (!life.closed) timer = Timer(Duration.zero, refresh);
     return shot;
@@ -127,7 +139,19 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
 
   bool get refreshing => ref.read(overviewRefreshingProvider(arg));
 
-  /// Pide una foto nueva si no hay, si la que hay es antigua o si [force].
+  /// Si la app está en una tienda que [shot] da por no enlazada.
+  bool _lacksStore(AppOverview shot) {
+    final app = ref
+        .read(localDataProvider)
+        .value
+        ?.apps
+        .where((a) => a.id == arg)
+        .firstOrNull;
+    return app != null && app.linkedStores.any((s) => !shot.of(s).linked);
+  }
+
+  /// Pide una foto nueva si no hay, si la que hay es antigua, si le falta una
+  /// tienda de la app o si [force].
   /// Una sola a la vez por app. Nunca lanza: un fallo queda en
   /// [overviewRefreshErrorProvider].
   Future<void> refresh({bool force = false}) async {
@@ -141,7 +165,10 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
     }
     final now = ref.read(overviewClockProvider)();
     final current = state.value;
-    if (!force && current != null && !isStale(current.refreshedAt, now)) {
+    if (!force &&
+        current != null &&
+        !isStale(current.refreshedAt, now) &&
+        !_lacksStore(current)) {
       return;
     }
     final error = ref.read(overviewRefreshErrorProvider(arg).notifier);
@@ -169,10 +196,9 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
       // corresponde: se tira y vale la que dejó ese cambio.
       final latest = ref.read(localDataProvider).value;
       if (latest != null) {
-        final now = latest.apps.where((a) => a.id == arg).firstOrNull;
-        if (now == null ||
-            now.appleAppId != app.appleAppId ||
-            now.googlePackage != app.googlePackage) {
+        final now = _storeIdsOf(latest, arg);
+        if (now == null || now != _storeIdsOf(data, arg)) {
+          _dropped = now != null;
           return;
         }
       }
@@ -187,11 +213,23 @@ class OverviewNotifier extends AsyncNotifier<AppOverview?> {
         busy.value = false;
         if (_forceAgain) {
           _forceAgain = false;
+          _dropped = false;
           unawaited(refresh(force: true));
+        } else if (_dropped) {
+          _dropped = false;
+          unawaited(refresh());
         }
       }
     }
   }
+}
+
+/// Los identificadores de una app en cada tienda; null si ya no está.
+(String?, String?, String?)? _storeIdsOf(LocalData? data, String appId) {
+  final app = data?.apps.where((a) => a.id == appId).firstOrNull;
+  return app == null
+      ? null
+      : (app.appleAppId, app.googlePackage, app.microsoftStoreId);
 }
 
 class _Life {
@@ -236,6 +274,9 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
   _Life _life = _Life();
   bool _forceAgain = false;
 
+  /// Se enlazó una app durante una descarga: al acabar se mira si falta.
+  bool _checkAgain = false;
+
   /// La descarga en curso; una de una vida anterior ya no cuenta.
   Object? _running;
 
@@ -243,6 +284,7 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
   Future<MetricsHistories> build() async {
     final life = _life = _Life();
     _forceAgain = false;
+    _checkAgain = false;
     Timer? timer;
     ref.onDispose(() {
       life.closed = true;
@@ -274,6 +316,24 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
       }
     }
 
+    // Una app recién enlazada (al unirla con otra o al importarla) no tiene
+    // histórico: se pide sin esperar a la próxima apertura.
+    ref.listen(
+        localDataProvider.select((d) => [
+              for (final a in d.value?.apps ?? const <LinkedApp>[])
+                for (final s in a.linkedStores) '${s.name}:${a.idIn(s)}'
+            ].join('|')), (_, __) {
+      timer?.cancel();
+      if (!life.closed) {
+        timer = Timer(Duration.zero, () {
+          if (_running != null) {
+            _checkAgain = true;
+          } else {
+            sync();
+          }
+        });
+      }
+    });
     final saved = MetricsHistories(
       apple: await load(vendor, appleReportSpace(vendor ?? '')),
       google: await load(bucket, googleReportSpace(bucket ?? '')),
@@ -447,8 +507,11 @@ class MetricsHistoryNotifier extends AsyncNotifier<MetricsHistories> {
         _running = null;
         busy.value = false;
         if (_forceAgain && !life.closed) {
-          _forceAgain = false;
+          _forceAgain = _checkAgain = false;
           Timer(Duration.zero, () => sync(force: true));
+        } else if (_checkAgain && !life.closed) {
+          _checkAgain = false;
+          Timer(Duration.zero, sync);
         }
       }
     }

@@ -128,6 +128,38 @@ void main() {
     expect(second.read(metricsSyncErrorProvider), isEmpty);
   });
 
+  test('al enlazar otra app se pide su histórico sin pulsar Actualizar',
+      () async {
+    final asked = <String>[];
+    final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
+        retryDelay: (_) async {}, httpClient: MockClient((r) async {
+      if (r.url.path.startsWith('/v1/apps/')) asked.add(r.url.path);
+      return http.Response('{}', 404);
+    }));
+    addTearDown(asc.close);
+    final now = DateTime(2026, 12, 8, 10);
+    final c = ProviderContainer(overrides: [
+      localStoreProvider.overrideWithValue(_MemoryStore(data)),
+      credentialsProvider.overrideWith(_NoCredentials.new),
+      ascClientProvider.overrideWithValue(asc),
+      playClientProvider.overrideWithValue(null),
+      overviewClockProvider.overrideWithValue(() => now),
+      reportLibraryProvider.overrideWithValue(
+          ReportLibrary(store: MemoryReportCacheStore(), clock: () => now)),
+    ]);
+    addTearDown(c.dispose);
+    c.listen(metricsHistoryProvider, (_, __) {});
+    await c.read(metricsHistoryProvider.future);
+    expect(asked, isNot(contains('/v1/apps/2')));
+    await c
+        .read(localDataProvider.notifier)
+        .upsertApp(const LinkedApp(id: 'b', name: 'B', appleAppId: '2'));
+    for (var i = 0; i < 50 && !asked.contains('/v1/apps/2'); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(asked, contains('/v1/apps/2'));
+  });
+
   test('un histórico dañado en disco se descarga de nuevo', () async {
     final asc = AscClient(AppleCredentials('issuer', 'KEY123', keys.ecPem),
         retryDelay: (_) async {},

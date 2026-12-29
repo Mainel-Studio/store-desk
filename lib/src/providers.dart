@@ -428,20 +428,26 @@ void _keepFor(Ref ref, Duration d) {
   ref.onDispose(timer.cancel);
 }
 
-Future<LinkedApp?> _listingApp(Ref ref, String appId) async {
+/// La app [appId], para leerla de [store]. Si su enlace a esa tienda cambia
+/// (al unirla con otra, separarla o editarla), la lectura se repite sola; un
+/// cambio en otra tienda no la repite, para no gastar cuota.
+Future<LinkedApp?> _appIn(Ref ref, String appId, Store store,
+    {String? Function(LinkedApp app)? id}) async {
+  LinkedApp? find(LocalData? d) =>
+      d?.apps.where((a) => a.id == appId).firstOrNull;
   // read, no watch: guardar la caché cambia localData y recargaría en bucle.
-  final local = await ref.read(localDataProvider.future);
-  LinkedApp? app;
-  for (final a in local.apps) {
-    if (a.id == appId) app = a;
-  }
-  return app;
+  await ref.read(localDataProvider.future);
+  ref.watch(localDataProvider.select((d) {
+    final app = find(d.value);
+    return app == null ? null : (id?.call(app) ?? app.idIn(store),);
+  }));
+  return find(ref.read(localDataProvider).value);
 }
 
 final appleListingProvider = FutureProvider.autoDispose
     .family<ListingSnapshots, ListingKey>((ref, key) async {
   final (appId, platform) = key;
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.apple);
   if (app == null) return const ListingSnapshots();
   return loadListingSnapshots(app,
       asc: ref.watch(ascClientProvider), applePlatform: platform);
@@ -452,7 +458,7 @@ final appleListingProvider = FutureProvider.autoDispose
 /// igual y el error va en `cacheError`. Solo rellena los campos de Google.
 final googleListingProvider = FutureProvider.autoDispose
     .family<ListingSnapshots, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.google);
   if (app == null) return const ListingSnapshots();
   final r =
       await loadListingSnapshots(app, play: ref.watch(playClientProvider));
@@ -480,7 +486,7 @@ final googleListingProvider = FutureProvider.autoDispose
 /// publicado). Solo rellena `microsoft` y `microsoftError`.
 final microsoftListingProvider = FutureProvider.autoDispose
     .family<ListingSnapshots, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.microsoft);
   if (app == null) return const ListingSnapshots();
   return loadListingSnapshots(app, microsoft: ref.watch(msClientProvider));
 });
@@ -489,7 +495,7 @@ final microsoftListingProvider = FutureProvider.autoDispose
 /// rellena `apple` y `appleError`.
 final appleVersionsProvider = FutureProvider.autoDispose
     .family<ReleaseSnapshots, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.apple);
   if (app == null) return const ReleaseSnapshots();
   return loadReleaseSnapshots(app, asc: ref.watch(ascClientProvider));
 });
@@ -499,7 +505,7 @@ final appleVersionsProvider = FutureProvider.autoDispose
 /// igual con `cacheError`. Solo rellena los campos de Google.
 final googleTracksProvider = FutureProvider.autoDispose
     .family<ReleaseSnapshots, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.google);
   if (app == null) return const ReleaseSnapshots();
   final r =
       await loadReleaseSnapshots(app, play: ref.watch(playClientProvider));
@@ -668,7 +674,7 @@ final msixFilePickerProvider = Provider<Future<XFile?> Function()>(
 /// Envío en curso y último publicado de Microsoft Store de una app.
 final microsoftSubmissionsProvider = FutureProvider.autoDispose
     .family<MicrosoftSubmissionPair?, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.microsoft);
   final id = app?.microsoftStoreId;
   final ms = ref.watch(msClientProvider);
   if (id == null || id.isEmpty || ms == null) return null;
@@ -719,7 +725,7 @@ final gameServiceOpsProvider = Provider<GameServiceOps>((ref) {
 /// Lo de Game Center de una app. Null: no está en App Store o no hay cuenta.
 final appleGamesProvider = FutureProvider.autoDispose
     .family<GameSnapshot?, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.apple);
   final id = app?.appleAppId;
   if (id == null || id.isEmpty) return null;
   final snap = await ref.watch(gameServiceOpsProvider).readApple(id);
@@ -730,7 +736,7 @@ final appleGamesProvider = FutureProvider.autoDispose
 /// Lo de Play Games de una app. Null: falta el ID de proyecto.
 final googleGamesProvider = FutureProvider.autoDispose
     .family<GameSnapshot?, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.google, id: (a) => a.playGamesId);
   final id = app?.playGamesId;
   if (id == null || id.isEmpty) return null;
   final snap = await ref.watch(gameServiceOpsProvider).readGoogle(id);
@@ -867,7 +873,7 @@ final screenshotOpsProvider = Provider<ScreenshotOps>((ref) {
 final appleShotsProvider = FutureProvider.autoDispose
     .family<AppleShotsState?, (String, String?)>((ref, k) async {
   final (appId, platform) = k;
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.apple);
   final appleId = app?.appleAppId;
   if (appleId == null) return null;
   return ref.watch(screenshotOpsProvider).readApple(appleId, platform);
@@ -879,7 +885,7 @@ final appleShotsProvider = FutureProvider.autoDispose
 /// una consulta a la cuota diaria de Google. «Recargar» la vuelve a pedir.
 final googleShotsProvider = FutureProvider.autoDispose
     .family<GoogleShotsSnapshot?, String>((ref, appId) async {
-  final app = await _listingApp(ref, appId);
+  final app = await _appIn(ref, appId, Store.google);
   final pkg = app?.googlePackage;
   if (pkg == null || pkg.isEmpty) return null;
   final listing = await ref.watch(googleListingProvider(appId).future);
