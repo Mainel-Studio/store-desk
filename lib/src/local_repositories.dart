@@ -254,7 +254,8 @@ class OverviewSnapshots {
       _store().mutate((d) => d.apps.any((a) =>
               a.id == app.id &&
               a.appleAppId == app.appleAppId &&
-              a.googlePackage == app.googlePackage)
+              a.googlePackage == app.googlePackage &&
+              a.microsoftStoreId == app.microsoftStoreId)
           ? d.copyWith(overviews: {...d.overviews, app.id: fresh})
           : d);
 }

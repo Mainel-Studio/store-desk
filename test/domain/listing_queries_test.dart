@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:store_desk/src/data/local/local_store.dart';
+import 'package:store_desk/src/local_repositories.dart';
 import 'package:store_desk/src/providers.dart';
 import 'package:store_desk_core/store_desk_core.dart';
 
@@ -181,6 +182,29 @@ void main() {
       final r = await c.read(googleListingProvider('a1').future);
       expect(r.google, isNotNull);
       expect(store.data.googleListingCache['a1']?.readAt, r.googleReadAt);
+    });
+
+    test('merging with another store reads only the store that was gained',
+        () async {
+      const apple = LinkedApp(id: 'a', name: 'A', appleAppId: '1');
+      const google = LinkedApp(id: 'b', name: 'B', googlePackage: 'com.b');
+      final store = _Store(LocalData(apps: const [apple, google]));
+      final asc = _Asc();
+      final play = _Play();
+      final c = container(store, play: play, asc: asc);
+      c.listen(googleListingProvider('a'), (_, __) {});
+      c.listen(appleListingProvider(('a', null)), (_, __) {});
+      expect((await c.read(googleListingProvider('a').future)).google, isNull);
+      await c.read(appleListingProvider(('a', null)).future);
+      expect(play.lastPkg, isNull);
+      asc.started = false;
+
+      await c.read(appCatalogProvider).merge(apple, google);
+      final r = await c.read(googleListingProvider('a').future);
+      expect(r.google, isNotNull);
+      expect(play.lastPkg, 'com.b');
+      await c.read(appleListingProvider(('a', null)).future);
+      expect(asc.started, isFalse);
     });
 
     test('failed Google read leaves the cache untouched', () async {
