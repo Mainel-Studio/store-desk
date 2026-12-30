@@ -807,6 +807,54 @@ final gameFilePickerProvider = Provider<Future<List<XFile>> Function()>(
           ]),
         ]));
 
+// ---------------------- Páginas personalizadas (spec paginas-personalizadas)
+
+/// Lecturas y envíos de páginas personalizadas; null sin cuenta de App Store.
+/// Los tests lo sustituyen: nunca llega a una tienda.
+final customPagesStoreProvider = Provider<ApplePagesStore?>((ref) {
+  final asc = ref.watch(ascClientProvider);
+  return asc == null ? null : CustomPagesClient(asc);
+});
+
+ApplePagesStore _pagesStore(Ref ref) =>
+    ref.watch(customPagesStoreProvider) ??
+    (throw StateError('App Store sin cuenta conectada.'));
+
+/// Las páginas personalizadas de una app, con sus versiones.
+final customPagesProvider = FutureProvider.autoDispose
+    .family<List<CustomPage>, String>((ref, appId) async {
+  final id = (await _appIn(ref, appId, Store.apple))?.appleAppId;
+  if (id == null || id.isEmpty) return const [];
+  final pages = await _pagesStore(ref).readPages(id);
+  _keepFor(ref, kStoreReadCache);
+  return pages;
+});
+
+/// Los idiomas de una versión de página, con capturas y palabras clave.
+final pageContentProvider = FutureProvider.autoDispose
+    .family<PageContent, String>((ref, versionId) async {
+  final content = await _pagesStore(ref).readContent(versionId);
+  _keepFor(ref, kStoreReadCache);
+  return content;
+});
+
+/// Los tamaños de captura que admite una página.
+final pageShotGroupsProvider =
+    FutureProvider.autoDispose<List<AppleShotGroup>>((ref) async {
+  final groups = await _pagesStore(ref).readPageShotGroups();
+  _keepFor(ref, kStoreReadCache);
+  return groups;
+});
+
+/// Las palabras clave de una app en un idioma: (id de App Store, idioma).
+final appKeywordsProvider = FutureProvider.autoDispose
+    .family<List<String>, (String, String)>(
+        (ref, k) => _pagesStore(ref).readAppKeywords(k.$1, k.$2));
+
+/// Lo pendiente del Resumen pide abrir Páginas.
+final openPagesRequestProvider =
+    NotifierProvider<ValueState<int>, int>(() => ValueState(0));
+
 // ------------------------------------------------- Capturas (fase 5)
 
 /// Biblioteca de imágenes de capturas. Los tests la apuntan a otra carpeta.

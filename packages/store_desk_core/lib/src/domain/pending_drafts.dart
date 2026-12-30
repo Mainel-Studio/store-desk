@@ -20,6 +20,9 @@ enum PendingDraftKind {
 
   /// Logros y leaderboards (`GameDraft`).
   games,
+
+  /// Páginas personalizadas (`PagesDraft`).
+  pages,
 }
 
 /// Un borrador sin aplicar de una app, con sus cifras cortas.
@@ -58,7 +61,7 @@ class PendingDraft {
   /// Imágenes distintas en el borrador de capturas.
   final int images;
 
-  /// Logros, leaderboards y grupos cambiados (o su orden).
+  /// Logros, leaderboards y grupos cambiados (o su orden), o páginas.
   final int items;
 
   /// Versión: la que se prepara, o la que se crearía desde Textos.
@@ -151,6 +154,15 @@ Iterable<PendingDraft> _ofApp(LocalData data, String id) sync* {
       kind: PendingDraftKind.games,
       stores: games.stores,
       items: games.items.length + games.order.length + games.members.length,
+    );
+  }
+  final pages = data.pageDrafts[id];
+  if (pages != null && !pages.isEmpty) {
+    yield PendingDraft(
+      appId: id,
+      kind: PendingDraftKind.pages,
+      stores: const {Store.apple},
+      items: pages.pages.length,
     );
   }
 }

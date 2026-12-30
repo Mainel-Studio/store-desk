@@ -5,6 +5,7 @@ import 'package:store_desk_core/store_desk_core.dart';
 
 import '../../design_system/store_theme.dart';
 import '../games/games_labels.dart';
+import '../pages/pages_labels.dart';
 import '../../design_system/desk_layout.dart';
 import '../../design_system/desk_review_pieces.dart';
 import '../../providers.dart';
@@ -44,6 +45,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         HistoryKind.versions => l.historyKindVersions,
         HistoryKind.screenshots => l.historyKindScreenshots,
         HistoryKind.games => l.navGames,
+        HistoryKind.pages => l.navPages,
       };
 
   String _dayLabel(AppLocalizations l, DateTime day) {
@@ -289,7 +291,8 @@ class _HistoryTile extends StatelessWidget {
           if ((h.kind == 'texts' ||
                   h.kind == 'versions' ||
                   h.kind == 'screenshots' ||
-                  h.kind == 'games') &&
+                  h.kind == 'games' ||
+                  h.kind == 'pages') &&
               h.details.any((d) => d['outcome'] == 'unknown'))
             l.historyUnknownOutcome,
           if (h.rateTableName != null && h.rateTableVersion != null)
@@ -306,7 +309,14 @@ class _HistoryTile extends StatelessWidget {
         else if (h.kind == 'screenshots')
           for (final d in h.details) _ScreenshotsDetail(detail: d)
         else if (h.kind == 'games')
-          for (final d in h.details) _GamesDetail(detail: d)
+          for (final d in h.details)
+            _StepDetail(detail: d, title: gameHistoryLine(l, d))
+        else if (h.kind == 'pages')
+          for (final d in h.details)
+            _StepDetail(
+                detail: d,
+                title: pageHistoryLine(l, d),
+                message: pageReasonText(l, '${d['message'] ?? ''}'))
         else
           for (final d in h.details)
             ListTile(
@@ -377,10 +387,14 @@ class _VersionsDetail extends StatelessWidget {
   }
 }
 
-/// Un logro, leaderboard, orden o grupo enviado.
-class _GamesDetail extends StatelessWidget {
-  const _GamesDetail({required this.detail});
+/// Un paso de Juegos o de Páginas.
+class _StepDetail extends StatelessWidget {
+  const _StepDetail({required this.detail, required this.title, this.message});
   final Map<String, dynamic> detail;
+  final String title;
+
+  /// Null: el mensaje guardado, tal cual.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +402,7 @@ class _GamesDetail extends StatelessWidget {
     final status = DeskStatus.of(context);
     final unknown = detail['ok'] == null && detail['outcome'] == 'unknown';
     final ok = detail['ok'] == true;
-    final message = '${detail['message'] ?? ''}';
+    final message = this.message ?? '${detail['message'] ?? ''}';
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsetsDirectional.only(
@@ -405,7 +419,7 @@ class _GamesDetail extends StatelessWidget {
                   ? status.success
                   : Theme.of(context).colorScheme.error,
           size: DeskSize.smallIcon),
-      title: Text(gameHistoryLine(l, detail)),
+      title: Text(title),
       subtitle: unknown
           ? Text(l.listingHistoryUnknown)
           : message.isEmpty

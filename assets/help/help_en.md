@@ -6,7 +6,7 @@ Store Desk manages your App Store, Google Play and Microsoft Store apps in one p
 
 1. Connect your accounts in **Settings › Accounts** (App Store Connect, Google Play, Microsoft Store or the ones you use).
 2. In **Apps**, click **Fetch apps** to bring in your apps from the stores.
-3. Pick an app in the switcher at the top of the sidebar. You will see its sections: **Overview**, **Pricing**, **Listing** (Texts and Screenshots & images) and **Versions**. Games also have **Games**.
+3. Pick an app in the switcher at the top of the sidebar. You will see its sections: **Overview**, **Pricing**, **Listing** (Texts, Screenshots & images and, on the App Store, Pages) and **Versions**. Games also have **Games**.
 4. Make your changes. They are saved as a **draft** on this device.
 5. Click **Simulate** to see exactly which requests would be sent. Nothing is sent.
 6. Click **Apply** and confirm. Store Desk reads the store again right before sending.
@@ -445,6 +445,38 @@ If the app is on Microsoft Store, its card appears at the top: the submission in
 - **Upload MSIX package**: pick the .msix (or .msixbundle) and confirm. It is added to the submission not sent yet (or a new one) and uploaded to Partner Center. It is not sent to certification.
 - **Send to certification**: sends the submission in progress, with everything in it (texts, packages…), to Microsoft certification with **manual publishing**. When Microsoft approves it, you publish it in Partner Center.
 
+# Custom product pages {#pages}
+
+**Pages**, inside **Listing**, brings together your App Store custom product pages: versions of your listing with their own promotional text and screenshots, each with its own link. Apple allows up to 70 per app, only for iPhone and iPad apps that are already published. Google Play does not let you manage its own from outside Play Console.
+
+## See a page and copy its link
+
+Choose a page in the list to see its state, languages, text, screenshots and keywords. **Copy link** copies the address so you can use it in ads, emails or social posts.
+
+## Create a page
+
+Click **New page**, give it a name (only you see it) and choose what to start from: the app's published version, another page or a blank one. It is created in App Store Connect in preparation: nobody sees it yet.
+
+## Edit
+
+- The **promotional text** (170 characters), the **screenshots** and the **keywords** belong to each language. **When the app opens, go to** is a deep link into your app, the same in every language (iOS 18 or later).
+- Screenshots come from the same image library as **Screenshots & images**.
+- Changes are saved as a draft. **Simulate** shows what would be sent and **Apply** sends it once you confirm.
+- An approved page cannot change directly: click **Prepare new version**. The published one stays live, with the same link, until Apple approves the new one.
+
+## Keywords
+
+With **Assign keywords…** you choose which searches can show this page instead of the default one. The list comes from the keywords of your app's approved version. Use each keyword on one page only.
+
+> On a published page, a keyword change may show on the App Store when you apply it, without review. Store Desk warns you first.
+
+## Show, hide and review
+
+- **⋯ › Hide on the App Store…** makes people who open the link stop seeing the page. You can show it again.
+- **⋯ › Add for review on the App Store…** adds it to a draft submission. Store Desk does not submit it: choose **Submit for Review** in App Store Connect. Once Apple approves it, it is published on its own.
+
+Store Desk does not delete pages or languages; do that in App Store Connect.
+
 # Games {#games}
 
 **Games** brings together the achievements and leaderboards of Game Center (App Store) and Play Games Services (Google Play). Those with the same name in both stores share a row.
@@ -515,7 +547,7 @@ The first achievements, leaderboards or sets of an app must go with an app versi
 
 # Drafts and «Not applied yet» {#drafts}
 
-Everything you change in Texts, Screenshots & images, Versions and Games is saved as a draft on this device until you apply it. You can quit Store Desk and carry on another day.
+Everything you change in Texts, Screenshots & images, Pages, Versions and Games is saved as a draft on this device until you apply it. You can quit Store Desk and carry on another day.
 
 - In the sidebar, a dot marks sections with a draft.
 - **Not applied yet**, in the Overview, lists the drafts of every app; **Open** takes you to each one.
@@ -524,7 +556,7 @@ Everything you change in Texts, Screenshots & images, Versions and Games is save
 
 # History {#history}
 
-**History** keeps everything sent to the stores, grouped by day: prices, discounts, texts, versions, screenshots and games.
+**History** keeps everything sent to the stores, grouped by day: prices, discounts, texts, versions, screenshots, pages and games.
 
 - Filter by kind, search by app or detail, or tick **Only with failures**.
 - Each entry shows whether it was applied, partial or failed. Open it to see the detail of each request.

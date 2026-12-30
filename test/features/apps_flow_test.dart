@@ -124,11 +124,11 @@ void main() {
     await _open(tester, const LocalData(apps: [_pulse], lastAppId: 'a'));
     final rail = find.byType(SideNav);
     final items = tester.widget<SideNav>(rail).items;
-    expect(items, hasLength(6),
-        reason: 'las cinco opciones de la app y el Historial');
-    // Textos y Capturas e imágenes van juntas bajo «Ficha».
+    expect(items, hasLength(7),
+        reason: 'las seis opciones de la app y el Historial');
+    // Textos, Capturas e imágenes y Páginas van juntas bajo «Ficha».
     expect([for (final i in items) i.group],
-        [null, null, 'Ficha', 'Ficha', null, null]);
+        [null, null, 'Ficha', 'Ficha', 'Ficha', null, null]);
     expect(find.descendant(of: rail, matching: find.text('Ficha')),
         findsOneWidget);
     final status = tester.getBottomLeft(

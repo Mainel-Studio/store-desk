@@ -165,6 +165,13 @@ class _ShellState extends ConsumerState<_Shell> {
         _option = AppOption.versions;
       });
     });
+    // Lo pendiente del Resumen pide abrir Páginas de una app.
+    ref.listen(openPagesRequestProvider, (_, __) {
+      setState(() {
+        _enterWorkspace();
+        _option = AppOption.pages;
+      });
+    });
     // Lo pendiente del Resumen pide abrir Juegos de una app.
     ref.listen(openGamesRequestProvider, (_, __) {
       setState(() {
@@ -189,35 +196,45 @@ class _ShellState extends ConsumerState<_Shell> {
     final usesGames = app != null && ref.watch(usesGamesProvider(app.id));
     // Secciones de la app abierta con algún borrador sin aplicar. Un
     // registro (no un Set) para que select solo reconstruya si cambia.
-    final (textsPending, shotsPending, versionsPending, gamesPending) =
-        app == null
-            ? (false, false, false, false)
-            : ref.watch(localDataProvider.select((d) {
-                final data = d.value;
-                final kinds = {
-                  if (data != null)
-                    for (final p in pendingDrafts(data, appId: app.id)) p.kind,
-                };
-                return (
-                  kinds.contains(PendingDraftKind.texts),
-                  kinds.contains(PendingDraftKind.screenshots),
-                  kinds.contains(PendingDraftKind.release),
-                  kinds.contains(PendingDraftKind.games),
-                );
-              }));
+    final (
+      textsPending,
+      shotsPending,
+      versionsPending,
+      gamesPending,
+      pagesPending
+    ) = app == null
+        ? (false, false, false, false, false)
+        : ref.watch(localDataProvider.select((d) {
+            final data = d.value;
+            final kinds = {
+              if (data != null)
+                for (final p in pendingDrafts(data, appId: app.id)) p.kind,
+            };
+            return (
+              kinds.contains(PendingDraftKind.texts),
+              kinds.contains(PendingDraftKind.screenshots),
+              kinds.contains(PendingDraftKind.release),
+              kinds.contains(PendingDraftKind.games),
+              kinds.contains(PendingDraftKind.pages),
+            );
+          }));
     final pendingSections = {
       if (textsPending) AppOption.texts,
       if (shotsPending) AppOption.screenshots,
       if (versionsPending) AppOption.versions,
       if (gamesPending) AppOption.games,
+      if (pagesPending) AppOption.pages,
     };
     final appOptions = [
       if (app != null)
         for (final o in AppOption.values)
-          if (o != AppOption.games ||
-              usesGames ||
-              gamesPending ||
-              _option == AppOption.games)
+          if (switch (o) {
+            AppOption.games =>
+              usesGames || gamesPending || _option == AppOption.games,
+            // Solo existen en App Store.
+            AppOption.pages => app.appleAppId?.isNotEmpty ?? false,
+            _ => true,
+          })
             o
     ];
     // Sin apps no hay nada que resumir: solo Apps, para crearlas o traerlas.

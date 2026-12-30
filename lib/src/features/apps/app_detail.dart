@@ -10,6 +10,7 @@ import '../listing/listing_page.dart';
 import '../versions/screenshots_page.dart';
 import '../versions/versions_page.dart';
 import '../overview/overview_page.dart';
+import '../pages/pages_page.dart';
 import '../pricing/app_editor.dart';
 import '../pricing/pricing_page.dart';
 import '../settings/view_only_banner.dart';
@@ -20,19 +21,22 @@ import '../../design_system/desk_layout.dart';
 
 /// Opciones disponibles para una app. La barra lateral las lista bajo el
 /// selector de app.
-enum AppOption { overview, pricing, texts, screenshots, versions, games }
+enum AppOption { overview, pricing, texts, screenshots, pages, versions, games }
 
 extension AppOptionView on AppOption {
   /// Parte de la ficha de la tienda (textos e imágenes): en el menú van
   /// juntas bajo «Ficha».
   bool get inListing =>
-      this == AppOption.texts || this == AppOption.screenshots;
+      this == AppOption.texts ||
+      this == AppOption.screenshots ||
+      this == AppOption.pages;
 
   String label(AppLocalizations l) => switch (this) {
         AppOption.overview => l.navOverview,
         AppOption.pricing => l.navPricing,
         AppOption.texts => l.navTexts,
         AppOption.screenshots => l.navScreenshots,
+        AppOption.pages => l.navPages,
         AppOption.versions => l.navVersions,
         AppOption.games => l.navGames,
       };
@@ -41,6 +45,7 @@ extension AppOptionView on AppOption {
         AppOption.pricing => Icons.sell_outlined,
         AppOption.texts => Icons.article_outlined,
         AppOption.screenshots => Icons.photo_library_outlined,
+        AppOption.pages => Icons.auto_awesome_motion_outlined,
         AppOption.versions => Icons.new_releases_outlined,
         AppOption.games => Icons.emoji_events_outlined,
       };
@@ -49,6 +54,7 @@ extension AppOptionView on AppOption {
         AppOption.pricing => Icons.sell,
         AppOption.texts => Icons.article,
         AppOption.screenshots => Icons.photo_library,
+        AppOption.pages => Icons.auto_awesome_motion,
         AppOption.versions => Icons.new_releases,
         AppOption.games => Icons.emoji_events,
       };
@@ -213,6 +219,7 @@ class _AppDetailState extends ConsumerState<AppDetail> {
               AppOption.pricing => PricingPage(app: app),
               AppOption.texts => ListingPage(app: app),
               AppOption.screenshots => ScreenshotsPage(app: app),
+              AppOption.pages => CustomPagesPage(app: app),
               AppOption.versions => VersionsPage(app: app),
               AppOption.games => GamesPage(app: app),
             },

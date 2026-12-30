@@ -949,6 +949,26 @@ List<HistoryEntry> demoHistory(DateTime now) {
         },
       ],
     ),
+    HistoryEntry(
+      date: ago(27, 10),
+      appId: notes.id,
+      productKey: 'pages',
+      productName: notes.name,
+      store: Store.apple,
+      changed: 1,
+      failed: 0,
+      kind: 'pages',
+      details: const [
+        {
+          'store': 'apple',
+          'step': 'create',
+          'title': 'Meetings',
+          'after': 'Meetings',
+          'ok': true,
+          'message': '',
+        },
+      ],
+    ),
   ];
 }
 

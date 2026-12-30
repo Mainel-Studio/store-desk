@@ -5826,4 +5826,375 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get firebaseEstimateEmailCopied => 'Email copiado';
+
+  @override
+  String get navPages => 'Páginas';
+
+  @override
+  String get pagesTitle => 'Páginas personalizadas';
+
+  @override
+  String pagesCount(int count, int max) {
+    return '$count de $max páginas';
+  }
+
+  @override
+  String get pagesNew => 'Nueva página';
+
+  @override
+  String get pagesEmpty =>
+      'Aún no hay páginas personalizadas. Cada una enseña textos y capturas propios desde su enlace, solo en App Store para iPhone y iPad.';
+
+  @override
+  String pagesPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count páginas',
+      one: '1 página',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesState(String state) {
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'PREPARE_FOR_SUBMISSION': 'En preparación',
+        'READY_FOR_REVIEW': 'En un borrador de envío',
+        'WAITING_FOR_REVIEW': 'Esperando revisión',
+        'IN_REVIEW': 'En revisión',
+        'ACCEPTED': 'Aceptada',
+        'APPROVED': 'Aprobada',
+        'REPLACED_WITH_NEW_VERSION': 'Sustituida',
+        'REJECTED': 'Rechazada',
+        'live': 'Publicada',
+        'hidden': 'Aprobada, oculta',
+        'none': 'Sin versión',
+        'other': 'Estado desconocido',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesStateWithLive(String state) {
+    return '$state · la anterior sigue publicada';
+  }
+
+  @override
+  String get pagesCopyLink => 'Copiar enlace';
+
+  @override
+  String get pagesLinkCopied => 'Enlace copiado';
+
+  @override
+  String get pagesName => 'Nombre';
+
+  @override
+  String get pagesNameHelp => 'Solo lo ves tú en App Store Connect.';
+
+  @override
+  String get pagesPromo => 'Texto promocional';
+
+  @override
+  String get pagesShots => 'Capturas';
+
+  @override
+  String get pagesKeywords => 'Palabras clave';
+
+  @override
+  String get pagesKeywordsHelp =>
+      'Al buscar estas palabras, App Store puede enseñar esta página en vez de la ficha normal. Usa cada palabra en una sola página.';
+
+  @override
+  String get pagesKeywordsAssign => 'Asignar palabras…';
+
+  @override
+  String get pagesKeywordsNone => 'Ninguna asignada.';
+
+  @override
+  String get pagesKeywordsUnavailable =>
+      'App Store Connect no da ninguna palabra clave para este idioma. Salen de la versión aprobada de la app.';
+
+  @override
+  String get pagesDeepLink => 'Al abrir la app, ir a';
+
+  @override
+  String get pagesDeepLinkHelp =>
+      'Enlace profundo de tu app (iOS 18 o posterior). Es el mismo en todos los idiomas. Vacío: la app se abre con normalidad.';
+
+  @override
+  String pagesLocked(String reason) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'approved':
+            'Esta versión está aprobada. Para cambiar textos, capturas o enlace, prepara una versión nueva: la actual sigue a la vista, con la misma dirección, hasta que Apple apruebe la nueva.',
+        'other':
+            'Esta versión está en un envío a revisión. Sus textos, capturas y enlace no se pueden cambiar hasta que termine o la quites en App Store Connect.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesNewVersion => 'Preparar versión nueva';
+
+  @override
+  String get pagesShow => 'Mostrar en App Store…';
+
+  @override
+  String get pagesHide => 'Ocultar en App Store…';
+
+  @override
+  String get pagesReview => 'Añadir a revisión en App Store…';
+
+  @override
+  String get pagesNoLocales => 'Esta página no tiene ningún idioma.';
+
+  @override
+  String get pagesDiscardTitle => '¿Descartar los cambios de Páginas?';
+
+  @override
+  String get pagesDiscardBody => 'Se pierde todo lo que no se ha aplicado.';
+
+  @override
+  String pagesConfirmTitle(String app) {
+    return '¿Aplicar los cambios de Páginas de $app?';
+  }
+
+  @override
+  String get pagesConfirmIntro =>
+      'Los textos, las capturas y el enlace quedan preparados en App Store Connect, sin enviarlos a revisión.';
+
+  @override
+  String pagesLiveWarning(String what) {
+    String _temp0 = intl.Intl.selectLogic(
+      what,
+      {
+        'keywords':
+            'Esta página está publicada: el cambio de palabras clave puede verse en App Store en cuanto se aplique, sin pasar por revisión.',
+        'hide':
+            'Quien abra el enlace de esta página dejará de verla. Afecta a anuncios y campañas que lo usen.',
+        'show':
+            'Esta página ya está aprobada: se verá en App Store en cuanto se aplique.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesSending => 'Enviando los cambios de Páginas';
+
+  @override
+  String get pagesResultTitle => 'Resultado';
+
+  @override
+  String get pagesResultNext =>
+      'Nada se ha enviado a revisión. Cuando la página esté lista, usa «⋯ › Añadir a revisión en App Store…».';
+
+  @override
+  String get pagesReviewNext =>
+      'Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».';
+
+  @override
+  String pagesHistoryName(String app) {
+    return 'Páginas: $app';
+  }
+
+  @override
+  String pagesStep(String step) {
+    String _temp0 = intl.Intl.selectLogic(
+      step,
+      {
+        'name': 'Nombre',
+        'deepLink': 'Enlace al abrir la app',
+        'locale': 'Idioma nuevo',
+        'promo': 'Texto promocional',
+        'addKeywords': 'Asignar palabras clave',
+        'removeKeywords': 'Quitar palabras clave',
+        'shots': 'Capturas',
+        'create': 'Crear la página',
+        'version': 'Versión nueva',
+        'visible': 'Mostrar u ocultar',
+        'reviewDraft': 'Crear el borrador de revisión',
+        'review': 'Añadir a revisión',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesBlock(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'gone': 'Esta página ya no está en App Store Connect.',
+        'locked':
+            'Esta versión no se puede cambiar: prepara una versión nueva.',
+        'conflict':
+            'La tienda cambió después de que empezaras a editar. Descarta el cambio y vuelve a hacerlo.',
+        'emptyName': 'El nombre no puede estar vacío.',
+        'tooLong': 'El texto pasa de 170 caracteres.',
+        'badLink':
+            'El enlace no es válido: tiene que empezar por un esquema, como https:// o miapp://.',
+        'noLocale': 'La página no tiene este idioma.',
+        'noImageId':
+            'App Store no da la imagen original: añade estas capturas a mano.',
+        'other': 'No se puede enviar.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesShotsChange(String before, String after) {
+    return '$before ahora, $after después';
+  }
+
+  @override
+  String pagesVisible(String visible) {
+    String _temp0 = intl.Intl.selectLogic(
+      visible,
+      {
+        'true': 'Mostrar',
+        'other': 'Ocultar',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesCreateIntro =>
+      'Se crea en App Store Connect en preparación: nadie la ve hasta que Apple la apruebe.';
+
+  @override
+  String get pagesCreateFrom => 'Empezar con';
+
+  @override
+  String get pagesFromBlank => 'Una página vacía';
+
+  @override
+  String pagesFromVersion(String version) {
+    return 'La versión publicada de la app ($version)';
+  }
+
+  @override
+  String pagesFromPage(String name) {
+    return 'Otra página: $name';
+  }
+
+  @override
+  String get pagesFirstLocale => 'Primer idioma';
+
+  @override
+  String get pagesNoPublished =>
+      'Apple solo admite estas páginas en apps de iPhone o iPad ya publicadas, y esta no tiene ninguna versión publicada.';
+
+  @override
+  String pagesFull(int max) {
+    return 'Ya tienes $max páginas, el máximo de Apple.';
+  }
+
+  @override
+  String get pagesCreate => 'Crear página';
+
+  @override
+  String get pagesCreating => 'Creando la página…';
+
+  @override
+  String pagesVersionTitle(String name) {
+    return '¿Preparar una versión nueva de $name?';
+  }
+
+  @override
+  String get pagesVersionBody =>
+      'Parte de lo publicado. La versión actual sigue a la vista hasta que Apple apruebe la nueva.';
+
+  @override
+  String get pagesVersionCompletes =>
+      'Si App Store no copia los idiomas, capturas o palabras clave de la versión actual, Store Desk los añade.';
+
+  @override
+  String get pagesCreateCompletes =>
+      'Si App Store no copia todos los idiomas, textos o capturas del punto de partida, Store Desk los añade. Las palabras clave no se copian.';
+
+  @override
+  String pagesHideTitle(String name) {
+    return '¿Ocultar $name en App Store?';
+  }
+
+  @override
+  String pagesShowTitle(String name) {
+    return '¿Mostrar $name en App Store?';
+  }
+
+  @override
+  String get pagesHiddenUntilApproved =>
+      'La página se verá cuando Apple la apruebe.';
+
+  @override
+  String get pagesHideAction => 'Ocultar';
+
+  @override
+  String get pagesShowAction => 'Mostrar';
+
+  @override
+  String pagesReviewTitle(String name) {
+    return 'Añadir $name a un borrador de revisión';
+  }
+
+  @override
+  String get pagesReviewIntro =>
+      'Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras esté en el borrador, sus textos, capturas y enlace no se pueden cambiar. Al aprobarla, Apple la publica sola.';
+
+  @override
+  String pagesReviewBlocked(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'pending':
+            'Aplica o descarta antes los cambios de esta página: en el borrador ya no se podrían enviar.',
+        'notReady': 'La última versión de esta página no está en preparación.',
+        'other': 'Esta página no tiene ningún idioma.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesReviewAdd => 'Añadir al borrador';
+
+  @override
+  String get pagesChanged =>
+      'La página cambió en App Store Connect. No se ha enviado nada: vuelve a intentarlo.';
+
+  @override
+  String get pagesShotsLibrary => 'Elegir de la biblioteca…';
+
+  @override
+  String get pagesUnsentReason => 'No enviado';
+
+  @override
+  String get pagesKeywordsOk => 'Usar estas';
+
+  @override
+  String get pagesFewerSizes => 'Solo los tamaños habituales';
+
+  @override
+  String pagesShotsReplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Alguna de las $count capturas que hay ahora no está en la biblioteca: al aplicar se quitan todas y queda solo lo de este borrador.',
+      one:
+          'La captura que hay ahora no está en la biblioteca: al aplicar se quita y queda solo lo de este borrador.',
+    );
+    return '$_temp0';
+  }
 }
