@@ -8346,6 +8346,426 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Email copiado'**
   String get firebaseEstimateEmailCopied;
+
+  /// No description provided for @navPages.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas'**
+  String get navPages;
+
+  /// No description provided for @pagesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas personalizadas'**
+  String get pagesTitle;
+
+  /// No description provided for @pagesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {max} páginas'**
+  String pagesCount(int count, int max);
+
+  /// No description provided for @pagesNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva página'**
+  String get pagesNew;
+
+  /// No description provided for @pagesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay páginas personalizadas. Cada una enseña textos y capturas propios desde su enlace, solo en App Store para iPhone y iPad.'**
+  String get pagesEmpty;
+
+  /// No description provided for @pagesPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
+  String pagesPending(int count);
+
+  /// No description provided for @pagesState.
+  ///
+  /// In es, this message translates to:
+  /// **'{state, select, PREPARE_FOR_SUBMISSION{En preparación} READY_FOR_REVIEW{En un borrador de envío} WAITING_FOR_REVIEW{Esperando revisión} IN_REVIEW{En revisión} ACCEPTED{Aceptada} APPROVED{Aprobada} REPLACED_WITH_NEW_VERSION{Sustituida} REJECTED{Rechazada} live{Publicada} hidden{Aprobada, oculta} none{Sin versión} other{Estado desconocido}}'**
+  String pagesState(String state);
+
+  /// No description provided for @pagesStateWithLive.
+  ///
+  /// In es, this message translates to:
+  /// **'{state} · la anterior sigue publicada'**
+  String pagesStateWithLive(String state);
+
+  /// No description provided for @pagesCopyLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar enlace'**
+  String get pagesCopyLink;
+
+  /// No description provided for @pagesLinkCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace copiado'**
+  String get pagesLinkCopied;
+
+  /// No description provided for @pagesName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get pagesName;
+
+  /// No description provided for @pagesNameHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lo ves tú en App Store Connect.'**
+  String get pagesNameHelp;
+
+  /// No description provided for @pagesPromo.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto promocional'**
+  String get pagesPromo;
+
+  /// No description provided for @pagesShots.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturas'**
+  String get pagesShots;
+
+  /// No description provided for @pagesKeywords.
+  ///
+  /// In es, this message translates to:
+  /// **'Palabras clave'**
+  String get pagesKeywords;
+
+  /// No description provided for @pagesKeywordsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Al buscar estas palabras, App Store puede enseñar esta página en vez de la ficha normal. Usa cada palabra en una sola página.'**
+  String get pagesKeywordsHelp;
+
+  /// No description provided for @pagesKeywordsAssign.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar palabras…'**
+  String get pagesKeywordsAssign;
+
+  /// No description provided for @pagesKeywordsNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna asignada.'**
+  String get pagesKeywordsNone;
+
+  /// No description provided for @pagesKeywordsUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'App Store Connect no da ninguna palabra clave para este idioma. Salen de la versión aprobada de la app.'**
+  String get pagesKeywordsUnavailable;
+
+  /// No description provided for @pagesDeepLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Al abrir la app, ir a'**
+  String get pagesDeepLink;
+
+  /// No description provided for @pagesDeepLinkHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace profundo de tu app (iOS 18 o posterior). Es el mismo en todos los idiomas. Vacío: la app se abre con normalidad.'**
+  String get pagesDeepLinkHelp;
+
+  /// No description provided for @pagesLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'{reason, select, approved{Esta versión está aprobada. Para cambiar textos, capturas o enlace, prepara una versión nueva: la actual sigue a la vista, con la misma dirección, hasta que Apple apruebe la nueva.} other{Esta versión está en un envío a revisión. Sus textos, capturas y enlace no se pueden cambiar hasta que termine o la quites en App Store Connect.}}'**
+  String pagesLocked(String reason);
+
+  /// No description provided for @pagesNewVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparar versión nueva'**
+  String get pagesNewVersion;
+
+  /// No description provided for @pagesShow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar en App Store…'**
+  String get pagesShow;
+
+  /// No description provided for @pagesHide.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar en App Store…'**
+  String get pagesHide;
+
+  /// No description provided for @pagesReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a revisión en App Store…'**
+  String get pagesReview;
+
+  /// No description provided for @pagesNoLocales.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta página no tiene ningún idioma.'**
+  String get pagesNoLocales;
+
+  /// No description provided for @pagesDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios de Páginas?'**
+  String get pagesDiscardTitle;
+
+  /// No description provided for @pagesDiscardBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pierde todo lo que no se ha aplicado.'**
+  String get pagesDiscardBody;
+
+  /// No description provided for @pagesConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Aplicar los cambios de Páginas de {app}?'**
+  String pagesConfirmTitle(String app);
+
+  /// No description provided for @pagesConfirmIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Los textos, las capturas y el enlace quedan preparados en App Store Connect, sin enviarlos a revisión.'**
+  String get pagesConfirmIntro;
+
+  /// No description provided for @pagesLiveWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'{what, select, keywords{Esta página está publicada: el cambio de palabras clave puede verse en App Store en cuanto se aplique, sin pasar por revisión.} hide{Quien abra el enlace de esta página dejará de verla. Afecta a anuncios y campañas que lo usen.} show{Esta página ya está aprobada: se verá en App Store en cuanto se aplique.} other{}}'**
+  String pagesLiveWarning(String what);
+
+  /// No description provided for @pagesSending.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviando los cambios de Páginas'**
+  String get pagesSending;
+
+  /// No description provided for @pagesResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado'**
+  String get pagesResultTitle;
+
+  /// No description provided for @pagesResultNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada se ha enviado a revisión. Cuando la página esté lista, usa «⋯ › Añadir a revisión en App Store…».'**
+  String get pagesResultNext;
+
+  /// No description provided for @pagesReviewNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».'**
+  String get pagesReviewNext;
+
+  /// No description provided for @pagesHistoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Páginas: {app}'**
+  String pagesHistoryName(String app);
+
+  /// No description provided for @pagesStep.
+  ///
+  /// In es, this message translates to:
+  /// **'{step, select, name{Nombre} deepLink{Enlace al abrir la app} locale{Idioma nuevo} promo{Texto promocional} addKeywords{Asignar palabras clave} removeKeywords{Quitar palabras clave} shots{Capturas} create{Crear la página} version{Versión nueva} visible{Mostrar u ocultar} reviewDraft{Crear el borrador de revisión} review{Añadir a revisión} other{?}}'**
+  String pagesStep(String step);
+
+  /// No description provided for @pagesBlock.
+  ///
+  /// In es, this message translates to:
+  /// **'{block, select, gone{Esta página ya no está en App Store Connect.} locked{Esta versión no se puede cambiar: prepara una versión nueva.} conflict{La tienda cambió después de que empezaras a editar. Descarta el cambio y vuelve a hacerlo.} emptyName{El nombre no puede estar vacío.} tooLong{El texto pasa de 170 caracteres.} badLink{El enlace no es válido: tiene que empezar por un esquema, como https:// o miapp://.} noLocale{La página no tiene este idioma.} noImageId{App Store no da la imagen original: añade estas capturas a mano.} other{No se puede enviar.}}'**
+  String pagesBlock(String block);
+
+  /// No description provided for @pagesShotsChange.
+  ///
+  /// In es, this message translates to:
+  /// **'{before} ahora, {after} después'**
+  String pagesShotsChange(String before, String after);
+
+  /// No description provided for @pagesVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'{visible, select, true{Mostrar} other{Ocultar}}'**
+  String pagesVisible(String visible);
+
+  /// No description provided for @pagesCreateIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Se crea en App Store Connect en preparación: nadie la ve hasta que Apple la apruebe.'**
+  String get pagesCreateIntro;
+
+  /// No description provided for @pagesCreateFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'Empezar con'**
+  String get pagesCreateFrom;
+
+  /// No description provided for @pagesFromBlank.
+  ///
+  /// In es, this message translates to:
+  /// **'Una página vacía'**
+  String get pagesFromBlank;
+
+  /// No description provided for @pagesFromVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'La versión publicada de la app ({version})'**
+  String pagesFromVersion(String version);
+
+  /// No description provided for @pagesFromPage.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra página: {name}'**
+  String pagesFromPage(String name);
+
+  /// No description provided for @pagesFirstLocale.
+  ///
+  /// In es, this message translates to:
+  /// **'Primer idioma'**
+  String get pagesFirstLocale;
+
+  /// No description provided for @pagesNoPublished.
+  ///
+  /// In es, this message translates to:
+  /// **'Apple solo admite estas páginas en apps de iPhone o iPad ya publicadas, y esta no tiene ninguna versión publicada.'**
+  String get pagesNoPublished;
+
+  /// No description provided for @pagesFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes {max} páginas, el máximo de Apple.'**
+  String pagesFull(int max);
+
+  /// No description provided for @pagesCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear página'**
+  String get pagesCreate;
+
+  /// No description provided for @pagesCreating.
+  ///
+  /// In es, this message translates to:
+  /// **'Creando la página…'**
+  String get pagesCreating;
+
+  /// No description provided for @pagesVersionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Preparar una versión nueva de {name}?'**
+  String pagesVersionTitle(String name);
+
+  /// No description provided for @pagesVersionBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Parte de lo publicado. La versión actual sigue a la vista hasta que Apple apruebe la nueva.'**
+  String get pagesVersionBody;
+
+  /// No description provided for @pagesVersionCompletes.
+  ///
+  /// In es, this message translates to:
+  /// **'Si App Store no copia los idiomas, capturas o palabras clave de la versión actual, Store Desk los añade.'**
+  String get pagesVersionCompletes;
+
+  /// No description provided for @pagesCreateCompletes.
+  ///
+  /// In es, this message translates to:
+  /// **'Si App Store no copia todos los idiomas, textos o capturas del punto de partida, Store Desk los añade. Las palabras clave no se copian.'**
+  String get pagesCreateCompletes;
+
+  /// No description provided for @pagesHideTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ocultar {name} en App Store?'**
+  String pagesHideTitle(String name);
+
+  /// No description provided for @pagesShowTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Mostrar {name} en App Store?'**
+  String pagesShowTitle(String name);
+
+  /// No description provided for @pagesHiddenUntilApproved.
+  ///
+  /// In es, this message translates to:
+  /// **'La página se verá cuando Apple la apruebe.'**
+  String get pagesHiddenUntilApproved;
+
+  /// No description provided for @pagesHideAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar'**
+  String get pagesHideAction;
+
+  /// No description provided for @pagesShowAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar'**
+  String get pagesShowAction;
+
+  /// No description provided for @pagesReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir {name} a un borrador de revisión'**
+  String pagesReviewTitle(String name);
+
+  /// No description provided for @pagesReviewIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras esté en el borrador, sus textos, capturas y enlace no se pueden cambiar. Al aprobarla, Apple la publica sola.'**
+  String get pagesReviewIntro;
+
+  /// No description provided for @pagesReviewBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'{block, select, pending{Aplica o descarta antes los cambios de esta página: en el borrador ya no se podrían enviar.} notReady{La última versión de esta página no está en preparación.} other{Esta página no tiene ningún idioma.}}'**
+  String pagesReviewBlocked(String block);
+
+  /// No description provided for @pagesReviewAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir al borrador'**
+  String get pagesReviewAdd;
+
+  /// No description provided for @pagesChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'La página cambió en App Store Connect. No se ha enviado nada: vuelve a intentarlo.'**
+  String get pagesChanged;
+
+  /// No description provided for @pagesShotsLibrary.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la biblioteca…'**
+  String get pagesShotsLibrary;
+
+  /// No description provided for @pagesUnsentReason.
+  ///
+  /// In es, this message translates to:
+  /// **'No enviado'**
+  String get pagesUnsentReason;
+
+  /// No description provided for @pagesKeywordsOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar estas'**
+  String get pagesKeywordsOk;
+
+  /// No description provided for @pagesFewerSizes.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo los tamaños habituales'**
+  String get pagesFewerSizes;
+
+  /// No description provided for @pagesShotsReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{La captura que hay ahora no está en la biblioteca: al aplicar se quita y queda solo lo de este borrador.} other{Alguna de las {count} capturas que hay ahora no está en la biblioteca: al aplicar se quitan todas y queda solo lo de este borrador.}}'**
+  String pagesShotsReplaced(int count);
 }
 
 class _AppLocalizationsDelegate

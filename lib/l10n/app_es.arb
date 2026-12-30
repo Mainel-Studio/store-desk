@@ -4065,5 +4065,228 @@
   "firebaseEstimateTurnOff": "Desactivar",
   "firebaseEstimateCheck": "Volver a comprobar",
   "firebaseEstimateCopyEmail": "Copiar email",
-  "firebaseEstimateEmailCopied": "Email copiado"
+  "firebaseEstimateEmailCopied": "Email copiado",
+  "navPages": "Páginas",
+  "pagesTitle": "Páginas personalizadas",
+  "pagesCount": "{count} de {max} páginas",
+  "@pagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesNew": "Nueva página",
+  "pagesEmpty": "Aún no hay páginas personalizadas. Cada una enseña textos y capturas propios desde su enlace, solo en App Store para iPhone y iPad.",
+  "pagesPending": "{count, plural, =1{1 página} other{{count} páginas}}",
+  "@pagesPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesState": "{state, select, PREPARE_FOR_SUBMISSION{En preparación} READY_FOR_REVIEW{En un borrador de envío} WAITING_FOR_REVIEW{Esperando revisión} IN_REVIEW{En revisión} ACCEPTED{Aceptada} APPROVED{Aprobada} REPLACED_WITH_NEW_VERSION{Sustituida} REJECTED{Rechazada} live{Publicada} hidden{Aprobada, oculta} none{Sin versión} other{Estado desconocido}}",
+  "@pagesState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesStateWithLive": "{state} · la anterior sigue publicada",
+  "@pagesStateWithLive": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesCopyLink": "Copiar enlace",
+  "pagesLinkCopied": "Enlace copiado",
+  "pagesName": "Nombre",
+  "pagesNameHelp": "Solo lo ves tú en App Store Connect.",
+  "pagesPromo": "Texto promocional",
+  "pagesShots": "Capturas",
+  "pagesKeywords": "Palabras clave",
+  "pagesKeywordsHelp": "Al buscar estas palabras, App Store puede enseñar esta página en vez de la ficha normal. Usa cada palabra en una sola página.",
+  "pagesKeywordsAssign": "Asignar palabras…",
+  "pagesKeywordsNone": "Ninguna asignada.",
+  "pagesKeywordsUnavailable": "App Store Connect no da ninguna palabra clave para este idioma. Salen de la versión aprobada de la app.",
+  "pagesDeepLink": "Al abrir la app, ir a",
+  "pagesDeepLinkHelp": "Enlace profundo de tu app (iOS 18 o posterior). Es el mismo en todos los idiomas. Vacío: la app se abre con normalidad.",
+  "pagesLocked": "{reason, select, approved{Esta versión está aprobada. Para cambiar textos, capturas o enlace, prepara una versión nueva: la actual sigue a la vista, con la misma dirección, hasta que Apple apruebe la nueva.} other{Esta versión está en un envío a revisión. Sus textos, capturas y enlace no se pueden cambiar hasta que termine o la quites en App Store Connect.}}",
+  "@pagesLocked": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesNewVersion": "Preparar versión nueva",
+  "pagesShow": "Mostrar en App Store…",
+  "pagesHide": "Ocultar en App Store…",
+  "pagesReview": "Añadir a revisión en App Store…",
+  "pagesNoLocales": "Esta página no tiene ningún idioma.",
+  "pagesDiscardTitle": "¿Descartar los cambios de Páginas?",
+  "pagesDiscardBody": "Se pierde todo lo que no se ha aplicado.",
+  "pagesConfirmTitle": "¿Aplicar los cambios de Páginas de {app}?",
+  "@pagesConfirmTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesConfirmIntro": "Los textos, las capturas y el enlace quedan preparados en App Store Connect, sin enviarlos a revisión.",
+  "pagesLiveWarning": "{what, select, keywords{Esta página está publicada: el cambio de palabras clave puede verse en App Store en cuanto se aplique, sin pasar por revisión.} hide{Quien abra el enlace de esta página dejará de verla. Afecta a anuncios y campañas que lo usen.} show{Esta página ya está aprobada: se verá en App Store en cuanto se aplique.} other{}}",
+  "@pagesLiveWarning": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesSending": "Enviando los cambios de Páginas",
+  "pagesResultTitle": "Resultado",
+  "pagesResultNext": "Nada se ha enviado a revisión. Cuando la página esté lista, usa «⋯ › Añadir a revisión en App Store…».",
+  "pagesReviewNext": "Falta enviarlo: en App Store Connect, abre el borrador y pulsa «Enviar a revisión».",
+  "pagesHistoryName": "Páginas: {app}",
+  "@pagesHistoryName": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesStep": "{step, select, name{Nombre} deepLink{Enlace al abrir la app} locale{Idioma nuevo} promo{Texto promocional} addKeywords{Asignar palabras clave} removeKeywords{Quitar palabras clave} shots{Capturas} create{Crear la página} version{Versión nueva} visible{Mostrar u ocultar} reviewDraft{Crear el borrador de revisión} review{Añadir a revisión} other{?}}",
+  "@pagesStep": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesBlock": "{block, select, gone{Esta página ya no está en App Store Connect.} locked{Esta versión no se puede cambiar: prepara una versión nueva.} conflict{La tienda cambió después de que empezaras a editar. Descarta el cambio y vuelve a hacerlo.} emptyName{El nombre no puede estar vacío.} tooLong{El texto pasa de 170 caracteres.} badLink{El enlace no es válido: tiene que empezar por un esquema, como https:// o miapp://.} noLocale{La página no tiene este idioma.} noImageId{App Store no da la imagen original: añade estas capturas a mano.} other{No se puede enviar.}}",
+  "@pagesBlock": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesShotsChange": "{before} ahora, {after} después",
+  "@pagesShotsChange": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesVisible": "{visible, select, true{Mostrar} other{Ocultar}}",
+  "@pagesVisible": {
+    "placeholders": {
+      "visible": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesCreateIntro": "Se crea en App Store Connect en preparación: nadie la ve hasta que Apple la apruebe.",
+  "pagesCreateFrom": "Empezar con",
+  "pagesFromBlank": "Una página vacía",
+  "pagesFromVersion": "La versión publicada de la app ({version})",
+  "@pagesFromVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesFromPage": "Otra página: {name}",
+  "@pagesFromPage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesFirstLocale": "Primer idioma",
+  "pagesNoPublished": "Apple solo admite estas páginas en apps de iPhone o iPad ya publicadas, y esta no tiene ninguna versión publicada.",
+  "pagesFull": "Ya tienes {max} páginas, el máximo de Apple.",
+  "@pagesFull": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pagesCreate": "Crear página",
+  "pagesCreating": "Creando la página…",
+  "pagesVersionTitle": "¿Preparar una versión nueva de {name}?",
+  "@pagesVersionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesVersionBody": "Parte de lo publicado. La versión actual sigue a la vista hasta que Apple apruebe la nueva.",
+  "pagesVersionCompletes": "Si App Store no copia los idiomas, capturas o palabras clave de la versión actual, Store Desk los añade.",
+  "pagesCreateCompletes": "Si App Store no copia todos los idiomas, textos o capturas del punto de partida, Store Desk los añade. Las palabras clave no se copian.",
+  "pagesHideTitle": "¿Ocultar {name} en App Store?",
+  "@pagesHideTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesShowTitle": "¿Mostrar {name} en App Store?",
+  "@pagesShowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesHiddenUntilApproved": "La página se verá cuando Apple la apruebe.",
+  "pagesHideAction": "Ocultar",
+  "pagesShowAction": "Mostrar",
+  "pagesReviewTitle": "Añadir {name} a un borrador de revisión",
+  "@pagesReviewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesReviewIntro": "Store Desk no lo envía: cuando esté todo, pulsa «Enviar a revisión» en App Store Connect. Mientras esté en el borrador, sus textos, capturas y enlace no se pueden cambiar. Al aprobarla, Apple la publica sola.",
+  "pagesReviewBlocked": "{block, select, pending{Aplica o descarta antes los cambios de esta página: en el borrador ya no se podrían enviar.} notReady{La última versión de esta página no está en preparación.} other{Esta página no tiene ningún idioma.}}",
+  "@pagesReviewBlocked": {
+    "placeholders": {
+      "block": {
+        "type": "String"
+      }
+    }
+  },
+  "pagesReviewAdd": "Añadir al borrador",
+  "pagesChanged": "La página cambió en App Store Connect. No se ha enviado nada: vuelve a intentarlo.",
+  "pagesShotsLibrary": "Elegir de la biblioteca…",
+  "pagesUnsentReason": "No enviado",
+  "pagesKeywordsOk": "Usar estas",
+  "pagesFewerSizes": "Solo los tamaños habituales",
+  "pagesShotsReplaced": "{count, plural, =1{La captura que hay ahora no está en la biblioteca: al aplicar se quita y queda solo lo de este borrador.} other{Alguna de las {count} capturas que hay ahora no está en la biblioteca: al aplicar se quitan todas y queda solo lo de este borrador.}}",
+  "@pagesShotsReplaced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -11,6 +11,7 @@ import '../overview/overview_provider.dart';
 import 'demo_catalog.dart';
 import 'demo_games.dart';
 import 'demo_images.dart';
+import 'demo_pages.dart';
 
 // Modo demo (spec modo-demo): todo lo que la app leería de las tiendas, del
 // llavero y de los datos locales sale de aquí. Ninguna sustitución llega a
@@ -189,6 +190,9 @@ List<Override> demoOverrides() {
         readVersion: (kind, id) async => readOnly(),
       ),
     )),
+
+    // Páginas personalizadas de ejemplo; tampoco escribe.
+    customPagesStoreProvider.overrideWithValue(DemoPagesStore(now)),
 
     // AdMob: una cuenta enlazada con su histórico en memoria.
     admobCanSyncProvider.overrideWithValue(true),

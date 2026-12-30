@@ -5813,4 +5813,375 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firebaseEstimateEmailCopied => 'Email copied';
+
+  @override
+  String get navPages => 'Pages';
+
+  @override
+  String get pagesTitle => 'Custom product pages';
+
+  @override
+  String pagesCount(int count, int max) {
+    return '$count of $max pages';
+  }
+
+  @override
+  String get pagesNew => 'New page';
+
+  @override
+  String get pagesEmpty =>
+      'There are no custom product pages yet. Each one shows its own text and screenshots from its link, only on the App Store for iPhone and iPad.';
+
+  @override
+  String pagesPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesState(String state) {
+    String _temp0 = intl.Intl.selectLogic(
+      state,
+      {
+        'PREPARE_FOR_SUBMISSION': 'In preparation',
+        'READY_FOR_REVIEW': 'In a draft submission',
+        'WAITING_FOR_REVIEW': 'Waiting for review',
+        'IN_REVIEW': 'In review',
+        'ACCEPTED': 'Accepted',
+        'APPROVED': 'Approved',
+        'REPLACED_WITH_NEW_VERSION': 'Replaced',
+        'REJECTED': 'Rejected',
+        'live': 'Published',
+        'hidden': 'Approved, hidden',
+        'none': 'No version',
+        'other': 'Unknown state',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesStateWithLive(String state) {
+    return '$state · the previous one is still published';
+  }
+
+  @override
+  String get pagesCopyLink => 'Copy link';
+
+  @override
+  String get pagesLinkCopied => 'Link copied';
+
+  @override
+  String get pagesName => 'Name';
+
+  @override
+  String get pagesNameHelp => 'Only you see it, in App Store Connect.';
+
+  @override
+  String get pagesPromo => 'Promotional text';
+
+  @override
+  String get pagesShots => 'Screenshots';
+
+  @override
+  String get pagesKeywords => 'Keywords';
+
+  @override
+  String get pagesKeywordsHelp =>
+      'When people search for these words, the App Store can show this page instead of the default one. Use each word on one page only.';
+
+  @override
+  String get pagesKeywordsAssign => 'Assign keywords…';
+
+  @override
+  String get pagesKeywordsNone => 'None assigned.';
+
+  @override
+  String get pagesKeywordsUnavailable =>
+      'App Store Connect lists no keywords for this language. They come from the app\'s approved version.';
+
+  @override
+  String get pagesDeepLink => 'When the app opens, go to';
+
+  @override
+  String get pagesDeepLinkHelp =>
+      'A deep link into your app (iOS 18 or later). It is the same in every language. Empty: the app opens as usual.';
+
+  @override
+  String pagesLocked(String reason) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'approved':
+            'This version is approved. To change text, screenshots or the link, prepare a new version: the current one stays live, at the same address, until Apple approves the new one.',
+        'other':
+            'This version is in a review submission. Its text, screenshots and link cannot change until it ends or you remove it in App Store Connect.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesNewVersion => 'Prepare new version';
+
+  @override
+  String get pagesShow => 'Show on the App Store…';
+
+  @override
+  String get pagesHide => 'Hide on the App Store…';
+
+  @override
+  String get pagesReview => 'Add for review on the App Store…';
+
+  @override
+  String get pagesNoLocales => 'This page has no languages.';
+
+  @override
+  String get pagesDiscardTitle => 'Discard the changes in Pages?';
+
+  @override
+  String get pagesDiscardBody =>
+      'Everything that has not been applied is lost.';
+
+  @override
+  String pagesConfirmTitle(String app) {
+    return 'Apply the changes in Pages for $app?';
+  }
+
+  @override
+  String get pagesConfirmIntro =>
+      'Text, screenshots and the link are left ready in App Store Connect, without submitting them for review.';
+
+  @override
+  String pagesLiveWarning(String what) {
+    String _temp0 = intl.Intl.selectLogic(
+      what,
+      {
+        'keywords':
+            'This page is published: the keyword change may show on the App Store as soon as it is applied, without review.',
+        'hide':
+            'People who open this page\'s link will stop seeing it. This affects ads and campaigns that use it.',
+        'show':
+            'This page is already approved: it will show on the App Store as soon as this is applied.',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesSending => 'Sending the changes in Pages';
+
+  @override
+  String get pagesResultTitle => 'Result';
+
+  @override
+  String get pagesResultNext =>
+      'Nothing was submitted for review. When the page is ready, use “⋯ › Add for review on the App Store…”.';
+
+  @override
+  String get pagesReviewNext =>
+      'It still has to be submitted: in App Store Connect, open the draft and choose “Submit for Review”.';
+
+  @override
+  String pagesHistoryName(String app) {
+    return 'Pages: $app';
+  }
+
+  @override
+  String pagesStep(String step) {
+    String _temp0 = intl.Intl.selectLogic(
+      step,
+      {
+        'name': 'Name',
+        'deepLink': 'Link when the app opens',
+        'locale': 'New language',
+        'promo': 'Promotional text',
+        'addKeywords': 'Assign keywords',
+        'removeKeywords': 'Remove keywords',
+        'shots': 'Screenshots',
+        'create': 'Create the page',
+        'version': 'New version',
+        'visible': 'Show or hide',
+        'reviewDraft': 'Create the review draft',
+        'review': 'Add for review',
+        'other': '?',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesBlock(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'gone': 'This page is no longer in App Store Connect.',
+        'locked': 'This version cannot change: prepare a new version.',
+        'conflict':
+            'The store changed after you started editing. Discard the change and make it again.',
+        'emptyName': 'The name cannot be empty.',
+        'tooLong': 'The text is over 170 characters.',
+        'badLink':
+            'The link is not valid: it must start with a scheme, such as https:// or myapp://.',
+        'noLocale': 'The page does not have this language.',
+        'noImageId':
+            'The App Store does not give the original image: add these screenshots by hand.',
+        'other': 'It cannot be sent.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pagesShotsChange(String before, String after) {
+    return '$before now, $after after';
+  }
+
+  @override
+  String pagesVisible(String visible) {
+    String _temp0 = intl.Intl.selectLogic(
+      visible,
+      {
+        'true': 'Show',
+        'other': 'Hide',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesCreateIntro =>
+      'It is created in App Store Connect in preparation: nobody sees it until Apple approves it.';
+
+  @override
+  String get pagesCreateFrom => 'Start from';
+
+  @override
+  String get pagesFromBlank => 'A blank page';
+
+  @override
+  String pagesFromVersion(String version) {
+    return 'The app\'s published version ($version)';
+  }
+
+  @override
+  String pagesFromPage(String name) {
+    return 'Another page: $name';
+  }
+
+  @override
+  String get pagesFirstLocale => 'First language';
+
+  @override
+  String get pagesNoPublished =>
+      'Apple only allows these pages for iPhone or iPad apps that are already published, and this one has no published version.';
+
+  @override
+  String pagesFull(int max) {
+    return 'You already have $max pages, Apple\'s limit.';
+  }
+
+  @override
+  String get pagesCreate => 'Create page';
+
+  @override
+  String get pagesCreating => 'Creating the page…';
+
+  @override
+  String pagesVersionTitle(String name) {
+    return 'Prepare a new version of $name?';
+  }
+
+  @override
+  String get pagesVersionBody =>
+      'It starts from what is published. The current version stays live until Apple approves the new one.';
+
+  @override
+  String get pagesVersionCompletes =>
+      'If the App Store does not copy the current version\'s languages, screenshots or keywords, Store Desk adds them.';
+
+  @override
+  String get pagesCreateCompletes =>
+      'If the App Store does not copy every language, text or screenshot from the starting point, Store Desk adds them. Keywords are not copied.';
+
+  @override
+  String pagesHideTitle(String name) {
+    return 'Hide $name on the App Store?';
+  }
+
+  @override
+  String pagesShowTitle(String name) {
+    return 'Show $name on the App Store?';
+  }
+
+  @override
+  String get pagesHiddenUntilApproved =>
+      'The page will show once Apple approves it.';
+
+  @override
+  String get pagesHideAction => 'Hide';
+
+  @override
+  String get pagesShowAction => 'Show';
+
+  @override
+  String pagesReviewTitle(String name) {
+    return 'Add $name to a review draft';
+  }
+
+  @override
+  String get pagesReviewIntro =>
+      'Store Desk does not submit it: when everything is ready, choose “Submit for Review” in App Store Connect. While it is in the draft, its text, screenshots and link cannot change. Once approved, Apple publishes it on its own.';
+
+  @override
+  String pagesReviewBlocked(String block) {
+    String _temp0 = intl.Intl.selectLogic(
+      block,
+      {
+        'pending':
+            'Apply or discard this page\'s changes first: once in the draft they could no longer be sent.',
+        'notReady': 'The latest version of this page is not in preparation.',
+        'other': 'This page has no languages.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pagesReviewAdd => 'Add to draft';
+
+  @override
+  String get pagesChanged =>
+      'The page changed in App Store Connect. Nothing was sent: try again.';
+
+  @override
+  String get pagesShotsLibrary => 'Choose from the library…';
+
+  @override
+  String get pagesUnsentReason => 'Not sent';
+
+  @override
+  String get pagesKeywordsOk => 'Use these';
+
+  @override
+  String get pagesFewerSizes => 'Only the usual sizes';
+
+  @override
+  String pagesShotsReplaced(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Some of the $count current screenshots are not in the library: applying removes them all and leaves only this draft.',
+      one:
+          'The current screenshot is not in the library: applying removes it and leaves only this draft.',
+    );
+    return '$_temp0';
+  }
 }

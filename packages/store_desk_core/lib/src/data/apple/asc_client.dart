@@ -38,6 +38,11 @@ Future<bool?> gameCenterInLookup(String appId, {http.Client? client}) async {
   return first is Map ? first['isGameCenterEnabled'] == true : null;
 }
 
+/// De qué cuelgan las capturas: un idioma de una versión de la app o de una
+/// página personalizada. El recurso lleva una «s» más.
+const kVersionLocalization = 'appStoreVersionLocalization';
+const kPageLocalization = 'appCustomProductPageLocalization';
+
 /// Cliente mínimo de la App Store Connect API (JSON:API).
 /// Pensado para crecer: versiones, fichas y capturas irán en otros métodos
 /// usando el mismo [_get] / [send].
@@ -1316,7 +1321,9 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   }
 
   /// Interpreta los atributos de `AppAssetLibraryRefDatum`.
-  static List<AppleShotGroup> parseShotGroups(Map<String, dynamic> at) {
+  /// [feature] es dónde van: versiones de la app o páginas personalizadas.
+  static List<AppleShotGroup> parseShotGroups(Map<String, dynamic> at,
+      {String feature = 'APP_STORE_VERSIONS'}) {
     List<Map<String, dynamic>> maps(Object? v) => ((v as List?) ?? const [])
         .whereType<Map>()
         .map((m) => m.cast<String, dynamic>())
@@ -1324,7 +1331,7 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
     // tipo de colocación → grupo → límite
     final limits = <String, Map<String, int>>{};
     for (final f in maps(at['features'])) {
-      if (f['featureId'] != 'APP_STORE_VERSIONS') continue;
+      if (f['featureId'] != feature) continue;
       for (final p in maps(f['placementPolicies'])) {
         final type = p['placementType'];
         if (!kApplePlacementTypes.contains(type)) continue;
@@ -1397,9 +1404,9 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   /// Capturas colocadas en una localización de versión, en el orden en que
   /// se ven en cada grupo. Solo lee.
   @override
-  Future<List<AppleShotPlacement>> readPlacements(String versionLocId) async {
-    final r = await _getAll(
-        '/v1/appStoreVersionLocalizations/${Uri.encodeComponent(versionLocId)}'
+  Future<List<AppleShotPlacement>> readPlacements(String versionLocId,
+      {String owner = kVersionLocalization}) async {
+    final r = await _getAll('/v1/${owner}s/${Uri.encodeComponent(versionLocId)}'
         '/placements?filter%5BplacementType%5D='
         '${kApplePlacementTypes.join('%2C')}'
         '&sort=placementGroupPosition&include=image&limit=200');
@@ -1484,7 +1491,8 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
   /// Coloca una imagen como captura de [group] en una localización.
   static WriteRequest createPlacementRequest(
           String versionLocId, String group, String assetId,
-          {String placementType = kAppleScreenshot}) =>
+          {String placementType = kAppleScreenshot,
+          String owner = kVersionLocalization}) =>
       WriteRequest('POST', '$_host/v1/appAssetLibraryPlacements', {
         'data': {
           'type': 'appAssetLibraryPlacements',
@@ -1496,11 +1504,8 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
             'image': {
               'data': {'type': 'appAssetLibraryImages', 'id': assetId}
             },
-            'appStoreVersionLocalization': {
-              'data': {
-                'type': 'appStoreVersionLocalizations',
-                'id': versionLocId
-              }
+            owner: {
+              'data': {'type': '${owner}s', 'id': versionLocId}
             },
           },
         },
@@ -1515,7 +1520,8 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
 
   /// Orden de las capturas de [group] en una localización.
   static WriteRequest orderPlacementsRequest(
-          String versionLocId, String group, List<String> placementIds) =>
+          String versionLocId, String group, List<String> placementIds,
+          {String owner = kVersionLocalization}) =>
       WriteRequest(
           'POST', '$_host/v1/appAssetLibraryPlacementOrderingRequests', {
         'data': {
@@ -1528,11 +1534,8 @@ class AscClient implements AppleCatalogSource, AppleReportsSource, PriceSender {
                   {'type': 'appAssetLibraryPlacements', 'id': id}
               ],
             },
-            'appStoreVersionLocalization': {
-              'data': {
-                'type': 'appStoreVersionLocalizations',
-                'id': versionLocId
-              }
+            owner: {
+              'data': {'type': '${owner}s', 'id': versionLocId}
             },
           },
         },

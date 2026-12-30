@@ -543,3 +543,13 @@ topic: sdd
 - **Una fila por cifra y avisos cortos** por debajo de 640 px, a petición de Manel: con tres columnas los
   avisos ocupaban más que las cifras. El detalle de las estimadas se abre al pulsar el aviso. En
   escritorio no cambia.
+
+## 2026-12-30 — Páginas personalizadas de App Store (spec paginas-personalizadas)
+
+- **Fases 1 a 3**, elegidas por Manel: ver, crear y editar, y palabras clave, visibilidad y borrador de envío.
+- **Contenido en borrador, acciones sueltas aparte**: crear una página, preparar una versión, mostrarla u
+  ocultarla y añadirla a revisión se envían al confirmarlas, porque lo demás depende de que ya existan.
+- **Se completa lo que Apple no copie**: su documentación no dice qué copia desde una plantilla. Se espera, se
+  vuelve a leer y solo se añade lo que falte.
+- **Las palabras clave no se copian al duplicar una página**: Apple recomienda que cada una lleve a una sola.
+- **Sin borrar páginas ni idiomas**: no se puede deshacer y se hace en App Store Connect.

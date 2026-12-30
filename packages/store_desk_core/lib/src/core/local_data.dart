@@ -1,3 +1,4 @@
+import 'custom_pages.dart';
 import 'game_services.dart';
 import 'listing_text.dart';
 import 'models.dart';
@@ -85,6 +86,10 @@ class LocalData {
   /// iconos (spec juegos).
   final Map<String, GameDraft> gameDrafts;
 
+  /// Páginas personalizadas por id de app: cambios sin aplicar (spec
+  /// paginas-personalizadas).
+  final Map<String, PagesDraft> pageDrafts;
+
   /// Última foto del Resumen por id de app (CA-3).
   final Map<String, AppOverview> overviews;
 
@@ -119,6 +124,7 @@ class LocalData {
     this.releaseDrafts = const {},
     this.screenshots = const {},
     this.gameDrafts = const {},
+    this.pageDrafts = const {},
     this.overviews = const {},
     this.appleVendorNumber,
     this.googleReportsBucket,
@@ -144,6 +150,7 @@ class LocalData {
     Map<String, ReleaseDraft>? releaseDrafts,
     Map<String, AppScreenshots>? screenshots,
     Map<String, GameDraft>? gameDrafts,
+    Map<String, PagesDraft>? pageDrafts,
     Map<String, AppOverview>? overviews,
     String? overviewChart,
   }) =>
@@ -169,6 +176,7 @@ class LocalData {
         releaseDrafts: releaseDrafts ?? this.releaseDrafts,
         screenshots: screenshots ?? this.screenshots,
         gameDrafts: gameDrafts ?? this.gameDrafts,
+        pageDrafts: pageDrafts ?? this.pageDrafts,
         overviews: overviews ?? this.overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
@@ -236,6 +244,7 @@ class LocalData {
         releaseDrafts: releaseDrafts,
         screenshots: screenshots,
         gameDrafts: gameDrafts,
+        pageDrafts: pageDrafts,
         overviews: overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
@@ -264,6 +273,7 @@ class LocalData {
         releaseDrafts: releaseDrafts,
         screenshots: screenshots,
         gameDrafts: gameDrafts,
+        pageDrafts: pageDrafts,
         overviews: overviews,
         appleVendorNumber: appleVendorNumber,
         googleReportsBucket: googleReportsBucket,
@@ -280,6 +290,7 @@ class LocalData {
         releaseDrafts: Map.of(releaseDrafts)..remove(id),
         screenshots: Map.of(screenshots)..remove(id),
         gameDrafts: Map.of(gameDrafts)..remove(id),
+        pageDrafts: Map.of(pageDrafts)..remove(id),
         overviews: Map.of(overviews)..remove(id),
       );
 
@@ -317,6 +328,12 @@ class LocalData {
       final games = Map.of(gameDrafts)..remove(removedId);
       games[keepId] = gameDrafts[keepId]?.fillFrom(goneGames) ?? goneGames;
       data = data.copyWith(gameDrafts: games);
+    }
+    final gonePages = pageDrafts[removedId];
+    if (gonePages != null) {
+      final pages = Map.of(pageDrafts)..remove(removedId);
+      pages[keepId] = pageDrafts[keepId]?.fillFrom(gonePages) ?? gonePages;
+      data = data.copyWith(pageDrafts: pages);
     }
     if (gone == null && goneCache == null) return data;
     return data._mergeListing(keepId, removedId, gone, goneCache);
@@ -401,6 +418,14 @@ class LocalData {
           if (e.key != originalId) e.key: e.value,
         if (!kept.isEmpty) originalId: kept,
         if (!gone.isEmpty) newId: gone,
+      });
+    }
+    final pages = pageDrafts[originalId];
+    if (pages != null && store == Store.apple) {
+      // Solo existen en App Store: van con ella.
+      moved = moved.copyWith(pageDrafts: {
+        for (final e in pageDrafts.entries)
+          e.key == originalId ? newId : e.key: e.value,
       });
     }
     return moved._splitListing(originalId, newId, store);
@@ -593,6 +618,10 @@ class LocalData {
         'gameDrafts': {
           for (final e in gameDrafts.entries) e.key: e.value.toJson(),
         },
+      if (pageDrafts.isNotEmpty)
+        'pageDrafts': {
+          for (final e in pageDrafts.entries) e.key: e.value.toJson(),
+        },
       if (overviews.isNotEmpty)
         'overviews': {
           for (final e in overviews.entries) e.key: e.value.toJson(),
@@ -729,6 +758,7 @@ class LocalData {
       releaseDrafts: byId('releaseDrafts', ReleaseDraft.fromJson),
       screenshots: byId('screenshots', AppScreenshots.fromJson),
       gameDrafts: byId('gameDrafts', GameDraft.fromJson),
+      pageDrafts: byId('pageDrafts', PagesDraft.fromJson),
       overviews: overviews,
       appleVendorNumber: scalar<String?>('appleVendorNumber', null),
       googleReportsBucket: scalar<String?>('googleReportsBucket', null),

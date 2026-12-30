@@ -63,5 +63,6 @@
 | Gráfico de evolución en el Resumen y efecto de cada cambio enviado | [Spec](sdd/specs/grafico-resumen.md) |
 | Estimación de las descargas recientes con Firebase | [Spec](sdd/specs/estimacion-firebase.md) · [Verificación](sdd/verifications/estimacion-firebase-2026-12-24-r5.md) |
 | Logros y leaderboards de Game Center y Play Games | [Spec](sdd/specs/juegos.md) · [Verificación](sdd/verifications/juegos-2026-12-23.md) |
+| Páginas de producto personalizadas de App Store | [Spec](sdd/specs/paginas-personalizadas.md) · [Verificación](sdd/verifications/paginas-personalizadas-2026-12-30.md) |
 | Spec — Arquitectura de puertos y adaptadores, y la tienda como primer eje (approved-autopilot) | `02-DOCS/wiki/sdd/specs/arquitectura-puertos-y-adaptadores.md` |
 | Apps de Apple con varias plataformas (iOS, macOS…) y compilaciones: cómo funciona y huecos | [Conocimiento](conocimiento/apple-plataformas-y-compilaciones.md) |

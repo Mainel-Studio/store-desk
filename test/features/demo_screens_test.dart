@@ -54,7 +54,8 @@ void main() {
       'Texts · 2',
       'Versions · 2',
       'Screenshots · 1',
-      'Games · 1'
+      'Games · 1',
+      'Pages · 1'
     ]) {
       expect(find.text(kind), findsOneWidget);
     }
@@ -98,6 +99,18 @@ void main() {
     final apply = find.byKey(const ValueKey('shots-apply'));
     expect(apply, findsOneWidget);
     expect(tester.widget<ButtonStyleButton>(apply).onPressed, isNull);
+
+    await nav('Pages');
+    expect(find.text('Students'), findsWidgets);
+    expect(find.text('In review'), findsOneWidget);
+    await tap(find.byKey(const ValueKey('page-row-demo-page-meetings')));
+    expect(find.text('Write the minutes while you talk.'), findsOneWidget);
+    expect(
+        tester
+            .widget<ButtonStyleButton>(
+                find.byKey(const ValueKey('pages-apply')))
+            .onPressed,
+        isNull);
 
     // Demo Focus es la app con juegos; Demo Notes no enseña la sección.
     expect(

@@ -67,6 +67,10 @@ final screenshotRecordsProvider = Provider<AppRecords<AppScreenshots>>((ref) =>
 final gameRecordsProvider = Provider<AppRecords<GameDraft>>((ref) =>
     _records(ref, get: (d, id) => d.gameDrafts[id], put: withGameDraft));
 
+/// Páginas personalizadas: cambios sin aplicar.
+final pageRecordsProvider = Provider<AppRecords<PagesDraft>>((ref) =>
+    _records(ref, get: (d, id) => d.pageDrafts[id], put: withPagesDraft));
+
 /// El historial de envíos: solo se añade.
 class HistoryLog {
   HistoryLog(this._store);

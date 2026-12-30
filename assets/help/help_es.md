@@ -6,7 +6,7 @@ Store Desk gestiona tus apps de App Store, Google Play y Microsoft Store desde u
 
 1. Conecta tus cuentas en **Ajustes › Cuentas** (App Store Connect, Google Play, Microsoft Store o las que uses).
 2. En **Apps**, pulsa **Recuperar apps** para traer las apps de las tiendas.
-3. Elige una app en el selector de arriba de la barra lateral. Verás sus secciones: **Resumen**, **Precios**, **Ficha** (Textos y Capturas e imágenes) y **Versiones**. Los juegos tienen además **Juegos**.
+3. Elige una app en el selector de arriba de la barra lateral. Verás sus secciones: **Resumen**, **Precios**, **Ficha** (Textos, Capturas e imágenes y, en App Store, Páginas) y **Versiones**. Los juegos tienen además **Juegos**.
 4. Haz los cambios. Se guardan como **borrador** en este equipo.
 5. Pulsa **Simular** para ver exactamente qué peticiones se enviarían. No se envía nada.
 6. Pulsa **Aplicar** y confirma. Store Desk vuelve a leer la tienda justo antes de enviar.
@@ -445,6 +445,38 @@ Si la app está en Microsoft Store, arriba aparece su tarjeta: el envío en curs
 - **Subir paquete MSIX**: elige el .msix (o .msixbundle) y confirma. Se añade al envío sin enviar (o a uno nuevo) y se sube a Partner Center. No se envía a certificación.
 - **Enviar a certificación**: manda el envío en curso, con todo lo que lleva (textos, paquetes…), a certificación de Microsoft con **publicación manual**. Cuando Microsoft lo apruebe, lo publicas tú en Partner Center.
 
+# Páginas personalizadas {#pages}
+
+**Páginas**, dentro de **Ficha**, reúne las páginas de producto personalizadas de App Store: versiones de tu ficha con texto promocional y capturas propios, cada una con su enlace. Apple admite hasta 70 por app, solo en apps de iPhone y iPad ya publicadas. Google Play no deja gestionar las suyas desde fuera de Play Console.
+
+## Ver y copiar el enlace
+
+Elige una página en la lista para ver su estado, sus idiomas, textos, capturas y palabras clave. **Copiar enlace** copia la dirección para usarla en anuncios, correos o redes.
+
+## Crear una página
+
+Pulsa **Nueva página**, ponle nombre (solo lo ves tú) y elige con qué empezar: la versión publicada de la app, otra página o una vacía. Se crea en App Store Connect en preparación: nadie la ve todavía.
+
+## Editar
+
+- El **texto promocional** (170 caracteres), las **capturas** y las **palabras clave** son de cada idioma. **Al abrir la app, ir a** es un enlace profundo de tu app, el mismo en todos los idiomas (iOS 18 o posterior).
+- Las capturas salen de la misma biblioteca de imágenes que **Capturas e imágenes**.
+- Los cambios se guardan como borrador. **Simular** enseña qué se enviaría y **Aplicar** lo envía cuando confirmas.
+- Una página aprobada no se puede cambiar directamente: pulsa **Preparar versión nueva**. La publicada sigue a la vista, con el mismo enlace, hasta que Apple apruebe la nueva.
+
+## Palabras clave
+
+Con **Asignar palabras…** eliges qué búsquedas pueden enseñar esta página en vez de la ficha normal. La lista sale de las palabras clave de la versión aprobada de tu app. Usa cada palabra en una sola página.
+
+> En una página publicada, el cambio de palabras clave puede verse en App Store al aplicar, sin pasar por revisión. Store Desk te avisa antes.
+
+## Mostrar, ocultar y revisión
+
+- **⋯ › Ocultar en App Store…** hace que quien abra el enlace deje de ver la página. Se puede volver a mostrar.
+- **⋯ › Añadir a revisión en App Store…** la añade a un borrador de envío. Store Desk no lo envía: pulsa **Enviar a revisión** en App Store Connect. Cuando Apple la aprueba, se publica sola.
+
+Store Desk no borra páginas ni idiomas; eso se hace en App Store Connect.
+
 # Juegos {#games}
 
 **Juegos** reúne los logros y leaderboards de Game Center (App Store) y de los Servicios de juegos de Play (Google Play). Los que se llaman igual en las dos tiendas salen juntos en una fila.
@@ -515,7 +547,7 @@ Los primeros logros, leaderboards o grupos de una app tienen que ir con una vers
 
 # Borradores y «Pendiente de aplicar» {#drafts}
 
-Todo lo que cambias en Textos, Capturas e imágenes, Versiones y Juegos se guarda como borrador en este equipo hasta que lo aplicas. Puedes cerrar Store Desk y seguir otro día.
+Todo lo que cambias en Textos, Capturas e imágenes, Páginas, Versiones y Juegos se guarda como borrador en este equipo hasta que lo aplicas. Puedes cerrar Store Desk y seguir otro día.
 
 - En la barra lateral, un punto marca las secciones con borrador.
 - **Pendiente de aplicar**, en el Resumen, lista los borradores de todas las apps; **Abrir** te lleva a cada uno.
@@ -524,7 +556,7 @@ Todo lo que cambias en Textos, Capturas e imágenes, Versiones y Juegos se guard
 
 # Historial {#history}
 
-**Historial** guarda todo lo que se ha enviado a las tiendas, agrupado por día: precios, descuentos, textos, versiones, capturas y juegos.
+**Historial** guarda todo lo que se ha enviado a las tiendas, agrupado por día: precios, descuentos, textos, versiones, capturas, páginas y juegos.
 
 - Filtra por tipo, busca por app o detalle, o marca **Solo con fallos**.
 - Cada entrada indica si se aplicó, quedó parcial o falló. Ábrela para ver el detalle de cada petición.
