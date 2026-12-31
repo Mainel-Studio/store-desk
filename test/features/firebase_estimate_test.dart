@@ -258,17 +258,24 @@ void main() {
             'Incluye ~5 estimadas con Firebase del 23 dic · App Store\n'
             'Incluye ~90 estimadas'),
         findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('trend-group-store')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('Línea discontinua al final'), findsOneWidget);
   });
 
-  testWidgets('en el gráfico por app sale la nota y el valor estimado',
+  testWidgets('en el gráfico sale lo estimado en total y por app',
       (tester) async {
     await saved();
     await open(tester, const AllAppsOverviewPage());
-    // En el total falta Tiles: no se estima.
-    expect(find.textContaining('Línea discontinua al final'), findsNothing);
+    // Tiles no tiene estimación: la nota lo dice.
+    final note = find.textContaining('Línea discontinua al final');
+    final missing = find.textContaining('Faltan las apps y tiendas sin');
+    expect(note, findsOneWidget);
+    expect(missing, findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('trend-group-app')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('Línea discontinua al final'), findsOneWidget);
+    expect(note, findsOneWidget);
+    expect(missing, findsNothing);
     Focus.of(tester.element(find.byKey(const ValueKey('trend-chart'))))
         .requestFocus();
     await tester.pump();

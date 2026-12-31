@@ -37,7 +37,9 @@ faltar como mucho un día.
 - En una pantalla estrecha, solo «~120 estimadas»; al pulsarlo se abre el aviso entero. «Datos
   parciales» se ve siempre, porque ahí falta un informe.
 - La comparación con el periodo anterior, también en los widgets, sigue usando solo días publicados.
-- En el gráfico por días, línea discontinua. Un total en el que falte alguna fuente no se estima.
+- En el gráfico por días, línea discontinua. En «Total», «Por tienda» y «Por app» se suma lo
+  que hay, como en la cifra de encima; si falta una app o tienda con descargas y sin estimación, una nota avisa de
+  que puede parecer una bajada (Manel, 31 dic 2026). *(`install_estimate_test`, `firebase_estimate_test`)*
 - El dato real sustituye a la estimación en cuanto llega.
 - Se lee a la vez que los informes. Un fallo se ve en Cuentas y conserva lo anterior.
 

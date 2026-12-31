@@ -202,12 +202,19 @@ class TrendPoint {
 /// las apps ([others]).
 class TrendLine {
   const TrendLine(this.points,
-      {this.store, this.appId, this.others = false, this.estimates = const {}});
+      {this.store,
+      this.appId,
+      this.others = false,
+      this.estimates = const {},
+      this.estimatesPartial = false});
   final List<TrendPoint> points;
 
   /// Valor estimado de los puntos sin dato que se pueden estimar, por su
   /// posición. Solo por días.
   final Map<int, double> estimates;
+
+  /// A las estimaciones les falta alguna app o tienda que no se puede estimar.
+  final bool estimatesPartial;
   final Store? store;
   final String? appId;
   final bool others;
@@ -312,30 +319,32 @@ TrendPoint _point(
   return TrendPoint(total, complete: complete);
 }
 
-/// El valor estimado de cada día de [buckets] sin dato. Un día en el que a
-/// alguna fuente le falta el dato y también la estimación no se estima: el
-/// total parecería una caída.
-Map<int, double> _estimates(
+/// El valor estimado de cada día de [buckets] sin dato, si alguna fuente lo
+/// estima. Suma lo que hay, como la cifra de encima; `partial` dice si falta
+/// alguna fuente con descargas en el periodo.
+({Map<int, double> values, bool partial}) _estimates(
     Iterable<TrendSource> sources, List<DayWindow> buckets) {
-  final out = <int, double>{};
+  final window = (from: buckets.first.from, through: buckets.last.through);
+  final active = {
+    for (final s in sources)
+      if ((s.sum(window).value ?? 0) > 0) s,
+  };
+  final values = <int, double>{};
+  var partial = false;
   for (final (i, b) in buckets.indexed) {
+    final day = b.from;
+    final due = sources.where((s) => !s.first.isAfter(day)).toList();
+    if (due.every((s) => s._days[day] != null)) continue;
+    if (due.every((s) => s.estimates[day] == null)) continue;
     var total = 0.0;
-    var estimated = false, whole = true;
-    for (final s in sources) {
-      if (s.first.isAfter(b.from)) continue;
-      if (s._days[b.from] case final v?) {
-        total += v;
-      } else if (s.estimates[b.from] case final v?) {
-        total += v;
-        estimated = true;
-      } else {
-        whole = false;
-        break;
-      }
+    for (final s in due) {
+      final v = s._days[day] ?? s.estimates[day];
+      total += v ?? 0;
+      partial |= v == null && active.contains(s);
     }
-    if (whole && estimated) out[i] = total;
+    values[i] = total;
   }
-  return out;
+  return (values: values, partial: partial);
 }
 
 /// Un año antes; el 29 de febrero pasa a ser 28.
@@ -375,13 +384,17 @@ MetricTrend buildTrend({
   List<TrendPoint> points(Iterable<TrendSource> part) =>
       [for (final b in buckets) _point(part, b, bucket)];
   TrendLine line(Iterable<TrendSource> part,
-          {Store? store, String? appId, bool others = false}) =>
-      TrendLine(points(part),
-          store: store,
-          appId: appId,
-          others: others,
-          estimates:
-              bucket == TrendBucket.day ? _estimates(part, buckets) : const {});
+      {Store? store, String? appId, bool others = false}) {
+    final estimated = bucket == TrendBucket.day
+        ? _estimates(part, buckets)
+        : (values: const <int, double>{}, partial: false);
+    return TrendLine(points(part),
+        store: store,
+        appId: appId,
+        others: others,
+        estimates: estimated.values,
+        estimatesPartial: estimated.partial);
+  }
 
   final lines = <TrendLine>[];
   switch (grouping) {

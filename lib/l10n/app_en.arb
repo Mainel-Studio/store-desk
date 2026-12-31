@@ -2018,6 +2018,7 @@
     }
   },
   "trendEstimateNote": "Dashed line at the end: downloads estimated with Firebase.",
+  "trendEstimatePartial": "Apps and stores without an estimate are missing, so it may look like a drop.",
   "firebaseEstimate": "Estimate with Firebase",
   "firebaseEstimateHelp": "Estimates downloads for the days Google Play and the App Store have not published yet. First add this account as a viewer in Google Analytics.",
   "firebaseEstimateOn": "On for: {apps}",

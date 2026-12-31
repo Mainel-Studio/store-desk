@@ -5797,6 +5797,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Línea discontinua al final: descargas estimadas con Firebase.';
 
   @override
+  String get trendEstimatePartial =>
+      'Faltan las apps y tiendas sin estimación, así que puede parecer una bajada.';
+
+  @override
   String get firebaseEstimate => 'Estimación con Firebase';
 
   @override

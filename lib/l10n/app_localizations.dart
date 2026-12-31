@@ -8293,6 +8293,12 @@ abstract class AppLocalizations {
   /// **'Línea discontinua al final: descargas estimadas con Firebase.'**
   String get trendEstimateNote;
 
+  /// No description provided for @trendEstimatePartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Faltan las apps y tiendas sin estimación, así que puede parecer una bajada.'**
+  String get trendEstimatePartial;
+
   /// No description provided for @firebaseEstimate.
   ///
   /// In es, this message translates to:

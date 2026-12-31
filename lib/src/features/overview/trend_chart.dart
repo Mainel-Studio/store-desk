@@ -170,7 +170,12 @@ class _TrendSectionState extends ConsumerState<TrendSection> {
                   : const {}),
         if (notes.isNotEmpty) Text(notes.join(' · '), style: muted),
         if (dashed) Text(l.trendPartialNote, style: muted),
-        if (estimated) Text(l.trendEstimateNote, style: muted),
+        if (estimated)
+          Text(
+              trend.lines.any((s) => s.estimatesPartial)
+                  ? '${l.trendEstimateNote} ${l.trendEstimatePartial}'
+                  : l.trendEstimateNote,
+              style: muted),
       ],
     );
   }

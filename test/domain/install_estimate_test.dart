@@ -290,17 +290,46 @@ void main() {
       expect(effectOf(marker, [estimated]).waiting, isTrue);
     });
 
-    test('un total solo se estima si no falta ninguna fuente', () {
+    test('un total suma lo publicado y lo estimado, y dice si falta algo', () {
       final apple = source('a', _d(12, 21), store: Store.apple);
       final total = buildTrend(
           sources: [estimated, apple], period: PortfolioPeriod.week, now: now);
       // El 21 es Apple real más Google estimado; el 22 falta Apple.
-      expect(total.lines.single.estimates, {total.indexOf(_d(12, 21)): 15.0});
+      expect(total.lines.single.estimates, {
+        total.indexOf(_d(12, 21)): 15.0,
+        total.indexOf(_d(12, 22)): 6.0,
+      });
+      expect(total.lines.single.estimatesPartial, isTrue);
       final without = buildTrend(
           sources: [estimated, source('b', _d(12, 20))],
           period: PortfolioPeriod.week,
           now: now);
-      expect(without.lines.single.estimates, isEmpty);
+      expect(without.lines.single.estimates.values, [5.0, 6.0]);
+      expect(without.lines.single.estimatesPartial, isTrue);
+    });
+
+    test('por tienda se estima cada una por su cuenta', () {
+      final trend = buildTrend(sources: [
+        estimated,
+        source('b', _d(12, 20), estimates: {_d(12, 21): 1, _d(12, 22): 2}),
+        source('a', _d(12, 23), store: Store.apple),
+      ], period: PortfolioPeriod.week, now: now, grouping: TrendGrouping.store);
+      final google = trend.lines.singleWhere((l) => l.store == Store.google);
+      expect(google.estimates.values, [6.0, 8.0]);
+      expect(google.estimatesPartial, isFalse);
+      final apple = trend.lines.singleWhere((l) => l.store == Store.apple);
+      expect(apple.estimates, isEmpty);
+    });
+
+    test('una app sin descargas no cuenta como que falta', () {
+      final idle = TrendSource(
+          appId: 'b',
+          store: Store.google,
+          spans: [Span(_d(12, 18), _d(12, 18), 0.0)]);
+      final trend = buildTrend(
+          sources: [estimated, idle], period: PortfolioPeriod.week, now: now);
+      expect(trend.lines.single.estimates.values, [5.0, 6.0]);
+      expect(trend.lines.single.estimatesPartial, isFalse);
     });
 
     test('por semanas no se estima', () {

@@ -5784,6 +5784,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Dashed line at the end: downloads estimated with Firebase.';
 
   @override
+  String get trendEstimatePartial =>
+      'Apps and stores without an estimate are missing, so it may look like a drop.';
+
+  @override
   String get firebaseEstimate => 'Estimate with Firebase';
 
   @override
