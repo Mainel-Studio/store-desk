@@ -20,9 +20,9 @@ dependencies:
   http: ^1.7.0
   flutter_secure_storage_windows: ^4.2.2
   file_selector: ^1.0.3
-  path_provider: ^2.1.4
+  path_provider: ^2.1.7
   crypto: ^3.0.3
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   url_launcher: ^6.3.3
 
