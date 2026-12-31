@@ -543,3 +543,9 @@ topic: sdd
 - **Una fila por cifra y avisos cortos** por debajo de 640 px, a petición de Manel: con tres columnas los
   avisos ocupaban más que las cifras. El detalle de las estimadas se abre al pulsar el aviso. En
   escritorio no cambia.
+
+## 2026-12-31 — Las estimadas en todas las vistas del gráfico
+
+- **Se suman aunque falte alguna app.** Antes, una sola app sin Firebase quitaba la estimación de «Total» y «Por
+  tienda», y la cifra de encima sí la incluía. Manel lo dio por incorrecto. Rellenar las que faltan con su media se
+  descartó: el gráfico no cuadraría con la cifra. Una nota dice que faltan y que puede parecer una bajada.

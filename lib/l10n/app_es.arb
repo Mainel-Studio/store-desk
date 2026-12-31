@@ -4050,6 +4050,7 @@
     }
   },
   "trendEstimateNote": "Línea discontinua al final: descargas estimadas con Firebase.",
+  "trendEstimatePartial": "Faltan las apps y tiendas sin estimación, así que puede parecer una bajada.",
   "firebaseEstimate": "Estimación con Firebase",
   "firebaseEstimateHelp": "Estima las descargas de los días que Google Play y App Store aún no han publicado. Añade antes esta cuenta como lector en Google Analytics.",
   "firebaseEstimateOn": "Activada en: {apps}",

@@ -271,7 +271,7 @@ class McpSession {
       return _success(id, {
         'protocolVersion': _version,
         'capabilities': {'tools': <String, Object?>{}},
-        'serverInfo': {'name': 'store-desk', 'version': '1.0.7'},
+        'serverInfo': {'name': 'store-desk', 'version': '1.0.8'},
       });
     }
     if (method == 'ping') return _success(id, {});
